@@ -47,7 +47,7 @@ function observe(){
 const start=async(page,guide=false)=>{
  await page.goto(url);await page.waitForFunction(()=>!!window.railwayGame);
  await page.locator('[data-action="new-game"]').click();await page.locator('#npSeed').fill('VOCES-DEL-EQUIPO');
- if(!guide)await page.locator('#npGuide').uncheck();
+ await page.locator('#npGuide').setChecked(guide);
  await page.locator('[data-action="np-difficulty"][data-id="relajada"]').click();await page.locator('[data-action="np-begin"]').click();
 };
 const heard=async(page,key,after=0)=>{

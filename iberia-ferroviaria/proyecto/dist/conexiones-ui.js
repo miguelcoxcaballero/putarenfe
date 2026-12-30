@@ -34,8 +34,13 @@ export function megaHTML(s){
  return '<div class="vgrid wide tenfe-megas game-megas">'+J.PROJECTS.map(d=>{
   const p=s.tenfe.megas.find(x=>x.id===d.id),q=J.megaQuote(s,d.id),reason=q.reason||(s.cash<q.cost?'Falta caja':s.ended?'Mandato terminado':''),stage=p?.stage||0;
   const steps='<div class="vsteps">'+d.stages.map((x,i)=>'<i class="'+(i<stage?'done':i===stage?'now':'')+'" title="'+esc(x.name)+'"></i>').join('')+'</div>';
-  const status=p?.due?chip('⏱','Faltan '+(p.due-s.month)+' t'):q.stage===4?chip('✓','En servicio','ok'):'<div class="vchips">'+chip('€',money(q.cost))+chip('⏱',q.months+' t')+'</div>';
-  return vcard(d.image,d.name,{badge:stage+'/4',done:q.stage===4},'<p>'+esc(d.effect)+'</p>'+steps+status+(q.stage===4||p?.due?'':button('Encargar fase','tenfe-mega',d.id,!!reason,reason?'title="'+esc(reason)+'"':'')));
+  const status=p?.due?chip('⏱','Hasta '+E.dateOf(p.due)):q.stage===4?chip('✓','En servicio','ok'):'<div class="vchips">'+chip('€',money(q.cost))+chip('⏱',q.months+' meses')+'</div>';
+  const next=Math.min(4,stage+(p?.due?1:0)),amount=d.costs.slice(next).reduce((a,b)=>a+b,0);
+  const automatic=p&&next<4?'<p class="small">Quedan '+money(amount)+' por contratar. Con la continuidad activada se paga cada fase al iniciarla si hay caja y se cumplen los requisitos.</p>'+
+    button(p.automatic?'Pausar continuidad':'Continuar automáticamente','mega-auto',d.id,s.ended,'aria-pressed="'+!!p.automatic+'"'):'';
+  const phase=stage<4?'<p><b>'+esc(q.phase)+'</b></p>':'';
+  const block=reason&&!p?.due&&stage<4?'<p class="small">'+esc(reason)+'</p>':'';
+  return vcard(d.image,d.name,{badge:stage+'/4',done:q.stage===4},'<p>'+esc(d.effect)+'</p>'+steps+phase+status+block+(q.stage===4||p?.due?'':button('Encargar fase','tenfe-mega',d.id,!!reason,reason?'title="'+esc(reason)+'"':''))+automatic);
  }).join('')+'</div>';
 }
 export function supportHTML(s){

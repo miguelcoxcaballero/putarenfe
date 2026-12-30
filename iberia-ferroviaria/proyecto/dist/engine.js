@@ -9,8 +9,8 @@ import {CHAPTERS,DECISIONS,EVENTS} from './story.js';
 import * as I from './infra.js';
 import * as V from './verdad.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const effectiveMonth=s=>s.tycoon?.mode==='free'?s.month:Math.min(s.month,347);
-export const yearOf=s=>s.tenfe?.game?2022:2022+Math.floor(effectiveMonth(s)/12);
+export const effectiveMonth=s=>s.tenfe?.game||s.tycoon?.mode==='free'?s.month:Math.min(s.month,347);
+export const yearOf=s=>2022+Math.floor(effectiveMonth(s)/12);
 export const economicYear=s=>Math.min(2050,yearOf(s));
 export const dateOf=(m)=>new Date(Date.UTC(2022+Math.floor(m/12),m%12,1)).toLocaleDateString('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
 export const routeName=r=>r.name||r.ends.map(id=>CITY[id]?.name||id).join(' — ');
@@ -48,10 +48,11 @@ export function metrics(s,r,override={}){
  if(!r.active||!m)return {passengers:0,revenue:0,cost:0,subsidy:0,net:0,occupancy:0,share:0,punctuality:0,trainTime:0,busShare:.62,otherShare:.38,wanted:0,rivalShares:{}};
  const p=routeCheck(s,r,m),km=r.real?r.km:(p.km||r.km),pathMin=p.ok?p.minutes:km/1.5;
  const tx=T.effects(s,r),vm=V.routeMods(s,r,m.family),ux=U.effects(s,r);
- const trainTime=Math.max(.2,(((r.real&&r.minutes?(r.minutes+pathMin)/2:pathMin)/60+.1)*tx.speed-(p.changes?.length||0)*tx.changer/60)*vm.speed),busTime=km/73+.5;
+ const trainTime=Math.max(.2,(((r.real&&r.minutes?(r.minutes+pathMin)/2:pathMin+(r.designed?2*(r.via.length-2):0))/60+.1)*tx.speed-(p.changes?.length||0)*tx.changer/60)*vm.speed),busTime=km/73+.5;
  const year=yearOf(s),season=1+.10*Math.sin(s.month/12*Math.PI*2),recovery=Math.min(1.25,.72+s.month*.009);
  const growth=1+Math.min(.55,(year-2022)*.012),ave=m.family==='AVE';
- const stationBoost=1+.06*((s.stations?.[r.ends[0]]||0)+(s.stations?.[r.ends[1]]||0));
+ const stops=r.designed?r.via:r.ends;
+ const stationBoost=1+.06*stops.reduce((sum,c)=>sum+(s.stations?.[c]||0),0);
  const on=k=>s.flags[k]>s.month,demand=r.demand*recovery*growth*season*stationBoost*tx.demand*(ave?1.15:1)*(on('passes')&&!ave?1.15:1)*(on('hype')&&ave?1.1:1)*(on('tourism')?1.1:1)*vm.demand*ux.demand;
  const reliability=clamp(67+tx.quality+vm.rel+ux.quality+f.condition*.29+(s.maintenance-1)*7+r.level*2+(stationBoost-1)*12-(p.changes?.length||0)*1.5-(on('strike')?10:0)-(on('heat')?5:0),50,99);
  const rivals=T.competition(s,r);
@@ -63,7 +64,9 @@ export function metrics(s,r,override={}){
  const busWeight=Math.exp(clamp(1.1-busTime*.2-busFare/35,-3,4));
  const otherWeight=.33+rivalWeight,weight=trainWeight+busWeight+otherWeight;
  const share=trainWeight/weight,capacity=m.seats*r.frequency*2*30*tx.staff*vm.service;
- const wanted=demand*share,passengers=Math.round(Math.min(capacity*.98,wanted)),revenue=passengers*fare*(tx.refund?1-(100-reliability)*.0005:1)/1e6;
+ const parallel=s.routes.filter(x=>x.active&&x.id!==r.id&&(r.designed||x.designed)&&r.ends.every(c=>x.ends.includes(c)));
+ const retained=r.frequency/(r.frequency+parallel.reduce((sum,x)=>sum+x.frequency*.65,0));
+ const wanted=demand*share*retained,passengers=Math.round(Math.min(capacity*.98,wanted)),revenue=passengers*fare*(tx.refund?1-(100-reliability)*.0005:1)/1e6;
  // Coste por tren-km: energía (el híbrido quema gasóleo), personal, canon y mantenimiento (parámetros de juego).
  const energy=V.energyFactor(s),trainKm=r.frequency*2*30*km*vm.service,operating=trainKm*(m.energy*2.8*energy+(ave?17:12))*costIndex(s)/1e6;
  const cost=operating*tx.cost*ux.cost*(m.power==='hybrid'&&tx.hydrogen?.92:1)+r.units*.03*s.maintenance+.06+r.level*.025;
@@ -84,6 +87,8 @@ export function configureRoute(s,id,fleetId,frequency,fare){
  if(!r||!f)throw Error('Elige una relación y un tren, que no es tan difícil.');
  const m=MODEL[f.model];frequency=Number(frequency);fare=Number(fare);
  if(!Number.isInteger(frequency)||frequency<1||frequency>maxFrequency(r)||!Number.isFinite(fare)||fare<1.5||fare>150)throw Error(`Entre 1 y ${maxFrequency(r)} salidas por sentido, y una tarifa de 1,5 a 150 €.`);
+ if(m.road)throw Error('Los autobuses son para transbordos.');
+ if(r.designed&&frequency>1&&r.last-r.first<15*(frequency-1))throw Error('Amplía la franja de salidas en Editar línea.');
  const p=routeCheck(s,r,m);
  if(!p.ok)throw Error(`El ${m.family} no puede ir por ahí. ${I.faultText(s,I.keyFault(s,p.faults)||p.faults[0])}.`);
  if(f.condition<30)throw Error('Este tren está para el desguace. Mándalo al taller antes de sacarlo.');
@@ -96,7 +101,7 @@ export function configureRoute(s,id,fleetId,frequency,fare){
  return r;
 }
 export function closeRoute(s,id){ensurePlaying(s);const r=s.routes.find(r=>r.id===id);if(!r||!r.active)throw Error('Ese servicio ya está cerrado.');r.active=false;r.fleet=null;r.units=0;s.reputation=clamp(s.reputation-1,5,100);log(s,'Servicio suspendido',routeName(r));V.note(s,'cut',{route:r.id,terr:V.isTerritory(r)});}
-function ensureCrew(s){if(s.tenfe?.game&&s.projects.filter(p=>!p.done).length+s.tenfe.megas.filter(p=>p.due).length>=3)throw Error('Las tres cuadrillas están ocupadas.');}
+function ensureCrew(s){if(s.tenfe?.game&&I.occupiedCrews(s)>=3)throw Error('Las tres cuadrillas están ocupadas.');}
 export function upgradeRoute(s,id){ensurePlaying(s);ensureCrew(s);const r=s.routes.find(r=>r.id===id);if(!r||r.level>=3)throw Error('Ya está al máximo. Más no se puede.');if(s.projects.some(p=>p.id==='upgrade-'+id&&!p.done))throw Error('La mejora ya está en marcha.');const cost=12+12*r.level;spend(s,cost);s.projects.push({id:'upgrade-'+id,type:'upgrade',route:id,due:s.month+4,started:s.month,cost,done:false});log(s,'Mejora contratada',routeName(r)+' · información, accesibilidad y fiabilidad.');}
 export function purchaseQuote(s,model,qty,listing=null){
  const m=MODEL[model];qty=Number(qty);if(!m||!Number.isInteger(qty)||qty<1||qty>30)throw Error('Entre 1 y 30 unidades.');
@@ -109,7 +114,7 @@ export function purchaseQuote(s,model,qty,listing=null){
  return quote;
 }
 export function buy(s,model,qty,listing=null){
- ensurePlaying(s);if(!MODEL[model]||!s.tenfe?.game&&!listing&&yearOf(s)<MODEL[model].year)throw Error('Ese modelo todavía no se vende.');
+ ensurePlaying(s);if(!MODEL[model]||!listing&&yearOf(s)<MODEL[model].year)throw Error('Ese modelo todavía no se vende.');
  const q=purchaseQuote(s,model,qty,listing);qty=Number(qty);spend(s,q.deposit);
  const id='o'+s.nextId++,o={id,model,qty,delivered:0,start:s.month,first:s.month+q.lead,next:s.month+q.lead,total:q.total,remaining:q.remaining,unit:q.unit,delay:0,historical:false};
  if(q.item){const item=q.item;o.marketplace={listing:item.id,state:item.state,maker:item.maker,condition:item.condition,born:yearOf(s)-item.age,depositRate:q.depositRate};if(item.state==='used'){const market=M.ensureMarketplace(s);market.sold[item.id]=(market.sold[item.id]||0)+qty;o.delayChecked=true;}}
@@ -133,7 +138,24 @@ export function refurbish(s,id,qty){
 }
 export function sell(s,id,qty){ensurePlaying(s);const f=s.fleet.find(f=>f.id===id);qty=Number(qty);if(!f||!Number.isInteger(qty)||qty<1||available(s,f)<qty)throw Error('Solo se venden trenes libres.');const value=qty*MODEL[f.model].price*.23*(f.condition/100);s.cash+=value;f.qty-=qty;log(s,'Venta de material',qty+' × '+MODEL[f.model].name+' · '+value.toFixed(1)+' M€.');}
 // ---- Obras
-export function startProject(s,id){ensurePlaying(s);ensureCrew(s);const p=PROJECTS.find(p=>p.id===id);if(!p)throw Error('Proyecto desconocido.');if(s.projects.some(x=>x.id===id))throw Error('Ese proyecto ya está contratado.');spend(s,p.cost);if(s.tenfe?.game&&s.projects.filter(x=>!x.done).length+s.tenfe.megas.filter(x=>x.due).length>=3)throw Error('Las tres cuadrillas están ocupadas.');const due=s.tenfe?.game?s.month+Math.max(2,Math.ceil(p.duration/8)):Math.max(s.month+p.duration,(p.earliest-2022)*12);const job={id,type:'infrastructure',started:s.month,due,originalDue:due,cost:p.cost,done:false,delay:0};s.projects.push(job);log(s,'Obra adjudicada',p.name+' · fin previsto: '+dateOf(due));V.note(s,'workStart',{id,terr:workTerritory(s,job)});}
+export function projectQuote(s,id){
+ const def=PROJECTS.find(p=>p.id===id);
+ if(!def)throw Error('Proyecto desconocido.');
+ if(I.constructionJobs(s).some(job=>job.id===id))throw Error('El proyecto ya está contratado.');
+ // The concession covers the remaining civil works. Earlier design work is sunk.
+ const due=s.tenfe?.game?s.month+Math.max(6,Math.ceil(def.duration/3)):Math.max(s.month+def.duration,(def.earliest-2022)*12);
+ return {def,cost:def.cost,due,months:due-s.month};
+}
+export function startProject(s,id){
+ ensurePlaying(s);ensureCrew(s);
+ const {def,cost,due}=projectQuote(s,id);
+ spend(s,cost);
+ const job={id,type:'infrastructure',started:s.month,due,originalDue:due,cost,done:false,delay:0};
+ s.projects.push(job);
+ log(s,'Obra adjudicada',def.name+' · fin previsto en '+dateOf(due));
+ V.note(s,'workStart',{id,terr:workTerritory(s,job)});
+ return job;
+}
 /** ¿Usa este servicio el tramo con su tren actual? */
 export function routeUses(s,r,tramo){const f=s.fleet.find(f=>f.id===r.fleet);return !!f&&routeCheck(s,r,MODEL[f.model]).tramos.some(t=>t.id===tramo);}
 const worksDiscount=s=>s.flags.eufunds>s.month?.6:1;
@@ -146,7 +168,7 @@ export function workQuote(s,kind,target){
 }
 /** paid: lo que paga Tenfe cuando el Ministerio cofinancia la obra (por defecto, todo). */
 export function startWork(s,kind,target,paid=null){
- ensurePlaying(s);if(s.tenfe?.game&&s.projects.filter(p=>!p.done).length+s.tenfe.megas.filter(p=>p.due).length>=3)throw Error('Las tres cuadrillas están ocupadas. Termina una fase antes de encargar otra.');const q=workQuote(s,kind,target),pay=paid??q.cost;if(pay>0)spend(s,pay);
+ ensurePlaying(s);if(s.tenfe?.game&&I.occupiedCrews(s)>=3)throw Error('Las tres cuadrillas están ocupadas. Termina una fase antes de encargar otra.');const q=workQuote(s,kind,target),pay=paid??q.cost;if(pay>0)spend(s,pay);
  const id='w-'+kind+'-'+target+'-'+s.nextId++,name=kind==='changer'?'Cambiador de ancho en '+I.NODES[target].name:q.label+' · '+I.tramoDef(s,target).name;
  s.projects.push({id,type:kind==='changer'?'changer':'tramo',work:kind,target,started:s.month,due:s.month+q.months,originalDue:s.month+q.months,cost:q.cost,done:false,delay:0});
  for(const r of q.affected){r.active=false;r.fleet=null;r.units=0;r.cut=id;V.note(s,'cut',{route:r.id,terr:V.isTerritory(r)});}
@@ -154,9 +176,19 @@ export function startWork(s,kind,target,paid=null){
  s.infra.ver++;log(s,'Obra adjudicada',name+(q.affected.length?' · '+q.affected.length+' servicios cortados mientras dure':''));V.note(s,'workStart',{id,terr:workTerritory(s,s.projects.at(-1))});return id;
 }
 export function newLineQuote(a,b){if(!I.NODES[a]||!I.NODES[b]||a===b)throw Error('Elige dos sitios distintos.');const ca=I.NODES[a],cb=I.NODES[b],rad=Math.PI/180;const dlat=(cb.lat-ca.lat)*rad,dlon=(cb.lon-ca.lon)*rad;const hav=Math.sin(dlat/2)**2+Math.cos(ca.lat*rad)*Math.cos(cb.lat*rad)*Math.sin(dlon/2)**2;const km=Math.round(6371*2*Math.asin(Math.sqrt(hav))*1.2);return {km,cost:Math.round(km*1.1+25),duration:Math.round(42+km/10)};}
+export function trackQuote(s,a,b){
+ const q=newLineQuote(a,b);
+ const duplicate=I.allTramos(s).some(t=>t.kind==='lav'&&((t.a===a&&t.b===b)||(t.a===b&&t.b===a)));
+ const reason=s.ended?'La partida ha terminado.':s.infra.custom.length>=40?'Has alcanzado el máximo de 40 vías nuevas.':
+   duplicate?'Ya hay alta velocidad en servicio o proyectada entre esos dos puntos.':
+   s.tenfe?.game&&I.occupiedCrews(s)>=3?'Las tres cuadrillas están ocupadas.':
+   !q.km?'Los dos puntos están demasiado cerca.':s.cash<q.cost?'Faltan '+Math.ceil(q.cost-s.cash)+' M€ para adjudicar.':'';
+ return {...q,due:s.month+q.duration,reason};
+}
 export function buildLine(s,a,b){
- ensurePlaying(s);ensureCrew(s);if(s.infra.custom.length>=40)throw Error('Ya hay 40 líneas propias: termina lo que has empezado.');const q=newLineQuote(a,b);
- if(I.allTramos(s).some(t=>t.kind==='lav'&&((t.a===a&&t.b===b)||(t.a===b&&t.b===a))))throw Error('Ya hay (o habrá) alta velocidad entre esos dos puntos.');
+ ensurePlaying(s);ensureCrew(s);
+ const q=trackQuote(s,a,b);
+ if(q.reason)throw Error(q.reason);
  spend(s,q.cost);const id='lav'+s.nextId++;
  s.infra.custom.push({id,a,b,km:q.km});s.infra.t[id]={g:'std',e:'25kv',v:300,b:false};s.infra.ver++;
  s.projects.push({id,type:'custom',target:id,started:s.month,due:s.month+q.duration,originalDue:s.month+q.duration,cost:q.cost,done:false,delay:0});
@@ -173,7 +205,7 @@ export function createService(s,a,b){
 }
 export function loan(s,amount){ensurePlaying(s);amount=Number(amount);if(!Number.isFinite(amount)||![100,-100].includes(amount))throw Error('Operación no válida.');if(amount>0&&s.debt+amount>1500)throw Error('El banco ya no te coge el teléfono: tope de 1.500 M€.');if(amount<0&&(s.debt<100||s.cash<100))throw Error('Para amortizar 100 M€ hay que tenerlos, en la caja y en la deuda.');s.cash+=amount;s.debt+=amount;if(amount>0&&(s.last?.net||0)<0)V.note(s,'misuse');}
 export function ensurePlaying(s){if(s.ended)throw Error('La campaña ha terminado. Puedes mirar las cuentas o empezar otra.');}
-export function spend(s,cost){if(!Number.isFinite(cost)||cost<0)throw Error('Importe no válido.');if(s.cash<cost)throw Error('No hay dinero. Ni para eso ni para casi nada: mira Finanzas.');s.cash-=cost;V.noteSpend(s,cost);}
+export function spend(s,cost){if(!Number.isFinite(cost)||cost<0)throw Error('Importe no válido.');if(cost>0&&s.cash<cost)throw Error('No hay dinero. Ni para eso ni para casi nada: mira Finanzas.');s.cash-=cost;V.noteSpend(s,cost);}
 /** Decisión con fecha o imprevisto pendiente. Los hitos de obra solo salen cuando la obra ya ha abierto de verdad. */
 function storyDecision(s){if(!s.started||s.ended)return null;const ev=s.event?EVENTS.find(e=>e.id===s.event):null,randomEvent=ev?{...ev,event:true}:null;if(s.tycoon.mode==='free')return randomEvent;return DECISIONS.find(d=>s.month>=d.at&&!s.decided.includes(d.id)&&V.dueNow(s,d))||randomEvent;}
 export const storyPending=s=>!!storyDecision(s);
@@ -199,7 +231,7 @@ export function decide(s,id,index){ensurePlaying(s);const d=pendingDecision(s);i
  V.revalidate(s);return win;}
 export const dailyTrains=s=>s.routes.filter(r=>r.active).reduce((n,r)=>n+r.frequency*2,0);
 /** Ciudades con un AVE en servicio que llega hasta ellas. */
-export function aveCities(s){const set=new Set();for(const r of s.routes)if(r.active&&product(s,r)==='AVE')for(const c of r.ends)if(CITIES.some(x=>x.id===c))set.add(c);return set;}
+export function aveCities(s){const set=new Set();for(const r of s.routes)if(r.active&&product(s,r)==='AVE')for(const c of (r.designed?r.via:r.ends))if(CITIES.some(x=>x.id===c))set.add(c);return set;}
 export function objectiveValue(s,key){switch(key){case 'active':return s.routes.filter(r=>r.active).length;case 'trains':return dailyTrains(s);case 'requests':return s.stats.requests||0;case 'stations':return Object.values(s.stations||{}).reduce((a,b)=>a+b,0);case 'satisfaction':return Math.round(s.satisfaction);case 'solvent':return s.cash>s.debt?1:0;case 'projects':return s.projects.filter(p=>p.type==='infrastructure'&&p.done).length;case 'electrified':return Math.round(s.infra.done.elec);case 'converted':return Math.round(s.infra.done.conv);case 'changers':return s.infra.done.changers;case 'aveCities':return aveCities(s).size;case 'alvia':return s.routes.filter(r=>r.active&&product(s,r)==='Alvia').length;case 'mediterranean':{const r=s.routes.find(r=>r.id==='valencia-barcelona');return (r&&routeOptions(s,r).ave.ok?1:0)+(s.projects.some(p=>p.id==='almeria'&&p.done)?1:0);}default:return s.stats[key]||0;}}
 export function chapterReady(s){if(s.tenfe?.game||s.tycoon.mode==='free')return false;const c=CHAPTERS[s.chapter];return !!c&&yearOf(s)>=c.year&&c.objectives.every(([k,target])=>objectiveValue(s,k)>=target)&&!s.claimed.includes(c.id);}
 export function claimChapter(s){ensurePlaying(s);if(!chapterReady(s))throw Error('Aún faltan objetivos o no ha empezado la etapa.');const c=CHAPTERS[s.chapter];s.claimed.push(c.id);s.cash+=c.reward;s.reputation=clamp(s.reputation+5,0,100);log(s,'Capítulo completado',c.title+' · '+c.reward+' M€ de financiación.');V.note(s,'claim',{id:c.id});if(s.chapter<4)s.chapter++;}
@@ -214,11 +246,42 @@ function addPurchasedFleet(s,o,qty){
  else s.fleet.push({id:'f'+s.nextId++,model:o.model,qty,condition:p.condition,born:p.state==='used'?p.born:yearOf(s),origin,maker:p.maker});
 }
 function historic(s){
- if(s.tenfe?.game)return;
  for(const h of HISTORICAL_ORDERS){if(h.signed>s.month||h.tender||!h.model)continue;let o=s.orders.find(o=>o.id===h.id);if(!o){o={id:h.id,model:h.model,qty:h.qty,delivered:0,historical:true,start:h.signed,first:h.start,next:h.start,total:0,remaining:0};s.orders.push(o);}if(s.month<h.start)continue;const target=Math.min(h.qty,1+Math.floor((s.month-h.start)*(h.qty-1)/(h.span-1)));const count=target-o.delivered;if(count>0){addFleet(s,h.model,count,'Contrato '+h.id);o.delivered+=count;if(s.month%6===0||o.delivered===h.qty)log(s,'Llegan trenes del contrato',h.name+': '+o.delivered+' de '+h.qty+'.');}}
 }
 /** Obras históricas de la red que ya han llegado a su fecha. */
-export function advanceInfra(s){if(s.tenfe?.game)return;for(const [title,body] of I.applyHistoric(s,gameDate(s)))log(s,title,body);}
+export function advanceInfra(s,date=gameDate(s)){
+ const openings=I.applyHistoric(s,date);
+ for(const [title,body] of openings)log(s,title,body);
+ if(openings.length && s.tenfe?.game){
+   // A new supply voltage can invalidate a single-voltage train.
+   migrateServices(s);
+   const g=s.tenfe.game;
+   for(const [title,body] of openings)g.news.unshift({image:'mega-mediterraneo',title,body,turn:s.month-g.origin+1});
+   g.news=g.news.slice(0,80);
+ }
+ return openings;
+}
+export function priorityQuote(s,id){
+ const job=I.constructionJobs(s).find(x=>x.id===id&&!x.done);
+ if(!job || job.type==='public'&&!job.forecast)throw Error('Esta obra sigue el calendario histórico.');
+ if(job.advance||job.prioritised)throw Error('Ya has reforzado esta obra.');
+ const remaining=job.due-s.month;
+ if(remaining<3)throw Error('La obra está en pruebas finales.');
+ const months=Math.min(12,Math.max(1,Math.floor(remaining*.25)));
+ const cost=Math.max(4,Math.ceil((PROJECTS.find(x=>x.id===id)?.cost||job.cost||40)*.18));
+ return {job,months,cost,due:job.due-months};
+}
+export function prioritise(s,id){
+ ensurePlaying(s);
+ const {job,months,cost,due}=priorityQuote(s,id);
+ spend(s,cost);
+ if(job.type==='public'){
+   s.tenfe.game.advances||={};
+   s.tenfe.game.advances[id]=months;
+ }else{job.due=due;job.prioritised=true;}
+ log(s,'Refuerzo de obra', (job.name||PROJECTS.find(x=>x.id===id)?.name||'Obra propia')+' · '+cost+' M€ para adelantar '+months+' meses.');
+}
+
 function finishWork(s,p){
  if(p.type==='upgrade'){const r=s.routes.find(r=>r.id===p.route);r.level++;s.stats.upgrades++;log(s,'Mejora terminada',routeName(r));return;}
  if(p.type==='tramo'){const st=s.infra.t[p.target],d=I.tramoDef(s,p.target);if(p.work==='configuration'){Object.assign(st,p.configuration);s.infra.done.conv+=d.km;s.infra.done.elec+=p.configuration.e!==d.elec?d.km:0;}
@@ -246,7 +309,7 @@ export function step(s){
  s.history.push({month:s.month,cash:s.cash,...b,satisfaction:s.satisfaction});s.history=s.history.slice(-348);
  settleRequests(s);V.closeMonth(s);
  // El mes se cierra con su calendario completo: las obras fechadas hasta el último día ya están abiertas.
- for(const [title,body] of (s.tenfe?.game?[]:I.applyHistoric(s,monthEnd(s))))log(s,title,body);
+ advanceInfra(s,monthEnd(s));
  s.month++;if(s.ops)s.ops.day=1;
  historic(s);advanceInfra(s);
  for(const o of s.orders.filter(o=>!o.historical&&o.delivered<o.qty&&s.month>=o.next)){
@@ -278,7 +341,7 @@ function organicBaseline(s){for(const q of s.tycoon.contracts){if(q.status!=='ac
 export const STATION_LEVELS=['Apeadero','Estación renovada','Intercambiador','Gran estación'];
 export function stationCost(s,city){const lv=s.stations?.[city]||0;const pop=POP[city]||60;return Math.round((4+Math.sqrt(pop)*.35)*(lv+1));}
 export function upgradeStation(s,city){ensurePlaying(s);if(!CITY[city])throw Error('Ciudad desconocida.');s.stations||={};const lv=s.stations[city]||0;if(lv>=3)throw Error('Más bonita no se puede poner.');spend(s,stationCost(s,city));s.stations[city]=lv+1;s.reputation=clamp(s.reputation+1,5,100);log(s,'Estación mejorada',CITY[city].name+' · '+STATION_LEVELS[lv+1]+'.');}
-export const cityRoutes=(s,city)=>s.routes.filter(r=>r.ends.includes(city));
+export const cityRoutes=(s,city)=>s.routes.filter(r=>(r.designed?r.via:r.ends).includes(city));
 export function requestDone(s,q){const r=s.routes.find(r=>r.id===q.route);if(!r)return false;if(q.type==='open')return r.active;if(q.type==='more')return r.active&&r.frequency>=q.target;if(q.type==='fare')return r.active&&r.fare<=q.target;if(q.type==='station')return (s.stations?.[q.city]||0)>=q.target;if(q.type==='ave')return r.active&&product(s,r)==='AVE';return false;}
 export const REQUEST_CLOSES=3;
 const requestCity=q=>CITY[q.city]?.name||q.city;
@@ -311,7 +374,7 @@ function migrate(s){
  for(const r of s.routes){const def=ROUTE_DEF[r.id];if(!def)continue;for(const k of ['real','baseFrequency','peak','minutes','products','stations','name','via','kind'])if(def[k]!==undefined&&!(s.tenfe?.game&&['real','baseFrequency'].includes(k)))r[k]=def[k];}
  for(const def of ALL_ROUTES)if(!known.has(def.id)){
   const r=copy(def);
-  if(s.tenfe?.game)Object.assign(r,{active:false,fleet:null,units:0,real:false,frequency:2,baseFrequency:12,demand:Math.max(r.demand,24000)});
+  if(s.tenfe?.game)Object.assign(r,{active:false,fleet:null,units:0,frequency:r.real?Math.min(2,r.baseFrequency):2,demand:Math.max(r.demand,24000)});
   s.routes.push(r);
  }
  // Red de la revisión 2: tramos nuevos, rampa de Pajares aparte y velocidades reales. Solo las partidas anteriores
@@ -320,6 +383,20 @@ function migrate(s){
  I.migrateInfra(s);
  for(const t of I.TRAMOS)if(!s.infra?.t?.[t.id])throw Error('La red guardada no coincide con la del juego.');
  if(legacy)migrateServices(s);
+ if(s.tenfe?.game && s.tenfe.game.calendar===undefined){
+   s.tenfe.game.calendar=1;
+   // Recover published timetables in old saves when this preserves both
+   // capacity and reservations. Keep an in-progress operating day untouched.
+   if(s.ops?.phase!=='running')for(const r of s.routes){
+     const def=ROUTE_DEF[r.id];if(!def?.real||r.real||r.frequency>def.baseFrequency)continue;
+     const offered={...r,real:true,baseFrequency:def.baseFrequency};
+     const f=r.active&&s.fleet.find(f=>f.id===r.fleet);
+     if(r.active&&(!f||!MODEL[f.model]||requiredUnits(s,offered,MODEL[f.model],r.frequency)>r.units))continue;
+     Object.assign(r,offered);
+   }
+   advanceInfra(s);
+   historic(s);
+ }
  return s;
 }
 /** Servicios que la red ya no admite con su tren (la tensión de la catenaria cuenta): otro lote compatible o, si no hay, se suspenden. */
@@ -353,6 +430,15 @@ export function validateSave(input){
  if(n.c.some(c=>!I.NODES[c])||['elec','conv','changers','lav'].some(k=>!Number.isFinite(n.done[k])||n.done[k]<0))throw Error('Cambiadores no válidos.');
  const routeIds=new Set();
  for(const r of s.routes){if(!safeId(r.id)||routeIds.has(r.id)||!Array.isArray(r.via)||r.via.length<2||!r.via.every(node)||!Array.isArray(r.ends)||!r.ends.every(id=>CITY[id])||!Number.isFinite(r.demand)||r.demand<0||!Number.isFinite(r.level)||r.level<0||r.level>3||!Number.isFinite(r.km)||r.km<0||!Number.isFinite(r.fare)||!Number.isInteger(r.frequency)||r.frequency<1||r.frequency>maxFrequency(r)||!Number.isInteger(r.units)||r.units<0)throw Error('Relación no válida.');routeIds.add(r.id);}
+ for(const r of s.routes){
+  if(r.color!==undefined&&(typeof r.color!=='string'||!/^#[0-9a-f]{6}$/i.test(r.color)))throw Error('Color de línea incorrecto.');
+  if(r.designed!==undefined && (r.designed!==true||!r.custom||!r.id.startsWith('svc-')||r.real||
+    typeof r.name!=='string'||!r.name.trim()||r.name.length>54||/[<>\x00-\x1f]/.test(r.name)||!r.color||
+    r.via.length>10||new Set(r.via).size!==r.via.length||r.via.some(c=>!CITIES.some(x=>x.id===c))||
+    r.ends.length!==2||r.ends[0]!==r.via[0]||r.ends[1]!==r.via.at(-1)||r.fare<1.5||r.fare>150||
+    ![r.first,r.last].every(v=>Number.isInteger(v)&&v>=240&&v<=1439)||
+    r.frequency>1&&r.last-r.first<15*(r.frequency-1)))throw Error('Plan de línea incorrecto.');
+ }
  if(!T.validReferences(s))throw Error('El encargo guardado apunta a una conexión desconocida.');
  for(const k of ['refurbished','purchased','delivered','upgrades','built','passengers'])if(!Number.isFinite(s.stats[k])||s.stats[k]<0)throw Error('Estadísticas no válidas.');
  for(const o of s.orders)if(!safeId(o.id)||!MODEL[o.model]||!Number.isInteger(o.qty)||o.qty<1||!Number.isInteger(o.delivered)||o.delivered<0||o.delivered>o.qty||!Number.isFinite(o.next)||!Number.isFinite(o.remaining)||o.remaining<0||(!o.historical&&(!Number.isFinite(o.unit)||o.unit<0)))throw Error('Pedido no válido.');
@@ -367,7 +453,7 @@ export function validateSave(input){
  if(s.stations!==undefined&&(typeof s.stations!=='object'||Array.isArray(s.stations)||Object.entries(s.stations).some(([k,v])=>!CITY[k]||!Number.isInteger(v)||v<0||v>3)))throw Error('Estaciones no válidas.');
  if(s.requests!==undefined&&(!Array.isArray(s.requests)||s.requests.length>10||s.requests.some(q=>!safeId(q.id)||!routeIds.has(q.route)||!CITY[q.city]||!['open','more','fare','station','ave'].includes(q.type)||!Number.isFinite(q.reward)||q.reward<0||q.reward>100||!Number.isFinite(q.until)||(q.serving!==undefined&&typeof q.serving!=='boolean')||(q.kept!==undefined&&(!Number.isInteger(q.kept)||q.kept<0||q.kept>REQUEST_CLOSES)))))throw Error('Peticiones no válidas.');
  if(!V.valid(s.verdad,s))throw Error('El registro de compromisos y efectos no es válido.');
- if(s.ops){const o=s.ops;if(!Number.isInteger(o.day)||o.day<1||o.day>new Date(Date.UTC(yearOf(s),effectiveMonth(s)%12+1,0)).getUTCDate()||!Number.isFinite(o.minute)||o.minute<0||o.minute>5000||!['planning','running','review'].includes(o.phase)||!Array.isArray(o.incidents)||!Array.isArray(o.resolved)||o.incidents.length>50||o.resolved.length>50||!['balanced','punctual'].includes(o.priority)||!Number.isInteger(o.completed)||o.completed<0)throw Error('Jornada guardada no válida.');for(const x of o.incidents)if(typeof x.trip!=='string'||!routeIds.has(x.route)||!Number.isFinite(x.at)||x.at<0||!Number.isFinite(x.delay)||x.delay<0||x.delay>500||typeof x.reason!=='string')throw Error('Incidencia inválida.');if(o.surges!==undefined&&(!Array.isArray(o.surges)||o.surges.length>10||o.surges.some(x=>!routeIds.has(x.route)||!Number.isFinite(x.need)||!Number.isFinite(x.bonus)||x.bonus>5)))throw Error('Jornada guardada no válida.');if(o.choices!==undefined&&(typeof o.choices!=='object'||Array.isArray(o.choices)||Object.values(o.choices).some(v=>!['team','bus','wait'].includes(v))))throw Error('Jornada guardada no válida.');if(o.last){if(typeof o.last.date!=='string'||['trains','late','punctuality','passengers','net','first','last','incidents','attended'].some(k=>!Number.isFinite(o.last[k])))throw Error('Resumen de jornada inválido.');}}
+ if(s.ops){const o=s.ops;if(!Number.isInteger(o.day)||o.day<1||o.day>new Date(Date.UTC(yearOf(s),effectiveMonth(s)%12+1,0)).getUTCDate()||!Number.isFinite(o.minute)||o.minute<0||o.minute>5000||!['planning','running','review'].includes(o.phase)||!Array.isArray(o.incidents)||!Array.isArray(o.resolved)||o.incidents.length>50||o.resolved.length>50||!['balanced','punctual'].includes(o.priority)||!Number.isInteger(o.completed)||o.completed<0)throw Error('Jornada guardada no válida.');for(const x of o.incidents)if(typeof x.trip!=='string'||!routeIds.has(x.route)||!Number.isFinite(x.at)||x.at<0||!Number.isFinite(x.delay)||x.delay<0||x.delay>500||typeof x.reason!=='string')throw Error('Incidencia inválida.');if(o.surges!==undefined&&(!Array.isArray(o.surges)||o.surges.length>10||o.surges.some(x=>!routeIds.has(x.route)||!Number.isFinite(x.need)||!Number.isFinite(x.bonus)||x.bonus>5)))throw Error('Jornada guardada no válida.');if(o.choices!==undefined&&(typeof o.choices!=='object'||Array.isArray(o.choices)||Object.values(o.choices).some(v=>!['team','bus','wait','ownbus','aume','abandon'].includes(v))))throw Error('Jornada guardada no válida.');if(o.last){if(typeof o.last.date!=='string'||['trains','late','punctuality','passengers','net','first','last','incidents','attended'].some(k=>!Number.isFinite(o.last[k])))throw Error('Resumen de jornada inválido.');}}
  if(s.event&&s.verdad.frozen?.id!==s.event)V.freezeEvent(s,EVENTS.find(e=>e.id===s.event));
  for(const q of s.tycoon.contracts)if(q.status==='active'&&q.goal==='passengers'&&!Array.isArray(q.snap)){q.organic=0;q.snap=s.routes.filter(r=>r.active).map(r=>({id:r.id,fleet:r.fleet,frequency:r.frequency,fare:r.fare}));}
  V.revalidate(s);
@@ -376,4 +462,4 @@ export function validateSave(input){
 // verdad.js usa estas funciones del motor sin importarlo (el empaquetado no admite ciclos).
 V.bind({metrics,balance,available,product,routeCheck,routeOptions,isUnlocked,maxFrequency,requiredUnits,canRun,random,log,aveCities,dailyTrains,routeUses,startWork,yearOf,dateOf,costIndex,storyPending,chapterTight});
 
-U.bind({balance,log,spend,ensurePlaying,metrics,routeName,pendingDecision,chapterReady,canRun,requiredUnits,available,random,generateRequest,routeOptions});
+U.bind({balance,log,advanceInfra,historic,pastDecisions:s=>DECISIONS.filter(d=>d.at<s.month).map(d=>d.id),spend,ensurePlaying,metrics,routeName,pendingDecision,chapterReady,canRun,requiredUnits,available,random,generateRequest,routeOptions});

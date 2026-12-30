@@ -72,24 +72,36 @@ export const EVENTS = rows.map(([image,title,body,choices])=>({id:image,image,ti
 export const PHOTO_ROLES = Object.fromEntries([
  ...EVENTS.map(d=>[d.image,'suceso']),...RESEARCH.map(d=>['tech-'+d.id,'investigación']),
  ...PROJECTS.map(d=>[d.image,'megaproyecto']),...CHALLENGES.map(d=>['etapa-'+d.id,'objetivo']),
+ ['autobus-aume','avería'],['autobus-tenfe','avería'],['autobus-tenfe-rescate','avería'],['viajeros-tirados','avería'],
  ['portada-rescate','bienvenida'],['elecciones','elecciones'],['hito','hitos'],['fin-victoria','victoria'],['fin-derrota','derrota']
 ]);
-export function begin(s){
+export function begin(s, options={}){
  const u=s.tenfe;if(u.game)return;
- u.game={version:1,origin:s.month,stars:12,tech:[],research:null,event:null,deck:[],seen:[],news:[],mods:[],risk:0,profit:0,challenges:[],won:false,lastPhase:0};
+ u.game={version:1,calendar:1,origin:s.month,stars:12,tech:[],research:null,event:null,deck:[],seen:[],news:[],mods:[],risk:0,profit:0,challenges:[],won:false,lastPhase:0};
  u.since=s.month;u.lastMonth=s.month;u.elections=[];u.polls=[];u.megas=[];u.pacts=[];u.notices=[];u.rescueStarted=true;u.rescueWon=false;
  if(s.month===0){
   for(const d of I.TRAMOS)s.infra.t[d.id].lanes=d.kind==='lav'?2:1;
-  s.cash=320;s.debt=60;s.orders=[];s.projects=[];s.requests=[];s.decided=[];s.event=null;
-  for(const r of s.routes){r.active=false;r.units=0;r.fleet=null;r.real=false;r.frequency=2;r.baseFrequency=12;r.demand=Math.max(r.demand,24000);}
-  // The starter railway is a physical network, not a historical release schedule.
-  s.fleet=[['s100',8,68],['s103',8,78],['s130',10,70],['s730',6,67],['r465',6,74],['r599',6,72]].map(([model,qty,condition],i)=>({id:'f'+i,model,qty,condition,born:2010,origin:'Red inicial'}));
-  for(const [id,model,frequency] of [['madrid-barcelona','s103',3],['madrid-valencia','s103',2],['madrid-sevilla','s100',3],['regional-norte','r465',2],['madrid-badajoz','s730',2]]){
+  s.cash=320;s.debt=60;s.orders=s.orders.filter(o=>o.historical);s.projects=[];s.requests=[];s.decided=[];s.event=null;
+  for(const r of s.routes){
+   Object.assign(r,{active:false,units:0,fleet:null,frequency:r.real?Math.min(2,r.baseFrequency):2,demand:Math.max(r.demand,24000)});
+  }
+  // Frequencies are a playable subset of the published service on these corridors.
+  s.fleet=[['s100',10,68],['s103',13,78],['s130',10,70],['s730',6,67],['r465',6,74],['r599',6,72]].map(([model,qty,condition],i)=>({id:'f'+i,model,qty,condition,born:2010,origin:'Red inicial'}));
+  for(const [id,model,frequency] of [['madrid-barcelona','s103',7],['madrid-valencia','s103',5],['madrid-sevilla','s100',6],['regional-norte','r465',3],['madrid-badajoz','s730',2]]){
    const r=s.routes.find(r=>r.id===id),f=s.fleet.find(f=>f.model===model);
    if(r&&E.canRun(s,r,MODEL[model])){const units=E.requiredUnits(s,r,MODEL[model],frequency);if(E.available(s,f)>=units)Object.assign(r,{active:true,fleet:f.id,frequency,units});}
   }
   s.tycoon.contracts=[];s.tycoon.programme=null;
   s.tycoon.groups={government:58,treasury:55,staff:58,riders:54,territory:48};
+  if(options.era==='2026'){
+   s.month=57;
+   u.since=u.lastMonth=u.game.origin=s.month;
+   s.decided=E.pastDecisions(s);
+   E.advanceInfra(s);
+   E.historic(s);
+  }
+  s.log=[];
+  E.log(s,'Tomas el mando de Tenfe',s.routes.filter(r=>r.active).length+' servicios activos. Las obras públicas avanzan con el calendario.');
   E.generateRequest(s,true);
  }
  u.ruralBase=rural(s).length;u.baseline=Math.max(100000,E.balance(s).passengers);
@@ -120,13 +132,29 @@ export function researchQuote(s,id){const d=RESEARCH.find(x=>x.id===id);if(!d)th
 export function research(s,id){E.ensurePlaying(s);const q=researchQuote(s,id);if(q.reason)throw Error(q.reason);E.spend(s,q.d.cost);s.tenfe.game.stars-=q.d.stars;s.tenfe.game.research={id,due:s.month+q.d.turns};}
 export function megaQuote(s,id){const definition=PROJECTS.find(x=>x.id===id);if(!definition)throw Error('Proyecto desconocido.');
  const p=s.tenfe.megas.find(x=>x.id===id),stage=p?.stage||0;
- const crews=s.projects.filter(x=>!x.done).length+s.tenfe.megas.filter(x=>x.due).length;
+ const crews=I.occupiedCrews(s);
  const reason=p?.due?'Fase en marcha':stage===4?'Proyecto terminado':crews>=3?'Las tres cuadrillas están ocupadas':stage>=2&&!s.tenfe.milestones.length?'Alcanza un hito de viajeros antes de esta fase':'';
  return {definition,stage,cost:definition.costs[stage]||0,months:definition.durations[stage]||0,reason,phase:definition.stages[stage]?.name||'En servicio'};
 }
 export function startMega(s,id){E.ensurePlaying(s);const q=megaQuote(s,id);if(q.reason)throw Error(q.reason);E.spend(s,q.cost);
  let p=s.tenfe.megas.find(x=>x.id===id);if(!p){p={id,stage:0,due:0,paid:0};s.tenfe.megas.push(p);}p.due=s.month+q.months;p.paid+=q.cost;
  E.log(s,'Fase adjudicada',q.definition.name+' · '+q.phase);
+}
+// Opt into the following phases per project. Never charge for a phase until
+// a crew is available and its requirements and budget have been checked.
+export function continueMega(s,id){
+ E.ensurePlaying(s);
+ const p=s.tenfe.megas.find(x=>x.id===id);
+ if(!p||p.stage>=4)throw Error('No hay fases pendientes de este proyecto.');
+ p.automatic=!p.automatic;
+ E.log(s,p.automatic?'Continuidad autorizada':'Continuidad desactivada',megaQuote(s,id).definition.name);
+}
+function continueFundedWorks(s){
+ for(const p of s.tenfe.megas.filter(x=>x.automatic&&!x.due)){
+   if(p.stage===4){p.automatic=false;continue;}
+   const q=megaQuote(s,p.id);
+   if(!q.reason&&s.cash>=q.cost)startMega(s,p.id);
+ }
 }
 export function signPact(s,id){E.ensurePlaying(s);const d=PACTS.find(x=>x.id===id),u=s.tenfe;
  if(!d||u.pacts.some(p=>p.id===id)||u.pacts.filter(p=>p.status==='active').length>=2)throw Error('El consejo admite dos pactos activos, sin repetir acuerdos.');
@@ -140,7 +168,7 @@ export function decide(s,id,index){E.ensurePlaying(s);const g=s.tenfe.game,d=EVE
  s.cash+=x.cash||0;s.debt=Math.min(1500,s.debt+(x.debt||0));g.stars+=x.stars||0;g.risk=bounded(g.risk+(x.risk||0));
  for(const k of Object.keys(s.tycoon.groups))s.tycoon.groups[k]=bounded(s.tycoon.groups[k]+(x[k]||0));
  if(x.condition)for(const f of s.fleet)f.condition=bounded(f.condition+x.condition);
- if(x.delay)for(const p of s.projects.filter(p=>!p.done))p.due+=x.delay;
+ if(x.delay)for(const p of s.projects.filter(p=>!p.done)){p.due+=x.delay;p.delay=(p.delay||0)+x.delay;}
  if(x.quality||x.demand)g.mods.push({quality:x.quality||0,demand:x.demand||0,until:s.month+3});
  news(s,d.image,d.title,c.label+' · '+c.detail);g.seen.push(d.id);g.seen=g.seen.slice(-100);g.event=null;
 }
@@ -170,6 +198,7 @@ export function tick(s,b){
  if(elapsed>0&&elapsed%12===0&&!u.elections.some(x=>x.month===s.month)){const vote=forecast(s),won=vote>=50;u.elections.push({month:s.month,support:vote,won});if(won)s.cash+=30;else if(u.difficulty==='normal'){s.ended=true;s.ending='election';}else s.tycoon.groups.government=bounded(s.tycoon.groups.government-12);news(s,'elecciones',won?'El consejo renueva el mandato':'Las urnas piden cambios',vote.toFixed(1)+' % de apoyo · '+(won?'+30 M€':'revisa lo que necesita tu red'));}
  if(!g.won&&g.challenges.length===5&&u.elections.filter(x=>x.won).length>=2&&!s.ended){g.won=true;u.rescueWon=true;news(s,'fin-victoria','Una red que merece continuar','Has completado los cinco objetivos y ganado dos mandatos. Tu red sigue abierta: juega sin límite de fecha.');}
  if(s.ended)news(s,'fin-derrota','Otro consejo toma el mando','Tu red y tus informes siguen disponibles para revisarlos.');
+ if(!s.ended)continueFundedWorks(s);
  if(!g.event&&!s.ended){
   if(!g.deck.length)g.deck=shuffle(s,EVENTS.map(x=>x.id));
   // Each full deck exposes every illustrated event before repeats, with a fixed saved order.
@@ -178,7 +207,8 @@ export function tick(s,b){
  u.reports.unshift({month:s.month-1,net:b.net,cash:s.cash,passengers:b.passengers,punctuality:b.punctuality,support:support(s),active:s.routes.filter(r=>r.active).length,orders:s.orders.filter(o=>o.delivered<o.qty).length,news:s.log.slice(0,5).map(x=>({title:x.title,body:x.body}))});u.reports=u.reports.slice(0,24);
 }
 export function valid(s){
- const u=s.tenfe,g=u?.game;if(!g||g.version!==1)return false;
+ const u=s.tenfe,g=u?.game;if(!g||g.version!==1||g.calendar!==1)return false;
+ if(g.advances!==undefined&&(!g.advances||typeof g.advances!=='object'||Array.isArray(g.advances)||Object.entries(g.advances).some(([id,n])=>!I.PUBLIC_PLAN.some(p=>p.id===id&&p.forecast)||!Number.isInteger(n)||n<1||n>12)))return false;
  const ids=(list,defs)=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(id=>defs.some(d=>d.id===id));
  const finite=(x,a=0,b=1e9)=>Number.isFinite(x)&&x>=a&&x<=b;
  if(!Number.isInteger(g.origin)||g.origin<0||g.origin>s.month||!finite(g.stars)||!finite(g.risk,0,100)||!Number.isInteger(g.profit)||g.profit<0||typeof g.won!=='boolean'||!ids(g.tech,RESEARCH)||!ids(g.challenges,CHALLENGES))return false;
@@ -187,7 +217,7 @@ export function valid(s){
  if(!ids(g.deck,EVENTS)||!Array.isArray(g.seen)||g.seen.length>100||g.seen.some(id=>!EVENTS.some(x=>x.id===id)))return false;
  if(!Array.isArray(g.news)||g.news.length>80||g.news.some(x=>!PHOTO_ROLES[x.image]||typeof x.title!=='string'||x.title.length>200||typeof x.body!=='string'||x.body.length>2000||!Number.isInteger(x.turn)||x.turn<1))return false;
  if(!Array.isArray(g.mods)||g.mods.length>30||g.mods.some(x=>!finite(x.until)||!finite(x.quality,-20,20)||!finite(x.demand,-.5,.5)))return false;
- if(!Array.isArray(u.megas)||u.megas.length>6||new Set(u.megas.map(p=>p.id)).size!==u.megas.length||u.megas.some(p=>!PROJECTS.some(x=>x.id===p.id)||!Number.isInteger(p.stage)||p.stage<0||p.stage>4||!Number.isInteger(p.due)||p.due<0||!finite(p.paid)))return false;
+ if(!Array.isArray(u.megas)||u.megas.length>6||new Set(u.megas.map(p=>p.id)).size!==u.megas.length||u.megas.some(p=>!PROJECTS.some(x=>x.id===p.id)||!Number.isInteger(p.stage)||p.stage<0||p.stage>4||!Number.isInteger(p.due)||p.due<0||p.automatic!==undefined&&typeof p.automatic!=='boolean'||!finite(p.paid)))return false;
  if(!Array.isArray(u.pacts)||u.pacts.length>4||new Set(u.pacts.map(p=>p.id)).size!==u.pacts.length||u.pacts.some(p=>!PACTS.some(d=>d.id===p.id)||!['active','won','lost'].includes(p.status)||!Number.isInteger(p.kept)||p.kept<0||p.kept>3||!['base','from','until'].every(k=>finite(p[k]))))return false;
  if(!Array.isArray(u.elections)||u.elections.some(p=>!Number.isInteger(p.month)||p.month>s.month||!finite(p.support,0,100)||typeof p.won!=='boolean'))return false;
  if(!Array.isArray(u.polls)||u.polls.length>3||u.polls.some(p=>!finite(p.value,0,100)||!Number.isInteger(p.month)||p.month>s.month))return false;

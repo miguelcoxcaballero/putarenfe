@@ -12,8 +12,8 @@ const server=http.createServer((req,res)=>{try{
  res.writeHead(200,{'content-type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
 }catch{res.writeHead(404);res.end();}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const url='http://127.0.0.1:'+server.address().port+'/';
-const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/';
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 const checks=[],errors=[],pages=[];
 const check=s=>{checks.push(s);console.log('✓ '+s);};
 const open=async(page,name)=>{await page.locator('#navigation [data-screen="'+name+'"]').click();if(await page.locator('#drawer').evaluate(el=>el.classList.contains('hidden')))await page.locator('#navigation [data-screen="'+name+'"]').click();};
@@ -22,7 +22,7 @@ const start=async(page,guide=false)=>{
  await page.goto(url);await page.waitForFunction(()=>!!window.railwayGame);assert.equal(await page.locator('.menu-preview-note').count(),0,'sin aviso de producción al entrar');
  assert.equal(await page.locator('[data-action="new-game"]').count(),1);
  await page.locator('[data-action="new-game"]').click();await page.locator('#npSeed').fill('CONEXIONES-QA');
- if(!guide)await page.locator('#npGuide').uncheck();
+ await page.locator('#npGuide').setChecked(guide);
  await page.locator('[data-action="np-difficulty"][data-id="relajada"]').click();await page.locator('[data-action="np-begin"]').click();
 };
 const pendingCouncil=async page=>{
@@ -102,8 +102,11 @@ try{
  const next=async()=>{await page.locator('#coach [data-action="tutorial-next"]').click();};
  await saveScreenshot(page,'guia-bienvenida');await next();
  await page.locator('#drawer [data-action="route"][data-id="madrid-valencia"]').first().click();await next();
- await page.locator('#frequency').fill('3');await page.locator('#fare').fill('25');
- await page.locator('#routeForm [type="submit"]').click();await next();
+ const previous=Number(await page.inputValue('#frequency'));
+ await page.locator('#frequency').fill(String(previous+1));await page.locator('#fare').fill('25');
+ await page.locator('#routeForm [type="submit"]').click();
+ assert.equal(await page.evaluate(()=>window.railwayGame.snapshot().routes.find(r=>r.id==='madrid-valencia').frequency),previous+1);
+ await next();
  await pendingCouncil(page);await next();await next();await next();
  assert.equal(await page.locator('#coach').getAttribute('data-step-id'),'infrastructure');
  await page.locator('#routeFleet').selectOption('f2');await page.locator('#frequency').fill('1');

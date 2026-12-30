@@ -70,24 +70,36 @@ export function tripPosition(trip, minute) {
   let pos = null;
   if (trip.trip) { const p = S.position(trip.trip, m, delay); if (p) pos = {lon: p.lon, lat: p.lat, angle: p.angle, stopped: p.stopped, at: p.at, next: p.next}; }
   else if (trip.coords?.length) {
-    const pts = trip.coords, cum = trip.cum, f = Math.max(0, Math.min(1, (m - trip.dep - delay) / ((trip.scheduled - trip.dep) || 1)));
+    const pts = trip.coords, cum = trip.cum;
+    let f = Math.max(0, Math.min(1, (m - trip.dep - delay) / ((trip.scheduled - trip.dep) || 1)));
+    let callIndex=-1, stopped=false;
+    if(trip.calls){
+      const now=m-delay;
+      callIndex=trip.calls.findLastIndex(call=>call.arr<=now);
+      const a=trip.calls[Math.max(0,callIndex)],b=trip.calls[Math.max(0,callIndex)+1];
+      stopped=now<=a.dep||!b;
+      let ratio=stopped?0:Math.min(1,(now-a.dep)/(b.arr-a.dep||1));
+      // Accelerate and brake during the first and last tenth of each leg.
+      ratio=ratio<.1?ratio*ratio/.18:ratio>.9?1-(1-ratio)**2/.18:(ratio-.05)/.9;
+      f=stopped?a.fraction:a.fraction+(b.fraction-a.fraction)*ratio;
+    }
     let idx, g;
     if (cum?.length === pts.length) { const d = f * cum.at(-1); idx = 0; while (idx < pts.length - 2 && cum[idx + 1] < d) idx++; g = (d - cum[idx]) / ((cum[idx + 1] - cum[idx]) || 1); }
     else { idx = Math.min(pts.length - 2, Math.floor(f * (pts.length - 1))); g = f * (pts.length - 1) - idx; }
     const a = pts[idx], b = pts[idx + 1] || a, mix = (p, q, t) => p + (q - p) * t;
-    pos = {lon: mix(a[0], b[0], g), lat: mix(a[1], b[1], g), angle: Math.atan2(-(b[1] - a[1]), (b[0] - a[0]) * .77)};
+    pos = {stopped,at:callIndex,next:callIndex+1,lon: mix(a[0], b[0], g), lat: mix(a[1], b[1], g), angle: Math.atan2(-(b[1] - a[1]), (b[0] - a[0]) * .77)};
   }
   if (!pos) return null;
   pos.broken = hold;
   return pos;
 }
 
-const planCache = {key: null, trips: null};
+const planCache = {state:null,key: null, trips: null};
 const hashCode = x => [...String(x)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 function planKey(s) {
   const op = ensureOps(s);
   return [T.staffing(s),s.tycoon.groups.staff<25,s.month, op.day, op.priority, JSON.stringify(op.incidents), JSON.stringify(op.choices), op.resolved.join(','),
-    s.routes.filter(r => r.active).map(r => r.id + ':' + r.frequency + ':' + r.fleet + ':' + (r.first ?? '') + ':' + (r.last ?? '')).join('|'),
+    s.routes.filter(r => r.active).map(r => r.id + ':' + r.via.join(',') + ':' + r.color + ':' + r.real + ':' + r.frequency + ':' + r.fleet + ':' + (r.first ?? '') + ':' + (r.last ?? '')).join('|'),
     s.projects.filter(p => !p.done).map(p => p.id).join(','), s.infra.ver, JSON.stringify(V.liveMods(s))].join('#');
 }
 
@@ -100,10 +112,36 @@ export function workOn(s, r) {
 }
 const isCity = id => CITIES.some(c => c.id === id);
 
+// A custom timetable calls only at selected stops. Record each stop's
+// position on the actual polyline so that the train waits on the platform.
+export function lineCalls(s,r,path,reverse=false,speed=1) {
+  const calls=[{id:r.via[0],arr:0,dep:0,fraction:0}];
+  let length=0, dwell=0;
+  for(const step of path.tramos){
+    const section=I.tramoDef(s,step.id);
+    const pts=I.tramoGeom(section).pts;
+    for(let i=1;i<pts.length;i++)length+=Math.hypot((pts[i][0]-pts[i-1][0])*85,(pts[i][1]-pts[i-1][1])*111);
+    const id=step.rev?section.a:section.b;
+    if(id!==r.via[calls.length])continue;
+    const arr=Math.max(calls.at(-1).dep+1,Math.round(step.elapsed*speed)+dwell);
+    const pause=calls.length===r.via.length-1?0:2;
+    calls.push({id,arr,dep:arr+pause,fraction:length});
+    dwell+=pause;
+  }
+  for(const c of calls)c.fraction/=length||1;
+  if(!reverse)return calls;
+  const end=calls.at(-1).arr;
+  return calls.reverse().map(c=>({id:c.id,arr:end-c.dep,dep:end-c.arr,fraction:1-c.fraction}));
+}
+export function departures(r,frequency=r.frequency) {
+  const first=r.first??390,last=r.last??1290;
+  return Array.from({length:frequency},(_,i)=>Math.round(first+(last-first)*(frequency===1? (r.designed?0:.35):i/(frequency-1))));
+}
+
 /** Circulaciones del día de campaña, con retrasos derivados de incidencias. */
 export function servicePlan(s) {
   const key = planKey(s);
-  if (planCache.key === key) return planCache.trips;
+  if (planCache.state===s && planCache.key === key) return planCache.trips;
   const op = ensureOps(s), type = dayKind(s), trips = [];
   for (const r of s.routes.filter(r => r.active)) {
     const f = s.fleet.find(f => f.id === r.fleet), m = MODEL[f?.model];
@@ -111,7 +149,7 @@ export function servicePlan(s) {
     const work = workOn(s, r), path = E.routeCheck(s, r, m);
     // Servicios mínimos, recortes o refuerzos temporales cambian las salidas del día; las limitaciones de velocidad, el tiempo.
     const mods = V.routeMods(s, r, m.family), slow = mods.speed - 1;
-    const real = r.real ? S.thin(S.routeTrips(type, r.id), Math.min(1, r.frequency / r.baseFrequency * mods.service)) : null;
+    const real = r.real && path.ok ? S.serviceTrips(type,r,mods.service) : null;
     if (real && real.length) {
       for (const t of real) {
         const name = S.STATIONS[t.stations[0]].name + ' → ' + S.STATIONS[t.stations.at(-1)].name;
@@ -122,16 +160,20 @@ export function servicePlan(s) {
       continue;
     }
     // Plan propio: salidas repartidas entre las 6:30 y las 21:30 por el recorrido que permite la red.
-    if (!path.ok) continue;
+    if (!path.ok || (r.real && s.tenfe?.game)) continue;
     const coords = I.pathCoords(s, path), cum = [0];
     for (let k = 1; k < coords.length; k++) cum.push(cum[k - 1] + Math.hypot((coords[k][0] - coords[k - 1][0]) * 85, (coords[k][1] - coords[k - 1][1]) * 111));
     const stops = I.pathNodes(s, path, r.via[0]).filter((n, k, all) => k === 0 || k === all.length - 1 || isCity(n)).length;
-    const duration = Math.round((path.minutes + Math.max(0, stops - 2) * 2) * mods.speed), first = 390, last = 1290, frequency = Math.max(1, Math.round(r.frequency * mods.service));
+    const frequency = Math.max(1, Math.round(r.frequency * mods.service));
+    const slots=departures(r,frequency);
+    const patterns=r.designed?[lineCalls(s,r,path,false,mods.speed),lineCalls(s,r,path,true,mods.speed)]:null;
+    const duration=patterns?patterns[0].at(-1).arr:Math.round((path.minutes+Math.max(0,stops-2)*2)*mods.speed);
     for (let direction = 0; direction < 2; direction++) for (let i = 0; i < frequency; i++) {
-      const dep = Math.round(first + (last - first) * (frequency === 1 ? .35 : i / (frequency - 1))) + direction * 7;
+      const dep = slots[i]+(r.designed?0:direction*7);
+      const calls=patterns?.[direction].map(c=>({...c,arr:c.arr+dep,dep:c.dep+dep}));
       const ends = direction ? [...r.ends].reverse() : r.ends;
       trips.push({id: `${r.id}-${direction}-${i}`, route: r.id, name: ends.map(id => CITY[id]?.name || id).join(' → '), label: m.family + ' ' + (9000 + (hashCode(r.id) % 900) + i * 2 + direction),
-        model: m.name, seats: m.seats, dep, scheduled: dep + duration, duration, delay: work ? 6 : 0, direction, real: false, family: m.family, changes: path.changes,
+        model: m.name, seats: m.seats, dep, scheduled: dep + duration, duration, delay: work ? 6 : 0, direction, calls, color:r.color, real: false, family: m.family, changes: path.changes,
         coords: direction ? [...coords].reverse() : coords, cum: direction ? cum.map(x => cum.at(-1) - x).reverse() : cum});
     }
   }
@@ -158,6 +200,7 @@ export function servicePlan(s) {
     t.arrival = t.scheduled + t.delay;
   }
   trips.sort((a, b) => a.dep - b.dep || a.id.localeCompare(b.id));
+  planCache.state=s;
   planCache.key = key;
   planCache.trips = trips;
   const ratio=T.staffing(s)*(s.tycoon.groups.staff<25?.9:1);
@@ -174,7 +217,7 @@ function pick(s, list) { return list[Math.floor(E.random(s) * list.length)]; }
 /** Prepara la jornada: incidencias del día (sembradas), reloj en la primera salida. */
 export function startDay(s) {
   E.ensurePlaying(s);
-  if (!s.started || E.pendingDecision(s)) throw Error('Resuelve primero el consejo de dirección.');
+  if (!s.started || (!s.tenfe?.game && E.pendingDecision(s))) throw Error('Resuelve primero el consejo de dirección.');
   const op = ensureOps(s);
   if (op.phase === 'running') return;
   op.incidents = []; op.resolved = []; op.choices = {};
@@ -282,7 +325,7 @@ export function nextDay(s) {
   const op = ensureOps(s);
   if (op.phase !== 'review') throw Error('Cierra primero la jornada.');
   const {last, completed, priority} = op;
-  if (op.day >= opDays(s.month)) { if (!E.step(s)) throw Error('No se puede cerrar el mes.'); op.day = 1; } else op.day++;
+  if (op.day >= opDays(s.month)) { if (!E.step(s)) throw Error('Resuelve la agenda del Despacho antes de cerrar el mes.'); op.day = 1; } else op.day++;
   E.advanceInfra(s);
   Object.assign(op, {phase: 'planning', minute: 0, incidents: [], resolved: [], choices: {}, surges: [], last, completed, priority});
 }
@@ -336,6 +379,7 @@ export function daylight(s, minute, lon = -3.7, lat = 40.4) {
 /** Avance de una obra y su fase constructiva. */
 export const STAGES = ['Estudio y permisos', 'Plataforma y estructuras', 'Montaje de vía', 'Electrificación y señalización', 'Pruebas y autorización'];
 export function constructionStatus(s, p) {
-  const progress = p.done ? 1 : E.clamp((s.month + (ensureOps(s).day - 1) / opDays(s.month) - p.started) / (p.due - p.started || 1), 0, .99);
+  const exactDue=p.due+(p.date?(Number(p.date.slice(8))-1)/opDays(p.due):0);
+  const progress = p.done ? 1 : E.clamp((s.month + ((s.ops?.day||1) - 1) / opDays(s.month) - p.started) / (exactDue - p.started || 1), 0, .99);
   return {progress, stage: p.done ? 'En servicio' : STAGES[Math.min(4, Math.floor(progress * 5))], stageIndex: p.done ? 5 : Math.min(4, Math.floor(progress * 5))};
 }

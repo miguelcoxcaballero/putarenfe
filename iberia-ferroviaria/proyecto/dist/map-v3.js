@@ -139,8 +139,13 @@ export class RailMap {
     if (!points.length) return;
     let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
     for (const [x, y] of points) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
-    const span = Math.max((c - a) / 11.5, (d - b) / 8.6, .004);
-    this.focusAt((a + c) / 2, (b + d) / 2, Math.min(max, Math.max(1, .82 / span)));
+    const frame=this.opts.getViewport?.()||{left:0,right:this.w,top:0,bottom:this.h};
+    const width=Math.max(120,frame.right-frame.left-65),height=Math.max(110,frame.bottom-frame.top-74);
+    const z=Math.min(width/(Math.max(.04,c-a)*this.base),height/(Math.max(.04,d-b)*1.3*this.base));
+    this.focusAt((a+c)/2,(b+d)/2,Math.min(max,Math.max(.45,z)));
+    this.pan.x+=(frame.left+frame.right)/2-this.w*.46;
+    this.pan.y+=(frame.top+frame.bottom)/2-this.h*.5;
+    this.dirty=true;
   }
   routeCoords(id) {
     const state = this.opts.getState(), r = state.routes.find(r => r.id === id);
@@ -161,8 +166,9 @@ export class RailMap {
   hit(x, y) {
     // 1. Ciudades (la forma principal de interactuar)
     let best = null, bd = Infinity;
+    const cities=this.opts.getCities?.()||[];
     for (const c of this.cityPoints || []) {
-      const ci = (this.opts.getCities?.() || []).find(k => k.id === c.id), p = ci ? this.project(ci.lon, ci.lat) : [c.x, c.y]; // posición con la vista actual
+      const ci = cities.find(k => k.id === c.id), p = ci ? this.project(ci.lon, ci.lat) : [c.x, c.y]; // posición con la vista actual
       const d = Math.hypot(p[0] - x, p[1] - y); if (d < c.r + 9 && d < bd) { bd = d; best = {type: 'city', id: c.id}; }
     }
     if (best) return best;
@@ -182,6 +188,19 @@ export class RailMap {
     if (this.zoom >= 9) {
       bd = 8;
       for (const st of this.stationPoints || []) { const d = Math.hypot(st.x - x, st.y - y); if (d < bd) { bd = d; best = {type: 'station', id: st.id}; } }
+    }
+    if (!best && !this.draft && this.layer==='network') {
+      let distance=7;
+      for (const row of this.routeLines||[]) {
+        if(x<row.left-7 || y<row.top-7 || x>row.right+7 || y>row.bottom+7)continue;
+        const pts=row.points;
+        for(let k=1;k<pts.length;k++){
+          const [a,b]=pts[k-1],dx=pts[k][0]-a,dy=pts[k][1]-b;
+          const u=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+          const d=Math.hypot(x-(a+u*dx),y-(b+u*dy));
+          if(d<=distance){distance=d;best={type:'route',id:row.id};}
+        }
+      }
     }
     return best;
   }
@@ -308,7 +327,18 @@ export class RailMap {
 
   lineColor(line) { return S.LINES[line]?.color || '#8a3550'; }
 
+  rememberRoute(id,coords){
+    const box={id,points:[],left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity};
+    for(const [lon,lat] of coords){
+      const [x,y]=this.project(lon,lat);
+      box.left=Math.min(x,box.left);box.right=Math.max(x,box.right);
+      box.top=Math.min(y,box.top);box.bottom=Math.max(y,box.bottom);
+      box.points.push([x,y]);
+    }
+    this.routeLines.push(box);
+  }
   drawLines(view, night) {
+    this.routeLines=[];
     const c = this.ctxOf('lines'), state = this.opts.getState(), z = this.zoom;
     const zw = Math.min(3.2, Math.max(1, Math.pow(z, .38)));
     c.lineCap = 'round'; c.lineJoin = 'round';
@@ -333,6 +363,7 @@ export class RailMap {
         if (count) color = FAMILY_COLOR[Object.entries(fam).sort((a, b) => b[1] - a[1])[0][0]] || '#8a3550';
       }
       items.push({i, count, color});
+      if(!real && !works && count)for(const [id] of u.routes)if(active.get(id)?.real)this.rememberRoute(id,S.edge(i).pts);
     }
     // tramos sin servicio (por abrir) primero
     for (const it of items) if (!it.count) draw(S.edge(it.i).pts, night > .5 ? 'rgba(210,200,170,.35)' : 'rgba(110,96,74,.45)', Math.max(.8, zw * .8), [2, 4]);
@@ -347,7 +378,8 @@ export class RailMap {
       const pts = this.infraCoords(r);
       if (pts.length < 2) continue;
       draw(pts, night > .5 ? 'rgba(10,16,30,.55)' : 'rgba(255,250,236,.85)', 2.4 * zw + 2.4);
-      draw(pts, FAMILY_COLOR[E.product(state, r)] || '#8a3550', 2.4 * zw);
+      draw(pts, r.color || FAMILY_COLOR[E.product(state, r)] || '#8a3550', (r.designed?3.5:2.4) * zw);
+      this.rememberRoute(r.id,pts);
     }
   }
 
@@ -404,7 +436,8 @@ export class RailMap {
     const label = (text, x, y, size, weight, major) => {
       c.font = `${weight} ${size}px Figtree, 'Segoe UI', sans-serif`;
       const wd = c.measureText(text).width;
-      if (!place(x + 6, y - size - 4, wd + 4, size + 6)) return;
+      if(x+wd+12>this.w){x-=wd+26;y-=10;}
+      if(x<0||!place(x + 6, y - size - 4, wd + 4, size + 6)) return;
       c.lineWidth = 3.4; c.strokeStyle = night > .5 ? 'rgba(10,15,30,.85)' : 'rgba(245,238,218,.92)'; c.strokeText(text, x + 7, y - 6);
       c.fillStyle = night > .5 ? (major ? '#ffe9bf' : '#e5d6b4') : (major ? '#2b2620' : '#4b4234'); c.fillText(text, x + 7, y - 6);
     };
@@ -483,6 +516,7 @@ export class RailMap {
     this.blit('labels');
     this.drawTrains(view, night, t);
     this.drawPopups(view, night, t);
+    if(this.draft)this.drawDraft();
     this.drawHover(view, night);
     this.drawScale(night);
   }
@@ -491,7 +525,7 @@ export class RailMap {
     if (this.selectedCity) {
       const c = this.ctx, state = this.opts.getState();
       c.lineCap = 'round'; c.lineJoin = 'round';
-      for (const r of state.routes.filter(r => r.ends.includes(this.selectedCity))) {
+      for (const r of E.cityRoutes(state,this.selectedCity)) {
         const edges = S.routeEdges(r.id), paths = edges.length ? edges.map(i => S.edge(i).pts) : [this.routeCoords(r.id)];
         c.beginPath();
         for (const path of paths) path.forEach(([lon, lat], k) => { const p = this.project(lon, lat); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); });
@@ -511,7 +545,23 @@ export class RailMap {
     }
   }
 
+  drawDraft(){
+    const c=this.ctx,d=this.draft;
+    const stops=d.via.map(id=>this.project(CITY[id].lon,CITY[id].lat));
+    const path=d.coords?.length>1?d.coords.map(p=>this.project(...p)):stops;
+    c.save();c.lineWidth=9;c.lineJoin='round';c.lineCap='round';
+    c.beginPath();path.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));
+    c.strokeStyle='#fff8ef';c.stroke();c.lineWidth=5;c.strokeStyle=d.valid?d.color:'#bc3943';
+    if(!d.valid||d.proposed)c.setLineDash([5,8]);c.stroke();c.setLineDash([]);
+    c.textAlign='center';c.lineWidth=2.5;c.font='800 13px Figtree';
+    stops.forEach(([x,y],i)=>{
+      c.fillStyle=d.color;c.strokeStyle='#fff';c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.fill();c.stroke();
+      c.fillStyle='#fff';c.fillText(i+1,x,y+4.5);
+    });
+    c.restore();
+  }
   workGeometry(job) {
+    if(job.type==='public')return job.segments.map(id=>({pts:I.tramoGeom(I.TRAMO[id]).pts}));
     const state = this.opts.getState();
     if (job.type === 'tramo' || job.type === 'custom') { const d = I.tramoDef(state, job.target); return d ? [{pts: I.tramoGeom(d).pts}] : []; }
     if (job.type === 'changer') { const n = I.NODES[job.target]; return n ? [{pts: [[n.lon - .03, n.lat - .015], [n.lon + .03, n.lat + .015]]}] : []; }
@@ -519,6 +569,8 @@ export class RailMap {
     return I.TRAMOS.filter(t => t.plan === job.id).map(t => ({pts: I.tramoGeom(t).pts}));
   }
   workName(job) {
+    if(job.name)return job.name;
+    if(job.type==='upgrade')return 'Mejora · '+(this.opts.getState().routes.find(r=>r.id===job.route)?.name||job.route);
     const state = this.opts.getState(), def = PROJECTS.find(d => d.id === job.id);
     if (def) return def.name;
     if (job.type === 'changer') return 'Cambiador de ' + (I.NODES[job.target]?.name || '');
@@ -529,9 +581,20 @@ export class RailMap {
   drawWorks(view, night, t) {
     const state = this.opts.getState(), c = this.ctx, z = this.zoom, showAll = this.layer === 'works';
     this.workPoints = [];
-    const jobs = state.projects.filter(p => !p.done && p.type !== 'upgrade');
+    const all=showAll?I.constructionJobs(state):state.projects;
+    const jobs = all.filter(p => !p.done && p.type !== 'upgrade');
+    if(showAll&&this.selectedWork){
+      const selected=all.find(p=>p.id===this.selectedWork)||{id:this.selectedWork};
+      c.save();c.lineCap='round';c.lineJoin='round';
+      for(const g of this.workGeometry(selected)){
+        c.beginPath();g.pts.forEach((pos,i)=>i?c.lineTo(...this.project(...pos)):c.moveTo(...this.project(...pos)));
+        c.lineWidth=11;c.strokeStyle='rgba(255,255,242,.82)';c.stroke();
+        c.lineWidth=6;c.strokeStyle=selected.done?'#06786c':'#e6a33e';c.stroke();
+      }
+      c.restore();
+    }
     if (INFRA_LAYERS.includes(this.layer)) return;
-    const planned = showAll ? PROJECTS.filter(p => !state.projects.some(j => j.id === p.id)) : [];
+    const planned = showAll ? PROJECTS.filter(p => !all.some(j => j.id === p.id)) : [];
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const def of planned) for (const g of this.workGeometry({id: def.id})) {
       c.beginPath(); g.pts.forEach(([lon, lat], k) => { const p = this.project(lon, lat); k ? c.lineTo(...p) : c.moveTo(...p); });
@@ -661,7 +724,7 @@ export class RailMap {
       const p = this.project(pos.lon, pos.lat);
       if (trip.id === this.selectedTrain) follow = p;
       if (!this.visible(p, 20)) continue;
-      const color = FAMILY_COLOR[trip.family] || (trip.line !== undefined && trip.line !== null ? this.lineColor(trip.line) : '#8a3550');
+      const color = trip.color || FAMILY_COLOR[trip.family] || (trip.line !== undefined && trip.line !== null ? this.lineColor(trip.line) : '#8a3550');
       this.trainSprite(c, p[0], p[1], pos.angle, color, scale, night, trip.delay > 5, trip.bus, trip.id === this.selectedTrain, pos.broken);
       if (pos.broken) {
         const txt = 'AVERÍA'; c.font = '800 10px Figtree'; const wd = c.measureText(txt).width;
@@ -694,13 +757,13 @@ export class RailMap {
     } else if (this.hover.type === 'city') {
       const ci = (this.opts.getCities?.() || []).find(c => c.id === this.hover.id), p = this.cityPoints?.find(p => p.id === this.hover.id);
       if (!ci || !p) return;
-      text = ci.name; sub = (ci.request ? '¡Tiene una petición! · ' : '') + ci.active + '/' + ci.total + ' conexiones · pulsa para abrir'; at = [p.x, p.y];
+      text = ci.name; sub = this.draft?(this.draft.via.includes(ci.id)?'Parada seleccionada':'Añadir como parada '+(this.draft.via.length+1)):(ci.request ? '¡Tiene una petición! · ' : '') + ci.active + '/' + ci.total + ' conexiones · pulsa para abrir'; at = [p.x, p.y];
     } else if (this.hover.type === 'route') {
       const r = state.routes.find(r => r.id === this.hover.id); if (!r) return;
-      text = r.name || r.id; sub = r.active ? 'En servicio · ' + r.frequency + ' salidas por sentido' : 'Sin servicio · pulsa para gestionar';
+      text = E.routeName(r); sub = r.active ? 'En servicio · ' + r.frequency + ' salidas por sentido' : 'Sin servicio · pulsa para gestionar';
       at = this.lastPointer;
     } else if (this.hover.type === 'work') {
-      const job = state.projects.find(p => p.id === this.hover.id) || {id: this.hover.id}, w = this.workPoints.find(p => p.id === this.hover.id);
+      const job = I.constructionJobs(state).find(p => p.id === this.hover.id) || {id: this.hover.id}, w = this.workPoints.find(p => p.id === this.hover.id);
       text = this.workName(job); sub = 'Pulsa para ver la obra'; at = w ? [w.x, w.y] : null;
     } else if (this.hover.type === 'tramo') {
       const d = I.tramoDef(state, this.hover.id), st = state.infra.t[this.hover.id];
@@ -725,7 +788,7 @@ export class RailMap {
     this.cityPoints = [];
     const pulse = (Math.sin(t / 300) + 1) / 2;
     for (const ci of cities) {
-      if (!ci.pop && this.zoom < 2.6 && !ci.request && ci.status === 'off') continue;
+      if (!this.draft && !ci.pop && this.zoom < 2.6 && !ci.request && ci.status === 'off') continue;
       const p = this.project(ci.lon, ci.lat);
       if (!this.visible(p, 30)) continue;
       const base = ci.pop ? Math.max(5, Math.min(13, 3 + Math.sqrt(ci.pop) * .14)) : 4;
@@ -740,11 +803,11 @@ export class RailMap {
       for (let k = 0; k < (ci.station || 0); k++) { c.fillStyle = '#c98a1c'; c.beginPath(); c.arc(p[0] - 4 + k * 4, p[1] + r + 5, 1.8, 0, Math.PI * 2); c.fill(); }
       if (ci.pop >= 400) { c.fillStyle = ring; c.beginPath(); c.arc(p[0], p[1], r * .38, 0, Math.PI * 2); c.fill(); }
       if (!ci.pop && this.zoom >= 2.6) { c.font = '600 11px Figtree'; c.lineWidth = 3; c.strokeStyle = night > .5 ? 'rgba(10,15,30,.85)' : 'rgba(245,238,218,.92)'; c.strokeText(ci.name, p[0] + r + 4, p[1] + 4); c.fillStyle = night > .5 ? '#e5d6b4' : '#4b4234'; c.fillText(ci.name, p[0] + r + 4, p[1] + 4); }
-      if (ci.crowd) { // andén lleno: tres figuras
+      if (!this.draft && ci.crowd) { // andén lleno: tres figuras
         c.fillStyle = '#c23b2f';
         for (let k = 0; k < 3; k++) { const x = p[0] - r - 12 + k * 5, y = p[1] - 2; c.beginPath(); c.arc(x, y - 4, 1.8, 0, Math.PI * 2); c.fill(); c.fillRect(x - 1.6, y - 2, 3.2, 5); }
       }
-      if (ci.request) { // petición: chincheta con exclamación
+      if (!this.draft && ci.request) { // petición: chincheta con exclamación
         const y = p[1] - r - 16 - pulse * 3;
         c.fillStyle = '#c23b2f'; c.beginPath(); c.arc(p[0], y, 9, 0, Math.PI * 2); c.fill();
         c.beginPath(); c.moveTo(p[0] - 5, y + 6); c.lineTo(p[0], y + 13); c.lineTo(p[0] + 5, y + 6); c.fill();

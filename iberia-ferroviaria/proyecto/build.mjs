@@ -20,7 +20,7 @@ if (Object.keys(DIALOGUES).length !== DIALOGUE_CATALOGUE.length || DIALOGUE_CATA
 const baselineOrder = ['assets/geography.js', 'assets/railways.js', 'assets/timetable.js', 'assets/infra.js', 'data.js', 'story.js', 'schedule.js', 'infra.js', 'network.js',
   'induction.js', 'induction-runtime.js', 'encounters.js', 'tycoon.js', 'engine.js', 'operations.js', 'map-v3.js', 'train-art.js', 'train3d.js', 'city-art.js', 'assets/samples-index.js', 'music.js', 'assets/voices.js', 'assets/voice-dialogues.js', 'voice.js', 'dialogue-presentation.js', 'sfx.js', 'assets/portraits.js', 'faces.js', 'tycoon-ui.js', 'main-menu.js', 'induction-task-ui.js', 'app.js'];
 const optionalBefore = {'data.js': ['brands.js'], 'tycoon.js': ['marketplace.js'], 'engine.js': ['verdad.js', 'rescate-data.js', 'conexiones.js', 'tenfe.js', 'track-preview.js'], 'train3d.js': ['assets/train-photos.js'], 'main-menu.js': ['nueva-partida.js'],
-  'app.js': ['partidas-anteriores.js', 'conexiones-ui.js', 'tenfe-ui.js', 'train-refit.js']};
+  'app.js': ['narration-data.js','narration-runtime.js','partidas-anteriores.js', 'conexiones-ui.js', 'tenfe-ui.js', 'train-refit.js','lines.js','delegate.js','dispatch-ui.js','station-board.js']};
 const order = baselineOrder.flatMap(file => [...(optionalBefore[file] || []).filter(extra => fs.existsSync(path.join(dist, extra))), file]);
 
 function bundle(file) {
@@ -42,7 +42,9 @@ new Function(code); // validación sintáctica
 let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 let css = fs.readFileSync(path.join(dist, 'style-v3.css'), 'utf8') + '\n' + fs.readFileSync(path.join(dist, 'main-menu.css'), 'utf8') + '\n' + fs.readFileSync(path.join(dist, 'induction.css'), 'utf8');
 if (fs.existsSync(path.join(dist, 'marketplace.css'))) css += '\n' + fs.readFileSync(path.join(dist, 'marketplace.css'), 'utf8');
-css+='\n'+fs.readFileSync(path.join(dist,'train-refit.css'),'utf8');
+for(const file of ['train-refit.css','narration.css','control.css'])css+='\n'+fs.readFileSync(path.join(dist,file),'utf8');
+html=html.replace('<link rel="stylesheet" href="narration.css">','').replace('<link rel="stylesheet" href="control.css">','');
+code='globalThis.TENFE_RENFE='+fs.readFileSync(path.join(dist,'assets/renfe.json'),'utf8')+';\n'+code;
 
 const mime = {png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2'};
 css = css.replace(/url\('assets\/([^']+)'\)/g, (_, asset) => {

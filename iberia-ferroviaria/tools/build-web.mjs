@@ -205,6 +205,10 @@ const narrationNames=new Map(catalogue.characters.map(c=>[c.id,c.name]));
 for(const row of narration.rows){catalogue.rows.push({...row,name:narrationNames.get(row.person),emotion:catalogue.emotions?.[row.mood]||row.mood});catalogue.audio[row.id]=narration.dialogues[row.id].url;}
 const pacoCount=recordings.filter(row=>row.person==='mayor').length;
 const assets=[...interiorAssets,...manufacturerAssets,...narration.assets];
+const renfeBytes=fs.readFileSync(path.join(editableProject,'dist','assets','renfe.json'));
+const renfe=JSON.parse(renfeBytes), renfeURL='assets/renfe-'+sha(renfeBytes).slice(0,12)+'.json';
+write(renfeURL,renfeBytes);
+assets.push({url:renfeURL,bytes:renfeBytes.length,sha256:sha(renfeBytes),kind:'renfe-gtfs'});
 // Rescate de Tenfe (4.0): imágenes con nombre fijo (assets/rescate/) y una grabación entera por diálogo con el SHA en el nombre.
 const rescue={photos:[],recordings:[],expectedDialogues:0};
 for(const [sub,kind] of [['rescate','rescue-photo'],['rescate-voces','rescue-recording']]){
@@ -239,6 +243,23 @@ if(fs.existsSync(rescueVoiceManifest)){
 }
 const photoAssets=new Map();
 const manufacturerLogoAssets=new Map();
+const artworkURLs=new Set();
+function publishArt(encoded,kind){
+  const bytes=Buffer.from(encoded,'base64'),digest=sha(bytes),url='assets/arte/'+kind+'-'+digest.slice(0,12)+'.jpg';
+  assert(bytes.length>0&&bytes.toString('base64')===encoded,'exact JPG bytes');
+  if(!artworkURLs.has(url)){
+    write(url,bytes);artworkURLs.add(url);
+    assets.push({url,bytes:bytes.length,sha256:digest,kind});
+  }
+  return url;
+}
+function externalizePortraits(script){
+  const marker='// ---- assets/portraits.js\n',start=script.indexOf(marker),end=script.indexOf('\n// ---- ',start+marker.length);
+  assert(start>=0&&end>start,'bounded module for portraits');
+  const module=script.slice(start,end).replace(/data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})/g,
+    (_,encoded)=>publishArt(encoded,'portrait'));
+  return script.slice(0,start)+module+script.slice(end);
+}
 function externalizeTrainPhotos(script){
   const marker='// ---- assets/train-photos.js\n';
   const start=script.indexOf(marker);if(start===-1)return script;
@@ -286,11 +307,17 @@ function publishSource(entry,kind){
     let script=bytes.toString('utf8');
     script=oneReplace(script,'__WEB_DIALOGUES__',JSON.stringify(dialogues),'one complete web recording map');
     script=oneReplace(script,'__WEB_PREVIEW_LABEL__',gameLabel,'one generated game label');
-    script=externalizeTrainPhotos(script);
+    script=oneReplace(script,"'assets/renfe.json'",JSON.stringify(renfeURL),'one on-demand timetable URL');
+    script=externalizePortraits(externalizeTrainPhotos(script));
     script=externalizeManufacturerLogos(script);
     const interiorURLs=Object.fromEntries(interiorAssets.filter(row=>row.kind==='generated-train-interior').map(row=>[row.url,row.url+'?v='+row.sha256.slice(0,12)]));
     script='globalThis.TENFE_INTERIOR_IMAGES='+JSON.stringify(interiorURLs)+';\n'+script;
     new vm.Script(script,{filename:entry.filename});bytes=Buffer.from(script);
+  }
+  if(kind==='game'&&entry.filename.endsWith('.css')){
+    const css=bytes.toString('utf8').replace(/data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})/g,
+      (_,encoded)=>publishArt(encoded,'scene').slice('assets/'.length));
+    bytes=Buffer.from(css);
   }
   if(entry.filename.endsWith('.js'))new vm.Script(bytes.toString('utf8'),{filename:entry.filename});
   const name='assets/'+entry.filename.replace(/\.(js|css)$/, '-'+sha(bytes).slice(0,12)+'.$1');
@@ -311,7 +338,9 @@ assert(!/<base\b/i.test(gameHTML+listeningHTML),'all asset URLs use the document
 assert.equal((listeningHTML.match(/<audio\b/g)||[]).length,1,'one native listening player');
 write('index.html',gameHTML);write('dialogos.html',listeningHTML);
 write('.nojekyll','');
-const release={schema:1,version:'6.6.0',status:partial?'partial-preview':'complete-catalogue',
+const release={schema:1,version:'7.0.0',
+  timetable:{url:renfeURL,dates:renfe.dates,stations:renfe.stations.length,journeys:renfe.journeys.map(rows=>rows.length),sources:renfe.sources,license:'Renfe Operadora CC BY 4.0'},
+  status:partial?'partial-preview':'complete-catalogue',
   availableWholeDialogues:available,expectedWholeDialogues:412,pendingWholeDialogues:pending,pacoWholeDialogues:pacoCount,
   sourceFrozenHTMLs:{gameSHA256:sourceRelease.gameSourceSHA256,listeningSHA256:sourceRelease.listeningSourceSHA256},
   sourceManifestSHA256:sha(manifestBytes),sourceCatalogueSHA256:sourceRelease.sourceCatalogueSHA256,

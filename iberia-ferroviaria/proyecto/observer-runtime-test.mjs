@@ -41,7 +41,7 @@ for(const phase of ['planning','running','review']){
   $:id=>id==='daybar'?bar:id==='timelineCanvas'?canvas:{open:false},
   document:{body:{dataset:{sky:'day'}},addEventListener:(_type,listener)=>{seekListener=listener;}},
   spawnArrivals(){simulationEvents++;},checkIncidents(){simulationEvents++;},checkSurgeEvents(){simulationEvents++;},finishDay(){finishEvents++;},
-  renderClock(){},renderCoach(){},checkMusicMood(){},renderDrawer(){},renderInspector(){},renderHud(){},renderMission(){},render(){},
+  renderClock(){},renderBoard(){},renderCoach(){},checkMusicMood(){},renderDrawer(){},renderInspector(){},renderHud(){},renderMission(){},render(){},
   toast(){},intro(){},showDecision(){},dayReport(){},resetToday(){},networkKey(){},seenIncidents:new Set(),screen:null,inspect:null,sfx:{play(){}},
  });
  vm.runInContext(functions+'\n'+seek+'\n'+publicMinute+'\nplay(); frame(1100);',context);

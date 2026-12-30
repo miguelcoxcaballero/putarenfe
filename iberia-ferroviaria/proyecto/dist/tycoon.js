@@ -48,6 +48,12 @@ const readyRoute=(s,r)=>r&&!r.cut&&[I.PROFILES.ave,I.PROFILES.alvia,I.PROFILES.h
 /** Una sola fórmula para reservar material, tanto al firmar un contrato como al abrir el servicio. */
 export function requiredUnits(s,r,m,frequency){
  const path=I.plan(s,r.via,I.profileOf(m));
+ if(r.designed){
+  // At each terminus the opposite train can be reused after a 20 minute turn.
+  const run=path.minutes+Math.max(0,r.via.length-2)*2;
+  const interval=frequency>1?(r.last-r.first)/(frequency-1):Infinity;
+  return 2*Math.min(frequency,Math.max(1,Math.ceil((run+20)/Math.max(1,interval))));
+ }
  if(r.real){const slow=bound(path.ok&&r.minutes?path.minutes/r.minutes:1,.8,1.35);return Math.max(1,Math.ceil(r.peak*Math.min(1,frequency/r.baseFrequency)*1.12*slow));}
  const minutes=path.ok?path.minutes:r.km/1.5,interval=15/Math.max(1,frequency-1),cycle=(minutes/60+.6)*2;
  return Math.max(m.family==='Regional'?1:2,Math.ceil(cycle/Math.max(.1,interval)));
@@ -171,7 +177,7 @@ export function tick(s,observations=null){
  const targets={government:s.satisfaction*.8+(s.last.net>0?15:-20),treasury:s.last.net>0?75:s.cash<100?15:35,staff:60+(s.maintenance-1)*35-(on('outsource')?24:0)-(ratio<1?25:0),riders:s.satisfaction+(on('refund')?8:0)-(on('dynamic')?8:0),territory:Math.min(90,45+active.length*.8+(s.tenfe?active.filter(r=>r.via.some(n=>['sor','ter','bad','san','lug','jae'].includes(n))).length*3:0))};
  for(const k of Object.keys(GROUPS))t.groups[k]=bound(t.groups[k]*.96+targets[k]*.04);
  if(t.groups.territory<25&&s.month%6===0)for(const p of s.projects)if(!p.done)p.due++;
- t.dismissal=t.groups.government<15?t.dismissal+1:0;if(t.mode==='campaign'&&t.dismissal>=6){s.ended=true;s.ending='dismissed';}
+ t.dismissal=t.groups.government<15?t.dismissal+1:0;if(t.mode==='campaign'&&!(s.tenfe?.game&&s.tenfe.difficulty==='relajada')&&t.dismissal>=6){s.ended=true;s.ending='dismissed';}
  if(s.month%6===0){
   t.markets={};for(const r of active)if(marketEntry(s,r)!==null){const cheap=Math.max(9,r.km*.065),challenged=r.fare<=cheap*1.05; t.markets[r.id]={month:s.month,lowgo:challenged?'capacity':r.fare>cheap*1.45?'price':'hold',rossa:challenged?'quality':r.frequency>6?'capacity':'hold'};}
  }

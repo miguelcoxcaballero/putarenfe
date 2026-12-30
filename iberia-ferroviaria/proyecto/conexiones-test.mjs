@@ -34,7 +34,7 @@ assert(s.tenfe.game.event);const frozen=JSON.stringify(s);assert.equal(E.step(s)
 const reload=E.validateSave(JSON.parse(frozen));assert.equal(reload.tenfe.game.event.id,s.tenfe.game.event.id);assert.deepEqual(reload.tenfe.game.deck,s.tenfe.game.deck);
 const event=s.tenfe.game.event.id;J.decide(s,event,0);assert.throws(()=>J.decide(s,event,0),'la misma decisión no paga dos veces');assert(E.validateSave(s));
 const photoNames=fs.readdirSync('./dist/assets/rescate').filter(x=>x.endsWith('.webp')).map(x=>x.slice(0,-5)).sort();
-assert.equal(photoNames.length,63);assert.deepEqual(Object.keys(J.PHOTO_ROLES).sort(),photoNames,'las 63 fotos tienen función jugable, sin retirar eventos');
+assert.equal(photoNames.length,67);assert.deepEqual(Object.keys(J.PHOTO_ROLES).sort(),photoNames,'las 67 fotos tienen función jugable, sin retirar eventos');
 const toured=fresh(8);const seen=new Set();toured.cash=10000;
 for(let i=0;i<J.EVENTS.length;i++){close(toured);assert(!seen.has(toured.tenfe.game.event.id));seen.add(toured.tenfe.game.event.id);assert(E.validateSave(toured));}
 assert.equal(seen.size,J.EVENTS.length);assert.equal(toured.tenfe.elections.length,2);assert(toured.tenfe.elections.every(x=>x.month%12===0));
@@ -52,7 +52,7 @@ const busy=fresh(9);busy.cash=10000;busy.tenfe.milestones=['andenes'];
 for(const id of ['control','taller','teruel'])J.startMega(busy,id);assert.throws(()=>J.startMega(busy,'monumento'));assert(E.validateSave(busy));
 for(const corrupt of [false,true]){const x=fresh(33);x.cash=10000;if(corrupt)x.tenfe.game.tech=['contabilidad'];const cash=x.cash;J.shortcut(x);assert.equal(x.cash-cash,corrupt?60:45);J.legalDefence(x);assert.throws(()=>J.legalDefence(x));for(let i=0;i<15;i++)close(x);assert.equal(x.tenfe.scandal,null);assert(x.tenfe.game.news.some(n=>n.image==='juzgado'));assert(E.validateSave(x));}
 const invalid=JSON.parse(frozen);invalid.tenfe.game.deck=['evento-falso'];assert.throws(()=>E.validateSave(invalid));
-console.log('✓ Conexiones: red y reglas desde turno 1, 63 ilustraciones activas, mazo guardado sin repeticiones, elecciones, laboratorio, pactos, cuadrillas, consecuencias y 27 configuraciones de vía.');
+console.log('✓ Conexiones: red y reglas desde turno 1, 67 ilustraciones activas, mazo guardado sin repeticiones, elecciones, laboratorio, pactos, cuadrillas, consecuencias y 27 configuraciones de vía.');
 
 {
  // A real campaign can be completed without inventing money, votes or unlocks.

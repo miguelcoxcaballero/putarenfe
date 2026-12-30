@@ -38,7 +38,7 @@ import {MODEL, CITY} from './data.js';
           {id:'f'+s.nextId++,model:'r599',qty:6,condition:70,born:2009,origin:'Parque regional heredado'});
       }
     }
-    if(options.rules==='conexiones'){J.begin(s);T.offer(s);}
+    if(options.rules==='conexiones'){J.begin(s,options);T.offer(s);}
     return s.tenfe;
   }
   export function support(s) {

@@ -41,7 +41,7 @@ export function quote(s,id,desired){
 }
 export function start(s,E,id,desired){
  E.ensurePlaying(s);const q=quote(s,id,desired);
- if(s.tenfe?.game&&s.projects.filter(p=>!p.done).length+s.tenfe.megas.filter(p=>p.due).length>=3)throw Error('Las tres cuadrillas están ocupadas.');
+ if(s.tenfe?.game&&I.occupiedCrews(s)>=3)throw Error('Las tres cuadrillas están ocupadas.');
  E.spend(s,q.cost);
  const affected=s.routes.filter(r=>r.active&&E.routeUses(s,r,id)),job='w-configuration-'+id+'-'+s.nextId++;
  s.projects.push({id:job,type:'tramo',work:'configuration',target:id,configuration:q.after,closes:q.closes,started:s.month,due:s.month+q.months,originalDue:s.month+q.months,cost:q.cost,done:false,delay:0});

@@ -1,10 +1,19 @@
-# Tenfe · Conexiones
-
-**Versión 6.3.1: fotos de fabricantes corregidas y nuevo menú de inicio.** Las mejores mecánicas de Rescate y La herencia funcionan juntas desde el primer turno: una red propia de conexiones, cinco retos simultáneos, sucesos ilustrados y elecciones cada 12 turnos.
+# Iberia Ferroviaria · Tenfe 7.0
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Reglas y mapa](docs/CONEXIONES.md) · [Auditorio](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html)
 
-El mapa geográfico de la península conserva toda la red, ciudades pulsables, relieve y capas técnicas. Los trenes se desplazan por las vías según la jornada simulada; el zoom y el encuadre actúan sobre ese mismo mapa. Conecta capitales y territorios con AVE, Alvia y regionales. Ajusta frecuencias y tarifas, atiende incidencias en jornadas simuladas o delega la operación del turno. El consejo, los rivales, los pactos y los grandes proyectos están disponibles desde el comienzo.
+Dirige una compañía ferroviaria española desde **enero de 2022** u **octubre de 2026**. Cada turno es un mes. «A tu ritmo» permite seguir construyendo aunque pierdas las elecciones. «Con desafío» exige renovar el mandato.
+
+## Tu primera línea
+
+1. En el mapa, pulsa **Crear línea** o la tecla **L**. Marca Madrid, Segovia y Valladolid en ese orden, o utiliza el ejemplo del editor.
+2. Elige trenes, nombre, color, precio, primera y última salida y frecuencia. Comprueba el margen previsto y las unidades libres. Abrir el servicio cuesta 4 M€.
+3. Usa la vista previa para ver los trenes sin gastar días. **Operar día** abre una jornada con incidencias. **Delegar** simula hasta doce meses y devuelve las decisiones, las cuentas y las aperturas.
+4. Consulta **Obras** para seguir Pajares y la Y vasca. En **Proyectos** puedes financiar corredores o marcar los dos extremos de una vía nueva. Los megaproyectos admiten continuidad automática.
+
+**Horarios** busca trenes directos en 1.502 estaciones de Renfe. Son 16.045 circulaciones en tres fechas de referencia, con detalle de paradas. Los recorridos compatibles se pueden usar como plantilla. El menú **Ver los trenes** abre directamente el mapa de AVE y Alvia sin consumir turnos. [Consulta las fechas y el alcance de los datos](docs/CONEXIONES.md#horarios-y-realismo).
+
+## Objetivos
 
 Completa cinco retos de fiabilidad, cobertura, rentabilidad, compromisos y construcción; gana dos mandatos para completar la partida. Después puedes continuar ampliando la red. Tres cuadrillas, dos pactos y recursos de investigación limitan qué puedes encargar a la vez.
 
@@ -26,18 +35,20 @@ El progreso se guarda en el navegador y origen actuales. Exporta desde Guardar p
 
 La fuente editable vive en `proyecto/dist/`. `conexiones.js` define las reglas nuevas; `tenfe.js` conecta la progresión al motor común; `partidas-anteriores.js` convierte guardados. Los datos e imágenes de Rescate se usan en Conexiones. Sus antiguos motor e interfaz independientes se conservan para migración y pruebas.
 
-Desde `proyecto/`:
+Ejecuta estas comprobaciones desde `proyecto/`.
 
 ```sh
+npm install --no-save --package-lock=false playwright@1.56.1
 npm test
 npm run web:build
-npm install --no-save --package-lock=false playwright@1.56.1
 npx playwright install --with-deps chromium
+npm run director-ui
+npm run menu-ui
 node mapa-voces-ui-test.mjs
 npm run conexiones-ui
 ```
 
-GitHub Actions ejecuta las regresiones del motor, las reglas nuevas y el recorrido de Chromium sobre la web compilada, con pantallas de 1440 y 390 píxeles. Guarda capturas y un informe en el artefacto `tenfe-qa`. Solo conserva la publicación reconstruida cuando pasan las comprobaciones. `release.json` recoge los archivos publicados y sus SHA-256.
+El recorrido de dirección prueba la selección de paradas sobre el mapa, la edición, el guardado, el uso de horarios, las obras, la delegación y la operación diaria a 1440 y 390 píxeles. Para guardar capturas, define `GAME_QA_OUT`. El fichero `release.json` identifica cada recurso de la versión por su SHA-256.
 
 La aplicación de Renfe sigue en la raíz del repositorio.
 
@@ -49,9 +60,7 @@ Las fotografías seleccionadas y sus autores están en [interiores-referenciados
 
 ### Menú de inicio
 
-La portada utiliza una fotografía real de un AVE serie 103 en Paracuellos de la Ribera, de David Gubler (CC BY-SA 3.0), guardada en el proyecto e incluida en la publicación. La navegación vertical da prioridad a Continuar, con Nueva partida, Cargar partida, Opciones, Cómo jugar y Ver los trenes. Carga de archivos, ajustes y nueva partida comparten el fondo y los controles. La confirmación evita sustituir el guardado por accidente. Las opciones respetan el teclado y la reducción de movimiento.
-
-La procedencia está registrada en `proyecto/dist/assets/menu-paracuellos-provenance.json`; la atribución y licencia están enlazadas en el menú. La imagen conserva CC BY-SA 3.0. El panorama ilustrado anterior y las fotos de los sucesos permanecen en el proyecto.
+Las flechas de la portada alternan dos paisajes ilustrados y una fotografía del AVE serie 103 en Paracuellos de la Ribera, de David Gubler (CC BY-SA 3.0). La atribución se muestra al seleccionar la fotografía. Su procedencia está registrada en `proyecto/dist/assets/menu-paracuellos-provenance.json`.
 
 `npm run menu-ui` comprueba la portada, carga, ajustes, dificultad, confirmación y continuidad de las partidas en escritorio y móvil, y guarda capturas en el artefacto de Actions.
 

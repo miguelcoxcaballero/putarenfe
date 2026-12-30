@@ -1,6 +1,16 @@
 # Publicación en GitHub Pages
 
-## Entrega 4.0 · Rescate de Tenfe
+## Entrega 7.0 · Iberia Ferroviaria
+
+Desde `proyecto/`, ejecuta `npm test` y `npm run web:build`. Con Playwright y Chromium instalados, ejecuta `npm run director-ui`, `npm run menu-ui`, `npm run conexiones-ui` y `node mapa-voces-ui-test.mjs` sobre la publicación generada. El constructor solo comprueba los ficheros y la sintaxis. Las pruebas de navegador se ejecutan por separado.
+
+Se publica el catálogo GTFS comprimido en formato JSON mediante una URL con huella de contenido. Los datos locales ya permiten reconstruir la web. Para renovar el catálogo con nuevos ZIP de Renfe ejecuta `python3 tools/import_renfe.py google_transit.zip fomento_transit.zip --dates AAAA-MM-DD AAAA-MM-DD AAAA-MM-DD` desde `proyecto/`, actualiza las fechas de referencia y verifica el resultado con `node service-game-test.mjs`. Conserva los ZIP fuera de Git. El manifiesto identifica la fuente, la fecha y la huella de cada archivo original.
+
+El juego carga los horarios y las muestras musicales bajo demanda. Las ilustraciones externas se guardan con su huella en `assets/arte/`. Se conserva la colección de voces compartida con el auditorio. Después de publicar, comprueba que el `release.json` remoto coincide con el local y ejecuta `node ../tools/verify-pages.mjs` desde `proyecto/`.
+
+## Historial
+
+### Entrega 4.0 · Rescate de Tenfe
 
 La 4.0 añade el modo Rescate de Tenfe sin tocar el catálogo de 412 diálogos ni su manifiesto aceptado. `tools/build-web.mjs` copia además `proyecto/dist/assets/rescate/` (imágenes con nombre fijo) y `proyecto/dist/assets/rescate-voces/` (una grabación entera por diálogo del rescate), comprueba que cada nombre lleva el principio de su SHA-256, los registra en `release.json` (`rescue` y `assets`) y añade esos diálogos a la sala de escucha con las mismas URL que usa el juego. Las fotos de BCBB y Dörfler son `assets/rescate/tren-bcbb.webp` y `tren-dorfler.webp`; mientras falten, Trenespop enseña las series 103 y 120.
 

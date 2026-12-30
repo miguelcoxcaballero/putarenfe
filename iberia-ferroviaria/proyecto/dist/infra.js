@@ -107,9 +107,40 @@ export function tramoDef(s, id) { return TRAMO[id] || customTramos(s).find(t => 
 export function tramoState(s, id) { return s.infra.t[id]; }
 export const hasChanger = (s, node) => s.infra.c.includes(node);
 
+// Public works have their own funding. Past opening dates come from the track
+// catalogue. Future dates and the phase percentages are scenario assumptions.
+export const PUBLIC_PLAN = [
+  {id:'ext-platform', name:'Plasencia — Badajoz', start:'2018-01-01', date:'2022-07-19'},
+  {id:'burgos-av', name:'Venta de Baños — Burgos', start:'2015-01-01', date:'2022-07-21'},
+  {id:'murcia-av', name:'Elche — Murcia', start:'2017-01-01', date:'2022-12-20'},
+  {id:'pajares', name:'Variante de Pajares', start:'2004-01-01', date:'2023-11-29'},
+  {id:'ext-power', name:'Electrificación de Extremadura', start:'2021-01-01', date:'2023-12-14'},
+  {id:'almeria', name:'LAV Murcia — Almería', start:'2019-01-01', date:'2028-12-01', forecast:true},
+  {id:'basque', name:'Y vasca', start:'2006-01-01', date:'2030-12-01', forecast:true},
+];
+const monthOf = date => (+date.slice(0,4)-2022)*12 + +date.slice(5,7)-1;
+export function publicWorks(s) {
+  if (!s.tenfe?.game) return [];
+  // Respect an existing player contract, including delays and previously paid work.
+  return PUBLIC_PLAN.filter(item => !s.projects.some(p => p.id === item.id)).map(item => {
+    const segments = TRAMOS.filter(t => item.forecast ? t.plan === item.id : t.hist?.some(([date]) => date === item.date));
+    const advance = item.forecast ? (s.tenfe.game.advances?.[item.id] || 0) : 0;
+    const due = monthOf(item.date) - advance;
+    const date = advance ? new Date(Date.UTC(2022,due,1)).toISOString().slice(0,10) : item.date;
+    const done = segments.every(t => item.forecast ? s.infra.t[t.id].b : s.infra.h.includes(t.id+'@'+date));
+    return {...item,date,due,advance,done,started:monthOf(item.start),type:'public',
+      segments:segments.map(t => t.id), km:Math.round(segments.reduce((sum,t) => sum + t.km,0))};
+  });
+}
+export function constructionJobs(s) {
+  return [...publicWorks(s), ...s.projects];
+}
+export function occupiedCrews(s) {
+  return s.projects.filter(p=>!p.done).length + (s.tenfe?.megas.filter(p=>p.due).length || 0);
+}
+
 /** Aplica las obras históricas cuya fecha ya ha llegado. Devuelve los titulares nuevos. */
 export function applyHistoric(s, date) {
-  if(s.tenfe?.game)return [];
   const news = new Set();
   for (const d of TRAMOS) for (const [when, ch] of d.hist || []) {
     const key = d.id + '@' + when;
@@ -118,13 +149,22 @@ export function applyHistoric(s, date) {
     const st = s.infra.t[d.id];
     if ('built' in ch) st.b = ch.built;
     if (ch.gauge) st.g = ch.gauge;
-    if (ch.elec) st.e = ch.elec;
-    if (ch.speed) st.v = ch.speed;
+    if (ch.elec && st.e === 'no') st.e = ch.elec;
+    if (ch.speed) st.v = Math.max(st.v, ch.speed);
     if (ch.changer) for (const n of [d.a, d.b]) if (NODES[n].changerName && !s.infra.c.includes(n)) s.infra.c.push(n);
     news.add(when);
   }
-  if (news.size) s.infra.ver++;
-  return [...news].sort().map(w => HISTORY[w] || ['Nueva infraestructura', '']);
+  const reports = [...news].sort().map(w => HISTORY[w] || ['Nueva infraestructura', '']);
+  for (const job of publicWorks(s)) {
+    if (!job.forecast || job.done || date < job.date) continue;
+    for (const id of job.segments) {
+      if (!s.infra.t[id].b) s.infra.done.lav += TRAMO[id].km;
+      s.infra.t[id].b = true;
+    }
+    reports.push([job.name+' en servicio', 'Apertura simulada · '+job.km+' km de vía estándar a 25 kV. Ya puedes crear líneas.']);
+  }
+  if (reports.length) s.infra.ver++;
+  return reports;
 }
 
 /** Tramos cortados por una obra de cambio de ancho en curso. */
@@ -213,7 +253,7 @@ function search(s, way, prof, relaxed, short = false) {
   for (const st of steps) {
     if (st.change) { changes.push(st.change); minutes += CHANGE_MINUTES; if (st.fault) faults.push(st.fault); continue; }
     const d = tramoDef(s, st.tramo);
-    tramos.push({id: st.tramo, rev: st.rev});
+    tramos.push({id: st.tramo, rev: st.rev, elapsed: minutes+st.minutes});
     km += d.km; minutes += st.minutes;
     faults.push(...st.faults);
   }

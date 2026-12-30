@@ -1,3 +1,7 @@
+import * as Board from './station-board.js';
+import * as Lines from './lines.js';
+import * as Dispatch from './dispatch-ui.js';
+import * as Delegate from './delegate.js';
 import * as N from './narration-runtime.js';
 import {brandLogo} from './brands.js';
 import * as J from './conexiones.js';
@@ -7,7 +11,7 @@ import * as Refits from './train-refit.js';
 import {INDUCTION_STAGES} from './induction.js';
 import {dialogueHtml} from './dialogue-presentation.js';
 import {freshInduction, note, stageChecks, readyInduction, inductionBriefing, inductionFeedbackLine, canInductionAnswer, restoreInductionHandoff} from './induction-runtime.js';
-import {menuHTML, menuScreenHTML, menuLoadHTML} from './main-menu.js';
+import {menuHTML, menuScreenHTML, menuLoadHTML, changeScene, emblem} from './main-menu.js';
 import {STARTS, newGameHTML, normalizeSeed, seedFromCode, randomSeedCode, seedCodeOf, overwrittenBy} from './nueva-partida.js';
 import * as U from './tenfe.js';
 import * as TenfeUI from './tenfe-ui.js';
@@ -38,7 +42,7 @@ const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const n = (x, d = 0) => Number(x || 0).toLocaleString('es-ES', {maximumFractionDigits: d, minimumFractionDigits: d});
 const money = x => n(x, Math.abs(x) < 10 ? 2 : 1) + ' M€', signed = x => (x >= 0 ? '+' : '') + money(x);
-const when=month=>state.tenfe?.game?'Turno '+Math.max(1,month-state.tenfe.game.origin+1):E.dateOf(month);
+const when=month=>E.dateOf(month);
 const clock = O.clockText;
 const KEY = 'iberia-ferroviaria-v2';
 const SPEEDS = [[2, '1×'], [6, '3×'], [20, '10×'], [60, '30×']];
@@ -76,10 +80,12 @@ const PAGES = {network: 'Red', fleet: 'Flota', finance: 'Dinero', story: 'Despac
 // Secciones antiguas que ahora son pestañas de una de las cinco páginas.
 const ALIASES = {ops:['network','netView','ops'],works:['network','netView','works'],timetables: ['network', 'netView', 'timetables'], market: ['fleet', 'fleetTab', 'market'], archive: ['press', 'pressTab', 'journal']};
 
+let observingFromMenu=false, observerType='L';
+let draft=null, controlSmall=false, previewMinute=590, previewMotion=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let linePicking=null,savedError='',menuOpen=true,np=null; // np: pantalla «Nueva partida» abierta (arranque, maqueta, semilla, confirmación)
 let state = E.initialState(), saved = null, screen = null, inspect = null, playing = false, speedIndex = 1, layer = 'network';
 let lastTick = 0, lastPanel = 0, lastTimeline = 0, observerMinute = 480, seenIncidents = new Set(), alertTimer = null, toastTimer = null;
-let ui = {routeTab: 'all', routeStatus: 'all', routeQuery: '', netView: 'routes', ttType: null, ttStation: '', ttLine: '', ttHour: 6, fleetTab: 'fleet', refitView: 'workshop', worksTab: 'conv', officeTab: 'tycoon', autoPause: true};
+let ui = {routeTab: 'all', routeStatus: 'all', routeQuery: '', netView: 'routes', ttType: null, ttStation: '', ttLine: '', ttHour: 6, fleetTab: 'fleet', refitView: 'workshop', worksTab: 'running', officeTab: 'tycoon', autoPause: true};
 const freshMarketFilters = () => ({query: '', state: 'all', delivery: 'all', maker: 'all', family: 'all', sort: 'recommended', favorites: false, route: ''});
 ui.market = freshMarketFilters();
 ui.progressTab='campaign';ui.pressTab='paper';
@@ -94,20 +100,20 @@ function realTrips(type) {
     label: (t.bus ? 'Bus ' : '') + S.lineCode(t.line) + (t.number ? ' ' + t.number : ''), name: S.STATIONS[t.stations[0]].name + ' → ' + S.STATIONS[t.stations.at(-1)].name}))};
   return realCache.trips;
 }
-const dayType = () => O.dayKind(state);
+const dayType = () => layer==='real'?observerType:O.dayKind(state);
 function plan() { return O.servicePlan(state); }
 function currentMinute() {
   const op = state.ops;
   if (layer === 'real') return observerMinute;
   if (op.phase === 'running') return op.minute;
   const b = O.dayBounds(plan());
-  return op.phase === 'review' ? (op.last?.last ?? b.last) : b.first;
+  return op.phase === 'review' ? (op.last?.last ?? b.last) : previewMinute;
 }
 function viewTrips() {
   if (layer === 'real') return realTrips(dayType());
-  return state.ops.phase === 'running' ? plan() : [];
+  return !draft && !linePicking && (state.ops.phase === 'running'||state.ops.phase==='planning'&&state.started) ? plan() : [];
 }
-function networkKey() { return state.routes.filter(r => r.active).map(r => r.id + r.frequency + r.fleet).join('|') + '#' + layer + '#' + state.infra.ver + '#' + state.projects.filter(p => !p.done).length; }
+function networkKey() { return state.routes.filter(r => r.active).map(r => r.id + r.frequency + r.fleet + r.color + r.via.join(',')).join('|') + '#' + layer + '#' + state.infra.ver + '#' + state.projects.filter(p => !p.done).length; }
 let netKey = networkKey();
 let lastBackgroundMapFrame=0;
 const map = new RailMap($('map'), {
@@ -120,9 +126,15 @@ const map = new RailMap($('map'), {
   getViewport: () => {
     const hud=document.querySelector('.hud').getBoundingClientRect(),day=$('daybar').getBoundingClientRect(),mission=$('mission').getBoundingClientRect();
     const mobile=innerWidth<=760;
-    return {left:mobile?12:mission.right+20,right:innerWidth-20,top:Math.max(hud.bottom+14,mobile?mission.bottom+16:96),bottom:day.top-16};
+    const panel=$(draft?'linePlanner':'control')?.getBoundingClientRect(),hasPanel=!!panel?.width;
+    const left=mobile?10:Math.max(mission.right,hasPanel?panel.right:0)+16;
+    const top=Math.max(hud.bottom+12,mobile?Math.max(mission.bottom,hasPanel&&!draft?panel.bottom:0)+8:92);
+    const bottom=draft?(mobile?panel.top-6:innerHeight-12):(day.top||innerHeight)-10;
+    const inspector=$('inspector').getBoundingClientRect();
+    const right=inspector.width&&!mobile?Math.max(left+150,inspector.left-15):innerWidth-(mobile?12:38);
+    return {left,right,top,bottom:linePicking?innerHeight-(mobile?155:115):bottom};
   },
-  getView: () => ({mode: layer === 'real' ? 'real' : 'campaign', trips: viewTrips(), minute: currentMinute(), date: O.dayDate(state), dayType: dayType(), networkKey: netKey}),
+  getView: () => ({mode: layer === 'real' ? 'real' : 'campaign', trips: viewTrips(), minute: currentMinute(), date: layer==='real'?new Date(Date.UTC(2026,9,({L:14,S:17,D:18})[observerType])):O.dayDate(state), dayType: dayType(), networkKey: netKey}),
   onPick: hit => pick(hit),
   getCities: () => mapCities(),
   getPopups: () => popups,
@@ -168,7 +180,7 @@ function speakIn(root, person, where) {
 }
 function renderMusicButton() {
   document.querySelectorAll('[data-action="audio-activate"]').forEach(el => {
-    el.textContent = music.ctx?.state === 'running' && !music.needsRestart ? 'Reactivar sonido' : 'Activar sonido';
+    (el.querySelector('span')||el).textContent = music.ctx?.state === 'running' && !music.needsRestart ? 'Reactivar sonido' : 'Activar sonido';
   });
   const b = $('musicBtn'); if (!b) return;
   b.innerHTML = `${icon('music')}<span>${music.enabled ? 'Música' : 'Silencio'}</span>`;
@@ -226,6 +238,7 @@ function musicDialog(refresh = false) {
 // ------------------------------------------------------------ utilidades de UI
 function toast(text,options={}) { return narrator.toast(text,{action:messageAction,...options}); }
 function autosave(announce = false) {
+  if(observingFromMenu)return false;
   try { state.savedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(state)); saved = state; if (announce) toast('Partida guardada en este navegador.'); return true; }
   catch { if (announce) toast('El navegador no permite guardar aquí. Exporta la partida.'); return false; }
 }
@@ -262,8 +275,8 @@ const faceStyle = (person, mood = 'happy') => `background-image:url('${faceURL(p
 function chip(text, color) { return `<span class="chip" style="background:${esc(color)}">${esc(text)}</span>`; }
 /** Producto de la relación: el de su tren o, si está cerrada, el mejor que permite la red. */
 function familyOf(r) { return E.product(state, r) || E.bestProduct(state, r); }
-function routeColor(r) { return FAMILY_COLOR[familyOf(r)] || '#8a7c69'; }
-function routeChip(r) { const f = familyOf(r); return chip(f || 'Sin vía', FAMILY_COLOR[f] || '#8a7c69'); }
+function routeColor(r) { return r.color || FAMILY_COLOR[familyOf(r)] || '#8a7c69'; }
+function routeChip(r) { const f = familyOf(r); return chip(f || 'Sin vía', r.color || FAMILY_COLOR[f] || '#8a7c69'); }
 function routeName(r) { return r.name || E.routeName(r); }
 function statusOf(r) {
   if (r.active) return ['on', 'En servicio'];
@@ -305,7 +318,7 @@ function mapCities() {
     const c = CITY[id];
     if (!c) continue;
     const routes = E.cityRoutes(state, id), active = routes.filter(r => r.active).length;
-    if (!routes.length && !E.cityPopulation(id)) continue;
+    if (!routes.length && !E.cityPopulation(id)&&!CITIES.some(c=>c.id===id)) continue;
     const crowd = routes.some(r => r.active && E.metrics(state, r).occupancy > .93);
     const request = (state.requests || []).some(q => q.city === id) || liveSurges().some(x => x.city === id);
     list.push({id, name: c.name, lon: c.lon, lat: c.lat, pop: E.cityPopulation(id), total: routes.length, active,
@@ -315,7 +328,7 @@ function mapCities() {
   return (cityCache = {key, list}).list;
 }
 function liveSurges() { const op = state.ops; return op.phase === 'running' ? (op.surges || []).filter(x => !x.done && !x.failed && op.minute >= x.at - 30) : []; }
-function otherEnd(r, id) { const o = r.ends.find(c => c !== id) || r.ends[0]; return CITY[o]?.name || o; }
+function otherEnd(r, id) { if(r.designed&&!r.ends.includes(id))return r.ends.map(c=>CITY[c].name).join(' ↔ '); const o = r.ends.find(c => c !== id) || r.ends[0]; return CITY[o]?.name || o; }
 function nearCity(st, c) { return Math.hypot((st.lon - c.lon) * 85, (st.lat - c.lat) * 111) < 18; }
 
 // ------------------------------------------------------------ viajeros e ingresos de la jornada
@@ -417,7 +430,17 @@ function cityInspector() {
   const incidents = state.ops.incidents.filter(x => routes.some(r => r.id === x.route) && m >= x.at && !state.ops.resolved.includes(x.trip));
   const active = routes.filter(r => r.active);
   const monthly = active.reduce((v, r) => v + E.metrics(state, r).net, 0), pax = active.reduce((v, r) => v + E.metrics(state, r).passengers, 0);
-  const deps = plan().filter(t => t.dep >= m - 1 && routes.some(r => r.id === t.route) && (t.trip ? nearCity(S.STATIONS[t.trip.stations[0]], c) : t.ends?.[0] === id || (t.coords && Math.hypot(t.coords[0][0] - c.lon, t.coords[0][1] - c.lat) < .2))).slice(0, 6);
+  const deps=plan().flatMap(t=>{
+    if(t.calls){
+      const call=t.calls.slice(0,-1).find(x=>x.id===id);
+      return call?[{...t,dep:call.dep}]:[];
+    }
+    if(t.trip){
+      const j=t.trip.stations.slice(0,-1).findIndex(i=>nearCity(S.STATIONS[i],c));
+      return j<0?[]:[{...t,dep:t.trip.times[j*2+1]}];
+    }
+    return t.coords&&Math.hypot((t.coords[0][0]-c.lon)*85,(t.coords[0][1]-c.lat)*111)<10?[t]:[];
+  }).filter(t=>t.dep+(t.delay||0)>=m-1).sort((a,b)=>a.dep-b.dep).slice(0,12);
   const cards = routes.map(r => {
     const max = E.maxFrequency(r), unlocked = E.isUnlocked(state, r), mt = r.active ? E.metrics(state, r) : null, official = r.real ? S.routeStats(r.id, 'L')?.trips || 0 : 0;
     const pct = r.active ? r.frequency / max * 100 : 0;
@@ -429,6 +452,7 @@ function cityInspector() {
       <div class="conn-actions">${r.active ? `<button class="round" data-action="freq-down" data-id="${r.id}" aria-label="Menos trenes" ${r.frequency <= 1 ? 'disabled' : ''}>−</button><button class="round plus" data-action="freq-up" data-id="${r.id}" aria-label="Más trenes" ${r.frequency >= max ? 'disabled' : ''}>+</button>` : unlocked && !r.cut ? `<button class="btn small primary" data-action="open-route" data-id="${r.id}" ${state.ended ? 'disabled' : ''}>Abrir · 4 M€</button>` : ''}<button class="btn small ghost" data-action="route" data-id="${r.id}">Detalles</button></div></div>`;
   }).join('');
   const body = `<div class="city-hero">${citySkyline(id, c.name, pop || 30, level, light, m)}<div class="city-title"><span>${pop ? (pop >= 1000 ? n(pop / 1000, 1) + ' millones de habitantes' : n(pop) + ' mil habitantes') : 'Localidad'}</span><h2>${esc(c.name)}</h2></div></div>
+  <div class="toolbar city-design">${state.started&&CITIES.some(city=>city.id===id)?`<button class="btn primary" data-action="plan-line" data-city="${id}">Crear línea desde aquí</button>`:''}<button class="btn" data-action="board-open" data-city="${id}">Horarios</button></div>
   <div class="city-stats"><div><b>${active.length}/${routes.length}</b><span>conexiones</span></div><div><b>${n(pax / 30)}</b><span>viajeros/día</span></div><div><b class="${monthly >= 0 ? 'pos' : 'neg'}">${signed(monthly)}</b><span>al mes</span></div></div>
   ${incidents.map(x => `<div class="req red"><b>${incidentGlyph(x)} ${esc(x.reason)}</b><span>${esc(routeName(state.routes.find(r => r.id === x.route)))} · demora ${x.delay} min</span><div class="actions">${O.responsesFor(state, x).map(([k, v]) => `<button class="btn small ${k === 'team' ? 'primary' : ''}" data-action="respond" data-id="${x.trip}" data-option="${k}" ${k === 'ownbus' && !O.hasBuses(state) ? 'disabled' : ''}>${esc(v.label)}</button>`).join('')}</div></div>`).join('')}
   ${surges.map(x => `<div class="req gold"><b>${glyph('bolt')} ${esc(x.reason)}</b><span>Refuerza la conexión con ${esc(otherEnd(state.routes.find(r => r.id === x.route), id))} hasta ${x.need} salidas antes de las ${clock(x.until)}.</span><em>+${n(x.bonus * 1000)} mil €</em></div>`).join('')}
@@ -586,11 +610,91 @@ function renderCoach(){
 }
 
 // ------------------------------------------------------------ selección en el mapa
+// The editor lives outside the save. Painting the map only updates its draft.
+function closePlanner(refresh=true) {
+  draft=null;map.draft=null;
+  document.body.classList.remove('planning-line');
+  $('linePlanner').hidden=true;
+  $('linePlanner').innerHTML='';
+  if(refresh){render();map.reset();}
+}
+function openPlanner(id='',via=[],overrides={}) {
+  if(!state.started||state.ended)return toast('Empieza una partida para crear líneas.');
+  if(state.ops.phase==='running')return toast('Termina la jornada para modificar el plan.');
+  if(tut)return toast('Pausa la guía para diseñar tus propias líneas.');
+  pause();closeModal();screen=null;inspect=null;linePicking=null;
+  map.selected=null;map.selectedTrain=null;map.selectedCity=null;map.follow=false;
+  draft={...Lines.draftFor(state,id,via),...overrides};
+  document.body.classList.add('planning-line');
+  setLayer('network');render();renderPlanner();map.reset();
+}
+function renderPlanner(scrollToLast=false){
+  if(!draft)return;
+  let q=null,error='';
+  if(draft.via.length>=2){
+    try{q=Lines.preview(state,draft);}catch(e){error=e.message;}
+  }
+  const el=$('linePlanner'),scroll=el.querySelector('.lp-scroll')?.scrollTop||0;
+  el.hidden=false;
+  el.innerHTML=Dispatch.plannerHTML(state,draft,q,error);
+  const body=el.querySelector('.lp-scroll');
+  body.scrollTop=scroll;
+  if(scrollToLast&&$('lpCity'))body.scrollTop=Math.max(0,$('lpCity').offsetTop-body.offsetTop-body.clientHeight+60);
+  map.draft={via:[...draft.via],color:draft.color,coords:q?.lot.path.ok?I.pathCoords(state,q.lot.path):[],valid:!!q?.lot.path.ok};
+  map.dirty=true;
+}
+function appendStop(id){
+  if(!draft)return;
+  if(!CITIES.some(c=>c.id===id))return toast('Elige una ciudad de la lista.');
+  if(draft.via.includes(id))return toast('Esa ciudad ya está en el itinerario.');
+  if(draft.via.length>=Lines.MAX_STOPS)return toast('Máximo de diez paradas.');
+  sfx.play('pickCity');draft.via.push(id);renderPlanner(true);
+}
+function submitPlanner(){
+  if(!draft)return;
+  try{
+    const edit=!!draft.id,route=Lines.commit(state,draft);
+    closePlanner(false);netKey=networkKey();map.dirty=true;
+    afterCityAction();autosave();render();map.reset();selectRoute(route.id,false);
+    sfx.result(true);toast(edit?'Horario actualizado.':'Línea inaugurada. Pulsa Operar día para ver los trenes.');
+  }catch(e){sfx.result(false);toast(e.message,{error:true});}
+}
+function openNetwork(view){
+  closeModal();screen='network';ui.netView=view;inspect=null;
+  map.selected=null;map.selectedTrain=null;map.follow=false;
+  render();const body=$('drawer').querySelector('.body');if(body)body.scrollTop=0;
+}
+function advanceMonths(count){
+  try{
+    const run=Delegate.advance(state,count);
+    state=run.state;resetToday();seenIncidents=new Set();inspect=null;screen=null;
+    map.selected=null;map.selectedTrain=null;map.follow=false;
+    map.dirty=true;cityCache.key=null;netKey=networkKey();
+    autosave();render();sfx.result(true);
+    showModal(Dispatch.reportHTML(state,run.report,p=>map.workName(p)),'single');
+  }catch(error){sfx.result(false);closeModal();toast(error.message,{error:true});}
+}
+function workFunding(id){
+  try{
+    const q=E.priorityQuote(state,id);
+    showModal(`<div class="content"><div class="kicker">Refuerzo de obra</div><h1>${esc(map.workName(q.job))}</h1><p>Un aporte de ${q.cost} M€ adelanta la fecha prevista de ${when(q.job.due)} a <strong>${when(q.due)}</strong>. Podrás reforzar esta obra una sola vez.</p><div class="actions"><button class="btn primary" data-action="confirm-early" data-id="${id}" ${state.cash<q.cost?'disabled':''}>Reforzar · ${q.cost} M€</button><button class="btn" data-action="close-modal">Cancelar</button></div></div>`,'single');
+  }catch(error){toast(error.message);}
+}
+
 function pick(hit) {
-  if(linePicking&&hit?.type==='city'){
-    if(!linePicking.length){linePicking.push(hit.id);toast('Origen elegido. Pulsa la ciudad de destino.');return;}
-    if(linePicking[0]===hit.id){toast('Elige otra ciudad para el destino.');return;}
-    const origin=linePicking[0];linePicking=null;newLineDialog();$('lineA').value=origin;$('lineB').value=hit.id;updateLineQuote();return;
+  if(observingFromMenu){
+    if(hit?.type==='city'){
+      board={...Board.defaults(),from:CITY[hit.id].name,to:'',day:({L:0,S:1,D:2})[observerType]};
+      pause();openNetwork('timetables');return;
+    }
+    if(hit&&!['train','station'].includes(hit.type))return;
+  }
+  if(draft){if(hit?.type==='city')appendStop(hit.id);return;}
+  if(linePicking){
+    if(hit?.type!=='city'||!CITIES.some(c=>c.id===hit.id))return;
+    if(linePicking.includes(hit.id))return;
+    if(linePicking.length===2)linePicking.pop();
+    linePicking.push(hit.id);sfx.play('pickCity');renderTrackPicking();return;
   }
   sfx.play(!hit ? (inspect ? 'deselect' : 'tick') : {route: 'pickRoute', city: 'pickCity', train: 'pickTrain', station: 'pickStation', work: 'pickWork', tramo: 'pickRoute', node: 'pickStation'}[hit.type] || 'tap', {i: hashOf(hit?.id ?? '')});
   if (!hit) { if (inspect) { inspect = null; map.selected = null; map.selectedTrain = null; map.selectedCity = null; map.selectedTramo = null; map.follow = false; renderInspector(); } return; }
@@ -608,7 +712,7 @@ function pick(hit) {
 function selectRoute(id, zoom = true) {
   if(id==='madrid-salamanca')tutorialMark('salamanca');
   inspect = {type: 'route', id}; map.selectedTrain = null; map.follow = false; screen = null;
-  map.focus(id, zoom); renderNav(); $('drawer').classList.add('hidden'); renderInspector();
+  renderNav(); $('drawer').classList.add('hidden');renderInspector();map.focus(id,zoom);
 }
 
 // ------------------------------------------------------------ reloj de la jornada
@@ -616,6 +720,10 @@ function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(250, t - (lastTick || t)); lastTick = t;
   const op = state.ops;
+  if(!playing && layer==='network' && op.phase==='planning' && !linePicking && previewMotion && !menuOpen && !tut && !screen && (!inspect||inspect.type==='train'&&map.follow) && !draft && !$('modal').open){
+    previewMinute+=dt*.003;
+    if(previewMinute>Math.max(1440,O.dayBounds(plan()).last))previewMinute=300;
+  }
   if (playing) {
     const rate = SPEEDS[speedIndex][0] * dt / 1000;
     if (layer === 'real') {
@@ -642,13 +750,12 @@ function play() {
   if (!state.started) return intro();
   if (state.ended) return toast('Tu mandato ha terminado.');
   E.revalidateScene(state);
-  if(state.tenfe?.game?.event){ui.tycoonTab='agenda';screen='story';render();return toast('Resuelve el suceso antes de iniciar otra jornada.');}
-  if (E.pendingDecision(state)) return showDecision();
+  if (!state.tenfe?.game&&E.pendingDecision(state)) return showDecision();
   if ($('modal').open) return;
   const op = state.ops;
   if (op.phase === 'review') return dayReport();
   if (op.phase === 'planning' && layer !== 'real') { try { O.startDay(state); seenIncidents = new Set(); resetToday(); netKey = networkKey(); } catch (e) { sfx.play('error'); return toast(e.message); } }
-  playing = true; renderDaybar();
+  playing = true; renderDaybar();renderHud();renderBoard();
 }
 function pause() { playing = false; renderDaybar(); }
 function checkIncidents() {
@@ -725,13 +832,16 @@ function renderBoard(){
  // The geographic canvas is the playable map in every layer.
  $('network-board')?.remove();
  $('map').style.visibility='';
+ const panel=$('control');
+ panel.hidden=!!(draft||menuOpen||tut||!state.started||layer==='real'||linePicking);
+ if(!panel.hidden)panel.innerHTML=Dispatch.controlHTML(state,controlSmall,routeColor);
 }
 function renderHud(){
   const b=E.balance(state),kind=dayType();
   const brand=document.querySelector('.hud .brand span');if(brand)brand.textContent=state.tenfe?.game?'Conexiones · al mando de Tenfe':'Dirección de Tenfe';
   const long=O.dayDate(state).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-  $('date').textContent=state.tenfe?.game?'Turno '+J.turn(state)+' · tu red en marcha':state.ended&&state.ending==='2050'?'31 dic 2050':long[0].toUpperCase()+long.slice(1);
-  $('dateShort').textContent=state.tenfe?.game?'Turno '+J.turn(state):O.dayLabel(state);
+  $('date').textContent=state.ended&&state.ending==='2050'?'31 dic 2050':long[0].toUpperCase()+long.slice(1);
+  $('dateShort').textContent=O.dayLabel(state);
   const toPolls=state.tenfe?.game?Math.max(1,J.electionMonth(state)-state.month):99;
   $('dayKind').textContent=toPolls<=3?'Urnas en '+toPolls+(toPolls===1?' turno':' turnos'):'';
   renderObjective();
@@ -740,26 +850,31 @@ function renderHud(){
     ['punctual','Puntualidad',`${n(b.punctuality,0)}<small>%</small>`,b.punctuality>=85?'ok':'warn'],
     ['people','Apoyo',state.tenfe?`${n(U.forecast(state),0)}<small>%</small>`:`${n(state.satisfaction)}<small>%</small>`,(state.tenfe?U.forecast(state):state.satisfaction)>=50?'ok':'warn']
   ].map(([ic,k,v,cls])=>`<div class="res ${cls}" title="${k}">${glyph(ic)}<dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  document.querySelector('.hud .clock')?.classList.toggle('hidden',state.ops.phase!=='running');
+  document.querySelector('.hud .clock')?.classList.toggle('hidden',state.ops.phase!=='running'&&layer!=='real');
   renderClock();
 }
 
 function renderObjective(){
   let el=$('objective');
   if(!el){el=document.createElement('div');el.id='objective';el.className='objective';document.querySelector('.hud .when')?.after(el);}
-  if(!state.started){el.innerHTML='';return;}
+  if(!state.started||observingFromMenu){el.innerHTML='';return;}
   const g=state.tenfe?.game,done=g?g.challenges.length:0;
-  const head=tut?`Guía ${tut.step+1}/${TOUR_STEPS.length}`:`Turno ${g?J.turn(state):state.month+1}`;
-  const goal=tut?TOUR_STEPS[tut.step].title:(state.tenfe?U.nextAction(state).label:'Abrir agenda');
-  el.innerHTML=`<button class="objective-main" data-action="${tut?'tutorial-focus':'tenfe-next'}" aria-label="Objetivo: ${esc(goal)}"><small>${esc(head)}</small><strong>${esc(goal)}</strong></button>${g?`<button class="objective-goals" data-action="navigate" data-screen="progress" aria-label="${done} de 5 retos cumplidos"><i style="--p:${done*20}%"></i>${done}/5</button>`:''}`;
+  const head=tut?`Guía ${tut.step+1}/${TOUR_STEPS.length}`:`${O.dayLabel(state)} · T${g?J.turn(state):state.month+1}`;
+  const active=state.ops.phase==='running'&&layer!=='real'&&!tut;
+  const goal=active?`${plan().filter(t=>t.dep<=state.ops.minute&&t.arrival>state.ops.minute).length} en marcha · ${today.trains} llegadas`:tut?TOUR_STEPS[tut.step].title:(state.tenfe?U.nextAction(state).label:'Abrir agenda');
+  el.innerHTML=`<button class="objective-main" data-action="${active?'navigate':tut?'tutorial-focus':'tenfe-next'}" ${active?'data-screen="ops"':''} aria-label="Objetivo: ${esc(goal)}"><small>${esc(head)}</small><strong>${esc(goal)}</strong></button>${g?`<button class="objective-goals" data-action="navigate" data-screen="progress" aria-label="${done} de 5 retos cumplidos"><i style="--p:${done*20}%"></i>${done}/5</button>`:''}`;
 }
 function renderClock() {
   const m = currentMinute(), d = O.daylight(state, m);
   $('clock').textContent = clock(m);
+  if($('previewClock'))$('previewClock').textContent=clock(m);
+  const slider=$('previewTime');
+  if(slider&&slider!==document.activeElement)slider.value=Math.round(m);
   const night = d.night > .55;
   if ((document.body.dataset.sky === 'night') !== night) document.body.dataset.sky = night ? 'night' : 'day';
 }
 function renderNav() {
+  document.body.classList.toggle('panel-open',!!screen);
   const pending = state.ops.incidents.filter(x => state.ops.minute >= x.at && !state.ops.resolved.includes(x.trip)).length;
   const direction = state.started && !state.ended ? directionCount(state) : 0;
   $('navigation').innerHTML = Object.entries(PAGES).map(([k, name]) => `<button class="${screen === k ? 'active' : ''}" data-action="navigate" data-screen="${k}" aria-label="${name}" ${screen === k ? 'aria-current="page"' : ''}>${icon(k)}<span>${name}</span>${k === 'network' && pending ? `<span class="badge">${pending}</span>` : ''}</button>`).join('') +
@@ -809,15 +924,24 @@ function renderDaybar() {
   const op = state.ops, trips = plan(), b = O.dayBounds(trips);
   const observer = layer === 'real';
   const delegationHint=state.ended?'El mandato ha terminado.':E.pendingDecision(state)?'Hay una decisión pendiente. Resuélvela antes de delegar el mes.':'Liquida el resto del mes y avanza obras, formación y encargos con cuentas reales.';
-  const primary = op.phase === 'planning' ? ['day-start', 'Comienza la jornada'] : op.phase === 'running' ? ['day-end', 'Hasta el último tren'] : ['day-review', 'Ver parte del día'];
+  const primary = op.phase === 'planning' ? ['day-start', 'Operar día'] : op.phase === 'running' ? ['day-end', 'Fin del día'] : ['day-review', 'Ver parte del día'];
   const running=op.phase==='running'||observer;
-  const close=op.phase !== 'running' && !observer ? `<button class="btn ${op.phase==='planning'?'':'primary'}" data-action="skip-month" title="${delegationHint}" ${state.ended?'disabled':''}>${state.tenfe?.game?'Cerrar turno':'Cerrar el mes'}</button>` : '';
+  const close=op.phase !== 'running' && !observer ? `<button class="btn ${op.phase==='planning'?'':'primary'}" data-action="skip-month" title="${delegationHint}" ${state.ended?'disabled':''}>Cerrar mes</button>${state.tenfe?.game&&!tut?`<button class="btn delegate" data-action="delegate" ${state.ended?'disabled':''}>Delegar »</button>`:''}` : '';
   $('daybar').classList?.toggle('compact',!running);
-  $('daybar').innerHTML = running ? `${observer ? '<div class="turn"><small>Observación del horario real</small></div>' : ''}<div class="timeline" id="timeline" title="${observer ? 'Pulsa para cambiar la hora de observación' : 'Ritmo del día'}"><canvas id="timelineCanvas"></canvas></div>
+  $('daybar').innerHTML = running ? `${observer ? `<button class="btn" data-action="go-map">${state.started?'Mi red':'Menú'}</button><button class="btn" data-action="board-open">Horarios</button><div class="turn" aria-label="Observación del horario real"><small>AVE y Alvia · ${{L:14,S:17,D:18}[dayType()]} oct 2026</small><b id="previewClock">${clock(currentMinute())}</b></div>` : ''}<div class="timeline" id="timeline" title="${observer ? 'Pulsa para cambiar la hora de observación' : 'Ritmo del día'}"><canvas id="timelineCanvas"></canvas></div>
   <div class="controls"><div class="speed" role="group" aria-label="Velocidad">${SPEEDS.map(([, label], i) => `<button class="${i === speedIndex ? 'active' : ''}" data-action="speed" data-id="${i}">${label}</button>`).join('')}</div>
   <button class="play" data-action="play" aria-label="${playing ? 'Pausar' : 'Reproducir'}">${playing ? '❚❚' : '▶'}</button>
   ${observer ? '' : `<button class="btn primary" data-action="${primary[0]}">${primary[1]}</button>`}</div>`
-  : `<div class="controls"><button class="btn ${op.phase==='planning'?'primary':''}" data-action="${primary[0]}">${primary[1]}</button>${close}</div>`;
+  : `${op.phase==='planning'&&!tut?`<button class="rc-preview" data-action="preview-toggle" title="La vista previa no consume días ni dinero" aria-label="${previewMotion?'Pausar':'Animar'} vista previa"><span>${previewMotion?'Ⅱ':'▷'} Vista previa</span><b id="previewClock">${clock(currentMinute())}</b></button><input type="range" id="previewTime" min="240" max="${Math.max(1440,b.last)}" value="${Math.round(previewMinute)}" step="1" title="Hora de la vista previa" aria-label="Hora de la vista previa">`:''}<div class="controls"><button class="btn ${op.phase==='planning'?'primary':''}" data-action="${primary[0]}">${primary[1]}</button>${close}</div>`;
+  if(observer&&typeof observerType!=='undefined'){
+    $('daybar').classList.add('observation');
+    const turn=$('daybar').querySelector('.turn');
+    if(turn)turn.innerHTML=`<select id="observerDay" aria-label="Día de observación">${Object.entries({L:'Mié 14',S:'Sáb 17',D:'Dom 18'}).map(([id,label])=>`<option value="${id}" ${observerType===id?'selected':''}>${label} oct 2026</option>`).join('')}</select><strong id="previewClock">${clock(currentMinute())}</strong>`;
+  }else $('daybar').classList?.remove('observation');
+  if(observer&&typeof observingFromMenu!=='undefined'&&observingFromMenu){
+    const back=$('daybar').querySelector('[data-action="go-map"]');
+    if(back)back.textContent='Menú';
+  }
   drawTimeline();
 }
 function drawTimeline() {
@@ -887,6 +1011,7 @@ function renderDrawer(resetScroll = false) {
   const [head, body] = pages[screen]();
   el.classList.toggle('trenespop-drawer', screen === 'fleet' && ui.fleetTab === 'market');
   el.innerHTML = head + `<div class="body">${body}</div>`;
+  if(screen==="network"&&ui.netView==="timetables"&&board.mode==="renfe")updateStationResults();
   el.querySelectorAll('table').forEach(table=>{
     if(table.querySelectorAll('thead th').length<4)return;
     const wrap=document.createElement('div');wrap.className='table-scroll';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabla desplazable; usa las flechas para ver todas las columnas');table.before(wrap);wrap.appendChild(table);
@@ -911,7 +1036,7 @@ function planRows(trips, m) {
   return trips.map(t => {
     const r = state.routes.find(r => r.id === t.route);
     const code = t.line !== undefined && t.line !== null ? S.lineCode(t.line) : (r ? familyOf(r) || r.code : 'R');
-    return {time: clock(t.dep), id: t.id, dest: String(t.name || '').split('→').at(-1).trim(), product: t.bus ? 'BUS' : code, color: t.bus ? '#c98a1c' : '#82155b', number: t.number || '', obs: m < t.dep ? (t.delay > 5 ? '+' + t.delay + ' min' : 'En hora') : m < t.arrival ? 'En marcha' : 'Salido', late: t.delay > 5};
+    return {time: clock(t.dep), id: t.id, dest: String(t.name || '').split('→').at(-1).trim(), product: t.bus ? 'BUS' : code, color: t.bus ? '#c98a1c' : t.color||'#82155b', number: t.number || t.label?.split(' ').at(-1) || '', obs: m < t.dep ? (t.delay > 5 ? '+' + t.delay + ' min' : 'En hora') : m < t.arrival ? 'En marcha' : 'Salido', late: t.delay > 5};
   });
 }
 function opsPage() {
@@ -939,8 +1064,9 @@ function opsPage() {
 }
 
 function networkPage() {
-  const q = ui.routeQuery.toLowerCase();
-  const all = state.routes.filter(r => !q || (routeName(r) + ' ' + (familyOf(r) || '')).toLowerCase().includes(q));
+  const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const q = norm(ui.routeQuery.trim());
+  const all = state.routes.filter(r => !q || norm(routeName(r)+' '+(familyOf(r)||'')+' '+r.via.map(id=>CITY[id]?.name||'').join(' ')).includes(q));
   const kindOf = r => workOn(r) || r.cut ? 'works' : r.active ? 'active' : statusOf(r)[0] === 'blocked' ? 'blocked' : 'closed';
   const groups = [['active', 'En servicio', 'Trenes que ya circulan. Añade o quita salidas con + y −.'], ['closed', 'Por abrir', 'Hay vía y tren compatible: abrir cuesta 4 M€.'], ['works', 'Con obras', 'Cortadas o en mejora hasta que termine la obra.'], ['blocked', 'Sin vía posible', 'Falta ancho, catenaria o cambiador. Mira qué falta en la ficha.']];
   const counts = Object.fromEntries(groups.map(([k]) => [k, all.filter(r => kindOf(r) === k).length]));
@@ -956,11 +1082,11 @@ function networkPage() {
       : kind === 'blocked' ? `<button class="btn small" data-action="route" data-id="${r.id}">Qué falta</button>` : `<button class="btn small" data-action="route" data-id="${r.id}">Ver obra</button>`;
     return `<div class="svc ${kind}"><button class="svc-main" data-action="route" data-id="${r.id}"><span class="svc-chip">${routeChip(r)}</span><span class="svc-name">${esc(routeName(r))}</span><span class="svc-state">${state_}</span></button>${money_}<span class="svc-act">${act}</span></div>`;
   };
-  let body = `<div class="menu-tools">${chips}<input type="search" id="routeSearch" placeholder="Busca una ciudad" value="${esc(ui.routeQuery)}" aria-label="Buscar relación"><button class="btn" data-action="new-service" ${state.ended ? 'disabled' : ''}>＋ Relación nueva</button></div>`;
+  let body = `<div class="menu-tools">${chips}<input type="search" id="routeSearch" placeholder="Busca una ciudad" value="${esc(ui.routeQuery)}" aria-label="Buscar relación"><button class="btn" data-action="plan-line" ${state.ended ? 'disabled' : ''}>＋ Crear línea</button></div>`;
   let shown = 0;
   for (const [k, title, hint] of groups) {
     if (ui.routeStatus !== 'all' && ui.routeStatus !== k) continue;
-    const list = all.filter(r => kindOf(r) === k).sort((a, b) => b.real - a.real || (S.routeStats(b.id, 'L')?.trips || 0) - (S.routeStats(a.id, 'L')?.trips || 0));
+    const list = all.filter(r => kindOf(r) === k).sort((a, b) => Number(!!b.designed)-Number(!!a.designed) || b.real - a.real || (S.routeStats(b.id, 'L')?.trips || 0) - (S.routeStats(a.id, 'L')?.trips || 0));
     if (!list.length) continue;
     shown += list.length;
     body += `<div class="svc-group"><h2>${title}<span>${list.length}</span></h2><p>${hint}</p></div><div class="svc-list route-list">${list.map(row).join('')}</div>`;
@@ -988,7 +1114,28 @@ function officePage(){
   return [header('Decisiones y compromisos','Despacho'),menuTabs('story',tab)+body];
 }
 
-function timetablesPage() {
+let stationData=null, stationError=false, stationLoading=false;
+let board=Board.defaults(),boardRows=[];
+function loadStationData(){
+  if(stationLoading||stationData)return;
+  stationLoading=true;stationError=false;
+  Board.load().then(data=>{stationData=data;}).catch(()=>{stationError=true;}).finally(()=>{
+    stationLoading=false;
+    if(screen==='network'&&ui.netView==='timetables'&&board.mode==='renfe')renderDrawer();
+  });
+}
+function updateStationResults(recalculate=true){
+  const el=$('gtfsResults');if(!el||!stationData)return;
+  if(recalculate){boardRows=Board.find(stationData,board);board.limit=30;board.detail=null;}
+  el.innerHTML=Board.results(stationData,board,boardRows);
+}
+function timetablesPage(){
+  const nav=Board.toolbar(board.mode);
+  if(board.mode==='map')return ['',nav+mappedTimetables()[1]];
+  if(!stationData&&!stationError)loadStationData();
+  return ['',nav+Board.panel(stationData,board,stationError)];
+}
+function mappedTimetables() {
   const type = ui.ttType || dayType(), all = realTrips(type);
   const q = ui.ttStation.trim().toLowerCase();
   const fold = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), tokens = fold(q).split(/[^a-z0-9ñ]+/).filter(Boolean);
@@ -1044,20 +1191,13 @@ function marketPage(view) {
 }
 
 function worksPage() {
-  const tabs = [['conv', 'Vías y catenaria'], ['changers', 'Cambiadores'], ['projects', 'Alta velocidad nueva'], ['running', 'En marcha']];
-  const running = state.projects.filter(p => !p.done);
-  let body = `<div class="menu-tools">${filterChips('works-tab', tabs.map(([k, t]) => [k, t, k === 'running' ? running.length : 0]), ui.worksTab)}</div>`;
+  const tabs = [['running', 'Calendario'], ['projects', 'Proyectos'], ['conv', 'Vías y catenaria'], ['changers', 'Cambiadores']];
+  const running = I.constructionJobs(state).filter(p => !p.done);
+  let body = `<div class="menu-tools">${filterChips('works-tab',tabs.map(([k,t])=>[k,t,k==='running'?running.length:0]),ui.worksTab)}</div>`;
   if (ui.worksTab === 'running') {
-    body += running.length ? `<div class="rows">${running.map(p => {
-      const st = O.constructionStatus(state, p), name = p.type === 'upgrade' ? 'Mejora de servicio · ' + routeName(routeById(p.route)) : map.workName(p);
-      return `<div><span class="status works"></span><div><h3>${esc(name)}</h3><p>${p.type === 'tramo' ? esc(I.WORKS[p.work].label) + ' · ' : ''}${st.stage} · fin previsto ${when(p.due)}${p.delay ? ' · +' + p.delay + ' meses' : ''}</p><div class="bar gold" style="margin-top:8px"><span style="width:${st.progress * 100}%"></span></div></div><button class="btn small" data-action="visit-work" data-id="${p.id}">Ver</button></div>`;
-    }).join('')}</div>` : '<div class="empty">No hay ni una máquina trabajando. Adif lo agradece.</div>';
-  } else if (ui.worksTab === 'projects') {
-    body += `<div class="rows">${PROJECTS.map(p => {
-      const job = state.projects.find(j => j.id === p.id), st = job ? O.constructionStatus(state, job) : null, km = I.TRAMOS.filter(t => t.plan === p.id).reduce((v, t) => v + t.km, 0);
-      return `<div><span class="status ${job ? (job.done ? 'on' : 'works') : 'off'}"></span><div><h3>${esc(p.name)}</h3><p>${esc(p.region)} · ${n(km)} km · ${esc(p.desc)}</p>${job ? `<div class="bar gold" style="margin-top:8px"><span style="width:${st.progress * 100}%"></span></div><p class="small">${job.done ? 'En servicio' : st.stage + ' · ' + n(st.progress * 100) + ' % · fin previsto ' + when(job.due)}</p>` : `<p class="small muted">${p.duration} meses de obra, nunca antes de ${p.earliest}.</p>`}</div>
-      <div style="text-align:right;white-space:nowrap">${job ? `<button class="btn small" data-action="visit-work" data-id="${p.id}">Ver</button>` : `<strong>${money(p.cost)}</strong><br><button class="btn small primary" data-action="project" data-id="${p.id}" ${state.ended ? 'disabled' : ''}>Financiar</button>`}</div></div>`;
-    }).join('')}</div><div class="toolbar"><button class="btn primary" data-action="new-line" ${state.ended ? 'disabled' : ''}>Trazar una línea propia</button></div>`;
+    body+=Dispatch.workList(state,p=>map.workName(p));
+  } else if(ui.worksTab==='projects'){
+    body+=Dispatch.projects(state);
   } else if (ui.worksTab === 'changers') {
     const nodes = Object.values(I.NODES).filter(nd => state.infra.c.includes(nd.id) || I.changerPossible(state, nd.id) || state.projects.some(p => !p.done && p.type === 'changer' && p.target === nd.id));
     body += `<p class="small">Un Alvia solo cambia de ancho donde hay cambiador. Sin él, se queda mirando la vía de enfrente.</p><div class="rows">${nodes.sort((a, b) => a.name.localeCompare(b.name)).map(nd => {
@@ -1125,6 +1265,7 @@ function archivePage() {
 
 // ------------------------------------------------------------ inspector
 function renderInspector() {
+  map.selectedWork=inspect?.type==='work'?inspect.id:null;
   const el = $('inspector');
   renderMission();
   if (!inspect) { el.classList.add('hidden'); map.selected = null; map.selectedCity = null; return; }
@@ -1157,12 +1298,18 @@ function routeInspector() {
   const unlocked = E.isUnlocked(state, r), [cls, label] = statusOf(r), work = workOn(r), stats = r.real ? S.routeStats(r.id, dayType()) || S.routeStats(r.id, 'L') : null, o = E.routeOptions(state, r);
   const lots = state.fleet.filter(f => f.qty > 0), compatible = lots.filter(f => E.canRun(state, r, MODEL[f.model]));
   const maxF = E.maxFrequency(r), freq = r.active ? r.frequency : Math.max(1, Math.round(maxF * (r.real ? .5 : .25)));
-  const todays = r.real ? S.thin(S.routeTrips(dayType(), r.id), r.active ? Math.min(1, r.frequency / r.baseFrequency) : 1) : [];
+  const todays = r.real ? (r.active ? S.serviceTrips(dayType(),r) : S.routeTrips(dayType(),r.id)) : [];
   const m = E.metrics(state, r), bitension = o.ave.ok && !I.plan(state, r.via, I.PROFILES.ave25).ok;
   let body = `<p><span class="status ${work ? 'works' : cls}">${work ? 'Con obras · ' + O.constructionStatus(state, work).stage : label}</span></p>
-  <dl class="figures"><div><dt>Horario oficial</dt><dd>${r.real ? n(stats?.trips || 0) : '—'}</dd><em>${r.real ? 'circulaciones · ' + S.DAY_TYPES[dayType()].toLowerCase() : 'sin horario: lo pones tú'}</em></div><div><dt>Longitud</dt><dd>${n(r.km)} km</dd></div>${r.real ? `<div><dt>Trayecto</dt><dd>${clock(r.minutes).replace(/^0/, '')} h</dd></div><div><dt>Pico</dt><dd>${r.peak}</dd><em>trenes a la vez</em></div>` : ''}</dl>
+  <dl class="figures"><div><dt>${r.real?'Referencia Renfe':'Horario propio'}</dt><dd>${r.real?n(stats?.trips||0):r.active?plan().filter(t=>t.route===r.id).length:'—'}</dd><em>${r.real?'circulaciones · oct 2026':r.active?'circulaciones hoy':'sin salidas'}</em></div><div><dt>Longitud</dt><dd>${n(r.km)} km</dd></div>${r.real ? `<div><dt>Trayecto</dt><dd>${clock(r.minutes).replace(/^0/, '')} h</dd></div><div><dt>Pico</dt><dd>${r.peak}</dd><em>trenes a la vez</em></div>` : ''}</dl>
   <h2 class="section">Qué puede circular</h2><div class="options">${optionRow(bitension ? 'AVE bitensión' : 'AVE', o.ave)}${optionRow('Alvia', o.alvia)}${optionRow('Alvia híbrido', o.hybrid)}</div>
   ${r.real ? `<h3>Salidas a lo largo del día ${r.active ? '(tu oferta)' : '(horario oficial)'}</h3>${hourHistogram(todays.map(t => ({dep: t.start})), currentMinute())}` : ''}`;
+  if(r.designed){
+    const service=plan().filter(t=>t.route===r.id);
+    body=`<div class="design-detail" style="--ink:${r.color}"><b>${r.via.map(c=>esc(CITY[c].name)).join(' → ')}</b><p>${r.frequency} salidas por sentido · ${n(r.fare,1)} €</p>
+      ${service.length?[0,1].map(dir=>`<div class="my-service"><small>Desde ${esc(CITY[r.ends[dir]].name)}</small><div>${service.filter(t=>t.direction===dir).map(t=>`<button type="button" data-action="show-trip" data-id="${t.id}" title="Ver tren · llegada ${clock(t.arrival)}">${clock(t.dep)}</button>`).join('')}</div></div>`).join(''):'<p>Sin salidas asignadas.</p>'}
+      <button class="btn primary" data-action="plan-line" data-id="${r.id}">Editar línea</button></div>`+body;
+  }
   if (r.cut) body += `<p class="callout red">Cortada mientras duren las obras de cambio de ancho.</p>`;
   if (!unlocked) body += `<p class="callout">Hoy no puede circular ningún tren por esta relación. Arregla lo que falta en <b>Obras</b>.</p><button class="btn" data-action="navigate" data-screen="works">Ir a Obras</button>`;
   else if (!r.cut) body += `<h2 class="section">Plan de servicio</h2><form id="routeForm">
@@ -1197,13 +1344,13 @@ function updatePreview() {
   out.innerHTML = `<strong>Previsión del plan</strong><br>${m.family} · ${units} tren${units === 1 ? '' : 'es'} necesario${units === 1 ? '' : 's'} · ${free} disponibles<br>${n(freq * 2)} circulaciones al día · ${n(b.passengers)} viajeros/mes · ocupación ${n(b.occupancy*100)} %<br><strong class="${b.net >= 0 ? 'pos' : 'neg'}">${signed(b.net)}/mes</strong>${r.active?` · variación ${signed(b.net-previous.net)}`:' · apertura 4 M€'}${reason?`<p class="preview-warning">${esc(reason)}</p>`:''}`;
 }
 function findTrip(id) {
-  return plan().find(t => t.id === id) || realTrips(dayType()).find(t => t.id === id) || (String(id).match(/^[LSD]\d+$/) ? realTrips(id[0]).find(t => t.id === id) : null);
+  return (layer==='real'?realTrips(dayType()):plan()).find(t=>t.id===id) || realTrips(dayType()).find(t => t.id === id) || (String(id).match(/^[LSD]\d+$/) ? realTrips(id[0]).find(t => t.id === id) : null);
 }
 function trainInspector() {
   const t = findTrip(inspect.id);
   if (!t) return null;
   const minute = currentMinute(), r = state.routes.find(r => r.id === t.route), line = t.line !== undefined && t.line !== null ? S.LINES[t.line] : null;
-  const color = FAMILY_COLOR[t.family] || line?.color || (r ? routeColor(r) : '#8a2a46');
+  const color = t.color || FAMILY_COLOR[t.family] || line?.color || (r ? routeColor(r) : '#8a2a46');
   let stops = '';
   if (t.trip) {
     const list = S.tripStops(t.trip, t.delay || 0);
@@ -1211,8 +1358,9 @@ function trainInspector() {
     list.forEach((s, j) => { if (minute >= s.arr) here = j; });
     stops = `<ul class="stops" style="--line-color:${color}">${list.map((s, j) => `<li class="${j < here ? 'past' : j === here ? 'here' : ''}"><time>${clock(j ? s.arr : s.dep)}</time><button class="dest" style="all:unset;cursor:pointer" data-action="station" data-id="${s.station.i}">${esc(s.station.name)}</button></li>`).join('')}</ul>`;
   }
+  if(t.calls?.length)stops=`<ul class="stops" style="--line-color:${color}">${t.calls.map((c,i)=>`<li class="${minute>c.dep?'past':minute>=c.arr?'here':''}"><time>${clock((i?c.arr:c.dep)+(t.delay||0))}</time><span class="dest">${esc(CITY[c.id].name)}${i&&i<t.calls.length-1?' · sale '+clock(c.dep+(t.delay||0)):''}</span></li>`).join('')}</ul>`;
   const pos = O.tripPosition(t, minute);
-  const where = pos?.broken ? 'Averiado en plena vía' : !pos ? (minute < t.dep ? 'Sale a las ' + clock(t.dep + (t.delay || 0)) : 'Ha llegado a destino') : t.trip ? (pos.stopped ? 'Detenido en ' + S.STATIONS[t.trip.stations[pos.at]].name : 'Hacia ' + S.STATIONS[t.trip.stations[pos.next]].name) : 'En marcha';
+  const where = pos?.broken ? 'Averiado en plena vía' : !pos ? (minute < t.dep ? 'Sale a las ' + clock(t.dep + (t.delay || 0)) : 'Ha llegado a destino') : t.trip ? (pos.stopped ? 'Detenido en ' + S.STATIONS[t.trip.stations[pos.at]].name : 'Hacia ' + S.STATIONS[t.trip.stations[pos.next]].name) : t.calls?.[pos.at]?(pos.stopped?'Detenido en '+CITY[t.calls[pos.at].id].name:'Hacia '+CITY[t.calls[pos.next].id].name):'En marcha';
   const body = `${breakdownPanel(t, minute)}<div class="train3d" data-train3d="${tripArtKey(t, r)}"></div>
   <dl class="figures"><div><dt>Estado</dt><dd style="font-size:17px">${esc(where)}</dd></div><div><dt>Retraso</dt><dd class="${t.delay > 5 ? 'neg' : 'pos'}">${t.delay ? '+' + t.delay + ' min' : 'En hora'}</dd></div></dl>
   <p class="small">${esc(t.model || (S.lineCode(t.line) === 'Alvia' ? 'Alvia' : 'AVE'))}${r ? ' · ' + esc(routeName(r)) : ''}${t.changes?.length ? ' · cambia de ancho en ' + esc(t.changes.map(x => I.NODES[x]?.name || x).join(', ')) : ''}</p>
@@ -1244,15 +1392,16 @@ function stationInspector() {
   return {kicker: 'Estación', title: esc(st.name), body};
 }
 function workInspector() {
-  const def = PROJECTS.find(p => p.id === inspect.id), job = state.projects.find(p => p.id === inspect.id);
+  const def = PROJECTS.find(p => p.id === inspect.id), job = I.constructionJobs(state).find(p => p.id === inspect.id);
   if (!def && !job) return null;
-  const st = job ? O.constructionStatus(state, job) : null, name = def?.name || map.workName(job);
-  const km = def ? I.TRAMOS.filter(t => t.plan === def.id).reduce((v, t) => v + t.km, 0) : job.type === 'tramo' || job.type === 'custom' ? I.tramoDef(state, job.target)?.km || 0 : 0;
-  const body = `<p>${esc(def?.desc || (job.type === 'tramo' ? I.WORKS[job.work].label : job.type === 'changer' ? 'Cambiador de ancho para los Alvia.' : job.type === 'custom' ? 'Línea nueva de alta velocidad: ancho estándar y 25 kV.' : ''))}</p>
-  ${job ? `<dl class="figures"><div><dt>Avance</dt><dd>${n(st.progress * 100)} %</dd></div><div><dt>Fin previsto</dt><dd style="font-size:17px">${when(job.due)}</dd></div>${km ? `<div><dt>Longitud</dt><dd>${n(km)} km</dd></div>` : ''}</dl><div class="bar gold"><span style="width:${st.progress * 100}%"></span></div>
-  <ul class="objectives">${O.STAGES.map((nm, i) => `<li class="${i < st.stageIndex ? 'done' : ''}"><i style="${i === st.stageIndex ? 'box-shadow:inset 0 0 0 2px var(--gold);background:rgba(240,181,68,.35)' : ''}"></i><span>${nm}</span><span class="small muted">${i < st.stageIndex ? 'Hecho' : i === st.stageIndex ? 'Ahora' : ''}</span></li>`).join('')}</ul>${job.delay ? `<p class="callout red">Va ${job.delay} meses tarde. Lo normal.</p>` : ''}`
-    : `<dl class="figures"><div><dt>Coste</dt><dd>${money(def.cost)}</dd></div><div><dt>Obra</dt><dd>${def.duration} meses</dd></div><div><dt>Longitud</dt><dd>${n(km)} km</dd></div></dl><button class="btn primary" data-action="project" data-id="${def.id}" ${state.ended ? 'disabled' : ''}>Financiar</button>`}
-  <div class="toolbar"><button class="btn small" data-action="visit-work" data-id="${inspect.id}">Acercar</button></div>`;
+  const st = job ? O.constructionStatus(state, job) : null, name = job?.name||def?.name||map.workName(job);
+  const km = job?.km || (def ? I.TRAMOS.filter(t => t.plan === def.id).reduce((v, t) => v + t.km, 0) : job.type === 'tramo' || job.type === 'custom' ? I.tramoDef(state, job.target)?.km || 0 : 0);
+  const body = `${job?.type==='public'?`<p class="callout">${job.forecast?'Previsión del juego':'Hito histórico'} · ${job.date.split('-').reverse().join('/')}<br>Financiación pública. Avanza con el calendario.</p>`:''}<p>${esc(def?.desc || (job.type === 'tramo' ? I.WORKS[job.work].label : job.type === 'changer' ? 'Cambiador de ancho para los Alvia.' : job.type === 'custom' ? 'Línea nueva de alta velocidad: ancho estándar y 25 kV.' : ''))}</p>
+  ${job ? `<dl class="figures"><div><dt>Avance</dt><dd>${n(st.progress * 100)} %</dd></div><div><dt>${job.done?"En servicio desde":"Fin previsto"}</dt><dd style="font-size:17px">${when(job.due)}</dd></div>${km ? `<div><dt>Longitud</dt><dd>${n(km)} km</dd></div>` : ''}</dl><div class="bar gold"><span style="width:${st.progress * 100}%"></span></div>
+  <ul class="objectives">${O.STAGES.map((nm, i) => `<li class="${i < st.stageIndex ? 'done' : ''}"><i style="${i === st.stageIndex ? 'box-shadow:inset 0 0 0 2px var(--gold);background:rgba(240,181,68,.35)' : ''}"></i><span>${nm}</span><span class="small muted">${i < st.stageIndex ? 'Hecho' : i === st.stageIndex ? 'Ahora' : ''}</span></li>`).join('')}</ul>${job.delay ? `<p class="callout red">Retraso acumulado de ${job.delay} meses.</p>` : ''}`
+    : `<dl class="figures"><div><dt>Coste</dt><dd>${money(def.cost)}</dd></div><div><dt>Obra</dt><dd>${E.projectQuote(state,def.id).months} meses</dd></div><div><dt>Longitud</dt><dd>${n(km)} km</dd></div></dl><button class="btn primary" data-action="project" data-id="${def.id}" ${state.ended ? 'disabled' : ''}>Financiar</button>`}
+  ${Dispatch.corridorHTML(state,inspect.id,job)}
+  <div class="toolbar">${Dispatch.priorityButton(state,job)}<button class="btn small" data-action="view-works">Calendario</button><button class="btn small" data-action="visit-work"  data-id="${inspect.id}">Acercar</button></div>`;
   return {kicker: 'Obra' + (def ? ' · ' + esc(def.region) : ''), title: esc(name), body};
 }
 /** Relaciones que dependen de un tramo: las que lo usan y las que esperan su arreglo. */
@@ -1317,13 +1466,13 @@ $('modal').addEventListener('keydown',event=>{
 $('modal').addEventListener('close', () => { narrator.releaseModalToasts();narrator.cancel('modal');narrator.cancel('modal-toast');if (!$('modal').open && voices.speaking?.where === 'modal') voices.stop(); sfx.play('close'); });
 // Chromium cierra el diálogo con un segundo Esc seguido aunque el primero se haya cancelado: la portada no desaparece.
 $('modal').addEventListener('close', () => { if ($('modal').open) return; if (menuOpen) intro(); else if (np) { np = null; render(); } });
-function menuChrome() { narrator.reset(); $('entry-welcome')?.remove(); if(tut){tut.suspended=true;state.tutorial=tut;autosave();tut=null;} tutorialChrome();adviceLine=null;tutorialDraft=null;menuOpen=true;pause();voices.stop();clearCoach();inductionModalKey=''; }
+function menuChrome() { observingFromMenu=false;document.body.classList.remove('observing');narrator.reset(); $('entry-welcome')?.remove(); if(tut){tut.suspended=true;state.tutorial=tut;autosave();tut=null;} tutorialChrome();adviceLine=null;tutorialDraft=null;menuOpen=true;pause();voices.stop();clearCoach();inductionModalKey=''; }
 const MENU = {
   network: [
     {id: 'routes', icon: 'network', label: 'Servicios', hint: 'Tus relaciones: abre nuevas, pon o quita trenes y mira qué le falta a cada una.'},
     {id: 'ops', icon: 'ops', label: 'Jornada', hint: 'El día en marcha: arranca la jornada, atiende incidencias y sigue las salidas.'},
     {id: 'works', icon: 'works', label: 'Obras', hint: 'Vías, catenaria, cambiadores de ancho y líneas nuevas.'},
-    {id: 'timetables', icon: 'timetables', label: 'Horarios', hint: 'El panel de salidas real de cualquier estación de España.'},
+    {id: 'timetables', icon: 'timetables', label: 'Horarios', hint: 'Horarios publicados por Renfe para tres fechas y mapa de servicios AVE y Alvia.'},
     {id: 'rivals', icon: 'market', label: 'Competencia', hint: 'Quién compite contigo en cada corredor y con qué precios.'}],
   fleet: [
     {id: 'fleet', icon: 'fleet', label: 'Mi parque', hint: 'Los trenes que tienes, cuántos están libres y en qué estado.'},
@@ -1417,6 +1566,7 @@ function deskDecisionHTML(){
 
 function intro() { menuChrome();np=null;showModal(menuHTML(saved,savedError,rescueSaveSummary()),'main-menu-shell');$('modal').querySelector('[autofocus]')?.focus(); }
 function resetSessionView(){
+ observingFromMenu=false;document.body.classList.remove('observing');closePlanner(false);previewMinute=590;ui.worksTab='running';ui.netView='routes';ui.routeQuery='';ui.routeStatus='all';
  narrator.reset();
  tutorialChrome();heardCouncil.clear();adviceLine=null;tutorialDraft=null;clearCoach();$('entry-welcome')?.remove();inductionModalKey='';screen=null;inspect=null;playing=false;linePicking=null;seenIncidents=new Set();document.querySelector('.alert-pill')?.remove();clearTimeout(alertTimer);
  ui.market=freshMarketFilters();
@@ -1428,7 +1578,7 @@ function resetSessionView(){
 function newGameScreen(from='menu'){
   if(from==='game'&&(tut||!state.started))from='menu';
   if(from==='game'){pause();voices.stop();}else menuChrome();
-  np={pick:'tenfe',difficulty:'normal',guide:true,cash:500,rivals:true,seed:'',confirm:null,from};
+  np={pick:'tenfe',era:'2022',difficulty:'relajada',guide:false,cash:500,rivals:true,seed:'',confirm:null,from};
   showModal(newGameHTML(np),'main-menu-shell');
   $('modal').querySelector('[data-action="np-begin"]')?.focus();
 }
@@ -1451,7 +1601,7 @@ function npBegin(force){
   if(!np)return;
   const field=$('npSeed');if(field)np.seed=field.value;
   if(saved&&!force){sfx.intent=null;sfx.play('page');np.confirm='Tenfe';drawNewGame('[data-action="np-no"]');return;}
-  const code=normalizeSeed(np.seed)||randomSeedCode(),seed=seedFromCode(code),options={difficulty:np.difficulty,guide:np.guide};
+  const code=normalizeSeed(np.seed)||randomSeedCode(),seed=seedFromCode(code),options={difficulty:np.difficulty,guide:np.guide,era:np.era};
   sfx.result(true);startClassic(null,seed,code,options);
 }
 
@@ -1460,7 +1610,7 @@ function startClassic(maqueta,seed,code,options={}){
   state=E.initialState(seed);state.seedCode=code;
   if(maqueta)T.freeGame(state,maqueta.cash,maqueta.rivals);
   U.begin(state,{...options,rules:'conexiones'});
-  O.ensureOps(state);state.ops.day=3;state.started=true;
+  O.ensureOps(state);state.ops.day=options.era==='2026'?14:3;state.started=true;
   if(maqueta||options.guide===false)state.tutorial={done:true};
   resetSessionView();closeModal();netKey=networkKey();map.dirty=true;render();map.reset();autosave();
   if(!maqueta&&options.guide!==false)startTutorial(false);else showWelcome(false);
@@ -1472,7 +1622,7 @@ function continueClassic(){
   if(state.tutorial&&!state.tutorial.done&&!state.tutorial.suspended)startTutorial();else showWelcome(true);
 }
 function menuGuide(){
- if(menuOpen)return showModal(menuScreenHTML('<div class="content"><div class="kicker">Conexiones</div><h1>Cómo jugar</h1><ol class="method"><li><b>Abre servicios.</b> Selecciona una ciudad en el mapa y conecta destinos. Ajusta trenes, frecuencias y tarifas.</li><li><b>Prepara la red.</b> Cada tren necesita vías compatibles con su ancho y tracción. Compara las mejoras en el taller de vías.</li><li><b>Dirige la compañía.</b> Compra material en Trenes Pop, reforma los interiores y resuelve los sucesos del despacho.</li><li><b>Cierra el turno.</b> Juega la jornada o delega su operación. Cumple cinco retos y gana dos mandatos; hay elecciones cada 12 turnos.</li></ol><p>Activa el primer turno guiado al crear una partida. La guía señala los controles del propio juego.</p><div class="actions"><button class="btn primary" data-action="new-game">Nueva partida</button></div></div>'),'main-menu-shell');
+ if(menuOpen)return showModal(menuScreenHTML('<div class="content"><div class="kicker">Al mando de Tenfe</div><h1>Cómo jugar</h1>'+guideSteps()+'<div class="actions"><button class="btn primary" data-action="new-game">Nueva partida</button></div></div>'),'main-menu-shell');
  if(state.tenfe?.game)return showModal(`<div class="content"><span class="kicker">Conexiones · guía del director</span><h1>Haz que el país llegue.</h1>${JUI.campaignHTML(state)}<div class="actions"><button class="btn primary" data-action="close-modal">Volver a jugar</button><button class="btn" data-action="new-game">Nueva partida</button></div></div>`,'single');
  help();
 }
@@ -1528,11 +1678,37 @@ function placeOptions(id, selected, withJunctions = true) {
   const list = [...CITIES.map(c => ({id: c.id, name: c.name})), ...(withJunctions ? Object.values(I.NODES).filter(nd => nd.kind === 'junction').map(nd => ({id: nd.id, name: nd.name + ' (bifurcación)'})) : [])].filter(x => I.NODES[x.id] || !withJunctions).sort((a, b) => a.name.localeCompare(b.name));
   return `<select id="${id}">${list.map(c => `<option value="${c.id}" ${c.id === selected ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
 }
-function newLineDialog() {
-  showModal(`<div class="content"><div class="kicker">Alta velocidad nueva</div><h1>Traza tu propia línea.</h1><p>Vía nueva de ancho estándar con catenaria de 25 kV entre dos puntos de la red. Cara, lenta y gloriosa.</p><div class="toolbar">${placeOptions('lineA', 'mur')}<span>→</span>${placeOptions('lineB', 'alm')}</div><p id="lineQuote" class="callout"></p><div class="actions"><button class="btn" data-action="line-map">Elegir dos ciudades en el mapa</button><button class="btn primary" data-action="confirm-line">Adjudicar la obra</button><button class="btn" data-action="close-modal">Cancelar</button></div></div>`, 'single');
+function newLineDialog(a='mad',b='avi') {
+  showModal(`<div class="content"><div class="kicker">Infraestructura · Nueva LAV</div><h1>Tender vía nueva</h1><p>Conecta dos puntos de la red en ancho estándar a 25 kV y 300 km/h. El coste incluye una estimación de los desvíos del trazado. Después de la apertura podrás asignar servicios.</p><div class="toolbar">${placeOptions('lineA',a)}<span>→</span>${placeOptions('lineB',b)}</div><p id="lineQuote" class="callout"></p><div class="actions"><button class="btn" data-action="line-map">Elegir en el mapa</button><button class="btn primary" data-action="confirm-line">Adjudicar la obra</button><button class="btn" data-action="close-modal">Cancelar</button></div></div>`,'single');
   updateLineQuote();
 }
-function updateLineQuote() { try { const q = E.newLineQuote($('lineA').value, $('lineB').value); $('lineQuote').textContent = `${q.km} km · ${money(q.cost)} · ${q.duration} meses de obra, si no se tuerce nada.`; } catch (e) { $('lineQuote').textContent = e.message; } }
+function updateLineQuote(){
+  const submit=$('modal').querySelector('[data-action="confirm-line"]');
+  try{
+    const q=E.trackQuote(state,$('lineA').value,$('lineB').value);
+    $('lineQuote').textContent=`${q.km} km · ${money(q.cost)} · ${q.duration} meses · ${when(q.due)}. ${q.reason}`;
+    submit.disabled=!!q.reason;
+  }catch(e){$('lineQuote').textContent=e.message;submit.disabled=true;}
+}
+function renderTrackPicking(){
+  const points=linePicking;
+  const bar=$('trackPicking');
+  const ready=points.length===2;
+  const q=ready?E.trackQuote(state,...points):null;
+  map.draft={via:points,valid:!q?.reason,color:'#137a76',proposed:true};
+  map.dirty=true;
+  bar.innerHTML=`<div><small>Nueva vía · 300 km/h</small>
+    <strong>${points.length?points.map(id=>esc(CITY[id].name)).join(' → '):'Pulsa la ciudad de origen'}</strong>
+    <span>${ready?`${q.km} km · ${q.cost} M€ · ${when(q.due)}. ${esc(q.reason)}`:points.length?'Pulsa un destino.':'Elige dos ciudades en el mapa.'}</span></div>
+    <div>${ready?'<button class="btn primary" data-action="track-review">Presupuesto</button>':''}
+    ${points.length?'<button class="btn" data-action="track-undo">Deshacer</button>':''}
+    <button class="btn" data-action="track-cancel">Cancelar</button></div>`;
+  bar.hidden=false;
+}
+function endTrackPicking(){
+  linePicking=null;map.draft=null;map.dirty=true;$('trackPicking').hidden=true;
+  document.body.classList.remove('picking-track');render();map.reset();
+}
 function serviceDialog() {
   showModal(`<div class="content"><div class="kicker">Relación nueva</div><h1>Une dos ciudades.</h1><p>Elige origen y destino: la red decide por dónde puede ir cada tren.</p><div class="toolbar">${placeOptions('svcA', 'vlc', false)}<span>→</span>${placeOptions('svcB', 'sev', false)}</div><div id="svcPreview" class="options"></div><div class="actions"><button class="btn primary" data-action="confirm-service">Crear la relación</button><button class="btn" data-action="close-modal">Cancelar</button></div></div>`, 'single');
   updateServicePreview();
@@ -1547,25 +1723,45 @@ function updateServicePreview() {
 function saveDialog() {
   showModal(`<div class="content"><div class="kicker">Guardar</div><h1>Tu partida, a salvo.</h1><div class="actions"><button class="btn primary" data-action="save-now">Guardar ahora</button><button class="btn" data-action="export">Exportar (.json)</button></div><label for="importSave">Importar una partida</label><input id="importSave" type="file" accept="application/json,.json">${seedCodeOf(state) ? `<p class="small muted seed-code">Semilla <b class="mono">${esc(seedCodeOf(state))}</b></p>` : ''}</div>`, 'single');
 }
-function help() {
-  showModal(`<div class="content"><div class="kicker">Cómo jugar</div><h1>Un día, un turno.</h1><ol class="method">
-  <li><b>Pulsa una ciudad.</b> Abre sus conexiones, pon más o menos trenes con + y −, mejora su estación y atiende sus peticiones.</li>
-  <li><b>AVE o Alvia.</b> El AVE solo circula por ancho estándar o mixto y con catenaria. El Alvia cambia de ancho en los cambiadores; el Alvia híbrido, además, va sin catenaria.</li>
-  <li><b>Arregla la vía.</b> En los mapas de <b>Anchos</b> y <b>Electrificación</b>, pulsa un tramo: electrifica, pon tercer carril o pásalo a ancho estándar. Pulsa un rombo o una bifurcación para construir cambiadores.</li>
-  <li><b>Juega la jornada.</b> El reloj va del primer tren al último. Atiende las incidencias y los momentos de mucha demanda.</li>
-  <li><b>Crece.</b> Compra trenes, financia líneas nuevas y cumple los capítulos para recibir dinero.</li></ol>
-  <p class="small">Atajos: <kbd>Espacio</kbd> pausa · <kbd>1</kbd>–<kbd>4</kbd> velocidad · <kbd>+</kbd>/<kbd>−</kbd> zoom · <kbd>Esc</kbd> cerrar.</p><div class="actions"><button class="btn primary" data-action="close-modal">Entendido</button><button class="btn" data-action="tutorial-start">${state.tutorial?.done?'Consultar la guía':[1,2].includes(state.tutorial?.version)?'Retomar primer turno':'Hacer el turno guiado'}</button></div>
-  <p class="credits">Horarios de Renfe Data (CC BY 4.0). Vías © colaboradores de OpenStreetMap (ODbL). Contornos de Natural Earth.</p></div>`, 'single');
+function guideSteps(){
+ return `<ol class="method">
+ <li><b>Diseña un servicio.</b> Pulsa Crear línea y marca de dos a diez ciudades en el mapa. Prueba Madrid, Segovia y Valladolid. Cambia las salidas, la tarifa y el tren antes de invertir 4 M€.</li>
+ <li><b>Usa un horario real.</b> En Horarios, elige una fecha y busca un tren. Cuando sus paradas coinciden con ciudades de tu mapa, puedes usarlas como plantilla. La jornada usa una selección de horarios AVE y Alvia de octubre de 2026 y tus propios servicios.</li>
+ <li><b>Amplía la red.</b> Las obras públicas avanzan solas. En Obras puedes adelantar previsiones, financiar siete proyectos y trazar vía. Compra material compatible en Trenes Pop.</li>
+ <li><b>Elige el ritmo.</b> La vista previa no consume días. Operar día te permite atender incidencias. Cerrar mes liquida las cuentas cuando has resuelto el despacho. Delegar encarga las decisiones a tu equipo.</li>
+ <li><b>Gana apoyo.</b> Completa los cinco retos y gana dos elecciones. Hay una votación cada doce meses. En modo relajado puedes seguir después de perder.</li>
+ </ol>`;
 }
-function realTripModal(id) { inspect = {type: 'train', id}; map.selectedTrain = id; screen = null; if (layer !== 'real' && !plan().some(t => t.id === id)) setLayer('real'); render(); }
+function help() {
+  showModal(`<div class="content"><div class="kicker">Cómo jugar</div><h1>Tu primera línea</h1>${guideSteps()}
+  <p class="small"><kbd>L</kbd> Crear línea · <kbd>Espacio</kbd> Pausa · <kbd>1</kbd>–<kbd>6</kbd> Paneles · <kbd>+</kbd>/<kbd>−</kbd> Zoom · <kbd>Esc</kbd> Cerrar</p>
+  <div class="actions"><button class="btn primary" data-action="close-modal">Entendido</button><button class="btn" data-action="tutorial-start">${state.tutorial?.done?'Consultar la guía':[1,2].includes(state.tutorial?.version)?'Retomar primer turno':'Hacer el turno guiado'}</button></div>
+  <p class="credits">Renfe Operadora, datos GTFS (CC BY 4.0). Vías © colaboradores de OpenStreetMap (ODbL). Contornos de Natural Earth. Los tiempos de las líneas propias y las fechas futuras son simulaciones.</p></div>`, 'single');
+}
+function realTripModal(id) {
+  pause();
+  const type=ui.ttType||dayType();
+  setLayer('real');observerType=type;
+  const train=realTrips(type).find(t=>t.id===id);
+  if(!train)return;
+  observerMinute=train.dep+Math.min(6,(train.arrival-train.dep)*.2);
+  map.selectedTrain=id;screen=null;inspect={type:'train',id};map.dirty=true;
+  const position=O.tripPosition(train,observerMinute);
+  if(position)map.focusAt(position.lon,position.lat,4);
+  render();
+}
 
 // ------------------------------------------------------------ capas y acciones
 function setLayer(l) {
+  if(l==='real'&&layer!=='real'&&!observingFromMenu)observerType=O.dayKind(state);
+  if((l==='real')!==(layer==='real')){playing=false;map.follow=false;map.selectedTrain=null;inspect=null;renderInspector();}
   if(['gauge','power'].includes(l))tutorialMark(l);
   layer = LAYERS.includes(l) ? l : 'network'; map.layer = ['works', ...INFRA_LAYERS].includes(layer) ? layer : 'network';
   document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('active', b.dataset.layer === layer));
-  netKey = networkKey(); map.dirty = true; renderLegend(); renderDaybar();
-  if (layer === 'real') toast('Horario real: todos los AVE y Alvia publicados para un día ' + S.DAY_TYPES[dayType()].toLowerCase() + '. Mirar no cuesta dinero.');
+  netKey = networkKey(); map.dirty = true; renderLegend(); renderDaybar();renderHud();renderBoard();
+  if(layer==='real'&&observingFromMenu){
+    $('daybar').querySelector('[data-action="go-map"]').textContent='Menú';
+  }
 }
 /** Confirma una obra de vía o un cambiador con su presupuesto y lo que corta. */
 let trackTarget=null,trackChoice=null;
@@ -1574,7 +1770,7 @@ function trackDialog(id,desired=null){
  const d=I.tramoDef(state,id);let q,reason='';try{q=Tracks.quote(state,id,trackChoice);}catch(error){reason=error.message;}
  if(!reason&&state.cash<q.cost)reason='Falta caja para esta mejora.';
  if(!reason&&state.ended)reason='Mandato terminado.';
- if(!reason&&state.tenfe?.game&&state.projects.filter(p=>!p.done).length+state.tenfe.megas.filter(p=>p.due).length>=3)reason='Las tres cuadrillas están ocupadas.';
+ if(!reason&&state.tenfe?.game&&I.occupiedCrews(state)>=3)reason='Las tres cuadrillas están ocupadas.';
  showModal(`<div class="content track-modal"><span class="kicker">Taller de vías</span><h1>${esc(d.name)}</h1>${Tracks.designer(state,id,trackChoice)}${q?`<dl class="figures"><div><dt>Coste</dt><dd>${money(q.cost)}</dd></div><div><dt>Plazo</dt><dd>${q.months} ${state.tenfe?.game?'turnos':'meses'}</dd></div></dl>${q.closes?'<p class="callout red">Esta conversión corta la vía mientras dure la obra. Los servicios afectados quedan suspendidos y sus trenes libres.</p>':''}`:''}${reason?`<p class="callout">${esc(reason)}</p>`:''}<div class="actions"><button class="btn primary" data-action="track-confirm" ${reason?'disabled':''}>Adjudicar mejora</button><button class="btn" data-action="close-modal">Volver</button></div></div>`,'single');
 }
 function workDialog(kind, target) {
@@ -1598,6 +1794,58 @@ document.addEventListener('click', event => {
   if(tut&&a==='skip-month'){toast('Termina el primer turno o páusalo antes de delegar el mes.');return;}
   if(tut&&a==='day-end'&&TOUR_STEPS[tut.step].id==='day'&&!tut.marks.includes('incident-resolved')){toast('Atiende la avería antes de cerrar esta jornada de iniciación.');return;}
   switch (a) {
+    case 'board-open': {
+      if(observingFromMenu||!state.started){pause();}
+      board.mode='renfe';
+      if(b.dataset.city){board={...Board.defaults(),day:({L:0,S:1,D:2})[dayType()]||0,from:CITY[b.dataset.city].name,to:''};}
+      openNetwork('timetables');break;
+    }
+    case 'board-mode': board.mode=id;renderDrawer(true);break;
+    case 'board-day': board.day=+id;renderDrawer();break;
+    case 'board-swap': [board.from,board.to]=[board.to,board.from];renderDrawer();break;
+    case 'board-reset': board=Board.defaults();renderDrawer(true);break;
+    case 'board-retry': stationError=false;renderDrawer();break;
+    case 'board-more': board.limit+=40;updateStationResults(false);break;
+    case 'board-trip': {
+      board.detail=boardRows[+id];
+      if(board.detail)showModal(Board.detail(stationData,board,board.detail,!observingFromMenu&&state.started&&!state.ended&&state.ops.phase!=='running'&&!tut),'single');
+      break;
+    }
+    case 'board-back': closeModal();break;
+    case 'board-line': {
+      if(!board.detail)break;
+      const t=Board.template(stationData,board.day,board.detail);
+      if(t)openPlanner('',t.via,t);break;
+    }
+    case 'plan-line': openPlanner(id||'',b.dataset.city?[b.dataset.city]:[]);break;
+    case 'plan-cancel': closePlanner();break;
+    case 'plan-demo': draft.via=['mad','seg','vll'];renderPlanner();break;
+    case 'plan-reverse': draft.via.reverse();renderPlanner();break;
+    case 'plan-remove': draft.via.splice(+id,1);renderPlanner();break;
+    case 'plan-up': {const i=+id;if(i>0)[draft.via[i],draft.via[i-1]]=[draft.via[i-1],draft.via[i]];renderPlanner();break;}
+    case 'plan-color': draft.color=id;renderPlanner();break;
+    case 'plan-submit': submitPlanner();break;
+    case 'plan-list': ui.routeStatus='all';ui.routeQuery='';openNetwork('routes');break;
+    case 'control-toggle': controlSmall=!controlSmall;renderBoard();break;
+    case 'view-works': ui.worksTab='running';openNetwork('works');break;
+    case 'service-on-track': openPlanner('',Dispatch.projectStops(state,id));break;
+    case 'invest-early': workFunding(id);break;
+    case 'confirm-early': if(act(()=>E.prioritise(state,id),'Obra reforzada. Calendario actualizado.'))closeModal();break;
+    case 'delegate': if(tut)return toast('Pausa la guía para delegar.');showModal(Dispatch.delegateDialog(state),'single');break;
+    case 'delegate-run': advanceMonths(+id);break;
+    case 'show-trip': {
+      const t=plan().find(t=>t.id===id);
+      if(!t)break;
+      if(state.ops.phase==='planning'){
+        previewMinute=t.dep+Math.min(8,Math.floor(t.duration/3))+(t.delay||0);previewMotion=false;
+      }
+      screen=null;inspect={type:'train',id};map.selected=null;map.selectedTrain=id;render();
+      const pos=O.tripPosition(t,currentMinute());
+      if(pos)map.focusAt(pos.lon,pos.lat,Math.max(map.zoom,4));
+      break;
+    }
+    case 'preview-toggle': previewMotion=!previewMotion;renderDaybar();break;
+    case 'go-map': if(observingFromMenu||!state.started){pause();intro();}else {pause();setLayer('network');screen=null;inspect=null;render();map.reset();}break;
     case 'narration-replay': narrator.replay(b);break;
     case 'narration-dismiss': narrator.dismiss(b);break;
     case 'game-event': act(()=>J.decide(state,id,+b.dataset.choice),'Decisión aplicada a tu compañía.');break;
@@ -1615,11 +1863,15 @@ document.addEventListener('click', event => {
     case 'navigate': if($('modal').open)closeModal();navigate(b.dataset.screen); break;
     case 'close-drawer': if(voices.speaking?.where==='council')voices.stop();screen = null; render(); break;
     case 'close-inspector': inspect = null; map.selected = null; map.selectedTrain = null; map.follow = false; renderInspector(); break;
-    case 'close-modal': closeModal();if(menuOpen||!state.started)intro();break;
+    case 'close-modal': closeModal();if(menuOpen||!state.started&&layer!=='real')intro();break;
+    case 'menu-scene': changeScene(Number(id));break;
+    case 'np-era': np.era=id;drawNewGame('[data-action="np-era"][data-id="'+id+'"]');break;
     case 'np-difficulty': np.difficulty=id;drawNewGame('[data-action="np-difficulty"][data-id="'+id+'"]');break;
     case 'tenfe-next': {if($('modal').open)closeModal();const next=U.nextAction(state);if(next.action==='tenfe-decision')showDecision();else if(next.action==='claim')act(()=>E.claimChapter(state),'Financiación recibida.');else if(next.action==='route')selectRoute(next.id);else if(next.action==='tycoon-tab'){ui.tycoonTab=next.id;ui.progressTab=next.id;screen=next.id==='research'?'progress':'story';render();}else if(next.action==='tenfe-tab'){ui.progressTab=next.id;screen='progress';render();}else navigate(next.screen);break;}
     case 'tenfe-decision': showDecision();break;
     case 'tenfe-pact': act(()=>U.signPact(state,id),'Pacto firmado. Cumple los requisitos antes del plazo.');break;
+    case 'mega-auto': act(()=>J.continueMega(state,id),'Plan de obra actualizado.');break;
+    case 'mega-list': ui.progressTab='proyectos';screen='progress';inspect=null;render();break;
     case 'tenfe-mega': act(()=>U.startMega(state,id),'Fase encargada. Puedes gestionar tu red mientras avanza.');break;
     case 'tenfe-shortcut': {const amount=state.tenfe?.game&&state.tenfe.game.tech.includes('contabilidad')?60:45,unit=state.tenfe?.game?'turnos':'meses';showModal('<div class="content"><div class="kicker">Decisión con consecuencias</div><h1>'+amount+' M€ ahora</h1><p>La inspección encontrará el expediente tras seis '+unit+'. Hacienda −20; Viajeros y Gobierno −15. Tras doce '+unit+': '+(amount+15)+' M€ de restitución y multa, reputación −12. La revisión del expediente y las investigaciones pueden modificar estas consecuencias.</p><div class="actions"><button class="btn danger" data-action="tenfe-shortcut-confirm">Aceptar el atajo</button><button class="btn" data-action="close-modal">Seguir por la vía legal</button></div></div>','single');break;}
     case 'tenfe-shortcut-confirm': if(act(()=>U.shortcut(state),'Adjudicación firmada. La inspección revisará el expediente.'))closeModal();break;
@@ -1644,7 +1896,7 @@ document.addEventListener('click', event => {
     case 'menu-settings': musicDialog();break;
     case 'menu-load': showModal(menuLoadHTML(saved),'main-menu-shell');break;
     case 'continue': case 'continue-other': if (b.dataset.game === 'rescue') showLegacy(); else continueClassic(); break;
-    case 'observe': menuOpen=false;closeModal(); setLayer('real'); observerMinute = 480; play(); break;
+    case 'observe': menuOpen=false;observingFromMenu=true;document.body.classList.add('observing');observerType='L';closeModal();screen=null;inspect=null;observerMinute=480;setLayer('real');render();map.reset();play();break;
     case 'decision': {const wasModal=$('modal').open;if(voices.speaking?.where==='council')voices.stop();if(act(()=>E.decide(state,id,+b.dataset.choice))){if(wasModal)closeModal();if(wasModal&&!tut&&E.pendingDecision(state))showDecision();render();}break;}
     case 'claim': act(() => E.claimChapter(state), 'Financiación recibida. Tu siguiente etapa está preparada.'); setTimeout(() => { const st = document.querySelector('.story'); if (st && !state.ended) speakIn(st, CHAPTERS[state.chapter].speaker, 'story'); }, 60); break;
     case 'play': playing ? pause() : play(); break;
@@ -1698,7 +1950,7 @@ document.addEventListener('click', event => {
     case 'tutorial-finish': closeModal();officeTutorial('agenda');break;
     case 'tutorial-start': if(state.tutorial?.done)menuGuide();else {closeModal();startTutorial();} break;
     case 'route-zoom': map.focus(id, true); break;
-    case 'route-trips': { const r = state.routes.find(r => r.id === id); ui.ttStation = ''; ui.ttStationId = undefined; screen = 'network'; ui.netView = 'timetables'; inspect = null; const first = S.routeTrips(dayType(), id)[0]; if (first) { ui.ttStationId = first.stations[0]; ui.ttStation = S.STATIONS[first.stations[0]].name.toLowerCase(); } render(); if (r) toast('Salidas desde ' + S.STATIONS[first?.stations[0]]?.name); break; }
+    case 'route-trips': { board.mode='map'; const r = state.routes.find(r => r.id === id); ui.ttStation = ''; ui.ttStationId = undefined; screen = 'network'; ui.netView = 'timetables'; inspect = null; const first = S.routeTrips(dayType(), id)[0]; if (first) { ui.ttStationId = first.stations[0]; ui.ttStation = S.STATIONS[first.stations[0]].name.toLowerCase(); } render(); if (r) toast('Salidas desde ' + S.STATIONS[first?.stations[0]]?.name); break; }
     case 'route-tab': ui.routeTab = id;if(b.dataset.clear){ui.routeQuery='';ui.routeStatus='all';}renderDrawer(true); break;
     case 'route-status': ui.routeStatus = id;if(b.dataset.clear)ui.routeQuery='';renderDrawer(true); break;
     case 'net-view': ui.netView = id; renderDrawer(true); break;
@@ -1706,13 +1958,15 @@ document.addEventListener('click', event => {
     case 'train': inspect = {type: 'train', id}; map.selectedTrain = id; screen = null; render(); break;
     case 'station': inspect = {type: 'station', id: +id}; render(); break;
     case 'station-map': { const st = S.STATIONS[+id]; screen = null; inspect = {type: 'station', id: +id}; map.focusAt(st.lon, st.lat, 60); render(); break; }
-    case 'station-timetable': { const st = S.STATIONS[+id]; ui.ttStationId = +id; ui.ttStation = st.name.toLowerCase(); ui.ttHour = Math.max(4, Math.min(25, Math.floor(currentMinute() / 60))); inspect = null; screen = 'network'; ui.netView = 'timetables'; render(); break; }
+    case 'station-timetable': { board.mode='map'; const st = S.STATIONS[+id]; ui.ttStationId = +id; ui.ttStation = st.name.toLowerCase(); ui.ttHour = Math.max(4, Math.min(25, Math.floor(currentMinute() / 60))); inspect = null; screen = 'network'; ui.netView = 'timetables'; render(); break; }
     case 'tt-type': ui.ttType = id; renderDrawer(); break;
     case 'tt-station': ui.ttStationId = +id; ui.ttStation = S.STATIONS[+id].name.toLowerCase(); renderDrawer(); break;
     case 'real-trip': realTripModal(id); break;
-    case 'follow': map.follow = !map.follow; renderInspector(); break;
+    case 'follow': map.follow=!map.follow;if(map.follow&&layer!=='real'&&state.ops.phase==='planning')previewMotion=true;renderDaybar();renderInspector();break;
     case 'layer': setLayer(id); screen = null; render(); break;
-    case 'visit-work': { const job = state.projects.find(p => p.id === id) || {id}; const pts = map.workGeometry(job).flatMap(g => g.pts); setLayer('works'); if (pts.length) map.fit(pts, 45); inspect = {type: 'work', id}; screen = null; render(); break; }
+    case 'visit-work': { const job=I.constructionJobs(state).find(p=>p.id===id)||{id};const pts=map.workGeometry(job).flatMap(g=>g.pts);
+      setLayer('works');map.selected=null;map.selectedTrain=null;map.follow=false;inspect={type:'work',id};screen=null;render();
+      if(pts.length)map.fit(pts,45); break; }
     case 'tramo': { const d = I.tramoDef(state, id); if (!d) break; if (!INFRA_LAYERS.includes(layer)) setLayer('gauge'); inspect = {type: 'tramo', id}; map.selectedTramo = id; screen = null; closeModal(); render(); break; }
     case 'tramo-zoom': { const d = I.tramoDef(state, id); if (d) map.fit(I.tramoGeom(d).pts, 40); break; }
     case 'node': { const nd = I.NODES[id]; if (!nd) break; if (!INFRA_LAYERS.includes(layer)) setLayer('gauge'); inspect = {type: 'node', id}; screen = null; closeModal(); if (map.zoom < 2) map.focusAt(nd.lon, nd.lat, 3); render(); break; }
@@ -1739,11 +1993,17 @@ document.addEventListener('click', event => {
     case 'market-favorites': ui.market.favorites=!ui.market.favorites;renderDrawer(true);break;
     case 'market-favorite': try {const liked=E.marketplaceFavorite(state,id);autosave();renderDrawer();if($('modal').open&&$('buyQty')?.dataset.listing===id){b.classList.toggle('liked',liked);b.setAttribute('aria-pressed',String(liked));b.setAttribute('aria-label',liked?'Quitar de favoritos':'Guardar anuncio');}toast(liked?'Anuncio guardado en favoritos.':'Anuncio retirado de favoritos.');}catch(error){toast(error.message);}break;
     case 'confirm-buy': {const listing=b.dataset.listing,immediate=b.dataset.immediate==='true';if (act(() => E.buy(state, id, +$('buyQty').value, listing), immediate?'Compra completada. Los trenes ya están en tu parque.':'Pedido firmado. Revisa el envío en Mis compras.')) closeModal();break;}
-    case 'project': { const p = PROJECTS.find(p => p.id === id); const km = I.TRAMOS.filter(t => t.plan === id).reduce((v, t) => v + t.km, 0); showModal(`<div class="content"><div class="kicker">Alta velocidad nueva · ${esc(p.region)}</div><h1>${esc(p.name)}</h1><p>${esc(p.desc)}</p><dl class="figures"><div><dt>Coste</dt><dd>${money(p.cost)}</dd></div><div><dt>Longitud</dt><dd>${n(km)} km</dd></div><div><dt>Obra</dt><dd>${p.duration} meses</dd></div></dl><p class="small">No estará lista antes de ${p.earliest}. Ancho estándar y 25 kV.</p><div class="actions"><button class="btn primary" data-action="confirm-project" data-id="${id}">Financiar · ${money(p.cost)}</button><button class="btn" data-action="close-modal">Cancelar</button></div></div>`, 'single'); break; }
-    case 'confirm-project': if (act(() => E.startProject(state, id), 'Obra adjudicada. Ahora a esperar.')) closeModal(); break;
-    case 'line-map': linePicking=[];closeModal();screen=null;render();toast('Pulsa dos ciudades del mapa para trazar la línea. Escape cancela.');break;
+    case 'project': { if(I.constructionJobs(state).some(p=>p.id===id)){ui.worksTab='running';openNetwork('works');break;}const {def:p,months,due}=E.projectQuote(state,id); const km = I.TRAMOS.filter(t => t.plan === id).reduce((v, t) => v + t.km, 0); showModal(`<div class="content"><div class="kicker">Alta velocidad nueva · ${esc(p.region)}</div><h1>${esc(p.name)}</h1><p>${esc(p.desc)}</p><dl class="figures"><div><dt>Coste</dt><dd>${money(p.cost)}</dd></div><div><dt>Longitud</dt><dd>${n(km)} km</dd></div><div><dt>Obra</dt><dd>${months} meses</dd></div></dl><p class="small">Fin previsto en ${when(due)} · Ancho estándar y 25 kV. Caja disponible de ${money(state.cash)}.</p><div class="actions"><button class="btn primary" data-action="confirm-project" data-id="${id}">Financiar · ${money(p.cost)}</button><button class="btn" data-action="close-modal">Cancelar</button></div></div>`, 'single'); break; }
+    case 'confirm-project': if(act(()=>E.startProject(state,id),'Obra adjudicada.')){ui.worksTab='running';openNetwork('works');}break;
+    case 'line-map': {
+      linePicking=[];closeModal();screen=null;inspect=null;map.follow=false;map.selectedTrain=null;
+      document.body.classList.add('picking-track');setLayer('network');render();renderTrackPicking();map.reset();break;
+    }
+    case 'track-undo': linePicking.pop();renderTrackPicking();break;
+    case 'track-cancel': endTrackPicking();break;
+    case 'track-review': {const pts=linePicking;endTrackPicking();newLineDialog(...pts);break;}
     case 'new-line': newLineDialog(); break;
-    case 'confirm-line': if (act(() => E.buildLine(state, $('lineA').value, $('lineB').value), 'Línea adjudicada. Nos vemos en la inauguración.')) closeModal(); break;
+    case 'confirm-line': if(act(()=>E.buildLine(state,$('lineA').value,$('lineB').value),'Vía adjudicada.')){ui.worksTab='running';openNetwork('works');}break;
     case 'borrow': act(() => E.loan(state, 100), 'Financiación de 100 M€ recibida.'); break;
     case 'repay': act(() => E.loan(state, -100), '100 M€ amortizados.'); break;
     case 'save-dialog': saveDialog(); break;
@@ -1764,6 +2024,26 @@ document.addEventListener('submit', event => {
 });
 document.addEventListener('input', event => {
   const t = event.target;
+  if(t.id==='previewTime'){
+    previewMinute=Number(t.value);renderClock();
+    if(inspect?.type==='train')renderInspector();
+    return;
+  }
+  if(['boardFrom','boardTo','boardTime'].includes(t.id)){
+    board[{boardFrom:'from',boardTo:'to',boardTime:'time'}[t.id]]=t.value;
+    if($(t.id+'List'))$(t.id+'List').innerHTML=Board.suggestions(stationData,t.value);
+    updateStationResults();return;
+  }
+  if(draft&&t.id==='lpName')draft.name=t.value;
+  if(draft&&t.id==='lpFare')draft.fare=t.value===''?null:Number(t.value);
+  if(draft&&['lpFare','lpName'].includes(t.id)){
+    // Update the quote without replacing the active text field or swallowing
+    // the following click on the submit button.
+    let q,error='';
+    try{q=Lines.preview(state,draft);}catch(e){error=e.message;}
+    const temp=document.createElement('div');temp.innerHTML=Dispatch.plannerHTML(state,draft,q,error);
+    $('linePlanner').querySelector('footer').innerHTML=temp.querySelector('footer').innerHTML;
+  }
   if (t.type === 'range' || t.type === 'number') sfx.slide(t);
   if (t.id === 'sfxVolume') sfx.setVolume(+t.value);
   if (['routeFleet', 'frequency', 'fare'].includes(t.id)) {tutorialMark('preview');updatePreview();rememberTutorialDraft();if(tut&&$('coach')?.querySelector('.lesson-progress')){const c=stageChecks(state,tut);$('coach').querySelector('.lesson-progress').textContent=c.filter(x=>x.done).length+' / '+c.length;}}
@@ -1785,6 +2065,22 @@ document.addEventListener('input', event => {
 });
 document.addEventListener('change', async event => {
   const t = event.target;
+  if(t.id==='observerDay'){
+    observerType=t.value;map.dirty=true;map.selectedTrain=null;inspect=null;render();return;
+  }
+  if(t.id==='boardType'){board.type=t.value;updateStationResults();return;}
+  if(draft&&t.id.startsWith('lp')){
+    if(t.id==='lpCity')return appendStop(t.value);
+    if(t.id==='lpFirst'||t.id==='lpLast'){
+      if(!t.value)return renderPlanner();
+      const [h,m]=t.value.split(':').map(Number);
+      draft[t.id==='lpFirst'?'first':'last']=h*60+m;
+    }
+    if(t.id==='lpFrequency')draft.frequency=Number(t.value);
+    if(t.id==='lpFleet')draft.fleet=t.value;
+    if(t.id==='lpName'||t.id==='lpFare')return;
+    renderPlanner();return;
+  }
   if (t.tagName === 'SELECT' || t.type === 'date') sfx.play('select');
   if (t.type === 'checkbox') sfx.play(t.checked ? 'toggleOn' : 'toggleOff');
   if (t.type === 'file' && t.files[0]) sfx.play('page');
@@ -1815,9 +2111,17 @@ $('zoomIn').onclick = () => { sfx.play('zoomIn'); map.zoomAt(map.zoom * 1.5); };
 $('zoomOut').onclick = () => { sfx.play('zoomOut'); map.zoomAt(map.zoom / 1.5); };
 $('resetMap').onclick = () => { sfx.play('resetMap'); map.reset(); };
 document.addEventListener('keydown', event => {
+  if(observingFromMenu&&!$('modal').open&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){
+    if(event.key==='Escape'&&!inspect&&!screen){pause();intro();return;}
+    if(!['Escape',' ','+','-','='].includes(event.key))return;
+  }
+  if(linePicking&&event.key==='Escape'){endTrackPicking();return;}
   if (event.key === 'Escape' && !$('modal').open && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) document.activeElement.blur();
   else if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) || $('modal').open) return;
   if(tut){if(event.key==='Escape')suspendTutorial();return;}
+  if(draft){if(event.key==='Escape')closePlanner();return;}
+  if(linePicking)return;
+  if(event.key.toLowerCase()==='l'&&!event.ctrlKey&&!event.metaKey&&!event.altKey){openPlanner();return;}
   if (event.code === 'Space') { event.preventDefault(); sfx.play(playing ? 'pause' : state.started && state.ops.phase === 'planning' && layer !== 'real' ? 'departure' : 'resume'); playing ? pause() : play();if(tut)tutorialIncident(); }
   if (['1','2','3','4','5','6'].includes(event.key)) { event.preventDefault();navigate(Object.keys(PAGES)[+event.key-1]); }
   if(event.key.toLowerCase()==='t'){ui.fleetTab='market';navigate('fleet');}
@@ -1833,5 +2137,3 @@ window.railwayGame = {music, voices, narrator, sfx, snapshot: () => JSON.parse(J
   state: () => state, render, pick, setMinute: m => { if (layer === 'real') observerMinute = m; else if (state.ops.phase === 'running') state.ops.minute = m; else observerMinute = m; render(); }};
 
 render(); renderMusicButton(); intro(); requestAnimationFrame(frame);
-
-document.addEventListener('keydown',event=>{if(event.key==='Escape')linePicking=null;});

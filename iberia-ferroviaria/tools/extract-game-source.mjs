@@ -27,7 +27,7 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   const baselineOrder=['assets/geography.js','assets/railways.js','assets/timetable.js','assets/infra.js','data.js','story.js','schedule.js','infra.js','network.js',
     'induction.js','induction-runtime.js','encounters.js','tycoon.js','engine.js','operations.js','map-v3.js','train-art.js','train3d.js','city-art.js','assets/samples-index.js','music.js','assets/voices.js','assets/voice-dialogues.js','assets/narration-voices.js','voice.js','dialogue-presentation.js','sfx.js','assets/portraits.js','faces.js','tycoon-ui.js','main-menu.js','induction-task-ui.js','app.js'];
   const optionalBefore={'data.js':['brands.js'],'tycoon.js':['marketplace.js'],'engine.js':['verdad.js','rescate-data.js','conexiones.js','tenfe.js','track-preview.js'],'train3d.js':['assets/train-photos.js'],'main-menu.js':['nueva-partida.js'],
-    'app.js':['narration-data.js','narration-runtime.js','partidas-anteriores.js','conexiones-ui.js','tenfe-ui.js','train-refit.js']};
+    'app.js':['narration-data.js','narration-runtime.js','partidas-anteriores.js','conexiones-ui.js','tenfe-ui.js','train-refit.js','lines.js','delegate.js','dispatch-ui.js','station-board.js']};
   const order=baselineOrder.flatMap(file=>[...(optionalBefore[file]||[]).filter(extra=>fs.existsSync(path.join(dist,extra))),file]);
   function bundle(file){
     let text=file==='assets/voices.js'?'export const CLIPS = {};\n':file==='assets/voice-dialogues.js'?'export const DIALOGUES = __WEB_DIALOGUES__;\n':read(file);
@@ -61,7 +61,7 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   let css=read('style-v3.css')+'\n'+read('main-menu.css')+'\n'+read('induction.css');
   if(fs.existsSync(path.join(dist,'marketplace.css')))css+='\n'+read('marketplace.css');
   css+='\n'+read('train-refit.css');
-  css+='\n'+read('narration.css');
+  css+='\n'+read('narration.css')+'\n'+read('control.css');
   
 
   const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'};
@@ -82,6 +82,7 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   html=replaceOne(html,'<link rel="stylesheet" href="induction.css">','','induction CSS link');
   html=replaceOne(html,'<link rel="stylesheet" href="train-refit.css">','','train refit stylesheet link');
   html=replaceOne(html,'<link rel="stylesheet" href="narration.css">','','narration stylesheet link');
+  html=replaceOne(html,'<link rel="stylesheet" href="control.css">','','map controls stylesheet link');
   const marketplaceLink='<link rel="stylesheet" href="marketplace.css">';
   if(html.includes(marketplaceLink)){
     assert(fs.existsSync(path.join(dist,'marketplace.css')),'the market stylesheet exists');
@@ -90,7 +91,11 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   const rescueLink='<link rel="stylesheet" href="rescate.css">';
   if(html.includes(rescueLink))html=replaceOne(html,rescueLink,'','rescue stylesheet link');
   html=replaceOne(html,'<link rel="stylesheet" href="style-v3.css">','<link rel="stylesheet" href="__WEB_GAME_STYLE_0__">','game stylesheet');
-  html=replaceOne(html,"<script>globalThis.IBERIA_SAMPLE_BASE = 'assets/';</script>",gameLabels.slice(0,4).map(row=>'<script src="'+row.token+'"></script>').join(''),'music samples');
+  // The audio engine already loads banks on demand. Keep the small UI bank warm
+  // and give it the fingerprinted instrument URLs without blocking first paint.
+  const banks=Object.fromEntries(['orquesta','teclas','percusion'].map((group,i)=>[group,gameLabels[i+1].token]));
+  html=replaceOne(html,"<script>globalThis.IBERIA_SAMPLE_BASE = 'assets/';</script>",
+    '<script>globalThis.IBERIA_SAMPLE_URLS='+JSON.stringify(banks)+'</script><script src="'+gameLabels[0].token+'"></script>','music samples');
   if(includeThree)html=replaceOne(html,threeTag,'<script src="'+gameLabels[4].token+'"></script>','three source');
   html=replaceOne(html,'<script type="module" src="app.js"></script>','<script src="'+gameLabels.at(-1).token+'"></script>','game runtime source');
   const licenseBytes=fs.readFileSync(path.join(project,'LICENSE-GEODATA.txt'));

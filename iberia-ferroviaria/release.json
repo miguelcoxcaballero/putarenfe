@@ -1,6 +1,43 @@
 {
   "schema": 1,
-  "version": "6.6.0",
+  "version": "7.0.0",
+  "timetable": {
+    "url": "assets/renfe-e5deeaa5923e.json",
+    "dates": [
+      "2026-12-30",
+      "2027-01-02",
+      "2027-01-03"
+    ],
+    "stations": 1502,
+    "journeys": [
+      6186,
+      4928,
+      4931
+    ],
+    "sources": [
+      {
+        "url": "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip",
+        "sha256": "324068f5a375778d5bed08d8ea95daf785189b777c854a755a37bb587bf2ca71",
+        "generated": "2026-12-30",
+        "counts": [
+          1535,
+          1193,
+          1282
+        ]
+      },
+      {
+        "url": "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip",
+        "sha256": "d1a32bfe5cdab93bfee442c8c32c91341056a20d285f2a8b337f4e112831fcd3",
+        "generated": "2026-12-28",
+        "counts": [
+          4651,
+          3735,
+          3649
+        ]
+      }
+    ],
+    "license": "Renfe Operadora CC BY 4.0"
+  },
   "status": "complete-catalogue",
   "availableWholeDialogues": 412,
   "expectedWholeDialogues": 412,
@@ -18,8 +55,8 @@
   "webPlayback": "whole unchanged MP3 downloaded on demand; one source at original rate and pitch",
   "game": {
     "url": "index.html",
-    "bytes": 38616,
-    "sha256": "4aafa1ab1606588649ddffe8da8058b2c8124ec512e722ddd832efbb6e9065ea"
+    "bytes": 38848,
+    "sha256": "e2d8d6fe34a9bb7dbe724942ed5add3101b7aa539398224e962a08205a1bfd43"
   },
   "listening": {
     "url": "dialogos.html",
@@ -3044,6 +3081,12 @@
       "kind": "character-narration-manifest"
     },
     {
+      "url": "assets/renfe-e5deeaa5923e.json",
+      "bytes": 3517420,
+      "sha256": "e5deeaa5923e5cdf800c2a5f4fc6037cbf62a30d0b27dd03c073e4e4ef00107e",
+      "kind": "renfe-gtfs"
+    },
+    {
       "url": "assets/rescate/autobus-aume.webp",
       "bytes": 149602,
       "sha256": "346067fb9828de8353aa8a4f44eb74ed1ff014a3c2bf28daf51fe7e2db1e5251",
@@ -3658,6 +3701,384 @@
       "kind": "generated-train-photo"
     },
     {
+      "url": "assets/arte/portrait-37ef258ec40f.jpg",
+      "bytes": 82337,
+      "sha256": "37ef258ec40fa3876ca0e345e1d787b23f948460f02ce8b0331fbdf06ee45718",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-6255ef4a0f46.jpg",
+      "bytes": 84030,
+      "sha256": "6255ef4a0f4629786ca271a4cd438445026ac1625ca905bc5937ff4a330ead99",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-d667925ad33c.jpg",
+      "bytes": 84424,
+      "sha256": "d667925ad33cbe3654b5683b98724632a54dfa6de2772c441d97c6aeaa8e7fb5",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-62706575ef82.jpg",
+      "bytes": 83955,
+      "sha256": "62706575ef82bb3887d256e70062507a070f8add42226a33521d9204e0907fdd",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-de118efba25d.jpg",
+      "bytes": 83780,
+      "sha256": "de118efba25d3bcc131cdcb12876f4eb44f2c3b02d9e148cfd7ab62de2a8065b",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-fd9ab6198495.jpg",
+      "bytes": 84421,
+      "sha256": "fd9ab61984956f20f9be5f8b4e0d059b74449c1dae6e29715f7e43658a64fc8e",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-f36ccb508d2e.jpg",
+      "bytes": 84951,
+      "sha256": "f36ccb508d2eabf533ea4a9435694ebe4dd66e64276cec69b63ef8ee6ef73577",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-5e195e9573ed.jpg",
+      "bytes": 95181,
+      "sha256": "5e195e9573ed0f5b3fe63606c3873b86ae521ab24bfb68b5a4f21d47f72ea1dc",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-11491efafc89.jpg",
+      "bytes": 96804,
+      "sha256": "11491efafc890fdd6c9dc75b5c771085d3eb4b37aace60683d1e54cc92ffd226",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-d1b496f7eb75.jpg",
+      "bytes": 95897,
+      "sha256": "d1b496f7eb75e622963724612cb13f402526e426b25c4a5725a8ab2d01c8701b",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-9e4d886f767d.jpg",
+      "bytes": 84906,
+      "sha256": "9e4d886f767d64253f0806e628f7809308b597c4d397eed84be5fcda5e3f2f96",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-7c1307dd1b94.jpg",
+      "bytes": 87206,
+      "sha256": "7c1307dd1b94ea09401cbb800073ca079d7be808e9e42573ae2008c9b36da25d",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-0bd85bcd50d0.jpg",
+      "bytes": 88262,
+      "sha256": "0bd85bcd50d07a43e788531d1dc92a7bd65f9ce203e8c8c10e2e41605e6c2183",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-dbab0ae199ce.jpg",
+      "bytes": 87916,
+      "sha256": "dbab0ae199ce5e97bf967f1dab05d2b83b8f9d93b294344e4d71fe29b4d1bf07",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-c90c5d4021f0.jpg",
+      "bytes": 100691,
+      "sha256": "c90c5d4021f041f150115987d1e8231432cbb09891960458343489bf225ada2d",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-8d85018b34d6.jpg",
+      "bytes": 98565,
+      "sha256": "8d85018b34d643e1997b48e16cc09c0e9d6875202e7d1ffe9f1bba4cc197c5f2",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-e67c2de3f711.jpg",
+      "bytes": 100005,
+      "sha256": "e67c2de3f711ff3a3bcadaf16ae7a7123358af365f790c4661c4d08c77545eac",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-06fcfff4e6d3.jpg",
+      "bytes": 95129,
+      "sha256": "06fcfff4e6d3b8c7f1bc578ec7b640ba19245cecd2e3997f451d68764aacf269",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-905c6871dc84.jpg",
+      "bytes": 93083,
+      "sha256": "905c6871dc8467c7e632ac409f11b8e0153e233f5f5270726946ab1435cfe16d",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-9e7a6da1455c.jpg",
+      "bytes": 94643,
+      "sha256": "9e7a6da1455ce0907465ffe84d947210b9793be6772ee1925b9b5b348ba4b443",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-e0cbf77059db.jpg",
+      "bytes": 94111,
+      "sha256": "e0cbf77059db03e8c8ab356a32742f47e944f43d7376ce3f1b2f4fb9028afed6",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-48c6297c15ae.jpg",
+      "bytes": 95343,
+      "sha256": "48c6297c15ae038adb72e7377f17a7948ab7cffa930e192c5326a431afdb2cc4",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-26413828c0fa.jpg",
+      "bytes": 98907,
+      "sha256": "26413828c0fa96d5c39d0f58493ed9faa27f9fc9211eecc509cfc92bb6619c78",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-ebec074454f1.jpg",
+      "bytes": 98219,
+      "sha256": "ebec074454f189d4e3bb93a874705b7f124cc6adf603e206b7f16f6b632d94de",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-5fe4e63ca7da.jpg",
+      "bytes": 91555,
+      "sha256": "5fe4e63ca7da040fe5777ffb0d57653f907f8d01a5ef8aa4dd10938e9de922aa",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-5e0d71e015e9.jpg",
+      "bytes": 91851,
+      "sha256": "5e0d71e015e9aa6f9f748a78d5f58defb531a31c8c1e516571b658cff322086a",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-03f89685763d.jpg",
+      "bytes": 93700,
+      "sha256": "03f89685763d71cdce4cf8255781da981769e9bcb2fdd7934eba078187a4f7b4",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-4346a42b467a.jpg",
+      "bytes": 93383,
+      "sha256": "4346a42b467a47ff3088b0f33805c9454499179839f8c0503817446307c94362",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-9df19c0320f5.jpg",
+      "bytes": 89866,
+      "sha256": "9df19c0320f564f84900a6c41da8ff5671bdebf9ec6caaaeedc3d537d5196c12",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-f961dbdbda22.jpg",
+      "bytes": 89330,
+      "sha256": "f961dbdbda225793ec114ba11602e0a3b6a165581f2d67be284f6273dd744f58",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-ed7f12539971.jpg",
+      "bytes": 87529,
+      "sha256": "ed7f12539971f487bea4bc968c31fd07a8d1064332eac04bb8f208523b5defe6",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-7343f61a2878.jpg",
+      "bytes": 87488,
+      "sha256": "7343f61a28786e6c59f8a38496153fd6a323f29f8d1b1f7f09862524e7273fc9",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-ad43e3905316.jpg",
+      "bytes": 81454,
+      "sha256": "ad43e39053168746f4fcd3c9bfa1b35020d5e84cffb8680cb81e81e61fb8aba4",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-6347470063b1.jpg",
+      "bytes": 84417,
+      "sha256": "6347470063b1c4800ae24a13c1122190d34eda09af550ba18d517b24960052fd",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-8b9da25fa028.jpg",
+      "bytes": 81459,
+      "sha256": "8b9da25fa0288092642406b2b55cac3c3bab28f907cc703aa2e64bcd19e3d9e0",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-e7567f134fc9.jpg",
+      "bytes": 89145,
+      "sha256": "e7567f134fc91b6eb783eaad746d35901fc00d1325e9c4c62920bd81d4f3030d",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-1450679703b9.jpg",
+      "bytes": 90863,
+      "sha256": "1450679703b929d457d7429ec18e42b81dfa30b6db96a4f66babc3df8fd61919",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-d05ba71897a6.jpg",
+      "bytes": 87175,
+      "sha256": "d05ba71897a600d5b38b474204b160f30ba4530210db280aac2f02fe2e43abbb",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-f924d1318065.jpg",
+      "bytes": 82795,
+      "sha256": "f924d1318065686526e0af2e74829330f0bdd788efdcee6433c90d4d76a75d04",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-c2d3f6797349.jpg",
+      "bytes": 85456,
+      "sha256": "c2d3f6797349a83a1e60c01c69cbd6809671324457a556ee91fc6b96ba910db1",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-6ae47c6dbfa2.jpg",
+      "bytes": 86746,
+      "sha256": "6ae47c6dbfa2d92bd7370ba7e0dbf2ea259f240f5d460a1386938f06d1d56fb7",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-8394f52966f2.jpg",
+      "bytes": 86070,
+      "sha256": "8394f52966f20b69ebbf156277b2ee0c1e1ba03bcb5724d9e7b97db1f628ac18",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-4b357f8698eb.jpg",
+      "bytes": 116138,
+      "sha256": "4b357f8698ebf8d0e8c1020a453b92af2ee4685349fd195d47a271f6fccba66e",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-40e5dd92e8ab.jpg",
+      "bytes": 114576,
+      "sha256": "40e5dd92e8ab15501fc9b41056711a46e63859c28485a2dd9ad9bafce0e07bf1",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-15264cefe317.jpg",
+      "bytes": 112298,
+      "sha256": "15264cefe317472aa16763a7fd8ca7b596fd6c35ebab0e771896d8103c60764c",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-19d75568624f.jpg",
+      "bytes": 115951,
+      "sha256": "19d75568624f2884d0721c9a9764c1563e40536d59323c76b12fae2d429c7776",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-4df89b3523e0.jpg",
+      "bytes": 116973,
+      "sha256": "4df89b3523e0b8cc7209aa7fd7b4a5e9a6847cac62e59010ac791a65855665f3",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-10252e01d52d.jpg",
+      "bytes": 114916,
+      "sha256": "10252e01d52dcf3959c7b1258d421f23ae7bf539efe77df773fb9df40d566fa6",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-2ee08b66bc2c.jpg",
+      "bytes": 112988,
+      "sha256": "2ee08b66bc2c1d60dc1d0ee369fa819e1579a3beac1445c1932c00f889b5f89e",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-4bdd7265ae53.jpg",
+      "bytes": 80817,
+      "sha256": "4bdd7265ae5394c96da13b16d1c77ccfc346b2cfe46ecf672caa0bacf9193001",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-985ca2707719.jpg",
+      "bytes": 82141,
+      "sha256": "985ca2707719a3944288c50b040e5e0067dce64ed67ef8e73a1cc60df79e14fd",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-26f5488b9af3.jpg",
+      "bytes": 82117,
+      "sha256": "26f5488b9af388703e94caa0d1bce58759ae5fd96a9c8b53ba66b9d95676c2e8",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-6ac786dbd63d.jpg",
+      "bytes": 80429,
+      "sha256": "6ac786dbd63d468c7be2ee4ecb5209ec1dfd610c8c9e18bae1e1e9f7f89bce78",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-48c32c5face0.jpg",
+      "bytes": 81813,
+      "sha256": "48c32c5face0600d5d7090af7cffa18e7de189c74e45c669b0dc341eae4dec78",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-661be28126a4.jpg",
+      "bytes": 81745,
+      "sha256": "661be28126a49da6e9a0d3178beb8aede4ad25406a2f209e8a1a906f85fe3598",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-2ea42988cf6b.jpg",
+      "bytes": 82630,
+      "sha256": "2ea42988cf6bb7dd2426957eec491e9d874836de966045edf483b8df799dbe66",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-4941be4c85ac.jpg",
+      "bytes": 87892,
+      "sha256": "4941be4c85ac76c555be3b936d0b199f278a6ea979b0a0e03cae13f6ac70a28b",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-4340cd9a9dad.jpg",
+      "bytes": 87246,
+      "sha256": "4340cd9a9dad4f38cf0e281ad9f23f1fcb43a94c64642ea5ebd1dd5ff61c306d",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-8b128901bd1d.jpg",
+      "bytes": 86744,
+      "sha256": "8b128901bd1d8561476d9bd7ccd73da89744b85d2e1a7538e9968b8f8ae4f462",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-5140caeddaef.jpg",
+      "bytes": 87018,
+      "sha256": "5140caeddaefeb4bd58ec66128f67063d4de60864fa451410daa61b8467d35ad",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-a92a0f207a38.jpg",
+      "bytes": 87375,
+      "sha256": "a92a0f207a389c66dd60774a3a5a2dae5fa62fa4c6f18280674a54927b496734",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-5b7942e99409.jpg",
+      "bytes": 90778,
+      "sha256": "5b7942e9940993026ea66ed0a3ebf1be45a34301cbc611e052c0ca451d06ca7a",
+      "kind": "portrait"
+    },
+    {
+      "url": "assets/arte/portrait-9781f6f6a626.jpg",
+      "bytes": 87928,
+      "sha256": "9781f6f6a626cf6e17846d752a288319245418f266958cfa491da2bd1fce9211",
+      "kind": "portrait"
+    },
+    {
       "url": "assets/logos/logo-9ab8d04e1d81.webp",
       "bytes": 312480,
       "sha256": "9ab8d04e1d81e4907452eebae41e8f9cd4dd4fa0fec46ad78ead5ce7eaa5a8b5",
@@ -3694,14 +4115,32 @@
       "kind": "generated-brand-logo"
     },
     {
-      "url": "assets/game-script-4-88d86b32c9ec.js",
-      "bytes": 11726729,
-      "sha256": "88d86b32c9ec0c2f27acb58ae1aebe5aa0d456bc6ba327432fab5b121c4ba877"
+      "url": "assets/game-script-4-55331ce7e468.js",
+      "bytes": 4111202,
+      "sha256": "55331ce7e46841715022400b71ef1aed1d73622169bd33991bcb90da5b513e7d"
     },
     {
-      "url": "assets/game-style-0-d25e12f86ebe.css",
-      "bytes": 2241750,
-      "sha256": "d25e12f86ebef3c86d4abbfb660abf690bcf01f15ffb6207da45570023e47b4a"
+      "url": "assets/arte/scene-f4c798855d3a.jpg",
+      "bytes": 423971,
+      "sha256": "f4c798855d3aae3a7c71d2fcde5087e2251bce275234a5bfe6010c836717a7b4",
+      "kind": "scene"
+    },
+    {
+      "url": "assets/arte/scene-a5f08b2676ad.jpg",
+      "bytes": 458003,
+      "sha256": "a5f08b2676adfcdad44f973c5004fa932753d25e9b34181c66be638dad73aceb",
+      "kind": "scene"
+    },
+    {
+      "url": "assets/arte/scene-2f514a6caf70.jpg",
+      "bytes": 1016492,
+      "sha256": "2f514a6caf70867a115fad197731b683e8763deb6f3550d7923334255b15462f",
+      "kind": "scene"
+    },
+    {
+      "url": "assets/game-style-0-49353d544e84.css",
+      "bytes": 345856,
+      "sha256": "49353d544e84bc6a481eec6df3c46d2e606e7f89c58b02a31dbad55f6142ff3d"
     },
     {
       "url": "assets/listening-script-0-28f4ae9d210e.js",
@@ -7846,6 +8285,16 @@
     "humanListening": false
   },
   "retainedAssets": [
+    {
+      "url": "assets/game-script-4-88d86b32c9ec.js",
+      "bytes": 11726729,
+      "sha256": "88d86b32c9ec0c2f27acb58ae1aebe5aa0d456bc6ba327432fab5b121c4ba877"
+    },
+    {
+      "url": "assets/game-style-0-d25e12f86ebe.css",
+      "bytes": 2241750,
+      "sha256": "d25e12f86ebef3c86d4abbfb660abf690bcf01f15ffb6207da45570023e47b4a"
+    },
     {
       "url": "assets/game-script-4-c810e6d77de7.js",
       "bytes": 11726346,

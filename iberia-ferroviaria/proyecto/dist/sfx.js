@@ -330,3 +330,13 @@ export class Sfx {
 }
 
 Object.assign(ACTIONS,{'game-event':'=decision','game-research':'=contract','track-select':'page','track-designer':'@open','track-confirm':'=infra'});
+
+Object.assign(ACTIONS,{
+ 'np-era':'tab','menu-scene':'page','plan-line':'nav','plan-cancel':'dismiss','plan-add':'pickCity',
+ 'plan-remove':'dismiss','plan-up':'tab','plan-reverse':'tab','track-review':'@open','track-undo':'dismiss','track-cancel':'dismiss','plan-color':'select','plan-submit':'=openRoute',
+ 'plan-toggle':'tab','plan-demo':'pickRoute','plan-list':'nav','mega-auto':'select','mega-list':'nav','view-works':'nav','public-works':'nav',
+ 'service-on-track':'nav','invest-early':'@open','confirm-early':'=infra','delegate':'@open','delegate-run':'=skipMonth',
+ 'board-open':'timetable','board-day':'tab','board-trip':'pickTrain','board-more':'page','board-line':'pickRoute',
+ 'board-mode':'tab','board-back':'page','board-reset':'tap','board-swap':'tab','board-retry':'tap',
+ 'preview-toggle':'tap','control-toggle':'tap','show-trip':'focus','go-map':'focus'
+});

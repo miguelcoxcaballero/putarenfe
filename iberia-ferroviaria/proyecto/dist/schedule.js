@@ -94,6 +94,22 @@ export function thin(trips, fraction) {
   return out.sort((a, b) => a.start - b.start);
 }
 
+/** Select real trains, without cloning a departure when the published day
+ * has fewer services than the player's target. Keep both directions. */
+export function serviceTrips(type,r,factor=1){
+  const all=routeTrips(type,r.id);
+  const perDirection=Math.max(1,Math.round(r.frequency*factor));
+  const unique=new Map();
+  for(const t of all)unique.set([t.number,t.start,t.stations[0],t.stations.at(-1)].join('/'),t);
+  const list=[...unique.values()];
+  if(!list.length)return [];
+  const first=STATIONS[list[0].stations[0]];
+  const distance=i=>Math.hypot(STATIONS[i].lon-first.lon,STATIONS[i].lat-first.lat);
+  const groups=[[],[]];
+  for(const t of list)groups[Number(distance(t.stations[0])>distance(t.stations.at(-1)))].push(t);
+  return groups.flatMap(group=>thin(group,Math.min(1,perDirection/(group.length||1)))).sort((a,b)=>a.start-b.start);
+}
+
 /** Estadísticas de una relación: pico simultáneo, duración mediana, salidas por sentido. */
 const statCache = {};
 export function routeStats(routeId, type = 'L') {

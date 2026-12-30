@@ -1,12 +1,13 @@
 {
   "name": "iberia-ferroviaria",
-  "version": "6.6.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "web:build": "node ../tools/build-web.mjs",
-    "test": "node rescate-test.mjs && node red-test.mjs && node marketplace-test.mjs && node test.mjs && node campaign-test.mjs && node tenfe-test.mjs && node campaign-test.mjs --tenfe && node conexiones-test.mjs && node train-refit-test.mjs && node narration-test.mjs",
+    "director-ui": "node director-ui-test.mjs",
+    "test": "node service-game-test.mjs && node rescate-test.mjs && node red-test.mjs && node marketplace-test.mjs && node test.mjs && node campaign-test.mjs && node tenfe-test.mjs && node campaign-test.mjs --tenfe && node conexiones-test.mjs && node train-refit-test.mjs && node narration-test.mjs",
     "red-test": "node red-test.mjs",
     "red-ui": "node red-ui-test.mjs",
     "rescate-test": "node rescate-test.mjs",

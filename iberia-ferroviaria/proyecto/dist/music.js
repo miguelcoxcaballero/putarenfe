@@ -242,7 +242,7 @@ function loadGroup(g) {
   if (!groups.has(g)) groups.set(g, new Promise(res => {
     if (typeof document === 'undefined') return res(false);
     const s = document.createElement('script');
-    s.src = (globalThis.IBERIA_SAMPLE_BASE ?? '') + `muestras-${g}.js`;
+    s.src = globalThis.IBERIA_SAMPLE_URLS?.[g] || (globalThis.IBERIA_SAMPLE_BASE ?? '') + `muestras-${g}.js`;
     s.onload = () => res(true); s.onerror = () => { groups.delete(g); res(false); };
     document.head.appendChild(s);
   }));
