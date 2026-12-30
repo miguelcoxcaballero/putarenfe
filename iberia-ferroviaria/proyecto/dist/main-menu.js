@@ -64,7 +64,7 @@ export function menuHTML(saved=null,savedError='',rescue=null){
  <footer class="menu-council">
  <button class="menu-audio-toggle" data-action="audio-activate">${icon('audio')}<span>Activar sonido</span></button>
  <a href="dialogos.html" target="_blank" rel="noopener">${icon('phones')}Auditorio</a>
- <span class="menu-version">v7.0.0</span>
+ <span class="menu-version">v7.0.1</span>
  </footer>
  </main>`;
 }

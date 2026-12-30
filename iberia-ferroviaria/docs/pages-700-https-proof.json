@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-30T23:27:14.793Z",
+  "base": "https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/",
+  "version": "7.0.0",
+  "releaseSHA256": "029bb9a72feda3cecd3271a172fcdee0158f308252608c4f498f9e7704679a6e",
+  "checked": 837,
+  "ok": 837,
+  "failed": [],
+  "rescue": {
+    "photos": 67,
+    "recordedDialogues": 3,
+    "expectedDialogues": 70
+  },
+  "availableWholeDialogues": 412
+}

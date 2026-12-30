@@ -8,6 +8,8 @@ Se publica el catálogo GTFS comprimido en formato JSON mediante una URL con hue
 
 El juego carga los horarios y las muestras musicales bajo demanda. Las ilustraciones externas se guardan con su huella en `assets/arte/`. Se conserva la colección de voces compartida con el auditorio. Después de publicar, comprueba que el `release.json` remoto coincide con el local y ejecuta `node ../tools/verify-pages.mjs` desde `proyecto/`.
 
+La [verificación de la 7.0.0](pages-700-https-proof.json) recoge las 837 rutas comprobadas tras su despliegue. La 7.0.1 incorpora los paneles de salidas de cada ciudad y separa los avisos de la partida del mapa de horarios.
+
 ## Historial
 
 ### Entrega 4.0 · Rescate de Tenfe

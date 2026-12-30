@@ -165,8 +165,8 @@
     },
     {
       "file": "map-v3.js",
-      "bytes": 56484,
-      "sha256": "416fb68808cad364341e295bbffd99fc7c20543590eddf8939fe894c072e0ba9"
+      "bytes": 56712,
+      "sha256": "0c0dca56ad91971f2b20b4454f4cb926b651c3b660998cb6488d6b8557d0d43d"
     },
     {
       "file": "train-art.js",
@@ -241,7 +241,7 @@
     {
       "file": "main-menu.js",
       "bytes": 6066,
-      "sha256": "f51f549af713b257782f857688bf19550a697c72720cfb00ffdfb003354e048f"
+      "sha256": "6a14cd1df841cd705a7994bdd88f560afe8f94ec6b1c2e8ed6563a9f3271fbf4"
     },
     {
       "file": "induction-task-ui.js",
@@ -300,8 +300,8 @@
     },
     {
       "file": "app.js",
-      "bytes": 207016,
-      "sha256": "1163fe51164cc42e72adb7c288790acd3f79544fe88b40b01ed1013302f26ea9"
+      "bytes": 210305,
+      "sha256": "fe8498fca55378df4a7957d89f5307a8d941b0f8bff497dc330bfeb25beb27ea"
     },
     {
       "file": "style-v3.css",
@@ -335,8 +335,8 @@
     },
     {
       "file": "control.css",
-      "bytes": 22363,
-      "sha256": "7acd9bacc94f3a75d6289f174da3a3d2cf9147e030c1879c62776e3393343ec1"
+      "bytes": 23229,
+      "sha256": "c6efccd390caf33d1ab2c00bf34ad0fa20dec01529e9e147e77185fc57b7a10e"
     },
     {
       "file": "assets/fonts/fraunces.woff2",

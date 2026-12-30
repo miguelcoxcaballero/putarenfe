@@ -1816,3 +1816,12 @@ body.observing #game #drawer{top:16px!important;bottom:16px!important}
 .corridor-compare{display:flex;gap:28px;color:var(--rail-muted);font-size:13px}
 .corridor-compare b{display:block;color:var(--rail-paper);font-size:18px}
 .corridor-compare span+span b{color:#9be4c8}
+#game #daybar.observation{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+#game #daybar.observation .turn{flex-wrap:nowrap}
+.observer-city .toolbar{flex-wrap:wrap}
+.observer-city .toolbar button{white-space:normal;text-align:left}
+.observer-city [data-action="real-trip"]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-top:1px solid #ffffff24;padding:12px 0;color:var(--rail-paper);text-align:left}
+.observer-city [data-action="real-trip"]:hover{background:#ffffff0c}
+.observer-city time{font:700 16px var(--sans);color:var(--rail-gold);font-variant-numeric:tabular-nums}
+.observer-city small{display:block;color:var(--rail-muted);font-size:12px;margin-top:4px}
+.observer-city strong{font-size:12px;max-width:60px;color:#94dfcf;text-align:right}

@@ -53,6 +53,7 @@ try{
     await page.waitForSelector('.menu-home');
     const requests=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name));
     assert(!requests.some(x=>/renfe-[a-f0-9]+\.json|game-script-[123]-/.test(x)),'La portada difiere los horarios y los bancos musicales.');
+    await shot('portada');
     await click('new-game');
     assert(!await page.locator('#npGuide').isChecked());
     if(mobile)await click('np-era','2026');
@@ -113,6 +114,50 @@ try{
     await click('day-end');await shot('parte');await click('day-next');
     assert.equal((await snapshot()).ops.day,2);
     console.log('✓ '+width+' px · obra pública, adjudicación, megaproyecto, delegado anual y jornada manual.');
+    const prior=await snapshot();
+    await page.reload();await click('observe');
+    await page.selectOption('#observerDay','S');
+    assert.equal(await page.evaluate(()=>window.railwayGame.map.opts.getView().trips.length),305);
+    await shot('observador');
+    const observedMadrid=await page.evaluate(()=>window.railwayGame.map.opts.getCities().find(c=>c.id==='mad'));
+    assert(observedMadrid.active>100&&!observedMadrid.crowd&&!observedMadrid.request);
+    await page.evaluate(()=>window.railwayGame.pick({type:'city',id:'mad'}));
+    const observed=page.locator('#inspector .observer-city [data-action="real-trip"]');
+    assert.equal(await observed.count(),15);
+    assert.match(await observed.first().getAttribute('data-id'),/^S/);
+    await shot('salidas');
+    await page.selectOption('#observerDay','D');
+    assert.match(await observed.first().getAttribute('data-id'),/^D/);
+    const dep=Number(await observed.first().getAttribute('data-departure'));
+    await observed.first().click();
+    assert.match(await page.locator('#inspector').innerText(),/Programado/);
+    const minute=await page.evaluate(()=>window.railwayGame.minute());
+    assert(minute>=dep&&minute<=dep+2);
+    await click('close-inspector');
+    await click('go-map',undefined,'#daybar');await click('continue',undefined,'#modal');await click('welcome-close');
+    const resumed=await snapshot();
+    assert.equal(resumed.month,prior.month);
+    assert.equal(resumed.ops.day,prior.ops.day);
+    assert.equal(resumed.cash,prior.cash);
+    await page.fill('#previewTime','870');
+    assert.equal(await page.locator('#previewClock').textContent(),'14:30');
+    assert.equal((await snapshot()).ops.day,prior.ops.day);
+    await click('view-works',undefined,'#control');await click('works-tab','projects');
+    await click('new-line');await click('line-map');
+    await mapStop('mad',1);await mapStop('avi',2);
+    await click('track-undo');await mapStop('avi',2);
+    await shot('trazado');await click('track-review');
+    assert.equal(await page.inputValue('#lineA'),'mad');
+    assert.equal(await page.inputValue('#lineB'),'avi');
+    assert.match(await page.locator('#lineQuote').innerText(),/106 km/);
+    if(await action('confirm-line').isEnabled()){
+      await click('confirm-line');
+      assert((await snapshot()).infra.custom.some(row=>row.a==='mad'&&row.b==='avi'));
+    }else{
+      assert.match(await page.locator('#lineQuote').innerText(),/cuadrillas|Faltan/);
+      assert.equal((await snapshot()).cash,resumed.cash);
+    }
+    console.log('✓ '+width+' px · mapa de horarios, retorno, vista previa y presupuesto de vía propia.');
     await page.close();
   }
   assert.deepEqual(errors,[]);

@@ -515,7 +515,7 @@ export class RailMap {
     this.drawCities(view, night, t);
     this.blit('labels');
     this.drawTrains(view, night, t);
-    this.drawPopups(view, night, t);
+    if(view.mode!=='real')this.drawPopups(view, night, t);
     if(this.draft)this.drawDraft();
     this.drawHover(view, night);
     this.drawScale(night);
@@ -581,6 +581,7 @@ export class RailMap {
   drawWorks(view, night, t) {
     const state = this.opts.getState(), c = this.ctx, z = this.zoom, showAll = this.layer === 'works';
     this.workPoints = [];
+    if(view.mode==='real')return;
     const all=showAll?I.constructionJobs(state):state.projects;
     const jobs = all.filter(p => !p.done && p.type !== 'upgrade');
     if(showAll&&this.selectedWork){
@@ -667,7 +668,7 @@ export class RailMap {
     this.stationPoints = [];
     if (this.zoom < 4) return;
     const c = this.ctx, usage = S.edgeUsage(view.dayType || 'L');
-    if (!this.servedStations) { this.servedStations = new Set(); for (const i of usage.keys()) { const e = S.edge(i); this.servedStations.add(e.a); this.servedStations.add(e.b); } }
+    if (!this.servedStations||this.servedDay!==view.dayType) { this.servedDay=view.dayType; this.servedStations = new Set(); for (const i of usage.keys()) { const e = S.edge(i); this.servedStations.add(e.a); this.servedStations.add(e.b); } }
     const r = this.zoom > 30 ? 4.5 : this.zoom > 12 ? 3.4 : 2.4;
     for (const idx of this.servedStations) {
       const st = S.STATIONS[idx], p = this.project(st.lon, st.lat);
@@ -749,7 +750,7 @@ export class RailMap {
       const trip = (view.trips || []).find(t => t.id === this.hover.id);
       const p = this.trainPoints.find(p => p.id === this.hover.id);
       if (!trip || !p) return;
-      text = trip.label || trip.name; sub = trip.name + (trip.delay > 5 ? ` · +${trip.delay} min` : ' · en hora'); at = [p.x, p.y];
+      text = trip.label || trip.name; sub = trip.name + (view.mode==='real'?' · horario programado':trip.delay > 5 ? ` · +${trip.delay} min` : ' · en hora'); at = [p.x, p.y];
     } else if (this.hover.type === 'station') {
       const st = S.STATIONS[this.hover.id], p = this.stationPoints.find(p => p.id === this.hover.id);
       if (!p) return;
@@ -757,7 +758,7 @@ export class RailMap {
     } else if (this.hover.type === 'city') {
       const ci = (this.opts.getCities?.() || []).find(c => c.id === this.hover.id), p = this.cityPoints?.find(p => p.id === this.hover.id);
       if (!ci || !p) return;
-      text = ci.name; sub = this.draft?(this.draft.via.includes(ci.id)?'Parada seleccionada':'Añadir como parada '+(this.draft.via.length+1)):(ci.request ? '¡Tiene una petición! · ' : '') + ci.active + '/' + ci.total + ' conexiones · pulsa para abrir'; at = [p.x, p.y];
+      text = ci.name; sub = view.mode==='real'?ci.active+' salidas · '+ci.arrivals+' llegadas':this.draft?(this.draft.via.includes(ci.id)?'Parada seleccionada':'Añadir como parada '+(this.draft.via.length+1)):(ci.request ? '¡Tiene una petición! · ' : '') + ci.active + '/' + ci.total + ' conexiones · pulsa para abrir'; at = [p.x, p.y];
     } else if (this.hover.type === 'route') {
       const r = state.routes.find(r => r.id === this.hover.id); if (!r) return;
       text = E.routeName(r); sub = r.active ? 'En servicio · ' + r.frequency + ' salidas por sentido' : 'Sin servicio · pulsa para gestionar';

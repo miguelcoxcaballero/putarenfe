@@ -307,7 +307,57 @@ function tripArtKey(t, r) {
 
 // ------------------------------------------------------------ ciudades: datos para el mapa
 let cityCache = {key: null, list: []};
+// Assign the stations to their nearest playable city within ten kilometres.
+// This view has its own schedule, independent of the saved company.
+const observerBoards=new Map();
+function observerCities(type) {
+  if(observerBoards.has(type))return observerBoards.get(type);
+  const cities=CITIES.map(c=>({id:c.id,name:c.name,lon:c.lon,lat:c.lat,pop:E.cityPopulation(c.id),
+    stations:new Set(),departures:[],arrivals:0,active:0,status:'off'}));
+  const near=S.STATIONS.map(st=>{
+    let nearest=null,distance=10;
+    for(const c of cities){
+      const d=Math.hypot((st.lon-c.lon)*85,(st.lat-c.lat)*111);
+      if(d<distance){nearest=c;distance=d;}
+    }
+    return nearest;
+  });
+  for(const t of realTrips(type))t.trip.stations.forEach((idx,i)=>{
+    const c=near[idx];
+    if(!c)return;
+    c.stations.add(idx);
+    if(i)c.arrivals++;
+    if(i<t.trip.stations.length-1)c.departures.push({t,dep:t.trip.times[i*2+1],station:S.STATIONS[idx]});
+  });
+  for(const c of cities){
+    c.departures.sort((a,b)=>a.dep-b.dep);
+    c.active=c.departures.length;
+    if(c.active||c.arrivals)c.status='on';
+  }
+  const result=cities.sort((a,b)=>a.pop-b.pop);
+  observerBoards.set(type,result);
+  return result;
+}
+function observedCityInspector(id){
+  const c=observerCities(dayType()).find(row=>row.id===id);
+  if(!c)return null;
+  const upcoming=c.departures.filter(row=>row.dep>=Math.floor(currentMinute())).slice(0,15);
+  const date=map.opts.getView().date.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const body=`<section class="observer-city">
+    <p>${c.active} salidas · ${c.arrivals} llegadas · ${c.stations.size} estaciones</p>
+    <div class="toolbar">${[...c.stations].map(i=>`<button class="btn small" data-action="station" data-id="${i}">${esc(S.STATIONS[i].name)}</button>`).join('')}</div>
+    ${c.active?hourHistogram(c.departures,currentMinute()):''}
+    <h3>Próximas salidas · ${clock(currentMinute())}</h3>
+    ${upcoming.map(({t,station,dep})=>`<button data-action="real-trip" data-id="${t.id}" data-departure="${dep}">
+      <time>${clock(dep)}</time><span><b>${esc(S.STATIONS[t.trip.stations.at(-1)].name)}</b><small>${esc(station.name)}</small></span><strong>${esc(t.label)}</strong>
+    </button>`).join('')||`<p>${c.active?'Ya no quedan salidas hoy. Retrocede en la barra de tiempo para ver las anteriores.':'Sin salidas de AVE o Alvia en este mapa para la fecha elegida.'}</p>`}
+    <p class="small">Horarios programados. Elige una salida para ver el tren en ese punto del recorrido.</p>
+    <button class="btn" data-action="board-open" data-city="${id}">Consultar otras fechas y Cercanías</button>
+  </section>`;
+  return {kicker:'AVE y Alvia · '+date,title:esc(c.name),body};
+}
 function mapCities() {
+  if(layer==='real')return observerCities(dayType());
   const op = state.ops;
   const key = netKey + '#' + JSON.stringify(state.requests || []) + JSON.stringify(state.stations || {}) + state.month + '#' + JSON.stringify(op.surges || []) + Math.floor((op.minute || 0) / 15) + op.phase;
   if (cityCache.key === key) return cityCache.list;
@@ -424,6 +474,7 @@ function cityInspector() {
   const id = inspect.id, c = CITY[id];
   if (!c) return null;
   map.selectedCity = id;
+  if(layer==='real')return observedCityInspector(id);
   const routes = E.cityRoutes(state, id).sort((a, b) => (b.active - a.active) || ((S.routeStats(b.id, 'L')?.trips || 0) - (S.routeStats(a.id, 'L')?.trips || 0)));
   const pop = E.cityPopulation(id), level = state.stations?.[id] || 0, m = currentMinute(), light = O.daylight(state, m, c.lon, c.lat).light;
   const reqs = (state.requests || []).filter(q => q.city === id), surges = liveSurges().filter(x => x.city === id);
@@ -682,12 +733,9 @@ function workFunding(id){
 }
 
 function pick(hit) {
-  if(observingFromMenu){
-    if(hit?.type==='city'){
-      board={...Board.defaults(),from:CITY[hit.id].name,to:'',day:({L:0,S:1,D:2})[observerType]};
-      pause();openNetwork('timetables');return;
-    }
-    if(hit&&!['train','station'].includes(hit.type))return;
+  if(layer==='real'&&hit){
+    if(!['train','station','city'].includes(hit.type))return;
+    if(hit.type==='city'||hit.type==='station')pause();
   }
   if(draft){if(hit?.type==='city')appendStop(hit.id);return;}
   if(linePicking){
@@ -742,7 +790,7 @@ function frame(t) {
     lastPanel = t;
     if (playing && screen === 'ops') renderDrawer();
     if (playing && inspect && ['train', 'station', 'city'].includes(inspect.type)) renderInspector();
-    if (playing) { renderHud(); renderMission(); }
+    if (playing && (layer!=='real'||typeof observingFromMenu==='undefined'||!observingFromMenu)) { renderHud(); renderMission(); }
   }
 }
 function play() {
@@ -1349,7 +1397,7 @@ function findTrip(id) {
 function trainInspector() {
   const t = findTrip(inspect.id);
   if (!t) return null;
-  const minute = currentMinute(), r = state.routes.find(r => r.id === t.route), line = t.line !== undefined && t.line !== null ? S.LINES[t.line] : null;
+  const minute = currentMinute(), r = layer==='real'?null:state.routes.find(r => r.id === t.route), line = t.line !== undefined && t.line !== null ? S.LINES[t.line] : null;
   const color = t.color || FAMILY_COLOR[t.family] || line?.color || (r ? routeColor(r) : '#8a2a46');
   let stops = '';
   if (t.trip) {
@@ -1362,7 +1410,7 @@ function trainInspector() {
   const pos = O.tripPosition(t, minute);
   const where = pos?.broken ? 'Averiado en plena vía' : !pos ? (minute < t.dep ? 'Sale a las ' + clock(t.dep + (t.delay || 0)) : 'Ha llegado a destino') : t.trip ? (pos.stopped ? 'Detenido en ' + S.STATIONS[t.trip.stations[pos.at]].name : 'Hacia ' + S.STATIONS[t.trip.stations[pos.next]].name) : t.calls?.[pos.at]?(pos.stopped?'Detenido en '+CITY[t.calls[pos.at].id].name:'Hacia '+CITY[t.calls[pos.next].id].name):'En marcha';
   const body = `${breakdownPanel(t, minute)}<div class="train3d" data-train3d="${tripArtKey(t, r)}"></div>
-  <dl class="figures"><div><dt>Estado</dt><dd style="font-size:17px">${esc(where)}</dd></div><div><dt>Retraso</dt><dd class="${t.delay > 5 ? 'neg' : 'pos'}">${t.delay ? '+' + t.delay + ' min' : 'En hora'}</dd></div></dl>
+  <dl class="figures"><div><dt>Estado</dt><dd style="font-size:17px">${esc(where)}</dd></div><div><dt>${layer==='real'?'Horario':'Retraso'}</dt><dd class="${t.delay > 5 ? 'neg' : 'pos'}">${layer==='real'?'Programado':t.delay ? '+' + t.delay + ' min' : 'En hora'}</dd></div></dl>
   <p class="small">${esc(t.model || (S.lineCode(t.line) === 'Alvia' ? 'Alvia' : 'AVE'))}${r ? ' · ' + esc(routeName(r)) : ''}${t.changes?.length ? ' · cambia de ancho en ' + esc(t.changes.map(x => I.NODES[x]?.name || x).join(', ')) : ''}</p>
   <div class="toolbar"><button class="btn small ${map.follow ? 'primary' : ''}" data-action="follow">${map.follow ? 'Siguiendo al tren' : 'Seguir en el mapa'}</button>${r ? `<button class="btn small" data-action="route" data-id="${r.id}">Gestionar la línea</button>` : ''}</div>
   ${stops}`;
@@ -1384,7 +1432,7 @@ function stationInspector() {
   deps.sort((a, b) => a.dep - b.dep);
   const lines = new Map();
   for (const t of realTrips(dayType())) if (t.trip.stations.includes(st.i)) lines.set(t.line, (lines.get(t.line) || 0) + 1);
-  const body = `<dl class="figures"><div><dt>Circulaciones</dt><dd>${n(st.traffic)}</dd><em>en laborable</em></div><div><dt>Código</dt><dd class="mono" style="font-size:18px">${esc(st.id)}</dd></div></dl>
+  const body = `<dl class="figures"><div><dt>Circulaciones</dt><dd>${n([...lines.values()].reduce((a,b)=>a+b,0))}</dd><em>${S.DAY_TYPES[dayType()]}</em></div><div><dt>Código</dt><dd class="mono" style="font-size:18px">${esc(st.id)}</dd></div></dl>
   <p>${[...lines.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => chip(S.lineCode(l), S.LINES[l].color)).join(' ')}</p>
   <h3>Próximas salidas ${layer === 'real' || state.ops.phase !== 'running' ? '(horario oficial)' : '(tu jornada)'}</h3>
   ${adifBoard(deps.slice(0, 14).map(({t, dep}) => ({time: clock(dep), id: t.id, dest: S.STATIONS[t.trip.stations.at(-1)].name, product: t.bus ? 'BUS' : S.lineCode(t.line), color: t.bus ? '#c98a1c' : '#82155b', number: t.trip?.number || '', obs: t.delay > 5 ? '+' + t.delay + ' min' : 'En hora', late: t.delay > 5})), {station: st.name})}
@@ -1738,13 +1786,14 @@ function help() {
   <div class="actions"><button class="btn primary" data-action="close-modal">Entendido</button><button class="btn" data-action="tutorial-start">${state.tutorial?.done?'Consultar la guía':[1,2].includes(state.tutorial?.version)?'Retomar primer turno':'Hacer el turno guiado'}</button></div>
   <p class="credits">Renfe Operadora, datos GTFS (CC BY 4.0). Vías © colaboradores de OpenStreetMap (ODbL). Contornos de Natural Earth. Los tiempos de las líneas propias y las fechas futuras son simulaciones.</p></div>`, 'single');
 }
-function realTripModal(id) {
+function realTripModal(id,departure) {
   pause();
-  const type=ui.ttType||dayType();
+  const type=/^[LSD][0-9]+$/.test(id)?id[0]:ui.ttType||dayType();
   setLayer('real');observerType=type;
   const train=realTrips(type).find(t=>t.id===id);
   if(!train)return;
-  observerMinute=train.dep+Math.min(6,(train.arrival-train.dep)*.2);
+  const from=Number.isFinite(departure)&&departure>=train.dep&&departure<train.arrival?departure:train.dep;
+  observerMinute=from+Math.min(2,(train.arrival-from)*.2);
   map.selectedTrain=id;screen=null;inspect={type:'train',id};map.dirty=true;
   const position=O.tripPosition(train,observerMinute);
   if(position)map.focusAt(position.lon,position.lat,4);
@@ -1796,7 +1845,8 @@ document.addEventListener('click', event => {
   switch (a) {
     case 'board-open': {
       if(observingFromMenu||!state.started){pause();}
-      board.mode='renfe';
+      board.mode=layer==='real'?'map':'renfe';
+      if(layer==='real')ui.ttType=observerType;
       if(b.dataset.city){board={...Board.defaults(),day:({L:0,S:1,D:2})[dayType()]||0,from:CITY[b.dataset.city].name,to:''};}
       openNetwork('timetables');break;
     }
@@ -1896,7 +1946,7 @@ document.addEventListener('click', event => {
     case 'menu-settings': musicDialog();break;
     case 'menu-load': showModal(menuLoadHTML(saved),'main-menu-shell');break;
     case 'continue': case 'continue-other': if (b.dataset.game === 'rescue') showLegacy(); else continueClassic(); break;
-    case 'observe': menuOpen=false;observingFromMenu=true;document.body.classList.add('observing');observerType='L';closeModal();screen=null;inspect=null;observerMinute=480;setLayer('real');render();map.reset();play();break;
+    case 'observe': menuOpen=false;observingFromMenu=true;document.body.classList.add('observing');observerType='L';ui.ttType='L';closeModal();screen=null;inspect=null;observerMinute=480;setLayer('real');render();map.reset();play();break;
     case 'decision': {const wasModal=$('modal').open;if(voices.speaking?.where==='council')voices.stop();if(act(()=>E.decide(state,id,+b.dataset.choice))){if(wasModal)closeModal();if(wasModal&&!tut&&E.pendingDecision(state))showDecision();render();}break;}
     case 'claim': act(() => E.claimChapter(state), 'Financiación recibida. Tu siguiente etapa está preparada.'); setTimeout(() => { const st = document.querySelector('.story'); if (st && !state.ended) speakIn(st, CHAPTERS[state.chapter].speaker, 'story'); }, 60); break;
     case 'play': playing ? pause() : play(); break;
@@ -1958,10 +2008,10 @@ document.addEventListener('click', event => {
     case 'train': inspect = {type: 'train', id}; map.selectedTrain = id; screen = null; render(); break;
     case 'station': inspect = {type: 'station', id: +id}; render(); break;
     case 'station-map': { const st = S.STATIONS[+id]; screen = null; inspect = {type: 'station', id: +id}; map.focusAt(st.lon, st.lat, 60); render(); break; }
-    case 'station-timetable': { board.mode='map'; const st = S.STATIONS[+id]; ui.ttStationId = +id; ui.ttStation = st.name.toLowerCase(); ui.ttHour = Math.max(4, Math.min(25, Math.floor(currentMinute() / 60))); inspect = null; screen = 'network'; ui.netView = 'timetables'; render(); break; }
+    case 'station-timetable': { board.mode='map';ui.ttType=dayType(); const st = S.STATIONS[+id]; ui.ttStationId = +id; ui.ttStation = st.name.toLowerCase(); ui.ttHour = Math.max(4, Math.min(25, Math.floor(currentMinute() / 60))); inspect = null; screen = 'network'; ui.netView = 'timetables'; render(); break; }
     case 'tt-type': ui.ttType = id; renderDrawer(); break;
     case 'tt-station': ui.ttStationId = +id; ui.ttStation = S.STATIONS[+id].name.toLowerCase(); renderDrawer(); break;
-    case 'real-trip': realTripModal(id); break;
+    case 'real-trip': realTripModal(id,Number(b.dataset.departure)); break;
     case 'follow': map.follow=!map.follow;if(map.follow&&layer!=='real'&&state.ops.phase==='planning')previewMotion=true;renderDaybar();renderInspector();break;
     case 'layer': setLayer(id); screen = null; render(); break;
     case 'visit-work': { const job=I.constructionJobs(state).find(p=>p.id===id)||{id};const pts=map.workGeometry(job).flatMap(g=>g.pts);
@@ -2066,7 +2116,7 @@ document.addEventListener('input', event => {
 document.addEventListener('change', async event => {
   const t = event.target;
   if(t.id==='observerDay'){
-    observerType=t.value;map.dirty=true;map.selectedTrain=null;inspect=null;render();return;
+    observerType=t.value;ui.ttType=observerType;map.dirty=true;map.follow=false;map.selectedTrain=null;if(inspect?.type!=='city')inspect=null;render();return;
   }
   if(t.id==='boardType'){board.type=t.value;updateStationResults();return;}
   if(draft&&t.id.startsWith('lp')){

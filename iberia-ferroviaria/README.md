@@ -1,8 +1,10 @@
-# Iberia Ferroviaria · Tenfe 7.0
+# Iberia Ferroviaria · Tenfe 7.0.1
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Reglas y mapa](docs/CONEXIONES.md) · [Auditorio](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html)
 
 Dirige una compañía ferroviaria española desde **enero de 2022** u **octubre de 2026**. Cada turno es un mes. «A tu ritmo» permite seguir construyendo aunque pierdas las elecciones. «Con desafío» exige renovar el mandato.
+
+[![Mapa y centro de control en enero de 2022](docs/capturas-7/red.jpg)](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/)
 
 ## Tu primera línea
 
@@ -13,11 +15,15 @@ Dirige una compañía ferroviaria española desde **enero de 2022** u **octubre 
 
 **Horarios** busca trenes directos en 1.502 estaciones de Renfe. Son 16.045 circulaciones en tres fechas de referencia, con detalle de paradas. Los recorridos compatibles se pueden usar como plantilla. El menú **Ver los trenes** abre directamente el mapa de AVE y Alvia sin consumir turnos. [Consulta las fechas y el alcance de los datos](docs/CONEXIONES.md#horarios-y-realismo).
 
+En **Ver los trenes**, pulsa una ciudad para ver sus próximas salidas. Toca un servicio para ir a la estación a la hora de partida y pulsa **Seguir en el mapa**. Para volver a la partida, pulsa **Menú** y después **Continuar**.
+
+[Editor de líneas](docs/capturas-7/editor.jpg) · [Trazado de vía en móvil](docs/capturas-7/trazado.jpg) · [Salidas de Madrid](docs/capturas-7/salidas.jpg)
+
 ## Objetivos
 
 Completa cinco retos de fiabilidad, cobertura, rentabilidad, compromisos y construcción; gana dos mandatos para completar la partida. Después puedes continuar ampliando la red. Tres cuadrillas, dos pactos y recursos de investigación limitan qué puedes encargar a la vez.
 
-Las **63 ilustraciones de Rescate** participan en sucesos, 18 investigaciones, seis megaproyectos de cuatro fases, objetivos, elecciones, bienvenida y resultados. Las fotos de material, ciudades y personajes de La herencia permanecen. Se conservan sin modificación los **412 textos y grabaciones canónicos**. Las conversaciones del consejo aparecen antes de los sucesos en Despacho → Agenda y se escuchan al abrirlas, con retrato, resaltado, detener y repetir. Las condiciones de cada encuentro siguen dependiendo del estado real de la compañía.
+Las **67 ilustraciones de Rescate** participan en sucesos, 18 investigaciones, seis megaproyectos de cuatro fases, objetivos, elecciones, bienvenida y resultados. Las fotos de material, ciudades y personajes de La herencia permanecen. Se conservan sin modificación los **412 textos y grabaciones canónicos**. Las conversaciones del consejo aparecen antes de los sucesos en Despacho → Agenda y se escuchan al abrirlas, con retrato, resaltado, detener y repetir. Las condiciones de cada encuentro siguen dependiendo del estado real de la compañía.
 
 **Trenes Pop sigue siendo Trenespop**, con fotografías, filtros, favoritos, segunda mano, pedidos y pagos del 30 % / 70 %. El material respeta ancho, tensión y tracción.
 

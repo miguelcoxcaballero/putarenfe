@@ -1,4 +1,4 @@
-# Iberia Ferroviaria · Tenfe 7.0
+# Iberia Ferroviaria · Tenfe 7.0.1
 
 ## Diseñar y operar
 
@@ -21,7 +21,7 @@ El buscador usa dos ficheros GTFS de [Renfe Operadora](https://data.renfe.com/),
 
 Las consultas son locales y muestran horarios programados, sin información en directo. Las plantillas conservan la hora de salida y aproximan las estaciones a ciudades jugables situadas a menos de 10 km. La duración y los costes del nuevo servicio dependen de tu red, de la época y de los trenes seleccionados.
 
-**Ver los trenes** usa un conjunto independiente de AVE y Alvia de los días 14, 17 y 18 de octubre de 2026. Los trenes se sitúan por el horario y la geometría disponible. El juego usa horarios de referencia incluso en épocas anteriores.
+**Ver los trenes** usa un conjunto independiente de AVE y Alvia de los días 14, 17 y 18 de octubre de 2026. Los trenes se sitúan por el horario y la geometría disponible. Las ciudades agrupan las salidas de las estaciones cercanas, a un máximo de 10 km. Al elegir otra fecha, la ficha cambia de día y actualiza las salidas. Una pulsación sobre un tren te lleva al tramo seleccionado. El juego usa horarios de referencia incluso en épocas anteriores.
 
 La llegada de la alta velocidad a Burgos y Murcia y la inauguración de la variante de Pajares en noviembre de 2023 son hitos históricos. Los porcentajes de obra son aproximados. Diciembre de 2028 para Murcia–Almería y diciembre de 2030 para la Y vasca son hipótesis de la partida que el jugador puede adelantar. Plazos, costes, demanda y rentabilidad son valores de simulación.
 
@@ -43,7 +43,7 @@ Innovación: +3 por cierre, +2 si puntualidad ≥85 %. Los sucesos, hitos y fase
 Seis megaproyectos, cuatro fases cada uno. Los efectos se aplican desde la fase correspondiente. Trenes Pop sigue siendo la tienda de material; las compras, entregas, flota y asignación utilizan la misma caja y red.
 
 ## Ilustraciones
-Las 63 imágenes de Rescate se asignan a sucesos, investigaciones, obras, retos, hitos, elecciones, bienvenida y resultados. Permanecen también las fotografías de trenes, logotipos, ciudades y retratos del otro juego. Ninguna grabación de los 412 cuerpos canónicos se modifica.
+Las 67 imágenes de Rescate se asignan a sucesos, investigaciones, obras, retos, hitos, elecciones, bienvenida y resultados. Permanecen también las fotografías de trenes, logotipos, ciudades y retratos del otro juego. Ninguna grabación de los 412 cuerpos canónicos se modifica.
 La guía resalta paneles reales y desenfoca el resto; puede pausarse y reanudarse sin crear una interfaz alternativa ni borrar los efectos realizados.
 
 ## Taller de vías
