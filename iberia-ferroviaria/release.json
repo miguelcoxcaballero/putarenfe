@@ -56,7 +56,7 @@
   "game": {
     "url": "index.html",
     "bytes": 38848,
-    "sha256": "c36fc61b844fd968c2901b125c489f2c2b201e8b31f4927bfbd9104dc392400c"
+    "sha256": "b013f2e6abe1473135f855f7a960958ce08b89973f84d49997752f086776609e"
   },
   "listening": {
     "url": "dialogos.html",
@@ -4138,9 +4138,9 @@
       "kind": "scene"
     },
     {
-      "url": "assets/game-style-0-e600297db18d.css",
-      "bytes": 346722,
-      "sha256": "e600297db18d3495461f5f84738489331b07384b74dcbcb7fdb5fc26c713f290"
+      "url": "assets/game-style-0-920a3eb18893.css",
+      "bytes": 347463,
+      "sha256": "920a3eb1889361d407e1104c85cf7f493de97f9311fc6ff5bd859760fb9ae2e6"
     },
     {
       "url": "assets/listening-script-0-28f4ae9d210e.js",
@@ -8285,6 +8285,11 @@
     "humanListening": false
   },
   "retainedAssets": [
+    {
+      "url": "assets/game-style-0-e600297db18d.css",
+      "bytes": 346722,
+      "sha256": "e600297db18d3495461f5f84738489331b07384b74dcbcb7fdb5fc26c713f290"
+    },
     {
       "url": "assets/game-script-4-55331ce7e468.js",
       "bytes": 4111202,
