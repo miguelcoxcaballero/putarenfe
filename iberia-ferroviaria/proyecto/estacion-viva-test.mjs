@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readdirSync, readFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import * as V from './dist/complementos/estacion-viva/index.js';
 
 const ANUAL = millones => millones * 1e6 / 365;
@@ -103,6 +103,11 @@ for (const [k, e] of Object.entries(REALES)) for (const dia of ['medio', 'vierne
   assert(averia.resumen.colaMax > normal.resumen.colaMax + 8 && averia.resumen.enTierra >= normal.resumen.enTierra); assert(retraso.resumen.ocupacionMax > normal.resumen.ocupacionMax * 1.2);
   const cortado = V.simularDia(REALES.atocha, {incidencias: [{tipo: 'control', desde: 0, hasta: 1440, carriles: 99}]}); assert(cortado.serie.every(x => Number.isFinite(x.colaMin)) && cortado.resumen.enTierra > 0);
 }
+{ // La cifra rápida y el día cuarto a cuarto cuentan lo mismo.
+  for (const k of ['atocha', 'sants', 'santaJusta', 'cordoba']) for (const dia of ['medio', 'viernes', 'puente']) for (const turnos of ['todos', 'medidos']) {
+    const e = {...REALES[k], dia, turnos}, a = V.evaluarEstacion(e), d = V.simularDia(e).resumen; assert(Math.abs(d.ocupacionMax / a.ocupacion - 1) < .25, `${k} ${dia}: ocupación ${a.ocupacion} y ${d.ocupacionMax}`); assert(Math.abs(d.colaMax - a.colaMin) < 2.5 + .4 * a.colaMin, `${k} ${dia} ${turnos}: cola ${a.colaMin} y ${d.colaMax}`);
+  }
+}
 
 // ── 6. Mejoras: coste, plazo, requisito y efecto medido ───────────────────────
 assert.equal(new Set(V.MEJORAS.map(m => m.id)).size, V.MEJORAS.length); assert(V.MEJORAS.length >= 18);
@@ -193,4 +198,26 @@ assert(Object.keys(primeros).length >= 2, 'ningún plan lo gana todo en todas pa
   const copia = JSON.parse(JSON.stringify(s)); assert.deepEqual(copia, s, 'el estado es JSON puro'); assert.deepEqual(V.avanzarMes(copia), V.avanzarMes(s)); assert(s.paneles > V.crearEstacion(REALES.regional).paneles); assert.equal(s.fecha, '2028-03'); assert(JSON.stringify(s).length < 12000);
   assert.throws(() => V.fijarPolitica(s, {turnos: 'eternos'})); assert.throws(() => V.fijarPolitica(s, {suelo: 'toString'})); assert.equal(V.fijarPolitica(s, {renta: 9}).renta, 1.8);
 }
-console.log(`✓ Estación viva: contrato, monotonía, colas, ${V.MEJORAS.length} mejoras, ${V.EVENTOS.length} sucesos, ${V.CADENAS.flatMap(c => c.pasos).length} retos, ${V.TOTAL_FRASES} valoraciones, barrio y diez años de partida.`);
+
+// ── 10. Consejos y planos del visor ───────────────────────────────────────────
+for (const base of Object.values(REALES)) for (const extra of [{}, {conservacion: 20, limpieza: .5}, {renta: 1.7}, {controles: base.controles ? 1 : 0}, {vestibuloM2: 200}]) {
+  const e = congelar(V.crearEstacion({...base, ...extra})), l = V.consejos(e, 20); assert.deepEqual(l, V.consejos(e, 20)); assert(V.consejos(e).length <= 3);
+  for (const c of l) { assert(!/undefined|NaN|Infinity/.test(c.problema + c.consejo), c.problema); assert(c.mejora === null || V.MEJORAS.some(m => m.id === c.mejora)); assert(['critico', 'serio', 'aviso'].includes(c.gravedad)); }
+  l.slice(1).forEach((c, i) => assert(c.peso <= l[i].peso));
+}
+{ // Lo que promete el consejo del control se cumple al hacerlo.
+  const e = {...REALES.atocha, dia: 'viernes', turnos: 'todos'}, c = V.consejos(e, 20).find(x => x.zona === 'control'); assert(c && c.mejora === 'carril-control', 'Atocha en viernes pide carriles'); const n = c.consejo.match(/^Con (?:un|(\d+)) carril(?:es)? más bajaría a ([\d,]+) min/); assert(n, c.consejo);
+  assert(Math.abs(V.detallarEstacion({...e, controles: e.controles + Number(n[1] || 1)}).ahora.colaControl - Number(n[2].replace(',', '.'))) < .06);
+}
+const planos = new URL('./dist/estaciones/planos/', import.meta.url); let leidos = 0;
+if (existsSync(planos)) for (const f of readdirSync(planos)) {
+  if (!f.endsWith('.json') || f === 'index.json') continue;
+  const plano = JSON.parse(readFileSync(new URL(f, planos), 'utf8')); if (!Array.isArray(plano.platforms) || !Array.isArray(plano.tracks)) continue;
+  const e = V.estacionDesdePlano(congelar(plano)); leidos++; assert.deepEqual(e, V.estacionDesdePlano(plano)); sano(V.evaluarEstacion(e), f);
+  for (const k of ['viajerosDia', 'salidasDia', 'andenes', 'vias', 'controles', 'locales', 'tornos', 'nivel', 'vestibuloM2']) assert(Number.isInteger(e[k]) && e[k] >= 0, `${f}: ${k} = ${e[k]}`);
+  assert.equal(V.estacionDesdePlano(plano, {viajerosDia: 1234, locales: 7}).viajerosDia, 1234); assert.equal(V.estacionDesdePlano(plano, {viajerosDia: 1234}).origen, 'partida');
+  let s = V.crearEstacion(e); assert(s.reputacion > 25, `${e.nombre} arranca con ${s.reputacion}`); for (let i = 0; i < 120; i++) s = V.avanzarMes(s).estado;
+  assert.equal(s.intervenciones, 0, e.nombre + ': no puede quebrar sola');
+}
+assert.equal(V.viajerosConocidos('60000'), 73151); assert.equal(V.viajerosConocidos('99999'), null);
+console.log(`✓ Estación viva: contrato, monotonía, colas, ${V.MEJORAS.length} mejoras, ${V.EVENTOS.length} sucesos, ${V.CADENAS.flatMap(c => c.pasos).length} retos, ${V.TOTAL_FRASES} valoraciones, barrio, diez años de partida y ${leidos} planos del visor.`);

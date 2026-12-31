@@ -45,6 +45,7 @@
 // que siga siendo finita cuando llega más gente de la que cabe:
 //     W = T/4 · [ (ρ−1) + √( (ρ−1)² + 8A/T ) ],   A = τ·V·ρ^(√(2c+2)−1) / c
 // Con ρ pequeña es la cola estacionaria; con ρ > 1, la fila crece de forma lineal.
+// Lo que no se atiende en una hora pasa a la siguiente: por eso un puente se tuerce poco a poco.
 
 export const VERSION = 1;
 
@@ -231,10 +232,18 @@ const PICO = 1.15;             // El peor cuarto de hora frente a la media de su
 const variabilidadControl = porTren => 1.1 + .3 * porTren;
 
 /** Carriles abiertos según los turnos: abrirlos todos siempre es cómodo y caro. */
-export function carrilesAbiertos(e, porMinuto) {
+export function carrilesAbiertos(e, porMinuto, variabilidad = 2) {
   if (e.turnos === 'todos' || e.controles <= 1) return e.controles;
-  const objetivo = e.turnos === 'justos' ? .93 : .74;
-  return Math.min(e.controles, Math.max(1, Math.ceil(porMinuto / (e.ritmoControl / 60 * objetivo))));
+  // Se abre el siguiente cuando la espera prevista pasa de 4 minutos, o de 9 si se va justo.
+  const limite = e.turnos === 'justos' ? 9 : 4, ritmo = e.ritmoControl / 60;
+  let n = Math.min(e.controles, 1); while (n < e.controles && esperaCola({porMinuto, ritmo, puestos: n, variabilidad}) > limite) n = Math.min(e.controles, n + 1);
+  return n;
+}
+/** Minutos que añade la fila que ya había al empezar un periodo de `horas`, mientras se va o crece. */
+function herencia(fila, llegan, cabe, horas = 1) {
+  if (!(fila > 0) || !(cabe > 0)) return 0;
+  const baja = (cabe - llegan) * horas, queda = baja <= 0 ? fila : baja >= fila ? fila * fila / baja / 2 : fila - baja / 2;
+  return queda / cabe * 60;
 }
 
 // ──────────────────────────────────────────────────────── una hora de la estación
@@ -257,8 +266,10 @@ function hora(e, s, factor, opciones = {}) {
   const t = TIPOS[e.tipo], v = e.viajerosDia * e.factorDemanda * factor;
   const suben = v * .5 * s.subidas, bajan = v * .5 * s.bajadas, trenesHora = e.salidasDia * s.trenes;
   const control = e.controles > 0 ? t.control : 0;
-  const llegan = suben * control / 60 * PICO, abiertos = opciones.abiertos ?? carrilesAbiertos(e, llegan);
-  const colaControl = Math.min(COLA_MAXIMA, esperaCola({porMinuto: llegan, ritmo: e.ritmoControl / 60, puestos: abiertos, variabilidad: variabilidadControl(trenesHora > 0 ? suben * control / trenesHora : 0)}));
+  const llegan = suben * control / 60 * PICO, variabilidad = variabilidadControl(trenesHora > 0 ? suben * control / trenesHora : 0), fila = opciones.fila || 0;
+  // La fila que dejó la hora anterior sigue ahí: se atiende primero.
+  const abiertos = carrilesAbiertos(e, llegan + fila / 60, variabilidad), cabe = abiertos * e.ritmoControl, quedan = control ? Math.max(0, fila + suben * control - cabe) : 0;
+  const colaControl = Math.min(COLA_MAXIMA, esperaCola({porMinuto: llegan, ritmo: e.ritmoControl / 60, puestos: abiertos, variabilidad}) + herencia(fila, suben * control, cabe));
   // Los tornos reciben a quien sube y, sobre todo, a los trenes enteros que bajan.
   const porTorno = (suben + bajan) / 60 * PICO;
   const colaTornos = Math.min(COLA_MAXIMA, esperaCola({porMinuto: porTorno, ritmo: t.torno, puestos: e.tornos, periodo: 60, variabilidad: 2.2}));
@@ -274,7 +285,7 @@ function hora(e, s, factor, opciones = {}) {
   const util = areaUtil(e), densidad = dentro / util, enAnden = personasAnden(e, t, suben, bajan, trenesHora), aAnden = areaAnden(e);
   const ocupVestibulo = densidad / AFORO_EMBARQUE, ocupAnden = enAnden * AREA_ANDEN / aAnden;
   return {
-    suben, bajan, trenesHora, abiertos, cola, colaControl, colaTornos, enCola: suben * control / 60 * colaControl, usoControl: abiertos > 0 ? llegan / (abiertos * e.ritmoControl / 60) : 0,
+    suben, bajan, trenesHora, abiertos, quedan, cola, colaControl, colaTornos, enCola: suben * control / 60 * colaControl, usoControl: abiertos > 0 ? llegan / (abiertos * e.ritmoControl / 60) : 0,
     estancia, libre: Math.max(0, t.antelacion - .4 * cola - 5 + Math.min(40, e.retraso) * .6), dentro, densidad,
     enAnden, ocupVestibulo, ocupAnden, m2Vestibulo: dentro > 0 ? util / dentro : 99, m2Anden: enAnden > 0 ? aAnden / enAnden : 99,
     ocupacion: Math.max(ocupVestibulo, ocupAnden), desalojoMin, usoVias, esperaVia, retraso
@@ -376,11 +387,14 @@ export function detallarEstacion(estado = {}, opciones = {}) {
   const factor = typeof crudo.punta === 'number' && Number.isFinite(crudo.punta) ? acotar(crudo.punta, 0, 20) : 1;
   const enPunta = crudo.punta === true || !conHora;
   const cap = capacidades(e), dia = p.factor * factor, porHoras = [];
-  for (let h = 0; h < 24; h++) porHoras.push(hora(e, {subidas: p.subidas[h], bajadas: p.bajadas[h], trenes: p.trenes[h]}, dia));
-  let peor = p.horaPunta;
-  if (enPunta) for (let h = 0; h < 24; h++) if (p.subidas[h] > 0 && porHoras[h].cola > porHoras[peor].cola * 1.05) peor = h;
-  const cuando = enPunta ? peor : ((Number(crudo.hora) % 24) + 24) % 24;
-  const ahora = enPunta ? porHoras[peor] : hora(e, {subidas: enHora(p.subidas, cuando), bajadas: enHora(p.bajadas, cuando), trenes: enHora(p.trenes, cuando)}, dia);
+  for (let h = 0, fila = 0; h < 24; h++) { const x = hora(e, {subidas: p.subidas[h], bajadas: p.bajadas[h], trenes: p.trenes[h]}, dia, {fila}); porHoras.push(x); fila = x.quedan; }
+  // En punta se junta lo peor de cada cosa: la hora con más cola y la hora con más gente, que no siempre coinciden.
+  const laPeor = f => { let m = p.horaPunta; for (let h = 0; h < 24; h++) if (f(porHoras[h]) > f(porHoras[m])) m = h; return m; };
+  const horaCola = laPeor(x => x.cola), horaGente = laPeor(x => x.ocupacion);
+  const cuando = enPunta ? horaGente : ((Number(crudo.hora) % 24) + 24) % 24;
+  let ahora;
+  if (enPunta) { const c = porHoras[horaCola]; ahora = {...porHoras[horaGente], cola: c.cola, colaControl: c.colaControl, colaTornos: c.colaTornos, enCola: c.enCola, abiertos: c.abiertos, usoControl: c.usoControl}; }
+  else { const h = Math.floor(cuando), f = cuando - h, antes = h ? porHoras[h - 1].quedan : 0; ahora = hora(e, {subidas: enHora(p.subidas, cuando), bajadas: enHora(p.bajadas, cuando), trenes: enHora(p.trenes, cuando)}, dia, {fila: antes * (1 - f) + porHoras[h].quedan * f}); }
   const viajeros = e.viajerosDia * e.factorDemanda * dia, servidos = Math.min(viajeros, cap.total || 0), tiendas = comercio(e, viajeros);
   // Ventas y satisfacción, hora a hora y ponderadas por la gente que hay.
   let compra = 0, media = 0, peorNota = 100, peso = 0, colaMedia = 0;
@@ -409,7 +423,7 @@ export function detallarEstacion(estado = {}, opciones = {}) {
   const compensacion = costes.total * Math.min(.97, t.servicioPublico * (1 + .3 * Math.exp(-viajeros / 1500))) * acotar(.55 + satisfaccionDia / 130, .55, 1.12);
   const peores = {control: ahora.usoControl, vestibulo: ahora.ocupVestibulo, anden: ahora.ocupAnden, vias: ahora.usoVias / .75};
   return {
-    estacion: e, hora: cuando, punta: enPunta, viajeros, servidos, capacidad: cap, capacidadDia: cap.total, cuello: cap.cuello,
+    estacion: e, hora: cuando, horaCola: enPunta ? horaCola : cuando, punta: enPunta, viajeros, servidos, capacidad: cap, capacidadDia: cap.total, cuello: cap.cuello,
     ahora: {
       ...ahora, masCargado: Object.keys(peores).reduce((a, b) => peores[b] > peores[a] ? b : a, 'control'),
       situacion: situacion(ahora.ocupacion), fruinVestibulo: nivelFruin(ahora.m2Vestibulo), fruinAnden: nivelFruin(ahora.m2Anden)
@@ -438,6 +452,7 @@ export function evaluarEstacion(estado = {}) {
 
 // ─────────────────────────────────────────────────────────────── un día completo
 const PASO = 15;
+const PICO_CUARTO = 1.12;     // Dentro de cada cuarto también hay oleadas.
 const UMBRALES = [
   {zona: 'control', clave: 'colaMin', avisos: [
     [6, 'aviso', (h, x) => `La cola ${x.sitio} pasa de 6 min a las ${h}`], [12, 'serio', (h, x) => `La cola ${x.sitio} pasa de 12 min a las ${h}`],
@@ -485,12 +500,12 @@ export function simularDia(estado = {}, opciones = {}) {
     const cortadas = activas.reduce((a, x) => a + (x.tipo === 'via' ? finito(x.vias, 1) : 0), 0);
     const llegan = viajeros * .5 * sLlegan[i], suben = viajeros * .5 * sSuben[i], bajan = viajeros * .5 * sBajan[i];
     // Control: la fila del cuarto anterior sigue ahí.
-    const porMin = llegan * control / PASO, abiertos = Math.max(0, carrilesAbiertos(e, Math.max(porMin, fila / PASO)) - averiados), ritmo = e.ritmoControl / 60;
-    let cola = 0; const porTrenSube = sTren[i] > 0 && e.salidasDia > 0 ? suben * control / (e.salidasDia * sTren[i]) : 0;
+    const porMin = llegan * control / PASO, variabilidad = variabilidadControl(sTren[i] > 0 && e.salidasDia > 0 ? suben * control / (e.salidasDia * sTren[i]) : 0), abiertos = Math.max(0, carrilesAbiertos(e, porMin * PICO_CUARTO + fila / 60, variabilidad) - averiados), ritmo = e.ritmoControl / 60;
+    let cola = 0;
     if (control) {
       const cap = abiertos * ritmo, antes = fila;
       fila = Math.max(0, fila + (porMin - cap) * PASO);
-      cola = cap > 0 ? (antes + fila) / 2 / cap + esperaCola({porMinuto: Math.min(porMin, cap * .97), ritmo, puestos: abiertos, variabilidad: variabilidadControl(porTrenSube)}) : fila > 0 ? COLA_MAXIMA : 0;
+      cola = cap > 0 ? (antes + fila) / 2 / cap + esperaCola({porMinuto: Math.min(porMin * PICO_CUARTO, cap * .97), ritmo, puestos: abiertos, variabilidad}) : fila > 0 ? COLA_MAXIMA : 0;
     }
     if (e.tornos > 0) cola += esperaCola({porMinuto: (suben + bajan) / PASO, ritmo: t.torno, puestos: e.tornos, periodo: PASO, variabilidad: 2.2});
     cola = Math.min(COLA_MAXIMA, cola);
@@ -505,8 +520,8 @@ export function simularDia(estado = {}, opciones = {}) {
     const dentro = ((llegan + suben) / 2 / PASO * estancia * t.sala + bajan / PASO * t.transito) * 1.08;
     const enAnden = personasAnden(e, t, suben * 60 / PASO, bajan * 60 / PASO, trenesHora) * (1 + Math.min(1, retraso / 60));
     const ocupVestibulo = dentro / util / AFORO_EMBARQUE, ocupAnden = enAnden * AREA_ANDEN / aAnden, ocupacion = Math.max(ocupVestibulo, ocupAnden);
-    // Quien espera más de lo que traía de margen se queda en tierra.
-    const enTierra = control * suben * (1 - 1 / (1 + Math.exp((cola - t.antelacion * .8) / 2)));
+    // Quien espera más de lo que traía de margen se queda en tierra. La mitad de la cola ya se la esperaba.
+    const enTierra = control * suben * (1 - 1 / (1 + Math.exp((.5 * cola - t.antelacion * .8) / 2.5)));
     const libre = Math.max(0, t.antelacion - .4 * cola - 5 + Math.min(40, retraso) * .6);
     const ventas = (suben * conversion(libre) + bajan * .16) * t.gasto * d.comercio.cobertura * Math.exp(-.55 * (e.renta - 1));
     const x = {

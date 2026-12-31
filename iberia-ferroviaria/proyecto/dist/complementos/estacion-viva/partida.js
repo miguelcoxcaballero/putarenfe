@@ -28,6 +28,8 @@ export function crearEstacion(x = {}) {
   s.barrido = acotar(x.barrido ?? .06, 0, 1);           // parte del dinero parado que barre cada mes
   s.caja = Math.round(x.caja ?? Math.max(9e4, mes * 7)); s.credito = Math.round(x.credito ?? Math.max(1.2e5, mes * 9));
   s.reputacion = redondear(d.satisfaccionDia, 1);
+  // Contrato con la central: cubre las pérdidas que heredas (y un poco más), no las que añadas tú.
+  s.contrato = Math.round(x.contrato ?? Math.max(0, d.costes.total * 1.05 - d.ingresos.total - d.compensacion));
   s.barrio = crearBarrio({tipo: s.tipo, viajerosDia: s.viajerosDia, salidasDia: s.salidasDia, precioBase: x.precioSuelo ?? 2300, densidad: x.densidad, suelo: x.suelo, contexto: contexto(s, d)});
   s.fama0 = s.reputacion;
   return s;
@@ -86,7 +88,7 @@ export function avanzarMes(estado) {
   const ev = s.efecto && eventoPorId(s.efecto.evento), dias = ev ? Math.min(28, s.efecto.dias) : 0;
   const raro = ev ? detallarEstacion(conEvento(estorbando, ev, ev.decisiones.find(x => x.id === s.efecto.decision))) : null;
   const mezcla = f => ((DIAS_MES - dias) * f(normal) + (raro ? dias * f(raro) : 0));
-  const semana = mediaSemanal(s.tipo), ingresos = mezcla(d => d.ingresos.total) * semana, costes = mezcla(d => d.costes.total), compensacion = mezcla(d => d.compensacion);
+  const semana = mediaSemanal(s.tipo), ingresos = mezcla(d => d.ingresos.total) * semana, costes = mezcla(d => d.costes.total), compensacion = mezcla(d => d.compensacion) + (s.contrato || 0) * DIAS_MES;
   const sat = (.72 * normal.satisfaccionDia + .28 * viernes.satisfaccionDia) * (1 - Math.min(.6, dias / 12)) + (raro ? raro.satisfaccionDia * Math.min(.6, dias / 12) : 0);
   // Barrio.
   s.barrio = pasoBarrio(s.barrio, contexto({...s, reputacion: s.reputacion}, normal));
@@ -155,7 +157,7 @@ export const CADENAS = [
   {id: 'cuentas-claras', nombre: 'Cuentas claras', pasos: [
     {titulo: 'Persianas arriba', texto: 'Cubre el 70 % de lo que quieren comprar tus viajeros, sin locales vacíos.', meta: 70, unidad: '%', valor: x => x.normal.comercio.cobertura * Math.min(1, x.normal.comercio.abiertos / .9) * 100, euros: 5e5, fama: 1},
     {titulo: 'Un año en verde', texto: 'Doce meses seguidos sin perder dinero.', meta: 12, unidad: 'meses', valor: x => x.e.rachas?.beneficio ?? 0, euros: 8e5, fama: 1},
-    {titulo: 'Casi se paga sola', texto: 'Que los ingresos cubran el 130 % de los costes, ayudas incluidas.', meta: 130, unidad: '%', valor: x => 100 * (x.normal.ingresos.total + x.normal.compensacion) / x.normal.costes.total, euros: 1.6e6, fama: 2},
+    {titulo: 'Casi se paga sola', texto: 'Que los ingresos cubran el 130 % de los costes, ayudas incluidas.', meta: 130, unidad: '%', valor: x => 100 * (x.normal.ingresos.total + x.normal.compensacion + (x.e.contrato || 0)) / x.normal.costes.total, euros: 1.6e6, fama: 2},
     {titulo: 'Sin deber nada', texto: 'Reúne en caja un año entero de gastos.', meta: 100, unidad: '%', valor: x => 100 * (x.e.caja ?? 0) / (x.normal.costes.total * 365), euros: 2e6, fama: 2}]},
   {id: 'barrio', nombre: 'Barrio de estación', pasos: [
     {titulo: 'Buenos vecinos', texto: 'Que el barrio te aprecie: 60 de 100.', meta: 60, unidad: 'puntos', valor: x => x.e.barrio?.vecinos ?? 50, euros: 3e5, fama: 1},

@@ -9,17 +9,17 @@ const grande = e => ['av', 'mixta'].includes(e.tipo);
 /** Tamaño frente a una estación de 20.000 viajeros al día: la mitad de las cosas se compran por piezas. */
 const talla = e => acotar((e.viajerosDia / 20000) ** .5, .12, 2.6);
 
-// medida: qué número del jugador mueve. `mejor`: 1 si conviene que suba, −1 si conviene que baje.
+// medida: qué número del jugador mueve; las de capacidad y dinero se miran en un día medio (`diaria`) y las de agobio, en un viernes. `mejor`: 1 si conviene que suba, −1 si conviene que baje.
 export const MEDIDAS = {
   cola: {nombre: 'Cola en un viernes', unidad: 'min', mejor: -1, leer: d => d.ahora.cola},
   ocupacion: {nombre: 'Vestíbulo en un viernes', unidad: '%', mejor: -1, leer: d => d.ahora.ocupVestibulo * 100},
   anden: {nombre: 'Andén en un viernes', unidad: '%', mejor: -1, leer: d => d.ahora.ocupAnden * 100},
-  capacidad: {nombre: 'Capacidad', unidad: 'viajeros/día', mejor: 1, leer: d => d.capacidadDia},
-  trenes: {nombre: 'Trenes que caben', unidad: 'al día', mejor: 1, leer: d => d.capacidad.trenesMaximos},
-  plazas: {nombre: 'Viajeros que caben en los trenes', unidad: 'al día', mejor: 1, leer: d => d.capacidad.trenes},
-  comercio: {nombre: 'Ingresos de los locales', unidad: '€/día', mejor: 1, leer: d => d.ingresos.locales},
-  canon: {nombre: 'Ingresos por viajero', unidad: '€/día', mejor: 1, leer: d => d.ingresos.canon},
-  aparcamiento: {nombre: 'Ingresos del aparcamiento', unidad: '€/día', mejor: 1, leer: d => d.ingresos.aparcamiento},
+  capacidad: {diaria: true, nombre: 'Capacidad', unidad: 'viajeros/día', mejor: 1, leer: d => d.capacidadDia},
+  trenes: {diaria: true, nombre: 'Trenes que caben', unidad: 'al día', mejor: 1, leer: d => d.capacidad.trenesMaximos},
+  plazas: {diaria: true, nombre: 'Viajeros que caben en los trenes', unidad: 'al día', mejor: 1, leer: d => d.capacidad.trenes},
+  comercio: {diaria: true, nombre: 'Ingresos de los locales', unidad: '€/día', mejor: 1, leer: d => d.ingresos.locales},
+  canon: {diaria: true, nombre: 'Ingresos por viajero', unidad: '€/día', mejor: 1, leer: d => d.ingresos.canon},
+  aparcamiento: {diaria: true, nombre: 'Ingresos del aparcamiento', unidad: '€/día', mejor: 1, leer: d => d.ingresos.aparcamiento},
   energia: {nombre: 'Factura de la luz', unidad: '€/día', mejor: -1, leer: d => d.costes.energia},
   confort: {nombre: 'Confort', unidad: 'puntos', mejor: 1, leer: d => d.notas.confort},
   acceso: {nombre: 'Accesibilidad', unidad: 'puntos', mejor: 1, leer: d => d.notas.acceso}
@@ -117,7 +117,7 @@ export const MEJORAS = [
     texto: 'Un 27 % menos de luz. Se amortiza despacio y sin discursos.',
     coste: e => (e.vestibuloM2 + e.marquesina * e.andenes * e.largoAnden) * 330, plazo: () => 5, estorbo: 0,
     requisitos: e => [['Cubierta libre', !e.solar]], cambio: () => ({solar: 1})},
-  {id: 'reforma', nombre: 'Reforma integral', familia: 'espacio', medida: 'capacidad', maximo: 5,
+  {id: 'reforma', nombre: 'Reforma integral', familia: 'espacio', medida: 'ocupacion', maximo: 5,
     texto: 'Un nivel más de estación: espacio, instalaciones y una placa. Dos años viviendo entre vallas.',
     coste: e => Math.max(vestibuloPorNivel(e.andenes, e.nivel + 1) - e.vestibuloM2, e.vestibuloM2 * .1) * 8600 + e.vestibuloM2 * 1100, plazo: e => Math.round(acotar(16 + e.vestibuloM2 / 800, 14, 36)), estorbo: .26,
     requisitos: e => [['Nivel por debajo de 5', e.nivel < 5], ['Ascensores', e.ascensores >= 1 || e.nivel < 1]],
@@ -162,15 +162,15 @@ export function aplicarMejora(estado, id) {
  *   demanda: tanto por uno de viajeros que atraerá. balanceInmediato: €/día nada más abrir; balanceDia, cuando lleguen esos viajeros.
  */
 export function mejoras(estado = {}) {
-  const base = {...estado, hora: undefined, punta: 1.24, retraso: 0, estorbo: 0}, antes = detallarEstacion(base), diario = detallarEstacion({...base, punta: 1});
+  const base = {...estado, hora: undefined, punta: undefined, dia: 'viernes', retraso: 0, estorbo: 0}, antes = detallarEstacion(base), diario = detallarEstacion({...base, dia: 'medio'});
   const e = {...completar(estado), fecha: estado?.fecha, usoVias: antes.ahora.usoVias};
   return MEJORAS.map(m => {
     const n = veces(estado, m.id), enCurso = (estado.obras || []).some(o => o.id === m.id);
     const requisitos = m.requisitos(e, n).map(([texto, cumplido]) => ({texto, cumplido: !!cumplido}));
     if (n >= m.maximo) requisitos.push({texto: 'Ya no caben más', cumplido: false});
     if (enCurso) requisitos.push({texto: 'Termina antes la obra en curso', cumplido: false});
-    const nueva = aplicarMejora(base, m.id), despues = detallarEstacion(nueva), diarioDespues = detallarEstacion({...nueva, punta: 1}), k = MEDIDAS[m.medida];
-    const a = k.leer(antes), b = k.leer(despues), total = Math.round(m.coste(e, n) / 1000) * 1000, ayuda = ayudaPublica(e.tipo, m.familia), coste = Math.round(total * (1 - ayuda) / 1000) * 1000;
+    const nueva = aplicarMejora(base, m.id), despues = detallarEstacion(nueva), diarioDespues = detallarEstacion({...nueva, dia: 'medio'}), k = MEDIDAS[m.medida];
+    const a = k.leer(k.diaria ? diario : antes), b = k.leer(k.diaria ? diarioDespues : despues), total = Math.round(m.coste(e, n) / 1000) * 1000, ayuda = ayudaPublica(e.tipo, m.familia), coste = Math.round(total * (1 - ayuda) / 1000) * 1000;
     const nota = despues.satisfaccionDia - antes.satisfaccionDia, demanda = nota * TIRON + (m.id === 'intercambiador' ? TIRON_INTERCAMBIADOR : 0);
     // Lo que deja un viajero más, siempre que quepa.
     const cabe = Math.max(0, Math.min(diario.viajeros * demanda, diarioDespues.capacidadDia - diario.viajeros)), porViajero = diario.servidos > 0 ? .8 * (diario.ingresos.canon + diario.ingresos.locales) / diario.servidos : 0;

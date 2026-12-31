@@ -5,3 +5,5 @@ export * from './barrio.js';
 export * from './eventos.js';
 export * from './partida.js';
 export * from './opiniones.js';
+export * from './plano.js';
+export * from './consejos.js';
