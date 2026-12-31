@@ -1,4 +1,5 @@
 """Public references with stable station IDs. No third-party artwork is included."""
+
 from urllib.parse import quote
 
 RENFE_GUIDES = {
@@ -114,19 +115,24 @@ DIAGRAMS = {
     "70002": "Estación de Asamblea de Madrid-Entrevías",
 }
 
+
 def wiki(title):
-    return 'https://es.wikipedia.org/wiki/'+quote(title.replace(' ','_'),safe='-,_()')
+    return "https://es.wikipedia.org/wiki/" + quote(title.replace(" ", "_"), safe="-,_()")
+
 
 def include_guides(scene):
-    data=scene.scene
-    code=data['id']
-    used={u['url'] for u in data['sources']}
+    data = scene.scene
+    code = data["id"]
+    used = {u["url"] for u in data["sources"]}
     if code in RENFE_GUIDES:
-        url='https://www.renfe.com/es/es/inspirate/estaciones/'+RENFE_GUIDES[code]
+        url = "https://www.renfe.com/es/es/inspirate/estaciones/" + RENFE_GUIDES[code]
         if url not in used:
-            scene.cite(url,'Renfe · guía de la estación','Identificación de la estación y su entorno urbano.')
+            scene.cite(url, "Renfe · guía de la estación", "Identificación de la estación y su entorno urbano.")
     if code in DIAGRAMS:
-        url=wiki(DIAGRAMS[code])
+        url = wiki(DIAGRAMS[code])
         if url not in used:
-            scene.cite(url,'Esquema de vías · '+DIAGRAMS[code],
-                       'Referencia complementaria para la disposición de vías y andenes. Autores de Wikipedia.')
+            scene.cite(
+                url,
+                "Esquema de vías · " + DIAGRAMS[code],
+                "Referencia complementaria para la disposición de vías y andenes. Autores de Wikipedia.",
+            )

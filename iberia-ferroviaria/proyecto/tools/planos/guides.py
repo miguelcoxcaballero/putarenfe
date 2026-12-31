@@ -1,42 +1,25 @@
 """Station maps transcribed from the dated OSM extracts and cited sources.
 
 Axes use the station point as temporary origin. Platform start and end values
-are local coordinates, not route kilometre posts. The scene exporter recentres
-the model. See docs/PLANOS.md for geographic provenance and licence.
+are local coordinates in metres. The scene exporter recentres the model.
+See docs/PLANOS.md for geographic provenance and licence.
 """
-from railplan import Plan,side,island
-
-PLANS={}
-
-import north
-PLANS.update(north.PLANS)
-
-import east
-PLANS.update(east.PLANS)
-
-import central
-PLANS.update(central.PLANS)
-
-import terminals
-PLANS.update(terminals.PLANS)
-
-import catalan
-PLANS.update(catalan.PLANS)
 
 import aragon
-PLANS.update(aragon.PLANS)
-
-import south
-PLANS.update(south.PLANS)
-
-import castile
-PLANS.update(castile.PLANS)
-
 import asturias
-PLANS.update(asturias.PLANS)
-
 import cantabrian
-PLANS.update(cantabrian.PLANS)
-
+import castile
+import catalan
+import central
+import east
+import north
+import south
+import terminals
 import west
-PLANS.update(west.PLANS)
+
+PLANS = {}
+for region in (north, east, central, terminals, catalan, aragon, south, castile, asturias, cantabrian, west):
+    duplicates = PLANS.keys() & region.PLANS.keys()
+    if duplicates:
+        raise ValueError(f"Códigos repetidos {sorted(duplicates)}")
+    PLANS.update(region.PLANS)
