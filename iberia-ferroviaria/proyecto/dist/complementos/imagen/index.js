@@ -203,10 +203,10 @@ class Imagen{
     // Las sombras más próximas siguen a cada tren. Para las personas basta
     // con un refresco menos frecuente y únicamente en las vistas cercanas.
     const paso=n>1?110:260;
-    if(cerca||this.model?.crowd&&this.sombra.radio[0]<27&&ahora-(this.ultimoPaso||0)>paso){
+    if(this.cola?.length)return;
+    if(cerca&&ahora-(this.ultimoPaso||0)>(n>2?15:n>1?30:62)||this.model?.crowd&&this.sombra.radio[0]<27&&ahora-(this.ultimoPaso||0)>paso){
       this.ultimoPaso=ahora;this.sombra.refresca(0);
-    }
-    if(medio&&ahora-(this.ultimoTren||0)>(n>1?94:200)){
+    }else if(medio&&ahora-(this.ultimoTren||0)>(n>1?94:200)){
       this.ultimoTren=ahora;this.sombra.refresca(1);
     }
   }
@@ -234,7 +234,9 @@ class Imagen{
     const ext=this.studio?60:Math.min(620,this.caja.max.distanceTo(this.caja.min)*.52);
     this.sombra.medio=this.caja.getCenter(this.medioCaja||=new T.Vector3());
     this.sombra.encuadra(this.dir||_p.set(.3,.8,.3).normalize(),this.foco,ojo,alcance,ext);
-    if(this.escenaSucia){this.sombra.refresca();this.escenaSucia=false;this.pide(12)}
+    // Un anillo por fotograma: el cercano primero.
+    if(this.escenaSucia){this.cola=this.serie<2?null:[0,1,2];if(!this.cola)this.sombra.refresca();this.escenaSucia=false;this.pide(12)}
+    if(this.cola?.length)this.sombra.refresca(this.cola.shift());
     this.sombraMovil(n);
     selecciona?.(this.sombra.luces,n);
     this.niebla(alcance,ojo);

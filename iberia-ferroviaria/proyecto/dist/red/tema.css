@@ -202,3 +202,27 @@ input[type=checkbox].switch:not(:checked){background:var(--line)}
 .latest .atlas-search{width:36px}
 .date-btn{min-width:0!important}
 @media(max-width:720px){.latest .atlas-search{width:34px}.latest .ib{width:34px}}
+/* La estación aparece sobre el mapa. */
+.visitor.arriving{background:none}
+.visitor.arriving>:not(.rise){opacity:0}
+.visitor>:not(.rise){transition:opacity .9s ease}
+.rise{position:absolute;inset:0;z-index:2;overflow:hidden;background:color-mix(in srgb,var(--bar) 78%,transparent);animation:rise-in .5s both;transition:opacity .8s ease}
+.rise.gone{opacity:0;pointer-events:none}
+@keyframes rise-in{from{opacity:0}}
+.rise-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px;transition:transform .9s cubic-bezier(.5,0,.8,.4)}
+.rise.gone .rise-stage{transform:scale(1.5)}
+.rise-plan{position:relative;flex:none;transform-style:preserve-3d;animation:rise-turn 24s linear both}
+@keyframes rise-turn{from{transform:rotateX(57deg) rotateZ(-52deg)}to{transform:rotateX(57deg) rotateZ(-22deg)}}
+.rise-plan svg{position:absolute;inset:0;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.2px;transform:translateZ(var(--z));animation:rise-up .9s cubic-bezier(.2,.8,.3,1) calc(var(--n)*.16s) both}
+.rise-plan svg *{vector-effect:non-scaling-stroke}
+@keyframes rise-up{from{opacity:0;transform:translateZ(calc(var(--z) + 130px))}}
+.rise-plan .t{opacity:.75}.rise-plan .p{fill:var(--marca);fill-opacity:.72;stroke-opacity:.5}.rise-plan .h{fill:#fff;fill-opacity:.1}.rise-plan .r{fill:#fff;fill-opacity:.05;stroke-opacity:.85}
+:root[data-epoca=nueva] .rise-plan svg{stroke:#35062c}:root[data-epoca=nueva] .rise-plan :is(.h,.r){fill:#e14924}
+.rise-name{position:absolute;left:0;bottom:calc(34px + var(--safe-bottom));padding:0 34px 13px;color:var(--ink)}
+.rise-name b{font:700 clamp(27px,4.6vw,46px)/1 'Barlow Condensed',sans-serif}
+.rise-name i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--marca);transform-origin:left;animation:rise-line 7s cubic-bezier(.1,.7,.2,1) both}
+:root[data-epoca=nueva] .rise-name i{background:#e14924}
+@keyframes rise-line{from{transform:scaleX(0)}to{transform:scaleX(.96)}}
+.rise>.ib{position:absolute;left:16px;top:max(14px,var(--safe-top));color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.rise *{animation-duration:.01s!important}}
+@media(max-width:720px){.readings{right:134px!important}.brand-bar .home-button img{max-width:76px}}

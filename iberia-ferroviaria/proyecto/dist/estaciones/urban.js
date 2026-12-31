@@ -257,7 +257,7 @@ function cityMaterial(layout,look,span){
   const tex=new T.TextureLoader().load(new URL('./textures/concrete_tiles_02_diff_1k.jpg',import.meta.url).href,
     t=>{if(look.disposed){t.dispose();return}stoneWeight.value=.97;look.invalidate()},undefined,()=>{stoneWeight.value=0});
   tex.wrapS=tex.wrapT=T.RepeatWrapping;
-  tex.anisotropy=look.detailed?12:4;
+  tex.anisotropy=12;
   const detail=S.texture(tex,S.positionWorld.xz.mul(S.vec2(.287,-.287))).rgb;
   const threshold=S.smoothstep(.066,.227,road.r);
   const stone=detail.mul(2.61).clamp(.24,1.67);

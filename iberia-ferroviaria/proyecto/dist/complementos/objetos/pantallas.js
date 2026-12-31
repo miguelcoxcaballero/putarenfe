@@ -52,9 +52,9 @@ export class Pantallas{
     const k=[uso,(w/h).toFixed(2),via,uso==='anuncio'?Math.floor((s.azar||0)*4):'',texto?JSON.stringify(texto):'',d.nivel||'',pagina].join('|');
     let q=this.hechas.get(k);
     if(!q){
-      const a=limita(w/h,.2,12),max=this.calidad>1?1280:768,W=a>=1?max:Math.round(max*a/64)*64||64,H=a>=1?Math.max(64,Math.round(max/a/8)*8):max;
+      const a=limita(w/h,.2,12),max=this.calidad>1?1280:1024,W=a>=1?max:Math.round(max*a/64)*64||64,H=a>=1?Math.max(64,Math.round(max/a/8)*8):max;
       const cv=lienzo(W,H),t=new T.CanvasTexture(cv);
-      t.colorSpace=T.SRGBColorSpace;t.anisotropy=this.calidad>1?8:2;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
+      t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
       const mat=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.FrontSide});
       mat.name=texto?'rotulo':'pantalla';mat.userData.noCast=true;
       if(texto){mat.toneMapped=true}

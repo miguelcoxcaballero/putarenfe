@@ -198,7 +198,7 @@ function fieldSheet(profile,detailed){
   gradient.addColorStop(0,'rgba(22,27,23,.81)');
   gradient.addColorStop(.54,'rgba(22,27,23,.57)');gradient.addColorStop(1,'rgba(33,34,32,0)');
   q.fillStyle=gradient;q.fillRect(0,0,64,64);
-  const map=new T.CanvasTexture(canvas);map.flipY=false;map.anisotropy=detailed?8:2;
+  const map=new T.CanvasTexture(canvas);map.flipY=false;map.anisotropy=8;
   return {map,width,shade(x,z,w,h){
     if(Math.abs(x)>width*.5-15)return;
     g.save();g.translate(x,z);g.rotate(-.43);
@@ -212,7 +212,7 @@ function turf(look,parcel){
   const map=new T.TextureLoader().load(new URL('./textures/grass_ground_diff_1k.jpg',import.meta.url).href,
     t=>{if(look.disposed)t.dispose();else{weight.value=1;look.invalidate()}});
   map.wrapS=map.wrapT=T.RepeatWrapping;
-  map.anisotropy=look.detailed?8:3;
+  map.anisotropy=8;
   const albedo=S.texture(map,coord.mul(S.vec2(.184,293/period))).rgb;
   const detail=albedo.mul(S.vec3(2.16,2.52,3.54)).clamp(.321,1.64);
   const large=S.texture(map,coord.mul(S.vec2(.016,29/period))).r.mul(1.38).add(.321);

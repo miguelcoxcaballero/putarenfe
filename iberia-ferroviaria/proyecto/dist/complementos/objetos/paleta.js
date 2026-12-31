@@ -25,7 +25,7 @@ export class Paleta {
       else this.look?.invalidate?.();
       fin();
     },undefined,()=>fin());
-    mapa.anisotropy=this.look?.detailed?6:2;
+    mapa.anisotropy=6;
     if(srgb)mapa.colorSpace=T.SRGBColorSpace;
     this.mapas.set(url,mapa);
     return mapa;

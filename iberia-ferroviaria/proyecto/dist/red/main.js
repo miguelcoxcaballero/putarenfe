@@ -538,8 +538,9 @@ class Iberia{
         }else this.sim.advance(advance,{haltBrand:true});
         this.update();
       }
-      if(t-this.lastPaint>=(this.pref.quality==='low'?65:32)&&(advance>0||this.follow)){
-        this.updateMarkers();this.lastPaint=t;
+      if(t-this.lastPaint>=(this.pref.quality==='low'?30:this.paintCost>9?32:12)&&(advance>0||this.follow)){
+        const p0=performance.now();this.updateMarkers();this.lastPaint=t;
+        this.paintCost=(this.paintCost??4)*.9+(performance.now()-p0)*.1;
       }
       if(t-this.lastAutosave>30000&&!this.preview)this.save();
     }catch(error){

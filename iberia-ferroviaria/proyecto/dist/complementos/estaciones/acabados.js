@@ -134,7 +134,7 @@ function textura(look,lienzo,mx,my,color){
   const t=new T.CanvasTexture(lienzo);
   if(color)t.colorSpace=T.SRGBColorSpace;
   t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/mx,1/my);
-  t.anisotropy=look.detailed?8:2;
+  t.anisotropy=8;
   return t;
 }
 

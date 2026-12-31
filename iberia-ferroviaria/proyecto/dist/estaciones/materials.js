@@ -289,7 +289,7 @@ export class Look {
         const t=await loader.loadAsync(url.href);
         if(this.disposed){t.dispose();return}
         t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/size,1/size);
-        t.anisotropy=this.detailed?8:2;
+        t.anisotropy=8;
         if(field==='map'){
           t.colorSpace=T.SRGBColorSpace;
           m.color.multiplyScalar(boost);

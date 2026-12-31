@@ -35,7 +35,7 @@ class Vestidor{
     const t=new T.TextureLoader().load(new URL(archivo+'.webp',base).href,()=>{
       if(this.muerto)t.dispose();else this.look.invalidate?.();listo();
     },undefined,()=>listo());
-    t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=this.nivel>1?8:this.nivel?4:2;
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
     if(color)t.colorSpace=T.SRGBColorSpace;
     this.texturas.set(archivo,t);
     return t;

@@ -60,10 +60,11 @@ export class Ambiente{
       this.layers[id]={o,filter,gain};
     }
     this.timer=setInterval(()=>this.update(),225);
+    this.fast=setInterval(()=>this.trains(),70);
   }
   stop(){
     this.pa?.calla();
-    clearInterval(this.timer);this.timer=null;
+    clearInterval(this.timer);clearInterval(this.fast);this.timer=null;this.coro?.calla();
     for(const {o,gain} of Object.values(this.layers)){
       smooth(gain.gain,0,this.ctx.currentTime,.065);
       o.stop(this.ctx.currentTime+.37);
@@ -127,8 +128,20 @@ export class Ambiente{
   station(view){
     // La megafonía solo se carga al entrar en una estación.
     if(!this.speakers)this.speakers=import('../complementos/megafonia/index.js').then(m=>{this.pa=new m.Megafonia(this.ctx,this.out)}).catch(()=>{this.speakers=null});
+    if(!this.engines&&this.realTrains)this.engines=import('../complementos/trenes/voz.js').then(m=>{this.coro=new m.CoroTrenes(this.ctx,this.dry,this.noise)}).catch(()=>{this.engines=null});
     this.door=null;this.lastTrain=null;this.view=view;this.chatter=0;this.start();this.update()}
-  exitStation(){this.pa?.calla();this.view=null;this.door=null;this.chatter=0;this.update()}
+  exitStation(){this.pa?.calla();this.coro?.calla();this.view=null;this.door=null;this.chatter=0;this.update()}
+  // Cada tren suena según su serie, su velocidad y lo que está haciendo.
+  trains(){
+    const {coro,g}=this;if(!coro)return;
+    const api=g.viewer?.api;
+    if(!this.active||!api||g.modalName||document.hidden||this.ctx.state!=='running')return coro.calla();
+    const scene=api.sounds?.();
+    if(scene)return coro.tick(scene);
+    const a=api.activity?.();
+    if(a?.journey&&a.model)return coro.tick(null,{modelo:a.model,v:a.playing?a.speed||0:0,puertas:a.doors||0,dentro:!!a.inside,electrico:true});
+    coro.calla();
+  }
   update(){
     const {g,ctx}=this,now=ctx.currentTime;
     if(!this.active||!g.sim||!g.ready||ctx.state!=='running'||document.hidden)return;
@@ -204,7 +217,7 @@ export class Ambiente{
       this.joint=now+next;
     }
     const door=(a.doors||0)>.03;
-    if(this.door!==null&&this.door!==door&&a.model){
+    if(this.door!==null&&this.door!==door&&a.model&&!this.coro){
       this.pulse(1650,.14,.74,.02,.1,true,900,.095);
       this.knock(172,.14,.36);
     }

@@ -172,11 +172,8 @@ export function createShell(root,route,studio,signal){
           </div>
           ${small('aboard-next','Avanzar','next')}
         </section>
-        <div id="walkpad" class="walkpad panel" aria-label="Caminar" hidden>
-          ${btn('step','Avanzar','up','','step north','data-key="KeyW"')}
-          ${btn('step','Izquierda','up','','step west','data-key="KeyA"')}
-          ${btn('step','Retroceder','up','','step south','data-key="KeyS"')}
-          ${btn('step','Derecha','up','','step east','data-key="KeyD"')}
+        <div id="walkpad" class="walkpad" role="application" aria-label="Palanca para caminar" hidden>
+          <i id="lever"></i>
         </div>
         <button type="button" class="locator panel" id="locator" data-action="map"
           title="Alternar plano de situación (M)" aria-label="Plano de situación" aria-expanded="true" hidden>
@@ -965,7 +962,7 @@ export function createShell(root,route,studio,signal){
     items.push(['Volver','Esc cierra primero el panel abierto.']);
     // En pantallas táctiles no se habla de teclas ni de ratón.
     const finger={'Desplazarte':'Arrastra el plano con un dedo.','Ampliar':'Pellizca o usa + y −.','Girar':'Arrastra con un dedo.','Mover el encuadre':'Arrastra con dos dedos.',
-      'Acercar y alejar':'Pellizca o usa + y −.','Cambiar de vista':'Usa los botones de abajo.','Caminar':'Toca «A pie» o toca dos veces el suelo. Avanza con las flechas de la pantalla.',
+      'Acercar y alejar':'Pellizca o usa + y −.','Cambiar de vista':'Usa los botones de abajo.','Caminar':'Toca «A pie» o toca dos veces el suelo. Avanza con la palanca de la izquierda.',
       'Cambiar de planta':'Recorre las escaleras o toca el aviso que aparece junto al acceso. En el plano se ven en ámbar.','Plano de situación':'Al caminar, toca el plano para plegarlo.',
       'Buscar un espacio':'Toca el nombre del lugar actual.','Vista limpia':'En «Luz y entorno» puedes ocultar los controles.'};
     const rows=matchMedia('(pointer:coarse)').matches?items.filter(([a])=>!['Volver','Rotar la cámara'].includes(a)).map(([a,b])=>[a,finger[a]||b]):items;
@@ -1169,16 +1166,27 @@ export function createShell(root,route,studio,signal){
     else if(!e.target.closest?.('#drawer')&&openPanel)dismiss();
   },signal);
   on(root,'pointerdown',e=>{
-    const b=e.target.closest?.('[data-action="step"]');
-    if(b){
-      e.preventDefault();b.setPointerCapture?.(e.pointerId);
-      steps.set(e.pointerId,b.dataset.key);route('keydown',b.dataset.key);
-    }
+    const pad=e.target.closest?.('#walkpad');
+    if(!pad)return;
+    e.preventDefault();pad.setPointerCapture?.(e.pointerId);steps.set(e.pointerId,pad);lean(e);
   },signal);
-  const release=e=>{
-    const code=steps.get(e.pointerId);if(!code)return;
-    steps.delete(e.pointerId);route('keyup',code);
+  const lean=e=>{
+    const pad=steps.get(e.pointerId);if(!pad)return;
+    const r=pad.getBoundingClientRect(),R=r.width*.36;
+    let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;
+    const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+    el('lever').style.transform=`translate(${x*R}px,${y*R}px)`;pad.classList.toggle('run',m>.94);
+    route('lever',m<.12?{x:0,y:0}:{x,y:-y});
   };
+  on(root,'pointermove',lean,signal);
+  const release=e=>{
+    const pad=steps.get(e.pointerId);if(!pad)return;
+    steps.delete(e.pointerId);pad.classList.remove('run');el('lever').style.transform='';route('lever',{x:0,y:0});
+  };
+  // Mantener pulsado es caminar o girar: nunca el menú del navegador.
+  for(const name of ['contextmenu','selectstart','dragstart'])on(root,name,e=>{
+    if(!e.target.closest?.('input,textarea,.drawer'))e.preventDefault();
+  },signal);
   for(const name of ['pointerup','pointercancel','lostpointercapture'])on(root,name,release,signal);
   on(window,'keydown',e=>{
     if(signal.aborted||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||!view.isConnected)return;

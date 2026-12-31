@@ -22,6 +22,14 @@ function occupancyFor(item){
   const mix=Math.min(1,Math.max(0,Math.floor((elapsed-3)/Math.max(1,duration)*8)/8));
   return Math.min(1,Math.max(0,initial+(final-initial)*mix));
 }
+// Un tren que nace en la estación despierta unos minutos antes de salir; el que
+// termina baja el pantógrafo tras vaciarse y lo sube otra vez para retirarse.
+function wantsPower(item){
+  if(item.parked||item.track.electrified===false)return false;
+  const {row,stay,minutes}=item,elapsed=stay-minutes;
+  if(stay<4||minutes<Math.min(3.5,stay*.5)||elapsed<0)return true;
+  return !(row.first||(row.last||row.arrivalOnly)&&elapsed>1.6);
+}
 function minutesTo(row,minute){
   return clearanceAt(row,minute)-minute;
 }
@@ -245,7 +253,7 @@ export class Fleet {
       group.userData.grounding=shade;group.add(shade);
       const platform=this.layout.platforms.find(p=>p.level===item.track.level&&p.tracks.includes(item.track.n));
       item.side=platform?(platform.x>item.track.x?'derecho':'izquierdo'):null;
-      if(item.track.electrified===false)group.userData.pantografo?.(0);
+      group.userData.pantografo?.(item.panto??(wantsPower(item)?1:0));
       if(item.parked)group.userData.luces?.({cabeza:0,cola:.35,interior:.23,cabina:0});
       this.group.add(group);freeTrain(item.group,this.look);
       item.group=group;
@@ -292,6 +300,14 @@ export class Fleet {
         active=true;
       }
       const data=item.group.userData;
+      const power=wantsPower(item)?1:0;
+      if(item.panto===undefined||!animate)item.panto=power;
+      if(item.panto!==power){
+        item.panto=power>item.panto?Math.min(1,item.panto+seconds/6):Math.max(0,item.panto-seconds/2.2);
+        data.pantografo?.(item.panto);active=true;
+      }
+      const halted=Math.abs(item.offset)<.02&&!item.parked,left=item.minutes*60,since=item.stay*60-left;
+      item.doors=halted?Math.max(0,Math.min(1,(since-.6)/2.4,(left-1.6)/2.4)):0;
       if(!data.addon)continue;
       const occupancy=occupancyFor(item);
       if(occupancy!==item.passengerLoad){
@@ -311,6 +327,17 @@ export class Fleet {
       }
     }
     return active;
+  }
+  // Lo que el oído necesita saber de cada tren.
+  sounds(running=true){
+    const e=1/240;
+    return this.items.filter(i=>i.inScene).map(i=>{
+      const at=m=>i.parked?0:Math.abs(approach(i.row,m,i.stay,i.track)),m=this.minute;
+      const v0=Math.abs(at(m)-at(m-e))/(e*60),v1=Math.abs(at(m+e)-at(m))/(e*60),v=running?(v0+v1)/2:0;
+      return {clave:i.key,modelo:i.stock.v.model,x:i.group.position.x,y:i.group.position.y,z:i.group.position.z,largo:i.stock.length,
+        v:v*3.6,a:running?(v1-v0)/(e*60):0,puertas:i.doors||0,conPuertas:!i.parked,panto:i.panto??1,falta:i.parked?1e6:i.minutes*60,
+        electrico:i.track.electrified!==false,kv:i.stock.v.gauge===1435?25:3};
+    });
   }
   dispose(){
     this.disposed=true;

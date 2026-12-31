@@ -40,7 +40,9 @@ async function open(mount,input,studio){
     get root(){return root},
     get ready(){return shell?.ready},
     info:()=>view?.info()||{engine:'canvas2d'},
-    get traffic(){return closed||!layout?[]:activeRows()}
+    get traffic(){return closed||!layout?[]:activeRows()},
+    // Trenes que se oyen desde la cámara, con su fase exacta.
+    sounds(){const a=closed||studio||inPlan?null:activity();return a&&!a.journey?view?.sounds?.(a.playing):null}
   };
   // Lightweight spatial-audio snapshot. The route and visit clocks are
   // local to the viewer and never modify the running simulation.
@@ -298,6 +300,7 @@ async function open(mount,input,studio){
       options={...options,...patch};
       if(visit)visit.settings={...visit.settings,...patch};
     }
+    if(name==='lever')return !inPlan&&view?.rig.lever(arg.x,arg.y);
     if(name==='keydown'||name==='keyup')return target?.key(arg,name==='keydown');
     return target?.command(name,arg);
   };
@@ -327,6 +330,7 @@ async function open(mount,input,studio){
   input.signal?.addEventListener('abort',dispose,{once:true});
   mount.appendChild(host);
   shell=createShell(root,route,studio,signal);
+  if(options.embedded)shell.canvas.closest('#view').classList.add('embedded');
   try{
     handlers.progress(studio?'Preparando material':'Abriendo planos',.16);
     if(studio){

@@ -768,7 +768,7 @@ export function vidriera(b,nombre,{x=0,y=0,z=0,w,h,contorno=null,pinta,px=2048,b
   if(!look.materials.has(clave)){
     const l=(look.detailed?px:px/2)/Math.max(W,H),c=canvasOf(Math.round(W*l),Math.round(H*l)),g=c.getContext('2d');
     pinta(g,c.width,c.height,look.night);
-    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=look.detailed?8:2;
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
     const m=new T.MeshStandardMaterial({color:0xffffff,map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:look.night?brillo*1.5:brillo,roughness:.22,metalness:.05,side:T.DoubleSide,vertexColors:true});
     m.name='Vidriera '+nombre;m.userData.noCast=!opaca;look.materials.set(clave,m);
   }

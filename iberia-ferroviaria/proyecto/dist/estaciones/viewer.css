@@ -604,19 +604,12 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .inline-actions button { min-width:0; width:auto; flex:1; font-size:12px; min-height:32px; padding:8px 6px }
 .choices .quality .wide { justify-content:center; margin:0; min-height:38px }
 .note { left:50%; bottom:calc(var(--bottom) + 85px); transform:translateX(-50%); padding:13px 19px; font-size:12px; text-align:center; max-width:85% }
-.walkpad {
-  display:grid; grid-template-columns:repeat(3,38px); grid-template-rows:repeat(2,38px);
-  padding:4px; gap:3px;
-  bottom:calc(var(--bottom) + 66px); left:var(--left);
-}
-.walkpad button { touch-action:none }
-.walkpad :is(.north,.south) { grid-column:2 }
-.walkpad .west { grid-column:1; grid-row:2 }
-.walkpad .south { grid-row:2 }
-.walkpad .east { grid-column:3; grid-row:2 }
-.walkpad .east svg { transform:rotate(90deg) }
-.walkpad .west svg { transform:rotate(-90deg) }
-.walkpad .south svg { transform:rotate(180deg) }
+.walkpad { width:124px; height:124px; border-radius:50%; left:18px; bottom:calc(var(--bottom) + 14px); touch-action:none; background:#0a05084d; box-shadow:inset 0 0 0 2px #ffffff80; display:grid; place-items:center }
+.walkpad[hidden] { display:none }
+.walkpad i { width:52px; height:52px; border-radius:50%; background:#fffffff0; box-shadow:0 3px 10px #0007; pointer-events:none }
+.walkpad.run { box-shadow:inset 0 0 0 3px #fff }
+.view,.view *:not(input,textarea) { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent }
+.drawer p,.drawer a { -webkit-user-select:text; user-select:text }
 @media (pointer:fine) { .walkpad { display:none } }
 .locator,.transfer,.carriage { position:absolute; bottom:calc(var(--bottom) + 77px) }
 .carriage {
@@ -747,7 +740,6 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .dock { max-width:calc(100% - 2*var(--s)) }
   .era { bottom:calc(var(--bottom) + 77px) }
   .right-tools { gap:7px }
-  .walkpad { bottom:calc(var(--bottom) + 109px) }
 }
 @container (max-width:725px) {
   .heading,.tools { min-height:58px; border-radius:12px }
@@ -825,7 +817,6 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .studio .aboard { bottom:calc(var(--bottom) + 143px) }
   .studio.travelling:not(.clean) .foot { flex-direction:row; width:calc(100% - 24px); justify-content:center }
   .note { bottom:calc(var(--bottom) + 129px); width:90% }
-  .walkpad { bottom:calc(var(--bottom) + 124px); grid-template-columns:repeat(3,34px); grid-template-rows:repeat(2,34px) }
   .right-tools { gap:7px }
   .zoom [data-action^=rotate],.zoom .horizontal-rule { display:none }
 }
@@ -843,7 +834,6 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .era { bottom:68px }
   .drawer { top:calc(var(--top) + 59px); max-height:calc(100% - var(--top) - var(--bottom) - 59px) }
   .right-tools,.floors { top:48% }
-  .walkpad { left:calc(var(--left) + 49px) }
   .right-tools { gap:4px }
   .zoom { padding:3px }
   .zoom .icon-btn { width:34px; height:33px }
@@ -961,3 +951,9 @@ canvas.dragging,canvas:active { cursor:grabbing }
 
 .station .replay { z-index:3 }
 @container (max-width:780px) { .station .tab { flex-direction:column; font-size:11.5px } .station .tabs { overflow:hidden } }
+
+@media (pointer:coarse) { .station .hud:has(.walkpad:not([hidden])) .floors { bottom:calc(var(--bottom) + 150px) } }
+
+.embedded .loader { visibility:hidden }
+.station .dock { width:100% }
+@container (max-width:780px) { .walkpad { bottom:calc(var(--bottom) + 18px); left:22px } }

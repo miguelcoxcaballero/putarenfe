@@ -51,14 +51,15 @@ async function device(canvas,options,signal){
   const compact=matchMedia('(pointer:coarse)').matches||Math.min(window.innerWidth,window.innerHeight)<525;
   const full=options.quality==='high';
   const low=options.quality==='low'||(slow&&!full);
-  const antialias=full||!low;
+  // «Ligero» prescinde de sombras y efectos, nunca de nitidez.
+  const antialias=!slow||full;
   if(!adapter){
     context=canvas.getContext('webgl2',{alpha:false,antialias,depth:true,stencil:false,
       powerPreference:'high-performance',preserveDrawingBuffer:false});
     if(!context)throw Error('No hay contexto de dibujo WebGL 2.');
   }
   const params={canvas,antialias,alpha:false,forceWebGL:!adapter,powerPreference:'high-performance'};
-  if(low)params.outputBufferType=T.UnsignedByteType;
+  if(low&&slow)params.outputBufferType=T.UnsignedByteType;
   if(context)params.context=context;
   const renderer=new T.WebGPURenderer(params);
   try{
@@ -342,7 +343,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     }
     const ratio=window.devicePixelRatio||1;
     const base=software?Math.min(studio?1.1:1,Math.sqrt((studio?830000:655000)/(width*height))):
-      Math.min(compact?1.6:1.75,ratio,Math.sqrt(2950000/(width*height)));
+      Math.min(compact?1.75:1.75,Math.max(1,ratio),Math.sqrt((detailed?2950000:2400000)/(width*height)));
     const multiplier=activeGesture?(software?.449:.817):1;
     const target=Math.max(.31,Math.round(base*multiplier*detailScale*32)/32);
     if(Math.abs(liveScale-target)>.01){
@@ -383,7 +384,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       }else row.rails.visible=row.services.visible=true;
     }
   }
-  let pace=1;
+  let pace=1,pulse=16,tuned=0,litAt=NaN;
   function draw(now){
     raf=0;
     if(disposed||!active||!loaded||document.hidden||busy)return;
@@ -408,7 +409,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         moving=model.fleet.tick(dt*(pace||1),camera,animate);
       }
       if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente)return;
-      if(!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
+      if(software&&!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
         schedule(28);return;
       }
       dirty=false;lastDraw=now;
@@ -467,12 +468,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         });
       }else{
         if(frameNumber===1)handlers.ready?.(info());
-        if(frameNumber>15&&gesture&&changed){
-          const duration=dt*1000;
-          if(duration>49)detailScale=Math.max(.68,detailScale-.03125);
-          else if(duration<26)detailScale=Math.min(1,detailScale+.015625);
+        // Sin postproceso la nitidez cede un poco antes que la fluidez.
+        if(frameNumber>15&&!pipeline){
+          pulse+=(dt*1000-pulse)*.06;
+          if(now-tuned>900&&(pulse>21&&detailScale>.7||pulse<12.5&&detailScale<1)){
+            detailScale=clamp(detailScale+(pulse>21?-.0625:.0625),.7,1);tuned=now;
+          }
         }
-        if(again)schedule(changed||gesture||rig.rotate?0:30);
+        if(again)schedule();
         else settleFrame();
       }
     }catch(error){
@@ -502,12 +505,15 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     return nav.focus(name,detail,instant);
   }
   function update(changes,rows){
-    settings={...settings,...changes};
+    const before=settings;settings={...settings,...changes};
     traffic=rows;
     model.update(rows,settings);
     model.section(nav.level,nav.roof,rig.walk&&!rig.inside);
-    applyLight();
-    pipeline?.cambia();
+    // El sol apenas se mueve en un minuto: rehacer luz y sombras cada dos y medio
+    // evita el tirón que se notaba con el reloj en marcha.
+    if(!(Math.abs(settings.minute-litAt)<2.5)||['date','lighting','showCity','rain','snow','cloud','fog'].some(k=>before[k]!==settings[k])){
+      litAt=settings.minute;applyLight();pipeline?.cambia();
+    }
     if(nav.item)nav.item=nav.findTrain(nav.item);
     if(active)invalidate();
   }
@@ -645,6 +651,11 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     renderer.onDeviceLost=reason=>{if(!disposed)handlers.issue?.(reason)};
     loaded=true;invalidate();
     return {
+      sounds(running){
+        const list=model?.fleet?.sounds?.(running);if(!list)return null;
+        const c=rig.camera,e=c.matrixWorld.elements;
+        return {ojo:c.position.toArray(),derecha:[e[0],e[1],e[2]],trenes:list,ritmo:pace,dentro:nav?.inside?nav.item?.key||true:null};
+      },
       engine,detailed,software,slow,info,model,layout,rig,nav,
       get status(){return nav.status},get preset(){return preset},
       get hasCity(){return !!extra.crearCiudad},

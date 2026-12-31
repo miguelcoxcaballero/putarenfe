@@ -205,7 +205,7 @@ export function preferencesPanel(g){
   const volume=(name,key)=>field(name,`<input type="range" min="0" max="1" step=".01" data-pref="${key}" value="${p[key]}">`);
   return `<div class="stack">
     <div class="two">${field('Motor del mapa',`<select data-pref="graphics">${options([['auto','Automático'],['webgpu','WebGPU'],['webgl','WebGL 2'],['flat','Plano 2D']],p.graphics)}</select>`)}
-    ${field('Detalle gráfico',`<select data-pref="quality">${options([['auto','Automático'],['low','Ligero'],['high','Alto']],p.quality)}</select>`)}</div>
+    ${field('Detalle gráfico',`<select data-pref="quality">${options([['auto','Automático'],['low','Ligero'],['high','Máximo']],p.quality)}</select>`)}</div>
     ${g.sim?blurb('Motor en uso · '+g.engine+'. Los cambios de motor y detalle se aplican al volver a cargar la partida.','layers-3'):''}
     <div>${toggle('online',p.online,'Cargar terreno detallado','Pide teselas del relieve y datos del IGN al acercar el mapa y al trazar nuevas líneas.')}
     ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate a una estación que tenga modelo.','map')}

@@ -1,3 +1,4 @@
+import {rise,warm} from './aparicion.js';
 import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
 import {file,unproject,clamp,coordinates,distance} from './geo.js';
@@ -196,7 +197,7 @@ function place(g,p){
     [['Población',num(n.population)],['Altitud',Number.isFinite(n.altitude)?num(n.altitude)+' m':'—']];
   const body=[];
   if(n.plan){
-    body.push(`<div class="actions">${btn('visit','Entrar en 3D','box',n.id,'primary tall fill')}${btn('plan','Plantas','layers-3',n.id,'tall')}</div>`);
+    warm(g.cat.plan(n.id,g.s)?.id);body.push(`<div class="actions">${btn('visit','Entrar en 3D','box',n.id,'primary tall fill')}${btn('plan','Plantas','layers-3',n.id,'tall')}</div>`);
   }
   if(accessible)body.push(`<section id="live-departures">${stopBoard(g,n.id)}</section>`);
   body.push(`<div class="metrics ${summary.length===3?'three':''}">${summary.map(([a,b])=>metric(a,b)).join('')}</div>`);
@@ -308,12 +309,18 @@ export async function visit(g,id,mode='home',train=null){
   g.stopFollow();g.closeFloat();if(g.modalName)g.dismiss();
   mount.className='visitor';mount.setAttribute('role','dialog');
   mount.setAttribute('aria-label',train?'Visita al tren':plan.name);
-  g.root.inert=true;g.atlas.setHidden(true);document.body.append(mount);
-  mount.innerHTML=progress(train?'Preparando el tren…':'Abriendo '+plan.name,'Geometría, materiales y luz');
+  g.root.inert=true;document.body.append(mount);
+  // El mapa sigue debajo hasta que hay estación que enseñar.
+  let stage=null;
+  if(train){g.atlas.setHidden(true);mount.innerHTML=progress('Preparando el tren…','')}
+  else{
+    g.atlas.interrupt();mount.classList.add('arriving');stage=rise(mount,plan);
+    stage.root.querySelector('button').onclick=close;
+  }
   try{
     const {openStation,openTrain}=await import(file('estaciones/index.js'));
     if(g.viewer!==view)return;
-    mount.replaceChildren();
+    if(train)mount.replaceChildren();
     const day=train?.date||g.s.date,minute=train?g.time:visitTime(g,g.time);
     const c=g.atlas.state(),[lon,lat]=unproject([c.x,c.y]);
     const weather=localWeather(g.cat,station||n||(Number.isFinite(train?.lon)?train:{lon,lat}),day,minute,g.s.seed);
@@ -329,7 +336,12 @@ export async function visit(g,id,mode='home',train=null){
     else{
       const getBoard=(iso,m)=>board(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
       const data=getBoard(day,minute);
-      view.api=await openStation(mount,{...identity,station:code,city:plan.city,getBoard,...data});
+      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,getBoard,...data});
+      if(view===g.viewer)await view.api?.ready;
+      if(view===g.viewer){
+        mount.classList.remove('arriving');stage.done();
+        setTimeout(()=>{if(view===g.viewer)g.atlas.setHidden(true)},900);
+      }
     }
     if(view!==g.viewer)view.api?.dispose();else g.audio?.station?.(view);
   }catch(e){close();throw e}

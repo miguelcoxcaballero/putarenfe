@@ -80,7 +80,7 @@ class Estacion3d{
         if(!alto&&im.width>1024){const q=await createImageBitmap(im,{resizeWidth:1024,resizeHeight:1024,resizeQuality:'medium',premultiplyAlpha:'none',colorSpaceConversion:'none'});im.close();im=q}
         const t=new T.Texture(im);
         t.flipY=false;t.channel=1;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;
-        t.anisotropy=alto?4:1;t.needsUpdate=true;
+        t.anisotropy=4;t.needsUpdate=true;
         return t;
       };
       const [dia,art]=await Promise.all([una(d.dia),una(d.art)]);

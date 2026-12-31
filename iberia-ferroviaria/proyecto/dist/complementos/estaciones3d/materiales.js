@@ -236,7 +236,7 @@ export class TallerMateriales{
     if(this.mapas.has(url))return this.mapas.get(url);
     let listo;const espera=new Promise(r=>{listo=r});this.pendientes.push(espera);this.look?.pending?.push?.(espera);
     const t=new T.TextureLoader().load(url,()=>{this.look?.invalidate?.();listo()},undefined,()=>{t.falta=true;t.image=blanco();t.needsUpdate=true;this.look?.invalidate?.();listo()});
-    t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=this.nivel>1?8:this.nivel?4:2;
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
     if(srgb)t.colorSpace=T.SRGBColorSpace;
     this.mapas.set(url,t);
     return t;

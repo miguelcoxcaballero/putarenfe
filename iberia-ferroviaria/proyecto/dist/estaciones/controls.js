@@ -28,7 +28,7 @@ export class Rig {
     this.canvas=canvas;this.camera=camera;this.bounds=bounds;
     this.fov=camera.fov;
     this.callbacks=callbacks;
-    this.active=true;this.keys=new Set();this.pointers=new Map();
+    this.stick={x:0,y:0};this.active=true;this.keys=new Set();this.pointers=new Map();
     this.pose=orbitPose([bounds.x,1,bounds.z],70);
     this.walk=false;this.inside=false;this.rotate=false;this.zoomMin=1.92;
     this.zoomMax=Math.max(bounds.w,bounds.d)*3.63+89;
@@ -46,7 +46,7 @@ export class Rig {
   }
   release(){
     const active=this.keys.size||this.pointers.size;
-    this.keys.clear();this.pointers.clear();this.canvas.classList.remove('dragging');
+    this.keys.clear();this.pointers.clear();this.stick.x=this.stick.y=0;this.canvas.classList.remove('dragging');
     this.tap=null;
     if(active)this.callbacks.invalidate?.();
   }
@@ -242,8 +242,14 @@ export class Rig {
     this.callbacks.invalidate?.();
     return true;
   }
+  // Palanca analógica: x a la derecha, y hacia delante, de -1 a 1.
+  lever(x=0,y=0){
+    if(!this.active)return false;
+    if((x||y)&&!this.stick.x&&!this.stick.y){this.stopTween();this.autorotate(false)}
+    this.stick.x=x;this.stick.y=y;this.callbacks.invalidate?.();return true;
+  }
   get moving(){
-    return this.keys.size>Number(this.keys.has('ShiftLeft'))+Number(this.keys.has('ShiftRight'));
+    return !!(this.stick.x||this.stick.y)||this.keys.size>Number(this.keys.has('ShiftLeft'))+Number(this.keys.has('ShiftRight'));
   }
   tick(dt,now){
     if(!this.active)return false;
@@ -264,9 +270,9 @@ export class Rig {
     const keys=this.keys;
     if(this.moving){
       const down=(...codes)=>Number(codes.some(c=>keys.has(c)));
-      const fast=down('ShiftLeft','ShiftRight')?2.45:1;
-      const forward=down('KeyW','ArrowUp')-down('KeyS','ArrowDown'),
-        right=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
+      const {stick}=this,push=Math.hypot(stick.x,stick.y),fast=down('ShiftLeft','ShiftRight')?2.45:push>.94?1.75:1;
+      const forward=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+stick.y,
+        right=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+stick.x;
       if(this.walk){
         const scale=dt*3.46*fast/Math.max(1,Math.hypot(right,forward));
         const moved=forward&&this.inside&&this.callbacks.aisle?.(forward*scale*.54);
