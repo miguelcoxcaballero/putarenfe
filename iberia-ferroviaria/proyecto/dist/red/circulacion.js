@@ -41,6 +41,18 @@ export function publishedDepartures(cat,id,day,minute,limit=60){
   }
   return items;
 }
+// Asignación por tramo. Los billetes de un viaje incluyen viajeros que ya
+// se han bajado, de modo que no se pueden dividir directamente por el aforo.
+// Se conserva la demanda diaria de cada tramo y la variación de su expedición.
+export function tripLoad(service,slot,leg){
+  const q=service?.stats;
+  if(!q||!q.trips||!q.capacity||!q.loads.length)return {onboard:0,occupancy:0};
+  const i=clamp(leg,0,q.loads.length-1);
+  const factor=slot&&q.passengers?slot.passengers*q.trips/q.passengers:1;
+  const capacity=Math.max(1,Math.round(q.capacity/q.trips));
+  const onboard=clamp(Math.round(q.loads[i]/q.trips*factor),0,capacity);
+  return {onboard,occupancy:onboard/capacity};
+}
 export function serviceDepartures(sim,id,from=0,limit=160,withTomorrow=false){
   const {s,cat}=sim;
   const ids=new Set(cat.options(id,s)),list=[];
@@ -61,8 +73,10 @@ export function serviceDepartures(sim,id,from=0,limit=160,withTomorrow=false){
             if(dep<from||!withTomorrow&&dep>=1440)continue;
             const id=service.id+(back?'.v.':'.i.')+index;
             const number=departureNo(service,back,index);
-            list.push({id,number,product:productName(STOCK[service.model],day),model:service.model,
-              dep,arrival:start+call.arrival,station:call.id,delay:dayOffset?0:sim.byDuty.get(id)?.delay||0,
+            const slot=dayOffset?null:sim.byDuty.get(id);
+            const load=tripLoad(service,slot,back?calls.length-2-i:i);
+            list.push({id,number,...load,product:productName(STOCK[service.model],day),model:service.model,
+              dep,arrival:start+call.arrival,station:call.id,delay:slot?.delay||0,
               destination,origin:cat.name(calls[0].requested,s),line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false});
           }
         }
@@ -88,7 +102,12 @@ export function trainDuty(sim,id){
   const out=match[2]==='i',index=Number(match[3]);
   if(index>=departuresOf(l,!out).length)return null;
   const slot=sim.byDuty.get(id);
-  return {...duty(l,out,index,sim.s.date,slot?.delay||0),weather:slot?.weather};
+  const task=duty(l,out,index,sim.s.date,slot?.delay||0);
+  for(let i=0;i<task.calls.length;i++){
+    const final=i===task.calls.length-1;
+    Object.assign(task.calls[i],final?{onboard:0,occupancy:0}:tripLoad(l,slot,out?i:task.calls.length-2-i));
+  }
+  return {...task,weather:slot?.weather};
 }
 function movingOwn(entry,day,minute,selected=false){
   const {service,start,back,id,index,delay}=entry,model=STOCK[service.model];
@@ -97,9 +116,11 @@ function movingOwn(entry,day,minute,selected=false){
   const position=followPlan(service.plan,clamp(elapsed,0,service.plan.minutes),back);
   if(!position)return null;
   const number=departureNo(service,back,index),product=productName(model,day);
-  return {id,selected,position,number,label:product+' '+number,service,model:model.id,meters:model.length,
+  const waiting=elapsed<0||elapsed>service.plan.minutes;
+  const load=waiting?{onboard:0,occupancy:0}:tripLoad(service,entry,position.stop);
+  return {id,selected,position,number,...load,label:product+' '+number,service,model:model.id,meters:model.length,
     local:model.local,intercity:['regional','intercity'].includes(model.family),color:service.color,day,date:day,entry,
-    product,ref:false,elapsed,waiting:elapsed<0||elapsed>service.plan.minutes};
+    product,ref:false,elapsed,waiting};
 }
 const buildBuckets=(cat,d)=>{
   const table=cat.day(d),buckets=Array.from({length:178},()=>[]);

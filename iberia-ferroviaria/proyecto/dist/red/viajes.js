@@ -105,8 +105,15 @@ function details(g,id){
   const points=paths.length?paths.flat():ids.map(k=>coordinates(g.cat.node(k,g.s)));
   return {id,rt,own,calls,model,ref,start,end,number,product,tint,paths,ids:nodeIds,points,delay:own?.delay||0};
 }
+function currentLeg(g,a){
+  const t=g.time+(a.end+a.delay>=1440&&g.time<a.end+a.delay-1440?1440:0);
+  const active=!a.own||g.sim.byDuty.has(a.id)||!!g.playback;
+  const i=a.calls.findIndex(c=>c.arrival+a.delay>t);
+  const inMotion=active&&i>0&&t>=a.start+a.delay;
+  return {t,active,i,inMotion,leg:inMotion?a.calls[i-1]:null};
+}
 function liveStatus(g,a){
-  const t=g.time,live=!a.own||g.sim.byDuty.has(a.id)||!!g.playback;
+  const {t,active:live,leg}=currentLeg(g,a);
   const prev=a.start+a.delay>t,after=a.end+a.delay<t;
   const next=live&&!prev&&!after?a.calls.findIndex(c=>c.arrival+a.delay>t):-1;
   const fraction=clamp((t-a.start-a.delay)/Math.max(1,a.end-a.start),0,1);
@@ -114,6 +121,7 @@ function liveStatus(g,a){
   return `<div class="stack tight">
     <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(t)}</time></div>
     ${ratio(fraction,'','Avance del tren')}
+    ${leg&&a.own?pair('A bordo',num(leg.onboard)+' viajeros · '+pct(leg.occupancy,1)):''}
     <div class="flex split"><small class="weak">${g.playback?'Reproducción del viaje':a.ref?'Horario publicado':'Reloj de la partida'}</small>
        <small class="${a.delay?'warn':'positive'}">${a.delay?'Demora · '+a.delay+' min'+(a.own?.weather?' · '+esc(a.own.weather):''):a.ref?'Sin datos de demora':live?'En hora':''}</small></div>
     </div>`;
@@ -137,7 +145,7 @@ function journey(g,p){
         <small>${travelTime(end-start)}${icon('arrow-right',16)}</small>
         <div><b>${clock(end)}${end>=1440?'<sup>+1</sup>':''}</b><span>${esc(g.cat.name(ids.at(-1),g.s))}</span></div></div>
       <section id="duty-status">${liveStatus(g,a)}</section>
-      ${m?`<button data-do="view-train" data-id="${model}" class="model-choice">
+      ${m?`<button data-do="trip-view" data-id="${esc(a.id)}" class="model-choice">
         ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true)}<span><small>${ref?'Material estimado':'Material asignado'}</small><b>${esc(m.name)}</b></span>${icon('box',17)}</button>`:''}
       ${ref&&!rt.bus&&paths.length<calls.length-1?blurb('Hay tramos sin geometría disponible. Solo se representan los recorridos documentados.','info'):''}
       ${rt?.bus?blurb('Este viaje se presta por carretera. No admite material ferroviario.','bus'):''}
@@ -199,6 +207,16 @@ export function tick(g,newDay,plans){
 export const panels={schedules,journey};
 export const actions={
   'trip':(g,id)=>g.open('journey',id),
+  'trip-view':(g,id)=>{
+    const a=details(g,id);
+    if(!a?.model||a.rt?.bus)return;
+    const {leg,active}=currentLeg(g,a);
+    const info={model:a.model,product:a.product,number:a.number,
+      destination:g.cat.name(a.ids.at(-1),g.s),origin:g.cat.name(a.ids[0],g.s),
+      line:a.own?.service.name||a.rt?.product||''};
+    if(a.own)Object.assign(info,{occupancy:active?leg?.occupancy||0:0,onboard:leg?.onboard||0});
+    return visit(g,'','home',info);
+  },
   'time-day':(g,id)=>patch(g,{day:+id}),
   'time-source':(g,id)=>patch(g,{which:id}),
   'time-side':(g,id)=>patch(g,{arrivals:id==='arrive'}),
