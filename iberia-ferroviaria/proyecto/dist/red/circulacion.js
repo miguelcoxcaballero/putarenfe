@@ -178,7 +178,7 @@ function movingOwn(entry,day,minute,selected=false){
 const buildBuckets=(cat,d)=>{
   const table=cat.day(d),buckets=Array.from({length:178},()=>[]);
   for(const row of table.rows){
-    if(row.bus)continue;
+    if(row.bus||row.section)continue;
     for(let i=Math.floor(row.dep/10);i<=Math.floor(row.arr/10)&&i<buckets.length;i++)buckets[i]?.push(row);
   }
   return buckets;

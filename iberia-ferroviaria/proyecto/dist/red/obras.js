@@ -11,7 +11,7 @@ export const publicJobs=(s,cat=null)=>I.publicWorks(s).map(job=>{
   const segments=job.segments.concat((cat?.junctions||[]).filter(e=>e.plan===job.id).map(e=>e.id));
   const km=segments.reduce((z,id)=>z+(cat?.proposals?.[id]?.km||I.TRAMO[id]?.km||0),0);
   const total=daysBetween(job.start,job.date),remaining=Math.max(0,daysBetween(s.date,job.date));
-  return {...job,segments,km:km||job.km,start:job.start,due:job.date,remaining,progress:job.done?1:clamp(1-remaining/Math.max(1,total),0,.9999),totalDays:total};
+  return {...job,segments,km:job.newKm||km||job.km,start:job.start,due:job.date,remaining,progress:job.done?1:clamp(1-remaining/Math.max(1,total),0,.9999),totalDays:total};
 });
 const specials=['basque','almeria'];
 export const PROJECT_LIST=PROJECTS.filter(j=>!specials.includes(j.id));

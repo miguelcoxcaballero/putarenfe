@@ -7,6 +7,8 @@ export const actors=CAST;
 export const voices=new Map(VOICES.map(q=>[q.id,q]));
 const people=new Map(CAST.map(p=>[p.id,p]));
 export const titleOf={president:'Presidencia',minister:'Ministerio',successor:'Ministerio',adif:'Infraestructuras',workshop:'Talleres',treasury:'Hacienda',riders:'Viajeros',mayor:'Alcaldía',rival:'Competencia'};
+// El relevo en el ministerio llega el 21 de noviembre de 2023.
+const jobTitle=(id,day)=>id==='minister'&&day>='2023-11-21'?'Exministra':id==='successor'&&day<'2023-11-21'?'Futuro ministro':titleOf[id];
 export const historicVoices={'public-burgos-av':'1m5l3ed','public-murcia-av':'8zz5t7','public-pajares':'gdt4b2','public-ext-power':'sr9j8l'};
 export const portrait=q=>file('fototeca/portraits/'+q.person+'/'+q.mood+'.webp');
 const dialogues=VOICES.filter(q=>q.kind==='Situación');
@@ -20,7 +22,7 @@ export function interview(g,key,compact=false){
   const person=people.get(q.person),active=playing(g,key);
   const a=active?'pause':'play';
   return `<article class="actor-note${compact?' short-note':''}">
-    <header>${picture(q)}<div><b>${esc(person.name)}</b><small>${esc(titleOf[q.person])}</small></div>
+    <header>${picture(q)}<div><b>${esc(person.name)}</b><small>${esc(jobTitle(q.person,g.s?.date||''))}</small></div>
       <button type="button" class="listen" data-do="voice" data-id="${esc(q.id)}" aria-pressed="${!!active}">
         <i>${icon(a,14)}</i><span>${buttonText(active,q.duration)}</span>
         <em style="width:${g.speaker?.id===q.id?g.speaker.progress*100:0}%"></em>

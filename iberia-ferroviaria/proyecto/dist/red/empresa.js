@@ -1,9 +1,9 @@
 import {clamp} from './geo.js';
 import {addDays} from './catalogo.js';
-import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue} from './partida.js';
+import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue,dividendDue,DIVIDEND} from './partida.js';
 import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName,newBrand,brandImage} from './material.js';
 import {visit} from './paradas.js';
-import {$,icon,esc,ib,btn,row,tabs,sub,blurb,field,options,clock,date,money,signed,pct,num,notice,metric,ratio,pair,empty,disabled,labelMonth,distanceLabel,euro,initial,signClass,toggle,saveFile,csv} from './ui.js';
+import {$,icon,esc,ib,btn,row,tabs,sub,blurb,field,options,clock,date,money,cash,signed,pct,num,notice,metric,ratio,pair,empty,disabled,labelMonth,distanceLabel,euro,initial,signClass,toggle,saveFile,csv} from './ui.js';
 
 const count=n=>num(n)+(n===1?' unidad':' unidades');
 const families=day=>[['','Todas las familias'],...Object.keys(FAMILIES).map(k=>[k,productName({family:k},day)])];
@@ -12,7 +12,7 @@ const trainRows=(g,p,list)=>list.map(m=>{
   return `<button data-do="model" data-id="${m.id}" class="stock-row item">
     ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name)}<span><b>${esc(m.name)}</b>
     <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small>
-    <strong>${p.tab==='market'?(eligible?money(m.price)+' · '+labelMonth(m.lead):'A partir de '+m.year):count(f.qty)+' · '+num(g.sim.ops.free[m.id])+' libres'}</strong></span>${icon('chevron-right',16)}</button>`;
+    <strong>${p.tab==='market'?(eligible?money(m.price)+' · '+labelMonth(m.lead):'A partir de '+m.year):count(f.qty)+' · '+num(g.sim.ops.free[m.id])+(g.sim.ops.free[m.id]===1?' libre':' libres')}</strong></span>${icon('chevron-right',16)}</button>`;
 }).join('');
 const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+' · '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
 function fleet(g,p){
@@ -49,7 +49,7 @@ function model(g,p){
   if(orders.length)content.push(`<div>${sub('Pedidos y revisiones')}${orders.map(o=>orderRow(g,o)).join('')}</div>`);
   if(f.qty)content.push(`<div class="stack tight">
       ${sub('Mantenimiento')}\n${ratio(f.condition/100,f.condition<75?'gold':'','Estado del parque')}
-      ${pair('Edad media',num(f.age,1)+' años')}
+      ${pair('Edad técnica tras reformas',num(f.age,1)+' años')}
       <div class="actions even">${btn('overhaul','Revisar','wrench',id,'',disabled(f.maintenance||f.condition>=98))}${btn('sell','Vender una','coins',id,'',disabled(!free||f.maintenance))}</div></div>`);
   if(lines.length)content.push(`<div>${sub('Líneas asignadas')}${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':count(l.need)+' · '+l.rented+' en alquiler','route')).join('')}</div>`);
   return {title:m.name,overline:productName(m,s.date),content:`<div class="stack">${content.join('')}</div>`,
@@ -89,7 +89,7 @@ const period=month=>month+'-01';
 const amounts=r=>[['Billetes',r.fares],['Portes',r.freight||0],['Ayudas y primas',r.assistance],['Estaciones',r.station],['Otros ingresos',r.income-r.fares-r.assistance-r.station-(r.freight||0)],
   ['Operación de trenes',-r.operations],['Incidencias',-(r.incidents||0)],['Plantilla',-r.payroll],['Alquileres',-r.rentals],['Dirección',-r.management],['Mantenimiento',-r.maintenance],['Intereses',-r.interest],
   ['Resultado operativo',r.income-r.expenses],['Inversión',-r.invested],['Financiación y ventas',r.finances],['Variación de caja',r.income-r.expenses-r.invested+r.finances]];
-const statement=r=>`<div class="statement">${amounts(r).map(([k,value],i)=>pair(k,money(value),k==='Resultado operativo'||k==='Variación de caja'?'subtotal '+signClass(value):'')).join('')}</div>`;
+const statement=r=>`<div class="statement">${amounts(r).map(([k,value],i)=>pair(k,cash(value,2),k==='Resultado operativo'||k==='Variación de caja'?'subtotal '+signClass(value):'')).join('')}</div>`;
 function graph(rows){
   const data=rows.slice(0,12).reverse();
   if(!data.length)return '';
@@ -105,6 +105,8 @@ function finances(g,p){
     blocks.push(`<div class="metrics">${metric('Tesorería',s.unlimited?'Ilimitada':money(s.cash),'Saldo disponible')}\n${metric('Deuda',money(s.debt),'Tipo anual · '+pct(interestRate(s),1))}
       ${metric('Resultado diario',signed(forecast),'Estimación operativa',signClass(forecast))}${metric('Pagos por obras',money(beta),'Próximos 30 días')}</div>`);
     blocks.push(`<div>${sub(initial(date(s.date,'month')),'<span class="tag">En curso</span>')}\n${statement(r)}</div>`);
+    if(!s.unlimited)blocks.push(`<div>${pair('Dividendo al Estado previsto',money(dividendDue(s,s.date.slice(0,4))))}</div>
+      ${blurb('El 1 de enero el Estado retira el '+pct(DIVIDEND)+' del beneficio anual que no hayas invertido en obras, trenes o estaciones.','landmark')}`);
     blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${r.teu?pair('Mercancías',num(r.tonnes)+' t · '+num(r.teu)+' TEU'):''}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}
       ${pair('Kilómetros recorridos',distanceLabel(r.trainKm,0))}${pair('Satisfacción',num(s.satisfaction,1)+' / 100')}\n${pair('Viajeros desde el inicio',num(s.all.riders))}</div>`);
   }else if(tab==='reports'){
@@ -120,7 +122,7 @@ function finances(g,p){
       <div>${pair('Tipo anual',pct(interestRate(s),1))}${pair('Intereses al mes',money(s.debt*interestRate(s)/12))}\n${pair('Obras pendientes de pago',money(fundingLeft(s)))}</div>
       ${field('Importe en millones de euros',`<input type="number" id="credit-amount" value="${Math.min(250,Math.max(1,Math.floor(alpha)))}" min="1" step="1">`)}
       <div class="actions even">${btn('loan','Pedir préstamo','banknote','','primary',disabled(alpha<1||s.unlimited))}${btn('repay','Amortizar','coins','','',disabled(s.debt<=0))}</div>
-      ${blurb('Los intereses se cargan cada día. Si se agota la tesorería, se emplea el crédito disponible antes de pausar las obras privadas.','wallet')}`);
+      ${blurb('Los intereses se cargan cada día. Si se agota la tesorería, se emplea el crédito disponible. Agotado también el crédito, se pausan las obras privadas y el banco suspende las líneas en pérdidas.','wallet')}`);
   }else{
     blocks.push(`<div>${s.ledger.map(e=>`<div class="journal-item">${pair(e.label,signed(e.amount),signClass(e.amount))}<small>${date(e.day)} · ${clock(e.minute)}</small></div>`).join('')||empty('Sin movimientos extraordinarios','Aquí verás inversiones, premios, ventas y préstamos.','receipt')}</div>`);
   }

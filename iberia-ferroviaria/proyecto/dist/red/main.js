@@ -26,6 +26,8 @@ const modules=[places,services,journeys,connections,design,rail,company,press,au
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;
+// Ficha inferior: todo teléfono en vertical, también cuando el teclado encoge la página.
+const sheetBelow=()=>small()&&(innerHeight>490||innerWidth<540);
 const escAttr=x=>CSS.escape(String(x));
 const textInput=el=>el?.matches('input,textarea,select,[contenteditable]');
 const opening=()=>!!$('.opening');
@@ -265,7 +267,7 @@ class Iberia{
   setMap(patch){
     Object.assign(this.pref.map,patch);savePrefs(this.pref);
     if(this.atlas){this.atlas.setStyle(patch);if(['people','access'].includes(patch.layer))this.data();this.updateMarkers()}
-    if(patch.layer&&small()&&innerHeight>490&&['layers','territory'].includes(this.page?.kind)){
+    if(patch.layer&&sheetBelow()&&['layers','territory'].includes(this.page?.kind)){
       this.expanded=false;this.folded=true;
     }
     if(this.page?.kind==='layers')this.render(true);
@@ -299,8 +301,10 @@ class Iberia{
     if(!this.atlas)return;
     const r=$('#sheet')?.getBoundingClientRect();
     const visible=r&&r.width>0;
-    const lower=small()&&innerHeight>490;
+    const lower=sheetBelow();
     this.atlas.setMargin({left:visible&&!lower?r.right+8:0,top:small()?56:73,bottom:visible&&lower?innerHeight-r.top+6:small()&&!visible?104:96,right:small()?22:57});
+    const {cam}=this.atlas;
+    if(small()&&!this.expanded&&!this.atlas.animation&&cam.resting&&Math.abs(cam.cyRatio-cam.home(true).cyRatio)>.02)this.atlas.home();
   }
   data(){
     if(!this.sim||!this.atlas)return;
@@ -475,7 +479,9 @@ class Iberia{
       if(key==='month'&&this.speed<5&&!brand)notice('Cierre mensual · '+signed(record.profit),'info','finances','Cuentas');
       else if(key==='award')notice(record.title+' · +'+money(record.award),'ok','goals','Retos');
       else if(key==='insufficient'){this.setSpeed(0);notice('Saldo insuficiente. Se han pausado las obras.','warn','finances','Revisar',9000)}
+      else if(key==='intervened'){this.setSpeed(0);notice('Sin tesorería ni crédito. El banco suspende '+record.join(', ')+'.','warn','finances','Revisar',12000)}
       else if(key==='credit')notice('Crédito automático · '+money(record),'warn','finances','Revisar');
+      else if(key==='dividend')notice('Dividendo al Estado · '+money(record)+' de beneficio sin invertir','info','finances','Cuentas',7500);
       else if(key==='delivered')notice('Entrega disponible en el parque de trenes.','train','fleet','Parque');
       else if(key==='end'){this.setSpeed(0);notice('Has alcanzado el final del calendario.','info')}
       else if(key!=='line'&&story&&key!=='month')notice(story.title,key==='public'?'news':'work','paper','Leer',5900);
@@ -670,7 +676,7 @@ class Iberia{
     });
     document.addEventListener('pointerdown',e=>{
       this.downOnScrim=e.target.dataset?.bg==='close';
-      if(small()&&innerHeight>490&&e.isPrimary&&e.button===0&&this.page&&!this.viewer
+      if(sheetBelow()&&e.isPrimary&&e.button===0&&this.page&&!this.viewer
         &&e.target.closest?.('#sheet .sheet-grip,#sheet .panel-header')&&!e.target.closest?.('.panel-header button')){
         const el=e.target.closest('.sheet-grip,.panel-header');
         const y=e.clientY;

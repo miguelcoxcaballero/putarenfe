@@ -11,6 +11,9 @@ import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,c
 
 const root=(g,id)=>({station:id||'mad',to:'',day:referenceDay(g.s.date,g.cat.feed),from:Math.max(0,Math.floor(g.s.minute/60)*60),number:'',scope:'',arrivals:false,limit:40,which:'real'});
 const filters=[['','Todos los servicios'],['fast','Alta velocidad'],['ld','Larga y media distancia'],['local','Cercanías y vía estrecha']];
+// La fecha de la partida decide la marca, igual que en los paneles de las estaciones.
+const brandDay=(g,day)=>day===referenceDay(g.s.date,g.cat.feed)?g.s.date:g.cat.feed.dates[day];
+const brand=(g,r)=>r.calls&&r.day!==undefined?rowProduct(r,brandDay(g,r.day)):r.product;
 const times=(g,q)=>{
   if(q.which==='own'){
     const incoming=q.arrivals;
@@ -38,7 +41,7 @@ function timetableRow(g,t,q){
   const r=t.row;
   return `<button data-do="trip" data-id="${esc(r.id)}" class="timetable-row item">
     <span><b>${clock(t.minute)}${t.minute>=1440?'<sup>+1</sup>':''}</b><small>${esc(r.number)}</small></span>
-    <span><b>${esc(shortName(t.other.name))}</b><small>${esc(r.product)} · ${esc(shortName(t.station.name))}</small></span>
+    <span><b>${esc(shortName(t.other.name))}</b><small>${esc(brand(g,r))} · ${esc(shortName(t.station.name))}</small></span>
     <span><time>${clock(t.otherTime)}</time><small>${travelTime(Math.abs(t.minute-t.otherTime))}</small></span>
     ${icon('chevron-right',14)}</button>`;
 }
@@ -62,7 +65,7 @@ function calendar(g,q,table){
   const select=sorted.map(day=>[dates.indexOf(day),initial(date(day,'wd'))+' '+date(day)]);
   return `<div class="timetable-days">
     <div>${go(-1,'Anterior')}<select data-query="day" aria-label="Fecha del horario publicado">${options(select,q.day)}</select>${go(1,'Siguiente')}</div>
-    <div><small>${num(table.rows.length)} servicios · GTFS</small>${q.day===on?`<small>${table.date===g.s.date?'Fecha de la partida':'Día de referencia'}</small>`:btn('time-day','Volver al día de referencia','calendar-days',on,'tiny ghost')}</div>
+    <div><small>${num(table.rows.filter(r=>!r.section).length)} servicios · GTFS</small>${q.day===on?`<small>${table.date===g.s.date?'Fecha de la partida':'Día de referencia'}</small>`:btn('time-day','Volver al día de referencia','calendar-days',on,'tiny ghost')}</div>
   </div>`;
 }
 function schedules(g,p){
@@ -101,7 +104,7 @@ function scheduleCSV(g){
   const rows=times(g,q);
   const date0=q.which==='real'?g.cat.feed.dates[q.day]:g.s.date;
   const cells=[['Fecha','Servicio','Número','Estación','Hora',q.arrivals?'Origen':'Destino','Hora en la otra estación']];
-  for(const t of rows)cells.push([date0,t.row.product,t.row.number,t.station.name,clock(t.minute),t.other.name,clock(t.otherTime)]);
+  for(const t of rows)cells.push([date0,brand(g,t.row),t.row.number,t.station.name,clock(t.minute),t.other.name,clock(t.otherTime)]);
   saveFile('horarios-'+date0+'.csv',csv(cells),'text/csv;charset=utf-8');
 }
 export function input(g,el,value,finished){
@@ -118,7 +121,7 @@ function details(g,id){
   if(!rt&&!own)return;
   const calls=rt?callRows(g.cat,rt):own.calls,model=rt?fromSchedule(rt,g.cat):own.model;
   const ref=!!rt,start=rt?rt.dep:own.start,end=rt?rt.arr:own.end,number=rt?rt.number:own.number;
-  const product=rt?rt.product:own.product;
+  const product=rt?brand(g,rt):own.product;
   const tint=ref?colorFor(model,g.s.date):own.service.color;
   const paths=rt?journeyPaths(g.cat,rt):planGeometry(own.service.plan);
   const ids=calls.map(c=>c.id),nodeIds=ids.filter(k=>g.cat.node(k,g.s));
@@ -189,7 +192,7 @@ function playTrip(g,id,follow=true){
   const old=g.speed;
   g.playback={ref:a.ref,day:a.rt?.day,t:a.start+a.delay,end:a.end+a.delay,previous:old};
   g.setSpeed(2);g.render();
-  if(follow)track(g,id);
+  if(follow&&g.follow!==id)track(g,id);
 }
 function track(g,id){
   if(g.follow===id){g.stopFollow();return}

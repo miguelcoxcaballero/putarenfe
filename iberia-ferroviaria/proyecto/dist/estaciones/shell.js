@@ -111,6 +111,7 @@ export function createShell(root,route,studio,signal){
           <span class="rule"></span>
           ${studio?small('auto','Giro automático','rotate','aria-pressed="false"'):small('trains','Próximas salidas','timetable','aria-expanded="false"')}
           ${small('lights','Luz y entorno','daylight','aria-expanded="false"')}
+          ${small('sound','Activar o silenciar el sonido','sound-on','id="sound" hidden')}
           ${small('help','Ayuda y controles','help')}
           ${studio?'':btn('new-service','Crear una línea aquí','plus','Nueva línea','primary')}
         </div>
@@ -358,6 +359,7 @@ export function createShell(root,route,studio,signal){
   }
   function populate(data,other,config,departures){
     layout=data;siblings=other;options=config;rows=departures;
+    el('sound').hidden=!options.onSound;el('sound').innerHTML=icon(options.sound?'sound-on':'sound-off');
     showCity=!!options.showCity;light=options.lighting||(studio&&!options.recorrido?'day':'auto');
     $('[data-action="quick-plan"]').hidden=config.engine==='canvas2d';
     title();time();tabs();floors();
@@ -995,7 +997,7 @@ export function createShell(root,route,studio,signal){
         'Abrir servicio','train','Servicio','wide primary');
       symbol='train';
     }else if(r){
-      title=r.name;subtitle=r.level+' · '+(r.area?Math.round(r.area)+' m²':Math.round(r.w)+' × '+Math.round(r.d)+' m');
+      title=r.name;subtitle=r.level+' · '+(r.area?Math.round(r.area).toLocaleString('es-ES',{useGrouping:'always'})+' m²':Math.round(r.w)+' × '+Math.round(r.d)+' m');
       commands=btn('inspect','Encuadrar sala','eye','Acercar','wide');symbol='hall';
     }else if(k){
       title='Vía '+k.n;subtitle=k.projected?'En proyecto':k.historical?'Trazado histórico':k.passenger===false?'Vía de paso':k.through?'Vía pasante':'Vía terminal';
@@ -1094,6 +1096,7 @@ export function createShell(root,route,studio,signal){
       if(payload)note('Carga de muestra · '+payload.usados+' de '+payload.capacidad+' TEU');
       return;
     }
+    if(a==='sound'){b.innerHTML=icon(route('sound')?'sound-on':'sound-off');return}
     if(a==='doors'||a==='pantograph'){
       const value=route(a);
       note(a==='doors'?(value?'Apertura de puertas':'Cierre de puertas'):

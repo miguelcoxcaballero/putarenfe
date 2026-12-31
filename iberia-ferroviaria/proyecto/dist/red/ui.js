@@ -48,7 +48,7 @@ export const date=(iso,form='medium')=>{
 };
 export const initial=t=>t?t[0].toLocaleUpperCase('es')+t.slice(1):'';
 const measures=Array.from({length:5},(_,i)=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:i,useGrouping:'always'}));
-export const num=(x,d=0)=>!Number.isFinite(+x)?'—':measures[clamp(d,0,4)].format(+x);
+export const num=(x,d=0)=>!Number.isFinite(+x)?'—':measures[clamp(d,0,4)].format(+x).replace(/^-0$/,'0');
 export const short=(n,d=1)=>!Number.isFinite(+n)?'—':Math.abs(n)>=1e6?num(n/1e6,d)+' M':Math.abs(n)>=1e4?num(n/1e3,d)+' mil':num(n);
 export const money=(m,d=1)=>!Number.isFinite(+m)?'—':Math.abs(m)<1&&m!==0?num(m*1e6)+' €':num(+m,d)+' M€';
 export const cash=(m,d=1)=>num(m,d)+' M€';

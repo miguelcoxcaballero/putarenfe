@@ -78,7 +78,7 @@ function direction(g){
     ${k?`<div>${sub('Próximo nivel',stamp(k.premio))}
       <p class="lead-career">${esc(k.nombre)}</p><p class="smallprint">${esc(c.regla)}</p>
       ${c.requisitos.map(q=>`<div class="requirement"><div>${icon(q.hecho?'circle-check':q.clave?'flag':'target',17)}
-        <b>${esc(q.texto)}</b><strong>${esc(q.marca)}</strong></div>
+        <b>${q.clave&&!q.hecho?'Clave · ':''}${esc(q.texto)}</b><strong>${esc(q.marca)}</strong></div>
         ${ratio(q.fraccion,'',q.texto)}${q.hecho?'':`<span>${esc(q.consejo)}</span>`}</div>`).join('')}
       <p class="smallprint">${esc(c.falta)}</p></div>`:''}
     ${last?`<blockquote>${esc(last.cita.texto)}<cite>${esc(last.cita.quien)} · ${fecha(last.fecha)}</cite></blockquote>`:''}
@@ -102,6 +102,10 @@ function points(m){
   return [m.lugar,m.hasta].filter(valid);
 }
 function nearestStation(g,pt,max=15){
+  // En una capital se propone la ciudad. El planificador elige después la
+  // terminal con vía para el tren, no el apeadero más próximo al centro.
+  const city=g.cat.cities.find(c=>c.primary&&distance(pt,coordinates(c))<3.5);
+  if(city)return city;
   let best=null,penalty=max;
   for(const a of [...g.cat.stations,...Object.values(g.s.nodes)]){
     if(Math.abs(a.lat-pt[1])>.35)continue;
@@ -291,7 +295,7 @@ function annual(g){
         ${a.valoracion.notas.map(c=>`<div class="vote"><b>${esc(c.nombre)}</b>${ratio(c.nota/10,'',c.nombre)}<span>${num(c.nota,1)}</span></div>`).join('')}
         ${a.valoracion.texto.map(t=>`<p class="prose">${esc(t)}</p>`).join('')}</div>
       ${[a.pueblo,a.linea,a.patinazo].filter(Boolean).map(c=>`<article class="annual-item"><small>${esc(c.motivo||'Punto débil')}</small>
-      <b>${esc(c.nombre||c.titulo)}</b><p>${esc(c.texto)}</p></article>`).join('')}`:blurb('El primer anuario estará disponible después de cerrar diciembre. Puedes consultar tu puntuación desde hoy.','calendar-days')}
+      <b>${esc(c.nombre||c.titulo)}</b><p>${esc(c.texto)}</p></article>`).join('')}`:blurb('El primer anuario saldrá cuando cierres un diciembre con al menos tres meses de partida. Puedes consultar tu puntuación desde hoy.','calendar-days')}
     <header class="rail-grade"><small>${esc(score.rango)} · ${num(score.total)} / 1.000</small><h3>${esc(l.estilo?.nombre||'La compañía')}</h3>
       <p>${esc(l.estilo?.lema||'')}</p>${ratio(score.total/1000,'','Balance de gestión')}</header>
     <div>${sub('Puntuación acumulada')}

@@ -67,6 +67,7 @@
 .stop-row:last-child:before,.order-stop:last-child:before{bottom:50%;height:50%}
 .stop-row>i{background:var(--surface);border:3px solid var(--ink-line);border-radius:100%;width:13px;height:13px;margin-left:3px;flex:none}
 .stop-row button{display:flex;justify-content:space-between;align-items:center;flex:1;min-width:0;gap:12px;padding:4px 5px;border-radius:4px}
+.stop-row button.ib{flex:none;padding:0}
 .stop-row button:hover{background:#e8eded;color:#0a665f}
 .stop-row button>span,.order-stop>span{display:grid;gap:2px;min-width:0;flex:1}
 .stop-row small,.order-stop small{font-size:11px;color:var(--muted)}

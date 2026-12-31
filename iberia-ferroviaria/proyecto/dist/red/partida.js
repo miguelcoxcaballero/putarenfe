@@ -11,7 +11,7 @@ import {addDays,daysBetween} from './catalogo.js';
 import {MODELS,STOCK,FAMILIES,ERA,palette,newBrand,fareFor,productName} from './material.js';
 import {scenario} from './campanas.js';
 import {RailNet} from './red.js';
-import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor} from './operaciones.js';
+import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor,leaseEntry} from './operaciones.js';
 import {publicJobs,jobDate,jobPaths,authorizeTrack,authorizeProposal,authorizeUpgrade,tickJob} from './obras.js';
 import {publish,careerEdition,historicEdition,monthlyEdition,brandEdition,initialEdition} from './diario.js';
 import {stationMonth,stationSpec} from './terminales.js';
@@ -110,7 +110,13 @@ function serviceReport(op,s){
 const currentMonth=iso=>iso.slice(0,7);
 export const nextMonth=iso=>new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7),1)).toISOString().slice(0,10);
 export const liabilityLimit=s=>s.unlimited?1e10:Math.max(1100,Math.min(4500,1600+s.all.months*6+s.services.length*44));
+export const insolvent=s=>!s.unlimited&&s.cash<0&&s.debt>=liabilityLimit(s)-1;
 export const workPayments=s=>s.jobs.filter(j=>!j.done&&!j.paused).reduce((a,j)=>a+(j.cost-j.paid)*Math.min(1,30.4375/Math.max(1,j.remaining)),0);
+// Ten fe es pública. Cada 1 de enero el Estado retira parte del beneficio
+// del año anterior que no se ha invertido en obras, trenes ni estaciones.
+export const DIVIDEND=.7;
+export const dividendDue=(s,year)=>s.unlimited?0:Math.max(0,DIVIDEND*s.reports.filter(r=>r.month.startsWith(year))
+  .reduce((n,r)=>n+r.profit-r.invested,s.date.startsWith(year)?s.month.income-s.month.expenses-s.month.invested:0));
 export const fundingLeft=s=>s.jobs.filter(j=>!j.done).reduce((a,j)=>a+j.cost-j.paid,0);
 function constructionPace(job,speed=1){
   const was=job.pace||1;
@@ -324,7 +330,10 @@ export class Simulation{
     const s=this.s,cat=this.cat;
     const q=this.quote(draft);
     if(q.blocked||!q.plan.ok)throw Error(q.blocked||q.plan.reason);
+    if(insolvent(s)&&!q.paused&&(q.rented>(this.service(q.id)?.rented||0)||!s.services.some(l=>l.id===q.id)))
+      throw Error('No queda tesorería ni crédito. Vende trenes, reduce salidas o sube los ingresos antes de contratar más servicios.');
     if(!draft.id&&s.services.length>=170)throw Error('Se ha alcanzado el máximo de 170 líneas de esta partida.');
+    this.rent(q);
     const index=s.services.findIndex(l=>l.id===q.id);
     const original=index>=0?s.services[index]:null;
     const raw=String(draft.name||'').trim();
@@ -352,9 +361,17 @@ export class Simulation{
     }
     this.changed();return this.service(line.id);
   }
+  rent(q){
+    const s=this.s,amount=leaseEntry(q,this.service(q.id));
+    if(!amount||s.unlimited)return;
+    if(s.cash<amount)throw Error('El alquiler exige '+money(amount)+' de entrada y la caja no llega. Reduce salidas, usa trenes propios o pide un préstamo.');
+    this.expense(amount,'rentals');entry(s,'service',-amount,'Entrada del alquiler · '+STOCK[q.model].name);
+  }
   pauseService(id){
     const line=this.s.services.find(l=>l.id===id);
     if(!line)return;
+    if(line.paused&&insolvent(this.s)&&this.quote({...line,paused:false}).stats?.profit<0)
+      throw Error('El banco no permite reanudar una línea en pérdidas mientras no haya tesorería ni crédito.');
     line.paused=!line.paused;this.changed();
   }
   removeService(id){
@@ -508,6 +525,7 @@ export class Simulation{
       if(netChange>0)this.income(netChange,'assistance');else this.expense(-netChange,'management');
       entry(s,'direction',netChange,'Carrera, encargos y puesta en marcha de medidas');
     }
+    if(s.date.endsWith('-01-01'))this.dividend(previous.slice(0,4));
     const before=this.public;
     const reports=I.applyHistoric(s,s.date);
     if(reports.length||s.date==='2022-07-01'){
@@ -546,6 +564,7 @@ export class Simulation{
         let halted=0;
         for(const j of s.jobs)if(!j.done&&!j.paused){j.paused=true;halted++}
         if(halted)this.emit('insufficient',halted);
+        if(this.intervene())plansChanged=true;
       }
     }
     if(plansChanged)this.changed();
@@ -553,6 +572,22 @@ export class Simulation{
       this.public=publicJobs(s,this.cat);
       this.generateDay();
     }
+  }
+  // Agotado el crédito, el banco interviene. Cada día se suspenden las tres
+  // líneas que más pierden y, si no queda ninguna, se vende un tren parado.
+  intervene(){
+    const s=this.s;
+    const lines=this.ops.list.filter(l=>!l.paused&&!l.blocked&&l.stats?.profit<0)
+      .sort((a,b)=>a.stats.profit-b.stats.profit).slice(0,3);
+    for(const l of lines)s.services.find(x=>x.id===l.id).paused=true;
+    if(lines.length){
+      this.emit('intervened',lines.map(l=>l.name));
+      return true;
+    }
+    const spare=MODELS.filter(m=>this.ops.free[m.id]>=1&&!s.fleet[m.id].maintenance)
+      .sort((a,b)=>saleValue(b,s.fleet[b.id])-saleValue(a,s.fleet[a.id]))[0];
+    if(spare)this.sell(spare.id);
+    return false;
   }
   finishMonth(){
     const s=this.s,m=s.month;
@@ -573,6 +608,9 @@ export class Simulation{
     if(s.effects?.subvencionMes<0)this.expense(-s.effects.subvencionMes,'management');
     if(s.effects?.ingresoMes)this.income(s.effects.ingresoMes,'other');
     if(s.effects?.fijoMes)this.expense(s.effects.fijoMes,'management');
+    // Los premios se abonan antes de cerrar las cuentas para que consten en ellas.
+    if(m.income>m.expenses&&m.trips>0&&s.reports.length>=2&&s.reports.slice(0,2).every(r=>r.profit>0&&r.trips>0))this.award('profit');
+    if(Object.values(s.stations).some(e=>e.obras?.length||Object.keys(e.hechas||{}).length))this.award('station');
     const net=m.income-m.expenses;
     s.punctuality=m.trips?100*(1-m.delayed/m.trips):0;
     const current=m.riders&&m.satisfactionSum?m.satisfactionSum/m.riders:s.satisfaction;
@@ -584,12 +622,20 @@ export class Simulation{
     s.reports.unshift(record);s.reports.length=Math.min(120,s.reports.length);
     // Keep detail of old per-line statements for just one year.
     if(s.reports[12])delete s.reports[12].byLine;
-    if(s.reports.length>=3&&s.reports.slice(0,3).every(r=>r.profit>0&&r.trips>0))this.award('profit');
-    if(Object.values(s.stations).some(e=>e.obras?.length||Object.keys(e.hechas||{}).length))this.award('station');
     const report=monthlyEdition(s,record);
     this.emit('month',record,report);
     s.month=totals();
     return this.purposeMonth(record);
+  }
+  dividend(year){
+    const s=this.s,amount=Math.min(dividendDue(s,year),s.cash);
+    if(amount<5)return;
+    s.cash-=amount;s.month.finances-=amount;entry(s,'finance',-amount,'Dividendo al Estado de '+year);
+    publish(s,{title:'El Estado cobra '+money(amount)+' de dividendo de ten fe',section:'Economía',topic:'Presupuestos',weight:2,
+      lead:'La compañía entrega el '+pct(DIVIDEND)+' del beneficio de '+year+' que no reinvirtió.',image:'rescate/evento-auditoria',
+      paragraphs:['El reparto descuenta lo gastado en obras, trenes y estaciones durante el año. Cuanto más se invierta en la red, menos dinero sale de la empresa.'],
+      link:{type:'finances',caption:'Consultar las cuentas'}});
+    this.emit('dividend',amount);
   }
   purposeMonth(record){
     const s=this.s;
@@ -628,7 +674,7 @@ export class Simulation{
         resultadoMes:rep?rep.income-rep.expenses:l.stats.profit*days};
     });
     return {fecha:(report?.month||s.date.slice(0,7))+'-01',semilla:s.seed,caja:s.cash,ingresosMes:stats.income,gastosMes:stats.expenses,inversionMes:stats.invested,
-      viajerosMes:stats.riders,puntualidad:s.punctuality,estaciones,servicios,obras:this.jobs.map(j=>({id:j.id,nombre:j.name,
+      viajerosMes:stats.riders,puntualidad:report&&!report.trips?undefined:s.punctuality,estaciones,servicios,obras:this.jobs.map(j=>({id:j.id,nombre:j.name,
         tipo:j.type==='upgrade'?'mejora':'nueva',estado:j.done?'abierta':'obra',avance:j.progress,km:j.km,paradas:j.stops?.map(st=>st.id)||[],fin:jobDate(s,j)?.slice(0,7)})),
       material:Object.entries(s.fleet).filter(([,f])=>f.qty).map(([modelo,f])=>({modelo,unidades:f.qty,edad:f.age,estado:f.condition})),
       pueblos:this.cat.towns.rows};

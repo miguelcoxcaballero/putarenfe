@@ -140,6 +140,7 @@
   #floater{bottom:calc(var(--edge) + 120px)}
   #sheet,#sheet.cover{top:auto;bottom:calc(var(--edge) + 64px);width:calc(100% - 2*var(--gutter));max-height:min(67%,calc(100% - var(--top) - var(--edge) - 122px))}
   #sheet.editing,#sheet.editing.cover{max-height:50%}
+  #sheet.editing.searching{max-height:calc(100% - var(--top) - var(--edge) - 122px)}
   #sheet .sheet-handle{display:flex}
   .with-panel .transport,.with-panel .more-map{display:none}
   .with-panel .side-tools{top:calc(var(--top) + 50px);transform:none}
@@ -156,7 +157,7 @@
   #follow-info{top:calc(var(--top) + 52px);left:var(--gutter);right:55px}
 }
 @media(max-width:515px){
-  .readings>.readout:not(:first-child),.latest .sound-trigger{display:none}
+  .readings>.readout:not(:first-child){display:none}
   .dock-btn[data-do=finances]{display:none}
   .dock-btn{min-width:0;letter-spacing:-.025em;font-size:clamp(9px,2.52vw,10px);padding-inline:1px}
   .dock-btn[data-do=stations]{flex:1.18}.dock-btn[data-do=build]{flex:1.11}.dock-btn[data-do=goals]{flex:.8}
@@ -179,7 +180,7 @@
   .side-group>.ib{width:32px;height:30px}
   .side-group{padding:1px;gap:0}
 }
-@media(max-height:490px) and (max-width:720px){
+@media(max-height:490px) and (min-width:540px) and (max-width:720px){
   #sheet .sheet-grip{display:none}#sheet .panel-header{padding-top:7px}
   #sheet,#sheet.editing{top:var(--gutter);bottom:calc(var(--edge) + 63px);left:var(--gutter);width:48vw;max-height:none}
   .with-panel .side-tools{display:flex;top:calc(var(--top) + 50px)}

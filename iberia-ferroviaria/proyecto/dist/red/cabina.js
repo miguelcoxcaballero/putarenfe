@@ -122,7 +122,7 @@ export function widgets(g,force=false){
     const button=$('.dock-btn[data-do="goals"]');
     prev.pending=sim.purpose.pendiente;
     button.dataset.pending=prev.pending||'';
-    button.title='Retos y carrera · '+(prev.pending?prev.pending+' asuntos pendientes':'Todo al día');
+    button.title='Retos y carrera · '+(prev.pending?prev.pending+(prev.pending===1?' asunto pendiente':' asuntos pendientes'):'Todo al día');
   }
   if(force||prev.goal!==sim.coaching?.id||prev.help!==s.coach){
     const q=sim.coaching;prev.goal=q?.id;prev.help=s.coach;
@@ -220,6 +220,17 @@ export function helpPanel(){
     <div>${sub('2 · Viaja en él')}<p>Pulsa sobre un tren en movimiento o en una salida del horario. Puedes seguirlo por el mapa. Acerca la vista a una estación y abre la visita en 3D.</p></div>
     <div>${sub('3 · Cambia la red')}<p>En Construir dibujas la infraestructura. Elige dos puntos, añade los pasos obligados que prefieras y compara rutas y estructuras. En Obras encontrarás las actuaciones históricas y tus proyectos.</p></div>
     <div>${sub('4 · Controla los gastos')}<p>El alquiler cubre las unidades que falten. Para reducirlo, adquiere material o separa las salidas. Las obras se pagan por fases. Reserva dinero para posibles desvíos de coste.</p></div>
+    <details><summary>Vocabulario ferroviario</summary>${[
+      ['Ancho de vía','Distancia entre los carriles. En España conviven el ibérico (1.668 mm), el estándar de la alta velocidad (1.435 mm) y el métrico del norte (1.000 mm). Un tren solo entra donde cabe, salvo que sea de ancho variable y pase por un cambiador.'],
+      ['Rodadura desplazable','Ruedas que se acercan o se separan en marcha lenta dentro de un cambiador para pasar de un ancho a otro.'],
+      ['Tensión · 25 kV y 3 kV','La corriente de la catenaria. La alta velocidad usa 25 kV y casi toda la red convencional, 3 kV. Un tren eléctrico necesita que coincida con la suya. Los diésel van por todas partes.'],
+      ['LAV','Línea de alta velocidad.'],
+      ['PK','Punto kilométrico: la dirección postal de la vía.'],
+      ['TEU','Un contenedor de veinte pies. Uno de cuarenta cuenta como dos.'],
+      ['Sgnss','Vagón plataforma de sesenta pies para llevar contenedores.'],
+      ['Bo′Bo′ y Co′Co′','Cómo reparte una locomotora sus ruedas motrices: dos ejes por carro o tres.'],
+      ['GTFS','El formato en que los operadores publican sus horarios.']
+    ].map(([a,b])=>`<p><b>${a}.</b> ${b}</p>`).join('')}</details>
     <div>${sub('Controles del mapa')}${[['Mover','Arrastrar · Flechas'],['Acercar','Rueda · + y − · Pellizcar'],['Girar','Botón derecho · Dos dedos'],['Inclinar','Mayús + rueda · T'],['Norte · Vista nacional','N · Inicio'],['Pausa · Velocidad','Espacio · 1 a 6'],['Buscar · Capas','F · M'],['Crear línea · Construir vías','L · B'],['Guardar · Volver','Ctrl + S · Esc']].map(([a,b])=>pair(a,b)).join('')}</div>
   </div>`;
 }
@@ -235,7 +246,7 @@ export function layersPanel(g){
     ${btn('sources','Fuentes cartográficas','info','','wide')}</div>`};
 }
 export function atlasSources(g){
-  const links=[['Instituto Geográfico Nacional','https://www.ign.es/'],['OpenStreetMap y colaboradores · ODbL','https://www.openstreetmap.org/copyright'],['Copernicus · Sentinel','https://dataspace.copernicus.eu/'],['ESA WorldCover','https://esa-worldcover.org/'],['Instituto Nacional de Estadística','https://www.ine.es/'],['Horarios abiertos de Renfe','https://data.renfe.com/']];
+  const links=[['Instituto Geográfico Nacional','https://www.ign.es/'],['OpenStreetMap y colaboradores · ODbL','https://www.openstreetmap.org/copyright'],['Copernicus · Sentinel','https://dataspace.copernicus.eu/'],['ESA WorldCover','https://esa-worldcover.org/'],['Instituto Nacional de Estadística','https://www.ine.es/'],['Datos abiertos del operador ferroviario · CC BY 4.0','https://data.renfe.com/']];
   return `<div class="stack"><p>Las vías se han trazado con cartografía abierta y recorridos de los horarios. Las fechas posteriores al inicio de la simulación pueden ser previsiones. Los trazados, presupuestos y planos interiores incluyen estimaciones de juego.</p>
     <div>${links.map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('globe',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     ${btn('credits','Créditos y licencias','book-open')}</div>`;
@@ -245,6 +256,16 @@ export function creditsPanel(){
     <div>${sub('Iberia Ferroviaria')}<p>Un juego de gestión de Miguel Cox Caballero. Ten fe es una compañía ficticia. Esta simulación independiente emplea nombres de lugares y datos ferroviarios públicos.</p></div>
     <div>${sub('Arte y sonido')}<p>Fotografías recreadas con generación de imágenes y rotulación propia. Música original de Iberia Ferroviaria y voces de su reparto. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
     <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Inter · Archivo · Manrope. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
+    <div>${sub('Instrumentos y datos con licencia')}${[
+      ['Salamander Grand Piano · Alexander Holm · CC BY 3.0','https://sfzinstruments.github.io/pianos/salamander/'],
+      ['Guitarra y bajo · tonejs-instruments, Nicholaus Brosowsky · CC BY 3.0','https://github.com/nbrosowsky/tonejs-instruments'],
+      ['Orquesta · VSCO 2 y VCSL, Versilian Studios · CC0','https://github.com/sgossner/VSCO-2-CE'],
+      ['Edificios · Dirección General del Catastro, datos transformados','https://www.catastro.hacienda.gob.es/webinspire/index.html'],
+      ['Edificios · Diputaciones Forales de Álava, Bizkaia y Gipuzkoa','https://b5m.gipuzkoa.eus/'],
+      ['Edificios · Gobierno de Navarra, IDENA · CC BY 4.0','https://idena.navarra.es/'],
+      ['Horarios · datos abiertos del operador ferroviario · CC BY 4.0','https://data.renfe.com/'],
+      ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
+    ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a></div>
     <small class="smallprint">Iberia Ferroviaria 8.0.0 · ten fe</small></div>`;
 }

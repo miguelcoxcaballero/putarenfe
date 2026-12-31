@@ -602,7 +602,7 @@ export function cerrarMes(estado, foto, pulso, extra) {
     avisos.push({ id: `logro-${l.id}`, tipo: 'logro', titulo: l.nombre, texto: `${l.texto} ${l.dato}`, peso: l.secreto ? 2 : 1 });
   }
   let informe = null;
-  if (mes.mes === 12) {
+  if (mes.mes === 12 && h.curso.n >= 3) {          // con menos de tres meses de partida no hay año del que hablar
     informe = redacta(estado, c);
     avisos.push({ id: `informe-${informe.anio}`, tipo: 'prensa', titulo: informe.titular, texto: `Ya está el informe de ${informe.anio}: ${informe.valoracion.calificacion.toLowerCase()}${esNum(informe.valoracion.nota) ? `, un ${cifra(informe.valoracion.nota, 1)}` : ''}.`, peso: 2 });
   }

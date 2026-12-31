@@ -6,7 +6,7 @@ import {FREIGHT,commodity,cargoDraft,nearestTerminal} from './logistica.js';
 import {file,clamp,coordinates,distance} from './geo.js';
 import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
 import {planGeometry,planPoints} from './red.js';
-import {patterns,departuresOf,departureNo,duty,runs,leaseMonthly,timetableFor} from './operaciones.js';
+import {patterns,departuresOf,departureNo,duty,runs,leaseMonthly,leaseEntry,timetableFor} from './operaciones.js';
 import {productName,STOCK,MODELS,trainColor,palette,gaugeName,gaugeSize,traction,fareFor,trainName} from './material.js';
 import {finder,visit} from './paradas.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile,csv} from './ui.js';
@@ -170,12 +170,14 @@ const servicePreview=(g,a)=>{
     const build=!q.plan.ok&&q.stations.length>=2?btn('build-line','Estudiar una vía nueva','train-track','','wide'):'';
     return `<div class="stack tight">${blurb(q.blocked||q.plan.reason,'triangle-alert','warn')}${build}</div>`;
   }
+  const entrance=g.s.unlimited?0:leaseEntry(q,g.sim.service(q.id));
   return `<div class="service-budget">
     <div class="metrics three">${metric('Distancia',distanceLabel(q.plan.km,0))}${metric('Duración',travelTime(q.plan.minutes))}${metric(q.freight?'Porte/TEU':'Billete',euro(q.fare,1))}</div>
     <div>${q.freight?pair('Carga diaria',volume(q.stats)):pair('Viajeros diarios',num(q.stats.passengers))}${pair('Ocupación media',pct(q.stats.occupancy,1))}
     ${pair('Resultado diario',signed(q.stats.profit),signClass(q.stats.profit))}</div>
     <div class="rolling-plan">${icon('train-front',16)}<span><b>${unitCount(q.need)}</b> · ${q.rented?num(q.rented)+' en alquiler':'todos en propiedad'}</span>
     ${q.rented?`<span class="weak">${money(q.stats.lease)}/día</span>`:''}</div>
+    ${entrance?pair('Entrada del alquiler',money(entrance)):''}
   </div>`;
 };
 const inlineDeparture=(t,id)=>`<input type="time" required data-line="${id}" id="line-${id}" step="60" value="${clock(t)}">`;

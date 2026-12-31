@@ -109,11 +109,12 @@ export const hasChanger = (s, node) => s.infra.c.includes(node);
 
 // Public works have their own funding. Past opening dates come from the track
 // catalogue. Future dates and the phase percentages are scenario assumptions.
+// newKm is what was really built when the game segment also covers older track.
 export const PUBLIC_PLAN = [
-  {id:'ext-platform', name:'Plasencia — Badajoz', start:'2018-01-01', date:'2022-07-19'},
+  {id:'ext-platform', name:'Plasencia — Badajoz', start:'2018-01-01', date:'2022-07-19', newKm:150},
   {id:'burgos-av', name:'Venta de Baños — Burgos', start:'2015-01-01', date:'2022-07-21'},
-  {id:'murcia-av', name:'Elche — Murcia', start:'2017-01-01', date:'2022-12-20'},
-  {id:'pajares', name:'Variante de Pajares', start:'2004-01-01', date:'2023-11-29'},
+  {id:'murcia-av', name:'Llegada del AVE a Murcia', start:'2017-01-01', date:'2022-12-20', newKm:16},
+  {id:'pajares', name:'Variante de Pajares', start:'2004-01-01', date:'2023-11-29', newKm:49.7},
   {id:'ext-power', name:'Electrificación de Extremadura', start:'2021-01-01', date:'2023-12-14'},
   {id:'almeria', name:'LAV Murcia — Almería', start:'2019-01-01', date:'2028-12-01', forecast:true},
   {id:'basque', name:'Y vasca', start:'2006-01-01', date:'2030-12-01', forecast:true},

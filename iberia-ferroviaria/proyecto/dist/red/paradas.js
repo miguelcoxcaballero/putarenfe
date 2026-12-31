@@ -14,7 +14,7 @@ const code=n=>n.code?' · '+n.code:'';
 const label=n=>n.cargo?'Terminal de mercancías':n.kind==='city'?n.stations.length+' estaciones · '+short(n.population)+' hab.':n.kind==='town'?'Núcleo · '+num(n.population)+' habitantes':n.kind==='new'?'Estación de tu red':'Estación'+code(n);
 const planLabel=(cat,plan)=>{
   const stat=cat.stats[plan.id];
-  return stat?stat[0]+' vías · '+stat[1]+' andenes · '+stat[2]+(stat[2]===1?' nivel':' niveles'):'Visita 3D';
+  return stat?stat[0]+(stat[0]===1?' vía · ':' vías · ')+stat[1]+(stat[1]===1?' andén · ':' andenes · ')+stat[2]+(stat[2]===1?' nivel':' niveles'):'Visita 3D';
 };
 const shortLabel=n=>shortName(n.name).replaceAll('-',' · ');
 export function finder(action,{filter='all',placeholder='Buscar ciudad o estación',id='',value='',inline=false,limit=9,label=''}={}){
@@ -28,12 +28,16 @@ const searchRow=(action,n)=>row(action,n.id,n.name,label(n),kind(n),n.plan?tag('
 export function results(g,el){
   if(!el)return;
   const needle=el.value.trim(),box=el.closest('.finder'),output=$('.finder-results',box),action=el.dataset.find;
+  box.closest('#sheet.editing')?.classList.toggle('searching',!!needle);
   if(!needle){output.hidden=true;output.replaceChildren();if(box.classList.contains('inline'))$('#default-find')?.removeAttribute('hidden');return}
   const items=g.cat.search(needle,{filter:el.dataset.filter,state:g.s,limit:Number(el.dataset.limit)||10});
   const found=items.length?items.map(n=>searchRow(action,n)).join(''):empty('Sin coincidencias','Prueba con otro nombre o el código de la estación.','search');
   output.innerHTML=found;output.hidden=false;
   if(box.classList.contains('inline'))$('#default-find')?.setAttribute('hidden','');
   output.scrollTop=0;
+  // En pantallas bajas los resultados quedaban debajo del pie de la ficha.
+  const body=box.closest('.panel-body')?.getBoundingClientRect(),over=body?output.getBoundingClientRect().bottom+8-body.bottom:0;
+  if(over>0)box.closest('.panel-body').scrollTop+=Math.min(over,box.getBoundingClientRect().top-body.top-8);
 }
 export function enter(g,el){
   if(!el.dataset.find)return false;
@@ -273,8 +277,8 @@ export async function visit(g,id,mode='home',train=null){
     const day=train?.date||g.s.date,minute=g.time;
     const c=g.atlas.state(),[lon,lat]=unproject([c.x,c.y]);
     const weather=localWeather(g.cat,station||n||(Number.isFinite(train?.lon)?train:{lon,lat}),day,minute,g.s.seed);
-    const identity={date:day,minute,...weather,signal:controller.signal,focus:mode,quality:g.pref.quality,engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
-      onClose:close,
+    const identity={date:day,minute,...weather,signal:controller.signal,focus:mode,quality:g.pref.quality,showCity:g.pref.quality!=='low',engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
+      onClose:close,sound:g.pref.sound,onSound:()=>{g.do('sound');return g.pref.sound},
       onAction:(key,destination)=>{
         const candidate=g.cat.node(destination,g.s)||station;
         if(key==='change-station')return act('visit',candidate?.id||destination);

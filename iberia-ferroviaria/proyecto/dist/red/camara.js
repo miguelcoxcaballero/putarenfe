@@ -58,9 +58,16 @@ export class Camera {
     this.homeScale=this.fitHome();
     const [x,y]=project(REGIONS[this.region].center);
     const portrait=this.h>this.w*1.1;
-    const target={x,y,scale:this.homeScale,cxRatio:portrait?.471:.5,cyRatio:this.w<760?.465:.49,pitch:28*RAD,bearing:0};
+    // Con una ficha abierta en el teléfono, España se centra en el mapa que queda libre.
+    const {top,bottom}=this.panel,free=this.h-top-bottom,covered=this.w<=720&&bottom>this.h*.3&&free>110;
+    const target={x,y,scale:this.homeScale,cxRatio:portrait?.471:.5,cyRatio:covered?(top+free/2)/this.h:this.w<760?.465:.49,pitch:28*RAD,bearing:0};
     if(animate)return target;
     this.assign(target);
+  }
+  // La vista nacional, sin que el jugador la haya movido.
+  get resting(){
+    const t=this.home(true);
+    return Math.abs(this.bearing)<.01&&Math.abs(this.scale/t.scale-1)<.06&&Math.hypot(this.x-t.x,this.y-t.y)*this.scale<12;
   }
   assign(data){
     Object.assign(this,data);

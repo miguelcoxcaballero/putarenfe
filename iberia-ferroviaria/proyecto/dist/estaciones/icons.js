@@ -18,6 +18,8 @@ const paths={
   restore:'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
   camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   back:'M20 12H4m7-7-7 7 7 7',
+  'sound-on':'M4 9v6h4l5 4V5L8 9H4Zm12 0a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12',
+  'sound-off':'M4 9v6h4l5 4V5L8 9H4Zm12 0 6 6m0-6-6 6',
   close:'M5 5l14 14M19 5 5 19',
   down:'m5 9 7 7 7-7',
   right:'m9 5 7 7-7 7',

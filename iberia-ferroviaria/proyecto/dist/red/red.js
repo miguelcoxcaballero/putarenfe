@@ -40,7 +40,10 @@ function timing(edge,m,mode){
   if(m.power==='electric'&&!powered)return null;
   const max=m.freight?100:m.power==='hybrid'&&!powered?180:m.speed;
   const top=Math.min(max,mode==='ib'?220:999,edge.v);
-  const average=Math.max(16,top*(edge.g==='met'?.69:top<100?.76:top>230?.84:.81));
+  // Medias comprobadas con el GTFS de 2027 a igualdad de paradas. Incluyen el
+  // margen de regularidad y las limitaciones que no figuran en el trazado.
+  const pace=edge.g==='met'?.69:m.local?(top<100?.76:.81):top<100?.64:top>230?.71:.68;
+  const average=Math.max(16,top*pace);
   const run=edge.km*60/average+(m.freight&&powered&&edge.shunt>0?14+edge.shunt*1.6:0);
   return {top,run,fuel:m.power==='diesel'||!powered};
 }

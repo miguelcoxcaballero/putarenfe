@@ -140,7 +140,8 @@ function boardroom(g,p){
   const topic=clamp(Number(p.topic)||0,0,4);
   const [what,number,mood,action,id,call]=advice(g,topic);
   const speaker=p.speaker||defaultPeople[topic];
-  const current=situation(speaker,topic,mood);
+  const idle=!p.speaker&&action==='new-line';
+  const current=idle?{id:voices.line}:situation(speaker,topic,mood);
   const items=actors.map(person=>{
     const q=situation(person.id,topic,mood);
     return `<button type="button" class="cast-portrait" data-do="select-actor" data-id="${person.id}" title="${esc(person.name)}" aria-label="${esc(person.name)}" aria-pressed="${person.id===speaker}">
@@ -150,7 +151,7 @@ function boardroom(g,p){
     content:`<div class="stack">
       ${tabs('agenda',labels.map((n,i)=>[i,n]),topic,'meeting-index')}
       <div class="board-photo">${g.photos.image(['rescate/etapa-s1','rescate/etapa-s2','rescate/etapa-s3','rescate/etapa-s4','rescate/etapa-s5'][topic],g.s.date,'','',true)}
-        <span><small>${esc(subjects[topic])}</small><b>${esc(what)}</b><strong>${esc(number)}</strong></span></div>
+        <span><small>${esc(idle?'Antes de la primera salida':subjects[topic])}</small><b>${esc(what)}</b><strong>${esc(number)}</strong></span></div>
       <div>${sub('Pedir otra opinión')}<div class="cast-row">${items}</div></div>
       ${interview(g,current.id)}
       ${row('commissions','','Buzón de dirección','Encargos y compromisos pendientes','mail')}

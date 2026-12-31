@@ -44,25 +44,31 @@ function stationPopulation(cat,s,stop){
   return Math.max(850,base||0,metro*portion)*clamp(effect,.7,1.35);
 }
 const pairKey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
-const linkId=(cat,s,stop)=>cat.node(stop.id,s)?.city||stop.id;
+const linkId=(cat,s,stop)=>{const n=cat.node(stop.id,s);return n?.city||n?.metro||stop.id};
 function market(line,plan,cat,s){
   const list=[];
   const pops=plan.stops.map(x=>stationPopulation(cat,s,x));
   const price=Number(line.fare)||fareFor(STOCK[line.model],plan.km);
   const m=STOCK[line.model],length=plan.stops.length;
+  // Los viajes dentro de una misma ciudad son distintos entre cada par de
+  // estaciones. La población se reparte entre las paradas de la línea en ella.
+  const cities=plan.stops.map(x=>linkId(cat,s,x)),inner={};
+  for(const c of cities)inner[c]=(inner[c]||0)+1;
   for(let i=0;i<length-1;i++){
     const a=plan.stops[i];
     for(let j=i+1;j<length;j++){
       const b=plan.stops[j],km=b.km-a.km,min=b.arrival-a.departure;
-      const A=pops[i],B=pops[j],big=Math.max(A,B),small=Math.min(A,B);
+      const urban=cities[i]===cities[j],split=urban?inner[cities[i]]:1;
+      const A=pops[i]/split,B=pops[j]/split,big=Math.max(A,B),small=Math.min(A,B);
       const popIndex=(big/1e6)**.205*(small/1e6)**.635;
       const local=km<65;
       const speed=(km/min)*60;
-      const rate=clamp(price/fareFor(m,plan.km),.25,4);
+      const rate=clamp(price/fareFor(m,plan.km),.25,40);
       const quality=clamp((min<28?1.06:Math.pow(speed/(local?66:132),.43)),.45,1.62);
       const frequent=(departuresOf(line).length+departuresOf(line,true).length)*.5;
       const freq=clamp((frequent/(local?11:5))**.41,.2,1.92);
-      const pull=clamp(Math.exp(-.86*(rate-1)),.16,1.78);
+      // Sin suelo: a cinco veces la tarifa habitual ya no viaja casi nadie.
+      const pull=Math.min(Math.exp(-.86*(rate-1)),1.78);
       const affluence=clamp((s.stations[a.id]?.reputacion??79)/79,.78,1.18)*clamp((s.stations[b.id]?.reputacion??79)/79,.78,1.18);
       const density=local?1.85:1;
       const capacityIndex=1+Math.log(1+Math.max(0,length-2))*.33;
@@ -70,7 +76,7 @@ function market(line,plan,cat,s){
       const family=FAMILIES[m.family].service;
       const benefit=s.difficulty==='easy'?1.21:s.difficulty==='hard'?.89:1;
       const modifier=clamp(s.effects?.demanda?.[family]||1,.67,1.5);
-      const key=pairKey(linkId(cat,s,a),linkId(cat,s,b));
+      const key=urban?pairKey(a.id,b.id):pairKey(cities[i],cities[j]);
       list.push({i,j,km,key,priority:quality*freq*pull,people:Math.round(potential*modifier*benefit),
         fare:price*Math.pow(km/plan.km,.84)});
     }
@@ -87,6 +93,8 @@ const indexLoad=(list,negative=false)=>{
 };
 const dailyLease=m=>Math.max(300,m.price*1e6*.00061);
 export const leaseMonthly=(model,qty)=>dailyLease(model)*qty*30.44/1e6;
+// Cada tren alquilado de más se contrata con tres mensualidades de entrada.
+export const leaseEntry=(r,old)=>3*leaseMonthly(STOCK[r.model],Math.max(0,r.rented-(old?.model===r.model?old.rented:0)));
 function simulateLoad(r,s,byOd){
   const {plan:p,model:id,market,activeFleet}=r,m=STOCK[id];
   const trips=departuresOf(r).length+departuresOf(r,true).length;

@@ -280,6 +280,7 @@ async function open(mount,input,studio){
     }
     if(name==='select-train')return options.onSelectTrain?.(arg);
     if(['new-service','timetable','change-station'].includes(name))return options.onAction?.(name,arg||layout.id);
+    if(name==='sound')return options.sound=options.onSound?.();
     if(name==='update')return update(arg);
     if(name==='playback')return transport(arg);
     if(name==='focus')return focus(arg.name,arg.detail);

@@ -502,7 +502,7 @@ export function design(ground,path,norm,remote=null,observed=null){
     surface:round(km-tunnels-bridges,2),tunnels:round(tunnels,2),bridges:round(bridges,2),
     structures,urban:round(urban,2),urbanBore:round(urbanBore,2),urbanCover:round(urbanCover,2),earth:round(earth,2),height:round(biggest),depth:round(deepest),
     cost,breakdown:[round(platform),round(equipment),round(civil),round(land),round(cost-construction)],months,
-    minutes:Math.max(2,Math.ceil(km/(norm.speed*.84)*60+norm.speed/90)),
+    minutes:Math.max(2,Math.ceil(km/(norm.speed*.7)*60+norm.speed/90)),
     errors,warnings,valid:errors.length===0,survey:ground.survey||{level:'atlas',step:Math.round(ground.resolution||230)}};
 }
 export function alignment(ground,points,options){

@@ -29,6 +29,7 @@ export class Album{
     this.mood=mood;this.change=change;this.progress=progress;this.error=error;
     this.mode='auto';this.history=[];this.enabled=false;this.paused=false;
     this.duck=1;this.volume=.47;this.blocked=false;this.hidden=false;
+    globalThis.addEventListener?.('online',()=>{if(this.lost){this.paused=false;this.unlock()}});
   }
   get position(){return this.current?.media.currentTime||0}
   get live(){return this.enabled&&!this.paused&&!this.hidden}
@@ -167,11 +168,13 @@ export class Album{
     if(this.live)this.start(c);
   }
   start(c){
-    this.blocked=false;
+    this.blocked=this.lost=false;
+    // Tras un corte de red el elemento queda en error: hay que pedir la pista otra vez.
+    if(c.media.error){const t=c.media.currentTime;c.media.load();if(t>1)this.seek(t)}
     c.media.play().catch(e=>{
       if(this.current!==c||e.name==='AbortError')return;
       if(e.name==='NotAllowedError'){this.blocked=true;this.change();return}
-      this.paused=true;this.silence();
+      this.paused=this.lost=true;this.silence();
       this.error('No se pudo reproducir «'+c.song.title+'». Comprueba la conexión o elige otra pista.');
     });
   }

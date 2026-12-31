@@ -3,14 +3,26 @@ import {initial,date,num,money,pct} from './ui.js';
 
 export const sectionNames=['Portada','Red','Economía','Sociedad','Material','Obras'];
 export const historyInfo={
-  '2022-07-19':{title:'Extremadura estrena trenes rápidos entre Plasencia y Badajoz',lead:'El nuevo itinerario reduce el tiempo de viaje por Cáceres y Mérida. El trazado entra en servicio con tracción diésel.',image:'rescate/territorio-extremadura'},
-  '2022-07-21':{title:'Burgos se incorpora a la red de alta velocidad',lead:'La nueva conexión con Venta de Baños abre una segunda puerta ferroviaria hacia el norte.',image:'train-photos/112'},
-  '2022-12-20':{title:'El primer AVE comercial llega a Murcia',lead:'El nuevo enlace con Elche permite viajar a Madrid por vías de ancho estándar.',image:'train-photos/103'},
+  '2022-07-19':{title:'Extremadura estrena trenes rápidos entre Plasencia y Badajoz',lead:'El nuevo itinerario reduce el tiempo de viaje por Cáceres y Mérida. El trazado entra en servicio con tracción diésel.',image:'rescate/territorio-extremadura',paragraphs:[
+    'La plataforma nueva enlaza Plasencia, Cáceres, Mérida y Badajoz. Son unos 150 kilómetros con menos curvas y sin buena parte de los pasos que obligaban a frenar. El cambio se nota en el reloj más que en la foto: el tren llega sin cables sobre la vía.',
+    'Hasta que se levante la catenaria harán falta trenes diésel o híbridos. Un tren eléctrico comprado hoy para Badajoz se quedaría en el garaje. La electrificación es la siguiente obra del corredor y tiene su propia ficha.',
+    'Para la dirección, la pregunta es otra: cuántas de las ciudades del recorrido tendrán parada en cada salida. Un directo gana minutos. Una parada más gana viajeros.']},
+  '2022-07-21':{title:'Burgos se incorpora a la red de alta velocidad',lead:'La nueva conexión con Venta de Baños abre una segunda puerta ferroviaria hacia el norte.',image:'train-photos/112',paragraphs:[
+    'La línea arranca en Venta de Baños, junto al nudo de Palencia, y termina en la estación Rosa Manzano, al nordeste de Burgos. Son 86 kilómetros de vía de ancho estándar a 25 kV.',
+    'Los trenes de ancho estándar ya pueden ir de Madrid a Burgos por Valladolid sin cambiar de vía. Los que sigan hacia Vitoria, Bilbao o la frontera necesitan ancho variable, porque más allá de Burgos continúa la red convencional.',
+    'Conviene mirar las salidas de Valladolid y Palencia antes de añadir trenes. Un servicio que pare en las tres ciudades llena más asientos que otro que solo piense en Madrid.']},
+  '2022-12-20':{title:'El primer AVE comercial llega a Murcia',lead:'El nuevo enlace con Elche permite viajar a Madrid por vías de ancho estándar.',image:'train-photos/103',paragraphs:[
+    'Elche y Orihuela tenían alta velocidad desde febrero de 2021. Faltaba el final: los dieciséis kilómetros entre Beniel y Murcia, con la entrada a la ciudad y la estación del Carmen bajo tierra. En esta partida, el corredor desde Elche se abre entero en la misma fecha.',
+    'Donde había pasos a nivel y vallas queda suelo por el que se puede cruzar andando. Es la parte de la obra que notarán también quienes no cojan nunca el tren.',
+    'El viaje a Madrid pasa por Alicante y Albacete en ancho estándar. La salida natural hacia Cartagena, Lorca y Almería sigue en obras o por la red convencional.']},
   '2023-11-29':{title:'Pajares abre una nueva puerta a Asturias bajo la cordillera',lead:'La variante entre La Robla y Pola de Lena evita la histórica rampa. Los servicios comerciales arrancan tras la inauguración.',image:'rescate/evento-tuneles',paragraphs:[
     'La cordillera Cantábrica ya tiene un paso de alta velocidad. La pieza central son los dos túneles de base, de cerca de 25 kilómetros cada uno. La nueva infraestructura permite dejar atrás las curvas de la rampa para buena parte de las circulaciones de viajeros.',
     'La apertura no elimina la línea histórica. En el mapa conviven los dos itinerarios y los trenes que ya estaban en marcha terminan su servicio. Los siguientes salen con los tiempos recalculados.',
     'Para seguir más allá de Pola de Lena hay que tener en cuenta el ancho de vía. La compañía puede utilizar material de ancho variable y aprovechar el cambiador.']},
-  '2023-12-14':{title:'La catenaria llega al nuevo corredor extremeño',lead:'El recorrido Plasencia–Badajoz admite trenes compatibles con 25 kV. La continuidad eléctrica hacia Madrid sigue pendiente.',image:'rescate/territorio-extremadura'},
+  '2023-12-14':{title:'La catenaria llega al nuevo corredor extremeño',lead:'El recorrido Plasencia–Badajoz admite trenes compatibles con 25 kV. La continuidad eléctrica hacia Madrid sigue pendiente.',image:'rescate/territorio-extremadura',paragraphs:[
+    'Diecisiete meses después de estrenar la vía llegan los cables. Entre Plasencia y Badajoz ya puede circular material eléctrico de ancho ibérico o variable que admita 25 kV.',
+    'Hacia Madrid falta tensión en parte del camino. Los trenes híbridos son los que mejor aprovechan el estreno: toman corriente donde la hay y arrancan el motor donde se acaba.',
+    'Antes de cambiar el material de una línea, abre su ficha y consulta la alimentación de cada tramo. Un solo hueco sin catenaria basta para detener a un tren eléctrico.']},
   almeria:{title:'La alta velocidad llega a Almería desde Murcia',lead:'La apertura del tramo por Lorca extiende el corredor mediterráneo hacia el sur.',image:'rescate/mega-mediterraneo'},
   basque:{title:'La Y vasca une las tres capitales',lead:'La conexión por Bergara permite organizar servicios rápidos entre Vitoria-Gasteiz, Bilbao y Donostia.',image:'rescate/mega-estacion',paragraphs:[
     'Dos ramas recorren las montañas vascas desde el nudo de Bergara hasta Bilbao y Donostia. Una tercera enlaza con la llanada alavesa. El nuevo trazado ya aparece como vía en servicio.',
@@ -48,7 +60,7 @@ export function historicEdition(s,job){
   const lines=job.segments?.length||1;
   return publish(s,{key:'public-'+job.id,date:job.date,section:'Obras',topic:source,weight:4,permanent:true,
     kind:job.forecast?'forecast':'history',...item,place:job.id==='basque'?'Vitoria-Gasteiz':job.id==='pajares'?'Oviedo':'Madrid',
-    paragraphs:item.paragraphs||[item.lead,'La nueva configuración ya está disponible para las líneas de la compañía. Revisa las cabeceras, el ancho de vía y la alimentación de los trenes al preparar el horario.'],
+    paragraphs:item.paragraphs||['La nueva configuración ya está disponible para las líneas de la compañía. Revisa las cabeceras, el ancho de vía y la alimentación de los trenes al preparar el horario.'],
     link:{type:'job',id:job.id,caption:'Ver el corredor'}});
 }
 export function initialEdition(s){
@@ -64,12 +76,14 @@ export function monthlyEdition(s,r){
   const result=r.income-r.expenses;
   const quarter=Number(r.month.slice(5,7))%3===0;
   if(!quarter&&s.reports.length>2)return null;
-  const period=date(r.month+'-01','month');
+  // La partida puede empezar con el mes avanzado: entonces no es el balance del mes.
+  const days=s.start.slice(0,7)===r.month&&+s.start.slice(8)>1?+s.date.slice(8)-+s.start.slice(8)+1:0;
+  const period=days?days===1?'su primer día':'sus primeros '+days+' días':date(r.month+'-01','month');
   return publish(s,{title:'Ten fe cierra '+period+' con '+money(Math.abs(result))+(result>=0?' de beneficio operativo':' de pérdidas'),
-    section:'Economía',topic:'Resultados',lead:'La compañía transportó '+num(r.riders)+' viajeros'+(r.tonnes?' y '+num(r.tonnes)+' toneladas netas de mercancías':'')+' en '+num(r.trips)+' circulaciones. La puntualidad se situó en el '+pct(r.punctuality/100,1)+'.',
+    section:'Economía',topic:'Resultados',lead:'La compañía transportó '+num(r.riders)+' viajeros'+(r.tonnes?' y '+num(r.tonnes)+' toneladas netas de mercancías':'')+' en '+num(r.trips)+' circulaciones.'+(r.trips?' La puntualidad se situó en el '+pct(r.punctuality/100,1)+'.':''),
     image:'rescate/evento-auditoria',weight:2,paragraphs:[
       'Los ingresos de explotación alcanzaron '+money(r.income,2)+' y los gastos, '+money(r.expenses,2)+'. En esta cifra entran la energía, el canon de acceso, los salarios, el mantenimiento y el coste del material alquilado.',
-      'La inversión del mes ascendió a '+money(r.invested,2)+'. La caja disponible al cierre quedó en '+money(r.cash,2)+'.',
+      'La inversión del '+(days?'periodo':'mes')+' ascendió a '+money(r.invested,2)+'. La caja disponible al cierre quedó en '+money(r.cash,2)+'.',
       r.top?'La línea con más viajeros fue '+r.top.name+', con '+num(r.top.riders)+' personas.':r.teu?'Las terminales movieron el equivalente a '+num(r.teu)+' contenedores de veinte pies.':'En el periodo no se programaron servicios comerciales.'
     ],link:{type:'finances',caption:'Consultar las cuentas'}});
 }
@@ -87,8 +101,9 @@ export function careerEdition(s,r){
   if(a){
     stories.push(publish(s,{key:'anual-'+a.anio,section:'Economía',topic:'Anuario '+a.anio,place:'España',
       title:a.titular,lead:a.titulares[0]?.texto||a.valoracion.calificacion,weight:4,image:'poster/sierra',
-      paragraphs:[...a.titulares.slice(1).map(t=>t.texto),a.pueblo?.texto,a.linea?.texto,a.patinazo?.texto,
-        ...a.valoracion.texto].filter(Boolean),link:{type:'annual',caption:'Informe de gestión'}}));
+      // El pueblo, la línea y el patinazo del año pueden venir ya entre los titulares.
+      paragraphs:[...new Set([...a.titulares.slice(1).map(t=>t.texto),a.pueblo?.texto,a.linea?.texto,a.patinazo?.texto,
+        ...a.valoracion.texto])].filter(t=>t&&t!==a.titulares[0]?.texto),link:{type:'annual',caption:'Informe de gestión'}}));
   }
   if(!a&&!c&&r.cumplidos.length){
     const e=r.cumplidos[0];

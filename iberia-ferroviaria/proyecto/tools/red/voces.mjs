@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const root=new URL('../../../',import.meta.url);
 const dist=new URL('proyecto/dist/',root);
+// El auditorio conserva el guion original. En la partida la marca se escribe siempre «ten fe».
+const marca=t=>t.replace(/(^|[.!?]\s+)Tenfe\b/g,'$1Ten fe').replace(/\bTenfe\b/g,'ten fe');
 const read=async p=>JSON.parse(await readFile(new URL(p,root),'utf8'));
 export async function roster({verify=true,write=true}={}){
   const [dialogues,release]=await Promise.all([read('web-source/dialogue-catalogue.json'),read('release.json')]);
@@ -25,7 +27,7 @@ export async function roster({verify=true,write=true}={}){
       assert.ok(rec.duration>0);
       assert.ok((await stat(new URL('fototeca/portraits/'+person+'/'+mood+'.webp',dist))).size>800);
     }
-    takes.push({id,person,mood,title,kind,text,url:rec.url,duration:rec.duration});
+    takes.push({id,person,mood,title,kind,text:marca(text),url:rec.url,duration:rec.duration});
   }
   assert.equal(takes.length,release.availableWholeDialogues);
   const target=new URL('red/reparto.js',dist);

@@ -85,11 +85,38 @@ export function geometryPosition(e,p){
   e.cum??=lengths(pts);
   return pointAt(pts,e.cum,e.cum.at(-1)*clamp(p,0,1));
 }
+// Tramos sin etiqueta de catenaria en OpenStreetMap que recorren a diario
+// trenes eléctricos. San Fernando de Henares y Torrejón de Ardoz, C-2 y C-7.
+const wired={'70101|70102':'3kv'};
 function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src,generalized],catalog){
   const g=({1:'ib',2:'std',3:'mixto',4:'met'})[gauge]||(k===2?'std':'ib');
-  const e=({1:'3kv',2:'25kv',4:'other'})[power]||(g==='std'?'25kv':'no');
+  const e=wired[catalog.byIndex[a].code+'|'+catalog.byIndex[b].code]||({1:'3kv',2:'25kv',4:'other'})[power]||(g==='std'?'25kv':'no');
   const v=clamp(speed||(g==='std'?225:g==='met'?70:120),35,320);
   return {id:simpleId(a,b,k),a:catalog.byIndex[a].id,b:catalog.byIndex[b].id,k,km,g,e,v,tunnel,bridge,gap,geom,reverse:src==='OSM-R',source:src||'OSM',generalized:generalized||0,gtfs:true};
+}
+// El operador publica algunos trenes también por tramos, con el mismo número.
+// El tramo se aparta si todas sus paradas y horas están en otro más largo,
+// que se queda con los permisos de subida y bajada de los dos.
+function markSections(rows){
+  const groups=new Map();
+  for(const row of rows)if(!row.local){
+    const k=row.number+'/'+row.product;
+    groups.has(k)?groups.get(k).push(row):groups.set(k,[row]);
+  }
+  for(const list of groups.values()){
+    if(list.length<2)continue;
+    list.sort((a,b)=>b.calls.length-a.calls.length||a.i-b.i);
+    for(let n=1;n<list.length;n++)list[n].section=list.slice(0,n).some(o=>!o.section&&absorb(o,list[n].calls));
+  }
+}
+function absorb(train,part){
+  const calls=train.calls.slice(),last=part.length-4;
+  for(let i=0,j=-4;i<part.length;i+=4){
+    do j+=4;while(j<calls.length&&calls[j]!==part[i]);
+    if(j>=calls.length||calls[j+1]!==part[i+1]&&calls[j+2]!==part[i+2])return false;
+    calls[j+3]&=part[i+3]|(i?0:2)|(i<last?0:1);
+  }
+  train.calls=calls;return true;
 }
 export class Catalogue {
   static async load(){
@@ -195,6 +222,12 @@ export class Catalogue {
       city.count=city.stations.reduce((s,n)=>s+n.count,0);
       city.town=towns.near(coordinates(city),3)[0]?.row[5]||first?.town;
     }
+    // Pirámides, Delicias o Méndez Álvaro no traen plano ni el nombre de su
+    // ciudad. Se asocian a ella para que la demanda no las cuente aparte.
+    for(const n of this.stations){
+      if(n.city)continue;
+      n.metro=this.cities.find(c=>(n.town===c.town||c.population>2e6)&&distance(coordinates(n),coordinates(c))<5)?.id;
+    }
     for(const row of links.links){
       const e=makeLink(row,this);
       this.links.set(linkKey(row[0],row[1],row[2]),e);
@@ -281,9 +314,10 @@ export class Catalogue {
       const kind=gtfsType(product),id='gt'+day+'-'+i;
       const row={product,number,local,calls,kind,id,i,day,
         from:this.byIndex[calls[0]],to:this.byIndex[calls.at(-4)],dep:calls[2],arr:calls.at(-3),bus:product==='BUS'};
-      for(let j=0;j<calls.length;j+=4)byStop[calls[j]].push([i,j]);
       return row;
     });
+    markSections(rows);
+    for(const {i,calls,section} of rows)if(!section)for(let j=0;j<calls.length;j+=4)byStop[calls[j]].push([i,j]);
     for(const stop of byStop)stop.sort(([a,i],[b,j])=>rows[a].calls[i+2]-rows[b].calls[j+2]);
     result={byStop,rows,date:this.feed.dates[day]};
     if(this.dayIndexes.size>=4)this.dayIndexes.delete(this.dayIndexes.keys().next().value);
@@ -301,7 +335,7 @@ export class Catalogue {
     const match=(i,j)=>{
       const row=table.rows[i],c=row.calls;
       if(scope==='local'&&!row.local||scope==='ld'&&row.local||scope==='fast'&&row.kind!==2)return;
-      if(number&&!fold(row.number+' '+row.product).includes(fold(number)))return;
+      if(number&&!fold(row.number+' '+row.product+({Intercity:' alvia',Regional:' media distancia','AVE Euromed':' euromed'}[row.product]||'')).includes(fold(number)))return;
       const minute=c[j+(showArrivals?1:2)];
       if(minute<from||minute>=to)return;
       if(!showArrivals&&(c[j+3]&1||j===c.length-4))return;
@@ -317,7 +351,7 @@ export class Catalogue {
       list.push({row,j,k,minute,station:this.byIndex[c[j]],other:this.byIndex[c[k]],otherTime:c[k+(showArrivals?2:1)]});
     };
     if(id)for(const index of indexes)for(const [i,j] of table.byStop[index])match(i,j);
-    else for(const row of table.rows)match(row.i,showArrivals?row.calls.length-4:0);
+    else for(const row of table.rows)if(!row.section)match(row.i,showArrivals?row.calls.length-4:0);
     const duplicates=new Set();
     return list.sort((a,b)=>a.minute-b.minute).filter(r=>{
       const key=[r.station.id,r.other.id,r.minute,r.otherTime,r.row.product,r.row.number].join('/');
