@@ -1,0 +1,251 @@
+import {clamp,distance,coordinates} from './geo.js';
+import {addDays,referenceDay,daysBetween} from './catalogo.js';
+import {STOCK,MODELS,FAMILIES,fareFor,colorFor,productName,newBrand,palette} from './material.js';
+import {followPlan} from './red.js';
+
+export const patterns={all:'Todos los días',work:'De lunes a viernes',rest:'Sábados y domingos',fri:'Viernes y domingos'};
+export function runs(day,pattern){
+  if(!pattern||pattern==='all')return true;
+  const n=new Date(day+'T12:00Z').getUTCDay();
+  return pattern==='work'?n>=1&&n<=5:pattern==='rest'?n===6||n===0:pattern==='fri'?n===5||n===0:true;
+}
+export function regular(first=390,last=1260,count=5){
+  const n=clamp(Math.round(count),1,64);
+  return Array.from({length:n},(_,i)=>Math.round(first+(n<=1?0:i*(last-first)/(n-1))));
+}
+function checkedTimes(values){
+  return Array.isArray(values)&&values.length>0&&values.length<=64&&values.every((t,i)=>Number.isInteger(t)&&t>=0&&t<1440&&(!i||t-values[i-1]>=3));
+}
+export function departuresOf(line,returning=false){
+  if(line.explicit)return (returning?line.back:line.out)||[];
+  const d=returning?line.offset||0:0;
+  return regular(line.first+d,line.last+d,line.count);
+}
+export function departureNo(l,returning,index){
+  const series=Math.max(1,Number(l.id?.replace(/\D/g,''))||1);
+  return String((series*100+index*2+Number(returning))%100000).padStart(5,'0');
+}
+function table(times,opposite,turnround){
+  const events=[...times.map(n=>[n,1]),...opposite.map(n=>[n+turnround,-1])];
+  // Periodic vehicle diagram. A train arriving after midnight is available
+  // to the next service day, after a minimum reversal time.
+  let current=0,peak=0;
+  for(const [,d] of events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){
+    current+=d;peak=Math.max(peak,current);
+  }
+  return peak;
+}
+export function unitsFor(line,plan){
+  if(!plan?.ok)return 0;
+  const turnaround=STOCK[line.model]?.local?7:16;
+  const a=departuresOf(line),b=departuresOf(line,true),time=plan.minutes+turnaround;
+  return table(a,b,time)+table(b,a,time);
+}
+export function draftService(index=0,stops=[],initial={}){
+  return {id:null,stations:[...stops],name:'',model:'s103',color:palette[index%palette.length],
+    count:5,first:385,last:1225,offset:12,days:'all',dwell:2,priority:'time',prefer:null,
+    fare:null,explicit:false,lease:true,paused:false,...initial};
+}
+export function makeInitial(s,cat,net,count){
+  const templates=[
+    ['mad zar bcn','s103',8,387,1230,5,78,'#b13748'],
+    ['mad seg vll pal leo ovi gij','s130',4,412,1120,7,67,'#176e9c'],
+    ['mad cor sev','s112',7,420,1210,15,68,'#b13748'],
+    ['mad cue vlc','s112',7,390,1250,15,54,'#ce651b'],
+    ['mad our scq aco','s130',4,406,1110,10,76,'#11645b'],
+    ['sev jer cad','r599',6,398,1220,23,14,'#287665'],
+    ['bcn tar vlc','s120',5,432,1200,12,39,'#943f8b'],
+    ['mad tol','s104',9,353,1260,18,14,'#805535']
+  ];
+  for(const [text,model,count1,first,last,offset,fare,color] of templates.slice(0,count)){
+    const stations=text.split(' '),p=net.plan(stations,model);
+    if(!p.ok)continue;
+    const line=draftService(s.services.length,stations,{model,count:count1,first,last,offset,fare,color,original:true});
+    line.id='L'+s.next++;line.name=cat.name(stations[0])+' – '+cat.name(stations.at(-1));
+    line.started=s.date;s.services.push(line);
+    const fleet=s.fleet[model];
+    fleet.qty+=unitsFor(line,p);
+  }
+}
+function stationPopulation(cat,s,stop){
+  const n=cat.node(stop.id,s);
+  const city=cat.node(stop.requested,s);
+  const base=city?.kind==='city'?city.population:n?.population;
+  const metro=n?.city?cat.places[n.city]?.population||0:0;
+  const portion=n?.trunk||n?.intercity>4?.76:.12;
+  const effect=s.effects?.demandaPueblo?.[n?.town]??1;
+  return Math.max(850,base||0,metro*portion)*clamp(effect,.7,1.35);
+}
+const pairKey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+const linkId=(cat,s,stop)=>cat.node(stop.id,s)?.city||stop.id;
+function market(line,plan,cat,s){
+  const list=[];
+  const pops=plan.stops.map(x=>stationPopulation(cat,s,x));
+  const price=Number(line.fare)||fareFor(STOCK[line.model],plan.km);
+  const m=STOCK[line.model],length=plan.stops.length;
+  for(let i=0;i<length-1;i++){
+    const a=plan.stops[i];
+    for(let j=i+1;j<length;j++){
+      const b=plan.stops[j],km=b.km-a.km,min=b.arrival-a.departure;
+      const A=pops[i],B=pops[j],big=Math.max(A,B),small=Math.min(A,B);
+      const popIndex=(big/1e6)**.205*(small/1e6)**.635;
+      const local=km<65;
+      const speed=(km/min)*60;
+      const rate=clamp(price/fareFor(m,plan.km),.25,4);
+      const quality=clamp((min<28?1.06:Math.pow(speed/(local?66:132),.43)),.45,1.62);
+      const frequent=(departuresOf(line).length+departuresOf(line,true).length)*.5;
+      const freq=clamp((frequent/(local?11:5))**.41,.2,1.92);
+      const pull=clamp(Math.exp(-.86*(rate-1)),.16,1.78);
+      const transfers=(s.hubs?.[a.id]||0)+(s.hubs?.[b.id]||0);
+      const change=1+Math.min(.25,transfers*.027);
+      const affluence=clamp((s.stations[a.id]?.reputacion??79)/79,.78,1.18)*clamp((s.stations[b.id]?.reputacion??79)/79,.78,1.18);
+      const density=local?1.85:1;
+      const capacityIndex=1+Math.log(1+Math.max(0,length-2))*.33;
+      const potential=(4050*popIndex+105)*Math.exp(-km/760)*quality*freq*pull*change*affluence*density/capacityIndex;
+      const family=FAMILIES[m.family].service;
+      const benefit=s.difficulty==='easy'?1.21:s.difficulty==='hard'?.89:1;
+      const modifier=clamp(s.effects?.demanda?.[family]||1,.67,1.5);
+      const key=pairKey(linkId(cat,s,a),linkId(cat,s,b));
+      list.push({i,j,km,key,priority:quality*freq*pull,people:Math.round(potential*modifier*benefit),
+        fare:price*Math.pow(km/plan.km,.84),transfers});
+    }
+  }
+  return list;
+}
+const indexLoad=(list,negative=false)=>{
+  const byOd=new Map();
+  for(const service of list){
+    if(service.paused||!service.plan?.ok)continue;
+    for(const pair of service.market)byOd.set(pair.key,(byOd.get(pair.key)||0)+pair.priority);
+  }
+  return byOd;
+};
+const dailyLease=m=>Math.max(300,m.price*1e6*.00061);
+export const leaseMonthly=(model,qty)=>dailyLease(model)*qty*30.44/1e6;
+function simulateLoad(r,s,byOd){
+  const {plan:p,model:id,market,activeFleet}=r,m=STOCK[id];
+  const trips=departuresOf(r).length+departuresOf(r,true).length;
+  const occupancyMax=m.seats*(m.local?1.65:1);
+  const capacity=occupancyMax*trips;
+  const loads=new Float64Array(p.stops.length-1);
+  const stops=Array.from(p.stops,()=>0);
+  let potential=0;
+  for(const pair of market){
+    const rivals=byOd.get(pair.key)||pair.priority;
+    const share=clamp(pair.priority/rivals,.05,1);
+    pair.demand=Math.round(pair.people*share);
+    potential+=pair.demand;
+    for(let k=pair.i;k<pair.j;k++)loads[k]+=pair.demand;
+  }
+  let passengers=0,income=0,passengerKm=0,maxLoad=0;
+  const condition=s.fleet[id]?.condition||94;
+  const regularity=clamp(.988-(100-condition)*.00136-Math.max(0,trips-18)*.0014-p.km*.000043-(p.changes*.012),.54,.99);
+  const demandFactor=clamp(regularity+.011,.74,1);
+  const used=new Float64Array(loads.length);
+  for(const pair of market){
+    let tight=1;
+    for(let k=pair.i;k<pair.j;k++)tight=Math.min(tight,capacity/Math.max(1,loads[k]));
+    const count=Math.floor(pair.demand*tight*demandFactor);
+    pair.served=count;
+    passengers+=count;income+=count*pair.fare;passengerKm+=count*pair.km;
+    stops[pair.i]+=count;stops[pair.j]+=count;
+    for(let k=pair.i;k<pair.j;k++)used[k]+=count;
+  }
+  for(const n of used)maxLoad=Math.max(maxLoad,n);
+  const trainKm=p.km*trips;
+  const energyRate=(p.km-p.diesel)*1.78+p.diesel*3.86;
+  const access=p.segments.reduce((sum,z)=>sum+z.edge.km*(z.edge.v>=220?5.7:z.edge.g==='met'?1.04:2.55),0);
+  const running=trips*(energyRate*(m.speed>260?1.45:.94)+access+Math.ceil(p.minutes/60)*120+(m.local?52:213)+p.stops.length*36);
+  const wear=trainKm*(m.price*.064+1.23)*(1+(100-condition)*.008);
+  const lease=r.rented*dailyLease(m);
+  const grant=(m.local||m.family==='regional'||m.family==='avant')?trainKm*(m.local?4.7:3.85):0;
+  const factor=clamp(s.effects?.costeOperacion||1,.72,1.38);
+  const fixed=activeFleet*Math.max(m.price*36,184)+lease;
+  const costs=(running+wear)*factor+fixed;
+  const seats=capacity;
+  const satisfaction=clamp(Math.round(84+(regularity-.91)*50-Math.max(0,potential-passengers)/Math.max(1,potential)*24-
+    Math.max(0,r.fare/fareFor(m,p.km)-1)*23+Math.min(5,trips*.21)+(s.effects?.satisfaccion||0)),26,99);
+  return {passengers,income:income/1e6,costs:costs/1e6,grant:grant/1e6,profit:(income+grant-costs)/1e6,passengerKm,
+    trips,trainKm,lease:lease/1e6,energy:energyRate*trips/1e6,access:access*trips/1e6,wear:wear/1e6,fixed:fixed/1e6,
+    occupancy:passengerKm/Math.max(1,p.km*capacity),peak:maxLoad/Math.max(1,capacity),potential,denied:Math.max(0,potential-passengers),
+    regularity,satisfaction,seats,stops,loads:[...used],capacity};
+}
+export function lineCheck(line,p,s,cat,spare=0){
+  const m=STOCK[line.model];
+  let reason='';
+  if(!m)reason='Elige un modelo de tren.';
+  else if(!s.unlimited&&m.year>+s.date.slice(0,4))reason='Disponible a partir de '+m.year+'.';
+  else if(!Array.isArray(line.stations)||line.stations.length<2)reason='Marca el origen y el destino en el mapa.';
+  else if(line.stations.length>22)reason='Usa un máximo de 22 paradas por servicio.';
+  else if(!p?.ok)reason=p?.reason||'Selecciona una ruta conectada.';
+  else if(!line.explicit&&(!Number.isFinite(line.count)||line.count<1||line.count>64||(line.last-line.first<3*(line.count-1)&&line.count>1)))reason='Deja al menos tres minutos entre trenes.';
+  else if(!checkedTimes(departuresOf(line))||!checkedTimes(departuresOf(line,true)))reason='Comprueba las horas de salida en los dos sentidos.';
+  else if(departuresOf(line).length!==departuresOf(line,true).length)reason='Equilibra el número de trenes de ida y vuelta.';
+  else if(!patterns[line.days])reason='Elige los días de circulación.';
+  else if(!Number.isFinite(line.fare)||line.fare<.5||line.fare>500)reason='La tarifa debe estar entre 0,50 y 500 euros.';
+  else if(!line.lease&&unitsFor(line,p)>spare&&!line.paused)reason='Faltan trenes. Activa el alquiler, reduce salidas o compra material.';
+  return {ok:!reason,reason};
+}
+export function prepareService(line,cat,net,s,free={}){
+  const m=STOCK[line.model],p=net.plan(line.stations,m,line);
+  const available=Math.max(0,free[line.model]||0);
+  const need=p.ok?unitsFor(line,p):0;
+  const r={...line,plan:p,need,available,rented:Math.max(0,need-available),activeFleet:need,paused:!!line.paused};
+  r.color=line.color||colorFor(line.model,s.date);
+  if(!r.fare&&p.ok&&m)r.fare=fareFor(m,p.km);
+  const check=lineCheck(r,p,s,cat,available);
+  if(!check.ok)r.blocked=check.reason;
+  r.market=p.ok&&m?market(r,p,cat,s):[];
+  return r;
+}
+export function operatingPlan(cat,net,s){
+  const free=Object.fromEntries(MODELS.map(m=>[m.id,Math.max(0,(s.fleet[m.id]?.qty||0)-(s.fleet[m.id]?.maintenance||0))]));
+  const list=[],byId=new Map(),hubs={};
+  for(const line of s.services){
+    const l=prepareService(line,cat,net,s,free);
+    if(l.plan.ok&&!l.paused&&!l.blocked){
+      free[l.model]=Math.max(0,free[l.model]-l.need);
+      for(const stop of l.plan.stops)hubs[stop.id]=(hubs[stop.id]||0)+1;
+    }
+    byId.set(l.id,l);list.push(l);
+  }
+  s.hubs=hubs;
+  const byOd=indexLoad(list),totals={};
+  for(const l of list){
+    if(!l.plan.ok)continue;
+    l.stats=simulateLoad(l,s,byOd);
+    if(l.paused||l.blocked)continue;
+    for(let i=0;i<l.plan.stops.length;i++){
+      const id=l.plan.stops[i].id;
+      const z=totals[id]??={travelers:0,trips:0,lines:[]};
+      z.travelers+=l.stats.stops[i];
+      z.trips+=l.stats.trips/((!i||i===l.plan.stops.length-1)?2:1);
+      z.lines.push(l.id);
+    }
+  }
+  return {list,byId,free,totals,byOd};
+}
+export function previewService(line,cat,net,s,operating){
+  const old=operating.byId.get(line.id);
+  const free={...operating.free};
+  if(old&&!old.paused&&old.plan.ok&&!old.blocked)free[old.model]+=old.need-old.rented;
+  const r=prepareService(line,cat,net,s,free);
+  const byOd=indexLoad([...operating.list.filter(l=>l.id!==r.id&&!l.blocked),r]);
+  if(r.plan.ok)r.stats=simulateLoad(r,s,byOd);
+  return r;
+}
+export function timetableFor(service,returning=false){
+  if(!service.plan?.ok)return [];
+  const p=service.plan;
+  return returning?p.stops.slice().reverse().map(stop=>({...stop,km:p.km-stop.km,arrival:p.minutes-stop.departure,departure:p.minutes-stop.arrival})):p.stops;
+}
+export function duty(service,out,index,day,delay=0){
+  const table=timetableFor(service,!out),start=departuresOf(service,!out)[index],number=departureNo(service,!out,index);
+  return {id:service.id+(out?'.i.':'.v.')+index,service,number,day,out,index,start,end:start+service.plan.minutes,
+    model:service.model,product:productName(STOCK[service.model],day),delay,
+    calls:table.map(row=>({...row,arrival:row.arrival+start,departure:row.departure+start}))};
+}
+export function allDuties(service,day){
+  if(!service?.plan?.ok||service.paused||service.blocked||!runs(day,service.days))return [];
+  return [true,false].flatMap(out=>departuresOf(service,!out).map((_,i)=>duty(service,out,i,day)));
+}

@@ -177,13 +177,27 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
   if(style.names!==false||focus.planning){
     for(const item of candidates){
       const {n,rank,priority,highlight,active,station,town,city}=item;
-      const [x,y]=c.screen(coordinates(n));
+      let [x,y]=c.screen(coordinates(n));
+      if(city&&c.scale<2.1&&n.primary){
+        const center=n.stations.find(a=>colors.has(a.id))||n.stations[0];
+        if(center)[x,y]=c.screen(coordinates(center));
+      }
       if(x<1||y<1||x>=c.w-1||y>=c.h-1)continue;
       const type=n.kind;
       const pic=!!(n.plan&&near);
       const radius=pic?11.2:station?(active?4.6:n.plan?3.8:3.1):city?(rank>=3?5.3:active?4.6:3.7):town?(n.population>90000?2.9:2.2):2.6;
-      const r=radius+((c.scale<1.3&&!highlight)?(mobile?3.6:4):1.55);
-      if(!free.register(x-r,y-r,r*2,r*2,highlight))continue;
+      const r=radius+(town&&!highlight?(focus.planning?6:11):(c.scale<1.3&&!highlight)?(mobile?3.6:4):1.55);
+      if(!free.register(x-r,y-r,r*2,r*2,highlight)){
+        if(!pic)continue;
+        // A leader separates adjacent entrances without moving the tracks.
+        const offsets=[[0,31],[0,-31],[32,0],[-32,0],[24,27],[-24,27],[0,62],[0,-62]];
+        const place=offsets.find(([dx,dy])=>free.register(x+dx-r,y+dy-r,r*2,r*2));
+        if(!place)continue;
+        const tie=new Path2D();tie.moveTo(x,y);tie.lineTo(x+place[0],y+place[1]);
+        line(ctx,tie,3,'#fffbe6bd');line(ctx,tie,1.35,black);
+        disk(ctx,x,y,2,black,ivory);
+        x+=place[0];y+=place[1];
+      }
       const duplicate=noAccent(n.name||'');
       if(!highlight&&names.has(duplicate)&&type==='town')continue;
       names.add(duplicate);

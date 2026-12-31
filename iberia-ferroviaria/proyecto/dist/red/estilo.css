@@ -1,3 +1,4 @@
+@import url('menu.css');
 @font-face{font-family:Inter;src:url('fonts/inter.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 @font-face{font-family:Archivo;src:url('fonts/archivo.woff2') format('woff2');font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Manrope;src:url('fonts/manrope.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
@@ -28,3 +29,8 @@ canvas{display:block}
 .atlas.active-point:active,.atlas.planning:active{cursor:grabbing}
 .atlas:focus-visible{outline-offset:-3px}
 .map-tip{position:absolute;background:rgba(7,25,36,.94);color:#fcf9eb;box-shadow:0 6px 20px #132f4630;border-radius:5px;font:550 12px/1.4 Inter,sans-serif;max-width:min(315px,88%);padding:7px 10px;white-space:pre-line;pointer-events:none;z-index:5}
+.ib,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;flex:none;font-weight:640;font-size:13px;line-height:1.24}
+.ib{width:36px;height:36px;border-radius:8px}
+.ib:hover{background:#24404d10}
+.ib.small{width:29px;height:29px;border-radius:6px}
+.ib.small .i{width:16px;height:16px}

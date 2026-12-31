@@ -77,12 +77,13 @@ function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src],catalo
 }
 export class Catalogue {
   static async load(){
-    const [feed,links,plans,towns]=await Promise.all([
+    const [feed,links,plans,towns,stats]=await Promise.all([
       json('assets/renfe.json'),json('red/atlas/trayectos.bin'),
-      json('estaciones/planos/index.json').catch(()=>[]),Towns.get()]);
-    return new Catalogue(feed,links,plans,towns);
+      json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({}))]);
+    return new Catalogue(feed,links,plans,towns,stats);
   }
-  constructor(feed,links,plans,towns){
+  constructor(feed,links,plans,towns,stats={}){
+    this.stats=stats;
     this.towns=towns;this.feed=feed;this.plans=plans;this.places={};this.links=new Map();this.indexes={};this.byCode={};
     this.stations=[];this.cities=[];this.byCity={};this.byIndex=[];this.byPlan={};this.calls={};
     for(const c of CITIES){

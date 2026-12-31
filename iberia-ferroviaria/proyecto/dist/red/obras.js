@@ -1,0 +1,180 @@
+import {PROJECTS} from '../data.js';
+import * as I from '../infra.js';
+import {project,coordinates,clamp,distance,lengths,pointAt} from './geo.js';
+import {getGeometry,plainNode,addDays,daysBetween} from './catalogo.js';
+import {exposure,riskEvents} from './riesgos.js';
+import {sorteo} from '../complementos/estacion-viva/modelo.js';
+import {publish,historicEdition} from './diario.js';
+import {money,initial,date,num,distanceLabel} from './ui.js';
+
+export const publicJobs=s=>I.publicWorks(s).map(job=>{
+  const total=daysBetween(job.start,job.date),remaining=Math.max(0,daysBetween(s.date,job.date));
+  return {...job,start:job.start,due:job.date,remaining,progress:job.done?1:clamp(1-remaining/Math.max(1,total),0,.9999),totalDays:total};
+});
+const specials=['basque','almeria'];
+export const PROJECT_LIST=PROJECTS.filter(j=>!specials.includes(j.id));
+export const PHASES=['Estudio informativo','Expropiaciones','Plataforma y estructuras','Montaje de vía','Energía y señalización','Pruebas de circulación','En servicio'];
+export const jobPhase=job=>job.done?PHASES[6]:job.paused?'Obra pausada':PHASES[[.07,.15,.65,.82,.93,1.01].findIndex(x=>job.progress<x)];
+export const jobDate=(s,job)=>job.done?job.completed||job.due:job.paused?'':job.type==='public'?job.date:addDays(s.date,job.remaining);
+export const jobPaths=(net,job)=>job.route?.pts?[job.route.pts]:job.segments?.map(id=>net.byId.get(id)).filter(Boolean).map(getGeometry)||[];
+export function stateShare(s){
+  return s.difficulty==='hard'?.41:s.difficulty==='easy'?.77:.62;
+}
+export function budget(s,route,options={},stopCount=0){
+  const exp=exposure(route,options);
+  const stations=stopCount*(route.speed>=220?21:8.5);
+  const gross=exp.base+stations,subsidy=stateShare(s),total=gross*(1-subsidy);
+  const deposit=total*.12,remaining=total-deposit;
+  const duration=exp.duration;
+  return {...exp,gross,subsidy,stations,total,deposit,monthly:remaining/duration,riskReserve:exp.reserve*(1-subsidy),duration,
+    due:addDays(s.date,Math.round(duration*30.4375))};
+}
+function seeded(s,label){
+  let i=0;
+  return ()=>sorteo(s.seed,label,s.next,s.date,++i);
+}
+function jobRecord(s,opts,plan,events,fields){
+  const days=Math.max(1,Math.round(plan.duration*30.4375));
+  return {id:'W'+s.next++,start:s.date,progress:0,totalDays:days,remaining:days,paused:false,done:false,
+    cost:plan.total,gross:plan.gross,subsidy:plan.subsidy,paid:plan.deposit,
+    originalCost:plan.total,originalDays:days,initialDate:addDays(s.date,days),events,options:{...opts},...fields};
+}
+export function authorizeTrack(s,cat,draft,route){
+  if(!route?.valid)throw Error(route?.errors?.[0]||'Termina de calcular la vía antes de contratarla.');
+  const requested=draft.nodes;
+  const a=requested[0],b=requested.at(-1);
+  if(!a||!b||a.id===b.id)throw Error('Faltan las dos cabeceras.');
+  if(distance(coordinates(a),route.pts[0])>.18||distance(coordinates(b),route.pts.at(-1))>.18)throw Error('El estudio corresponde a otros puntos. Vuelve a calcularlo.');
+  const extra=(route.catchment?.stops||[]).filter(n=>draft.stops?.includes(n.id)).sort((u,v)=>u.km-v.km);
+  const norm=(value,km)=>{
+    const existing=cat.node(value.id,s);
+    if(existing&&['city','station','junction','new'].includes(existing.kind)){
+      const node=cat.terminal(value.id,s);
+      return {...plainNode(node),km};
+    }
+    return {id:'nx'+s.next+'-'+(km===0?'a':'b'),name:value.name||'Nueva estación',lon:value.lon,lat:value.lat,
+      population:Math.max(500,value.population||1000),town:value.town,kind:'new',km};
+  };
+  const stops=[norm(a,0)];
+  const cum=lengths(route.pts);
+  for(const n of extra){
+    if(n.km-stops.at(-1).km<.7||route.km-n.km<.7)throw Error('Separa las nuevas estaciones al menos 700 metros.');
+    const [lon,lat]=pointAt(route.pts,cum,n.km/route.km*cum.at(-1));
+    stops.push({id:'nx'+s.next+'-'+stops.length,km:n.km,name:n.name,population:n.population,lon,lat,town:n.id,kind:'new'});
+  }
+  stops.push(norm(b,route.km));
+  const options={study:!!draft.study,accelerate:!!draft.accelerate};
+  const calc=budget(s,route,options,stops.filter(n=>n.kind==='new').length);
+  if(!s.unlimited&&s.cash<calc.deposit)throw Error('No hay saldo para el anticipo de '+money(calc.deposit)+'. Puedes solicitar crédito en Finanzas.');
+  const events=riskEvents(route,options,seeded(s,'obra')).map(e=>({...e,gross:e.amount,amount:e.amount*(1-calc.subsidy)}));
+  const name=String(draft.name||a.name+' – '+b.name).trim().slice(0,72);
+  return jobRecord(s,options,calc,events,{type:'track',name,stops,route,km:route.km,
+    risk:calc.probability,riskReserve:calc.riskReserve});
+}
+const dimensions={
+  burgosvitoria:[1250,.19,'Vitoria-Gasteiz enlaza con la línea de Burgos sin cambiar de ancho.'],
+  navarra:[2080,.29,'Una nueva salida hacia Pamplona desde el valle del Ebro.'],
+  extremadura:[3700,.32,'Completa el acceso rápido entre Madrid y Plasencia por Talavera.'],
+  cartagena:[775,.14,'Nueva rama de ancho estándar hacia el puerto de Cartagena.'],
+  cantabria:[4600,.61,'El paso hacia Santander exige atravesar la cordillera Cantábrica.'],
+  huelva:[1430,.22,'Permite continuar desde Sevilla hasta Huelva sin transbordo.'],
+  cerdedo:[2500,.58,'Enlace entre Ourense y Pontevedra por el interior de Galicia.']
+};
+export function proposed(s,net){
+  return PROJECT_LIST.filter(j=>!s.jobs.some(k=>k.project===j.id)).map(project=>{
+    const [cost,tunnels,description]=dimensions[project.id];
+    const segments=net.cat.base.filter(d=>d.plan===project.id),km=segments.reduce((z,t)=>z+t.km,0);
+    const lookup=segments.map(e=>net.cat.proposals?.[e.id]).filter(Boolean);
+    const resolved=lookup.length===segments.length&&lookup.length>0;
+    const sum=k=>lookup.reduce((acc,r)=>acc+(r[k]||0),0);
+    const estimate={km,min:0,max:resolved?Math.max(...lookup.map(r=>r.max)):tunnels*1900,earth:km*.22,
+      tunnels:resolved?sum('tunnels'):km*tunnels,bridges:resolved?sum('bridges'):km*.091,urban:resolved?sum('urban'):km*.068,
+      depth:resolved?Math.max(...lookup.map(r=>r.depth)):tunnels*850,height:84,speed:300,gauge:'std',
+      months:project.duration,cost:resolved?Math.max(cost*.78,sum('cost')):cost};
+    const plan=budget(s,estimate);
+    return {id:project.id,estimate,name:project.name,region:project.region,description,km,cost:plan.total,plan,segments:segments.map(t=>t.id),
+      type:'proposal',paths:segments.map(e=>e.pts),resolved};
+  });
+}
+export function authorizeProposal(s,net,id){
+  const p=proposed(s,net).find(j=>j.id===id);
+  if(!p)throw Error('Este proyecto ya está contratado.');
+  if(!s.unlimited&&s.cash<p.plan.deposit)throw Error('Falta el anticipo de '+money(p.plan.deposit)+'.');
+  const events=riskEvents(p.estimate,{},seeded(s,'trazado')).map(e=>({...e,gross:e.amount,amount:e.amount*(1-p.plan.subsidy)}));
+  return jobRecord(s,{},p.plan,events,{type:'project',name:p.name,project:p.id,segments:p.segments,
+    stops:segmentStops(net,p.segments),km:p.km,risk:p.plan.probability,riskReserve:p.plan.riskReserve});
+}
+const segmentStops=(net,segments)=>{
+  const edges=segments.map(id=>net.byId.get(id)).filter(Boolean);
+  return [...new Set(edges.flatMap(e=>[e.a,e.b]))].map(id=>net.cat.node(id,net.s)).filter(n=>n&&n.kind!=='junction').map(plainNode);
+};
+export function upgradeOptions(s,net,id){
+  const edge=net.byId.get(id);
+  if(!edge||edge.built===false)return [];
+  const taken=s.jobs.some(j=>!j.done&&j.segments?.includes(id));
+  if(taken)return [];
+  const estimates=[
+    edge.e==='no'&&['electric','Electrificación a 25 kV',{e:'25kv'},1.75,8],
+    edge.e==='no'&&edge.g!=='met'&&['dc','Electrificación a 3 kV',{e:'3kv'},1.2,7],
+    edge.g==='ib'&&['mixed','Tercer carril para ancho mixto',{g:'mixto'},2.3,12],
+    edge.v<(edge.g==='met'?90:edge.g==='ib'?200:320)&&['speed','Renovación y señalización',{v:Math.min(edge.g==='met'?90:edge.g==='ib'?200:320,edge.v+(edge.g==='met'?10:20))},1.95,6],
+    edge.tracks===1&&['double','Duplicación de la vía',{tracks:2},6.6,13]
+  ].filter(Boolean);
+  return estimates.map(([op,name,apply,unit,period])=>{
+    const km=edge.km,duration=Math.ceil(period+Math.sqrt(km)*1.13),cost=km*unit+4.5;
+    const spec={km,min:0,max:420,earth:km*.05,tunnels:edge.tunnel||0,bridges:edge.bridge||0,urban:km*.18,depth:80,height:42,speed:apply.v||edge.v,gauge:apply.g||edge.g,months:duration,cost};
+    const total=budget(s,spec);
+    return {id:op,name,km,apply,total,spec};
+  });
+}
+export function authorizeUpgrade(s,net,id,op){
+  const option=upgradeOptions(s,net,id).find(x=>x.id===op);
+  if(!option)throw Error('Esta mejora no está disponible.');
+  if(!s.unlimited&&s.cash<option.total.deposit)throw Error('La obra requiere '+money(option.total.deposit)+' de anticipo.');
+  const e=net.byId.get(id),events=riskEvents(option.spec,{},seeded(s,'mejora')).map(t=>({...t,gross:t.amount,amount:t.amount*(1-option.total.subsidy)}));
+  const name=option.name+' · '+net.cat.name(e.a,s)+' – '+net.cat.name(e.b,s);
+  return jobRecord(s,{},option.total,events,{type:'upgrade',name,op,apply:option.apply,km:e.km,segments:[e.id],
+    stops:segmentStops(net,[e.id]),risk:option.total.probability,riskReserve:option.total.riskReserve});
+}
+export function tickJob(s,job,charge,emit){
+  if(job.done||job.paused)return false;
+  const advance=(1-job.progress)/Math.max(1,job.remaining);
+  job.progress=Math.min(1,job.progress+advance);
+  job.remaining=Math.max(0,job.remaining-1);
+  for(const event of job.events){
+    if(event.applied||job.progress<event.phase)continue;
+    event.applied=true;event.date=s.date;
+    job.cost+=event.amount;job.gross+=event.gross;
+    job.remaining+=event.days;job.totalDays+=event.days;
+    const story=publish(s,{title:'La obra de '+job.name+' se encarece '+money(event.gross),section:'Obras',topic:event.title,weight:3,
+      image:event.key==='water'?'rescate/evento-tuneles':'rescate/evento-desprendimiento',
+      lead:event.text,paragraphs:['Los técnicos amplían el plazo '+event.days+' días. La nueva previsión de apertura es el '+date(jobDate(s,job),'long')+'.',
+        'El nuevo coste total es de '+money(job.gross)+'. La aportación adicional de la compañía, una vez descontada la financiación pública, asciende a '+money(event.amount)+'.'],
+      link:{type:'job',id:job.id,caption:'Revisar el contrato'}});
+    emit('overrun',job,story);
+  }
+  const due=(job.cost-job.paid)/(job.remaining+1);
+  job.paid+=due;charge(due);
+  if(job.remaining>0)return false;
+  job.progress=1;job.done=true;job.completed=s.date;
+  if(job.type==='track'){
+    for(const n of job.stops)if(n.kind==='new')s.nodes[n.id]={...n,count:0,kind:'new',opened:s.date};
+  }
+  if(job.type==='project'){
+    for(const id of job.segments)s.infra.t[id].b=true;
+  }
+  if(job.type==='upgrade'){
+    const id=job.segments[0];
+    if(s.infra.t[id])Object.assign(s.infra.t[id],job.apply);
+    else s.upgrades[id]={...s.upgrades[id],...job.apply};
+  }
+  s.infra.ver++;
+  const story=publish(s,{title:job.name+(job.type==='upgrade'?' entra en servicio':' ya admite viajeros'),section:'Obras',topic:'Apertura',weight:4,
+    image:job.type==='upgrade'?'rescate/tech-ertms':'rescate/hito',
+    lead:'La compañía entrega '+distanceLabel(job.km)+' de infraestructura tras '+num(job.totalDays)+' días de trabajo.',
+    paragraphs:['El coste final asciende a '+money(job.gross)+'. Ten fe ha aportado '+money(job.cost)+'.',
+      job.route?'La línea tiene '+distanceLabel(job.route.tunnels)+' en túnel y '+distanceLabel(job.route.bridges)+' sobre viaductos.':'Los trenes compatibles pueden utilizar el trazado a partir de hoy.'],
+    link:{type:'job',id:job.id,caption:'Programar un tren'}});
+  emit('opened',job,story);
+  return true;
+}

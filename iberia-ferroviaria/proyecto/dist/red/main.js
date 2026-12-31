@@ -1,1 +1,3 @@
-// Route controller for Iberia Ferroviaria.
+import {titleScreen} from './portada.js';
+import {$} from './ui.js';
+$('#root').innerHTML=titleScreen();

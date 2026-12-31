@@ -11,11 +11,11 @@ from build_timetable import encode_polyline,simplify
 D=TOOLS.parent/'dist'
 OUT=D/'red/atlas/calles'
 OUT.mkdir(exist_ok=True,parents=True)
-cache=Path(sys.argv[2])/'calles'
-cache.mkdir(exist_ok=True,parents=True)
 sites=json.loads((D/'assets/renfe.json').read_text())['stations']
 plans=json.loads((D/'estaciones/planos/index.json').read_text())
 main={c['id'] for c in plans}
+cache=Path(sys.argv[2])/('calles-'+hashlib.sha256(','.join(sorted(main)).encode()).hexdigest()[:10])
+cache.mkdir(exist_ok=True,parents=True)
 neighbour={}
 for sid,name,x,y in sites:
  # 250 m grid surrounding stations. Store 3 levels of detail.
@@ -100,5 +100,4 @@ for path in files:
    if id in allways:continue
    allways.add(id)
    tiles[key].append(data)
- if path.name.startswith('madrid'):write()
 write()
