@@ -267,13 +267,13 @@
     }
   ],
   "geometria": {
-    "bytes": 3487457,
+    "bytes": 3485611,
     "instancias": 2994,
     "luces": 83,
     "mallas": 486,
     "objetos": 105,
-    "triangulos": 289062,
-    "visibles": 1789810
+    "triangulos": 288950,
+    "visibles": 1789698
   },
   "huella": "bba43cb1f399b1ab78b8",
   "luz": {
@@ -282,8 +282,8 @@
       {
         "art": "luz-art-0.webp",
         "dia": "luz-dia-0.webp",
-        "escala_art": 0.101701,
-        "escala_dia": 5.132766
+        "escala_art": 0.101675,
+        "escala_dia": 5.126825
       }
     ],
     "motor": "Embree",
@@ -305,7 +305,7 @@
     },
     "uv": {
       "factor": 1.0,
-      "islas": 31515,
+      "islas": 31507,
       "laminas": 1,
       "ocupacion": [
         0.85
@@ -349,7 +349,7 @@
       "nivel": "P0"
     }
   ],
-  "sha256": "e35d196ba1d105dde2b2ea4e620f0ccf603266addfa81a1d91f16de8c1b52ce8",
+  "sha256": "a357eb4f7f5fd30f486157f96f0d2c75f95ac4cd13b1bdc1495549390a35c426",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,

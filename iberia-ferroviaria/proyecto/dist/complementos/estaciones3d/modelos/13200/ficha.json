@@ -1,0 +1,637 @@
+{
+  "codigo": "13200",
+  "exactitud": [
+    {
+      "dif": 0.0,
+      "fuente": "https://web.archive.org/web/20141208100225/https://www.hiru.com/arte/patrimonio-industrial/-/journal_content/56/10137/4631322",
+      "modelo": 15.0,
+      "nota": "Gobierno Vasco, Hiru, ficha de patrimonio industrial «Bilboko geltokia». Cotas nominales de la pieza de la Unión de Artistas Vidrieros de Irún.",
+      "que": "Ancho de la vidriera",
+      "real": 15.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://web.archive.org/web/20141208100225/https://www.hiru.com/arte/patrimonio-industrial/-/journal_content/56/10137/4631322",
+      "modelo": 10.0,
+      "nota": "Gobierno Vasco, Hiru, ficha de patrimonio industrial «Bilboko geltokia». Cotas nominales de la pieza de la Unión de Artistas Vidrieros de Irún.",
+      "que": "Altura de la vidriera en el eje del reloj",
+      "real": 10.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.bilbaoria2000.org/assets/media/revistas/br2000_08.pdf#page=21",
+      "modelo": 234.0,
+      "nota": "Bilbao Ría 2000, revista 8, p. 21, «La estación de Abando bajo una nueva luz». Longitud acumulada del alzado, incluido el edificio de administración.",
+      "que": "Alzado de Hurtado de Amézaga",
+      "real": 234.0
+    },
+    {
+      "dif": -0.41,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 46.92,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Ancho exterior de la bóveda de los andenes",
+      "real": 47.33
+    },
+    {
+      "dif": 0.009,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 48.009,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Ancho del frente a la plaza Circular",
+      "real": 48.0
+    },
+    {
+      "dif": -4.06,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 34.61,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Desarrollo del cuerpo de oficinas hasta la marquesina",
+      "real": 38.67
+    },
+    {
+      "dif": 0.191,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 19.521,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Ancho del lucernario del patio",
+      "real": 19.33
+    },
+    {
+      "dif": -0.007,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 16.323,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Fondo del lucernario del patio",
+      "real": 16.33
+    },
+    {
+      "dif": -0.13,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 11.21,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Banda cenital de pavés de la nave",
+      "real": 11.34
+    },
+    {
+      "dif": 0.439,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 27.769,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Ancho total de la nave de larga distancia",
+      "real": 27.33
+    },
+    {
+      "dif": 0.33,
+      "fuente": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=505491,4789395,506001,4789905&WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+      "modelo": 22.33,
+      "nota": "Ortofoto PNOA del IGN y CNIG, medición en planta con precisión aproximada de 1–3 m. Los vuelos y el cierre de la bóveda no se leen como planos de obra.",
+      "que": "Retranqueo de la cubierta de larga distancia",
+      "real": 22.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/496213852",
+      "modelo": 44.66,
+      "nota": "Envolvente del eje público de OpenStreetMap ensanchado para el juego. Se usa al delimitar el dibujo del pavimento. El ancho de paso es estimado.",
+      "que": "Extensión del itinerario · Galería de acceso a Vialia",
+      "real": 44.66
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1106907154",
+      "modelo": 16.7,
+      "nota": "Envolvente del eje público de OpenStreetMap ensanchado para el juego. Se usa al delimitar el dibujo del pavimento. El ancho de paso es estimado.",
+      "que": "Extensión del itinerario · Enlace con el Metro",
+      "real": 16.7
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1106907155",
+      "modelo": 16.45,
+      "nota": "Envolvente del eje público de OpenStreetMap ensanchado para el juego. Se usa al delimitar el dibujo del pavimento. El ancho de paso es estimado.",
+      "que": "Extensión del itinerario · Pasillo de la plaza",
+      "real": 16.45
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/496205893",
+      "modelo": 10.61,
+      "nota": "Dimensiones de las parcelas del plano público en los ejes de la estación. Se traza el suelo sobre el polígono y se retranquean los escaparates.",
+      "que": "Ancho de la parcela · Cafetería",
+      "real": 10.61
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://www.openstreetmap.org/way/496205893",
+      "modelo": 11.47,
+      "nota": "Dimensiones de las parcelas del plano público en los ejes de la estación. Se traza el suelo sobre el polígono y se retranquean los escaparates.",
+      "que": "Fondo de la parcela · Cafetería",
+      "real": 11.47
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/496209630",
+      "modelo": 6.71,
+      "nota": "Dimensiones de las parcelas del plano público en los ejes de la estación. Se traza el suelo sobre el polígono y se retranquean los escaparates.",
+      "que": "Ancho de la parcela · Loterías",
+      "real": 6.71
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://www.openstreetmap.org/way/496209630",
+      "modelo": 4.44,
+      "nota": "Dimensiones de las parcelas del plano público en los ejes de la estación. Se traza el suelo sobre el polígono y se retranquean los escaparates.",
+      "que": "Fondo de la parcela · Loterías",
+      "real": 4.44
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/496209633",
+      "modelo": 6.73,
+      "nota": "Dimensiones de las parcelas del plano público en los ejes de la estación. Se traza el suelo sobre el polígono y se retranquean los escaparates.",
+      "que": "Ancho de la parcela · Dulces",
+      "real": 6.73
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/496209633",
+      "modelo": 5.06,
+      "nota": "Dimensiones de las parcelas del plano público en los ejes de la estación. Se traza el suelo sobre el polígono y se retranquean los escaparates.",
+      "que": "Fondo de la parcela · Dulces",
+      "real": 5.06
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/469939540",
+      "modelo": 1.668,
+      "nota": "Red de ancho ibérico, vía rectificada sobre el eje del plano.",
+      "que": "Ancho de vía 1",
+      "real": 1.668
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/469939538",
+      "modelo": 1.668,
+      "nota": "Red de ancho ibérico, vía rectificada sobre el eje del plano.",
+      "que": "Ancho de vía 4",
+      "real": 1.668
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/469939535",
+      "modelo": 1.668,
+      "nota": "Red de ancho ibérico, vía rectificada sobre el eje del plano.",
+      "que": "Ancho de vía 7",
+      "real": 1.668
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/469939534",
+      "modelo": 1.668,
+      "nota": "Red de ancho ibérico, vía rectificada sobre el eje del plano.",
+      "que": "Ancho de vía 8",
+      "real": 1.668
+    }
+  ],
+  "geometria": {
+    "bytes": 3385187,
+    "instancias": 2368,
+    "luces": 135,
+    "mallas": 563,
+    "objetos": 133,
+    "triangulos": 264409,
+    "visibles": 1366543
+  },
+  "huella": "3ae4906a9e071675737a",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.183217,
+        "escala_dia": 2.485999
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 48,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 1.0,
+      "islas": 24099,
+      "laminas": 1,
+      "ocupacion": [
+        0.64
+      ]
+    }
+  },
+  "niveles": {
+    "P0": [
+      "base",
+      "services"
+    ],
+    "P1": [
+      "base",
+      "services"
+    ],
+    "P2": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ]
+  },
+  "nombre": "Bilbao Abando Indalecio Prieto",
+  "notas": [
+    "Edificio de Alfonso Fungairiño, 1948. Tres plantas públicas, dos hileras de doce soportes metálicos y pórtico de tres arcos según la descripción de Hiru. La referencia de los alzados es Bilbao Ría 2000, números 6 y 8, pp. 21–22.",
+    "Interpretación original de la vidriera en 301 bastidores con pequeñas piezas de color. Se evocan el reloj, el escudo, la industria, los oficios y la ría. El dibujo, los dos frescos laterales, la escultura y los bajorrelieves son recreaciones del juego. El rótulo histórico se conserva en la testera.",
+    "La huella y los itinerarios de Vialia proceden del plano público de OpenStreetMap y de la ortofoto del IGN. Los pisos a 4,50 y 9 m, el perfil de la cubierta, la estructura de las oficinas y los pormenores de comercios y mobiliario son aproximados.",
+    "Las dos cabinas se centran visualmente a 0,88 y 1,44 m de los puntos del plano para dar paso a las escaleras. Se conservan las referencias de acceso. El número de tramos mecánicos y los vestíbulos se simplifican para el recorrido jugable.",
+    "Los andenes curvos se han enderezado en los ejes de las ocho vías del plano del juego. No se representan dependencias internas ni las obras de la futura estación soterrada."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "caja": [
+        -34.0,
+        0.0,
+        -176.0,
+        14.0,
+        4.5,
+        -128.0
+      ],
+      "centro": [
+        -4.96,
+        1.62,
+        -153.44
+      ],
+      "escala": 0.726704,
+      "escala_art": 0.837646,
+      "id": "vestibulo",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "a5983ee33e440d57d24f3c227ace76b000ee067a4004b044b7ea6f32f245591f",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Estacion_de_Abando_08.jpg",
+      "fov": 39.315,
+      "id": "portada",
+      "mira": [
+        -34.331,
+        16.371,
+        -191.608
+      ],
+      "nombre": "La fachada de Hurtado de Amézaga",
+      "ojo": [
+        -84.19,
+        1.743,
+        -231.413
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Plaza_Circular,_Bilbao_2.jpg",
+      "fov": 34.2,
+      "id": "plaza",
+      "mira": [
+        -10.131,
+        13.119,
+        -211.679
+      ],
+      "nombre": "La plaza Circular",
+      "ojo": [
+        -57.231,
+        1.663,
+        -256.443
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ferrocarriles_del_Norte-_Geltokiko_eraikina,_dorretxoan_errematearekin_(ELDE20230142004).jpg",
+      "fov": 56,
+      "id": "torre",
+      "mira": [
+        -30.351,
+        19.5,
+        -209.179
+      ],
+      "nombre": "El cuerpo de los relojes",
+      "ojo": [
+        -40.649,
+        1.74,
+        -219.761
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Abando_inside.jpg",
+      "fov": 78,
+      "id": "patio",
+      "mira": [
+        -10.42,
+        8.068,
+        -199.45
+      ],
+      "nombre": "El patio de Vialia",
+      "ojo": [
+        -13.587,
+        1.832,
+        -187.983
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ferrocarriles_del_Norte-_Estalkiaren_xehetasuna._Euskarri_makurra_(ELDE20230142103).jpg",
+      "fov": 58.8,
+      "id": "vidriera",
+      "mira": [
+        -11.06,
+        15.051,
+        -179.59
+      ],
+      "nombre": "La vidriera de Abando",
+      "ojo": [
+        -11.018,
+        10.627,
+        -168.023
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ferrocarriles_del_Norte-_Sarbide_nagusiko_zutabeak_(ELDE20230142158).jpg",
+      "fov": 42.2,
+      "id": "reloj",
+      "luces": true,
+      "mira": [
+        -11.06,
+        17.093,
+        -179.59
+      ],
+      "nombre": "La esfera de la vidriera",
+      "ojo": [
+        -11.063,
+        14.779,
+        -172.387
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Estación_de_Abando-Indalecio_Prieto,_vidriera_1.jpg",
+      "fov": 46.7,
+      "id": "oficios",
+      "luces": true,
+      "mira": [
+        -13.66,
+        15.199,
+        -179.59
+      ],
+      "nombre": "Las ferrerías y el puerto",
+      "ojo": [
+        -13.463,
+        13.318,
+        -174.73
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bilbao_(Vizcaya)-Estación_de_Renfe_de_Abando_Indalecio_Prieto-Vidriera.jpg",
+      "fov": 58,
+      "id": "mural",
+      "luces": true,
+      "mira": [
+        -11.08,
+        17.841,
+        -179.59
+      ],
+      "nombre": "Los paneles emplomados",
+      "ojo": [
+        -11.63,
+        10.713,
+        -167.683
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Abando_vidriera_2011.jpg",
+      "fov": 51.6,
+      "id": "vestibulo",
+      "luces": true,
+      "mira": [
+        -10.684,
+        15.891,
+        -179.591
+      ],
+      "nombre": "Vestíbulo de la vidriera",
+      "ojo": [
+        -0.471,
+        10.635,
+        -160.9
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Estación_de_Abando_Indalecio_Prieto_01.jpg",
+      "fov": 46.2,
+      "id": "tornos",
+      "luces": true,
+      "mira": [
+        -10.89,
+        14.37,
+        -179.34
+      ],
+      "nombre": "Las líneas de Cercanías",
+      "ojo": [
+        -16.58,
+        10.651,
+        -157.731
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Estacion_de_Abando_04.jpg",
+      "fov": 51.9,
+      "id": "andenes",
+      "mira": [
+        -11.21,
+        15.423,
+        -142.386
+      ],
+      "nombre": "La nave de los andenes",
+      "ojo": [
+        -11.25,
+        10.761,
+        -171.118
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_Abando_Indalecio-Prieto,_Bilbao.jpg",
+      "fov": 43.4,
+      "id": "cabecera",
+      "mira": [
+        -15.114,
+        13.486,
+        -91.671
+      ],
+      "nombre": "La salida de las vías 2 y 3",
+      "ojo": [
+        -16.32,
+        10.513,
+        -148.972
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ferrocarriles_del_Norte-_Geltokiaren_barrualdea_(ELDE20230142066).jpg",
+      "fov": 45.9,
+      "id": "cubierta",
+      "mira": [
+        -10.871,
+        12.475,
+        -77.134
+      ],
+      "nombre": "Bajo el lucernario",
+      "ojo": [
+        -9.86,
+        9.514,
+        -147.72
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ferrocarriles_del_Norte-_Geltokiaren_barrualdea_(ELDE20230142097).jpg",
+      "fov": 35.9,
+      "id": "luz",
+      "mira": [
+        -11.944,
+        28.08,
+        -70.825
+      ],
+      "nombre": "Roblones y pavés",
+      "ojo": [
+        -16.472,
+        19.386,
+        -76.56
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Estacion_de_Abando_14.jpg",
+      "fov": 47,
+      "id": "via",
+      "mira": [
+        -3.146,
+        15.336,
+        17.546
+      ],
+      "nombre": "Los montantes de la bóveda",
+      "ojo": [
+        -3.864,
+        10.615,
+        -18.483
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bilbao_Abando_16-07-2008_001.jpg",
+      "fov": 25.7,
+      "id": "salida",
+      "mira": [
+        -10.8,
+        16.341,
+        17.963
+      ],
+      "nombre": "La embocadura de la nave",
+      "ojo": [
+        22.17,
+        10.716,
+        94.358
+      ]
+    },
+    {
+      "foto": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Bilbao_-_Estaci%C3%B3n_de_Abando.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "fov": 41.8,
+      "id": "lateral",
+      "mira": [
+        20.224,
+        12.191,
+        -57.102
+      ],
+      "nombre": "Bajo las lamas del andén ocho",
+      "ojo": [
+        24.941,
+        10.601,
+        -94.171
+      ]
+    },
+    {
+      "foto": "https://upload.wikimedia.org/wikipedia/commons/9/90/Bilbao_-_Estacion_de_Abando_12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "fov": 54.7,
+      "id": "acceso",
+      "mira": [
+        -34.606,
+        11.513,
+        -185.043
+      ],
+      "nombre": "El pórtico occidental",
+      "ojo": [
+        -57.72,
+        1.665,
+        -197.036
+      ]
+    },
+    {
+      "foto": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bilbao_-_Estacion_de_Abando_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "fov": 41.5,
+      "id": "galeria",
+      "mira": [
+        -7.205,
+        5.992,
+        -185.983
+      ],
+      "nombre": "Las galerías comerciales",
+      "ojo": [
+        -18.98,
+        1.657,
+        -196.368
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ferrocarriles_del_Norte-_Erlojua_duen_beirate_bat_(ELDE20230142110).jpg",
+      "fov": 23.6,
+      "id": "arco",
+      "mira": [
+        -11.281,
+        28.484,
+        19.67
+      ],
+      "nombre": "El cordón del arco final",
+      "ojo": [
+        -11.431,
+        12.134,
+        25.81
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ferrocarriles_del_Norte-_Trenbide-sarearen_xehetasuna,_geltokiko_estalkia_eta_Banco_de_Vizcaya_bankua_atzealdean_ikusten_direla_(ELDE20230141984).jpg",
+      "fov": 23.2,
+      "id": "haz",
+      "mira": [
+        -5.332,
+        12.68,
+        19.8
+      ],
+      "nombre": "Aproximación desde el sur",
+      "ojo": [
+        28.872,
+        25.102,
+        206.566
+      ]
+    }
+  ]
+}

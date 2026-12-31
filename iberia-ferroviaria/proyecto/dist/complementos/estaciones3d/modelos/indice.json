@@ -10,6 +10,11 @@
       "nombre": "Zaragoza Delicias",
       "sha256": "577f6613ace4fd18"
     },
+    "13200": {
+      "bytes": 3385187,
+      "nombre": "Bilbao Abando Indalecio Prieto",
+      "sha256": "ab70ba4e50356490"
+    },
     "17000": {
       "bytes": 4322012,
       "nombre": "Madrid-Chamartín-Clara Campoamor",
@@ -36,9 +41,9 @@
       "sha256": "9fb8208bacadc414"
     },
     "79400": {
-      "bytes": 3487457,
+      "bytes": 3485611,
       "nombre": "Barcelona Estació de França",
-      "sha256": "2f6dc04145bfc352"
+      "sha256": "8acec305fd18062d"
     }
   },
   "version": 1
