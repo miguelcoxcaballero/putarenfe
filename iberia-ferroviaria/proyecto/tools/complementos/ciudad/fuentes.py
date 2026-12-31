@@ -35,6 +35,21 @@ def estaciones():
     peso = lambda c: ORDEN.index(STATIONS[c]['city']) if STATIONS[c]['city'] in ORDEN else 99
     return sorted(prin + SEGUNDAS, key=lambda c: (peso(c), STATIONS[c]['priority']))
 
+_centros = None
+def centro(code):
+    """Punto (lon, lat) alrededor del que se descarga: el origen del plano publicado o, si no hay, la parada.
+    Se apunta en la caché para que todas las teselas de una ciudad compartan centro."""
+    global _centros
+    f = CACHE / 'centros.json'
+    if _centros is None: _centros = json.loads(f.read_text()) if f.exists() else {}
+    if code not in _centros:
+        import subprocess
+        s = STATIONS[code]; _centros[code] = [s['lon'], s['lat']]
+        r = subprocess.run(['git', '-C', str(AQUI), 'show', 'origin/main:iberia-ferroviaria/proyecto/dist/estaciones/planos/%s.json' % code], capture_output=True)
+        if r.returncode == 0: o = json.loads(r.stdout)['origin']; _centros[code] = [o['lon'], o['lat']]
+        f.write_text(json.dumps(_centros))
+    return _centros[code]
+
 def pedir(url, datos=None, espera=5, intentos=9, limite=280, cabeceras=None, fija=False):
     for i in range(intentos):
         try:
@@ -88,15 +103,44 @@ WFS = 'https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx?service=wfs&version=2&requ
 
 def ruta_catastro(code, tipo, i, j): return CACHE / 'catastro' / ('%s-%s-%d%d.xml.gz' % (code, tipo, i, j))
 
+_cob = {}
+def cobertura_osm(code):
+    if code not in _cob:
+        v = _cobertura(code)
+        if not v: return v
+        _cob[code] = v
+    return _cob[code]
+
+def _cobertura(code):
+    """Parte de la superficie edificada que ya trae plantas o metros en OSM, por tesela (i, j).
+    Buena parte de OSM procede de una importación del Catastro: ahí no hace falta volver a pedirlo."""
+    from shapely.geometry import Polygon
+    s = STATIONS[code]; kx = 111320 * math.cos(math.radians(s['lat'])); A = {}; lo, la = centro(code)
+    if not ruta_osm(code).exists(): return {}
+    for e in json.load(gzip.open(ruta_osm(code)))['elements']:
+        t = e.get('tags') or {}
+        if e['type'] != 'way' or not ('building' in t or 'building:part' in t): continue
+        p = [((q['lon'] - lo) * kx, (q['lat'] - la) * 111050) for q in e.get('geometry', []) if q]
+        if len(p) < 4: continue
+        p = Polygon(p); a = p.area; c = p.centroid
+        if math.hypot(c.x, c.y) > 800: continue
+        con = 'building:levels' in t or 'height' in t; k = (int(c.x > 0), int(c.y > 0)); v = A.setdefault(k, [0, 0])
+        if 'building' in t: v[0] += a
+        if con: v[1] += a if 'building' in t else .5 * a
+    return {k: (min(1, v[1] / v[0]) if v[0] else 1, v[0]) for k, v in A.items()}
+
+SOBRA = .82
 def catastro(code, tipo='BuildingPart'):
     """Cuatro teselas de 850 m. El servicio admite como mucho 1 km² por petición; bbox en metros UTM, E y N."""
     s = STATIONS[code]
     if s['city'] in FORAL: return
-    z = huso(s['lon']); E, N = a_utm(s['lon'], s['lat'], z)
+    z = huso(s['lon']); lo, la = centro(code); E, N = a_utm(lo, la, z); cobertura = cobertura_osm(code)
     for i in (0, 1):
         for j in (0, 1):
             f = ruta_catastro(code, tipo, i, j)
             if f.exists(): continue
+            c = cobertura.get((i, j), (1, 0))
+            if tipo == 'BuildingPart' and cobertura and (c[0] > SOBRA or c[1] < 2500): continue
             x, y = E - MARGEN + i * MARGEN, N - MARGEN + j * MARGEN
             t = time.time()
             for k in range(6):
@@ -120,7 +164,7 @@ def foral(code):
     [{"a": [anillos lon/lat], "p": plantas, "h": metros, "u": uso, "n": nombre}]."""
     s = STATIONS[code]; quien = FORAL.get(s['city']); f = ruta_foral(code)
     if not quien or f.exists(): return
-    E, N = a_utm(s['lon'], s['lat'], 30); L = []
+    E, N = a_utm(*centro(code), 30); L = []
     def anillos(rs): return [[[round(v, 8) for v in de_utm(x, y, 30)] for x, y, *_ in r] for r in rs]
     vistos = set()
     for i in range(4):
@@ -167,13 +211,16 @@ def foral(code):
                         if k in vistos: continue
                         vistos.add(k)
                         g1 = lambda e: (re.search(e, m, re.S) or [None, None])[1]
+                        # Uso con mayor porcentaje; si hay viviendas y tres plantas o más, es un edificio residencial.
+                        us = re.findall(r'CurrentUseValue/(\w+)"/>\s*<bu-base:percentage[^>]*>(\d+)', m); uso = max(us, key=lambda v: int(v[1]))[0] if us else g1(r'CurrentUseValue/(\w+)')
+                        if int(g1(r'numberOfDwellings[^>]*>(\d+)<') or 0) >= 2 and int(g1(r'numberOfFloorsAboveGround[^>]*>(\d+)<') or 0) >= 3: uso = 'collectiveResidence'
                         nom = re.search(r'<gn:language>spa</gn:language>.*?<gn:text>(.*?)</gn:text>', m.split('<bu-ext2d:buildingInfo>')[0], re.S)
                         for p in re.findall(r'<gml:Polygon.*?</gml:Polygon>|<gml:PolygonPatch.*?</gml:PolygonPatch>', m, re.S):
                             a = []
                             for r in re.findall(r'<gml:posList[^>]*>(.*?)</gml:posList>', p, re.S):
                                 v = list(map(float, r.split())); a.append([[v[z + 1], v[z]] for z in range(0, len(v), 2)])
                             L.append({'a': a, 'p': g1(r'numberOfFloorsAboveGround[^>]*>(\d+)<'), 'h': g1(r'heightAboveGround.*?<bu-base:value uom="m">([\d.]+)<'),
-                                      'u': g1(r'CurrentUseValue/(\w+)'), 'n': nom and nom[1]})
+                                      'u': uso, 'n': nom and nom[1]})
                 break
             time.sleep(1.5)
     guarda(f, json.dumps(L, ensure_ascii=False).encode())
@@ -201,9 +248,9 @@ def ruta_osm(code): return CACHE / 'osm' / (code + '.json.gz')
 def osm(code):
     f = ruta_osm(code)
     if f.exists(): return
-    s = STATIONS[code]; m = MARGEN + 60
-    dy, dx = m / 111050, m / (111320 * math.cos(math.radians(s['lat'])))
-    b = '%.6f,%.6f,%.6f,%.6f' % (s['lat'] - dy, s['lon'] - dx, s['lat'] + dy, s['lon'] + dx)
+    s = STATIONS[code]; m = MARGEN + 60; lo, la = centro(code)
+    dy, dx = m / 111050, m / (111320 * math.cos(math.radians(la)))
+    b = '%.6f,%.6f,%.6f,%.6f' % (la - dy, lo - dx, la + dy, lo + dx)
     # «out geom(bbox)» recortaría la geometría de las relaciones grandes; se piden enteras.
     q = CONSULTA.replace('geom({b})', 'geom').replace('{b}', b)
     t = time.time()
@@ -219,8 +266,31 @@ def osm(code):
     print(code, s['name'], 'osm', len(r) // 1024, 'KB', len(d['elements']), 'en', round(time.time() - t), 's', flush=True)
     time.sleep(6)
 
+def por_necesidad():
+    """Orden de descarga del Catastro: primero donde OSM deja más superficie sin altura, con peso para las grandes."""
+    L = []
+    for c in estaciones():
+        if STATIONS[c]['city'] in FORAL: continue
+        v = cobertura_osm(c); falta = sum((1 - a) * s for a, s in v.values() if a <= SOBRA); total = sum(s for a, s in v.values())
+        ciudad = STATIONS[c]['city']; L.append((-falta / max(1, total) * (2 if ciudad in ORDEN else 1) * (1 if STATIONS[c]['priority'] == 0 else .6), c, round(falta / max(1, total), 2)))
+    return sorted(L)
+
 if __name__ == '__main__':
     que, cods = sys.argv[1], sys.argv[2:] or estaciones()
+    if que == 'necesidad':
+        for p, c, f in por_necesidad(): print(c, STATIONS[c]['name'], f, {k: (round(a, 2), round(s)) for k, (a, s) in cobertura_osm(c).items()}, '' if ruta_osm(c).exists() else 'sin OSM')
+        sys.exit()
+    if que == 'catastro' and not sys.argv[2:]:       # la lista se rehace a cada paso: OSM se va bajando a la vez
+        hechas = set()
+        while True:
+            L = [c for _, c, _ in por_necesidad() if c not in hechas]
+            if not L: break
+            c = next((c for c in L if ruta_osm(c).exists()), None)
+            if c is None: time.sleep(60); continue
+            try: catastro(c)
+            except Exception as e: print('!!', c, repr(e)[:200], flush=True)
+            hechas.add(c)
+        cods = []
     for c in cods:
         try:
             if que == 'catastro': catastro(c)

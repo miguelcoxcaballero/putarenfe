@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "fecha": "2026-12-31",
+ "radio": 750,
+ "licencias": {
+  "catastro": {
+   "titulo": "Dirección General del Catastro · servicio INSPIRE de edificios",
+   "url": "https://www.catastro.hacienda.gob.es/webinspire/index.html",
+   "texto": "Datos de la Sede Electrónica del Catastro transformados: se funden volúmenes de igual altura y se simplifica la planta. Alturas deducidas del número de plantas sobre rasante."
+  },
+  "bizkaia": {
+   "titulo": "Diputación Foral de Bizkaia · Catastro (INSPIRE)",
+   "url": "https://geo.bizkaia.eus/",
+   "texto": "Plantas sobre rasante por edificio."
+  },
+  "gipuzkoa": {
+   "titulo": "Diputación Foral de Gipuzkoa · Catastro (INSPIRE)",
+   "url": "https://b5m.gipuzkoa.eus/",
+   "texto": "Altura y plantas por edificio. Reutilización libre citando la autoría."
+  },
+  "araba": {
+   "titulo": "Diputación Foral de Álava · Catastro (INSPIRE)",
+   "url": "https://geo.araba.eus/",
+   "texto": "Altura y plantas por edificio."
+  },
+  "navarra": {
+   "titulo": "Gobierno de Navarra · IDENA",
+   "url": "https://idena.navarra.es/",
+   "texto": "CC BY 4.0. Edificaciones con altura."
+  },
+  "osm": {
+   "titulo": "© OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "texto": "ODbL 1.0. Edificios sin dato catastral, alturas en metros, calles, vías, agua, parques, árboles y nombres."
+  }
+ },
+ "estaciones": {
+  "03216": {
+   "archivo": "03216.bin",
+   "ciudad": "vlc",
+   "nombre": "València-Joaquín Sorolla",
+   "bytes": 74097,
+   "edificios": 2567,
+   "vertices": 32800,
+   "reales": 96,
+   "realesSuperficie": 92,
+   "fuentes": {
+    "osm-plantas": 2470,
+    "estimada": 92,
+    "osm-altura": 5
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 2224,
+    "sembrados": 167
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 1,
+   "retirados": 16
+  },
+  "04040": {
+   "archivo": "04040.bin",
+   "ciudad": "zar",
+   "nombre": "Zaragoza Delicias",
+   "bytes": 29092,
+   "edificios": 355,
+   "vertices": 6323,
+   "reales": 61,
+   "realesSuperficie": 25,
+   "fuentes": {
+    "estimada": 137,
+    "osm-plantas": 217,
+    "osm-altura": 1
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 46,
+    "sembrados": 2954
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 8
+  },
+  "11511": {
+   "archivo": "11511.bin",
+   "ciudad": "don",
+   "nombre": "San Sebastián-Donostia",
+   "bytes": 40582,
+   "edificios": 1291,
+   "vertices": 10562,
+   "reales": 92,
+   "realesSuperficie": 90,
+   "fuentes": {
+    "osm-altura": 54,
+    "estimada": 106,
+    "foral-altura": 958,
+    "osm-plantas": 5,
+    "catastro": 168
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 318,
+    "sembrados": 2682
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 11
+  },
+  "13200": {
+   "archivo": "13200.bin",
+   "ciudad": "bil",
+   "nombre": "Bilbao-Intermod. Abando Indalecio Prieto",
+   "bytes": 44082,
+   "edificios": 1246,
+   "vertices": 13322,
+   "reales": 98,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "osm-altura": 5,
+    "osm-plantas": 14,
+    "catastro": 1204,
+    "estimada": 23
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1034,
+    "sembrados": 679
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 15
+  },
+  "51003": {
+   "archivo": "51003.bin",
+   "ciudad": "sev",
+   "nombre": "Sevilla-Santa Justa",
+   "bytes": 18359,
+   "edificios": 392,
+   "vertices": 3738,
+   "reales": 18,
+   "realesSuperficie": 22,
+   "fuentes": {
+    "estimada": 321,
+    "osm-plantas": 71
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 517,
+    "sembrados": 438
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 4
+  },
+  "54413": {
+   "archivo": "54413.bin",
+   "ciudad": "mal",
+   "nombre": "Málaga María Zambrano",
+   "bytes": 68195,
+   "edificios": 2553,
+   "vertices": 27964,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "osm-plantas": 2518,
+    "estimada": 34,
+    "osm-altura": 1
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1229,
+    "sembrados": 943
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 31
+  },
+  "60000": {
+   "archivo": "60000.bin",
+   "ciudad": "mad",
+   "nombre": "Madrid-Puerta de Atocha-Almudena Grandes",
+   "bytes": 75361,
+   "edificios": 3145,
+   "vertices": 33046,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "osm-plantas": 4,
+    "estimada": 30,
+    "catastro": 3101,
+    "osm-altura": 10
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1284,
+    "sembrados": 1510
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 27
+  },
+  "65000": {
+   "archivo": "65000.bin",
+   "ciudad": "vlc",
+   "nombre": "València-Estació del Nord",
+   "bytes": 76809,
+   "edificios": 2641,
+   "vertices": 35188,
+   "reales": 88,
+   "realesSuperficie": 69,
+   "fuentes": {
+    "osm-plantas": 2301,
+    "estimada": 316,
+    "osm-altura": 24
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1316,
+    "sembrados": 249
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 1,
+   "retirados": 17
+  },
+  "71801": {
+   "archivo": "71801.bin",
+   "ciudad": "bcn",
+   "nombre": "Barcelona-Sants",
+   "bytes": 82886,
+   "edificios": 3501,
+   "vertices": 36575,
+   "reales": 99,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "estimada": 38,
+    "catastro": 3381,
+    "osm-altura": 81,
+    "osm-plantas": 1
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1721,
+    "sembrados": 579
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 2,
+   "retirados": 13
+  },
+  "79400": {
+   "archivo": "79400.bin",
+   "ciudad": "bcn",
+   "nombre": "Barcelona Estació de França",
+   "bytes": 55169,
+   "edificios": 1714,
+   "vertices": 18246,
+   "reales": 94,
+   "realesSuperficie": 86,
+   "fuentes": {
+    "estimada": 103,
+    "osm-altura": 86,
+    "osm-plantas": 1525
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1200,
+    "sembrados": 1800
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 19
+  },
+  "18000": {
+   "archivo": "60000.bin",
+   "igual": "60000"
+  },
+  "54500": {
+   "archivo": "54413.bin",
+   "igual": "54413"
+  },
+  "05451": {
+   "archivo": "13200.bin",
+   "igual": "13200"
+  }
+ }
+}

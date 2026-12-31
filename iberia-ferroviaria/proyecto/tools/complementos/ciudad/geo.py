@@ -131,6 +131,7 @@ def foral(m):
             x = ROMANOS.search(o['e'] or ''); n = romano(x[1]) if x else 0
             if not n and not (h and h > 0): continue
         n = int(n or 0); h = float(h or 0)
+        if n and abs(h - 3 * n) < .1: h = 0        # Álava: 3 m por planta, sin medir; se aplica la regla común
         for p in ps: L += [(q, n, h, o.get('u'), o.get('n')) for q in _limpio(p)]
     return L
 
