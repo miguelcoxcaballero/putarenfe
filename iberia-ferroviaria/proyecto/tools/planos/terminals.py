@@ -3,6 +3,7 @@
 from geometry import Scene
 from railplan import Plan, island, side
 from references import wiki
+from vialia import completar_malaga
 
 PLANS = {
     "79400": Plan(
@@ -318,6 +319,7 @@ def malaga(code, clip):
     for x in (-28.6, -15.1):
         p.feature("escalator", "Acceso a Cercanías", x, 112, 3.8, 21, "N1", to="P0")
     p.feature("lift", "Ascensor de Cercanías", -22, 104, 3.5, 3.5, "N1", to="P0")
+    completar_malaga(p)
     return p
 
 
