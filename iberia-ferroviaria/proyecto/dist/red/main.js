@@ -380,7 +380,7 @@ class Iberia{
     this.focus=focus;this.focusedUnit=focus.unit||null;
     sheet.className='sheet panel-'+p.kind+(cover?' cover':'')+(editing?' editing':'')+(this.expanded?' expanded':'');
     sheet.hidden=false;sheet.setAttribute('aria-label',title);
-    sheet.innerHTML=`<header class="panel-header">
+    sheet.innerHTML=`<button class="sheet-grip" title="${this.expanded?'Reducir':'Ampliar'} ficha" aria-label="${this.expanded?'Reducir':'Ampliar'} ficha" data-do="expand" aria-expanded="${!!this.expanded}"></button><header class="panel-header">
       ${this.history.length?ib('back','Atrás','arrow-left','','before small'):''}<h2>${overline?'<small>'+esc(overline)+'</small>':''}${esc(title)}</h2>
       ${head}
       ${ib('fold',this.folded?'Abrir ficha':'Recoger ficha',this.folded?'chevron-up':'chevron-down','','sheet-handle small')}
@@ -618,6 +618,7 @@ class Iberia{
     document.addEventListener('click',e=>{
       if(this.viewer)return;
       if(!e.target.closest?.('#floater,[data-do=speeds]'))this.closeFloat();
+      if(e.target.closest?.('.sheet-grip')&&now()<(this.afterDrag||0))return;
       const el=e.target.closest?.('[data-do]');
       if(el&&!el.disabled&&!el.closest('[inert]')){
         this.run(()=>this.do(el.dataset.do,el.dataset.id||'',el));return;
@@ -626,6 +627,29 @@ class Iberia{
     });
     document.addEventListener('pointerdown',e=>{
       this.downOnScrim=e.target.dataset?.bg==='close';
+      if(small()&&innerHeight>490&&e.isPrimary&&e.button===0&&this.page&&!this.viewer
+        &&e.target.closest?.('#sheet .sheet-grip,#sheet .panel-header')&&!e.target.closest?.('.panel-header button')){
+        const el=e.target.closest('.sheet-grip,.panel-header');
+        const y=e.clientY;
+        el.setPointerCapture(e.pointerId);
+        const release=ev=>{
+          el.removeEventListener('pointerup',release);
+          el.removeEventListener('pointercancel',release);
+          const dy=ev.clientY-y;
+          if(ev.type==='pointercancel'||Math.abs(dy)<27||!el.isConnected)return;
+          this.afterDrag=now()+260;
+          if(dy<0){
+            this.expanded=!this.folded||dy<-130;
+            this.folded=false;
+          }else{
+            this.folded=!this.expanded||dy>130;
+            this.expanded=false;
+          }
+          this.run(()=>this.render());
+        };
+        el.addEventListener('pointerup',release);
+        el.addEventListener('pointercancel',release);
+      }
       if(!this.viewer&&!e.target.closest?.('.finder'))places.closeSearch?.(this);
     });
     for(const name of ['input','change'])document.addEventListener(name,e=>{
