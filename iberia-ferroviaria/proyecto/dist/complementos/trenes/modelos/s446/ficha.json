@@ -35,6 +35,7 @@
   "Referencias visuales en docs/train-photo-credits.md"
  ],
  "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. Captación mediante dos pantógrafos situados en la cubierta del remolque central.",
+ "de_pie": 519,
  "ancho_via": 1668,
  "vmax": 100,
  "ejes": 12,
@@ -865,7 +866,7 @@
    },
    "plazas": 80,
    "triangulos": {
-    "cerca": 77837,
+    "cerca": 77877,
     "medio": 3862,
     "lejano": 394
    }
@@ -1847,6 +1848,5 @@
    "diferencia": 0.0,
    "fuente": "https://www.renfe.com/es/es/cercanias/cercanias-madrid/rodajes/unidad-446"
   }
- ],
- "de_pie": 519
+ ]
 }

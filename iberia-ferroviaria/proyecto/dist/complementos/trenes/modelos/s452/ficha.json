@@ -47,6 +47,7 @@
   "Referencias visuales en docs/train-photo-credits.md"
  ],
  "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. El reparto de los dos coches de dos pisos, anchura, altura y 250 plazas sentadas son hipótesis visuales. Alstom anuncia más de 900 plazas totales y doce puertas por costado.",
+ "de_pie": 677,
  "ancho_via": 1668,
  "vmax": 140,
  "ejes": 14,
@@ -827,7 +828,7 @@
    },
    "plazas": 35,
    "triangulos": {
-    "cerca": 73942,
+    "cerca": 73998,
     "medio": 4446,
     "lejano": 570
    }
@@ -2323,6 +2324,5 @@
    "diferencia": 0.0,
    "fuente": "https://www.alstom.com/es/press-releases-news/2021/3/alstom-fabricara-152-trenes-de-cercanias-xtrapolis-de-gran-capacidad"
   }
- ],
- "de_pie": 677
+ ]
 }

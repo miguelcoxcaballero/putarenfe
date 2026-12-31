@@ -33,6 +33,7 @@
   "Referencias visuales en docs/train-photo-credits.md"
  ],
  "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. Un pantógrafo y un bogie motor por coche. Las dimensiones de la serie 3600 son estimadas.",
+ "de_pie": 145,
  "ancho_via": 1000,
  "vmax": 100,
  "ejes": 8,
@@ -793,7 +794,7 @@
    },
    "plazas": 49,
    "triangulos": {
-    "cerca": 61704,
+    "cerca": 61738,
     "medio": 3304,
     "lejano": 366
    }
@@ -1551,7 +1552,7 @@
    },
    "plazas": 50,
    "triangulos": {
-    "cerca": 61972,
+    "cerca": 62006,
     "medio": 3304,
     "lejano": 366
    }
@@ -1923,6 +1924,5 @@
   1280
  ],
  "largo_total": 34.8,
- "exactitud": [],
- "de_pie": 145
+ "exactitud": []
 }

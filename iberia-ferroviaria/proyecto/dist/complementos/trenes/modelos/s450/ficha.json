@@ -49,6 +49,7 @@
   "Referencias visuales en docs/train-photo-credits.md"
  ],
  "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. Para las plazas se toma el reparto por pisos de la sección Equipos de la ficha del operador, 76+52 en la motriz y 96+92 en el remolque. La sección Prestaciones menciona otra configuración.",
+ "de_pie": 836,
  "ancho_via": 1668,
  "vmax": 140,
  "ejes": 24,
@@ -835,7 +836,7 @@
    "plazas_sup": 52,
    "plazas": 128,
    "triangulos": {
-    "cerca": 90154,
+    "cerca": 90898,
     "medio": 5222,
     "lejano": 428
    }
@@ -1337,7 +1338,7 @@
    "plazas_sup": 92,
    "plazas": 188,
    "triangulos": {
-    "cerca": 81970,
+    "cerca": 81967,
     "medio": 2255,
     "lejano": 154
    }
@@ -1739,6 +1740,5 @@
    "diferencia": 0.0,
    "fuente": "https://www.renfe.com/es/es/cercanias/cercanias-madrid/rodajes/unidad-450"
   }
- ],
- "de_pie": 836
+ ]
 }
