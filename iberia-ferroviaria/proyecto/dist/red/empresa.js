@@ -105,8 +105,8 @@ function finances(g,p){
     blocks.push(`<div class="metrics">${metric('Tesorería',s.unlimited?'Ilimitada':money(s.cash),'Saldo disponible')}\n${metric('Deuda',money(s.debt),'Tipo anual · '+pct(interestRate(s),1))}
       ${metric('Resultado diario',signed(forecast),'Estimación operativa',signClass(forecast))}${metric('Pagos por obras',money(beta),'Próximos 30 días')}</div>`);
     blocks.push(`<div>${sub(initial(date(s.date,'month')),'<span class="tag">En curso</span>')}\n${statement(r)}</div>`);
-    if(!s.unlimited)blocks.push(`<div>${pair('Dividendo al Estado previsto',money(dividendDue(s,s.date.slice(0,4))))}</div>
-      ${blurb('El 1 de enero el Estado retira el '+pct(DIVIDEND)+' del beneficio anual que no hayas invertido en obras, trenes o estaciones.','landmark')}`);
+    if(!s.unlimited)blocks.push(`<div>${pair('Dividendo al Estado previsto',cash(dividendDue(s,s.date.slice(0,4)),2))}</div>
+      ${blurb('El 1 de enero el Estado retira el '+pct(DIVIDEND)+' del beneficio anual que no hayas invertido en obras, trenes o estaciones. No toca la caja que cubre tu deuda.','landmark')}`);
     blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${r.teu?pair('Mercancías',num(r.tonnes)+' t · '+num(r.teu)+' TEU'):''}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}
       ${pair('Kilómetros recorridos',distanceLabel(r.trainKm,0))}${pair('Satisfacción',num(s.satisfaction,1)+' / 100')}\n${pair('Viajeros desde el inicio',num(s.all.riders))}</div>`);
   }else if(tab==='reports'){

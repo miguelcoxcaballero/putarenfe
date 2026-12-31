@@ -47,7 +47,7 @@ export function localHall(layout){
 }
 // The Delicias concourses hang inside the train shed, so a view square to any
 // of them starts indoors. This is the south front from Avenida de Navarra.
-const fronts={'04040':[[-150,12,250],[-50,17,110],50],
+const fronts={'04040':[[-150,12,250],[-56,18,193],50],
   // Abando: the gallery on Plaza Circular stands in front of the stained glass.
   '13200':[[-66,9,-243],[-21,8.5,-206],50]};
 function platformNear(layout,t){
@@ -60,7 +60,8 @@ function platformNear(layout,t){
 // or on the wrong side of a partition.
 const cameras={
   '60000':{hall:'vestibulo',security:'control',facade:'fachada',platforms:'vista-anden'},
-  '71801':{hall:'corredor',security:'control',facade:'paisos-catalans',platforms:'anden-7-8'},
+  // The first survey view of Sants now looks from inside a block of the city.
+  '71801':{home:'paisos-catalans',hall:'corredor',security:'control',facade:'paisos-catalans',platforms:'anden-7-8'},
   '17000':{hall:'pasillo',security:'embarque',facade:'entrada',platforms:'alta-velocidad'},
   '04040':{hall:'entre-escaleras',facade:'sur',platforms:'anden'},
   '51003':{hall:'vestibulo',facade:'portada',platforms:'via'},
@@ -406,7 +407,9 @@ export class Navigation {
     const trackLevel=layout.levels.find(l=>l.tracks.length);
     let next,level=this.level,roof=false,walk=false,room=null,item=null,selection=null,inside=null,aboard=null;
     if(name==='home'){
-      if(this.model.building?.views?.length)name='view';
+      if(this.model.building?.views?.length){
+        name='view';detail={id:cameras[layout.id]?.home,...detail};
+      }
       else if(hall?.style==='atocha-historic')name='facade';
       // Open on the building itself. A plan without its roof says nothing to
       // someone who has not yet seen the station; it stays under «Sección».

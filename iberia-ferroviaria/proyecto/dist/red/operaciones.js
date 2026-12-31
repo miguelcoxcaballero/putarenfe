@@ -64,7 +64,9 @@ function market(line,plan,cat,s){
       const local=km<65;
       const speed=(km/min)*60;
       const rate=clamp(price/fareFor(m,plan.km),.25,40);
-      const quality=clamp((min<28?1.06:Math.pow(speed/(local?66:132),.43)),.45,1.62);
+      // Fuera de Cercanías el tiempo de viaje pesa más. Es lo que devuelve lo
+      // invertido en una vía nueva.
+      const quality=clamp((min<28?1.06:Math.pow(speed/(local?66:132),local?.43:.75)),.45,1.62);
       const frequent=(departuresOf(line).length+departuresOf(line,true).length)*.5;
       const freq=clamp((frequent/(local?11:5))**.41,.2,1.92);
       // Sin suelo: a cinco veces la tarifa habitual ya no viaja casi nadie.

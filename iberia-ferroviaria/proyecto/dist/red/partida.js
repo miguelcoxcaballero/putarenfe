@@ -113,10 +113,11 @@ export const liabilityLimit=s=>s.unlimited?1e10:Math.max(1100,Math.min(4500,1600
 export const insolvent=s=>!s.unlimited&&s.cash<0&&s.debt>=liabilityLimit(s)-1;
 export const workPayments=s=>s.jobs.filter(j=>!j.done&&!j.paused).reduce((a,j)=>a+(j.cost-j.paid)*Math.min(1,30.4375/Math.max(1,j.remaining)),0);
 // Ten fe es pública. Cada 1 de enero el Estado retira parte del beneficio
-// del año anterior que no se ha invertido en obras, trenes ni estaciones.
+// del año anterior que no se ha invertido en obras, trenes ni estaciones. No
+// toca el dinero que hace falta para devolver los préstamos.
 export const DIVIDEND=.7;
-export const dividendDue=(s,year)=>s.unlimited?0:Math.max(0,DIVIDEND*s.reports.filter(r=>r.month.startsWith(year))
-  .reduce((n,r)=>n+r.profit-r.invested,s.date.startsWith(year)?s.month.income-s.month.expenses-s.month.invested:0));
+export const dividendDue=(s,year)=>s.unlimited?0:Math.max(0,Math.min(s.cash-s.debt,DIVIDEND*s.reports.filter(r=>r.month.startsWith(year))
+  .reduce((n,r)=>n+r.profit-r.invested,s.date.startsWith(year)?s.month.income-s.month.expenses-s.month.invested:0)));
 export const fundingLeft=s=>s.jobs.filter(j=>!j.done).reduce((a,j)=>a+j.cost-j.paid,0);
 function constructionPace(job,speed=1){
   const was=job.pace||1;
@@ -630,7 +631,7 @@ export class Simulation{
     return this.purposeMonth(record);
   }
   dividend(year){
-    const s=this.s,amount=Math.min(dividendDue(s,year),s.cash);
+    const s=this.s,amount=dividendDue(s,year);
     if(amount<5)return;
     s.cash-=amount;s.month.finances-=amount;entry(s,'finance',-amount,'Dividendo al Estado de '+year);
     publish(s,{title:'El Estado cobra '+money(amount)+' de dividendo de ten fe',section:'Economía',topic:'Presupuestos',weight:2,
