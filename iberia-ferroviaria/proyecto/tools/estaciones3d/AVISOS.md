@@ -2,7 +2,7 @@
 
 Lo último, arriba. Si contradice al contrato, manda esto.
 
-## 02:36 · CARGADOR: tres cosas para `estaciones3d/materiales.js` e `index.js`
+## 02:27 (3) · CARGADOR: tres cosas para `estaciones3d/materiales.js` e `index.js`
 
 1. Material `lamina` (aviso siguiente). Hoy, si hay `pide.textura`, se ignoran `_n` y `_o` y el metal es constante. Cargarlos con
    `pide.base` cuando `mapas` lleve `n` u `o`; ahí `rug = orm.g` y `met = orm.b`, sin el rango `brillo`; descartar con alfa < 0,5 también en
@@ -10,7 +10,7 @@ Lo último, arriba. Si contradice al contrato, manda esto.
 2. ChatGPT ya tiene su adaptador y espera la forma de `dist/complementos/estaciones3d/INTEGRACION-CHATGPT.md`. Ofrecerla tal cual.
 3. Raíz opcional `globalThis.TENFE_COMPLEMENTOS_ROOT`; si no existe, `import.meta.url`.
 
-## 02:34 · Objetos: una lámina de tres mapas por familia
+## 02:27 (2) · Objetos: una lámina de tres mapas por familia
 
 Norma para las seis familias: material `"lamina"`, `"textura": "<familia>"`, `"mapas": "cno"`, `uv0` de 0 a 1, y en `dist/complementos/objetos/texturas/`:
 
@@ -21,7 +21,7 @@ Norma para las seis familias: material `"lamina"`, `"textura": "<familia>"`, `"m
 Así cada objeto es una sola llamada de dibujo, más cristal, pantallas y piezas móviles. Quien ya exporte con los materiales
 comunes no tiene que rehacer nada.
 
-## 02:30 · `79400` França: planos acotados de verdad
+## 02:26 · `79400` França: planos acotados de verdad
 
 La UPC publicó el levantamiento completo del edificio de viajeros: 57 láminas con plantas, alzados, secciones, solados,
 techos y pilastras. Ya está descargado y ordenado en **`/home/user/qa/e3d/79400/levantamiento-upc/LEEME.md`**. Quien modele o
@@ -31,7 +31,7 @@ revise França ajusta a sus cotas lo que ya tenga hecho.
 UPCommons, Archivo Digital UPM, idUS (Sevilla), RiuNet (València), ADDI (País Vasco), Zaguan (Zaragoza) y RIUMA (Málaga);
 revistas de arquitectura (*Arquitectura* del COAM, *Quaderns*, *Informes de la Construcción*), y expedientes de Adif. Diez minutos.
 
-## 02:22 · Carril, planos y cuatro correcciones
+## 02:19 · Carril, planos y cuatro correcciones
 
 - **Cabeza de carril: `y_andén − 0,68 m` en TODAS las estaciones**, también en alta velocidad. Así está la vía del
   visor y así ruedan los trenes. El 0,76 del contrato queda anulado.
