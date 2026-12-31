@@ -1,0 +1,167 @@
+{
+ "ten-fe": {
+  "ancho": 2.582,
+  "epoca": "todas",
+  "uso": "Nombre de la compañía"
+ },
+ "galleta": {
+  "ancho": 1.0,
+  "epoca": "nueva",
+  "uso": "Emblema de la compañía (el del juego), desde 2027"
+ },
+ "emblema-f": {
+  "ancho": 1.0,
+  "epoca": "nueva",
+  "uso": "Emblema redondo alternativo con la efe"
+ },
+ "emblema-cercanias": {
+  "ancho": 1.0,
+  "epoca": "nueva",
+  "uso": "Marca de Cercanías"
+ },
+ "emblemas-testero": {
+  "ancho": 1.94,
+  "epoca": "nueva",
+  "uso": "Pareja de emblemas del testero de Cercanías de 2027"
+ },
+ "ave": {
+  "ancho": 3.74,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "ave-antigua": {
+  "ancho": 2.038,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "avlo": {
+  "ancho": 1.903,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "avlo-recto": {
+  "ancho": 2.602,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "avlo-antigua": {
+  "ancho": 2.406,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "avlo-baja": {
+  "ancho": 1.966,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "avlo-sube": {
+  "ancho": 1.933,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "avant": {
+  "ancho": 4.417,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "avant-antigua": {
+  "ancho": 3.822,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "intercity": {
+  "ancho": 5.604,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "intercity-antigua": {
+  "ancho": 4.1,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "regional": {
+  "ancho": 5.584,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "regional-antigua": {
+  "ancho": 4.149,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "media-distancia-antigua": {
+  "ancho": 9.632,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "cercanias": {
+  "ancho": 5.657,
+  "epoca": "nueva",
+  "uso": "Rótulo de producto"
+ },
+ "cercanias-antigua": {
+  "ancho": 6.082,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "alvia-antigua": {
+  "ancho": 2.824,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "euromed-antigua": {
+  "ancho": 5.696,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "rodalies-antigua": {
+  "ancho": 5.119,
+  "epoca": "antigua",
+  "uso": "Rótulo de producto"
+ },
+ "picto-pmr": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-bici": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-silencio": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-wifi": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-familia": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-cafeteria": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-camara": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-clase-1": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ },
+ "picto-clase-2": {
+  "ancho": 1,
+  "epoca": "todas",
+  "uso": "Pictograma"
+ }
+}
