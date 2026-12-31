@@ -338,7 +338,10 @@ async function session(browser,mobile=false){
       return viewer.info();
     };
   });
-  const click=selector=>page.locator(selector).first().click();
+  const click=selector=>{
+    if(process.env.UI_TEST_TRACE)console.log('Pulsar',selector);
+    return page.locator(selector).first().click();
+  };
   const action=(a,suffix='')=>click('[data-action="'+a+'"]'+suffix);
   const ready=async()=>{
     await page.evaluate(async()=>{await viewer.ready;await document.fonts.ready});
@@ -589,7 +592,8 @@ async function journey(browser){
   await action('journey');
   await page.waitForFunction(()=>!viewer.journey.active);
   await click('[data-shot=salon]');
-  assert.match(await page.evaluate(()=>viewer.status.inside.name),/^Salón/);
+  assert.equal(await page.evaluate(()=>viewer.status.inside.id),'salon');
+  assert(await page.evaluate(()=>viewer.status.aboard?.max>1));
   await action('aboard-next');
   assert.equal(await page.evaluate(()=>viewer.status.aboard.value),1);
   await check('salon');
@@ -608,6 +612,47 @@ async function journey(browser){
   await page.keyboard.press('Escape');
   await action('back');await finish();
   console.log(`${suffix}. Cabina, dos ventanillas, viaje, salón y 36 TEU en la S-253 correctos.`);
+}
+async function stationDoor(browser){
+  const {page,action,open,finish,check}=await session(browser);
+  const departures=[{id:'door',platform:'3',dep:652,origin:'Madrid',destination:'Barcelona',
+    first:true,model:'s103',number:'103',product:'AVE',occupancy:.39}];
+  const info=await open({station:'60000',date:renewed,minute:640,departures,engine:suffix,quality,focus:'train'});
+  assert.equal(info.engine,suffix);
+  await page.waitForFunction(()=>viewer.model.fleet.items.some(i=>i.row.id==='door'&&i.aperture>.89));
+  const coach=await page.evaluate(async()=>{
+    const {Paths}=await import('./estaciones/paths.js');
+    const paths=new Paths(viewer.layout,viewer.model);
+    const item=viewer.model.fleet.items.find(i=>i.row.id==='door'),t=item.group;
+    const open=t.userData.posicionesPuertas(item.side),level=viewer.layout.byId.get(item.level);
+    const sign=item.side==='derecho'?1:-1;
+    const x=t.position.x+sign*(item.stock.v.width/2+1.31);
+    for(const door of open){
+      const z=t.position.z+door.z;
+      if(!door.salon?.ruta||!paths.surface(level,x,z))continue;
+      const landing={x,y:level.y+1.697,z,yaw:sign*Math.PI*.5,tilt:.1,range:0};
+      viewer.focus('walk',{level,landing},true);
+      if(viewer.status.connection?.board)return door.coche;
+    }
+    return null;
+  });
+  assert(coach,'Ningún acceso al coche desemboca en el andén');
+  await check('subir');
+  await action('transfer');
+  assert(await page.evaluate(()=>viewer.status.entered));
+  assert.equal(await page.evaluate(()=>viewer.status.inside?.id),'vestibulo');
+  await check('umbral');
+  await action('car-room');
+  assert(await page.evaluate(()=>viewer.status.aboard?.max>1));
+  await action('aboard-next');
+  assert.equal(await page.evaluate(()=>viewer.status.aboard.value),1);
+  await action('car-window');
+  assert.equal(await page.evaluate(()=>viewer.status.aboard.car),coach);
+  await check('coche');
+  await action('car-platform');
+  assert(await page.evaluate(()=>viewer.status.walk&&!viewer.status.entered));
+  await action('back');await finish();
+  console.log(`${suffix}. Acceso desde el andén al coche ${coach}, pasillo, ventanilla y regreso correctos.`);
 }
 async function routeJourney(browser){
   const {page,action,open,finish,check,expectCall}=await session(browser);
@@ -713,6 +758,8 @@ try{
     console.log('Adaptador de edificios y cámaras correcto.');
   }else if(process.argv.includes('--journey')){
     await journey(browser);
+  }else if(process.argv.includes('--boarding')){
+    await stationDoor(browser);
   }else if(process.argv.includes('--axis')){
     await routeJourney(browser);
   }else{

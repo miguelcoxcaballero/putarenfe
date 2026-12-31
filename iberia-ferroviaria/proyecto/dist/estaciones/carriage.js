@@ -84,7 +84,9 @@ export function movingViews(item,arrival){
     views.find(v=>v.id==='cabina');
   const out=[];
   if(cab)out.push(cab);
-  for(const v of views)if(!v.id.startsWith('cabina'))out.push(v);
+  const salon=views.find(v=>v.id==='salon');
+  if(salon)out.push(salon);
+  for(const v of views)if(v!==salon&&!v.id.startsWith('cabina'))out.push(v);
   const {z0,z1}=item.track;
   // Disable on-board views as their car leaves the represented track. The
   // studio still exposes every cabin fitted to that train.

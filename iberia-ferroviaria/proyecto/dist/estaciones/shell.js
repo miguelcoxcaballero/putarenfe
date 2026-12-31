@@ -773,6 +773,7 @@ export function createShell(root,route,studio,signal){
       const journey=[options.number&&'Tren '+uiText(options.number),od].filter(Boolean).join(' · ');
       const riders=Number.isFinite(options.onboard)?format(Math.max(0,Math.round(options.onboard)))+' a bordo':'';
       const freight=model?.train?.userData?.teu;
+      const seating=model?.train?.userData?.aforo?.();
       const capacity=freight?.capacidad??((n-1)*3);
       const current=freight?.usados??options.teu??Math.round(capacity*(options.occupancy??1));
       const tonnage=Number.isFinite(options.tonnes)&&(!freight||options.teu===current)?' · '+format(options.tonnes)+' t':'';
@@ -791,6 +792,8 @@ export function createShell(root,route,studio,signal){
         `<div class="drawer-body"><h3>${esc(displayedProduct(options.product,options.date))}</h3>
         ${journey?'<p>'+journey+'</p>':''}
         ${trip?'<p>'+trip+'</p>':''}
+        ${!v.freight&&seating?.capacidad?`<p>${format(seating.plazas)} plazas sentadas${seating.dePie?' y '+format(seating.dePie)+' de pie':''}.
+        ${seating.dePie&&occupancy!=null?'En este trayecto se representan '+format(seating.sentados)+' viajeros sentados y '+format(seating.enPie)+' de pie.':''}</p>`:''}
         ${v.freight?'<p>Un TEU equivale a un contenedor de 20 pies. Cada plataforma admite tres. El cambio de carga en esta vista no altera el servicio.</p>':''}
         ${model?.journey?.active?model.journey.clock?
           '<h3>Viaje simulado · '+format(model.journey.km)+' km</h3><p>El itinerario, las paradas y las estructuras siguen la red del juego. Los edificios de estación se incorporan al acercarse a una vía compatible. En los demás casos se representa un andén de referencia. El relieve, la vegetación y las bocas de túnel son recreaciones. La vía elegida, la velocidad y el reloj de esta visita no modifican la partida.</p>'+

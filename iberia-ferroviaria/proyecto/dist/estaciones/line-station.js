@@ -10,6 +10,7 @@ import {loadBuilding} from './estacion3d.js';
 import {journeyStation} from './architecture.js';
 import {selectiveDrawing} from './visibility.js';
 import {passingMap} from './urban.js';
+import {bench,bin,shortName,signBox} from './infrastructure.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const parts=['base','cover','rails','services'];
@@ -129,6 +130,37 @@ function envelope(site,axis,bounds){
   };
 }
 
+// Keep the real placement of signs, benches and buffers even though a
+// passing train does not load their full independent animation controllers.
+function platformFittings(b,layout,site,objects){
+  const seats=[],name=shortName(layout.name);
+  for(const q of objects){
+    const {x,y,z,id,giro}=q;
+    if(Math.abs(x-site.x)>39||Math.abs(z-site.z)>425)continue;
+    if(id==='banco-anden'){
+      bench(b,x,y,z,giro,4,0x535f64);
+      seats.push(q);
+    }else if(id==='papelera')bin(b,x,y,z);
+    else if(id==='monitor-colgado'){
+      const via=q.datos?.via;
+      const label=via?'Vía '+via+'    ·    '+name:name;
+      signBox(b,x,y-.424,z,2.214,.53,label,giro,{bg:'#173952',fg:'#ffffff',band:'#71cba9',weight:700},true);
+    }else if(id==='topera'){
+      b.at(x,y,z,giro,()=>{
+        for(const s of [-1,1]){
+          const a=s*.718;
+          b.box(a,.511,-.21,.19,1.08,.237,0x634f46,'steel');
+          b.beam([a,.037,-.932],[a,.96,-.236],.17,.191,0x675651,'steel');
+          b.box(a,.937,.18,.33,.32,.239,0x383c3d,'steel');
+        }
+        b.box(0,.944,-.074,2.38,.389,.24,0xb33629,'paint');
+        for(let i=-1;i<=1;i++)b.box(i*.853,.944,.048,.399,.358,.028,0xe0dcd2,'paint');
+      });
+    }
+  }
+  return seats;
+}
+
 async function prepare(stop,axis,profile,master,settings,signal){
   const {layout}=await resolveStation({station:stop.plan},signal);
   const site=stopPosition(layout,stop,axis,profile);
@@ -149,7 +181,11 @@ async function prepare(stop,axis,profile,master,settings,signal){
   };
   try{
     const flags=settings.extensions||{};
-    const extra={issue:settings.onExtensionIssue,objetos:{}};
+    const objects=[];
+    const extra={issue:settings.onExtensionIssue,travellingLevel:site.level,objetos:{recoger(o,places){
+      if(String(o.nivel)!==site.level)return;
+      for(const p of places)objects.push({...p,id:o.id,datos:o.datos});
+    }}};
     if(flags.estaciones3d!==false){
       const pack=await import('../complementos/estaciones3d/index.js');
       extra.cargarEstacion3d=args=>pack.cargarEstacion3d({...args,nivel:0});
@@ -165,6 +201,7 @@ async function prepare(stop,axis,profile,master,settings,signal){
     model=journeyStation(layout,look,options,extra);
     const apron=new Batch(look,'Explanada de '+layout.name);
     forecourt(apron,layout,site);
+    const benches=platformFittings(apron,layout,site,objects);
     model.group.add(apron.finish());
     const datum=site.y-.568;
     const streets=passingMap(layout,datum);
@@ -192,7 +229,7 @@ async function prepare(stop,axis,profile,master,settings,signal){
     if(flags.personas!==false){
       import('../complementos/personas/index.js').then(({Crowd})=>{
         if(signal.aborted)return;
-        crowd=new Crowd(layout,look,{fleet:loading.fleet,options,benches:[],sombras:false});
+        crowd=new Crowd(layout,look,{fleet:loading.fleet,options,benches,sombras:false});
         crowd.maxDistance=master.software?63:132;
         crowd.level=level;model.group.add(crowd.group);
       }).catch(e=>{if(!signal.aborted)extra.issue?.('viajeros-trayecto',e)});

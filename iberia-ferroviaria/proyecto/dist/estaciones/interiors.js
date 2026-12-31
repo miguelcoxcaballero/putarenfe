@@ -458,7 +458,7 @@ function taxi(b,w,d,r){
   const width=Math.max(2.431,w),bus=r.kind==='bus';
   b.floor(0,.023,0,width,d,0x777c7d,'paint');
   const label=bus?'BUS':'TAXI';
-  const asset=({bcn:'taxi-barcelona',mad:'taxi-madrid',sev:'taxi-sevilla'})[b.cityCode];
+  const asset=({bcn:'taxi-barcelona',mad:'taxi-madrid',sev:'taxi-sevilla',vlc:'taxi-valencia',bil:'taxi-bilbao'})[b.cityCode];
   centers(-width*.5,width*.5,bus?7.53:5.48,(x,step,i,n)=>{
     b.floorLabel(x,.036,0,Math.min(step*.73,4.54),Math.min(d*.423,1.28),label,
       {bg:'#62696c',fg:'#fae29c',fontSize:.661});
@@ -507,6 +507,8 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
   const skip={gate:'torno-paso',check:'escaner-equipajes',ticket:'expendedora-tenfe',info:'mostrador-info',
     escalator:'escalera-mecanica',lift:'ascensor'};
   for(const f of level.features){
+    if(extra.travelling&&baked&&(extra.travellingLevel!==level.id||
+        !['escalator','stairs','lift','gate'].includes(f.kind)))continue;
     const automatic=code==='60000'&&(['garden','gate','lift','check','taxi'].includes(f.kind)||f.ramp);
     if(!automatic&&manual?.has(f.ramp?'rampa-mecanica':skip[f.kind]))continue;
     if(baked){

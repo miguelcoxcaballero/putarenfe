@@ -18,6 +18,11 @@ export class Conducta{
     for(const l of layout.levels){
       const ref={y:l.y,level:l,suelo:l.y+.012};
       this.quita=[];                         // sitios ocupados: nadie se planta encima de otro
+      if(fleet?.boardingPlatform){
+        const target=fleet.boardingPlatform;
+        if(l.id===target.level)for(const p of l.platforms)if(abs(p.x-target.x)<39)this.anden(ref,p);
+        continue;
+      }
       for(const f of l.features){
         if(f.kind==='check')this.control(ref,f);
         else if(f.kind==='gate')this.tornos(ref,f);
@@ -90,7 +95,7 @@ export class Conducta{
   }
   vestibulo(ref,h,orden){
     const {r,v}=this,l=ref.level,y=ref.suelo,area=h.w*h.d,lado=h.style==='atocha-historic';
-    const n=clamp(round(area/(this.detalle?205:560)),2,this.detalle?44:15);
+    const n=clamp(round(area/(this.detalle?143:382)),2,this.detalle?72:22);
     const punto=(m=.42)=>{
       for(let k=0;k<26;k++){
         let x=(r()-.5)*h.w*m*2,z=(r()-.5)*h.d*m*2;

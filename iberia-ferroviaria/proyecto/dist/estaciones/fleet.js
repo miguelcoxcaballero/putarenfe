@@ -211,6 +211,16 @@ export class Fleet {
     freeTrain(selected.group,this.look);
     selected.group=object;
   }
+  reduce(entry){
+    if(!entry.group.userData.addon)return;
+    const body=makeTrain(this.look,entry.stock,this.look.detailed?1:0);
+    body.position.copy(entry.group.position);
+    body.userData.entry=entry;body.visible=entry.group.visible;
+    this.group.add(body);freeTrain(entry.group,this.look);
+    entry.group=body;
+    for(const k of ['puertasReales','cotaPuertas','aperture','side','passengerLoad','previousZ'])delete entry[k];
+    this.look.invalidate();
+  }
   async loadDetail(selected){
     if(!this.cargarTren||selected.group.userData.addon||this.pending.has(selected.key)||
       this.unavailable.has(selected.stock.v.model))return;
@@ -222,7 +232,7 @@ export class Fleet {
         tension:row.tension??row.track?.tension??row.track?.voltage,
         destino:row.destination,linea:String(row.linea||row.line?.name||row.line?.id||
           (typeof row.line==='string'?row.line:'')||row.local&&/^([CR][A-Z]?\d+)\b/.exec(row.product)?.[1]||''),
-        fecha:this.date,coches:stock.count,ancho:stock.v.gauge,calidad:this.look.software?1:2,look:this.look});
+        fecha:this.date,coches:stock.count,ancho:stock.v.gauge,calidad:this.look.detailed&&!this.look.software?2:1,look:this.look});
       if(!group?.isObject3D){this.unavailable.add(stock.v.model);return}
       group.userData.addon=true;
       const item=this.items.find(t=>t.key===key);
@@ -241,22 +251,33 @@ export class Fleet {
       item.group=group;
       this.look.invalidate();
     }catch(error){this.unavailable.add(stock.v.model);this.issue?.('trenes',error)}
-    finally{this.pending.delete(key)}
+    finally{this.pending.delete(key);this.lastProbe.x=1e6}
   }
   tryNearby(camera){
     if(!this.cargarTren||!camera||this.pending.size)return;
     const eye=camera.position;
-    if(eye.distanceToSquared(this.lastProbe)<9)return;
+    if(eye.distanceToSquared(this.lastProbe)<1.44)return;
     this.lastProbe.copy(eye);
-    let nearest,dist=this.look.software?22:47,count=0;
+    const max=this.look.software?1:this.look.detailed?3:2;
+    const detailed=[];
+    let nearest,dist=this.look.software?22:47;
     for(const entry of this.items){
-      if(entry.group.userData.addon){count++;continue}
-      if(!entry.group.visible||this.unavailable.has(entry.stock.v.model))continue;
       const p=entry.group.position;
       const d=Math.hypot(p.x-eye.x,p.y-eye.y,Math.max(0,p.z-eye.z,eye.z-p.z-entry.stock.length));
+      if(entry.group.userData.addon){
+        const keep=entry.key===this.focusKey||entry.row.key===this.replayKey;
+        detailed.push({entry,d:keep?-Infinity:entry.group.visible?d:Infinity});
+        continue;
+      }
+      if(!entry.group.visible||this.unavailable.has(entry.stock.v.model))continue;
       if(d<dist){dist=d;nearest=entry}
     }
-    if(nearest&&count<(this.look.software?1:3))this.loadDetail(nearest);
+    // Keep the inspected consist resident. While walking, a small distance
+    // hysteresis prevents repeated swaps between two sides of an island.
+    detailed.sort((a,b)=>a.d-b.d);
+    while(detailed.length>max)this.reduce(detailed.pop().entry);
+    if(nearest&&detailed.length===max&&dist+2.24<detailed.at(-1).d)this.reduce(detailed.pop().entry);
+    if(nearest&&detailed.length<max)this.loadDetail(nearest);
   }
   tick(seconds,camera,animate=true){
     this.tryNearby(camera);

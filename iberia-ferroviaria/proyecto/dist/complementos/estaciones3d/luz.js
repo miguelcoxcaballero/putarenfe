@@ -209,6 +209,14 @@ export class Luz{
     return dm<8?mejor:abiertas[0]||mejor;
   }
   // ---- hora del día -------------------------------------------------------
+  // La iluminación del atlas se midió con los forjados intactos. Al
+  // retirarlos para leer una planta cenital, entra un relleno difuso. En
+  // vistas interiores la contribución adicional siempre vuelve a cero.
+  seccion(profundidad){
+    const anterior=this.apertura||0;
+    this.apertura=profundidad==null?0:profundidad<-.31?1.12:.393;
+    if(anterior!==this.apertura)this.u.rebote.value.addScalar(this.apertura-anterior);
+  }
   // cielo: radiancia media; sol: irradiancia directa (las de la cadena de imagen).
   dia({elevation=.8,daylight=1,gold=0,cielo=null,sol=null}={}){
     const seno=Math.max(0,Math.sin(elevation));
@@ -224,6 +232,7 @@ export class Luz{
       (Math.PI*cielo[c]+b*sol[c]*seno)/Math.max(1e-6,e.cielo[c]+b*e.sol[c]*seR)*this.unidad*(sencilla?2.16:1));
     if(sencilla)u.rebote.value.set(.059+.139*daylight,.064+.154*daylight,.078+.174*daylight);
     else u.rebote.value.setScalar(0);
+    if(this.apertura)u.rebote.value.addScalar(this.apertura);
     u.kDia.value.set(...k);
     u.cielo.value.set(...cielo);
     u.suelo.value.set(...[0,1,2].map(c=>(cielo[c]+sol[c]*seno/Math.PI)*.24+.006));

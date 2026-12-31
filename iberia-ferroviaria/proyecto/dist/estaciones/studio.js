@@ -327,9 +327,13 @@ export class StudioNavigation{
     const {rig,model}=this;
     const {v,length}=model.stock;
     const camera=rig.camera;
-    if(['cabina','salon','interior','ventanilla','ventanilla-izquierda','cabina-cola','superior','cafeteria','preferente','vestibulo'].includes(name)){
+    if(['cabina','salon','interior','ventanilla','ventanilla-izquierda','cabina-cola','superior','cafeteria','preferente','vestibulo','club','mirador'].includes(name)){
       const views=model.interiors.filter(q=>name==='interior'||name==='ventanilla'&&q.id.startsWith(name)||
         name==='salon'&&!/^(cabina|ventanilla)/.test(q.id)||name==='cabina'&&q.id.startsWith(name)||q.id===name);
+      // Some formations start with a panoramic end car. «Salón» opens the
+      // traversable central aisle first. Further presses still cycle through
+      // every compartment, including the panoramic end and vestibules.
+      views.sort((a,b)=>Number(b.id===name)-Number(a.id===name));
       const i=views.findIndex(v=>this.inside?.id===v.id);
       const q=views.find(v=>v.id===detail.id)||views[(i+1)%views.length];
       if(!q)return false;

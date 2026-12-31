@@ -155,13 +155,14 @@ class Estacion3d{
     for(const g of this.primero)fusionar(g);
     for(const o of cab.obstaculos||this.hoja.obstaculos||[])this.niveles.get(o.nivel)?.obstacles.push({x:o.x,z:o.z,r:o.r,height:o.height??o.alto??2.5});
     // Objetos sueltos y lo que se mueve: van aparte y no frenan la entrada.
-    if(this.cosas){
+    if(this.cosas||this.objetos?.recoger){
         const espera=[],listas=new Map();
         for(const o of cab.objetos||[]){
           const fila=this.niveles.get(String(o.nivel));
           if(!fila)continue;
           const g=capa(fila,o.parte||'services'),p=reales(f,o.en,o.n*4),sitios=[];
           for(let k=0;k<o.n;k++)sitios.push({x:p[k*4],y:p[k*4+1],z:p[k*4+2],giro:p[k*4+3]});
+          if(!this.cosas){this.objetos.recoger(o,sitios);continue}
           if(!listas.has(g))listas.set(g,[]);
           listas.get(g).push({id:o.id,variante:o.variante,datos:o.datos,sitios});
         }
@@ -169,7 +170,7 @@ class Estacion3d{
           const fila=this.niveles.get(g.userData.nivel);
           espera.push(this.cosas.colocar(g,lista).then(r=>fila.obstacles.push(...r?.obstaculos||[])));
         }
-        (cab.moviles||[]).forEach((d,k)=>{
+        if(this.cosas)(cab.moviles||[]).forEach((d,k)=>{
           const fila=this.niveles.get(String(d.nivel));
           if(!fila)return;
           this.cosas.movil(d,{piezas:(this.moviles.get(k)||[]).map(([m,g])=>({malla:m,grupo:g,mallas:this.pinta(m)})),grupo:capa(fila,'services')});

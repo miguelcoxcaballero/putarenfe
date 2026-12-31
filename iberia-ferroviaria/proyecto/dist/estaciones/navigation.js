@@ -56,6 +56,13 @@ const cameras={
   '03216':{hall:'vestibulo',facade:'entrada',platforms:'tope'},
   '79400':{hall:'vestibulo',facade:'portada',platforms:'cabecera'}
 };
+// Clear sightlines measured against the public concourse meshes. The default
+// wide shot can fall behind a shopfront, notably in the short Sorolla hall.
+const concourseEye={
+  '04040':[-34.7,11.01,175.28],
+  '51003':[-16.3,3.01,-234.4],
+  '03216':[2.7,2.38,-182.4]
+};
 const hints={hall:/^(vestibulo|nave|hall|vestibulo-central|corredor)$/,
   security:/^(control|seguridad|filtro)$/,facade:/^(fachada|portada|fachada-principal|exterior)$/,
   platforms:/^(anden|andenes|vias|anden-ave)$/};
@@ -204,6 +211,11 @@ export class Navigation {
     return this.avoidColumns(t.level,eyes,[x,y+1.429,z+toward*5.26]);
   }
   checkPose(f){
+    const calibrated=this.model.building&&concourseEye[this.layout.id];
+    if(calibrated&&this.layout.checkpoint===f){
+      this.rig.lens(50);
+      return pose(calibrated,[f.x,f.y+1.744,f.z]);
+    }
     const d=this.widthFit(f.w*1.38,Math.min(f.w*.823,11.97));
     const y=Math.min(f.y<0?2.387:3.974,2.38+d*.083);
     const x=Math.min(5.415,f.w*.428);
@@ -494,6 +506,7 @@ export class Navigation {
     }
     this.level=level;this.roof=roof;this.mode=name;this.room=room||level.name;
     this.item=item;this.selection=selection;
+    this.model.fleet.focusKey=name==='train'?item?.key:null;
     this.replay=name==='train'&&detail.replay?{replay:true,train:detail.train,arrival:detail.arrival}:null;
     this.inside=inside;this.aboard=aboard;this.reference=inside?{...next}:null;
     if(!inside||item!==this.boarding?.item)this.boarding=null;

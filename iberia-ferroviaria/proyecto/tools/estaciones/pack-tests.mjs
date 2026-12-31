@@ -97,18 +97,21 @@ export async function inspectPack(id){
       if(blocked)warnings.push(['acceso a pasillo',x,z,blocked]);
     }
     const views=extra.building.views;
-    // At a calibrated shot, trace just the first 75 cm of the centre ray
-    // against nearby station meshes. Catch a camera left inside a wall or
-    // a closed doorway without needing a GPU or testing every visible face.
-    const raycast=new Raycaster(),box=new Box3(),v=new Vector3();
+    // Test a small cone, not only the optical axis. Piers right in front
+    // of the camera and signs flush against its side used to slip through.
+    // The box rejection keeps this inexpensive even on dense tracks.
+    const rays=[[0,0],[-.42,-.34],[.42,.34],[-.42,.34],[.42,-.34]].map(([x,y])=>
+      ({x,y,ray:new Raycaster()}));
+    const box=new Box3(),v=new Vector3(),depth=1.6;
     const inspectEye=view=>{
       model.tick(0,6,rig.camera);
       model.group.updateMatrixWorld(true);
       const camera=rig.camera;
-      raycast.near=camera.near;raycast.far=.75;
-      if(camera.near>=raycast.far)return;
-      raycast.setFromCamera({x:0,y:0},camera);
-      let nearest=.75,part='';
+      if(camera.near>=depth)return;
+      for(const r of rays){
+        r.ray.near=camera.near;r.ray.far=r.nearest=depth;r.part='';
+        r.ray.setFromCamera(r,camera);
+      }
       model.group.traverseVisible(o=>{
         if(!o.isMesh||o.material?.transparent||!o.layers.test(camera.layers))return;
         if(o.isInstancedMesh&&o.count===0)return;
@@ -117,12 +120,20 @@ export async function inspectPack(id){
           o.computeBoundingBox();box.copy(o.boundingBox);
         }else box.copy(o.geometry.boundingBox);
         box.applyMatrix4(o.matrixWorld);
-        if(box.distanceToPoint(camera.position)>nearest||
-          !box.containsPoint(camera.position)&&!raycast.ray.intersectBox(box,v))return;
-        const hit=raycast.intersectObject(o,false)[0];
-        if(hit&&hit.distance<nearest){nearest=hit.distance;part=o.name||o.material?.name}
+        const distance=box.distanceToPoint(camera.position);
+        if(distance>depth)return;
+        const inside=box.containsPoint(camera.position);
+        for(const r of rays){
+          if(distance>r.nearest||!inside&&(!r.ray.ray.intersectBox(box,v)||
+            v.distanceTo(camera.position)>r.nearest))continue;
+          const hit=r.ray.intersectObject(o,false)[0];
+          if(hit&&hit.distance<r.nearest){r.nearest=hit.distance;r.part=o.name||o.material?.name}
+        }
       });
-      if(nearest<.75)warnings.push(['obstáculo de cámara',view,Math.round(nearest*100),part]);
+      const {nearest,part}=rays[0];
+      const obscured=rays.filter(r=>r.nearest<depth).length;
+      if(obscured>=4||nearest<.75)
+        (obscured>=4?errors:warnings).push(['obstáculo de cámara',view,Math.round(nearest*100),part,obscured]);
     };
     for(const [name,detail] of [
       ...['home','facade','cut','exterior','hall','platforms','train','walk','security'].map(s=>[s,{}]),
@@ -130,7 +141,7 @@ export async function inspectPack(id){
     ]){
       if(!nav.focus(name,detail,true)||!Object.values(rig.pose).every(Number.isFinite))
         errors.push(['cámara',name,detail.id]);
-      else if(name==='view'||name==='train'||name==='walk')inspectEye(detail.id||name);
+      else if(['view','train','walk','hall','platforms','security'].includes(name))inspectEye(detail.id||name);
     }
     model.tick(0,6,rig.camera);
     let triangles=0;

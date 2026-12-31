@@ -9,7 +9,7 @@ const byFeature={
   escalator:['escalera-mecanica'],lift:['ascensor'],gate:['torno-paso'],
   check:['escaner-equipajes','arco-detector','poste-cinta'],
   ticket:['expendedora-tenfe','expendedora-rodalies'],info:['mostrador-info'],
-  taxi:['taxi-madrid','taxi-barcelona','taxi-sevilla']
+  taxi:['taxi-madrid','taxi-barcelona','taxi-sevilla','taxi-valencia','taxi-bilbao']
 };
 const needs=(layout,building)=>{
   const requested=new Set();
@@ -22,6 +22,8 @@ const needs=(layout,building)=>{
     for(const id of ['banco-vestibulo','papelera','teleindicador','reloj-doble'])requested.add(id);
   if(layout.city!=='mad')requested.delete('taxi-madrid');
   if(layout.city!=='sev')requested.delete('taxi-sevilla');
+  if(layout.city!=='vlc')requested.delete('taxi-valencia');
+  if(layout.city!=='bil')requested.delete('taxi-bilbao');
   if(layout.city!=='bcn'&&layout.id!=='71801')requested.delete('taxi-barcelona');
   if(!layout.features.some(f=>/rodalies/i.test(f.name)))requested.delete('expendedora-rodalies');
   return requested;

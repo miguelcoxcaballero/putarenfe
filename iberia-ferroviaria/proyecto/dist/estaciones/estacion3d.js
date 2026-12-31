@@ -23,8 +23,8 @@ function cameras(list,layout){
     // portrait viewport with an elevator shaft or with the cladding. Keep
     // the same elevation and subject with some room for the HUD and crop.
     if(layout.id==='04040'){
-      if(v.id==='llegadas'){eye=[7.8,18.6,-367.15];target=[-4.1,16.2,-248];fov=44}
-      if(v.id==='vestibulo'){eye=[-41.3,9.662,194.44];target=[-27.141,10.741,174.77];fov=58}
+      if(v.id==='llegadas'){eye=[29.34,11.02,-284.115];target=[11.69,18.112,-222.514];fov=59}
+      if(v.id==='vestibulo'){eye=[-22.2,9.688,195.52];target=[-22.12,12.46,181.5];fov=68}
     }
     if(layout.id==='51003'&&v.id==='portada'){
       eye=[82,5.2,-361.6];target=[2.4,9.79,-261.4];fov=29.5;

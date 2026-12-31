@@ -57,7 +57,7 @@ function levelObject(layout,level,look,options,traffic,extra){
     }
   }
   if(!pack?.base)surveyedRooms(base,layout,level);
-  if(!pack?.services||extra.props||layout.id==='60000')
+  if(!pack?.services||extra.props||layout.id==='60000'||extra.travellingLevel===level.id)
     fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);
   const serviceLayer=services.finish();
   if(pack?.services&&serviceLayer.children.length)pack.services.add(serviceLayer);
@@ -136,6 +136,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
     },
     section(level,roof,walk=false){
       const cut=level&&!roof;
+      extra.building?.illumination?.seccion?.(cut&&!walk?level.y:null);
       for(const row of levels){
         row.container.visible=!cut||row.level.y<=level.y+.051;
         row.cover.visible=roof||walk;
