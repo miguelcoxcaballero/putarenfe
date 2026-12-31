@@ -1,5 +1,7 @@
 # Estaciones y objetos hiperrealistas · contrato común
 
+> Leer también [AVISOS.md](AVISOS.md) y [FORMATO-VISOR.md](FORMATO-VISOR.md), que lo completan.
+
 **Por qué existe.** Miguel, dueño del juego, ha visto el 3D y lo ha dicho claro
 (02:08): los modelos de estaciones, trenes y objetos no le valen. *«Deben ser
 hiperrealistas, con buenos gráficos y animaciones. Ahora mismo no son muy
@@ -44,8 +46,7 @@ a la izquierda mirando hacia `+z`, `y` hacia arriba, `y` del nivel = piso que se
   respetan al centímetro**: por ahí circulan los trenes, las personas y la cámara.
   Vestíbulos y cubiertas son la envolvente; si la foto o el plano real demuestra
   que la forma es otra, manda la realidad y se anota en la ficha.
-- Cabeza de carril a `y_andén − 0,76` en alta velocidad y `y_andén − 0,68` en
-  Cercanías y resto, salvo que `infrastructure.js` diga otra cosa: comprobarlo ahí.
+- Cabeza de carril a `y_andén − 0,68` en todas las estaciones. Correcciones posteriores: **`AVISOS.md`**.
 
 ## 3. Organización de la escena
 

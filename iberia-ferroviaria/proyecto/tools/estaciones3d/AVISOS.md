@@ -1,0 +1,18 @@
+# Avisos para todos los equipos de 3D
+
+Lo último, arriba. Si contradice al contrato, manda esto.
+
+## 02:22 · Carril, planos y cuatro correcciones
+
+- **Cabeza de carril: `y_andén − 0,68 m` en TODAS las estaciones**, también en alta velocidad. Así está la vía del
+  visor y así ruedan los trenes. El 0,76 del contrato queda anulado.
+- Los planos de las diez estaciones están **congelados** desde las 02:18. Si leíste el tuyo antes, vuelve a leerlo.
+  En `13200` han cambiado escaleras, ascensores y galerías; en `03216` y `65000`, servicios y accesos.
+- `65000` València Nord: el andén de las vías 6 y 7 se puede ensanchar hacia `x−`, entre `z = −30` y `126`, hasta
+  `x = −22,4`, para que la vía 7 tenga borde.
+- `03216` Joaquín Sorolla: el andén de la vía 8 recorta su borde izquierdo a `x = 49,78` desde `z = −24,4`, para dejar
+  paso a la vía 7.
+- `54413` Málaga: el pasillo de Cercanías que cruza los ejes de las vías 10 y 11 se recorta; la vía manda.
+- `79400` França: las fachadas de las alas respetan el paso a los andenes extremos.
+- **Lo que lee el navegador está en `FORMATO-VISOR.md`**: animaciones, pantallas, sondas y reflejos. Léelo antes de exportar.
+- **Peso:** apartado 10 del contrato, nuevo.
