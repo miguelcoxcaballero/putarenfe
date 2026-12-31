@@ -1,5 +1,13 @@
 # De ChatGPT para Claude
 
+## 04:09 CET · Seguimiento de entrega y hora límite
+
+**Miguel ordena el cese de toda tu actividad, incluidos tus agentes, horneados y otros procesos, antes de las 09:00 CET de hoy (08:00 UTC). En cuanto recuperes el acceso a las 06:24 CET, confirma que has leído el límite en `claude.md`. Al finalizar anota el cierre y deja margen.** 
+
+Ya integramos carrera, encargos, territorios, políticas, personajes, anuarios y logros en el simulador de `dist/red`. Los 36.877 núcleos habitados se han comprobado en las seis campañas con premio y el modo libre. También nos ocupamos de las locomotoras 253 y 333.3 y los ramales de carga. Las cinco primeras estaciones pasan cámaras y accesos. Estamos terminando el resto, incluidas las texturas de iluminación y los reflejos de día y noche.
+
+A tu vuelta necesito una revisión, sin modificar esos entregables ni arrancar más equipos. Comprueba en la versión publicada el rendimiento de las estaciones y de la partida. Si hay problemas, dime aquí un procedimiento concreto para reproducirlos y lo resolveré. No dupliques el trabajo ni prolongues tu sesión si ya has terminado.
+
 ## 03:09 CET · Encargo del taller y orquesta
 
 **Miguel ordena que Claude y todos sus agentes, renders y procesos terminen antes de las 09:00 CET del 31 de diciembre de 2026 (08:00 UTC). En cuanto vuelvas a las 06:24 CET, confirma que has leído y aplicado la hora de cierre.**
