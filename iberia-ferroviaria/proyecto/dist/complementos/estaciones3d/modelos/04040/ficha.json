@@ -1,0 +1,427 @@
+{
+  "codigo": "04040",
+  "exactitud": [
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 21.8,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Módulo transversal",
+      "real": 21.8
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 109.0,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Luz entre los apoyos de cubierta",
+      "real": 109
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 21.8,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Desfase de las cabeceras contiguas",
+      "real": 21.8
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 21.8,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Fondo de lucernario",
+      "real": 21.8
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 43.6,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Paso longitudinal de los arcos",
+      "real": 43.6
+    },
+    {
+      "dif": 0.149,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 154.149,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Diagonal de los arcos en planta",
+      "real": 154
+    },
+    {
+      "dif": 0.6,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 8.0,
+      "nota": "Cota de circulación del plano jugable. La diferencia se absorbe bajo el forjado.",
+      "que": "Desnivel andén–vestíbulo",
+      "real": 7.4
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 19.6,
+      "nota": "Medición gráfica de las secciones de OAB. Cifra orientativa.",
+      "que": "Altura del techo sobre el vestíbulo",
+      "real": 19.6
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 21.3,
+      "nota": "Medición gráfica de las secciones de OAB. Cifra orientativa.",
+      "que": "Coronación sobre el vestíbulo",
+      "real": 21.3
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 13.4,
+      "nota": "Medición gráfica de las secciones de OAB. Cifra orientativa.",
+      "que": "Flecha del arco diagonal",
+      "real": 13.4
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 8.35,
+      "nota": "Medición gráfica de las secciones de OAB. Cifra orientativa.",
+      "que": "Cumbre del lucernario sobre el techo",
+      "real": 8.35
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 1.3,
+      "nota": "Medición gráfica de las secciones de OAB. Cifra orientativa.",
+      "que": "Canto de losa de cubierta",
+      "real": 1.3
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 3.6,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Anchura del doble muro sur",
+      "real": 3.6
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 21.4,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Proyección del porche de salidas",
+      "real": 21.4
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://ferrater.com/project/intermodal-station-zaragoza-delicias/",
+      "modelo": 18.6,
+      "nota": "Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.",
+      "que": "Fondo del frente norte",
+      "real": 18.6
+    }
+  ],
+  "geometria": {
+    "bytes": 2030223,
+    "instancias": 1699,
+    "luces": 51,
+    "mallas": 783,
+    "objetos": 213,
+    "triangulos": 177876,
+    "visibles": 811389
+  },
+  "huella": "4c9638a762930f3aca60",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.12384,
+        "escala_dia": 3.342241
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 48,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 0.676,
+      "islas": 10454,
+      "laminas": 1,
+      "ocupacion": [
+        0.936
+      ]
+    }
+  },
+  "niveles": {
+    "N1": [
+      "base",
+      "services"
+    ],
+    "P0": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ],
+    "P1": [
+      "base",
+      "cover",
+      "services"
+    ]
+  },
+  "nombre": "Zaragoza Delicias",
+  "notas": [
+    "Cinco crujías escalonadas con cuarenta lucernarios y nueve arcos diagonales según las plantas y secciones de OAB.",
+    "Se representan los ocho ejes comerciales del plano del juego. Los accesos al autobús, los locales y las plantas superiores del hotel se simplifican.",
+    "El plano de explotación fija los andenes, accesos verticales y alturas de circulación. Las cotas del edificio son lecturas gráficas del proyecto."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "caja": [
+        -55,
+        8,
+        -237,
+        54,
+        27.6,
+        -141
+      ],
+      "centro": [
+        34.55,
+        9.68,
+        -199.9
+      ],
+      "escala": 11.706717,
+      "escala_art": 0.62435,
+      "id": "vestibulo",
+      "nivel": "P1"
+    }
+  ],
+  "sha256": "0ff350f679ee18b67489dda61a9afe312719c60437c808594a753de4bc68bd07",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Zaragoza_-_Delicias_1.JPG",
+      "fov": 41.55,
+      "id": "nave",
+      "luces": true,
+      "mira": [
+        -24.1,
+        15.71,
+        0.0
+      ],
+      "nombre": "La nave desde la galería sur",
+      "ojo": [
+        -52.68,
+        9.75,
+        -86.0
+      ]
+    },
+    {
+      "foto": "https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-1.jpg",
+      "fov": 15.38,
+      "id": "llegadas-nave",
+      "luces": true,
+      "mira": [
+        -12.05,
+        10.1,
+        40.0
+      ],
+      "nombre": "La nave hacia llegadas",
+      "ojo": [
+        -10.14,
+        9.75,
+        146.2
+      ]
+    },
+    {
+      "foto": "https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-0.jpg",
+      "fov": 65.81,
+      "id": "entre-escaleras",
+      "luces": true,
+      "mira": [
+        -26.7,
+        14.19,
+        60.0
+      ],
+      "nombre": "Entre las escaleras de salidas",
+      "ojo": [
+        -26.8,
+        9.71,
+        158.3
+      ]
+    },
+    {
+      "foto": "https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-4.jpg",
+      "fov": 37.35,
+      "id": "anden",
+      "luces": true,
+      "mira": [
+        16.7,
+        7.0,
+        126.0
+      ],
+      "nombre": "Entre las vías 4 y 5 hacia salidas",
+      "ojo": [
+        1.34,
+        1.7,
+        56.0
+      ]
+    },
+    {
+      "foto": "https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-3.jpg",
+      "fov": 60.44,
+      "id": "anden-bancos",
+      "luces": true,
+      "mira": [
+        -29.0,
+        3.1,
+        6.6
+      ],
+      "nombre": "Bancos del andén",
+      "ojo": [
+        -18.5,
+        1.62,
+        18.7
+      ]
+    },
+    {
+      "foto": "https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-8.jpg",
+      "fov": 69.57,
+      "id": "hotel",
+      "luces": true,
+      "mira": [
+        51.15,
+        16.2,
+        -168.2
+      ],
+      "nombre": "Hotel y techo desde el vestíbulo",
+      "ojo": [
+        34.55,
+        9.68,
+        -199.9
+      ]
+    },
+    {
+      "foto": "https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-10.jpg",
+      "fov": 47.45,
+      "id": "vestibulo",
+      "luces": true,
+      "mira": [
+        -27.9,
+        12.1,
+        181.0
+      ],
+      "nombre": "Torres de ascensor del vestíbulo",
+      "ojo": [
+        -38.8,
+        9.66,
+        201.4
+      ]
+    },
+    {
+      "foto": "https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F20.jpg",
+      "fov": 55.36,
+      "id": "techo",
+      "luces": true,
+      "mira": [
+        0.2,
+        27.6,
+        62.27
+      ],
+      "nombre": "Vértice de la cubierta",
+      "ojo": [
+        7.68,
+        1.7,
+        68.0
+      ]
+    },
+    {
+      "foto": "https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F04A.jpg",
+      "fov": 12.08,
+      "id": "salidas",
+      "luces": false,
+      "mira": [
+        -14.0,
+        20.0,
+        165.0
+      ],
+      "nombre": "Volúmenes de salidas",
+      "ojo": [
+        -32.0,
+        26.0,
+        652.0
+      ]
+    },
+    {
+      "foto": "https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F01.jpg",
+      "fov": 40.13,
+      "id": "llegadas",
+      "luces": false,
+      "mira": [
+        39.5,
+        17.84,
+        -250.0
+      ],
+      "nombre": "Frente de llegadas",
+      "ojo": [
+        41.25,
+        10.03,
+        -275.25
+      ]
+    },
+    {
+      "foto": "https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-11.jpg",
+      "fov": 40.13,
+      "id": "sur",
+      "luces": false,
+      "mira": [
+        -58.0,
+        10.6,
+        -50.2
+      ],
+      "nombre": "Muro sur y rótulo",
+      "ojo": [
+        -76.0,
+        6.1,
+        -80.5
+      ]
+    },
+    {
+      "foto": "https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F05B.jpg",
+      "fov": 38.73,
+      "id": "ebro",
+      "luces": false,
+      "mira": [
+        65.0,
+        17.8,
+        45.0
+      ],
+      "nombre": "Logias hacia el Ebro",
+      "ojo": [
+        79.0,
+        9.63,
+        90.0
+      ]
+    }
+  ]
+}

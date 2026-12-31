@@ -1,5 +1,10 @@
 {
   "estaciones": {
+    "04040": {
+      "bytes": 2030223,
+      "nombre": "Zaragoza Delicias",
+      "sha256": "577f6613ace4fd18"
+    },
     "51003": {
       "bytes": 2304948,
       "nombre": "Sevilla-Santa Justa",
