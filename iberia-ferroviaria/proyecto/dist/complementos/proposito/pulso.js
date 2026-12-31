@@ -784,7 +784,7 @@ export function co2Evitado(foto) {
     if (!s) continue;
     const P = productoDe(s), k = topar(num(s.km, 0), 0, 3000), n = topar(num(s.trenesDia, 4), 0, 500);
     if (!(k > 0)) continue;
-    if (P === 'Mercancías') { g += n * 2 * 26 * k * TONELADAS * CARGADO * (CO2.camion - CO2.trenCarga); continue; }
+    if (P === 'Mercancías') { g += num(s.toneladasMes, n * 2 * 26 * TONELADAS * CARGADO) * k * (CO2.camion - CO2.trenCarga); continue; }
     // No todo el mundo va de punta a punta: recorrido medio de cada viajero según el producto.
     const medio = P === 'Cercanías' ? Math.min(k * .45, 22) : k * (P === 'Regional' ? .5 : .68);
     const viajeros = Math.max(0, num(s.viajerosMes, n * 60 * 250 * num(s.ocupacion, .6)));

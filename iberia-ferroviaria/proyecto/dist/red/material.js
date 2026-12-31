@@ -14,6 +14,7 @@ export const FAMILIES={
   intercity:{label:'Alvia',color:'#87347f',renew:'#750854',fare:.134,service:'Larga distancia'},
   regional:{label:'Media Distancia',color:'#ea7536',renew:'#e14924',fare:.085,service:'Regional'},
   local:{label:'Cercanías',color:'#d5313b',renew:'#d93137',fare:.065,service:'Cercanías'},
+  freight:{label:'Mercancías',color:'#755348',renew:'#772653',fare:.51,service:'Mercancías'},
   narrow:{label:'Ancho métrico',color:'#197788',renew:'#007974',fare:.059,service:'Cercanías'}
 };
 export const familyName=(family,date)=>newBrand(date)&&family==='intercity'?'Intercity':newBrand(date)&&family==='regional'?'Regional':FAMILIES[family]?.label||family;
@@ -46,6 +47,8 @@ const types=[
   ['s2400','S-2400 Apolo','narrow','met','diesel',80,101,2.1,'',1983,'Automotor diésel para la red de vía estrecha. Puede circular bajo catenaria.'],
   ['s2700','S-2700','narrow','met','diesel',120,90,3.1,'',2009,'Dos coches, ancho de un metro y tracción diésel para los servicios de la cornisa.'],
   ['s3600','S-3600','narrow','met','electric',100,99,3.8,'other',2000,'Unidad eléctrica de vía métrica. Exige electrificación compatible en toda la ruta.'],
+  ['s253','S-253 TRAXX','freight','ib','electric',140,0,5.25,'3kv',2008,'Locomotora Bo′Bo′ de 5.400 kW y doce plataformas Sgnss de 60 pies. Requiere 3 kV. En los ramales de puerto sin catenaria contrata maniobras de último kilómetro.'],
+  ['s333','S-333.3 Prima','freight','ib','diesel',120,0,3.8,'',2002,'Locomotora diésel Co′Co′ con doce plataformas Sgnss. Puede enlazar puertos y centros de carga a través de líneas sin catenaria.'],
   ['av2030','AV 2030 · Concepto','ave','std','electric',350,540,36,'25kv',2030,'Prototipo ficticio de nueva generación disponible a partir de 2030 en la simulación.']
 ];
 // Configuración elegida para cada unidad. Las plazas de pie solo se
@@ -59,9 +62,10 @@ export const MODELS=types.map(([id,name,family,gauge,power,speed,seats,price,v,y
   const energy=power==='diesel'?1.44:power==='hybrid'?1.23:.86;
   const old=year<1998;
   const lead=MODEL[id]?.lead||Math.ceil(price**.5*1.95);
-  const length=({r465:98.05,s450:159.4,s112:200,s130:184,s730:186,s120:107,r599:76,r592:70,s594:48,s3600:35,s2700:35,s2400:51.246,s449:98,s446:76,s440:80,s114:107,s104:107,s452:100})[id]||200;
+  const length=({s253:255.78,s333:259.21,r465:98.05,s450:159.4,s112:200,s130:184,s730:186,s120:107,r599:76,r592:70,s594:48,s3600:35,s2700:35,s2400:51.246,s449:98,s446:76,s440:80,s114:107,s104:107,s452:100})[id]||200;
   const capacity=metropolitan[id]??seats;
-  return {id,name,family,gauge,power,speed,seats,capacity,standing:capacity-seats,price,voltages,year,description,photo,local,energy,old,lead,length};
+  const freight=family==='freight';
+  return {id,name,family,gauge,power,speed,seats,capacity,freight,teu:freight?36:0,standing:capacity-seats,price,voltages,year,description,photo,local,energy,old,lead,length};
 });
 export const STOCK=Object.fromEntries(MODELS.map(m=>[m.id,m]));
 export const traction=m=>m.power==='diesel'?'Diésel':(m.power==='hybrid'?'Híbrido · ':'')+m.voltages.map(powerName).join(' / ');
@@ -101,6 +105,7 @@ export function rowProduct(row,date){
 }
 export function fareFor(model,km){
   const rate=FAMILIES[model.family].fare;
+  if(model.freight)return Math.round(km*rate+48);
   const fare=rate*km+Math.max(1.3,model.speed*.016);
   return Math.round(clamp(fare,1.4,model.local?12:145)*10)/10;
 }

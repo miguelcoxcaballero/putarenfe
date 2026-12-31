@@ -1,7 +1,7 @@
 import {clamp,coordinates,distance} from './geo.js';
 import {fold} from './poblacion.js';
 import {getGeometry,addDays} from './catalogo.js';
-import {jobPhase,jobDate,jobPaths,proposed,upgradeOptions,publicJobs,PHASES} from './obras.js';
+import {jobPhase,jobDate,jobPaths,projectServices,proposed,upgradeOptions,publicJobs,PHASES} from './obras.js';
 import {summaryName,profile,budgetDetail,riskDetail,bindProfile} from './trazado.js';
 import {gaugeName,gaugeSize,powerName} from './material.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile} from './ui.js';
@@ -84,7 +84,13 @@ function project(g,p){
     if(ends.length)live.push(`<div>${sub('Tramos')}\n${ends.map(e=>pair(edgeName(g,e),distanceLabel(e.km))).join('')}</div>`);
     if(j.stops?.length)live.push(`<div>${sub('Estaciones')}\n${j.stops.map(n=>j.done?row('place',n.id,n.name,Number.isFinite(n.km)?'PK '+num(n.km,1):'','map-pin'):pair(n.name,n.kind==='new'?'Nueva':'Existente')).join('')}</div>`);
     if(j.done){
-      footer=j.stops?.length>=2?btn('open-service','Programar un tren','train-front',j.id,'primary tall wide'):btn('new-line','Crear línea','plus','','primary tall wide');
+      const services=projectServices(g.sim,j);
+      if(services.length>1){
+        live.push(`<div>${sub('Programar un tren')}${services.map((q,i)=>row('open-service',j.id+'|'+i,
+          q.stations.map(id=>g.cat.name(id,s)).join(' – '),'Nueva línea por el trazado abierto','route')).join('')}</div>`);
+      }
+      footer=services.length===1?btn('open-service',services[0].freight?'Programar mercancías':'Programar un tren','train-front',j.id,'primary tall wide'):
+        btn('new-line','Crear línea','plus','','primary tall wide');
     }else{
       if(!pub&&s.unlimited)live.push(btn('finish-work','Terminar ahora','circle-check',j.id,'wide'));
       footer=`<div class="actions even">${!pub?btn('pause-work',j.paused?'Reanudar':'Pausar',j.paused?'play':'pause',j.id):''}

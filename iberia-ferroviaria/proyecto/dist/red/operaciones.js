@@ -1,3 +1,4 @@
+import {cargoMarket,cargoLoad,freightRate} from './logistica.js';
 import {clamp,distance,coordinates} from './geo.js';
 import {addDays,referenceDay,daysBetween} from './catalogo.js';
 import {STOCK,MODELS,FAMILIES,fareFor,colorFor,productName,newBrand,palette} from './material.js';
@@ -37,7 +38,7 @@ function table(times,opposite,turnround){
 }
 export function unitsFor(line,plan){
   if(!plan?.ok)return 0;
-  const turnaround=STOCK[line.model]?.local?7:16;
+  const turnaround=STOCK[line.model]?.freight?85:STOCK[line.model]?.local?7:16;
   const a=departuresOf(line),b=departuresOf(line,true),time=plan.minutes+turnaround;
   return table(a,b,time)+table(b,a,time);
 }
@@ -115,7 +116,7 @@ function market(line,plan,cat,s){
 const indexLoad=(list,negative=false)=>{
   const byOd=new Map();
   for(const service of list){
-    if(service.paused||!service.plan?.ok)continue;
+    if(service.paused||service.blocked||!service.plan?.ok)continue;
     for(const pair of service.market)byOd.set(pair.key,(byOd.get(pair.key)||0)+pair.priority);
   }
   return byOd;
@@ -125,6 +126,7 @@ export const leaseMonthly=(model,qty)=>dailyLease(model)*qty*30.44/1e6;
 function simulateLoad(r,s,byOd){
   const {plan:p,model:id,market,activeFleet}=r,m=STOCK[id];
   const trips=departuresOf(r).length+departuresOf(r,true).length;
+  if(m.freight)return cargoLoad(r,s,byOd,trips,dailyLease);
   const capacity=m.capacity*trips;
   const loads=new Float64Array(p.stops.length-1);
   const stops=Array.from(p.stops,()=>0);
@@ -181,7 +183,8 @@ export function lineCheck(line,p,s,cat,spare=0){
   else if(!checkedTimes(departuresOf(line))||!checkedTimes(departuresOf(line,true)))reason='Comprueba las horas de salida en los dos sentidos.';
   else if(departuresOf(line).length!==departuresOf(line,true).length)reason='Equilibra el número de trenes de ida y vuelta.';
   else if(!patterns[line.days])reason='Elige los días de circulación.';
-  else if(!Number.isFinite(line.fare)||line.fare<.5||line.fare>500)reason='La tarifa debe estar entre 0,50 y 500 euros.';
+  else if(m.freight&&(!Number.isFinite(line.fare)||line.fare<1||line.fare>2500))reason='El porte debe estar entre 1 y 2.500 € por TEU.';
+  else if(!m.freight&&(!Number.isFinite(line.fare)||line.fare<.5||line.fare>500))reason='La tarifa debe estar entre 0,50 y 500 euros.';
   else if(!line.lease&&unitsFor(line,p)>spare&&!line.paused)reason='Faltan trenes. Activa el alquiler, reduce salidas o compra material.';
   return {ok:!reason,reason};
 }
@@ -190,11 +193,14 @@ export function prepareService(line,cat,net,s,free={}){
   const available=Math.max(0,free[line.model]||0);
   const need=p.ok?unitsFor(line,p):0;
   const r={...line,plan:p,need,available,rented:Math.max(0,need-available),activeFleet:need,paused:!!line.paused};
+  if(r.explicit)r.count=departuresOf(r).length;
   r.color=line.color||colorFor(line.model,s.date);
-  if(!r.fare&&p.ok&&m)r.fare=fareFor(m,p.km);
+  r.freight=!!m?.freight;
+  if(r.freight)r.cargo||='general';
+  if(!r.fare&&p.ok&&m)r.fare=r.freight?freightRate(m,p.km,r.cargo):fareFor(m,p.km);
   const check=lineCheck(r,p,s,cat,available);
   if(!check.ok)r.blocked=check.reason;
-  r.market=p.ok&&m?market(r,p,cat,s):[];
+  r.market=p.ok&&m?(r.freight?cargoMarket:market)(r,p,cat,s):[];
   return r;
 }
 export function operatingPlan(cat,net,s){
@@ -204,7 +210,7 @@ export function operatingPlan(cat,net,s){
     const l=prepareService(line,cat,net,s,free);
     if(l.plan.ok&&!l.paused&&!l.blocked){
       free[l.model]=Math.max(0,free[l.model]-l.need);
-      for(const stop of l.plan.stops)hubs[stop.id]=(hubs[stop.id]||0)+1;
+      if(!l.freight)for(const stop of l.plan.stops)hubs[stop.id]=(hubs[stop.id]||0)+1;
     }
     byId.set(l.id,l);list.push(l);
   }
@@ -216,7 +222,8 @@ export function operatingPlan(cat,net,s){
     if(l.paused||l.blocked)continue;
     for(let i=0;i<l.plan.stops.length;i++){
       const id=l.plan.stops[i].id;
-      const z=totals[id]??={travelers:0,trips:0,lines:[]};
+      const z=totals[id]??={travelers:0,trips:0,lines:[],freight:[],tonnes:0};
+      if(l.freight){z.freight.push(l.id);if(i===0||i===l.plan.stops.length-1)z.tonnes+=l.stats.tonnes;continue}
       z.travelers+=l.stats.stops[i];
       z.trips+=l.stats.trips/((!i||i===l.plan.stops.length-1)?2:1);
       z.lines.push(l.id);

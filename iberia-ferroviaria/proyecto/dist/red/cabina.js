@@ -7,7 +7,7 @@ import {addDays} from './catalogo.js';
 import {nextMonth} from './partida.js';
 
 export const dock=[
-  ['lines','Líneas','route','lines line editor train'],
+  ['lines','Líneas','route','lines line editor train cargo'],
   ['build','Construir','train-track','build'],
   ['projects','Obras','hard-hat','projects project infra'],
   ['stations','Estaciones','landmark','stations place management'],
@@ -207,7 +207,7 @@ export function layersPanel(g){
   const {style}=g.atlas;
   const views=[['atlas','Relieve','mountain'],['aerial','Aérea','satellite'],['schematic','Esquema','network'],['altitude','Curvas de nivel','layers-3'],
     ['people','Población','users'],['access','Cobertura','land-plot'],['gauge','Anchos','train-track'],['power','Electrificación','zap'],['vmax','Velocidades','gauge']];
-  const toggles=[['track','Infraestructura'],['lines','Líneas propias'],['trains','Trenes en movimiento'],['jobs','Obras en curso'],['showStations','Estaciones menores'],['towns','Núcleos de población'],['names','Topónimos'],['borders','Fronteras'],['grid','Cuadrícula']];
+  const toggles=[['track','Infraestructura'],['lines','Líneas propias'],['trains','Trenes en movimiento'],['jobs','Obras en curso'],['showStations','Estaciones menores'],['cargo','Terminales de mercancías'],['towns','Núcleos de población'],['names','Topónimos'],['borders','Fronteras'],['grid','Cuadrícula']];
   return {title:'Capas del mapa',content:`<div class="stack">
     <div class="three layer-choices">${views.map(([key,title,symbol])=>`<button data-do="layer" data-id="${key}" class="${style.layer===key?'chosen':''}" aria-pressed="${style.layer===key}">${icon(symbol,23)}${title}</button>`).join('')}</div>
     <div>${sub('Luz del mapa')}${tabs('lamp',[['auto','Reloj','sun-moon'],['day','Día','sun'],['night','Noche','moon']],style.light)}</div>

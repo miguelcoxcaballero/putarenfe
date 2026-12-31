@@ -1,4 +1,4 @@
-import {coordinates,clamp,project} from './geo.js';
+import {coordinates,clamp,project,lengths,pointAt} from './geo.js';
 import {planGeometry,planPoints} from './red.js';
 import {callRows,journeyPaths,trainDuty,serviceDepartures,serviceArrivals} from './circulacion.js';
 import {referenceDay,shortName,addDays} from './catalogo.js';
@@ -19,7 +19,7 @@ const times=(g,q)=>{
       if(q.number&&!row.number.includes(q.number)&&!row.product.toLowerCase().includes(q.number.toLowerCase()))continue;
       const duty=trainDuty(g.sim,row.id);
       if(!duty)continue;
-      const offset=row.day===g.s.date?0:-1440,calls=duty.calls;
+      const offset=-duty.age,calls=duty.calls;
       const j=calls.findIndex(c=>c.id===row.station&&c.arrival+offset===row.arrival);
       if(j<0)continue;
       const options=incoming?calls.slice(0,j).reverse():calls.slice(j+1);
@@ -113,8 +113,8 @@ function details(g,id){
   return {id,rt,own,calls,model,ref,start,end,number,product,tint,paths,ids:nodeIds,points,delay:own?.delay||0};
 }
 function currentLeg(g,a){
-  const t=g.time+(a.end+a.delay>=1440&&g.time<a.end+a.delay-1440?1440:0);
-  const active=!a.own||g.sim.byDuty.has(a.id)||!!g.playback;
+  const t=g.time+(g.playback?0:a.own?a.own.age:a.end>=1440&&g.time<a.end-1440?1440:0);
+  const active=!a.own||g.sim.byDuty.has(a.id)||g.sim.byNight.has(a.id)||!!g.playback;
   const i=a.calls.findIndex(c=>c.arrival+a.delay>t);
   const inMotion=active&&i>0&&t>=a.start+a.delay;
   return {t,active,i,inMotion,leg:inMotion?a.calls[i-1]:null};
@@ -128,7 +128,7 @@ function liveStatus(g,a){
   return `<div class="stack tight">
     <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(t)}</time></div>
     ${ratio(fraction,'','Avance del tren')}
-    ${leg&&a.own?pair('A bordo',num(leg.onboard)+' viajeros · '+pct(leg.occupancy,1)):''}
+    ${leg?.freight?pair('Carga neta',num(leg.tonnes)+' t · '+num(leg.teu)+' TEU'):leg&&a.own?pair('A bordo',num(leg.onboard)+' viajeros · '+pct(leg.occupancy,1)):''}
     <div class="flex split"><small class="weak">${g.playback?'Reproducción del viaje':a.ref?'Horario publicado':'Reloj de la partida'}</small>
        <small class="${a.delay?'warn':'positive'}">${a.delay?'Demora · '+a.delay+' min'+(a.own?.weather?' · '+esc(a.own.weather):''):a.ref?'Sin datos de demora':live?'En hora':''}</small></div>
     </div>`;
@@ -156,7 +156,7 @@ function journey(g,p){
         ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true)}<span><small>${ref?'Material estimado':'Material asignado'}</small><b>${esc(m.name)}</b></span>${icon('box',17)}</button>`:''}
       ${ref&&!rt.bus&&paths.length<calls.length-1?blurb('Hay tramos sin geometría disponible. Solo se representan los recorridos documentados.','info'):''}
       ${rt?.bus?blurb('Este viaje se presta por carretera. No admite material ferroviario.','bus'):''}
-      <div>${sub(calls.length+' paradas',ref&&!rt.bus?btn('trip-template','Usar en mi red','copy',p.id,'tiny ghost'):own?btn('line',own.service.id,'route',own.service.id,'tiny ghost'):'')}
+      <div>${sub(calls.length+' paradas',ref&&!rt.bus?btn('trip-template','Usar en mi red','copy',p.id,'tiny ghost'):own&&g.sim.service(own.service.id)?btn('line',own.service.id,'route',own.service.id,'tiny ghost'):'')}
         <ol class="stop-list" style="--ink-line:${color(tint)}">${rows}</ol></div>
       ${ref?blurb('Los horarios son los publicados por el operador. La posición se interpola entre paradas.','info'):''}
     </div>`,footer:canPlay?`<div class="actions even">${btn('play-trip',g.playback?'Volver al reloj':'Reproducir',g.playback?'clock-3':'play',a.id)}
@@ -177,10 +177,10 @@ function playTrip(g,id,follow=true){
 }
 function track(g,id){
   if(g.follow===id){g.stopFollow();return}
-  let u=g.traffic.unit(id,g.time);
+  let u=g.traffic.unit(id,g.time,!!g.playback);
   if(u?.waiting||!u){
     if(!g.playback)playTrip(g,id,false);
-    u=g.traffic.unit(id,g.time);
+    u=g.traffic.unit(id,g.time,!!g.playback);
   }
   if(!u)throw Error('En este momento no hay una posición disponible.');
   if(!g.speed)g.setSpeed(1);
@@ -208,7 +208,7 @@ export function tick(g,newDay,plans){
   const a=g.page.train,n=$('#duty-status');
   if(!a||!n)return;
   n.innerHTML=liveStatus(g,a);
-  const i=a.calls.findIndex(c=>c.arrival+a.delay>g.time);
+  const {i}=currentLeg(g,a);
   for(const el of $$('[data-call]'))el.classList.toggle('active',Number(el.dataset.call)===i);
 }
 export const panels={schedules,journey};
@@ -222,6 +222,17 @@ export const actions={
       destination:g.cat.name(a.ids.at(-1),g.s),origin:g.cat.name(a.ids[0],g.s),
       line:a.own?.service.name||a.rt?.product||''};
     if(a.own)Object.assign(info,{occupancy:active?leg?.occupancy||0:0,onboard:leg?.onboard||0});
+    const m=STOCK[a.model];
+    if(m?.freight){
+      const load=leg||a.calls[0];
+      Object.assign(info,{freight:true,teu:load.teu||0,tonnes:load.tonnes||0,occupancy:load.occupancy||0,coches:13});
+    }
+    if(a.points.length>1){
+      const cum=lengths(a.points),km=cum.at(-1),point=pointAt(a.points,cum,km*.5);
+      const current=g.atlas.units?.find(unit=>unit.id===a.id)?.position;
+      const speed=current?.kmh||Math.min(m?.speed||100,km*60/Math.max(1,a.end-a.start));
+      if(point)Object.assign(info,{speed,lon:point[0],lat:point[1],altitude:g.atlas.surface.raw(...project(point))});
+    }
     return visit(g,'','home',info);
   },
   'time-day':(g,id)=>patch(g,{day:+id}),

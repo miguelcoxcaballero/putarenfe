@@ -71,6 +71,14 @@ function cityMarker(ctx,item,night,near){
   const {x,y,n,rank,active,station,actual,highlight,paint}=item;
   const pic=n.plan&&near;
   const r=item.radius;
+  if(n.cargo){
+    const tone=paint||(n.linked?'#834622':'#726768');
+    rounded(ctx,x-r,y-r*.79,r*2,r*1.58,2,tone,ivory,1.35);
+    ctx.strokeStyle=ivory;ctx.lineWidth=1.1;
+    ctx.beginPath();
+    for(let i=-1;i<=1;i++){ctx.moveTo(x+i*r*.43,y-r*.46);ctx.lineTo(x+i*r*.43,y+r*.46)}
+    ctx.stroke();return;
+  }
   if(pic){
     if(highlight||active)disk(ctx,x,y,r+3,'#ecb138',ivory,1.2);
     rounded(ctx,x-r,y-r,r*2,r*2,5.2,paint||black,ivory,1.75);
@@ -137,6 +145,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
     const spot=ids.has(n.id),hot=colors.get(n.id);
     const station=n.kind==='station'||n.kind==='new',city=n.kind==='city',town=n.kind==='town';
     const foreign=n.kind==='foreign';
+    if(!spot&&!hot&&focus.freight&&!n.cargo&&n.kind!=='new'&&c.scale<3.5)return;
     if(!spot&&!hot){
       if(n.kind==='junction')return;
       if(station&&n.city&&c.scale<2.25&&!style.showStations)return;
@@ -152,15 +161,16 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
     if(!spot&&town&&c.scale<.92&&n.population<270000)return;
     reserved.add(n.id);
     const rank=station?(near&&n.plan?3:hot?2:1):city?n.population>=4500000?4:n.population>=800000?3:n.population>=350000?2:1:town&&n.population>160000?1:0;
-    const priority=(spot?600:0)+(hot?100:0)+(city?90:station&&near&&n.plan?140:station?27:foreign?14:7)+rank*8+(n.count||0)**.22+Math.log10(1+n.population||1)*1.6;
+    const priority=(n.cargo?155+n.weight*2:0)+(spot?600:0)+(hot?100:0)+(city?90:station&&near&&n.plan?140:station?27:foreign?14:7)+rank*8+(n.count||0)**.22+Math.log10(1+n.population||1)*1.6;
     candidates.push({n,rank,priority,highlight:spot,active:hot,station,city,town,foreign});
   };
   for(const id of ids)add(cat.node(id,s));
   for(const n of extra)add(n);
+  for(const n of cat.terminals)if(focus.freight||colors.has(n.id)||style.cargo)add(n);
   for(const n of cat.sortedCities)add(n);
   for(const n of cat.sortedStations)add(n);
   const west=toLon(view.w),east=toLon(view.e),south=toLat(view.s),north=toLat(view.n);
-  if(style.towns!==false||focus.planning){
+  if((style.towns!==false||focus.planning)&&!focus.freight){
     const min=(focus.planning?1:1.55)*(c.scale<1.6?Math.max(23000,Math.round(118000/c.scale**2)):c.scale<14?Math.max(800,Math.round(98000/c.scale**2)):Math.max(0,Math.round(210000/c.scale**2)));
     
     const rows=c.scale<2.9?cat.towns.rows.slice(0,420):cat.towns.area(west,south,east,north,min);
@@ -185,7 +195,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
       if(x<1||y<1||x>=c.w-1||y>=c.h-1)continue;
       const type=n.kind;
       const pic=!!(n.plan&&near);
-      const radius=pic?11.2:station?(active?4.6:n.plan?3.8:3.1):city?(rank>=3?5.3:active?4.6:3.7):town?(n.population>90000?2.9:2.2):2.6;
+      const radius=n.cargo?(c.scale>4?8.6:6.4):pic?11.2:station?(active?4.6:n.plan?3.8:3.1):city?(rank>=3?5.3:active?4.6:3.7):town?(n.population>90000?2.9:2.2):2.6;
       const r=radius+(town&&!highlight?(focus.planning?6:11):(c.scale<1.3&&!highlight)?(mobile?3.6:4):1.55);
       if(!free.register(x-r,y-r,r*2,r*2,highlight)){
         if(!pic)continue;
@@ -209,7 +219,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
     }
     for(const item of objects){
       const {x,y,n,rank,radius,active,station,city,town,pic,highlight,paint}=item;
-      let label=shortName(n.name);
+      let label=n.cargo&&c.scale<1.6&&!highlight?n.name.split(' · ')[0]:shortName(n.name);
       if(c.scale<2.35&&station&&n.city&&!highlight&&!near)label=cat.name(n.city);
       if(c.scale>9&&n.city&&label.startsWith(cat.name(n.city)+'-'))label=label.slice(cat.name(n.city).length+1);
       if(c.scale>12&&town&&label.length>28&&!highlight)continue;
@@ -221,7 +231,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
       ctx.font=font;
       const bound=pic||highlight||paint&&local;
       const w=Math.ceil(ctx.measureText(label).width)+(bound?(pic?33:12):0),h=sz+(bound?9:2);
-      const show=highlight||pic||active||city||station&&c.scale>=3.3||town&&c.scale>1.3||n.population>130000;
+      const show=n.cargo||highlight||pic||active||city||station&&c.scale>=3.3||town&&c.scale>1.3||n.population>130000;
       let box=null;
       if(show){
         const trend=westCoast.has(n.id)?'left':eastCoast.has(n.id)?'':rank>=3?'top':'';

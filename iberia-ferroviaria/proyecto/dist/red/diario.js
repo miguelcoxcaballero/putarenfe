@@ -66,11 +66,11 @@ export function monthlyEdition(s,r){
   if(!quarter&&s.reports.length>2)return null;
   const period=date(r.month+'-01','month');
   return publish(s,{title:'Ten fe cierra '+period+' con '+money(Math.abs(result))+(result>=0?' de beneficio operativo':' de pérdidas'),
-    section:'Economía',topic:'Resultados',lead:'La compañía transportó '+num(r.riders)+' viajeros en '+num(r.trips)+' circulaciones. La puntualidad se situó en el '+pct(r.punctuality/100,1)+'.',
+    section:'Economía',topic:'Resultados',lead:'La compañía transportó '+num(r.riders)+' viajeros'+(r.tonnes?' y '+num(r.tonnes)+' toneladas netas de mercancías':'')+' en '+num(r.trips)+' circulaciones. La puntualidad se situó en el '+pct(r.punctuality/100,1)+'.',
     image:'rescate/evento-auditoria',weight:2,paragraphs:[
       'Los ingresos de explotación alcanzaron '+money(r.income,2)+' y los gastos, '+money(r.expenses,2)+'. En esta cifra entran la energía, el canon de acceso, los salarios, el mantenimiento y el coste del material alquilado.',
       'La inversión del mes ascendió a '+money(r.invested,2)+'. La caja disponible al cierre quedó en '+money(r.cash,2)+'.',
-      r.top?'La línea con más viajeros fue '+r.top.name+', con '+num(r.top.riders)+' personas.':'En el periodo no se programaron servicios comerciales.'
+      r.top?'La línea con más viajeros fue '+r.top.name+', con '+num(r.top.riders)+' personas.':r.teu?'Las terminales movieron el equivalente a '+num(r.teu)+' contenedores de veinte pies.':'En el periodo no se programaron servicios comerciales.'
     ],link:{type:'finances',caption:'Consultar las cuentas'}});
 }
 

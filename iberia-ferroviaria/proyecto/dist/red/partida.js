@@ -1,3 +1,5 @@
+import {rememberNight,restoreNights,checkNights} from './nocturnos.js';
+import {commodity} from './logistica.js';
 import {meta} from './metas.js';
 import {Proposito} from '../complementos/proposito/index.js';
 import {localWeather} from './tiempo.js';
@@ -19,10 +21,10 @@ export const GAME_ID='iberia-ferroviaria';
 export const PAYLOAD=20*1024*1024;
 const totals=()=>({income:0,expenses:0,invested:0,station:0,fares:0,assistance:0,orders:0,finances:0,other:0,
   operations:0,management:0,maintenance:0,rentals:0,interest:0,payroll:0,tracks:0,riders:0,trips:0,
-  delayed:0,passengerKm:0,trainKm:0,byLine:{}});
+  delayed:0,passengerKm:0,trainKm:0,teu:0,tonnes:0,tonneKm:0,freight:0,byLine:{}});
 const rateFor=s=>s.difficulty==='easy'?.022:s.difficulty==='hard'?.051:.034;
 const equipment={
-  s103:3,s100:3,s112:4,s120:4,s130:4,s730:3,s104:3,s114:2,r465:5,r599:4,r592:3,s449:2,s446:2,s2400:2,s2700:2,s106v:2,s106f:2
+  s253:1,s333:1,s103:3,s100:3,s112:4,s120:4,s130:4,s730:3,s104:3,s114:2,r465:5,r599:4,r592:3,s449:2,s446:2,s2400:2,s2700:2,s106v:2,s106f:2
 };
 export const coaching=[
   {id:'line',title:'Pon tu primer tren en marcha',text:'Elige dos ciudades conectadas, ajusta las salidas y estrena tu primera línea.',action:'new-line',label:'Crear línea',award:20},
@@ -40,7 +42,7 @@ export function createState(config={},seed){
     date:day,minute:scene.minute,start:day,created:Date.now(),scenario:scene.id,unlimited:!!scene.unlimited,difficulty,next:1,nextNews:1,
     cash,debt:0,loans:[],infra:I.initialInfra(),projects:[],tenfe:{game:{advances:{}},megas:[]},nodes:{},upgrades:{},
     services:[],jobs:[],orders:[],fleet:{},stations:{},hubs:{},reports:[],press:[],ledger:[],satisfaction:83,punctuality:93,
-    month:totals(),all:{riders:0,trips:0,passengerKm:0,trainKm:0,delayed:0,profit:0,capital:0,months:0},
+    month:totals(),all:{riders:0,trips:0,teu:0,tonnes:0,tonneKm:0,passengerKm:0,trainKm:0,delayed:0,profit:0,capital:0,months:0},
     coach:config.teach!==false,goals:{},awards:[],effects:{},purpose:null,autoMaintain:true,skipStationEvents:false,
     guideSeen:{},view:{},alerts:[],initialCash:cash};
   I.applyHistoric(s,s.date);
@@ -65,9 +67,10 @@ export function validation(s,cat){
   for(const [id,n] of Object.entries(s.nodes))check(safeId(id)&&n.id===id&&finite(n.lat,25,48)&&finite(n.lon,-20,8));
   for(const line of s.services){
     check(safeId(line.id)&&Object.hasOwn(STOCK,line.model)&&Array.isArray(line.stations)&&line.stations.length>=2&&line.stations.length<=22&&line.stations.every(k=>safeId(k)&&(!cat||cat.node(k,s))));
-    check(finite(line.fare,.5,500)&&finite(line.count,1,64)&&typeof line.name==='string'&&/^#[a-f0-9]{6}$/i.test(line.color));
+    check(finite(line.fare,.5,STOCK[line.model].freight?2500:500)&&finite(line.count,1,64)&&typeof line.name==='string'&&/^#[a-f0-9]{6}$/i.test(line.color));
     if(line.explicit)for(const times of [line.out,line.back])check(Array.isArray(times)&&times.length>0&&times.length<=64&&times.every(t=>finite(t,0,1439)));
   }
+  checkNights(s,check,finite,safeId);
   for(const job of s.jobs){
     check(['track','project','upgrade'].includes(job.type)&&finite(job.remaining)&&finite(job.progress,0,1.00001)&&finite(job.cost)&&finite(job.paid)&&safeId(job.id));
     if(job.type==='track')check(Array.isArray(job.route?.pts)&&job.route.pts.length>1&&job.route.pts.every(pt=>finite(pt[0],-21,8)&&finite(pt[1],24,48))&&Array.isArray(job.stops));
@@ -93,6 +96,8 @@ function entry(s,family,amount,label){
 }
 function serviceReport(op,s){
   const item=s.month.byLine[op.id]??={name:op.name,riders:0,trips:0,expenses:0,income:0,delayed:0};
+  item.teu??=0;
+  item.tonnes??=0;
   return item;
 }
 const currentMonth=iso=>iso.slice(0,7);
@@ -109,6 +114,10 @@ function constructionPace(job,speed=1){
   job.totalDays+=job.remaining-before;
 }
 function defaults(s){
+  for(const stats of [s.month,s.all]){
+    stats.teu??=0;stats.tonnes??=0;stats.tonneKm??=0;stats.freight??=0;
+  }
+  s.transit??={};
   s.awards??=[];s.goals??={};s.effects??={};s.guideSeen??={};s.view??={};s.hubs??={};s.upgrades??={};s.alerts??=[];
 }
 export class Simulation{
@@ -196,10 +205,10 @@ export class Simulation{
       const stats=l.stats;
       dailyFixed+=stats.fixed;
       if(!runs(day,l.days))continue;
-      const commuter=STOCK[l.model].local;
-      const weekly=commuter?[.61,1.06,1.04,1.05,1.03,1.03,.69]:[.97,.98,.92,.95,.99,1.21,.98];
+      const {local:commuter,freight,teu:teuMax}=STOCK[l.model];
+      const weekly=freight?[.56,.98,1.04,1.09,1.14,1.04,.68]:commuter?[.61,1.06,1.04,1.05,1.03,1.03,.69]:[.97,.98,.92,.95,.99,1.21,.98];
       const month=Number(day.slice(5,7));
-      const demand=weekly[wd]*(commuter&&month===8?.72:!commuter&&(month===7||month===8||month===12)?1.113:1);
+      const demand=weekly[wd]*(freight?(month===8?.83:l.cargo==='cold'&&month<=4?1.12:1):commuter&&month===8?.72:!commuter&&(month===7||month===8||month===12)?1.113:1);
       const n=stats.trips,price=stats.income/Math.max(1,stats.passengers);
       const kmPerTraveler=stats.passengerKm/Math.max(1,stats.passengers);
       for(const back of [false,true]){
@@ -208,10 +217,12 @@ export class Simulation{
         for(let index=0;index<slots.length;index++){
           const start=slots[index];
           const peak=start>=405&&start<=540||start>=980&&start<=1170;
-          const weight=peak?(commuter?1.31:1.074):start>1290||start<320?.78:commuter?.91:.985;
+          const weight=freight?(peak?.94:1.04):peak?(commuter?1.31:1.074):start>1290||start<320?.78:commuter?.91:.985;
           const error=.944+.112*sorteo(s.seed,day,l.id,'demand',index,back);
           const fraction=Math.min(demand*weight*error,1/Math.max(.05,stats.peak));
           const load=Math.max(0,Math.round(stats.passengers/n*fraction));
+          const teu=freight?clamp(Math.round(stats.teu/n*demand*weight*error),0,teuMax):0;
+          const tonnes=teu*commodity(l.cargo).mass;
           const draw=sorteo(s.seed,day,l.id,'delay',index,back);
           // La inclemencia solo puede afectar a nuestros trenes, nunca al GTFS.
           const weather=draw>stats.regularity-.23&&draw<=stats.regularity?
@@ -219,10 +230,11 @@ export class Simulation{
           const climate=weather&&draw>stats.regularity-weather.risk;
           const isLate=draw>stats.regularity||climate;
           const delay=isLate?6+Math.round((climate?23:35)*sorteo(s.seed,day,l.id,'minutes',index,back)**2):0;
-          const income=load*price*(delay>30?.94:1);
-          const cost=(stats.costs-stats.fixed)/n+.000043*delay;
+          const income=(freight?teu*l.fare/1e6:load*price)*(delay>30?.94:1);
+          const handling=freight?(teu-stats.teu/n)*2*commodity(l.cargo).handling/1e6:0;
+          const cost=(stats.costs-stats.fixed)/n+.000043*delay+handling;
           const slot={id:l.id+(back?'.v.':'.i.')+index,service:l,index,back,start,arrival:start+l.plan.minutes,
-            passengers:load,income,cost,grant:stats.grant/n,delay,weather:climate?(weather.temperature>39?'Calor extremo':weather.kind):null,trainKm:l.plan.km,passengerKm:kmPerTraveler*load};
+            passengers:load,freight,teu,tonnes,income,cost,grant:stats.grant/n,delay,weather:climate?(weather.temperature>39?'Calor extremo':weather.kind):null,trainKm:l.plan.km,passengerKm:kmPerTraveler*load};
           departures.push(slot);
           riders+=load;sat+=(stats.satisfaction-(isLate?5:0))*load;average+=(isLate?0:1);
         }
@@ -237,7 +249,8 @@ export class Simulation{
     this.fixed=dailyFixed+fixedIdles+this.overheads;
     this.today=departures.sort((a,b)=>a.start-b.start);
     this.byDuty=new Map(departures.map(d=>[d.id,d]));
-    this.expected={riders,departures:departures.length,satisfaction:riders?sat/riders:0,
+    restoreNights(this);
+    this.expected={riders,tonnes:departures.reduce((n,t)=>n+t.tonnes,0),departures:departures.length,satisfaction:riders?sat/riders:0,
       punctuality:departures.length?average/departures.length*100:100,
       income:departures.reduce((x,a)=>x+a.income+a.grant,0),
       costs:departures.reduce((x,a)=>x+a.cost,0)+this.fixed+s.debt*rateFor(s)/365.25};
@@ -283,6 +296,7 @@ export class Simulation{
       count:q.explicit?q.out.length:Math.round(q.count),first:q.first,last:q.last,offset:q.offset||0,days:q.days,dwell:clamp(q.dwell||2,1,20),
       priority:q.priority==='distance'?'distance':'time',prefer:q.prefer||null,fare:q.fare,lease:q.lease!==false,
       paused:!!q.paused,explicit:!!q.explicit,started:original?.started||s.date,reference:q.reference||null,original:original?.original||false};
+    if(q.freight)line.cargo=q.cargo;
     if(q.explicit){line.out=[...q.out];line.back=[...q.back]}
     if(index>=0)s.services[index]=line;
     else{
@@ -292,7 +306,9 @@ export class Simulation{
       const story=publish(s,{title:line.name+' estrena un nuevo servicio de '+product,
         lead:'Ten fe programa '+line.count+' trenes por sentido con '+m.name+'. El trayecto tendrá '+q.plan.stops.length+' paradas y un tiempo previsto de '+q.plan.minutes+' minutos.',
         image:'train-photos/'+m.photo,section:'Red',place:cat.name(q.stations[0],s),weight:2,
-        paragraphs:['La primera salida está fijada a las '+clock(departuresOf(line)[0])+'. El precio de referencia para recorrer la línea completa será de '+num(line.fare,2)+' euros.',
+        paragraphs:m.freight?['La primera salida está fijada a las '+clock(departuresOf(line)[0])+'. La tarifa del porte es de '+num(line.fare,2)+' euros por TEU.',
+          'La compañía estima que circularán '+num(q.stats.tonnes)+' toneladas netas de mercancías al día en las doce plataformas de cada convoy.']:
+          ['La primera salida está fijada a las '+clock(departuresOf(line)[0])+'. El precio de referencia para recorrer la línea completa será de '+num(line.fare,2)+' euros.',
         'La dirección prevé transportar '+num(q.stats.passengers)+' personas al día. La cifra final dependerá de los horarios, la competencia con otros servicios y la regularidad de los trenes.'],
         link:{type:'line',id:line.id,caption:'Ver los horarios'}});
       this.emit('line',line,story);this.award('line');
@@ -403,14 +419,16 @@ export class Simulation{
     }
     for(const t of this.today){
       if(t.start<start||t.start>=end)continue;
+      rememberNight(s,t);
       const r=serviceReport(t.service,s);
-      r.trips++;r.riders+=t.passengers;r.income+=t.income+t.grant;r.expenses+=t.cost;
+      r.trips++;r.teu+=t.teu;r.tonnes+=t.tonnes;r.riders+=t.passengers;r.income+=t.income+t.grant;r.expenses+=t.cost;
       if(t.delay>5)r.delayed++;
       for(const size of [m,s.all]){
+        size.teu+=t.teu;size.tonnes+=t.tonnes;size.tonneKm+=t.tonnes*t.trainKm;
         size.riders+=t.passengers;size.trips++;size.delayed+=Number(t.delay>5);
         size.trainKm+=t.trainKm;size.passengerKm+=t.passengerKm;
       }
-      this.income(t.income,'fares');this.income(t.grant,'assistance');this.expense(t.cost);
+      this.income(t.income,t.freight?'freight':'fares');this.income(t.grant,'assistance');this.expense(t.cost);
     }
     if(s.all.riders>=100000)this.award('ridership');
     if(s.scenario==='empty'&&!s.completed&&s.all.riders>=1000000)this.checkScenario();
@@ -520,7 +538,7 @@ export class Simulation{
     s.punctuality=m.trips?100*(1-m.delayed/m.trips):0;
     const current=this.expected.riders?this.expected.satisfaction:s.satisfaction;
     s.satisfaction=Math.round(clamp(.6*s.satisfaction+.4*current,0,100));
-    const top=Object.values(m.byLine).sort((a,b)=>b.riders-a.riders)[0];
+    const top=Object.values(m.byLine).filter(r=>r.riders>0).sort((a,b)=>b.riders-a.riders)[0];
     const record={...m,month:currentMonth(s.date),cash:s.cash,debt:s.debt,profit:net,
       top:top?{name:top.name,riders:top.riders}:null,punctuality:s.punctuality,satisfaction:s.satisfaction};
     s.all.months++;s.all.profit+=net;
@@ -565,8 +583,8 @@ export class Simulation{
         const paradas=timetableFor(l,back);
         return {salidas:departuresOf(l,back),paradas:paradas.map(k=>k.id),llegadas:paradas.map(k=>k.arrival)};
       });
-      return {id:l.id,nombre:l.name,producto:({ave:'AVE',avlo:'AVLO',avant:'Avant',intercity:'Intercity',regional:'Regional',local:'Cercanías',narrow:'Cercanías'})[m.family],
-        modelo:m.id,dias:l.days,horarios,salidas:horarios[0].salidas,paradas:l.plan.stops.map(r=>r.id),minutos:l.plan.stops.map(x=>x.arrival),trenesDia:l.count,
+      return {id:l.id,nombre:l.name,producto:({ave:'AVE',avlo:'AVLO',avant:'Avant',intercity:'Intercity',regional:'Regional',local:'Cercanías',narrow:'Cercanías',freight:'Mercancías'})[m.family],
+        toneladasMes:rep?.tonnes||0,teuMes:rep?.teu||0,modelo:m.id,dias:l.days,horarios,salidas:horarios[0].salidas,paradas:l.plan.stops.map(r=>r.id),minutos:l.plan.stops.map(x=>x.arrival),trenesDia:l.count,
         ocupacion:l.stats.occupancy,puntualidad:l.stats.regularity*100,tarifa:l.fare,km:l.plan.km,viajerosMes:rep?.riders||0,
         resultadoMes:rep?rep.income-rep.expenses:l.stats.profit*days};
     });

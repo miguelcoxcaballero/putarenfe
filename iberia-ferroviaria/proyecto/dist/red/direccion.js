@@ -1,3 +1,4 @@
+import {nearestTerminal} from './logistica.js';
 import {avatarSVG,avatarDe} from '../complementos/proposito/anden.js';
 import {VITALIDAD} from '../complementos/proposito/pulso.js';
 import {meta} from './metas.js';
@@ -112,7 +113,21 @@ function nearestStation(g,pt,max=15){
 function closestTowns(g,pts){
   return pts.map(p=>g.cat.towns.near(p,10)[0]?.row).map(r=>r?'in'+r[5]:'');
 }
+const freightMission=m=>m.mercancias||m.id.startsWith('mer-');
+function terminalsFor(g,m){
+  return points(m).map((p,i)=>{
+    const place=!i&&m.id.startsWith('mer-')?g.cat.node('mg'+m.id.slice(4),g.s):null;
+    return place||nearestTerminal(g.cat,g.s,p,25);
+  });
+}
 function routeFocus(g,m){
+  if(freightMission(m)){
+    const stops=[...new Set(terminalsFor(g,m).filter(Boolean))],ids=stops.map(n=>n.id),pts=stops.map(coordinates);
+    const focus={freight:true,ids,pins:pts.map((point,i)=>({point,label:i+1,node:stops[i],color:'#ffc36c',action:'place',id:ids[i]}))};
+    const fit=()=>pts.length&&g.atlas.fit(pts,{maxScale:16,padding:55});
+    const build=ids.length>1?btn('example-work','Estudiar vía','train-track',ids.join(','),'wide'):btn('cargo','Corredores','boxes','','wide');
+    return {focus,fit,footer:`<div class="actions even">${btn('freight-line','Preparar porte','container',ids.join(','),'primary wide')}${build}</div>`};
+  }
   const pts=points(m);
   const ids=[...new Set(pts.map(p=>nearestStation(g,p)?.id).filter(Boolean))];
   const towns=closestTowns(g,pts);
@@ -145,7 +160,7 @@ function assignment(g,p){
   const geom=routeFocus(g,m);
   const deadline=m.hasta?fecha(m.hasta):'Último día del mes';
   return sheet(active?'Encargo en curso':m.pide?'Encargo':'Decisión',`<article class="brief">
-      ${g.photos.image('rescate/'+illustration(m),g.s.date,'','',true)}
+      ${g.photos.image(freightMission(m)?'train-photos/333':'rescate/'+illustration(m),g.s.date,'','',true)}
       <small>${esc(m.donde||'España')} · ${esc(name)}</small><h3>${esc(m.titulo)}</h3>
       <p>${esc(m.texto)}</p>
       ${pair(active?'Entrega antes del':'Respuesta antes del',deadline)}
@@ -241,12 +256,13 @@ function proposal(g,p){
   const geom=routeFocus(g,m);
   const from=nearestStation(g,m.lugar);
   const to=valid(m.hasta)?nearestStation(g,m.hasta):null;
+  const freight=freightMission(m),nodes=freight?terminalsFor(g,m):[from,to];
   return sheet('Petición de servicio',`<article class="brief">
-      ${g.photos.image('rescate/'+illustration({id:m.id,titulo:m.texto}),g.s.date,'','',true)}
+      ${g.photos.image(freight?'train-photos/253':'rescate/'+illustration({id:m.id,titulo:m.texto}),g.s.date,'','',true)}
       <small>${esc(pair[0])}</small><h3>${esc(m.texto)}</h3>
       <p>${esc(m.accion)}</p></article>
-      <div>${sub('Estaciones próximas')}
-        ${[from,to].filter(Boolean).map(n=>row('place',n.id,n.name,g.cat.name(n.city||n.id,g.s),'landmark')).join('')||blurb('La localidad necesita una estación nueva. Proyecta un trazado para dotarla de andenes.')}</div>
+      <div>${sub(freight?'Puntos de carga':'Estaciones próximas')}
+        ${nodes.filter(Boolean).map(n=>row('place',n.id,n.name,n.cargo?'Mercancías · ancho ibérico':g.cat.name(n.city||n.id,g.s),n.cargo?'container':'landmark')).join('')||blurb('La localidad necesita una estación nueva. Proyecta un trazado para dotarla de andenes.')}</div>
       ${m.enObra?blurb('Hay obras en el corredor. Puedes evaluar sus plazos en Obras.','hard-hat'):''}
       ${blurb('Esta sugerencia nace de la demanda de tu partida. Puedes trazar una vía o aprovechar las existentes si el material es compatible.','info')}`,
     {overline:'Territorio',...geom});

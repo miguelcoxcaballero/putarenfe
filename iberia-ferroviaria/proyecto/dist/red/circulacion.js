@@ -59,6 +59,11 @@ export function publishedArrivals(cat,id,day,minute,limit=60){
 // Se conserva la demanda diaria de cada tramo y la variación de su expedición.
 export function tripLoad(service,slot,leg){
   const q=service?.stats;
+  if(q?.freight){
+    const teu=slot?.teu??Math.round(q.teu/q.trips);
+    const tonnes=slot?.tonnes??Math.round(q.tonnes/q.trips);
+    return {freight:true,onboard:0,teu,tonnes,occupancy:teu/STOCK[service.model].teu};
+  }
   if(!q||!q.trips||!q.capacity||!q.loads.length)return {onboard:0,occupancy:0};
   const i=clamp(leg,0,q.loads.length-1);
   const factor=slot&&q.passengers?slot.passengers*q.trips/q.passengers:1;
@@ -70,10 +75,29 @@ function serviceCalls(sim,id,from,limit,withTomorrow,showArrivals,iso){
   const {s,cat}=sim;
   const ids=new Set(cat.options(id,s)),list=[];
   const event=showArrivals?'arrival':'dep';
+  if(iso===s.date)for(const slot of sim.nights||[]){
+    const {service,day,age,back,index,delay}=slot;
+    if(service.freight&&!cat.node(id,s)?.cargo)continue;
+    const calls=timetableFor(service,back);
+    for(let i=showArrivals?1:0;i<calls.length-(showArrivals?0:1);i++){
+      const call=calls[i];
+      if(!ids.has(call.id))continue;
+      const dep=slot.start+call.departure-age,arrival=slot.start+call.arrival-age,at=showArrivals?arrival:dep;
+      if(at+delay<from||!withTomorrow&&at>=1440)continue;
+      const leg=showArrivals?i-1:i;
+      const load=tripLoad(service,slot,back?calls.length-2-leg:leg);
+      list.push({id:slot.id,number:departureNo(service,back,index),...load,model:service.model,
+        product:productName(STOCK[service.model],addDays(iso,Math.floor(at/1440))),dep,arrival,
+        station:call.id,delay,first:i===0,last:i===calls.length-1,destination:cat.name(calls.at(-1).requested,s),
+        origin:cat.name(calls[0].requested,s),line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false});
+    }
+  }
   for(const dayOffset of withTomorrow?[-1,0,1]:[-1,0]){
+    if(iso===s.date&&dayOffset===-1)continue;
     const day=addDays(iso,dayOffset);
     for(const service of sim.ops.list){
       if(!service.plan.ok||service.blocked||service.paused||!runs(day,service.days))continue;
+      if(service.freight&&!cat.node(id,s)?.cargo)continue;
       for(const back of [false,true]){
         const calls=timetableFor(service,back),slots=departuresOf(service,back);
         for(let i=showArrivals?1:0;i<calls.length-(showArrivals?0:1);i++){
@@ -122,19 +146,19 @@ export function board(cat,sim,station,day,minute,which='auto'){
   return {departures,arrivals,source:'scheduled',reference:cat.feed.dates[referenceDay(day)]};
 }
 export function trainDuty(sim,id){
-  const match=/^(L\d+)\.([iv])\.(\d+)$/.exec(id);
+  const slot=sim.byNight?.get(id)||sim.byDuty.get(id);
+  const match=/^(L\d+)\.([iv])\.(\d+)$/.exec(slot?.day?id.slice(0,-11):id);
   if(!match)return null;
-  const l=sim.service(match[1]);
+  const l=slot?.service||sim.service(match[1]);
   if(!l?.plan?.ok)return null;
   const out=match[2]==='i',index=Number(match[3]);
   if(index>=departuresOf(l,!out).length)return null;
-  const slot=sim.byDuty.get(id);
-  const task=duty(l,out,index,sim.s.date,slot?.delay||0);
+  const task=duty(l,out,index,slot?.day||sim.s.date,slot?.delay||0);
   for(let i=0;i<task.calls.length;i++){
     const final=i===task.calls.length-1;
     Object.assign(task.calls[i],final?{onboard:0,occupancy:0}:tripLoad(l,slot,out?i:task.calls.length-2-i));
   }
-  return {...task,weather:slot?.weather};
+  return {...task,id,age:slot?.age||0,weather:slot?.weather};
 }
 function movingOwn(entry,day,minute,selected=false){
   const {service,start,back,id,index,delay}=entry,model=STOCK[service.model];
@@ -161,16 +185,20 @@ export class Traffic{
   constructor(sim){
     this.sim=sim;this.cat=sim.cat;this.tables={};this.active=new Map();this.version=-1;
   }
-  unit(id,t=this.sim.s.minute){
+  unit(id,t=this.sim.s.minute,playback=false){
     if(!id)return null;
     const day=this.sim.s.date;
     const row=this.cat.journey(id);
     if(row&&row.bus)return null;
     if(row)return this.realUnit(row,day,t,true);
-    const entry=this.sim.byDuty.get(id);
-    if(!entry)return null;
-    const overnight=entry.arrival+entry.delay>=1440&&t<entry.arrival+entry.delay-1440;
-    return movingOwn(entry,day,t+(overnight?1440:0),true);
+    const entry=this.sim.byNight?.get(id)||this.sim.byDuty.get(id);
+    if(!entry){
+      if(!playback)return null;
+      const task=trainDuty(this.sim,id);
+      if(!task)return null;
+      return movingOwn({...task,back:!task.out},day,t,true);
+    }
+    return movingOwn(entry,day,t+(playback?0:entry.age||0),true);
   }
   realUnit(row,day,t,selected=false){
     if(row.bus)return null;
@@ -182,9 +210,9 @@ export class Traffic{
       color:colorFor(model,day),model,meters:m?.length,local:!!row.local,
       intercity:['regional','intercity'].includes(m?.family),date:day,elapsed:t-row.dep,waiting:t<row.dep||t>row.arr};
   }
-  visible(cam,{select=null,reference=true,day=null,limit=180,minute=null,service=null}={}){
+  visible(cam,{select=null,reference=true,day=null,limit=180,minute=null,service=null,playback=false}={}){
     const {sim,cat}=this,s=sim.s,t=minute??s.minute;
-    const units=[],chosen=select?this.unit(select,t):null;
+    const units=[],chosen=select?this.unit(select,t,playback):null;
     const playerDay=s.date;
     if(day==null){
       for(const entry of sim.today){
@@ -193,22 +221,10 @@ export class Traffic{
         const u=movingOwn(entry,playerDay,t);
         if(u&&inView(cam,u.position.point))units.push(u);
       }
-      if(t<400){
-        if(this.version!==sim.dayVer){
-          this.version=sim.dayVer;this.prev=[];
-          const earlier=behind(s.date);
-          for(const l of sim.ops.list){
-            if(l.paused||l.blocked||!l.plan.ok||!runs(earlier,l.days))continue;
-            for(const back of [false,true])departuresOf(l,back).forEach((start,index)=>{
-              if(start+l.plan.minutes>=1440)this.prev.push({id:l.id+(back?'.v.':'.i.')+index,service:l,start,index,back,delay:0});
-            });
-          }
-        }
-        for(const entry of this.prev){
-          if(entry.id===select||service&&entry.service.id!==service)continue;
-          const u=movingOwn(entry,playerDay,t+1440);
-          if(u&&inView(cam,u.position.point))units.push(u);
-        }
+      if(!playback)for(const entry of sim.nights||[]){
+        if(entry.id===select||service&&entry.service.id!==service)continue;
+        const u=movingOwn(entry,playerDay,t+entry.age);
+        if(u&&inView(cam,u.position.point))units.push(u);
       }
     }
     if(reference||day!=null){

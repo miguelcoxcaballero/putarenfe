@@ -261,7 +261,7 @@ class Iberia{
   }
   setMap(patch){
     Object.assign(this.pref.map,patch);savePrefs(this.pref);
-    if(this.atlas){this.atlas.setStyle(patch);this.updateMarkers()}
+    if(this.atlas){this.atlas.setStyle(patch);if(['people','access'].includes(patch.layer))this.data();this.updateMarkers()}
     if(patch.layer&&small()&&innerHeight>490&&['layers','territory'].includes(this.page?.kind)){
       this.expanded=false;this.folded=true;
     }
@@ -307,9 +307,10 @@ class Iberia{
       for(const k of l.plan.stops){
         const n=this.cat.node(k.id,s);if(n)activity.set(n.id,l.color);
         if(n?.city)activity.set(n.city,l.color);
-        if(n?.town)activity.set(n.town,l.color);
+        if(n?.town&&!n.cargo)activity.set(n.town,l.color);
       }
     }
+    if(['people','access'].includes(this.atlas.style.layer)&&sim.purposePlan!==sim.revision)sim.insight();
     this.atlas.setData({s,net:sim.net,services:this.playback?.ref?[]:sim.ops.list,works:sim.works,region:sim.purpose.region,activity,focus:this.focus});
   }
   tooltip(item,point){
@@ -323,6 +324,7 @@ class Iberia{
     if(item?.node){
       const n=item.node;
       if(this.focus.planning)return 'Añadir '+n.name;
+      if(n.cargo)return n.name+' · Terminal de mercancías';
       if(n.plan)return n.name+' · Estación 3D';
       if(n.kind==='city')return n.name+' · '+num(n.stations.length)+' estaciones';
       return n.name;
@@ -419,7 +421,7 @@ class Iberia{
   updateMarkers(){
     if(!this.ready||!this.atlas||this.viewer)return;
     const cam=this.atlas.cam,t=this.time,select=this.follow||this.focus?.unit;
-    const units=this.traffic.visible(cam,{select,reference:this.pref.reference,
+    const units=this.traffic.visible(cam,{select,playback:!!this.playback,reference:this.pref.reference,
       day:this.playback?.ref?this.playback.day:null,minute:t,limit:this.pref.quality==='low'?110:260});
     if(this.follow){
       const u=units.find(n=>n.id===this.follow);
@@ -471,6 +473,10 @@ class Iberia{
     const newDay=s.date!==this.lastDate;
     const plans=force||this.lastRev!==sim.revision;
     if(newDay){
+      // La selección conserva la expedición de ayer, incluso si hoy no circula.
+      const prior=id=>sim.byNight?.has(id+'.'+this.lastDate)?id+'.'+this.lastDate:id;
+      if(this.follow)this.follow=prior(this.follow);
+      if(this.page?.kind==='journey')this.page.id=prior(this.page.id);
       this.dayStart=s.ridersAtDawn??s.all.riders;
       this.lastDate=s.date;
     }

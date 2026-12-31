@@ -77,12 +77,12 @@ function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src],catalo
 }
 export class Catalogue {
   static async load(){
-    const [feed,links,plans,towns,stats]=await Promise.all([
+    const [feed,links,plans,towns,stats,cargo]=await Promise.all([
       json('assets/renfe.json'),json('red/atlas/trayectos.bin'),
-      json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({}))]);
-    return new Catalogue(feed,links,plans,towns,stats);
+      json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({})),json('red/atlas/logistica.bin').catch(()=>null)]);
+    return new Catalogue(feed,links,plans,towns,stats,cargo);
   }
-  constructor(feed,links,plans,towns,stats={}){
+  constructor(feed,links,plans,towns,stats={},cargo=null){
     this.stats=stats;
     this.towns=towns;this.feed=feed;this.plans=plans;this.places={};this.links=new Map();this.indexes={};this.byCode={};
     this.stations=[];this.cities=[];this.byCity={};this.byIndex=[];this.byPlan={};this.calls={};
@@ -170,7 +170,14 @@ export class Catalogue {
       const e=makeLink(row,this);
       this.links.set(linkKey(row[0],row[1],row[2]),e);
     }
-    this.searchIndex=[...this.cities,...this.stations].sort((a,b)=>(b.kind==='city')-(a.kind==='city')||b.count-a.count);
+    this.terminals=(cargo?.terminals||[]).map(h=>{
+      const town=towns.near(coordinates(h),10)[0]?.row[5];
+      const n={...h,town,kind:'terminal',cargo:true,population:0,count:0,tokens:fold(h.name+' '+h.id+' '+(h.alias||''))};
+      this.places[n.id]=n;return n;
+    });
+    this.freight=(cargo?.links||[]).map((l,i)=>({...l,b:Number.isInteger(l.b)?this.byIndex[l.b].id:l.b,
+      id:'fmg'+i,g:'ib',cargoOnly:true,source:'OSM'}));
+    this.searchIndex=[...this.cities,...this.stations,...this.terminals].sort((a,b)=>(b.kind==='city')-(a.kind==='city')||b.count-a.count);
     this.sortedCities=[...this.cities].sort((a,b)=>b.population-a.population);
     this.sortedStations=[...this.stations].sort((a,b)=>Number(!!b.plan)-Number(!!a.plan)||b.count-a.count);
     this.journeys=new Map();this.dayIndexes=new Map();
@@ -204,6 +211,8 @@ export class Catalogue {
     const q=fold(query),chunks=q.split(' ');
     const rows=[];
     for(const o of this.searchIndex.concat(Object.values(state?.nodes||{}))){
+      if(filter==='freight'&&!o.cargo&&o.kind!=='new')continue;
+      if(o.kind==='terminal'&&!['freight','all','build','track'].includes(filter))continue;
       if(filter==='station'&&(o.kind==='city'||o.index<0&&o.kind!=='new'))continue;
       if(filter==='plans'&&!o.plan)continue;
       const name=o.tokens||fold(o.name);

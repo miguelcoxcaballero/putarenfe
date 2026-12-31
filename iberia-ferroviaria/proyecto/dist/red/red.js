@@ -35,19 +35,20 @@ class Heap{
   }
 }
 function timing(edge,m,mode){
+  if(edge.cargoOnly&&!m.freight)return null;
   const powered=m.voltages.includes(edge.e);
   if(m.power==='electric'&&!powered)return null;
-  const max=m.power==='hybrid'&&!powered?180:m.speed;
+  const max=m.freight?100:m.power==='hybrid'&&!powered?180:m.speed;
   const top=Math.min(max,mode==='ib'?220:999,edge.v);
   const average=Math.max(16,top*(edge.g==='met'?.69:top<100?.76:top>230?.84:.81));
-  const run=edge.km*60/average;
+  const run=edge.km*60/average+(m.freight&&powered&&edge.shunt>0?14+edge.shunt*1.6:0);
   return {top,run,fuel:m.power==='diesel'||!powered};
 }
 function options(edge,model){
   if(model.gauge==='variable')return edge.g==='mixto'?['std','ib']:edge.g==='met'?[]:[edge.g];
   return edge.g===model.gauge||edge.g==='mixto'&&model.gauge!=='met'?[model.gauge]:[];
 }
-function profileKey(m){return [m.gauge,m.power,m.speed,m.voltages.join('/'),m.local].join(':')}
+function profileKey(m){return [m.gauge,m.power,m.speed,m.voltages.join('/'),m.local,!!m.freight].join(':')}
 const inRange=(v,a,b)=>v>=a&&v<=b;
 function affectedByHistory(edge,catalogue){
   if(!edge.gtfs)return null;
@@ -116,6 +117,7 @@ export class RailNet{
       // playable graph splits the northern route at the actual changer.
       if(s.upgrades?.[edge.id])register({...edge,...s.upgrades[edge.id]});else register(edge);
     }
+    for(const edge of cat.freight||[])if(!edge.opens||edge.opens<=s.date)register(edge);
     for(const job of s.jobs||[]){
       if(job.type!=='track'||!job.done)continue;
       for(const e of customTracks(job))register(s.upgrades?.[e.id]?{...e,...s.upgrades[e.id]}:e);
@@ -129,6 +131,9 @@ export class RailNet{
     this.refresh();
     const m=typeof model==='string'?STOCK[model]:model;
     if(!m||ids.length<2)return {ok:false,reason:'Elige dos o más paradas.'};
+    const endpoints=ids.map(id=>this.cat.node(id,this.s));
+    if(!m.freight&&endpoints.some(n=>n?.cargo))return {ok:false,reason:'El servicio de viajeros necesita estaciones de viajeros.'};
+    if(m.freight&&endpoints.some(n=>!n?.cargo&&n?.kind!=='new'))return {ok:false,reason:'Selecciona una terminal de mercancías o una estación de tu propia red.'};
     const key=[profileKey(m),ids.join(','),opts.prefer||'',opts.priority||'',opts.dwell??''].join('|');
     if(this.results.has(key))return this.results.get(key);
     const p=this.route(ids,m,opts);
@@ -170,6 +175,9 @@ export class RailNet{
       for(const {e,to,reverse} of this.adj.get(v.at)||[]){
         if(to===v.prev?.at&&v.stop===v.prev.stop)continue;
         const stop=v.stop+Number(choices[v.stop+1].has(to));
+        if(e.cargoOnly&&!m.freight)continue;
+        if(m.freight&&e.gtfs&&e.gap>1.3)continue;
+        if(e.cargoOnly&&stop===v.stop&&to.startsWith('mg'))continue;
         for(const mode of options(e,m)){
           const change=!!v.mode&&v.mode!==mode;
           if(change&&!changer)continue;
@@ -233,10 +241,10 @@ export class RailNet{
     }
     return {ok:true,segments,stops,minutes:elapsed,km,maxSpeed,diesel,changes};
   }
-  suggest(ids,year,prefer=null){
+  suggest(ids,year,prefer=null,freight=false){
     if(ids.length<2)return [];
     const result=[];
-    const available=MODELS.filter(m=>m.year<=year);
+    const available=MODELS.filter(m=>m.year<=year&&m.freight===freight);
     for(const m of available){
       const p=this.plan(ids,m,{prefer});
       if(!p.ok)continue;

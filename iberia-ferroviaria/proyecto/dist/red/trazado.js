@@ -12,7 +12,7 @@ export const summaryName=r=>keyName(r.purpose)?.name||'Estudio';
 const fresh=()=>({nodes:[],serial:0,stops:[],name:'',study:false,accelerate:false,speed:250,gauge:'std',power:'25kv',tracks:2,mixed:false,
   routes:[],chosen:0,stage:'start',progress:0,candidate:null,message:'',tab:'path',precision:false,adding:'end',all:true,order:0});
 const routeOf=w=>w.routes[w.chosen]||w.candidate;
-const isNew=n=>!['city','station','junction','new'].includes(n?.kind);
+const isNew=n=>!['city','station','junction','new','terminal'].includes(n?.kind);
 const name=w=>w.name||w.nodes[0]?.name+' – '+w.nodes.at(-1)?.name;
 function stopCount(w,route){
   return Number(isNew(w.nodes[0]))+Number(isNew(w.nodes.at(-1)))+(route.catchment?.stops||[]).filter(n=>w.stops.includes(n.id)).length;
@@ -85,7 +85,7 @@ function focusData(g,w){
       pins.push({point:pointAt(chosen.pts,len,n.km/chosen.km*len.at(-1)),name:n.name,action:'station-work',id:n.id,soft:true,color:'#58b49a'});
     }
   }
-  return {paths,pins,planning:true,ids:w.nodes.map(n=>n.id)};
+  return {paths,pins,planning:true,freight:w.nodes.some(n=>n.cargo),ids:w.nodes.map(n=>n.id)};
 }
 const source=r=>{
   if(!r)return '';
@@ -291,6 +291,7 @@ function addNode(g,n){
   if(points.some(q=>q.id===n.id||distance(coordinates(n),coordinates(q))<.21))throw Error('Separa los puntos de paso al menos 210 m.');
   if(points.length&&regionFor(coordinates(n))!==regionFor(coordinates(points[0])))throw Error('Elige dos cabeceras en la misma región.');
   const via=points.length>1;
+  if(!points.length&&n.cargo)Object.assign(w,{power:'3kv',gauge:'ib',speed:120,tracks:1});
   if(via){
     const candidates=points.slice(0,-1).map((a,i)=>({i,dist:distance(coordinates(n),coordinates(a))+distance(coordinates(n),coordinates(points[i+1]))-distance(coordinates(a),coordinates(points[i+1]))}));
     const k=candidates.sort((a,b)=>a.dist-b.dist)[0].i;
@@ -302,6 +303,7 @@ function addNode(g,n){
 function openFrom(g,nodes=[]){
   if(g.work)g.solver?.postMessage({type:'cancel'});
   g.work=fresh();g.work.nodes=nodes.slice(0,12);
+  if(nodes.some(n=>n.cargo))Object.assign(g.work,{power:'3kv',gauge:'ib',speed:120,tracks:1});
   g.open('build');
   if(nodes.length>1){recalc(g,true);g.render(false)}
 }

@@ -1731,7 +1731,7 @@ function montar(red, d, id, tipo, clave) {
     id, origen: tipo === 'h' ? 'historico' : 'red', titulo: d.titulo, texto: textoDe, pide: { quien: d.quien, avatar: d.avatar },
     lugar: [grado(s[1]), grado(s[2])], donde: s[0], ruta: ruta && ruta.map(p => [grado(p[1]), grado(p[2])]), serio: !!d.serio,
     fase: 'oferta', desde: isoDia(hoy), hasta: isoDia(fin), opciones, elegida: null,
-    objetivo: { texto: uno.objetivo, ...m }, premio: uno.premio, siFalla: uno.siFalla,
+    mercancias: g.prod === 'Mercancías', objetivo: { texto: uno.objetivo, ...m }, premio: uno.premio, siFalla: uno.siFalla,
     _t: d.id, _k: clave, _o: privadas, _ok: d.ok ?? '',
   };
 }
@@ -1962,6 +1962,7 @@ export function resolver(estado, id, opcion) {
     enc.ruta = null;
   }
   if (g.a && g.b) enc.ruta = [[grado(g.a[1]), grado(g.a[2])], [grado(g.b[1]), grado(g.b[2])]];
+  enc.mercancias = g.prod === 'Mercancías';
   enc.objetivo = { texto: o.objetivo, ...p.m };
   enc.premio = o.premio; enc.siFalla = o.siFalla;
   return { ok: true, encargo: plano(enc), avisos: [aviso(enc, 'aceptado', `En marcha: ${enc.titulo}`, `${o.objetivo}${p.g.f1 ? '' : `, ${antesDe(nMes(enc.hasta))}`}.`, 0)] };

@@ -1,3 +1,4 @@
+import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
 import {file,unproject,clamp,coordinates,distance} from './geo.js';
 import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
@@ -8,9 +9,9 @@ import * as S from '../complementos/estacion-viva/index.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial} from './ui.js';
 
 const tag=label=>`<span class="tag">${esc(label)}</span>`;
-const kind=n=>n.kind==='city'?'building-2':n.kind==='town'?'map-pin':n.kind==='new'?'map-pin-plus':n.plan?'box':'train-front';
+const kind=n=>n.cargo?'container':n.kind==='city'?'building-2':n.kind==='town'?'map-pin':n.kind==='new'?'map-pin-plus':n.plan?'box':'train-front';
 const code=n=>n.code?' · '+n.code:'';
-const label=n=>n.kind==='city'?n.stations.length+' estaciones · '+short(n.population)+' hab.':n.kind==='town'?'Núcleo · '+num(n.population)+' habitantes':n.kind==='new'?'Estación de tu red':'Estación'+code(n);
+const label=n=>n.cargo?'Terminal de mercancías':n.kind==='city'?n.stations.length+' estaciones · '+short(n.population)+' hab.':n.kind==='town'?'Núcleo · '+num(n.population)+' habitantes':n.kind==='new'?'Estación de tu red':'Estación'+code(n);
 const planLabel=(cat,plan)=>{
   const stat=cat.stats[plan.id];
   return stat?stat[0]+' vías · '+stat[1]+' andenes · '+stat[2]+(stat[2]===1?' nivel':' niveles'):'Visita 3D';
@@ -77,7 +78,7 @@ function lookup(g){
 function stations(g,p){
   const {cat,sim,s}=g;
   const own=Object.keys(s.stations).map(k=>cat.node(k,s)).filter(Boolean);
-  const served=Object.keys(sim.ops.totals).map(k=>cat.node(k,s)).filter(Boolean)
+  const served=Object.keys(sim.ops.totals).map(k=>cat.node(k,s)).filter(n=>n&&!n.cargo)
     .sort((a,b)=>sim.ops.totals[b.id].travelers-sim.ops.totals[a.id].travelers);
   const tab=p.tab||'plans',plans=cat.plans.map(plan=>planNode(cat,plan)).filter(Boolean);
   const choices=[['plans','En 3D'],['served','Con servicio'],['manage','En gestión']];
@@ -140,6 +141,7 @@ function forecast(g,id){
 function place(g,p){
   const {sim,cat,s}=g,n=cat.node(p.id,s);
   if(!n)return;
+  if(n.cargo)return terminalSheet(g,n);
   const ids=cat.options(n.id,s);
   const plans=n.stations?.filter(t=>t.plan)||[],city=n.kind==='city';
   const lines=sim.ops.list.filter(l=>l.plan.ok&&l.plan.stops.some(q=>ids.includes(q.id)));
@@ -288,8 +290,9 @@ export async function visit(g,id,mode='home',train=null){
     if(view!==g.viewer)view.api?.dispose();else g.audio?.station?.(view);
   }catch(e){close();throw e}
 }
-export const panels={lookup,stations,place,management};
+export const panels={cargo:(g,p)=>cargoPanel(g,p,finder('place',{filter:'freight',placeholder:'Buscar terminal…'})),lookup,stations,place,management};
 export const actions={
+  'freight-tab':(g,id)=>{g.page.tab=id;g.render(false)},
   'find-place':(g,id)=>g.open('place',id),
   'focus-node':(g,id)=>{g.atlas.focusNode(g.cat.node(id,g.s));if(g.mobile){g.folded=true;g.render()}},
   weather:forecast,

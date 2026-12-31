@@ -11,7 +11,7 @@ const trainRows=(g,p,list)=>list.map(m=>{
   const f=g.s.fleet[m.id],eligible=g.s.unlimited||m.year<=g.sim.year;
   return `<button data-do="model" data-id="${m.id}" class="stock-row item">
     ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name)}<span><b>${esc(m.name)}</b>
-    <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${num(m.capacity)} plazas</small>
+    <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small>
     <strong>${p.tab==='market'?(eligible?money(m.price)+' · '+labelMonth(m.lead):'A partir de '+m.year):count(f.qty)+' · '+num(g.sim.ops.free[m.id])+' libres'}</strong></span>${icon('chevron-right',16)}</button>`;
 }).join('');
 const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+' · '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
@@ -39,12 +39,13 @@ function model(g,p){
   const eligible=m.year<=sim.year||s.unlimited;
   const content=[`<button class="train-strip" data-do="view-train" data-id="${m.id}">
     ${g.photos.image('train-photos/'+m.photo,s.date,m.name,'',true)}<i>${icon('box',16)} 3D</i>
-    <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h · ${num(m.capacity)} plazas</small></span></button>
+    <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h · ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small></span></button>
     <p>${esc(m.description)}</p>`];
   content.push(`<div class="metrics three">${metric('En parque',num(f.qty))}${metric('Libres',num(free))}${metric('Estado',f.qty?num(f.condition,1)+' %':'—')}</div>
     <div>${pair('Ancho',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('Longitud',num(m.length,1)+' m')}
-      ${pair('Plazas sentadas',num(m.seats))}${m.standing?pair('De pie',num(m.standing)):''}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
+      ${m.freight?pair('Capacidad de carga',m.teu+' TEU · 12 Sgnss'):pair('Plazas sentadas',num(m.seats))}${m.standing?pair('De pie',num(m.standing)):''}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
     ${btn('compare-fleet','Comparar libreas de 2026 y 2027','palette',id,'wide')}`);
+  if(m.freight)content.push(btn('freight-line','Crear servicio de mercancías','container','|general|'+m.id,'wide'));
   if(orders.length)content.push(`<div>${sub('Pedidos y revisiones')}${orders.map(o=>orderRow(g,o)).join('')}</div>`);
   if(f.qty)content.push(`<div class="stack tight">
       ${sub('Mantenimiento')}\n${ratio(f.condition/100,f.condition<75?'gold':'','Estado del parque')}
@@ -65,6 +66,7 @@ function compare(g,id){
   g.modal('compare','Libreas de ten fe',`<div class="stack">
     <select aria-label="Modelo" data-compare>${options(MODELS.map(m=>[m.id,m.name]),m.id)}</select>
     <div class="compare-fleet">${photo(2026)}${photo(2027)}</div>
+    ${m.freight?blurb('La decoración de 2027 para mercancías es una adaptación de ten fe. La identidad presentada para viajeros no incluye estas locomotoras.','palette'):''}
     <p class="smallprint">Recreación de las dos identidades de la compañía. La vista comparativa te permite ver ambas épocas aunque el tren se incorpore más adelante.</p></div>`,'wide');
 }
 function buy(g,id){
@@ -84,10 +86,10 @@ function quote(g){
   $('[data-do=sign-purchase]').disabled=!Number.isInteger(n)||n<1||n>50||!g.s.unlimited&&amount>g.s.cash;
 }
 const period=month=>month+'-01';
-const amounts=r=>[['Billetes',r.fares],['Ayudas y primas',r.assistance],['Estaciones',r.station],['Otros ingresos',r.income-r.fares-r.assistance-r.station],
+const amounts=r=>[['Billetes',r.fares],['Portes',r.freight||0],['Ayudas y primas',r.assistance],['Estaciones',r.station],['Otros ingresos',r.income-r.fares-r.assistance-r.station-(r.freight||0)],
   ['Operación de trenes',-r.operations],['Plantilla',-r.payroll],['Alquileres',-r.rentals],['Dirección',-r.management],['Mantenimiento',-r.maintenance],['Intereses',-r.interest],
   ['Resultado operativo',r.income-r.expenses],['Inversión',-r.invested],['Financiación y ventas',r.finances],['Variación de caja',r.income-r.expenses-r.invested+r.finances]];
-const statement=r=>`<div class="statement">${amounts(r).map(([k,value],i)=>pair(k,money(value),i===10||i===13?'subtotal '+signClass(value):'')).join('')}</div>`;
+const statement=r=>`<div class="statement">${amounts(r).map(([k,value],i)=>pair(k,money(value),k==='Resultado operativo'||k==='Variación de caja'?'subtotal '+signClass(value):'')).join('')}</div>`;
 function graph(rows){
   const data=rows.slice(0,12).reverse();
   if(!data.length)return '';
@@ -103,14 +105,14 @@ function finances(g,p){
     blocks.push(`<div class="metrics">${metric('Tesorería',s.unlimited?'Ilimitada':money(s.cash),'Saldo disponible')}\n${metric('Deuda',money(s.debt),'Tipo anual · '+pct(interestRate(s),1))}
       ${metric('Resultado diario',signed(forecast),'Estimación operativa',signClass(forecast))}${metric('Pagos por obras',money(beta),'Próximos 30 días')}</div>`);
     blocks.push(`<div>${sub(initial(date(s.date,'month')),'<span class="tag">En curso</span>')}\n${statement(r)}</div>`);
-    blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}
+    blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${r.teu?pair('Mercancías',num(r.tonnes)+' t · '+num(r.teu)+' TEU'):''}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}
       ${pair('Kilómetros recorridos',distanceLabel(r.trainKm,0))}${pair('Satisfacción',num(s.satisfaction,1)+' / 100')}\n${pair('Viajeros desde el inicio',num(s.all.riders))}</div>`);
   }else if(tab==='reports'){
     if(s.reports.length){
       const index=clamp(p.index||0,0,s.reports.length-1),report=s.reports[index];
       blocks.push(graph(s.reports),`<select aria-label="Balance del mes" data-report>${options(s.reports.map((r,i)=>[i,initial(date(period(r.month),'month'))]),index)}</select>
         ${statement(report)}
-        <div>${pair('Viajeros',num(report.riders))}${pair('Trenes',num(report.trips))}${pair('Puntualidad',num(report.punctuality,1)+' %')}\n${pair('Línea más utilizada',report.top?.name||'—')}</div>
+        <div>${pair('Viajeros',num(report.riders))}${report.teu?pair('Carga neta',num(report.tonnes)+' t · '+num(report.teu)+' TEU')+pair('Trabajo de transporte',num(report.tonneKm)+' t-km'):''}${pair('Trenes',num(report.trips))}${pair('Puntualidad',num(report.punctuality,1)+' %')}\n${pair('Línea más utilizada',report.top?.name||'—')}</div>
         ${btn('money-csv','Exportar balances','download','','wide')}`);
     }else blocks.push(empty('Falta el primer cierre','Cada mes se guarda el balance de la empresa y un informe de circulación.','chart-line',btn('calendar','Avanzar el calendario','calendar-clock','','primary')));
   }else if(tab==='loans'){
@@ -145,7 +147,7 @@ export const actions={
   'compare-fleet':(g,id)=>compare(g,id),
   'era-train':(g,id)=>{
     const [model,day]=id.split('|');
-    return visit(g,'','home',{model,date:day,product:productName(STOCK[model],day)});
+    return visit(g,'','home',{model,date:day,product:productName(STOCK[model],day),...(STOCK[model].freight?{freight:true,teu:27,tonnes:351,occupancy:.75,coches:13}:{})});
   },
   'buy':buy,
   'sign-purchase':(g,id)=>{
@@ -169,7 +171,7 @@ export const actions={
   'loan':g=>{g.sim.loan($('#credit-amount').valueAsNumber);g.changed();notice('Crédito concedido.','ok')},
   'repay':g=>{g.sim.repay($('#credit-amount').valueAsNumber);g.changed();notice('Amortización registrada.','ok')},
   'money-csv':g=>{
-    const report=g.s.reports.map(r=>[r.month,...amounts(r).map(([,v])=>num(v,4)),num(r.riders),num(r.trips),num(r.punctuality,2)]);
-    saveFile('balances.csv',csv([['Mes',...amounts(g.s.month).map(([k])=>k+' (M€)'),'Viajeros','Trenes','Puntualidad (%)'],...report]),'text/csv;charset=utf-8');
+    const report=g.s.reports.map(r=>[r.month,...amounts(r).map(([,v])=>num(v,4)),num(r.riders),num(r.tonnes||0),num(r.teu||0),num(r.tonneKm||0),num(r.trips),num(r.punctuality,2)]);
+    saveFile('balances.csv',csv([['Mes',...amounts(g.s.month).map(([k])=>k+' (M€)'),'Viajeros','Carga neta (t)','TEU','t-km','Trenes','Puntualidad (%)'],...report]),'text/csv;charset=utf-8');
   }
 };

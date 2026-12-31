@@ -47,6 +47,7 @@ test('El aforo de Cercanías distingue plazas sentadas y de pie',async()=>{
   assert.equal(STOCK.r465.capacity,997);
   assert.equal(STOCK.s452.capacity,927);
   for(const m of MODELS){
+    if(m.freight){assert.equal(m.seats,0);assert.equal(m.capacity,0);assert.equal(m.teu,36);continue}
     assert.equal(m.seats+m.standing,m.capacity);
     assert.ok(Number.isInteger(m.capacity)&&m.seats>0&&m.standing>=0);
     if(!m.local)assert.equal(m.standing,0);

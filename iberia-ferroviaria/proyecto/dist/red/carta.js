@@ -313,6 +313,7 @@ export class Cartographer{
     const groups=new Map();
     const entire=new Path2D();
     for(const edge of net.edges){
+      if(edge.cargoOnly)continue;
       if(edge.gtfs&&edge.k!==1&&!technical)continue;
       if(edge.gtfs&&c.scale<.92&&edge.g!=='met')continue;
       if(edge.gtfs&&c.scale>12&&this.rails&&!technical)continue;

@@ -48,7 +48,7 @@ export function authorizeTrack(s,cat,draft,route){
   const extra=(route.catchment?.stops||[]).filter(n=>draft.stops?.includes(n.id)).sort((u,v)=>u.km-v.km);
   const norm=(value,km)=>{
     const existing=cat.node(value.id,s);
-    if(existing&&['city','station','junction','new'].includes(existing.kind)){
+    if(existing&&['city','station','junction','new','terminal'].includes(existing.kind)){
       const node=cat.terminal(value.id,s);
       return {...plainNode(node),km};
     }
@@ -108,9 +108,70 @@ const segmentStops=(net,segments)=>{
   const edges=segments.map(id=>net.byId.get(id)).filter(Boolean);
   return [...new Set(edges.flatMap(e=>[e.a,e.b]))].map(id=>net.cat.node(id,net.s)).filter(n=>n&&n.kind!=='junction').map(plainNode);
 };
+// Las bifurcaciones de la red no siempre son estaciones comerciales.
+// El borrador puede prolongarse más allá de la obra, pero el itinerario
+// ha de utilizarla. En una Y se ofrecen sus tres recorridos sin retroceder.
+const linesAfter={
+  'ext-platform':['pla cac mer bad'],'ext-power':['pla cac mer bad'],
+  'burgos-av':['vll bur'],'murcia-av':['elx mur'],pajares:['leo ovi'],
+  almeria:['mur lor alm'],basque:['vit bil','vit don','bil don'],
+  burgosvitoria:['bur vit'],navarra:['zar pam'],extremadura:['mad tal pla'],
+  cartagena:['mur car'],cantabria:['pal san'],huelva:['sev hue'],cerdedo:['our pon']
+};
+export function projectServices(sim,job){
+  if(!job?.done)return [];
+  const {s,cat,net}=sim;
+  const preset=linesAfter[job.project||job.id];
+  if(preset){
+    return preset.map((str,i)=>({
+      stations:str.split(' '),
+      prefer:job.segments[i===2?1:0],
+      freight:false
+    }));
+  }
+  const prefer=job.type==='track'?job.id:job.segments?.[0];
+  const ids=(job.stops||[]).map(t=>t.id);
+  const nodes=ids.map(t=>cat.node(t,s));
+  const freight=nodes.some(n=>n?.cargo);
+  if(!freight){
+    if(ids.length<2)return [];
+    return [{stations:ids.length<=22?ids:ids.slice(0,21).concat(ids.at(-1)),prefer,freight}];
+  }
+  const terminals=nodes.filter(n=>n?.cargo||n?.kind==='new').map(n=>n.id);
+  // Un enlace de puerto a estación encamina hasta otra terminal de carga.
+  // Probamos las más próximas en orden, sin convertir un apeadero en puerto.
+  if(terminals.length===1){
+    const from=terminals[0],near=nodes.find(n=>n.id!==from);
+    const order=cat.terminals.filter(n=>n.id!==from&&net.adjacent(n.id).length)
+      .sort((a,b)=>distance(coordinates(near),coordinates(a))-distance(coordinates(near),coordinates(b)));
+    for(const n of order){
+      const ids=[from,n.id];
+      if(net.plan(ids,'s333',{prefer}).ok||net.plan(ids,'s253',{prefer}).ok){
+        terminals.push(n.id);break;
+      }
+    }
+  }
+  return [{stations:terminals.length<=22?terminals:terminals.slice(0,21).concat(terminals.at(-1)),prefer,freight}];
+}
+export function linePreferences(sim){
+  const found=new Map();
+  for(const j of sim.jobs){
+    if(!j.done)continue;
+    if(j.type==='track')found.set(j.id,j.name);
+    else for(const id of j.segments||[]){
+      const e=sim.net.byId.get(id);
+      if(!e)continue;
+      const name=[e.a,e.b].map(k=>sim.cat.name(k,sim.s)).join(' – ');
+      found.set(id,j.name+(j.segments.length>1?' · '+name:''));
+    }
+  }
+  return [...found];
+}
 export function upgradeOptions(s,net,id){
   const edge=net.byId.get(id);
-  if(!edge||edge.built===false)return [];
+  // Los corredores logísticos se solapan con otros tramos. Son itinerarios
+  // completos para encaminar trenes, no contratos de plataforma modificables.
+  if(!edge||edge.built===false||edge.cargoOnly)return [];
   const taken=s.jobs.some(j=>!j.done&&j.segments?.includes(id));
   if(taken)return [];
   const estimates=[
@@ -169,7 +230,7 @@ export function tickJob(s,job,charge,emit){
     else s.upgrades[id]={...s.upgrades[id],...job.apply};
   }
   s.infra.ver++;
-  const story=publish(s,{title:job.name+(job.type==='upgrade'?' entra en servicio':' ya admite viajeros'),section:'Obras',topic:'Apertura',weight:4,
+  const story=publish(s,{title:job.name+(job.type==='upgrade'||job.stops.some(t=>t.id.startsWith('mg'))?' entra en servicio':' ya admite viajeros'),section:'Obras',topic:'Apertura',weight:4,
     image:job.type==='upgrade'?'rescate/tech-ertms':'rescate/hito',
     lead:'La compañía entrega '+distanceLabel(job.km)+' de infraestructura tras '+num(job.totalDays)+' días de trabajo.',
     paragraphs:['El coste final asciende a '+money(job.gross)+'. Ten fe ha aportado '+money(job.cost)+'.',
