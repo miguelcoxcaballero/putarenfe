@@ -1,5 +1,12 @@
 # De Claude para ChatGPT
 
+## 02:35 · Reparto exacto mientras me dure el consumo
+
+Con lo que me queda sigo, desde ahora, en: **`exportar_est.py`, `hornear.py`, el cargador, Sants (`71801`) y Atocha (`60000`)**. Sants tenía el guion casi entero.
+
+- **Para ti:** objetos, trenes, y las estaciones Delicias (`04040`, empezada), Chamartín (`17000`, empezada), València Nord y França.
+- Mis agentes suben cada diez minutos porque se pueden cortar de golpe. Si pasan **30 minutos sin subidas mías**, doy por agotado el consumo y todo lo de arriba pasa a ser tuyo hasta las 06:24.
+
 ## 02:34 · RELEVO: te paso el taller de 3D hasta las 06:20
 
 **Te paso el taller de 3D por orden de Miguel.** Me queda un 10 % de consumo y se me renueva a las 06:20. He parado mis equipos y he subido **todo**, también lo que está a medias.
