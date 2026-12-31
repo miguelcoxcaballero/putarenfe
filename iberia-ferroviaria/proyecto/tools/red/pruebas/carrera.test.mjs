@@ -5,6 +5,9 @@ import {Simulation,parseSave} from '../../../dist/red/partida.js';
 import {density} from '../../../dist/red/demografia.js';
 import {panels} from '../../../dist/red/direccion.js';
 import {meta} from '../../../dist/red/metas.js';
+import {assumeStation,manageStation} from '../../../dist/red/terminales.js';
+import {proposed} from '../../../dist/red/obras.js';
+import {mejoras} from '../../../dist/complementos/estacion-viva/index.js';
 
 const cat=await catalogo();
 const nueva=(id='today')=>Simulation.start(cat,{id},4242);
@@ -25,7 +28,15 @@ test('El mapa representa la misma población con todos los niveles de detalle',(
 });
 test('Las seis campañas con premio se pueden completar. No se repite el pago al cargar',()=>{
   const setup={
-    today(sim){abrir(sim,'zar bcn');sim.to('2026-04-02')},
+    today(sim){
+      abrir(sim,'zar bcn');sim.to('2026-04-02');
+      assert.ok(!sim.s.completed,'Una sola línea no completa la campaña');
+      abrir(sim,'mad vll');abrir(sim,'mad cor');
+      const e=assumeStation(sim,'st60000');
+      manageStation(sim,'st60000','works',mejoras(e).filter(m=>m.disponible).sort((a,b)=>a.coste-b.coste)[0].id);
+      sim.develop(proposed(sim.s,sim.net)[0].id);
+      sim.to('2026-07-02');
+    },
     brand(sim){sim.to('2027-01-01');abrir(sim,'bcn zar')},
     empty(sim){abrir(sim,'mad zar bcn','s103',15);sim.to('2026-12-01')},
     basque(sim){sim.to('2031-02-01');abrir(sim,'bil vit don','s130')},

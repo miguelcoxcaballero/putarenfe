@@ -237,6 +237,8 @@ class Iberia{
     if(!Number.isFinite(diff)||diff<1||diff>3650)throw Error('Elige una fecha futura a un máximo de diez años.');
     this.dismiss();this.setSpeed(0);this.stopFollow();this.stopPlayback();
     const token=this.session,large=diff>75;
+    const expired=()=>{const {caducados,vencidos}=this.sim.purpose.estado().cuenta;return caducados+vencidos};
+    const before=expired();
     this.skip=day;
     if(large){
       this.overlay.innerHTML=progress('Avanzando hasta '+date(day),'Simulando los horarios y las obras…',true);
@@ -261,6 +263,8 @@ class Iberia{
       if(token===this.session){
         this.update(true);this.render(true);this.save();
         if(!this.modalName)notice('Llegada al '+date(this.s.date,'long')+'.','ok');
+        const lost=expired()-before;
+        if(lost>0)notice(lost===1?'Ha vencido un asunto del buzón durante el salto.':'Han vencido '+lost+' asuntos del buzón durante el salto.','warn','commissions','Buzón',9500);
       }
     }
   }

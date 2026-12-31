@@ -379,7 +379,7 @@ export class Navigation {
     if(name==='home'){
       if(this.model.building?.views?.length)name='view';
       else if(hall?.style==='atocha-historic')name='facade';
-      else if(hall&&layout.tier==='plan')name='cut';
+      else if(hall&&layout.tier==='plan')name=['modern','classic','slab'].includes(hall.style)?'cut':'facade';
       else name=layout.tracks.length?'platforms':'exterior';
     }
     if(typeof name==='string'&&name.startsWith('view/')){

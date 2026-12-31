@@ -177,6 +177,8 @@ export const speedsPanel=g=>`<section class="speed-menu">
 export const calendarPanel=g=>{
   const {sim,s}=g;
   const important=sim.public.filter(p=>!p.done&&p.date>s.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const mail=sim.purpose.estado(),pending=[mail.dilema,...mail.encargos].filter(m=>m&&m.fase!=='curso');
+  const deadline=pending.map(m=>m===mail.dilema||!m.hasta?nextMonth(m?.hasta||s.date):m.hasta).sort()[0];
   return `<div class="stack">
     <p class="now">${initial(date(s.date,'paper'))} · ${clock(s.minute)}</p>
     <div class="two">${btn('skip','Mañana','sun',addDays(s.date,1))}${btn('skip','Una semana','calendar',addDays(s.date,7))}${btn('skip','Próximo mes','calendar-days',nextMonth(s.date))}${btn('skip','Un año','calendar-clock',addDays(s.date,365))}</div>
@@ -184,6 +186,7 @@ export const calendarPanel=g=>{
       <input type="date" aria-label="Fecha de llegada" id="jump-to" value="${nextMonth(s.date)}" min="${addDays(s.date,1)}" max="${addDays(s.date,3650)}">${btn('jump','Avanzar','fast-forward','','primary')}</div>
     <div>${important?row('skip',important.date,important.name,date(important.date,'long'),'hard-hat'):''}
       ${s.date<'2027-01-01'?row('skip','2027-01-01','Año nuevo, tren nuevo','1 de enero de 2027','newspaper'):''}</div>
+    ${pending.length?`<div>${row('commissions','',pending.length===1?'Un asunto sin contestar':pending.length+' asuntos sin contestar',(pending.length===1?'Vence':'El primero vence')+' el '+date(deadline)+'. Si saltas esa fecha se pierde.','mail')}</div>`:''}
     ${blurb('Los trenes, las obras y los pagos seguirán activos durante el salto. Al llegar, el juego quedará en pausa.','clock')}
   </div>`;
 };
@@ -203,7 +206,7 @@ export function preferencesPanel(g){
   const volume=(name,key)=>field(name,`<input type="range" min="0" max="1" step=".01" data-pref="${key}" value="${p[key]}">`);
   return `<div class="stack">
     <div class="two">${field('Motor del mapa',`<select data-pref="graphics">${options([['auto','Automático'],['webgpu','WebGPU'],['webgl','WebGL 2'],['flat','Plano 2D']],p.graphics)}</select>`)}
-    ${field('Detalle gráfico',`<select data-pref="quality">${options([['low','Ligero'],['high','Alto']],p.quality)}</select>`)}</div>
+    ${field('Detalle gráfico',`<select data-pref="quality">${options([['auto','Automático'],['low','Ligero'],['high','Alto']],p.quality)}</select>`)}</div>
     ${g.sim?blurb('Motor en uso · '+g.engine+'. Los cambios de motor y detalle se aplican al volver a cargar la partida.','layers-3'):''}
     <div>${toggle('online',p.online,'Cargar terreno detallado','Pide teselas del relieve y datos del IGN al acercar el mapa y al trazar nuevas líneas.')}
     ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate a una estación que tenga modelo.','map')}

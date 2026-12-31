@@ -5,7 +5,7 @@ const key='iberia-8-',catalog=key+'index';
 export const getLocal=(name,fallback=null)=>{try{return JSON.parse(localStorage.getItem(name))??fallback}catch{return fallback}};
 const store=(name,value)=>{try{localStorage.setItem(name,JSON.stringify(value));return true}catch{return false}};
 export const oldSave=()=>!!getLocal('iberia-ferroviaria-v2')||!!getLocal('tenfe-rescate-v1');
-export const prefs=()=>({sound:true,music:.34,effects:.55,speech:.82,autoSpeech:true,quality:'high',online:true,graphics:'auto',reference:false,map:{},...getLocal(key+'options',{})});
+export const prefs=()=>({sound:true,music:.34,effects:.55,speech:.82,autoSpeech:true,quality:globalThis.matchMedia?.('(pointer:coarse)').matches?'auto':'high',online:true,graphics:'auto',reference:false,map:{},...getLocal(key+'options',{})});
 export const savePrefs=p=>store(key+'options',p);
 export const makeId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
 const metadata=r=>{const {data,...short}=r;return short};

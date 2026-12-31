@@ -630,7 +630,7 @@ export function progreso(estado, foto, pulso, extra) {
   if (c.fiesta > 0) { efectos.satisfaccion = 1; c.fiesta--; }
 
   if (estreno || c.meses === 1) avisos.push({ id: 'carrera-inicio', tipo: 'nivel', titulo: 'Esto es lo que heredas', peso: 1,
-    texto: `${m.base.n ? plural(m.base.n, 'servicio', 'servicios') + ', ' : ''}${esNum(m.base.v) ? personas(m.base.v) + ' al mes y ' : ''}una fama regular. A partir de ahora solo cuenta lo que cambies tú. Primer objetivo: ${NIVELES[0].nombre.toLowerCase()}.` });
+    texto: `${m.base.n ? plural(m.base.n, 'servicio', 'servicios') + ', ' : ''}${m.base.v > 0 ? personas(m.base.v) + ' al mes y ' : ''}una fama regular. A partir de ahora solo cuenta lo que cambies tú. Primer objetivo: ${NIVELES[0].nombre.toLowerCase()}.` });
 
   let v = monta(c, m);
   const prox = NIVELES[c.nivel];

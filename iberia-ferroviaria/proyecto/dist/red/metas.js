@@ -21,8 +21,10 @@ export function meta(sim){
   let propuesta='';
   switch(id){
     case 'today':
-      tareas.push(cumple('Abrir una línea de viajeros',nuevas.length,'new-line'),
-        cumple('Cerrar un mes con beneficio operativo',s.reports.some(r=>r.trips>0&&r.profit>0),'finances'));
+      tareas.push(cumple('Abrir tres líneas de viajeros'+(nuevas.length<3?' · '+nuevas.length+' de 3':''),nuevas.length>=3,'new-line'),
+        cumple('Asumir una estación y mejorarla',s.goals.station,'stations'),
+        cumple('Empezar una obra en la red',s.goals.route,'build'),
+        cumple('Cerrar tres meses seguidos con beneficio',s.goals.profit,'finances'));
       break;
     case 'history':
       propuesta='mad,vll,bur';

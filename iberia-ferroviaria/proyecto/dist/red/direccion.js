@@ -83,7 +83,7 @@ function direction(g){
       <p class="smallprint">${esc(c.falta)}</p></div>`:''}
     ${last?`<blockquote>${esc(last.cita.texto)}<cite>${esc(last.cita.quien)} · ${fecha(last.fecha)}</cite></blockquote>`:''}
     <div>${sub('Trayectoria')}
-    ${c.historia.length?c.historia.slice().reverse().map(v=>pair('N.º '+v.n+' · '+v.nombre,fecha(v.fecha))).join(''):blurb('Las metas se comparan con la red que heredaste el primer día. Los ascensos se conceden al cierre de mes.','calendar-days')}</div>`,
+    ${c.historia.length?c.historia.slice().reverse().map(v=>pair('N.º '+v.n+' · '+v.nombre,fecha(v.fecha?.slice(0,7)))).join(''):blurb('Las metas se comparan con la red que heredaste el primer día. Los ascensos se conceden al cierre de mes.','calendar-days')}</div>`,
     {overline:g.s.name,footer:`<div class="actions even">${btn('policies','Medidas','briefcase-business')}\n${btn('achievements','Logros','medal','','primary')}</div>`});
 }
 function commissions(g){
@@ -92,7 +92,7 @@ function commissions(g){
     ${list.map(item).join('')||empty('Todo al día','Revisa el buzón después del próximo cierre mensual.','badge-check')}</div>
     <div class="metrics">${metric('Cumplidos',d.cuenta.cumplidos)}${metric('Vencidos',d.cuenta.vencidos)}</div>
     <div>${sub('Últimas noticias')}
-    ${d.avisos.map(v=>`<div class="sent-note"><small>${fecha(v.fecha)}</small><b>${esc(v.titulo)}</b><p>${esc(v.texto)}</p></div>`).join('')||blurb('Aquí aparecerán los cambios de la red, los avisos y las respuestas de los municipios.')}</div>
+    ${d.avisos.map(v=>`<div class="sent-note"><small>${fecha(v.fecha?.slice(0,7))}</small><b>${esc(v.titulo)}</b><p>${esc(v.texto)}</p></div>`).join('')||blurb('Aquí aparecerán los cambios de la red, los avisos y las respuestas de los municipios.')}</div>
     ${d.historial.length?`<div>${sub('Archivo')}${d.historial.slice(0,18).map(x=>pair(x.titulo,initial(x.resultado))).join('')}</div>`:''}
     ${d.recuerdos.length?`<div>${sub('Recuerdos')}${d.recuerdos.map(r=>blurb(initial(r.nombre),'star')).join('')}</div>`:''}`,
     {footer:btn('territory','Ver demanda por territorio','map-pinned','','wide')});

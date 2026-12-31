@@ -46,6 +46,14 @@ const recalc=(g,fit=false,precision=false,delay=35)=>{
     g.solver.postMessage({id:w.order,points:coordinatesList,region,options:opts,preview,online:g.pref.online,precision,selected:w.chosen});
   },delay);
 };
+// Se propone la equilibrada salvo que otra alternativa cueste y tarde menos.
+function recommended(routes){
+  const valid=routes.filter(q=>q.valid),first=routes[0]?.valid?routes[0]:valid[0];
+  if(!first)return 0;
+  const better=valid.filter(q=>q.cost<first.cost&&q.minutes<=first.minutes);
+  const value=q=>q.cost/first.cost+q.minutes/first.minutes;
+  return routes.indexOf(better.sort((a,b)=>value(a)-value(b))[0]||first);
+}
 function received(g,data){
   const w=g.work;
   if(!w||w.order!==data.id)return;
@@ -56,9 +64,7 @@ function received(g,data){
   }
   if(data.routes){
     w.routes=data.routes;
-    if(data.stage==='done'&&data.route?.valid===false&&w.routes.some(q=>q.valid)&&!w.manual){
-      w.chosen=w.routes.findIndex(q=>q.valid);
-    }
+    if(data.stage==='done'&&!w.manual)w.chosen=recommended(w.routes);
     w.stops=w.stops.filter(id=>routeOf(w)?.catchment?.stops.some(n=>n.id===id));
   }
   if(data.route)w.candidate=data.route;

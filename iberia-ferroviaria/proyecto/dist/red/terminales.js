@@ -84,7 +84,10 @@ export function stationMonth(sim){
       potencial:Math.max(1,e.potencial+delta),puntualidad:s.punctuality||92,imagen2027:reality.imagen2027};
     const {estado,informe}=S.avanzarMes(revised);
     s.stations[id]=estado;
-    sim.income(informe.aportacion/1e6,'station');
+    // El administrador de la red se queda con el beneficio que generan los
+    // trenes ajenos. Sin viajeros propios solo se cobra por la gestión.
+    const own=(sim.ops.totals[id]?.travelers||0)/Math.max(1,reality.viajerosDia);
+    sim.income(informe.aportacion/1e6*clamp(.15+own,.15,1),'station');
     const stationWorks=informe.avisos.filter(a=>a.tipo==='obra'||a.tipo==='intervencion');
     for(const a of stationWorks){
       const story=publish(s,{title:e.nombre+' · '+a.texto.split('.')[0],lead:a.texto,place:e.ciudad,

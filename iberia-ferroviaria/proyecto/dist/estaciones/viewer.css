@@ -813,6 +813,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .studio .era button { padding:7px 10px; font-size:11px }
   .studio .era,.studio:not(.clean) .foot { bottom:calc(var(--bottom) + 96px) }
   .studio.travelling .era { display:none }
+  .studio .aboard { bottom:calc(var(--bottom) + 143px) }
   .studio.travelling:not(.clean) .foot { flex-direction:row; width:calc(100% - 24px); justify-content:center }
   .note { bottom:calc(var(--bottom) + 129px); width:90% }
   .walkpad { bottom:calc(var(--bottom) + 124px); grid-template-columns:repeat(3,34px); grid-template-rows:repeat(2,34px) }
@@ -833,6 +834,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .era { bottom:68px }
   .drawer { top:calc(var(--top) + 59px); max-height:calc(100% - var(--top) - var(--bottom) - 59px) }
   .right-tools,.floors { top:48% }
+  .walkpad { left:calc(var(--left) + 49px) }
   .right-tools { gap:4px }
   .zoom { padding:3px }
   .zoom .icon-btn { width:34px; height:33px }

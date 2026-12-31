@@ -203,7 +203,7 @@ function management(g,p){
     }
     const a=metric;
     lines.push(`<div class="metrics">${a('Caja de la estación',cash(e.caja))}${a('Viajeros/día',num(e.viajerosDia))}${a('Espera estimada',num(q.colaMin,1)+' min')}${a('Satisfacción',num(q.satisfaccion,1)+' / 100')}</div>`);
-    if(!managed)lines.push(blurb('Al asumir la gestión recibes una caja local y decides los gastos. Cada mes la estación comparte parte de sus beneficios con la compañía.','info'));
+    if(!managed)lines.push(blurb('Al asumir la gestión recibes una caja local y decides los gastos. Cada mes recibes parte de su beneficio, según los viajeros que lleguen en tus trenes.','info'));
     const tips=S.consejos(e,2);
     if(tips.length)lines.push(`<div>${sub('Informe de operación')}${tips.map(t=>`<div class="tip-station"><b>${esc(t.problema)}</b><p>${esc(t.consejo)}</p>${managed&&t.mejora?btn('station-upgrade','Ver mejora','arrow-right',t.mejora,'tiny'):''}</div>`).join('')}</div>`);
     if(managed){
