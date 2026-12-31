@@ -2,7 +2,8 @@
 <style>html,body{margin:0;height:100%;background:#fff}#m{position:fixed;inset:0}</style><div id="m"></div>
 <script type="module">
 // Abre el visor con la cadena de imagen. Parámetros: s estación, min minuto, d fecha, q calidad,
-// img=0 sin cadena de imagen, nivel=0..3 fijo, motor=webgl2.
+// img=0 sin cadena de imagen, nivel=0..3 fijo, motor=webgl2, f vista inicial, tren (visor de trenes).
+// En la consola: mira('ao'|'normal'|'reflejo'|'haz'|'claridad'|'color'|'brillo'|null) enseña un pase suelto.
 const q=new URLSearchParams(location.search);
 const base=q.get('base')||'../../../dist/estaciones/';
 const {openStation,openTrain}=await import(base+'index.js');
@@ -14,4 +15,20 @@ try{
     focus:q.get('f')||undefined,animate:q.get('anim')!=='0'});
   await window.v.ready;window.listo=true;
 }catch(e){window.fallo=String(e?.stack||e)}
+const {T,TSL,Pase}=await import('../../../dist/complementos/imagen/nucleo.js');
+window.T=T;window.TSL=TSL;
+window.mira=que=>{
+  const i=v.imagen,p=i.pantalla,{texture,uv,vec4,vec3,float}=TSL;
+  if(!que){p.revelar=p.constructor.prototype.revelar;i.pide(2);return}
+  const t=(r,k=0)=>texture(r.textures[k]).sample(uv()).level(0);
+  const n={
+    ao:()=>vec4(vec3(t(p.oc[1]).x),1),normal:()=>vec4(t(p.escena,1).xyz.mul(.5).add(.5),1),brillo:()=>vec4(vec3(t(p.escena,1).a.mul(.5)),1),
+    reflejo:()=>vec4(t(p.re[1]).rgb,1),cobertura:()=>vec4(vec3(t(p.re[1]).a),1),haz:()=>vec4(t(p.haz[1]).rgb.mul(4),1),
+    color:()=>vec4(t(p.escena).rgb,1),mal:()=>{const c=t(p.escena);return vec4(c.r.notEqual(c.r).select(float(1),float(0)),c.rgb.dot(vec3(1)).greaterThan(60).select(float(1),float(0)),0,1)},
+    claridad:()=>vec4(vec3(t(i.claridad.final).x),1),luces:()=>vec4(t(p.sube[0]).rgb,1),equi:()=>vec4(t(i.sonda.equi).rgb.mul(.4),1)
+  }[que];
+  const pase=new Pase(i.renderer,'mira '+que,n());
+  p.revelar=()=>pase.dibuja(null);i.pide(2);v.update({});
+};
+window.copiaLienzo=()=>{const i=v.imagen,c=i.renderer.domElement;i.render(i.rigUltimo);const o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);return o.toDataURL('image/png')};
 </script></html>

@@ -43,7 +43,7 @@ node banco.mjs muestrario --vistas=acabados,huecos,arcos,bovedas,cerchas,cubiert
 - Imprime triángulos por pieza, llamadas, materiales y cualquier error del módulo con su traza. Si pone `RESERVA`, tu función ha devuelto `false` o ha fallado.
 - La luz es la del visor: sol real según latitud, `bearing`, fecha y hora. `--minuto=1100` da la tarde; `--sol=200` lo fuerza.
 - `python3 fotos.py lista|busca|baja|hoja` trae fotos de Commons a `/home/user/qa/estaciones/<id>/ref`. Commons nos limita a todos: baja pocas y elegidas.
-- `python3 plano_provisional.py 14223 --estilo santander` hace un plano desde OpenStreetMap si aún no hay.
+- ChatGPT ya ha publicado 156 planos, con todos nuestros estilos. Si te faltara uno, `python3 plano_provisional.py --id NOMBRE --lat … --lon … --estilo …` lo saca de OpenStreetMap: rumbo, vías, andenes y huella reales; alturas y accesos inventados.
 
 ## Ejes, base y cubierta
 

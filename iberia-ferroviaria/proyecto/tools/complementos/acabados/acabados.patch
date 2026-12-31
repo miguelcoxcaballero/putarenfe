@@ -1,0 +1,120 @@
+diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js b/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
+--- a/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
++++ b/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
+@@ -1,10 +1,11 @@
+ // Optional local detail packs. A station remains functional without them;
+ // no third-party network endpoint is contacted by the renderer.
+-const available={estaciones:false,trenes:false,ciudad:false};
++const available={estaciones:false,trenes:false,ciudad:false,acabados:true};
+ const modules={
+   estaciones:()=>import('../complementos/estaciones/index.js'),
+   trenes:()=>import('../complementos/trenes/index.js'),
+-  ciudad:()=>import('../complementos/ciudad/index.js')
++  ciudad:()=>import('../complementos/ciudad/index.js'),
++  acabados:()=>import('../complementos/acabados/index.js')
+ };
+ export async function extensions(options={}){
+   const flags={...available,...options.extensions};
+@@ -13,7 +14,8 @@
+     if(typeof flags[key]==='object')return flags[key];
+     try{return await modules[key]()}catch{return null}
+   };
+-  const [rooms,trains,city]=await Promise.all([add('estaciones'),add('trenes'),add('ciudad')]);
++  const [rooms,trains,city,finishes]=await Promise.all([add('estaciones'),add('trenes'),add('ciudad'),add('acabados')]);
+   return {specialHall:rooms?.specialHall,specialRoof:rooms?.specialRoof,
+-    cargarTren:trains?.cargarTren,crearCiudad:city?.crearCiudad};
++    cargarTren:trains?.cargarTren,crearCiudad:city?.crearCiudad,
++    vestir:finishes?.vestir};
+ }
+diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/renderer.js b/iberia-ferroviaria/proyecto/dist/estaciones/renderer.js
+--- a/iberia-ferroviaria/proyecto/dist/estaciones/renderer.js
++++ b/iberia-ferroviaria/proyecto/dist/estaciones/renderer.js
+@@ -140,7 +140,7 @@
+     scene.background=skyline;
+     scene.fog.color.copy(skyline);
+     hemi.color.copy(blend(0x718cba,0xfffcf7,d));
+-    hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));
++    hemi.groundColor.copy(blend(0x77727a,look.acabados?0xd8d0c4:0xaaa49d,d));
+     hemi.intensity=(device.software?1.32:.914)*(.87+d*.18);
+     sun.color.copy(blend(blend(0xa7bef3,0xfff5e6,d),0xffb06b,g*.82));
+     sun.intensity=studio?2.36:.52+d*1.95-g*.24;
+@@ -403,6 +403,7 @@
+     handlers.progress?.('Preparando geometría',.48);
+     await promiseFrame();
+     abort(signal);
++    try{look.acabados=extra.vestir?.(look,{compacto:compact,estudio:studio})||null}catch{look.acabados=null}
+     light.day(settings,preset);
+     model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
+     if(!studio&&software)cull=selectiveDrawing(model);
+diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/materials.js b/iberia-ferroviaria/proyecto/dist/estaciones/materials.js
+--- a/iberia-ferroviaria/proyecto/dist/estaciones/materials.js
++++ b/iberia-ferroviaria/proyecto/dist/estaciones/materials.js
+@@ -196,6 +196,8 @@
+       if(['steel','rail','metal','aluminium'].includes(name))name='steel';
+     }
+     if(this.materials.has(name))return this.materials.get(name);
++    const dressed=this.acabados?.material(name);
++    if(dressed){this.materials.set(name,dressed);return dressed}
+     let m,flags={};
+     const normal={color:white,vertexColors:true},double={...normal,side:T.DoubleSide};
+     const pbr=(roughness,metalness=0,extra={})=>{
+@@ -278,7 +280,7 @@
+   dispose(){
+     if(this.disposed)return;
+     this.disposed=true;
+-    this.signs.dispose();
++    this.signs.dispose();this.acabados?.dispose();
+     for(const g of this.geometry.values())g.dispose();
+     for(const m of this.materials.values()){
+       m.map?.dispose();m.normalMap?.dispose();m.dispose();
+diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/geometry.js b/iberia-ferroviaria/proyecto/dist/estaciones/geometry.js
+--- a/iberia-ferroviaria/proyecto/dist/estaciones/geometry.js
++++ b/iberia-ferroviaria/proyecto/dist/estaciones/geometry.js
+@@ -102,6 +102,7 @@
+     return position.fromArray(v).applyMatrix4(this.transform).toArray();
+   }
+   put(shape,m,color,mat='paint'){
++    if(this.look.acabados)[mat,color]=this.look.acabados.elige(mat,color,this,shape);
+     const material=this.look.mat(mat);
+     const key=shape+'|'+material.id;
+     let items=this.instances.get(key);
+@@ -138,6 +139,7 @@
+     this.beam(a,b,r*2,r*2,color,mat,shape);
+   }
+   panel(points,color,mat='paint',uv=null){
++    if(this.look.acabados)[mat,color]=this.look.acabados.elige(mat,color,this);
+     const material=this.look.mat(mat);
+     let s=this.surfaces.get(material);
+     if(!s){s=new Surfaces();this.surfaces.set(material,s)}
+@@ -183,6 +185,7 @@
+         mesh.setMatrixAt(i,this.tempMatrix.fromArray(data,i*19));
+         mesh.setColorAt(i,this.tempColor.fromArray(data,i*19+16));
+       }
++      this.look.acabados?.medir(mesh,data);
+       mesh.computeBoundingSphere();
+       this.add(mesh,material);
+     }
+diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
+--- a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
++++ b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
+@@ -15,6 +15,7 @@
+   try{return fn(...args)===true}catch{return false}
+ }
+ function room(base,cover,layout,rect,index,options,extra) {
++  base.estilo=cover.estilo=rect.style;
+   hallFloor(base,layout,rect,index);
+   if(variant(extra.specialHall,base,cover,layout,rect,options.minute))return;
+   switch(rect.style){
+@@ -37,10 +38,12 @@
+   const rails=new Batch(look,'Vías y andenes · '+level.id);
+   const services=new Batch(look,'Servicios · '+level.id);
+   const {halls,roofs}=level;
++  for(const b of [base,cover,rails,services])b.estilo=layout.style;
+   platformsAndTracks(rails,layout,level);
+   santsUndercroft(base,cover,layout,level);
+   for(const [index,r] of halls.entries())room(base,cover,layout,r,index,options,extra);
+   for(const r of roofs){
++    base.estilo=cover.estilo=r.style||layout.style;
+     if(variant(extra.specialRoof,base,cover,layout,r,options.minute))continue;
+     buildRoof(base,cover,layout,r);
+   }

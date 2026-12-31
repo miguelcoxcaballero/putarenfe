@@ -211,7 +211,27 @@ function cerrar(){
   const a=actual;actual=null;
   a.modelo?.dispose?.();a.look.dispose();a.renderer.dispose();
 }
-window.banco={abrir,captura,resumen,cerrar,get actual(){return actual},errores};
+// Visor definitivo de ChatGPT con su interfaz: lo que verá el jugador.
+let visor=null;
+async function abrirVisor(op){
+  cerrar();visor?.dispose();
+  lienzo.style.display=ficha.style.display='none';
+  let caja=document.getElementById('visor');
+  if(!caja){caja=document.createElement('div');caja.id='visor';caja.style.cssText='position:fixed;inset:0';document.body.append(caja)}
+  const {openStation}=await import('/dist/estaciones/index.js');
+  const minuto=op.minuto??(op.noche?1275:785);
+  visor=await openStation(caja,{station:op.plano,minute:minuto,date:op.fecha||'2027-05-15',engine:'webgl2',quality:'high',animate:false,
+    lighting:op.noche?'night':op.minuto?'auto':'day',extensions:{estaciones:!op.reserva,trenes:!!op.trenes,ciudad:!!op.ciudad},
+    departures:Array.from({length:8},(_,i)=>({id:i,dep:minuto+2+i*5,product:['AVE','Alvia','Media Distancia','Cercanías'][i%4],destination:'Madrid',number:String(3100+i)}))});
+  await Promise.race([Promise.resolve(visor.ready),new Promise(r=>setTimeout(r,20000))]);
+  return {modo:visor.mode,...visor.info()};
+}
+async function enfocar(nombre){
+  await visor.focus(nombre,{},true);
+  await new Promise(r=>setTimeout(r,1500));
+  return visor.info();
+}
+window.banco={abrirVisor,enfocar,abrir,captura,resumen,cerrar,get actual(){return actual},errores};
 const q=new URLSearchParams(location.search);
 if(q.has('plano')){
   const plano=await (await fetch('/plano/'+q.get('plano'))).json();

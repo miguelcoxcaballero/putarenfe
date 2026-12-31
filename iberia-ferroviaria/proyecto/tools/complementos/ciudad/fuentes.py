@@ -5,6 +5,7 @@
   python3 fuentes.py usos     [codigo …]   edificios con su uso (INSPIRE BU.Building)
   python3 fuentes.py foral    [codigo …]   lo mismo en Bizkaia, Gipuzkoa, Álava y Navarra
   python3 fuentes.py osm      [codigo …]   OpenStreetMap por Overpass
+  python3 fuentes.py wikidata              altura publicada de torres y monumentos
 
 Una petición a la vez por servidor, con pausas. Todo queda en /home/user/cache
 (o en CACHE_CIUDAD) y no se repite si ya está. Sin códigos, todas las estaciones.
@@ -275,7 +276,29 @@ def por_necesidad():
         ciudad = STATIONS[c]['city']; L.append((-falta / max(1, total) * (2 if ciudad in ORDEN else 1) * (1 if STATIONS[c]['priority'] == 0 else .6), c, round(falta / max(1, total), 2)))
     return sorted(L)
 
+# ---------------------------------------------------------------- Wikidata: altura publicada de torres y monumentos
+def wikidata():
+    """Lee P2048 (altura, en metros) de los edificios de OSM que enlazan con Wikidata. Resultado en alturas.json."""
+    f = CACHE / 'wikidata.json'; V = json.loads(f.read_text()) if f.exists() else {}; Q = set()
+    for r in (CACHE / 'osm').glob('*.json.gz'):
+        for e in json.load(gzip.open(r))['elements']:
+            t = e.get('tags') or {}; q = t.get('wikidata', '')
+            if re.fullmatch(r'Q\d+', q) and (t.get('building') or t.get('historic') or t.get('man_made') or t.get('tourism') or t.get('amenity') == 'place_of_worship'): Q.add(q)
+    L = sorted(Q - set(V)); print(len(Q), 'enlaces,', len(L), 'por pedir', flush=True)
+    for i in range(0, len(L), 50):
+        u = 'https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode(dict(action='wbgetentities', ids='|'.join(L[i:i + 50]), props='claims', format='json'))
+        E = json.loads(pedir(u, espera=8))['entities']
+        for q in L[i:i + 50]:
+            V[q] = None
+            for c in E.get(q, {}).get('claims', {}).get('P2048', []):
+                v = c['mainsnak'].get('datavalue', {}).get('value', {})
+                if v.get('unit', '').endswith('Q11573'): V[q] = max(V[q] or 0, float(v['amount']))
+        f.write_text(json.dumps(V)); time.sleep(2)
+    A = {q: v for q, v in sorted(V.items()) if v and 5 < v < 330}
+    (AQUI / 'alturas.json').write_text(json.dumps({'fuente': 'Wikidata, propiedad P2048 (altura), CC0', 'metros': A}, ensure_ascii=False, indent=0) + '\n'); print(len(A), 'alturas publicadas')
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['wikidata']: wikidata(); sys.exit()
     que, cods = sys.argv[1], sys.argv[2:] or estaciones()
     if que == 'necesidad':
         for p, c, f in por_necesidad(): print(c, STATIONS[c]['name'], f, {k: (round(a, 2), round(s)) for k, (a, s) in cobertura_osm(c).items()}, '' if ruta_osm(c).exists() else 'sin OSM')

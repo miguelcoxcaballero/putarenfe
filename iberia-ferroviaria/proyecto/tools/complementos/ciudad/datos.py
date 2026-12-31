@@ -172,6 +172,34 @@ def senalados(o, m, tapado):
 ALTURAS = json.loads((AQUI / 'alturas.json').read_text()) if (AQUI / 'alturas.json').exists() else {}
 
 # ============================================================== edificios
+def depurar(C, edif, foral):
+    """Contraste del catastro con las huellas de OSM.
+    · Volúmenes bajos y grandes sin edificio encima (aparcamientos y estaciones subterráneas, patios): fuera.
+    · Catastros forales: un solo recinto con la altura de la torre para torre y zócalo. Se separan con OSM."""
+    arbol = shapely.STRtree([g for t, g in edif]); R = []
+    dentro = lambda p: [k for k in arbol.query(p, predicate='intersects')]
+    total = sum(c[0].area for c in C); casan = 0; D = []
+    for c in C:
+        a = c[0].area
+        f = min(1, sum(edif[k][1].intersection(c[0]).area for k in dentro(c[0])) / a) if a > 150 else 1
+        D.append(f); casan += f * a
+    fiable = casan > .55 * total
+    if not fiable: print('   · huellas de OSM y catastro coinciden poco:', round(casan / total, 2), flush=True)
+    for c, f in zip(C, D):
+        p, n = c[0], c[1]
+        if fiable and n <= 2 and p.area > 250 and f < .12: continue
+        if foral and p.area > 300 and n:
+            K = [k for k in dentro(p) if edif[k][1].intersection(p).area > .6 * edif[k][1].area and edif[k][1].area > 40]
+            S = sum(edif[k][1].area for k in K); con = sum(edif[k][1].area for k in K if altura_osm(edif[k][0], 0))
+            if len(K) > 1 and S > .7 * p.area and con > .6 * S: continue
+            if n >= 8 and K and .15 * p.area < S < .75 * p.area:
+                u = shapely.union_all([edif[k][1] for k in K]).intersection(p)
+                R += [[q, n, c[2], n, q.area, c[5]] for q in shapely.get_parts(u) if q.geom_type == 'Polygon' and q.area > 10]
+                R += [[q, 2, c[2], n, p.area, None] for q in shapely.get_parts(p.difference(u)) if q.geom_type == 'Polygon' and q.area > 10]
+                continue
+        R.append(c)
+    return R
+
 def reunir(m, o):
     """Elige fuente edificio a edificio. Devuelve piezas (pueden solaparse: manda «orden»)."""
     centro = Point(m.centro); cerca = centro.buffer(RADIO + 60)
@@ -193,7 +221,9 @@ def reunir(m, o):
         for p, n, k in cat:
             u = USO_CATASTRO.get(U.get(k), SIN_DATO)
             C.append([p, n, u, tope[k], area[k], None])
-    for p, n, h, u, nom in hay_foral: C.append([p, n, USO_FORAL.get(u, SIN_DATO), n, p.area, h if h > 2 else None])
+    for p, n, h, u, nom in hay_foral:
+        if n or h > 2: C.append([p, n, USO_FORAL.get(u, SIN_DATO), n, p.area, h if h > 2 else None])
+    if C and edif: C = depurar(C, edif, bool(hay_foral))
     # Cobertura real: puede faltar una tesela del Catastro.
     arbolC = shapely.STRtree([c[0] for c in C]) if C else None
     def en_catastro(g):

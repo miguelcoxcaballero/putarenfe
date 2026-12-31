@@ -12,7 +12,9 @@
 //   --solo      sin mobiliario, gente ni trenes: mucho más rápido para retocar volúmenes
 //   --bajo      nivel de detalle de móvil (look.detailed = false)
 //   --sol=152   azimut del sol en grados del plano (0 = +Z, 90 = +X)
-//   --ancho=1280 --alto=720  --minuto=645  --salida=CARPETA  --visor  --servir
+//   --visor     el visor definitivo con su interfaz. Vistas: exterior, facade, hall, platforms, cut, security, train, P0…
+//               admite --ciudad y --trenes para probar los otros complementos
+//   --ancho=1280 --alto=720  --minuto=645  --salida=CARPETA  --servir
 //
 // Pide turno solo (turno.sh), así que no hace falta anteponerlo. Las capturas van a
 // /home/user/qa/estaciones/<id>/, con una hoja de contactos (hoja.jpg) para mirarlas de una vez.
@@ -123,6 +125,17 @@ try{
   const ancho=+(op.ancho||1280),alto=+(op.alto||720);
   const comun={plano:datos,ancho,alto,reserva:!!op.reserva,solo:!!op.solo,detalle:!op.bajo,sol:op.sol?+op.sol:undefined,
     minuto:op.minuto?+op.minuto:undefined,fecha:op.fecha,gente:!op['sin-gente'],webgpu:!!op.webgpu};
+  if(op.visor){
+    await pagina.setViewportSize({width:ancho,height:alto});
+    console.log('Visor:',JSON.stringify(await pagina.evaluate(o=>banco.abrirVisor(o),{...comun,noche:!!op.noche,trenes:!!op.trenes,ciudad:!!op.ciudad})));
+    for(const v of String(op.vistas||'exterior,facade,hall,platforms,cut').split(',')){
+      const i=await pagina.evaluate(v=>banco.enfocar(v),v),f=path.join(salida,'visor-'+v+(op.noche?'-noche':'')+'.jpg');
+      await pagina.screenshot({path:f,type:'jpeg',quality:90});
+      console.log(f,i.triangles,'triángulos',i.drawCalls,'llamadas');
+    }
+    const e=await pagina.evaluate('banco.errores');if(e.length){codigo=1;console.log('ERRORES:\n'+e.join('\n'))}
+    await navegador.close();servidor.close();process.exit(codigo);
+  }
   const tandas=[];
   const pedidas=op.vistas?String(op.vistas).split(','):op.camara?[]:null;
   tandas.push({noche:!!op.noche,vistas:pedidas||(op.completo?null:['tres-cuartos'])});
@@ -161,7 +174,7 @@ try{
       for(let i=0;i<imgs.length;i++){const im=new Image();im.src=imgs[i];await im.decode();g.drawImage(im,(i%col)*W,Math.floor(i/col)*H,W,H)}
       return c.toDataURL('image/jpeg',.9);
     },{imgs:fotos.map(f=>'data:image/jpeg;base64,'+fs.readFileSync(f).toString('base64')),col,W,H});
-    const f=path.join(salida,(op.prefijo?op.prefijo+'-':'')+'hoja.jpg');
+    const f=path.join(salida,(op.prefijo?op.prefijo+'-':'')+'hoja'+(op.noche&&!op.completo?'-noche':'')+'.jpg');
     fs.writeFileSync(f,Buffer.from(hoja.split(',')[1],'base64'));console.log(f);
   }
   if(faltas.size)console.log('No encontrado:',[...faltas].join(' '));
