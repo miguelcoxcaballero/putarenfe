@@ -1,9 +1,9 @@
 {
   "estaciones": {
     "03216": {
-      "bytes": 2597543,
+      "bytes": 2597476,
       "nombre": "València-Joaquín Sorolla",
-      "sha256": "977fbad2b5b09984"
+      "sha256": "26d3edaa175fba62"
     },
     "04040": {
       "bytes": 2030223,

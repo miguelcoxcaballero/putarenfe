@@ -166,7 +166,7 @@
       "fuente": "https://www.openstreetmap.org/way/1278933247",
       "modelo": 7.18,
       "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
-      "que": "Frente de venta de billetes de Renfe",
+      "que": "Frente de venta de billetes de ten fe",
       "real": 7.18
     },
     {
@@ -219,7 +219,7 @@
     }
   ],
   "geometria": {
-    "bytes": 2597543,
+    "bytes": 2597476,
     "instancias": 4369,
     "luces": 118,
     "mallas": 653,
@@ -298,12 +298,12 @@
         -183.98
       ],
       "escala": 0.787358,
-      "escala_art": 0.29988,
+      "escala_art": 0.299329,
       "id": "vestibulo",
       "nivel": "P0"
     }
   ],
-  "sha256": "9b2e34fd5388651502184e644b37d736c3bdc55436649b58693b8643385d1aa4",
+  "sha256": "cd4df092817467d43e5e2c2775e1fe332713c749a39bea0a529c0b3edbe18b64",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,
