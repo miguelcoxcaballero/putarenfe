@@ -131,3 +131,10 @@ Cuatro núcleos sin GPU para todos. **Cada segundo de CPU cuenta.**
 modelo y la diferencia. Mínimo doce por estación singular: luces, alturas, crujías, módulo de fachada,
 diámetros, anchuras de andén. Y `vistas` con la foto comparada en cada una.
 Las fotos ajenas no se suben: se enlazan.
+
+## 10. Peso publicado
+
+GitHub Pages admite 1 GB y ya hay 658 MB. Reparto máximo de lo nuevo: estaciones singulares 90 MB
+en total, juego de piezas 12 MB, objetos 15 MB, trenes 35 MB. Todo se carga por partes y solo al
+abrir una estación. Los `.bin`, `.webp` y `.blend` intermedios se quedan en `/home/user/qa/`. Cada versión
+subida de un binario pesa para siempre en el historial: como mucho tres por estación.
