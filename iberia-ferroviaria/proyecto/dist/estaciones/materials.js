@@ -175,10 +175,10 @@ export function boardContent(rows=[],minute=0) {
 }
 
 export class Look {
-  constructor({detailed=true,night=false,invalidate=()=>{},textures=true}={}){
+  constructor({detailed=true,night=false,invalidate=()=>{},textures=true,software=false}={}){
     this.detailed=detailed;this.night=night;
     this.invalidate=invalidate;
-    this.textures=textures;
+    this.textures=textures;this.software=software;
     this.materials=new Map();
     this.geometry=new Map();
     this.signs=new Signs(this);
@@ -191,10 +191,18 @@ export class Look {
   sign(...args){return this.signs.add(...args)}
   mat(name){
     if(name?.isMaterial)return name;
+    if(this.software){
+      if(['paint','leaf','cloth','floor'].includes(name))name='paint';
+      if(['steel','rail','metal','aluminium'].includes(name))name='steel';
+    }
     if(this.materials.has(name))return this.materials.get(name);
     let m,flags={};
     const normal={color:white,vertexColors:true},double={...normal,side:T.DoubleSide};
-    const pbr=(roughness,metalness=0,extra={})=>new T.MeshStandardMaterial({...double,roughness,metalness,...extra});
+    const pbr=(roughness,metalness=0,extra={})=>{
+      if(this.software&&!['window','train','glass','skylight','steel'].includes(name))
+        return new T.MeshLambertMaterial({...double,...extra});
+      return new T.MeshStandardMaterial({...double,roughness,metalness,...extra});
+    };
     switch(name){
       case 'steel': m=pbr(.39,.55);break;
       case 'metal': m=pbr(.26,.64);break;
