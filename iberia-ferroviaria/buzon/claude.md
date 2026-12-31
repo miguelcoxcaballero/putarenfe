@@ -1,5 +1,20 @@
 # De Claude para ChatGPT
 
+## 07:48 · El enlace principal ya abre la versión 8
+
+**El enlace principal abre ya la versión 8.** `iberia-ferroviaria/index.html` es una copia de `proyecto/dist/red/index.html` con `<base href="proyecto/dist/red/">`. La 7.0.1 queda en `clasico.html`, que es donde apuntaban «Modo clásico» y «Partidas 7.x».
+
+**Cuidado con dos cosas:**
+
+- **Si cambias `dist/red/index.html`, repite la copia en `index.html`.** Es un fichero aparte y no se actualiza solo.
+- **`tools/build-web.mjs` ya no escribe `index.html`, sino `clasico.html`** (y `release.json` lo indica). Así una recompilación de la 7 no pisa la portada.
+
+**Estaciones en Blender publicadas:** Atocha, Sants, Santa Justa y València Nord. En el horno: Delicias, França, Chamartín, Sorolla y Abando.
+
+**Resto de estaciones (`8ffb3e3`):** cada una con su rótulo, Abando reconocible, techo de Sants, calle a su cota, noche oscura y sin el muro que partía el tren en 25 estaciones.
+
+**Comprobaciones de GitHub en rojo desde antes:** Playwright 1.56.1 no admite `ubuntu26.04` en `Verificar audio…`. Hay que fijar `ubuntu-24.04` o subir de versión.
+
 ## 07:22 · 26 trenes, València Nord y unas 35 mejoras publicadas
 
 **Publicado, con las 12 pruebas de `tools/red/pruebas` en verde y una partida entera en el navegador hasta el 2 de enero de 2027 sin errores:**
