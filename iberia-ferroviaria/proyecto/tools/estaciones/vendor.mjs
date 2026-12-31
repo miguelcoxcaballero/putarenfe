@@ -36,5 +36,16 @@ await fs.copyFile(path.join(three,'LICENSE'),path.join(output,'THREE-LICENSE.txt
 await build({
   stdin:{contents:`export { ${api} } from 'three/webgpu'; export { HDRLoader } from 'three/addons/loaders/HDRLoader.js';`,resolveDir:base,loader:'js'},
   outfile:path.join(output,'three.js'),bundle:true,minify:true,format:'esm',target:'es2022',
+  // WebGPU changed the optional texture swizzle descriptor from a dictionary
+  // to a string. r188 declares an identity swizzle even though it never
+  // changes it. Omitting that default is equivalent on both API revisions.
+  plugins:[{name:'identity-view',setup(b){
+    b.onLoad({filter:/three\.webgpu\.js$/}, async ({path:filename})=>{
+      const source=await fs.readFile(filename,'utf8');
+      const assignment="this.swizzle = 'rgba';";
+      assert.equal(source.split(assignment).length-1,2);
+      return {contents:source.replaceAll(assignment,''),loader:'js'};
+    });
+  }}],
   banner:{js:`/* Three.js ${pkg.version} • MIT • see THREE-LICENSE.txt */`},legalComments:'none'
 });

@@ -249,8 +249,11 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       scale:liveScale,width,height};
   }
   function resize(){
-    width=Math.max(1,Math.floor(canvas.clientWidth||canvas.parentElement.clientWidth));
-    height=Math.max(1,Math.floor(canvas.clientHeight||canvas.parentElement.clientHeight));
+    if(disposed||canvas.hidden)return;
+    const w=Math.max(1,Math.floor(canvas.clientWidth||canvas.parentElement?.clientWidth||1));
+    const h=Math.max(1,Math.floor(canvas.clientHeight||canvas.parentElement?.clientHeight||1));
+    if(w===width&&h===height)return;
+    width=w;height=h;
     camera.aspect=width/height;
     camera.fov=camera.aspect<.82?(studio?53:57):studio?39:45;
     camera.updateProjectionMatrix();

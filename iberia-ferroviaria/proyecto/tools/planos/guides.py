@@ -16,3 +16,6 @@ PLANS.update(east.PLANS)
 
 import central
 PLANS.update(central.PLANS)
+
+import terminals
+PLANS.update(terminals.PLANS)

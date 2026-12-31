@@ -38,7 +38,7 @@ PLANS={
 }
 
 def leon(code,clip):
-    p=Scene(code,clip,150.8,'modern','hybrid','rail',center=(10,190))
+    p=Scene(code,clip,150.8,'leon','hybrid','rail',center=(10,190))
     p.cite('https://www.openstreetmap.org/way/109878162','León · estación de viajeros',
            'Vestíbulo en cabecera, cuatro toperas de superficie, andenes pasantes 9 y 11 y zona histórica.',True)
     p.cite(wiki('Estación de León'),'León · evolución de la terminal',
@@ -57,10 +57,10 @@ def leon(code,clip):
     p.platform_between(2,3,130,483)
     p.platform([4],17.7,197.5,5.3,137)
     p.platform_between(9,11,-97,171)
-    p.hall('Vestíbulo de cabecera',25.5,119,40,22,7)
-    p.hall('Acceso a la estación pasante',-14.5,119,40,48,7)
-    p.hall('Antigua estación del Norte',2.8,2,11.7,89.5,12,'P0','classic')
-    p.hall('Galería de la estación histórica',1,70,10,49,6)
+    p.hall('Vestíbulo de cabecera',25.5,119,40,22,7,style='modern')
+    p.hall('Acceso a la estación pasante',-14.5,119,40,48,7,style='modern')
+    p.hall('Antigua estación del Norte',2.8,2,11.7,89.5,12,'P0','leon')
+    p.hall('Galería de la estación histórica',1,70,10,49,6,style='modern')
     p.roof(-13,2,24,90,7.3,'N1','slab')
     p.roof(-16,-98,21,105,7.3,'N1','slab')
     for a in p.scene['platforms'][:3]:p.roof(a['x'],196,a['w'],125,5.5)
@@ -164,3 +164,239 @@ def aviles(code,clip):
     return p
 
 PLANS.update({'15100':leon,'13200':abando,'15410':gijon,'16403':aviles})
+
+def santander(code,clip):
+    p=Scene(code,clip,249.2,'santander','terminus','rail',center=(-53,166))
+    p.cite('https://www.openstreetmap.org/way/66334287','Santander · estación de ancho ibérico',
+        'Planta de la cabecera, proyección de las marquesinas y accesos de la plaza de las Estaciones.',True)
+    p.cite('https://www.openstreetmap.org/way/1106852856','Santander · ancho métrico',
+        'Edificio contiguo, cabecera y cubiertas de los andenes de ancho métrico.')
+    p.cite(wiki('Estación de Santander (ancho ibérico)'),'Santander · estación y edificio',
+        'Recintos contiguos, andenes y servicios públicos del vestíbulo.')
+    p.scene['notes']=('Se reúnen los dos edificios. Las vías ibéricas usan numeración orientativa, '
+        'las de ancho métrico llevan el sufijo AM. Se mantiene la cabecera escalonada y se omiten ramales. '
+        'Andenes ibéricos, alturas y servicios interiores aproximados.')
+    p.level('P0','Vestíbulos y andenes',0)
+    for n,x,z0,z1 in ((1,-110.6,28.5,373),(2,-114.9,28.4,371),(3,-128.4,26.1,369),
+                      (4,-132.3,138.2,369),(5,-119.6,247.3,366)):
+        p.track(n,x,z0,z1,type='ld' if n<3 else 'cer')
+    p.platform([1],-104.3,197,9.2,338)
+    p.platform_between(2,3,23.5,245)
+    p.platform_between(3,5,246,360)
+    p.platform([4],-137.8,245,7.6,222)
+    for n,x in ((8,-2.6),(2,8.4),(1,11.6),(7,22.2),(9,25.5)):
+        p.track(str(n)+'AM',x,27.8,193,type='cer')
+    p.platform_between('8AM','2AM',24,184)
+    p.platform_between('1AM','7AM',24,184)
+    p.platform(['9AM'],31,104,7.6,160)
+    p.hall('Edificio de ancho ibérico',-95.6,9,90.2,28,12)
+    p.hall('Galería de enlace',-38.2,10.5,24.6,11.2,6,style='classic')
+    p.hall('Vestíbulo de ancho métrico',5,9,62,29,10,style='classic')
+    p.roof(-104.4,122.5,11,187.5,5.7)
+    p.roof(-121.6,133.5,10,220,5.7)
+    p.roof(-137,209,6.6,130,5.2)
+    for x in (2.7,16.7,31):p.roof(x,92,8,136,5.3)
+    p.feature('entry','Plaza de las Estaciones',-75.8,-6.1,11,2)
+    p.feature('entry','Acceso de ancho métrico',10,-5.7,10,2)
+    p.feature('ticket','Billetes',-98,4,11,5)
+    p.feature('cafe','Cafetería',-58,1,10,7)
+    p.feature('wc','Aseos',-76,19,6,6)
+    p.feature('info','Información',-84,10,4,3)
+    p.feature('gate','Cercanías',-120,18,19,2)
+    p.feature('gate','Cercanías de ancho métrico',17,18,24,2)
+    p.feature('ticket','Billetes de ancho métrico',-10,7,9,4)
+    return p
+
+def donostia(code,clip):
+    p=Scene(code,clip,7.8,'donostia','through','rail',center=(-9.5,-69))
+    p.cite('https://www.openstreetmap.org/way/38176698','Donostia · fachada del Norte',
+           'Posición longitudinal y dimensiones del frente histórico junto al Urumea.',True)
+    p.cite('https://www.openstreetmap.org/way/1448376907','Donostia · remodelación',
+           'Andén central de las vías 5 y 6 y posición relativa de las vías en obras.')
+    p.cite(wiki('Estación de San Sebastián'),'Donostia · rehabilitación',
+           'Recuperación de la fachada y la marquesina histórica.')
+    p.scene['notes']=('Escena de proyecto. Combina las vías activas 1 y 2 con los cuatro ejes en construcción '
+        'y las huellas señaladas AV. No implica apertura del servicio. Curvas, alturas, comunicaciones e interiores simplificados.')
+    p.level('N1','Paso entre andenes',-4.1)
+    p.level('P0','Edificio histórico y andenes',0)
+    for n,x in ((1,.4),(3,-11.8),(5,-15.4),(6,-21.5),(4,-25.1),(2,-35.2)):
+        p.track(n,x,-330,192,type='cer' if n<3 else 'av',**({'projected':True} if n>2 else {}))
+    p.platform([1],4.6,56.5,5.1,224)
+    p.platform_between(1,3,-309,168)
+    p.platform_between(5,6,-305,-47)
+    p.platform_between(4,2,-307,125)
+    p.platform([2],-39.4,-39,4.7,286)
+    p.hall('Estación del Norte',16.6,-1.4,15.2,77.6,12.6)
+    p.hall('Acceso a la nueva estación',8.5,-72,32,55,9.5,style='modern')
+    p.hall('Paso entre andenes',-10,-49,66,8,3.8,'N1','modern')
+    p.roof(-1,-1.4,20,77.6,11,'P0','donostia')
+    for x,w in ((-6,7),(-18.45,3),(-30.1,6)):
+        p.roof(x,-142,w,166,5.7)
+    p.feature('entry','Paseo de Francia',24,-1.4,8,2,angle=-90)
+    p.feature('ticket','Billetes',15,-23,6,8)
+    p.feature('info','Información',16,13,4,3)
+    p.feature('wc','Aseos',18.2,-77.5,6,6)
+    p.feature('check','Embarque de alta velocidad',10,-58,11,5)
+    p.feature('taxi','Taxi',28.2,-21,6,3)
+    p.feature('bus','Autobuses',28,-83,9,3)
+    for x in (15,-6,-18.45,-30.1,-39.4):
+        p.feature('stairs','Escaleras',x,-54,2.4 if x==-18.45 else 3.2,10,'N1',to='P0',angle=180)
+    return p
+
+def coruna(code,clip):
+    p=Scene(code,clip,224.1,'coruna','terminus','rail',center=(113,-373),name='A Coruña · San Cristovo')
+    p.cite('https://www.openstreetmap.org/way/27817228','A Coruña · San Cristovo',
+           'Fachada, vestíbulo lateral, posición y extensión de la nave anterior.',True)
+    p.cite('https://www.openstreetmap.org/way/1537814921','A Coruña · cubierta de andenes',
+           'Proyección de la cubierta del haz de vías y superficie de andenes.')
+    p.cite('https://www.openstreetmap.org/way/1325270999','A Coruña · terminal auxiliar',
+           'Planta longitudinal, cafetería y acceso desde la vía pública.')
+    p.cite(wiki('Estación de La Coruña'),'A Coruña · evolución del complejo',
+           'Edificio histórico, antigua nave y habilitación de la terminal auxiliar.')
+    p.scene['notes']=('Composición de etapas distintas de la ampliación. Se mantienen el edificio histórico y '
+        'la terminal auxiliar. Los pares de vías se han alineado y se han simplificado los extremos en obras. '
+        'Alturas, pasarelas y servicios aproximados.')
+    p.level('P0','Vestíbulo y andenes',0)
+    for n,x,z0,z1 in ((7,82.6,-458.7,-142),(6,95.3,-459.4,-142),(5,99.1,-458,-134),
+                      (3,107.9,-457.5,-134),(2,112.5,-457.6,-166),(1,125,-460.1,-166)):
+        p.track(n,x,z0,z1,type='ld' if n in (1,2,3,5) else 'md')
+    p.platform_between(7,6,-462,-163)
+    p.platform_between(5,3,-461,-215)
+    p.platform_between(2,1,-461,-215)
+    p.platform([1],131.2,-338,9,247)
+    p.hall('Estación de San Cristovo',111,-577,59,27,17)
+    p.hall('Galería de la plaza',133.6,-525,15,77,12,style='classic')
+    p.hall('Antigua nave',104,-525,42.5,77,13,style='classic')
+    p.hall('Distribuidor de cabecera',105,-473.5,51,26,8,style='modern')
+    p.hall('Terminal auxiliar',145.6,-256.9,19.7,74.2,7,style='modern')
+    p.roof(104.5,-363.5,48.9,206,11,'P0','coruna')
+    p.feature('entry','Plaza de la Estación',141.7,-540.7,11,2,angle=-90)
+    p.feature('ticket','Billetes',105,-563,12,5)
+    p.feature('cafe','Cafetería',131.4,-573.9,10,9)
+    p.feature('info','Información',110,-526,5,4)
+    p.feature('gate','Acceso a los andenes',104,-469,23,2)
+    p.feature('entry','Acceso auxiliar',155,-267.7,8,2,angle=-90)
+    p.feature('wc','Aseos',139,-280,5,6)
+    p.feature('cafe','Cafetería auxiliar',148,-282,7,8)
+    return p
+
+def santiago(code,clip):
+    p=Scene(code,clip,240.6,'santiago','hybrid','rail',center=(36,-61))
+    p.cite('https://www.openstreetmap.org/way/385174245','Santiago · edificio histórico',
+        'Huella del edificio y su relación con el andén de la vía 1.',True)
+    p.cite('https://www.openstreetmap.org/way/1387329763','Santiago · nueva estación intermodal',
+        'Posición transversal del vestíbulo superior, acceso desde la plaza, comercios y andenes.')
+    p.cite('https://www.openstreetmap.org/way/1412627487','Santiago · marquesina del edificio histórico',
+        'Extensión de la cubierta de vías adosada al edificio.')
+    p.scene['notes']=('Se representan el edificio histórico y el nuevo vestíbulo sobre las vías. '
+        'Se incluye la vía corta 3A y se excluyen las vías auxiliares. Alturas y distribución interior aproximadas.')
+    p.level('P0','Andenes y estación histórica',0)
+    p.level('P1','Estación intermodal',7.4)
+    for n,x in ((1,23.6),(2,27.9),(4,41.4),(5,55)):
+        p.track(n,x,-336,187,type='ld' if n<4 else 'md')
+    p.track('3A',36.6,30,187,type='md',through=False)
+    p.platform([1],18.2,-35.5,6.6,375)
+    p.platform([2,'3A'],32.25,-63.5,5.1,361)
+    p.platform_between(4,5,-306,56)
+    p.hall('Edificio histórico',6,5.5,18,62,11.7)
+    p.hall('Vestíbulo de la intermodal',42,54.5,71,35.8,10.6,'P1','modern')
+    p.hall('Distribuidor sobre los andenes',33.5,27.1,38,19,6,'P1','modern')
+    p.roof(33.7,5.5,37.8,62.5,7.2,'P0','slab')
+    for x in (18,32.4,47.8):
+        p.roof(x,-111,5,140,5.5)
+    p.feature('entry','Estación histórica',-4,5,8,2,angle=90)
+    p.feature('entry','Acceso desde la plaza',6.9,65.8,9,2,'P1',angle=90)
+    p.feature('entry','Acceso intermodal',61.5,72.5,8,2,'P1',angle=180)
+    p.feature('lift','Ascensor de la estación',10.8,46.8,3.4,3.4,'P0',to='P1')
+    p.feature('ticket','Billetes',17,56,9,5,'P1')
+    p.feature('cafe','Cafetería',33,66,11,9,'P1')
+    p.feature('wc','Aseos',71.1,45.7,7,7,'P1')
+    p.feature('gate','Acceso al tren',35,41,20,2,'P1')
+    p.feature('bus','Estación de autobuses',74,63,8,3,'P1')
+    for x in (18.9,32.2,46.2):p.feature('escalator','Acceso al andén',x,18,3.6,25,'P0',to='P1')
+    return p
+
+def vigo(code,clip):
+    p=Scene(code,clip,60.3,'vigo','terminus','rail',center=(-13,173))
+    p.cite('https://www.openstreetmap.org/way/403736464','Vigo · estación de Urzáiz',
+           'Volumen principal, bordes y disposición en varios niveles del complejo de Vialia.',True)
+    p.cite(wiki('Estación de Vigo-Urzaiz'),'Vigo · estación y esquema de vías',
+           'Seis vías y cuatro andenes con cabecera soterrada.')
+    p.scene['notes']=('Las vías y la cubierta se han enderezado siguiendo su sección central. '
+        'Andenes reconstruidos entre los ejes. El vestíbulo y las galerías se inspiran en la disposición vertical de Vialia. '
+        'Alturas, comercios y circulaciones interiores aproximados.')
+    p.level('N1','Terminal de trenes',-7.5)
+    p.level('P0','Vestíbulo y plaza',0)
+    p.level('P1','Galería de Vialia',6.5)
+    for n,x in ((6,-16.6),(4,-12.5),(2,-2.1),(1,1.9),(3,12.1),(5,16.2)):
+        p.track(n,x,23,422,'N1','ld')
+    p.platform([6],-21,217,5.4,398,'N1')
+    p.platform_between(4,2,18,416)
+    p.platform_between(1,3,18,416)
+    p.platform([5],20.7,217,5.5,398,'N1')
+    p.hall('Cabecera de Urzáiz',-1,-1,50,38,7.4,'N1','modern')
+    p.hall('Vestíbulo de Urzáiz',-9,28,62,85,6.5,'P0','vigo')
+    p.hall('Acceso de Vía Norte',-21,-36,23,43,6,'P0','modern')
+    p.hall('Galería de Vialia',-15,68,71,148,6.6,'P1','modern')
+    p.roof(-1,245,53,347,7.2,'N1','slab')
+    p.feature('entry','Acceso a la estación',-3.1,-1.5,12,2)
+    p.feature('entry','Acceso lateral',21.9,16.8,7,2,'N1',angle=-90)
+    p.feature('ticket','Billetes',10,37,11,5)
+    p.feature('info','Información',-7,17,5,4)
+    p.feature('wc','Aseos',-29,36,7,7)
+    p.feature('retail','Galería comercial',-17,69,25,11,'P1')
+    p.feature('cafe','Cafetería',4.4,11.6,10,8,'P1')
+    p.feature('gate','Control de billetes',-4,12,20,2,'N1')
+    p.feature('stairs','Acceso a los trenes',16,2,4,16,'N1',to='P0')
+    p.feature('escalator','Acceso a los trenes',-15,-1,4,17,'N1',to='P0')
+    p.feature('lift','Ascensor',20,4,3,3,'N1',to='P0')
+    p.feature('escalator','Galería comercial',-5,30,4,15,'P0',to='P1')
+    p.feature('lift','Ascensor de Vialia',19,16,3,3,'P0',to='P1')
+    return p
+
+PLANS.update({'14223':santander,'11511':donostia,'31412':coruna,'31400':santiago,'08223':vigo})
+
+def logrono(code,clip):
+    p=Scene(code,clip,84.9,'logrono','through','plan',center=(7,247))
+    p.cite('https://lif2002.com/wp-content/uploads/2022/07/planta-intermodal-1.jpg',
+        'Logroño Integración del Ferrocarril · planta de la estación intermodal',
+        'Vestíbulo de superficie, núcleo doble de escaleras, ascensores, relación con la cafetería y el acceso de autobuses.',True)
+    p.cite('https://lif2002.com/nueva-estacion-de-tren/','LIF 2002 · nueva estación de tren',
+        'Edificio de viajeros, acceso desde la plaza y conexión con los andenes subterráneos.')
+    p.cite('https://arquitecturaviva.com/obras/estacion-intermodal-logrono',
+        'Ábalos y Sentkiewicz · Arquitectura Viva',
+        'Relación de la cubierta ajardinada, nivel de calle y recinto ferroviario bajo rasante.')
+    p.cite('https://www.openstreetmap.org/way/241156306','Logroño · huella del edificio',
+        'Escala, ejes de fachada, ascensores, posición de los dos núcleos y andenes de unos 400 m.')
+    p.scene['notes']=('Planta y conexión vertical interpretadas a partir del plano publicado por LIF. '
+        'Se han alineado las cuatro vías cartografiadas, con numeración orientativa. '
+        'Se simplifican las fachadas curvas, los pliegues de la cubierta y el volumen del parque. Alturas y mobiliario aproximados.')
+    p.level('N2','Andenes',-9)
+    p.level('P0','Vestíbulo intermodal',0)
+    for n,x in ((4,-12.3),(2,1.3),(1,5.3),(3,18.6)):
+        p.track(n,x,40,558,'N2','ld' if n<3 else 'md')
+    p.platform([4,2],-5.3,312.4,9.4,399.5,'N2')
+    p.platform([1,3],11.7,312.4,9.4,399.5,'N2')
+    p.hall('Vestíbulo de Logroño',8.4,134.5,80,130.3,10)
+    p.roof(3,363,43,325,8.7,'N2','slab')
+    p.roof(3,50,43,37,8.7,'N2','slab')
+    p.feature('entry','Plaza de Europa',3,69.5,12,2)
+    p.feature('entry','Acceso norte',48.5,125.8,8,2,angle=-90)
+    p.feature('entry','Acceso sur',-31.7,104.7,8,2,angle=90)
+    p.feature('cafe','Cafetería',28,79,20,12)
+    p.feature('ticket','Billetes',24,102,12,5,angle=90)
+    p.feature('wc','Aseos',39.4,120.3,7,6)
+    p.feature('info','Información',-12,94,5,4)
+    p.feature('retail','Locales comerciales',-24,115,8,16)
+    p.feature('gate','Acceso a los andenes',2.4,108,19,2)
+    p.feature('bus','Enlace con la estación de autobuses',3,51,13,3)
+    p.feature('taxi','Taxi',29.6,58.4,7,3)
+    for x,z in ((-5.9,119.6),(9.9,119.4)):
+        p.feature('lift','Ascensor de andén',x,z,3.2,3.2,'N2',to='P0')
+    for x in (-8.4,12.7):
+        p.feature('stairs','Escaleras',x,128,2.9,14,'N2',to='P0',angle=180)
+    for x in (-6.2,10.9):
+        p.feature('escalator','Escaleras mecánicas',x,145.7,5.1,18.6,'N2',to='P0',angle=180)
+    return p
+
+PLANS['81100']=logrono

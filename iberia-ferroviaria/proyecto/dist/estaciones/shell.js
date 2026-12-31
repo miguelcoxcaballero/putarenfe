@@ -1,10 +1,513 @@
+import {esc,clock,localDate,featureLabels} from './layout.js';
+import {displayedProduct,newLook,vehicleFor} from './liveries.js';
+import {icon} from './icons.js';
+
+const css=new URL('./viewer.css',import.meta.url);
+const atlas=new URL('./textures/sources.json',import.meta.url);
+const threeLicence=new URL('./vendor/THREE-LICENSE.txt',import.meta.url);
+const credit='https://www.openstreetmap.org/copyright';
+const names={webgpu:'WebGPU',webgl2:'WebGL 2',canvas2d:'Plano 2D'};
+const tierNames={plan:'Plano de estación',rail:'Trazado ferroviario',area:'Esquema de entorno',studio:'Modelo de colección'};
+const tierNotes={
+  plan:'La geometría sigue el plano público de la estación. Acabados, equipos, mobiliario y viajeros son una recreación.',
+  rail:'Se representan las vías, los andenes y las construcciones identificables en la cartografía. La distribución interior es orientativa.',
+  area:'La ficha sitúa la estación en su entorno. Las dimensiones y la disposición de servicios son aproximadas.'
+};
+const buttons={
+  exterior:['overview','General'],facade:['facade','Fachada'],cut:['cut','Sección'],
+  hall:['hall','Vestíbulo'],platforms:['platforms','Andenes'],security:['security','Control'],
+  train:['train','Tren'],walk:['walk','A pie'],front:['front','Cabecera'],nose:['eye','Morro'],
+  side:['side','Perfil'],rear:['rear','Cola'],top:['overview','Cenital'],whole:['whole','Completo']
+};
+const quickOrder=['exterior','facade','cut','hall','platforms','security','train','walk'];
+const collectionOrder=['front','nose','side','rear','top','whole'];
+const on=(el,name,fn,signal)=>el.addEventListener(name,fn,{signal});
+const safeLink=url=>/^https?:\/\//i.test(String(url))?esc(url):'#';
+function titleCase(s){return String(s??'').replace(/^(.)/u,c=>c.toUpperCase())}
+function uiText(value){return esc(String(value??'').replace(/\bRenfe\b/gi,'Operador ferroviario'))}
+function stationName(name) {
+  return String(name||'Estación').replace(/^Madrid[- ]Puerta de Atocha(?:[- ]Almudena Grandes)?$/i,'Madrid · Puerta de Atocha')
+    .replace(/^Madrid[- ]Chamartín(?:[- ]Clara Campoamor)?$/i,'Madrid · Chamartín')
+    .replace(/^(Barcelona|Sevilla|Málaga|València|Madrid|Zaragoza|Valladolid|Bilbao)[- ](.+)$/i,'$1 · $2');
+}
+function modelLabel(model){
+  const n=String(model||'').replace(/^[sr](?=\d)/i,'').replace(/(avlo|f|v)$/i,'');
+  return /^\d+$/.test(n)?'Serie '+n:String(model||'Tren').toUpperCase();
+}
+function btn(action,label,symbol='',text='',cssClass='',more=''){
+  return `<button type="button" class="${cssClass}" data-action="${esc(action)}" aria-label="${esc(label)}" title="${esc(label)}" ${more}>${symbol?icon(symbol):''}${text?'<span>'+esc(text)+'</span>':''}</button>`;
+}
+const small=(action,label,symbol,more='')=>btn(action,label,symbol,'','icon-btn',more);
+const header=(title,code)=>`<div class="drawer-header"><div><small>${esc(code)}</small><h2>${esc(title)}</h2></div>${small('dismiss','Cerrar panel','close')}</div>`;
+const dot=`<span class="dot" aria-hidden="true"></span>`;
+let fonts;
+function loadFonts(){
+  if(!('FontFace' in window)||fonts)return;
+  fonts=Promise.allSettled([['Manrope','manrope'],['Inter','inter']].map(async([name,file])=>{
+    const f=new window.FontFace('IF Station '+name,'url('+new URL('../red/fonts/'+file+'.woff2',import.meta.url)+')',
+      {weight:'100 900',style:'normal',display:'swap'});
+    document.fonts.add(f);await f.load();
+  }));
+}
+
 export function createShell(root,route,studio,signal){
-  root.innerHTML=`<style>canvas{display:block;width:100%;height:100%;touch-action:none}canvas[hidden]{display:none}button{position:absolute;z-index:5;top:15px;left:15px;border:0;border-radius:7px;background:#101f2a;color:#f2f1e9;padding:12px 16px}</style>
-    <canvas tabindex="0"></canvas><canvas hidden></canvas><button type="button">Volver</button>`;
-  const [canvas,planCanvas]=root.querySelectorAll('canvas');
-  root.querySelector('button').onclick=()=>route('close');
-  root.addEventListener('keydown',e=>e.key==='Escape'?route('close'):route('keydown',e.code),{signal});
-  root.addEventListener('keyup',e=>route('keyup',e.code),{signal});
-  return {canvas,planCanvas,populate(){},engine(){},mode(v){canvas.hidden=v;planCanvas.hidden=!v},
-    status(){},pick(){},rotate(){},frame(){},progress(){},loaded(){},issue(e){console.warn(e)},update(){},dispose(){}};
+  loadFonts();
+  root.innerHTML=`<link rel="stylesheet" href="${css.href}">
+    <div id="view" class="view loading ${studio?'studio':'station'}" role="region" aria-label="${studio?'Visor de material rodante':'Visor de estación'}">
+      <div class="stage">
+        <canvas id="space" tabindex="0" aria-label="Maqueta tridimensional. Arrastra para girar y mueve la rueda para acercarte."></canvas>
+        <canvas id="plan" tabindex="0" hidden aria-label="Plano interactivo. Arrastra para desplazarte y mueve la rueda para ampliar."></canvas>
+      </div>
+      <div class="hud">
+        <div class="heading panel">
+          ${small('back',studio?'Volver a la colección':'Volver al mapa','back')}
+          <button type="button" data-action="station-menu" class="station-title" id="station-menu">
+            <span class="kind" id="section-title">${studio?'Colección':'Estación'}</span>
+            <strong id="title">Iberia Ferroviaria</strong>
+          </button>
+          <div class="sibling-symbol" hidden>${icon('down',15)}</div>
+        </div>
+        <div class="context" id="context" hidden>${icon('pin',14)}<span></span></div>
+        <div class="tools panel">
+          <button type="button" class="time" data-action="${studio?'era':'trains'}" aria-label="${studio?'Cambiar librea':'Próximas salidas'}">
+            <span class="kind" id="day"></span>
+            <strong id="minute"></strong>
+          </button>
+          <span class="rule"></span>
+          ${studio?small('auto','Giro automático','rotate','aria-pressed="false"'):small('trains','Próximas salidas','timetable','aria-expanded="false"')}
+          ${small('lights','Luz y entorno','daylight','aria-expanded="false"')}
+          ${small('help','Ayuda y controles','help')}
+          ${studio?'':btn('new-service','Crear una línea aquí','plus','Nueva línea','primary')}
+        </div>
+        <div id="floors" class="floors panel" role="toolbar" aria-label="Plantas y cubierta" hidden></div>
+        <div class="right-tools">
+          <button type="button" class="compass panel" data-action="north" title="Orientar al norte" aria-label="Orientar al norte" ${studio?'hidden':''}>
+            <svg aria-hidden="true" viewBox="0 0 52 52">
+              <g id="needle"><path fill="#ff7853" d="M26 10 32 27 26 24 20 27Z"/><path fill="#c6d5d4" d="M26 42 20 27 26 30 32 27Z"/>
+              <text x="26" y="8" text-anchor="middle" fill="#e1eeea" font-size="8" font-weight="800">N</text></g>
+            </svg>
+          </button>
+          <div class="zoom panel">
+            ${small('zoom-in','Acercar','plus')}
+            ${small('zoom-out','Alejar','minus')}
+            <span class="horizontal-rule"></span>
+            ${small('rotate-left','Girar a la izquierda','left')}
+            ${small('rotate-right','Girar a la derecha','clockwise')}
+          </div>
+          ${btn('plan','Ver plano en dos dimensiones','plan','2D','switch panel')}
+        </div>
+        <div id="era" class="era panel" hidden>
+          ${btn('legacy','Librea anterior a 2027','','Original')}
+          ${btn('modern','Librea desde enero de 2027','','2027')}
+        </div>
+        <div id="walkpad" class="walkpad panel" aria-label="Caminar" hidden>
+          ${btn('step','Avanzar','up','','step north','data-key="KeyW"')}
+          ${btn('step','Izquierda','up','','step west','data-key="KeyA"')}
+          ${btn('step','Retroceder','up','','step south','data-key="KeyS"')}
+          ${btn('step','Derecha','up','','step east','data-key="KeyD"')}
+        </div>
+        <div class="dock" id="dock">
+          <nav class="tabs panel" id="tabs" aria-label="Vistas rápidas"></nav>
+        </div>
+        <div class="foot">
+          <button type="button" class="source" data-action="sources" aria-label="Fuentes y fidelidad del modelo">
+            ${dot}<b id="engine">3D</b><span id="tier"></span>${icon('info',13)}
+          </button>
+          ${studio?'':`<a href="${credit}" target="_blank" rel="noopener noreferrer" class="credit">© OpenStreetMap contributors</a>`}
+        </div>
+        <aside id="drawer" class="drawer panel" hidden></aside>
+        <aside id="selection" class="selection panel" hidden></aside>
+        <div id="note" role="status" aria-live="polite" class="note panel" hidden></div>
+      </div>
+      <div id="loader" class="loader">
+        <div class="loader-inner">
+          <svg width="64" height="44" viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M5 38V22a27 20 0 0 1 54 0v16M11 38V22a21 14 0 1 1 42 0v16M2 39h60M6 22h52M18 22v16m28-16v16M26 22l-3 16m15-16 3 16M25 29h14M24 34h16"/>
+          </svg>
+          <h2 id="loader-title">Iberia Ferroviaria</h2>
+          <div class="loader-track"><i></i></div>
+          <p id="load-text">Abriendo planos</p>
+        </div>
+        ${btn('back','Cancelar y volver','back','Volver','cancel')}
+      </div>
+    </div>`;
+  const $=selector=>root.querySelector(selector);
+  const el=id=>root.getElementById(id);
+  const canvas=el('space'),planCanvas=el('plan'),view=el('view'),drawer=el('drawer'),selection=el('selection');
+  let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
+  let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
+  let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
+  let light='auto',showCity=false;
+  let resolveReady;
+  const ready=new Promise(resolve=>{resolveReady=resolve});
+  const focus=(name,detail={})=>route('focus',{name,detail});
+  const note=text=>{
+    clearTimeout(noticeTimer);
+    const n=el('note');n.textContent=text;n.hidden=false;
+    noticeTimer=setTimeout(()=>{n.hidden=true},3800);
+  };
+  function title(){
+    const modelName=studio?modelLabel(options.model):'';
+    const name=studio?modelName+' · '+displayedProduct(options.product,options.date):stationName(layout.name);
+    el('title').textContent=name;
+    el('section-title').textContent=studio?'Material rodante':('Estación  /  '+layout.id);
+    el('station-menu').title=studio?'Ficha de la serie':siblings.length>1?'Cambiar de estación':'Ficha de la estación';
+    el('station-menu').setAttribute('aria-label',el('station-menu').title+'. '+name);
+    $('.sibling-symbol').hidden=studio||siblings.length<2;
+    el('loader-title').textContent=name;
+    el('tier').textContent=tierNames[layout.tier]||tierNames.rail;
+  }
+  function time(){
+    const minute=Math.floor(options.minute);
+    if(studio){
+      const modern=newLook(options.date);
+      el('day').textContent='Librea';
+      el('minute').textContent=modern?'2027':'Original';
+      el('era').hidden=false;
+      for(const b of el('era').querySelectorAll('button'))
+        b.setAttribute('aria-pressed',String((b.dataset.action==='modern')===modern));
+      return;
+    }
+    const dp=localDate(options.date);
+    const date=dp.replace(/\.$/,'');
+    if(el('day').textContent!==date)el('day').textContent=date;
+    if(minute!==lastMinute){el('minute').textContent=clock(minute);lastMinute=minute}
+  }
+  function shotsAvailable(){
+    const main=studio?collectionOrder:quickOrder;
+    return main.filter(key=>{
+      if(studio)return !isPlan||['side','rear','whole'].includes(key);
+      if(isPlan&&['walk','cut','facade'].includes(key))return false;
+      if(key==='facade')return layout.halls.some(h=>/atocha-historic|classic|valencia-nord|toledo|franca|campo-grande|oviedo/.test(h.style));
+      if(key==='security')return !!layout.checkpoint;
+      if(key==='hall')return layout.halls.length>0;
+      if(key==='train'||key==='platforms')return layout.tracks.length>0;
+      if(key==='walk')return !!(layout.halls.length||layout.platforms.length);
+      return true;
+    });
+  }
+  function tabs(){
+    shots=shotsAvailable();
+    el('tabs').innerHTML=shots.map((name,i)=>{
+      const [symbol,label]=buttons[name];
+      return btn('shot',label+'  ·  '+(i+1),symbol,label,'tab',`data-shot="${name}" aria-pressed="false"`);
+    }).join('');
+    for(const [i,t] of [...el('tabs').children].entries())t.setAttribute('aria-label',buttons[shots[i]][1]);
+  }
+  function floors(){
+    const panel=el('floors');
+    if(studio){
+      panel.hidden=isPlan;
+      panel.innerHTML=btn('roof','Mostrar u ocultar la nave','facade','','icon-btn','aria-pressed="true"');return;
+    }
+    panel.hidden=layout.levels.length<2&&isPlan;
+    panel.innerHTML=(isPlan?'':small('roof','Mostrar u ocultar la cubierta','roof','aria-pressed="true"'))+
+      (layout.levels.length>1?(!isPlan?'<span class="horizontal-rule"></span>':'')+
+      [...layout.levels].reverse().map(l=>`<button type="button" data-action="level" data-id="${esc(l.id)}" class="floor" title="${esc(l.name)}" aria-label="${esc(l.id+' · '+l.name)}" aria-pressed="false">
+        <b>${esc(l.id)}</b><span>${esc(l.name)}</span></button>`).join(''):'');
+  }
+  function mark(){
+    if(!state)return;
+    for(const b of el('tabs').children){
+      const active=b.dataset.shot===state.mode;
+      b.setAttribute('aria-pressed',String(active));
+    }
+    for(const b of root.querySelectorAll('[data-action="level"]'))
+      b.setAttribute('aria-pressed',String(b.dataset.id===state.level?.id));
+    const roof=$('[data-action="roof"]');
+    if(roof){
+      roof.setAttribute('aria-pressed',String(!!state.roof));
+      roof.title=studio?(state.roof?'Ocultar nave':'Mostrar nave'):(state.roof?'Ocultar cubierta':'Mostrar cubierta');
+      roof.innerHTML=icon(studio?'facade':state.roof?'roof':'off');
+    }
+    el('walkpad').hidden=!state.walk||isPlan;
+    const c=el('context');
+    c.hidden=studio;
+    c.querySelector('span').textContent=(state.level?.id&&state.mode!=='exterior'?
+      state.level.id+'  ·  ':'')+(state.room||'Vista general');
+  }
+  function populate(data,other,config,departures){
+    layout=data;siblings=other;options=config;rows=departures;
+    showCity=!!options.showCity;light=studio?'day':options.lighting||'auto';
+    title();time();tabs();floors();
+  }
+  function engine(name,viewer){
+    engineKey=name;api=viewer;
+    el('engine').textContent=names[name]||'3D';
+  }
+  function mode(value,forced){
+    isPlan=value;forcePlan=!!forced;
+    canvas.hidden=value;planCanvas.hidden=!value;
+    view.classList.toggle('is-plan',value);
+    const b=$('[data-action="plan"]');
+    b.hidden=forcePlan;
+    b.innerHTML=icon(isPlan?'box':'plan')+'<span>'+(isPlan?'3D':'2D')+'</span>';
+    b.title=isPlan?'Volver al modelo 3D':'Abrir plano 2D';
+    b.setAttribute('aria-label',b.title);
+    $('[data-action="lights"]').hidden=value;
+    if(studio)$('[data-action="auto"]').hidden=value;
+    el('engine').textContent=value?'Plano 2D':names[engineKey];
+    selection.hidden=true;dismiss();tabs();floors();mark();
+    (isPlan?planCanvas:canvas).focus({preventScroll:true});
+  }
+  function update(settings,traffic,world){
+    options=settings;rows=traffic;
+    if(world)model=world;
+    if(studio)title();
+    time();
+    if(openPanel==='trains'){
+      const changed=rows.slice(0,8).map(r=>[r.key,r.delay,r.platform,r.destination].join(':')).join('|');
+      if(changed!==lastSchedule){lastSchedule=changed;drawer.innerHTML=schedule()}
+    }
+  }
+  function status(s){
+    state=s;
+    if(!layout)return;
+    const key=[state.level?.id,state.mode,state.room,state.roof,state.walk,isPlan].join('|');
+    if(key!==lastStatus){mark();lastStatus=key}
+    selection.hidden=true;selected=null;
+  }
+  function progress(label,n){
+    el('load-text').textContent=label;
+    $('.loader-track i').style.transform='scaleX('+n+')';
+  }
+  function loadedView(info){
+    if(loaded)return;
+    loaded=true;view.classList.remove('loading');el('loader').hidden=true;
+    (isPlan?planCanvas:canvas).focus({preventScroll:true});
+    resolveReady(info);
+  }
+  function issue(error,fatal=false){
+    if(fatal){
+      progress('No se pudo abrir la estación.',1);return;
+    }
+    el('load-text').textContent='Abriendo el plano interactivo';
+    if(loaded)note('Se ha abierto el plano 2D para mantener la navegación disponible.');
+  }
+  function frame(data){
+    if(studio||!layout)return;
+    const degrees=180-layout.bearing+data.heading;
+    if(!Number.isFinite(lastNeedle)||Math.abs(degrees-lastNeedle)>.17){
+      el('needle').setAttribute('transform','rotate('+degrees+' 26 26)');
+      lastNeedle=degrees;
+    }
+  }
+  function rotate(value){
+    const button=$('[data-action="auto"]');
+    if(button)button.setAttribute('aria-pressed',String(!!value));
+  }
+  function dismiss(){
+    if(!openPanel)return false;
+    const old=openPanel;
+    drawer.hidden=true;openPanel=null;view.classList.remove('drawer-open');
+    const control=$('[data-action="'+old+'"][aria-expanded]');
+    if(control)control.setAttribute('aria-expanded','false');
+    if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+    previousFocus=null;return true;
+  }
+  function departure(r,index){
+    const item=model?.fleet?.items.find(i=>i.row.key===r.key);
+    const name=displayedProduct(r.product,options.date);
+    const delay=r.delay>0?'+'+r.delay+' min':'';
+    return `<div class="departure">
+      <button type="button" data-action="departure" data-index="${index}" aria-label="Ver servicio ${esc(r.number)} a ${esc(r.destination)}">
+        <time>${clock(r.dep)}${delay?'<small>'+esc(delay)+'</small>':''}</time>
+        <span><strong>${esc(r.destination)}</strong><small>${esc([name,r.number].filter(Boolean).join(' · '))}</small></span>
+        <b>${esc(r.platform||'—')}</b>
+      </button>${item?small('see-row','Ver tren en la maqueta','eye',`data-index="${index}"`):''}
+    </div>`;
+  }
+  function schedule(){
+    const source=options.source==='scheduled'?'Horario publicado':'Horario de la partida';
+    const hasFeatures=typeof options.onAction==='function';
+    return header('Próximas salidas',source)+
+      `<div class="drawer-body"><div class="headings"><span>Hora</span><span>Destino</span><span>Vía</span></div>
+      <div class="departures">${rows.length?rows.slice(0,9).map(departure).join(''):
+        '<p>La estación no tiene salidas previstas en este tramo horario.</p>'}</div>
+      <p class="caption">Las vías y el movimiento de trenes se simulan en el juego.</p>
+      ${hasFeatures?btn('timetable','Ver todos los horarios','timetable','Todos los horarios','wide')+
+        btn('new-service','Crear una línea desde esta estación','new','Nueva línea','wide primary'):''}</div>`;
+  }
+  function sourceSheet(){
+    if(studio){
+      const v=model?.stock?.v||vehicleFor(options,options.date);
+      const n=model?.stock?.count||v.count;
+      const len=model?.stock?.length||((n-2)*v.car+2*v.head+(n-1)*.32);
+      const format=x=>x.toLocaleString('es-ES',{maximumFractionDigits:2});
+      return header(modelLabel(v.model),'Ficha de material')+
+        `<div class="drawer-body"><h3>${esc(displayedProduct(options.product,options.date))}</h3>
+        <div class="facts"><div><strong>${n}</strong><span>Vehículos</span></div>
+        <div><strong>${format(len)} m</strong><span>Longitud</span></div>
+        <div><strong>${format(v.width)} m</strong><span>Anchura</span></div>
+        <div><strong>${format(v.height)} m</strong><span>Altura</span></div></div>
+        <p>Dimensiones de referencia de la composición representada. Los detalles de carrocería y el acabado son aproximados.</p>
+        <p>La fecha de la partida selecciona la librea. Aquí puedes comparar épocas sin modificar la partida.</p>
+        ${technical()}</div>`;
+    }
+    const notes=Array.isArray(layout.notes)?layout.notes.join(' '):layout.notes;
+    const sources=layout.sources.filter(s=>/^https?:\/\//.test(s.url||''));
+    const stats=[[layout.levels.length,'Plantas'],[layout.tracks.filter(t=>t.passenger!==false).length,'Vías de viajeros'],
+      [layout.platforms.length,'Andenes'],[layout.halls.length,'Espacios']];
+    return header('Sobre la estación',tierNames[layout.tier]||'Cartografía')+
+      `<div class="drawer-body"><h3>${esc(layout.name)}</h3>
+      <div class="facts">${stats.map(([n,s])=>`<div><strong>${n}</strong><span>${s}</span></div>`).join('')}</div>
+      <p>${tierNotes[layout.tier]||tierNotes.rail}</p>${notes?'<p>'+uiText(notes)+'</p>':''}
+      <h4>Documentación</h4>
+      <div class="references">${sources.map(s=>`<a href="${safeLink(s.url)}" target="_blank" rel="noopener noreferrer">
+        <strong>${uiText(s.title||'Documento')}&nbsp;${icon('out',13)}</strong>
+        ${s.scope?'<span>'+uiText(s.scope)+'</span>':''}</a>`).join('')}</div>
+      <p class="caption">Cartografía de <a href="${credit}" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> bajo ODbL.</p>
+      ${technical()}</div>`;
+  }
+  function technical(){
+    return `<h4>Visualización</h4>
+      <p>${esc(isPlan?'Plano interactivo en 2D':names[engineKey]+(api?.software?' · modo de bajo consumo':''))}. 
+      Los acabados y la iluminación se recrean para el juego.</p>
+      <div class="links"><a href="${atlas.href}" target="_blank" rel="noopener">Materiales · Poly Haven CC0 ${icon('out',12)}</a>
+      <a href="${threeLicence.href}" target="_blank" rel="noopener">Three.js r188 · MIT ${icon('out',12)}</a></div>`;
+  }
+  function stationSheet(){
+    if(studio||siblings.length<2)return sourceSheet();
+    return header('Cambiar de estación','En esta ciudad')+
+      `<div class="drawer-body choices">${siblings.map(s=>btn('change-station',s.name,s.id===layout.id?'check':'train',
+        stationName(s.name),'wide',`data-id="${esc(s.id)}" ${s.id===layout.id?'aria-pressed="true"':''}`)).join('')}
+        ${btn('sources','Ver documentación','info','Documentación de la estación','wide light')}</div>`;
+  }
+  function illumination(){
+    const modes=studio?[['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']]:
+      [['auto','clock','Hora de la partida'],['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']];
+    return header('Iluminación','Preferencias de vista')+
+      `<div class="drawer-body choices">${modes.map(([key,symbol,label])=>btn('light',label,symbol,label,'wide',
+        `data-id="${key}" aria-pressed="${key===light}"`)).join('')}
+        ${api?.hasCity&&!studio?btn('city','Alternar volúmenes del entorno','city','Volúmenes urbanos','wide',
+          `aria-pressed="${showCity}"`):''}
+        <p class="caption">Cambiar la iluminación no modifica el reloj de la partida.</p></div>`;
+  }
+  function help(){
+    const items=isPlan?[['Desplazarte','Arrastra el plano'],['Ampliar','Rueda, dos dedos o + y −'],
+      ['Consultar un lugar','Pulsa su nombre o su símbolo']]:
+      [['Girar','Arrastra con el ratón o con un dedo'],['Mover el encuadre','Botón derecho, dos dedos o WASD'],
+        ['Acercar y alejar','Rueda, pellizco o + y −'],['Cambiar de vista','Teclas 1 a '+shots.length],['Rotar la cámara','Q y E']];
+    if(!studio&&!isPlan)items.push(['Caminar','Pulsa «A pie» o haz doble clic en el suelo. Usa WASD o las flechas.'],
+      ['Cambiar de planta','Elige la planta o recorre las escaleras.'],['Consultar','Pulsa un tren o un servicio.']);
+    items.push(['Volver','Esc cierra primero el panel abierto.']);
+    return header('Cómo explorar',studio?'Colección':'Controles')+
+      `<div class="drawer-body"><dl>${items.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      ${btn('sources','Ver fuentes y modelos','info',studio?'Ficha de material':'Fuentes y fidelidad','wide')}</div>`;
+  }
+  function toggle(panel,refresh=false){
+    if(openPanel===panel&&!refresh){dismiss();return}
+    if(!refresh){
+      dismiss();previousFocus=root.activeElement;selection.hidden=true;
+    }
+    openPanel=panel;drawer.dataset.panel=panel;
+    drawer.innerHTML=({trains:schedule,sources:sourceSheet,'station-menu':stationSheet,lights:illumination,help})[panel]();
+    drawer.hidden=false;view.classList.add('drawer-open');
+    const control=$('[data-action="'+panel+'"][aria-expanded]');
+    if(control)control.setAttribute('aria-expanded','true');
+    if(!refresh)drawer.querySelector('button')?.focus({preventScroll:true});
+  }
+  function pick(detail){
+    if(!detail||studio){selection.hidden=true;selected=null;return}
+    dismiss();selected=detail;let title='',subtitle='',commands='',symbol='pin';
+    const {feature:f,room:r,train:t,track:k}=detail;
+    if(f){
+      title=f.name;subtitle=(featureLabels[f.kind]||'Servicio')+' · '+f.level;symbol=f.kind==='check'?'security':'pin';
+      commands=btn('inspect','Encuadrar servicio','eye','Acercar','wide');
+      if(f.to&&layout.byId.has(f.to))
+        commands+=btn('level','Ir a '+f.to,'overview',f.to,'wide primary',`data-id="${esc(f.to)}"`);
+    }else if(t){
+      title=displayedProduct(t.row.product,options.date)+' '+t.row.number;
+      subtitle='Vía '+t.track.n+' · '+(t.parked?'Sin servicio':t.row.destination);
+      commands=btn('inspect','Acercar al tren','eye','Ver tren','wide');
+      if(!t.parked&&t.row.id!==undefined&&options.onSelectTrain)commands+=btn('train-detail',
+        'Abrir servicio','train','Servicio','wide primary');
+      symbol='train';
+    }else if(r){
+      title=r.name;subtitle=r.level+' · '+Math.round(r.w)+' × '+Math.round(r.d)+' m';
+      commands=btn('inspect','Encuadrar sala','eye','Acercar','wide');symbol='hall';
+    }else if(k){
+      title='Vía '+k.n;subtitle=k.passenger===false?'Vía de paso':k.through?'Vía pasante':'Vía terminal';
+      commands=btn('trains','Consultar salidas','clock','Salidas','wide');symbol='platforms';
+    }
+    selection.innerHTML=`<div class="selection-title">${icon(symbol,22)}<div><strong>${esc(title)}</strong><small>${esc(subtitle)}</small></div>
+      ${small('unpick','Cerrar selección','close')}</div><div class="inline-actions">${commands}</div>`;
+    selection.hidden=false;
+  }
+  function act(b){
+    const {action:a,id,shot,index}=b.dataset;
+    if(a==='back')return route('close');
+    if(a==='dismiss')return dismiss();
+    if(a==='unpick')return pick(null);
+    if(['trains','lights','help','sources','station-menu'].includes(a))return toggle(a);
+    if(a==='light'){light=id;route('light',id);return toggle('lights',true)}
+    if(a==='city'){showCity=!showCity;route('city',showCity);return toggle('lights',true)}
+    if(a==='change-station'){
+      if(layout.id!==id)route(a,id);dismiss();return;
+    }
+    if(a==='departure'||a==='see-row'){
+      const row=rows[Number(index)];if(!row)return;
+      if(a==='departure'&&options.onSelectTrain&&row.id!==undefined)route('select-train',row.id);
+      else {
+        dismiss();focus('train',{train:row.id,track:row.platform});
+      }
+      return;
+    }
+    if(a==='inspect'){
+      const item=selected;if(!item)return;
+      pick(null);
+      return focus(item.train?'train':item.feature?'feature':'room',item);
+    }
+    if(a==='train-detail'&&selected?.train)return route('select-train',selected.train.row.id);
+    if(a==='era'||a==='legacy'||a==='modern'){
+      const next=a==='era'?!newLook(options.date):a==='modern';
+      return route('update',{date:next?'2027-01-01':'2026-12-31'});
+    }
+    dismiss();pick(null);
+    if(a==='shot')return focus(shot);
+    if(a==='level')return focus(id);
+    if(a==='plan')return focus(isPlan?'3d':'plan');
+    if(a==='step')return;
+    route(a);
+  }
+  on(root,'click',e=>{
+    const b=e.target.closest?.('[data-action]');
+    if(b)act(b);
+    else if(!e.target.closest?.('#drawer')&&openPanel)dismiss();
+  },signal);
+  on(root,'pointerdown',e=>{
+    const b=e.target.closest?.('[data-action="step"]');
+    if(b){
+      e.preventDefault();b.setPointerCapture?.(e.pointerId);
+      steps.set(e.pointerId,b.dataset.key);route('keydown',b.dataset.key);
+    }
+  },signal);
+  const release=e=>{
+    const code=steps.get(e.pointerId);if(!code)return;
+    steps.delete(e.pointerId);route('keyup',code);
+  };
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])on(root,name,release,signal);
+  on(window,'keydown',e=>{
+    if(signal.aborted||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||!view.isConnected)return;
+    if(e.code==='Escape'){
+      e.preventDefault();e.stopPropagation();
+      if(dismiss())return;
+      if(selected)return pick(null);
+      if(state?.walk&&!isPlan)return focus('cut');
+      return route('close');
+    }
+    if(!loaded||openPanel)return;
+    if(/^Digit[1-9]$/.test(e.code)){
+      const key=shots[Number(e.code[5])-1];if(key){e.preventDefault();focus(key)}return;
+    }
+    if(e.code==='Home'){e.preventDefault();return focus('home')}
+    if(e.key==='+'||e.key==='='||e.key==='-'){e.preventDefault();return route(e.key==='-'?'zoom-out':'zoom-in')}
+    if(e.key==='?'){e.preventDefault();return toggle('help')}
+    if(e.code==='KeyP'&&!forcePlan){e.preventDefault();return focus(isPlan?'3d':'plan')}
+    if(route('keydown',e.code)){e.preventDefault();e.stopPropagation()}
+  },signal);
+  on(window,'keyup',e=>route('keyup',e.code),signal);
+  function dispose(){clearTimeout(noticeTimer);resolveReady({disposed:true})}
+  return {canvas,planCanvas,ready,populate,engine,mode,status,update,pick,frame,rotate,
+    progress,loaded:loadedView,issue,dispose};
 }

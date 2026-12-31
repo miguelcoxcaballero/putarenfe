@@ -110,7 +110,7 @@ export function vehicleFor(row,date){
 
 // A side is parametrised in fractions of the length and height of a car. The
 // letter shapes stay upright on both sides, including on the rear cab.
-function paint(g,v,end,side,w,h){
+export function paint(g,v,end,side,w,h){
   const length=end?v.head:v.car;
   const {family,modern,enamel,band,edge,letter,skirt,label}=v;
   const start=end?v.cab/length:0,dx=1/length,dy=1/(v.height-.46);
