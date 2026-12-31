@@ -42,6 +42,8 @@ function levelObject(layout,level,look,options,traffic,extra){
   for(const b of [base,cover,rails,services])b.estilo=layout.style;
   const {halls,roofs}=level;
   const pack=extra.building?.levels.get(level.id);
+  extra.props?.prepare(rails,level,'rails');
+  extra.props?.prepare(services,level,'services');
   if(pack?.rails)terminalHead(null,level);
   else platformsAndTracks(rails,layout,level);
   if(!pack?.base||!pack?.cover){
@@ -54,15 +56,18 @@ function levelObject(layout,level,look,options,traffic,extra){
     }
   }
   if(!pack?.base)surveyedRooms(base,layout,level);
-  if(!pack?.services)fittings(services,layout,level,traffic,options.minute,extra);
+  if(!pack?.services||extra.props)fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);
+  const serviceLayer=services.finish();
+  if(pack?.services&&serviceLayer.children.length)pack.services.add(serviceLayer);
   const groups={base:pack?.base||base.finish(),cover:pack?.cover||cover.finish(),
-    rails:pack?.rails||rails.finish(),services:pack?.services||services.finish()};
+    rails:pack?.rails||rails.finish(),services:pack?.services||serviceLayer};
   // Baked light maps already contain the indirect illumination of the level.
   const lighting=pack?{target:new T.Group(),obstacles:pack.obstacles,day(){}}:
     floorLighting(layout,level,look,groups);
   container.add(...Object.values(groups),lighting.target);
   const row={level,container,...groups,lighting,pack};
   row.clearance=clearances(row);
+  extra.props?.attach(row);
   return row;
 }
 export function stationModel(layout,look,options,traffic,extra={}){
@@ -72,7 +77,8 @@ export function stationModel(layout,look,options,traffic,extra={}){
   const levels=layout.levels.map(l=>levelObject(layout,l,look,options,traffic,extra));
   const fleet=new Fleet(layout,look,extra);
   fleet.update(traffic,options);
-  const crowd=new (extra.Crowd||Crowd)(layout,look);
+  extra.building?.update(traffic,options);
+  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options});
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);
   let context=null,trees=null,contextOn=false,closed=false;
   if(extra.crearCiudad){
@@ -92,11 +98,14 @@ export function stationModel(layout,look,options,traffic,extra={}){
     group,levels,fleet,crowd,table,building:extra.building,
     get city(){return context},
     context(show){contextOn=show;if(context)context.visible=show;if(trees)trees.visible=show},
-    daylight(amount){
+    daylight(amount,sun){
       for(const row of levels)row.lighting.day(amount);
-      extra.building?.daylight(amount);
+      extra.building?.daylight(amount,sun);
     },
-    tick(dt,seconds,camera){return extra.building?.tick(dt,seconds,camera)},
+    tick(dt,seconds,camera){
+      extra.props?.tick(dt,camera,fleet,crowd);
+      return extra.building?.tick(dt,seconds,camera,fleet,crowd);
+    },
     section(level,roof,walk=false){
       const cut=level&&!roof;
       for(const row of levels){
@@ -109,9 +118,11 @@ export function stationModel(layout,look,options,traffic,extra={}){
     },
     update(rows,settings){
       fleet.update(rows,settings);
+      crowd.actualizar?.(settings);
       look.signs.refresh(settings.minute,rows);
       extra.building?.update(rows,settings);
+      extra.props?.update(rows,settings);
     },
-    dispose(){closed=true;fleet.dispose();crowd.dispose?.();extra.building?.dispose()}
+    dispose(){closed=true;fleet.dispose();crowd.dispose?.();extra.props?.dispose();extra.building?.dispose()}
   };
 }

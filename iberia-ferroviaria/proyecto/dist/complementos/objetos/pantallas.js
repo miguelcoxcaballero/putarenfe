@@ -2,12 +2,13 @@
 // partida. Las que enseñan lo mismo comparten lienzo. Cuando una línea cambia, la nueva
 // entra desde abajo y empuja a la vieja; el resto del panel no se toca.
 import * as T from '../../estaciones/vendor/three.js';
+import {departureAt} from '../../estaciones/layout.js';
 
 const FUENTE='"Barlow","Inter","Roboto","Helvetica Neue",Arial,sans-serif';
 const hora=m=>{const t=((Math.floor(m)%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 const lienzo=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const limita=(v,a,b)=>Math.min(b,Math.max(a,v)),suave=v=>v*v*(3-2*v);
-const falta=(r,m)=>{let t=r.dep+(r.delay||0)-m;if(t<-720)t+=1440;return t};
+const falta=(r,m)=>departureAt(r,m)-m;
 const LINEA={C1:'#66aede',C2:'#008c4a',C3:'#7b3f98',C4:'#0d5ba5',C5:'#f9b233',C6:'#e2202c',C7:'#e3000f',C8:'#8a8d8f',C9:'#a65e1a',C10:'#a8c41b',R1:'#73b0df',R2:'#009640',R3:'#e63027',R4:'#f6a22d'};
 const COLOR=p=>/avlo/i.test(p)?'#4b2a8c':/avant/i.test(p)?'#b0205a':/ave|alta/i.test(p)?'#6b1f6b':/ouigo/i.test(p)?'#0aa5c8':/iryo/i.test(p)?'#e31b2f':/alvia|euromed|intercity/i.test(p)?'#7a3b8f':/media|regional|md/i.test(p)?'#e06a00':/cercan|rodal/i.test(p)?'#c8102e':'#51606e';
 
@@ -31,9 +32,9 @@ export class Pantallas{
   via(s,d){
     if(d?.via!=null)return String(d.via);
     // El andén más próximo y, dentro de él, la vía a la que mira.
-    let m=null,dm=9;
-    const vias=(this.layout?.levels||[]).filter(l=>Math.abs(l.y-s.y)<3.5).flatMap(l=>l.tracks||[]);
-    for(const t of vias){const c=Math.abs(t.x-s.x)+Math.max(0,t.z0-s.z,s.z-t.z1);if(c<dm){dm=c;m=t}}
+    let m=null,dm=11.5;
+    const vias=(this.layout?.levels||[]).filter(l=>s.y>=l.y-.1&&s.y-l.y<10.5).flatMap(l=>l.tracks||[]);
+    for(const t of vias){const c=Math.abs(t.x-s.x)+Math.max(0,t.z0-s.z,s.z-t.z1)+.26*Math.abs(t.y-s.y);if(c<dm){dm=c;m=t}}
     return m?String(m.n):null;
   }
   material(m,s){
@@ -61,8 +62,8 @@ export class Pantallas{
     let vivo=false;
     if(this.sucio){this.sucio=false;for(const q of this.hechas.values())this.prepara(q)}
     this.reloj+=dt;
-    const toca=this.reloj>.04;
-    for(const q of this.hechas.values())if(q.vivo){vivo=true;q.t0+=dt;if(toca)this.dibuja(q)}
+    const toca=this.reloj>.04||!dt;
+    for(const q of this.hechas.values())if(q.vivo){vivo=true;q.t0+=dt||3;if(toca)this.dibuja(q)}
     if(toca)this.reloj=0;
     return vivo;
   }
@@ -79,7 +80,7 @@ export class Pantallas{
     const l=this.contenido(q),n=q.uso==='anden'||q.uso==='coche'?1:this.filas(q),nuevas=[];
     let cambia=false;
     for(let i=0;i<n;i++){
-      const r=l[i]||null,c=r?[r.key,r.delay,r.platform,q.uso==='anden'?falta(r,this.minute)<=0:''].join():'';
+      const r=l[i]||null,c=r?[r.key??r.id,r.number,r.dep,r.destination,r.delay,r.platform,q.uso==='anden'?falta(r,this.minute)<=0:''].join():'';
       const a=q.lineas[i];
       if(a&&a.c===c)nuevas.push({c,r,de:null});else{nuevas.push({c,r,de:a?a.r:null,muda:!!a});cambia||=!!a}
     }

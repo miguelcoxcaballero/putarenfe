@@ -3,7 +3,7 @@ import {span,centers,footprint,tone,blend} from './geometry.js';
 import {seeded,clamp,rad,railOffsets} from './layout.js';
 import {canvasOf,drawnTexture} from './materials.js';
 
-const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5;
+const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5,steel=0x596573;
 const signBlue='#112844',signTeal='#10807b';
 export function shortName(name){
   return String(name||'Estación').replace(/Madrid[-\s]+Puerta de Atocha.*$/i,'Madrid · Puerta de Atocha')
@@ -66,6 +66,11 @@ function tactileMap(look) {
 
 // Seating, waste bins, poster frames and signboxes are also used in concourses.
 export function bench(b,x,y,z,yaw=0,count=4,col=dark,wood=false) {
+  const id=b.furnitureLayer==='rails'?'banco-anden':'banco-vestibulo';
+  if(!wood&&count>=3&&b.place?.(id,x,y+.002,z,yaw)){
+    b.at(x,y,z,yaw,()=>b.contact(0,0,0,2.829,1.263,.548));
+    return;
+  }
   b.at(x,y,z,yaw,()=>{
     const width=count*.608;
     b.contact(0,0,0,width*1.35,1.21,.51);
@@ -90,6 +95,7 @@ export function bench(b,x,y,z,yaw=0,count=4,col=dark,wood=false) {
   });
 }
 export function bin(b,x,y,z) {
+  if(b.place?.('papelera',x,y+.002,z)){b.contact(x,y,z,.849,.849,.5);return}
   b.column(x,y+.446,z,.207,.89,0x777c7d,'aluminium');
   b.column(x,y+.763,z,.209,.081,0x115e62,'paint');
   b.column(x,y+.9,z,.169,.04,0x191d21,'paint');
@@ -151,7 +157,7 @@ function track(b,t){
         for(const x of rails)b.box(x,-.809,p,.402,.043,.19,0x49453f,'rail');
       }
     }
-    if(!t.through){
+    if(!t.through&&!b.place?.('topera',0,-.68,a+.925,0,{ancho:Math.max(.82,(gauge-.0365)*2)})){
       const p=a+.855;
       for(const s of [-1,1]){
         b.box(s*gauge,-.504,p-.133,.247,.302,1.466,0x51483e,'steel');
@@ -266,6 +272,13 @@ function platformBoard(b,p,offset,name,index,showName=true){
     b.box(x,1.545,offset,.062,3.09,.076,0x535c65,'steel');
   }
   const lines=p.tracks;
+  if(clear>2.385&&index%2===0&&b.hasModel?.('monitor-colgado')){
+    const span=Math.min(1.625,clear*.604);
+    b.box(span*.33,3.818,offset,.092,.424,.129,steel,'metal');
+    b.box(span*.33,4.012,offset+1.027,.113,.143,2.151,steel,'metal');
+    b.box(0,4.017,offset+2.056,1.391,.136,.131,steel,'metal');
+    b.place('monitor-colgado',0,3.949,offset+2.056,0,{uso:'anden',via:lines[index%lines.length]});
+  }
   if(showName)signBox(b,0,2.649,offset,clear,.391,name,0,
     {band:signTeal,bg:signBlue,weight:650,fontSize:.546});
   else signBox(b,0,2.649,offset,clear,.395,'←   Salida   ·   Exit',0,

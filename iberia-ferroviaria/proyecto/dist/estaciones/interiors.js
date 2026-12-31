@@ -36,6 +36,11 @@ function stanchion(b,x,z,h=.972){
 }
 function queue(b,x,a,c){
   if(c<a+.5)return;
+  if(b.hasModel?.('poste-cinta')){
+    const n=Math.max(1,Math.ceil((c-a)/2.12)),tramo=(c-a)/n;
+    for(let i=0;i<=n;i++)b.place('poste-cinta',x,.014,a+tramo*i,0,{tramo:i===n?0:tramo});
+    return;
+  }
   span(a,c,2.417,z=>stanchion(b,x,z));
   b.box(x,.895,(a+c)*.5,.018,.064,c-a,0x542949,'cloth');
 }
@@ -55,7 +60,8 @@ function suitcase(b,x,y,z,color,size=1){
 // deliberately generic and do not encode procedures or real equipment layouts.
 function baggageHall(b,r){
   const {w,d}=r;
-  const n=clamp(Math.floor(w/2.611),1,b.detailed?9:6);
+  const fitted=b.hasModel?.('escaner-equipajes')&&b.hasModel?.('arco-detector');
+  const n=clamp(Math.floor(w/(fitted?2.978:2.611)),1,b.detailed?9:6);
   const a=-d*.5,c=d*.5;
   const width=Math.min(w-.191,n*3.295),space=width/n;
   const apron=Math.min(c-.4,1.399);
@@ -64,10 +70,25 @@ function baggageHall(b,r){
   b.floor(0,.013,a+.379,width-.21,.126,0xe2ba46,'paint');
   for(let i=0;i<n;i++){
     const x=-width*.5+space*(i+.5);
-    const scanner=x+space*.209,arch=x-space*.239;
+    const scanner=x+space*(fitted?.141:.209),arch=x-space*(fitted?.293:.239);
     const z=.113;
     const tint=i%2?0xa9b8bc:0xbfc6c9;
     b.contact(scanner,.015,0,2.741,4.729,.93);
+    if(fitted){
+      b.place('escaner-equipajes',scanner,.014,z,pi);
+      b.place('arco-detector',arch,.014,z,pi);
+      b.contact(arch,.014,z,1.71,1.51,.49);
+      b.sign(arch,2.191,z-.295,.33,.109,String(i+1).padStart(2,'0'),pi,
+        {bg:'#16283c',fg:'#9cf2da',weight:750});
+      if(i<n-1){
+        const f=x+space*.5;
+        b.wall(f,.776,.117,d*.715,1.426,glass,'glass',pi*.5);
+        b.box(f,1.506,.117,.037,.056,d*.711,alu,'metal');
+      }
+      queue(b,x-space*.5,a+.72,-.591);
+      b.floorLabel(arch,.019,a+1.123,.632,.568,'↑',{bg:'#335c63',fg:'#f0f3e7',fontSize:.86});
+      continue;
+    }
     // Closed housing, conveyor rollers, and a few carry-ons.
     b.box(scanner,.581,z,1.023,1.159,1.571,0x69757c,'steel');
     b.box(scanner,1.044,z,1.182,1.306,1.483,tint,'aluminium');
@@ -118,7 +139,14 @@ function baggageHall(b,r){
 function turnstiles(b,r){
   const width=Math.max(1.231,r.w),count=clamp(Math.floor(width/1.003),1,18);
   const gap=width/count;
-  for(let j=0;j<=count;j++){
+  if(b.hasModel?.('torno-paso')){
+    const n=clamp(Math.floor(width/.92),1,36);
+    for(let j=0;j<n;j++){
+      const x=(j-(n-1)*.5)*.92;
+      b.place('torno-paso',x,.004,0,pi);
+      b.contact(x,.009,0,1.32,2.194,.47);
+    }
+  }else for(let j=0;j<=count;j++){
     const x=(j-count*.5)*gap;
     b.contact(x,.009,0,.577,2.341,.49);
     b.box(x,.511,0,.229,1.004,1.443,alu,'aluminium');
@@ -150,6 +178,16 @@ function escalator(b,r,layout){
   const w=r.w,d=r.d;
   const n=mech?clamp(Math.round(w/1.843),1,4):1;
   const width=w/n;
+  if(mech&&b.hasModel?.('escalera-mecanica')&&Math.abs(height)>=1.71){
+    const lanes=clamp(Math.floor((w+.127)/1.536),1,5),pitch=w/lanes;
+    for(let i=0;i<lanes;i++){
+      const x=(i-(lanes-1)*.5)*pitch;
+      b.place('escalera-mecanica',x,Math.min(0,height),0,height>0?pi:0,
+        {alto:Math.abs(height),largo:d,ancho:clamp((pitch-.04)/1.58,.69,1.17),sube:i%2===0});
+      b.contact(x,Math.min(0,height)+.003,height>0?-d*.321:d*.321,pitch*1.61,d*.516,.59);
+    }
+    return;
+  }
   const run=Math.min(.966*d,Math.max(d-2.161,d*.713));
   const pad=(d-run)*.5;
   const count=clamp(Math.round(Math.abs(height)/.167),4,96);
@@ -218,6 +256,12 @@ function escalator(b,r,layout){
 }
 
 function elevator(b,r,layout){
+  const delta=(layout.byId.get(r.to)?.y??r.y)-r.y;
+  if(Math.abs(delta)>1.3&&b.place?.('ascensor',0,Math.min(0,delta),0,pi,{
+    alto:Math.abs(delta),ancho:Math.max(1.41,r.w-.16),fondo:Math.max(1.41,r.d-.16)
+  })){
+    b.contact(0,.004,0,r.w*1.412,r.d*1.412,.72);return;
+  }
   const y=(layout.byId.get(r.to)?.y??r.y+3.587)-r.y;
   const lo=Math.min(0,y),hi=Math.max(0,y);
   const h=hi-lo+2.931,w=r.w,d=r.d;
@@ -247,7 +291,11 @@ function elevator(b,r,layout){
   b.box(0,hi+2.917,0,w+.163,.242,d+.162,alu,'aluminium');
 }
 
-function fareMachine(b,x,z,yaw=0){
+function fareMachine(b,x,z,yaw=0,rodalies=false){
+  const id=rodalies&&b.hasModel?.('expendedora-rodalies')?'expendedora-rodalies':'expendedora-tenfe';
+  if(b.place?.(id,x,.006,z,yaw)){
+    b.contact(x,.009,z,1.43,1.29,.62);return;
+  }
   b.at(x,0,z,yaw,()=>{
     b.box(0,.904,0,.738,1.807,.617,0x655866,'steel');
     b.box(0,.949,.314,.708,1.716,.136,0x8a2453,'paint');
@@ -264,9 +312,15 @@ function fareMachine(b,x,z,yaw=0){
 }
 
 function ticketOffice(b,w,d,r,info=false){
+  if(info&&w>=2.06&&b.hasModel?.('mostrador-info')){
+    b.place('mostrador-info',0,.006,0,pi);
+    b.contact(0,.009,0,2.5,1.26,.59);
+    archSign(b,Math.min(w,3.54),2.68,.291,signs.info,teal,ticketSign);
+    return;
+  }
   if(w<2.8||d<1.88||/automática|máquina/i.test(r.name)){
     const n=clamp(Math.round(w/1.01),1,16);
-    for(let i=0;i<n;i++)fareMachine(b,(i-(n-1)*.5)*.949,0,pi);
+    for(let i=0;i<n;i++)fareMachine(b,(i-(n-1)*.5)*.949,0,pi,/rodalies/i.test(r.name));
     return;
   }
   const color=info?teal:ruby;
@@ -413,6 +467,14 @@ function liveBoard(b,room,layout,rows,minute) {
   const p=worldPoint(room,x,z);
   if(layout.features.some(f=>f.level===room.level&&contains(f,p.x,p.z,2.7)))return;
   footprint(b,room,()=>{
+    if(b.hasModel?.('teleindicador')&&b.hasModel('reloj-doble')){
+      const h=Math.min(5.33,Math.max(4.62,room.h-.24)),w=5.662;
+      for(const s of [-1,1])b.box(s*w*.5,h*.5,z,.126,h,.174,steel,'metal');
+      b.box(0,h+.062,z,w+.14,.129,.233,steel,'metal');
+      b.place('teleindicador',-.619,h,z,pi,{uso:'salidas'});
+      b.place('reloj-doble',1.769,h,z,pi);
+      return;
+    }
     for(const s of [-1,1])b.box(s*w*.409,high*.5,z,.129,high,.177,steel,'metal');
     b.box(0,high-h*.5,z,w+.181,h+.211,.367,black,'metal');
     const text=boardContent(rows,minute);
@@ -426,9 +488,20 @@ function liveBoard(b,room,layout,rows,minute) {
   });
 }
 
-export function fittings(b,layout,level,rows,minute,extra={}) {
+export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
   const random=seeded(layout.id+level.id);
+  // The ten surveyed buildings can include their own furnishings. Complete
+  // the public services left to the viewer, without rebuilding a whole hall.
+  const manual=extra.props?.manual,code=String(layout.id);
+  const skip={gate:'torno-paso',check:'escaner-equipajes',ticket:'expendedora-tenfe',
+    escalator:'escalera-mecanica',lift:'ascensor'};
   for(const f of level.features){
+    if(baked){
+      if(!['stairs','escalator','lift','check','ticket','gate'].includes(f.kind))continue;
+      if(manual?.has(skip[f.kind]))continue;
+      if(code==='71801'&&['stairs','lift'].includes(f.kind))continue;
+      if(code==='60000'&&['stairs','lift'].includes(f.kind)&&manual?.has('escalera-mecanica'))continue;
+    }
     if(f.kind==='garden'){
       if(!extra.jardinTropical?.(b,f))tropicalGarden(b,f);
       continue;
@@ -442,13 +515,20 @@ export function fittings(b,layout,level,rows,minute,extra={}) {
         case 'lift':elevator(b,f,layout);break;
         case 'stairs':case 'escalator':escalator(b,f,layout);break;
         case 'entry':case 'metro':entry(b,w,d,f,layout);break;
-        case 'ticket':case 'info':ticketOffice(b,w,d,f,f.kind==='info');break;
+        case 'ticket':case 'info':{
+          if(baked&&f.kind==='ticket'){
+            const n=clamp(Math.floor(w/1.07),1,5);
+            for(let i=0;i<n;i++)fareMachine(b,(i-(n-1)*.5)*1.02,0,pi,/rodalies/i.test(f.name));
+          }else ticketOffice(b,w,d,f,f.kind==='info');
+          break;
+        }
         case 'retail':case 'cafe':case 'lounge':case 'wc':shop(b,w,d,f,f.fid,random);break;
         case 'taxi':case 'bus':taxi(b,w,d,f);break;
         default:signBox(b,0,1.493,0,Math.min(w,4.318),.474,f.name,0,sign);
       }
     }));
   }
+  if(baked)return;
   const rooms=level.halls.filter(r=>r.style!=='sants-hotel'&&r.style!=='atocha-historic'&&
     r.w>=14&&r.d>=10).sort((a,b)=>b.w*b.d-a.w*a.d);
   for(const [index,r] of rooms.entries()){

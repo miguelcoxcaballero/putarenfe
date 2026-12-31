@@ -39,8 +39,11 @@ export async function loadBuilding(layout,look,settings,extra,signal){
   let pack;
   try{
     const {date,minute}=settings;
-    pack=await extra.cargarEstacion3d({layout,look,date,minute,signal});
+    pack=await extra.cargarEstacion3d({layout,look,date,minute,signal,objetos:extra.objetos});
     if(!pack)return null;
+    // Keep the obstacle list and the set of manually placed props in sync.
+    // A doorway in a loaded concourse should not get a second set of gates.
+    if(pack.pendiente)await pack.pendiente;
     if(signal?.aborted){release(pack);return null}
     const levels=new Map(),placed=new Set();
     for(const [id,row] of levelRows(pack)){
@@ -57,11 +60,11 @@ export async function loadBuilding(layout,look,settings,extra,signal){
       levels.set(String(id),layer);
     }
     if(!levels.size)throw Error('El modelo no incluye plantas de esta estación.');
-    const data=pack.ficha??pack;
+    const data=pack.ficha??pack.hoja??pack;
     const measured=data.exactitud??data.measurements;
     const views=cameras(data.vistas??data.views,layout);
     let disposed=false;
-    const hooks=new Set(['daylight','tick','update']);
+    const hooks=new Set(['daylight','luz','tick','update']);
     function call(name,...args){
       if(disposed||!hooks.has(name)||typeof pack[name]!=='function')return;
       try{return pack[name](...args)}
@@ -69,9 +72,12 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     }
     return {
       levels,views,measurements:Array.isArray(measured)?measured:[],
+      manual:new Set([...(pack.cosas?.tipos?.values()||[])].map(t=>t.id)),layers:pack.sustituye,
+      taller:pack.taller,illumination:pack.iluminacion,
       partCount:placed.size,
-      daylight:value=>call('daylight',value),
-      tick:(dt,seconds,camera)=>call('tick',dt,seconds,camera),
+      daylight:(value,sun)=>pack.luz?call('luz',{...sun,night:1-value}):call('daylight',value),
+      tick:(dt,seconds,camera,trenes,personas)=>pack.luz?
+        call('tick',dt,{seconds,camera,trenes,personas}):call('tick',dt,seconds,camera),
       update:(rows,options)=>call('update',rows,options),
       dispose(){
         if(disposed)return;disposed=true;

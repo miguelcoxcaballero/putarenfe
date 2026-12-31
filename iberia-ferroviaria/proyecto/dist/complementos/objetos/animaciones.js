@@ -52,12 +52,62 @@ export function recorrido({alto=4,angulo=30,plano=1.2,largo=null,radio=1.6}={}){
 }
 const PASO=.4,VEL=.5;
 const datosDe=(s,cab)=>({...cab?.anima,...s.datos});
-const sentido=s=>{const v=s.datos?.sentido;return v==='baja'||v===-1||v===false?-1:v==='para'||v===0?0:v?1:s.azar<.5?-1:1};
+const sentido=s=>{const v=s.datos?.sentido??s.datos?.sube;return v==='baja'||v===-1||v===false?-1:v==='para'||v===0?0:v?1:s.azar<.5?-1:1};
+// Dos radios de transición distintos y dos cabezas fijas. El alzado se
+// calcula en el plano del fabricante y después se ajusta al hueco medido.
+// Así el pasamanos mantiene su altura aunque cambie la longitud en planta.
+export function alzado(d){
+  const a=d.angulo*G,co=Math.cos(a),si=Math.sin(a),tg=si/co;
+  const H=Math.max(1.7,Math.abs(d.alto)),X=H/tg,D=X+d.inferior+d.superior;
+  const sx=limita(d.ancho,.55,2),sz=Math.max(.35,d.largo/D),pie=(D/2-d.inferior)*sz,cabeza=pie-sz*X;
+  const A=d.empalmeInf/co,B=(X-d.empalmeSup)/co,n=Math.max(1,Math.round((B-A)/d.modulo)),dl=(B-A)/n;
+  const t=Math.tan(a/2),r=d.radioInf,R=d.radioSup;
+  const izq=d.inferior-d.peine,der=d.superior-d.peine;
+  const llano=izq-r*t,arco=r*a,pendiente=H/si-(r+R)*t;
+  const L=llano+arco+pendiente+R*a+der-R*t;
+  function en(q){
+    let m=q-llano;
+    if(m<0)return [q-izq,0];
+    if(m<arco)return [r*(Math.sin(m/r)-t),r*(1-Math.cos(m/r))];
+    m-=arco;
+    if(m<pendiente)return [(m+r*t)*co,(m+r*t)*si];
+    m-=pendiente;
+    if(m<R*a)return [X+R*(t-Math.sin(a-m/R)),H-R*(1-Math.cos(a-m/R))];
+    return [X+R*t+m-R*a,H];
+  }
+  return {H,X,D,sx,sz,pie,cabeza,A,n,dl,L,en,a,co,si};
+}
+const alzadoDe=(s,cab)=>s.est.alzado||=alzado(datosDe(s,cab));
+function encaja(pieza,s,j,M,cab){
+  const d=cab.anima,r=alzadoDe(s,cab),{sx,sz,H,pie,cabeza}=r;
+  if(pieza==='pie'||pieza==='cabeza'){
+    const inf=pieza==='pie';
+    return M.makeScale(sx,1,sz).setPosition(0,inf?0:H-d.alto,(inf?pie:cabeza)-sz*d[pieza]);
+  }
+  if(pieza==='tramo'){
+    const t=r.A+j*r.dl;
+    return M.makeScale(sx,1,sz).setPosition(0,t*r.si,pie-sz*t*r.co)
+      .multiply(_a.makeRotationX(r.a)).scale(_v.set(1,1,r.dl/d.modulo))
+      .multiply(_b.makeTranslation(0,-d.alto/2,0));
+  }
+  const q=(j-1)*PASO+(s.est.fase||0);
+  if(q>r.L+.02)return false;
+  const [x,y]=r.en(q),b=q<0||q>r.L-PASO;
+  return M.makeScale(sx,1,sz).setPosition(0,y-(b?.01:0),pie-sz*(x+d.origenPel));
+}
 const escalera={
   alcance:70,
   ruta(s,cab){return s.est.ruta||=recorrido(datosDe(s,cab))},
-  copias(pieza,s,cab){return pieza==='peldano'||pieza==='paleta'?Math.ceil(this.ruta(s,cab).L/PASO)+1:1},
+  estatica:pieza=>pieza!=='peldano'&&pieza!=='paleta',
+  copias(pieza,s,cab){
+    if(cab.anima.modulo){
+      const r=alzadoDe(s,cab);
+      return pieza==='tramo'?r.n:pieza==='peldano'?Math.ceil(r.L/PASO)+2:1;
+    }
+    return pieza==='peldano'||pieza==='paleta'?Math.ceil(this.ruta(s,cab).L/PASO)+1:1;
+  },
   pose(pieza,s,j,M,cab){
+    if(cab.anima.modulo)return encaja(pieza,s,j,M,cab);
     if(pieza!=='peldano'&&pieza!=='paleta')return M.identity();
     const r=this.ruta(s,cab),k=j*PASO+(s.est.fase||0)-PASO*.5;
     if(k<-PASO*.5||k>r.L+PASO*.5)return false;
@@ -77,14 +127,28 @@ const pasillo={...escalera,ruta(s,cab){const d=datosDe(s,cab),L=d.largo||20;retu
 const ascensor={
   alcance:80,
   paradas(s,cab){const d=datosDe(s,cab);return d.paradas?.length?d.paradas:[0,d.alto||4]},
-  copias(pieza,s,cab){return /^hoja/.test(pieza)?this.paradas(s,cab).length:1},
+  estatica:pieza=>['puerta-planta','fuste','frente','cierre'].includes(pieza),
+  copias(pieza,s,cab){
+    const n=this.paradas(s,cab).length;
+    return /^hoja|^puerta-planta/.test(pieza)?n:pieza==='frente'?n-1:1;
+  },
   pose(pieza,s,j,M,cab){
     const P=this.paradas(s,cab),e=s.est,y=e.y??P[0],p=cab?.piezas?.[pieza],izq=/izq/.test(pieza),w=(cab?.anima?.paso||.9)*.52;
+    const d=cab.anima,H=P.at(-1),k=d.ancho?limita((s.datos.ancho||d.ancho)/d.ancho,.6,3):1;
+    const v=d.fondo?limita((s.datos.fondo||d.fondo)/d.fondo,.6,3):1;
+    if(pieza==='fuste')return M.makeScale(k,(H+d.coronacion)/(d.alto+d.coronacion),v);
+    if(pieza==='cierre')return M.makeScale(k,1,v).setPosition(0,H-d.alto,0);
+    if(pieza==='puerta-planta')return M.makeScale(k,1,v).setPosition(0,P[j],0);
+    if(pieza==='frente'){
+      const h=(P[j+1]-P[j]-2.516)/(d.alto-2.516);
+      if(h<=0)return false;
+      return M.makeScale(k,h,v).setPosition(0,P[j]+2.516*(1-h),0);
+    }
     const hoja=a=>mueve(M,p,a,{modo:'desliza',ejeDe:[izq?-1:1,0,0],recorrido:w});
-    if(/^hoja/.test(pieza)){const q=hoja((e.parada??0)===j&&e.fase!=='viaja'?suave(e.puerta||0):0);q.elements[13]+=P[j];return q}
-    if(/hoja/.test(pieza)){const q=hoja(suave(e.puerta||0));q.elements[13]+=y;return q}
+    if(/^hoja/.test(pieza)){const q=hoja((e.parada??0)===j&&e.fase!=='viaja'?suave(e.puerta||0):0);q.elements[13]+=P[j];return q.premultiply(_a.makeScale(k,1,v))}
+    if(/hoja/.test(pieza)){const q=hoja(suave(e.puerta||0));q.elements[13]+=y;return q.premultiply(_a.makeScale(k,1,v))}
     if(/contrapeso/.test(pieza))return M.makeTranslation(0,P[0]+P[P.length-1]-y,0);
-    return M.makeTranslation(0,y,0);
+    return M.makeScale(k,1,v).setPosition(0,y,0);
   },
   tick(s,e,cab){
     const P=this.paradas(s,cab),q=s.est;
@@ -235,24 +299,43 @@ const paloma={
   }
 };
 
-export const ANIMACIONES={escalera,pasillo,ascensor,puerta,torno,rayosx,reloj,gira,bandera,paloma};
+const cinta={
+  estatica:()=>true,tick:()=>false,
+  pose(pieza,s,j,M,cab){
+    const d=s.datos.tramo??cab.anima.tramo;
+    return d>.12?M.makeScale(1,1,(d-.088)/(cab.anima.tramo-.088)):false;
+  }
+};
+const topera={
+  estatica:()=>true,tick:()=>false,
+  pose(pieza,s,j,M,cab){
+    const v=s.datos.ancho||cab.anima.ancho;
+    return M.makeScale((v>10?v/1000:v)/cab.anima.ancho,1,1);
+  }
+};
+export const ANIMACIONES={escalera,pasillo,ascensor,puerta,torno,rayosx,reloj,gira,bandera,paloma,cinta,topera};
 
 // ---------------------------------------------------------------------------
-// Animados que vienen en la propia estación (moviles[] de geo.bin). Sus mallas están
-// en ejes de la estación: se mueven en los del elemento y se devuelven a su sitio.
+// En malla_est.py, cada malla animada se expresa en los ejes locales de
+// su móvil antes de empaquetar el fichero. F transforma esos ejes a la estación.
 // ---------------------------------------------------------------------------
 export class Movil{
   constructor(casa,datos,{piezas=[],grupo=null}={}){
     this.casa=casa;this.def=ANIMACIONES[datos.tipo];this.datos=datos;this.cab={anima:datos,piezas:datos.piezas||{}};
     this.s={x:datos.x||0,y:datos.y||0,z:datos.z||0,giro:datos.giro||0,datos,est:{},azar:Math.abs(Math.sin((datos.x||0)*12.9+(datos.z||0)*78.2)*43758.5)%1,d:0,lod:0};
-    this.F=new T.Matrix4().makeRotationY(this.s.giro).setPosition(this.s.x,this.s.y,this.s.z);this.I=this.F.clone().invert();
+    this.F=new T.Matrix4().makeRotationY(this.s.giro).setPosition(this.s.x,this.s.y,this.s.z);
     this.mallas=[];
     for(const p of piezas)for(const q of p.mallas){
       const pieza=p.malla.pieza||'cabina',n=this.def?.copias?.(pieza,this.s,this.cab)||1;
       if(n>1&&this.def){                                       // la pieza se repite: en su origen, no en su sitio
         const i=new T.InstancedMesh(q.geometry,q.material,n);i.castShadow=q.castShadow;i.receiveShadow=true;i.frustumCulled=false;i.matrixAutoUpdate=false;i.matrix.copy(this.F);
         p.grupo.add(i);this.mallas.push({q:i,pieza,n});
-      }else{p.grupo.add(q);this.mallas.push({q,pieza,n:1,M0:q.matrix.clone()})}
+      }else{
+        const M0=q.matrix.clone();
+        q.matrixAutoUpdate=false;
+        q.matrix.premultiply(this.F);q.matrixWorldNeedsUpdate=true;
+        p.grupo.add(q);this.mallas.push({q,pieza,n:1,M0});
+      }
     }
     if(!piezas.length&&grupo)this.deCatalogo(grupo);
     this.escribe();
@@ -265,6 +348,7 @@ export class Movil{
     if(this.muerto)return;
     const taller=this.casa.taller,x=i>=0?m.cab.mallas[i]:null;
     const geo=x?geometria(m.f,x):peldano((this.datos.ancho||1)*1),z=this.casa.luz?.zonaDe?.(this.s.x,this.s.y+1,this.s.z);
+    if(x&&m.cab.anima?.origenPel)geo.translate(0,0,-m.cab.anima.origenPel+.2);
     for(const [n,f] of Object.entries(m?.cab.materiales||{}))taller.catalogo[n]||=f;
     const mat=taller.material({material:x?.material||'aluminio',tinte:x?.tinte||[.62,.62,.62],luz:null,zona:z,tinta:!!x?.col,textura:x?.textura,base:new URL('../objetos/texturas/',import.meta.url)});
     const N=this.def.copias('peldano',this.s,this.cab),q=new T.InstancedMesh(geo,mat,N);
@@ -278,7 +362,7 @@ export class Movil{
         let k=0;for(let j=0;j<m.n;j++)if(this.def.pose(m.pieza,this.s,j,_m2,this.cab)!==false)m.q.setMatrixAt(k++,_m2);
         m.q.count=k;m.q.instanceMatrix.needsUpdate=true;
       }else if(this.def.pose(m.pieza,this.s,0,_m2,this.cab)!==false){
-        m.q.matrix.copy(this.F).multiply(_m2).multiply(this.I).multiply(m.M0);m.q.matrixWorldNeedsUpdate=true;
+        m.q.matrix.copy(this.F).multiply(_m2).multiply(m.M0);m.q.matrixWorldNeedsUpdate=true;
       }
     }
   }

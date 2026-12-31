@@ -1,0 +1,23 @@
+{
+  "objetos": [
+    "aguja-reloj",
+    "arco-detector",
+    "ascensor",
+    "banco-anden",
+    "banco-vestibulo",
+    "bolardo",
+    "escalera-mecanica",
+    "escaner-equipajes",
+    "expendedora-rodalies",
+    "expendedora-tenfe",
+    "monitor-colgado",
+    "mostrador-embarque",
+    "mostrador-info",
+    "papelera",
+    "poste-cinta",
+    "reloj-doble",
+    "teleindicador",
+    "topera",
+    "torno-paso"
+  ]
+}

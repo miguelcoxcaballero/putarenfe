@@ -6,6 +6,7 @@ import {Rig} from './controls.js';
 import {Navigation} from './navigation.js';
 import {stationModel} from './architecture.js';
 import {loadBuilding} from './estacion3d.js';
+import {equipment} from './equipment.js';
 import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
@@ -221,13 +222,17 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   renderer.shadowMap.enabled=gpu.shadows;
   renderer.shadowMap.type=T.PCFShadowMap;
   const aborter=new AbortController();
-  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull,building;
+  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull,building,props,pipeline;
   let raf=0,timer=0,dirty=true,busy=false,lastTime=0,lastDraw=0,lastCost=0;
   let preset=studio?'day':options.lighting||'auto',settings={...options};
   let detailScale=1,liveScale=0,moved=false,activeSeconds=6;
   let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
   const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
   const light=lighting(scene,layout,look,gpu,studio);
+  function applyLight(){
+    light.day(settings,preset);
+    if(pipeline)pipeline.dia({...light.data,night:light.data.daylight<.3});
+  }
   const reduced=()=>slow||motion.matches||!!options.reducedMotion;
   function hideLabels(){handlers.hide?.()}
   function schedule(delay=0){
@@ -255,7 +260,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   function info(){
     return {engine,detailed,software,slow,studio,frames:frameNumber,frameMs:lastCost,
       drawCalls,triangles,
-      scale:liveScale,width,height,bakedParts:building?.partCount||0};
+      scale:liveScale,width,height,bakedParts:building?.partCount||0,objects:props?.count||0,
+      image:pipeline?.info()??null};
   }
   function resize(){
     if(disposed||canvas.hidden)return;
@@ -270,6 +276,11 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     liveScale=0;invalidate();
   }
   function dimensions(activeGesture){
+    if(pipeline){
+      if(!liveScale)pipeline.resize(width,height);
+      liveScale=pipeline.info().escala;
+      return;
+    }
     const ratio=window.devicePixelRatio||1;
     const base=software?Math.min(studio?1.1:1,Math.sqrt((studio?830000:655000)/(width*height))):
       Math.min(compact?1.6:1.75,ratio,Math.sqrt(2950000/(width*height)));
@@ -323,25 +334,35 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       if(model.fleet){
         moving=model.fleet.tick(software?1.32:dt);
       }
-      if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved)return;
+      if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente)return;
       if(!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
         schedule(28);return;
       }
       dirty=false;lastDraw=now;
       dimensions(gesture);
-      updateVisible();light.update(rig);model.daylight?.(light.data.daylight);
+      updateVisible();if(!pipeline)light.update(rig);
+      model.daylight?.(light.data.daylight,light.data);
+      if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
       model.tick?.(animate?dt:0,activeSeconds,camera);
       cull?.(camera,height*liveScale,rig.pose.range,gesture);
-      if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate);
       const before=performance.now();
-      renderer.render(scene,camera);
+      if(pipeline){
+        try{pipeline.render(rig)}
+        catch(error){
+          options.onExtensionIssue?.('imagen.render',error);
+          pipeline.dispose();pipeline=null;camera.clearViewOffset();liveScale=0;
+          if(detailed)look.environment(scene)?.then(invalidate);
+          applyLight();light.update(rig);dimensions(gesture);
+          renderer.render(scene,camera);
+        }
+      }else renderer.render(scene,camera);
       ({drawCalls,triangles}=renderer.info.render);
       lastCost=performance.now()-before;
       frameNumber++;
       handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
         status:nav.status,stats:info()});
       if(moved&&!gesture)moved=false;
-      again=!!rig.animation||rig.rotate||rig.moving||moving||(animate&&!studio);
+      again=!!rig.animation||rig.rotate||rig.moving||moving||(animate&&!studio)||!!pipeline?.pendiente;
       if(software||slow){
         busy=true;
         waitForDrawing(gpu,aborter.signal).then(()=>{
@@ -370,7 +391,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     aborter.abort();
     cancelAnimationFrame(raf);clearTimeout(timer);
     resizeObserver?.disconnect();rig?.dispose();
-    model?.dispose();building?.dispose();destroyTree(scene);look.dispose();
+    pipeline?.dispose();model?.dispose();props?.dispose();building?.dispose();destroyTree(scene);look.dispose();
     releaseDevice(gpu);
     canvas.width=canvas.height=1;
   }
@@ -383,6 +404,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function focus(name,detail={},instant=false){
     if(!active)visibility(true);
+    pipeline?.cambia({fijo:true});
     return nav.focus(name,detail,instant);
   }
   function update(changes,rows){
@@ -390,7 +412,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     traffic=rows;
     model.update(rows,settings);
     model.section(nav.level,nav.roof,rig.walk);
-    light.day(settings,preset);
+    applyLight();
+    pipeline?.cambia();
     if(nav.item)nav.item=nav.findTrain(nav.item);
     if(active)invalidate();
   }
@@ -404,9 +427,9 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function command(name,arg){
     if(name==='transfer')return nav.useConnection?.(arg||nav.status.connection);
-    if(name==='roof'){nav.toggleRoof();return true}
+    if(name==='roof'){nav.toggleRoof();pipeline?.cambia({fijo:true});return true}
     if(name==='light'){
-      preset=arg||'auto';light.day(settings,preset);invalidate();return true;
+      preset=arg||'auto';applyLight();invalidate();return true;
     }
     if(name==='city'){model.context?.(arg);invalidate();return true}
     if(name==='north'){
@@ -432,10 +455,18 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       extra.building=building;
       handlers.progress?.('Organizando las plantas',.72);
     }
+    if(!studio&&extra.objetos){
+      try{props=await equipment(layout,look,settings,traffic,extra,signal);extra.props=props}
+      catch(error){extra.issue('objetos',error)}
+      abort(signal);
+    }
     model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
-    if(!studio)cull=selectiveDrawing(model,{software,sun:gpu.shadows?light.sun:null});
     scene.add(model.group);
-    const lights=detailed?look.environment(scene):null;
+    if(extra.crearImagen&&gpu.shadows&&!software){
+      pipeline=extra.crearImagen({renderer,scene,camera,layout,model,gpu,studio,nivel:options.imageQuality});
+    }
+    if(!studio)cull=selectiveDrawing(model,{software,sun:gpu.shadows?(pipeline?.sol||light.sun):null});
+    const lights=detailed&&!pipeline?look.environment(scene):null;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
       onPick:(x,y,twice)=>nav.pick(x,y,twice),
       walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
@@ -446,7 +477,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     handlers.progress?.('Ajustando la luz',.79);
     await maxWait(Promise.allSettled([...look.pending,lights]),2400);
     abort(signal);
-    light.day(settings,preset);
+    applyLight();
     resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);
     document.addEventListener('visibilitychange',()=>{lastTime=0;invalidate()},{signal:aborter.signal});
     renderer.onDeviceLost=reason=>{if(!disposed)handlers.issue?.(reason)};

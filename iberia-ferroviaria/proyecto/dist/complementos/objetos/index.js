@@ -12,6 +12,7 @@ import {trae,geometria} from '../estaciones3d/lector.js';
 import {TallerMateriales,raiz} from '../estaciones3d/materiales.js';
 import {ANIMACIONES,Movil} from './animaciones.js';
 import {Pantallas} from './pantallas.js';
+import {Paleta} from './paleta.js';
 
 const modelos=new URL('objetos/modelos/',raiz),texturas=new URL('objetos/texturas/',raiz);
 const M4=()=>new T.Matrix4(),_m=M4(),_v=new T.Vector3(),_e=new T.Vector3(1,1,1),_q=new T.Quaternion(),_y=new T.Vector3(0,1,0);
@@ -22,7 +23,10 @@ export function modelo(id,signal){
   if(!ficheros.has(id))ficheros.set(id,lista().then(i=>{
     if(i?.objetos&&!i.objetos.includes?.(id)&&!i.objetos[id])return null;
     return trae(new URL(id+'.bin',modelos).href,'TFE1',signal);
-  }).catch(()=>null).then(f=>f&&{f,cab:f.cab,geos:new Map()}));
+  }).catch(()=>null).then(f=>{
+    if(!f){ficheros.delete(id);return null}
+    return {f,cab:f.cab,geos:new Map()};
+  }));
   return ficheros.get(id);
 }
 const dia=d=>String(d||'').slice(0,10);
@@ -43,6 +47,7 @@ export function varianteDe(cab,pedida,fecha){
 }
 
 export function crearObjetos(o={}){return new Conjunto(o)}
+export function crearPaleta(look){return new Paleta(look)}
 
 class Conjunto{
   constructor({taller=null,luz=null,look=null,layout=null,date=null,minute=720,calidad=null}){
@@ -70,7 +75,8 @@ class Conjunto{
       for(const s of d.sitios)t.pon(s,d.datos||s.datos);
       t.monta();
       const c=t.caja,r=Math.max(c.max.x-c.min.x,c.max.z-c.min.z)*.5,alto=c.max.y;
-      if(c.min.y<.4&&alto>.35&&r<3)for(const s of d.sitios)obstaculos.push({x:s.x,z:s.z,r:Math.min(r,Math.max(.2,r*.86)),height:alto});
+      if(c.min.y<.4&&alto>.35&&r<3&&d.id!=='torno-paso'&&d.id!=='arco-detector'&&d.id!=='poste-cinta')
+        for(const s of d.sitios)obstaculos.push({x:s.x,z:s.z,r:Math.min(r,Math.max(.2,r*.86)),height:alto});
     }));
     this.ojo.set(1e9,0,0);this.look?.invalidate?.();
     return {obstaculos};
@@ -94,7 +100,7 @@ class Conjunto{
     for(const t of this.tipos.values())vivo=t.anima(e)||vivo;
     for(const m of this.moviles)vivo=m.tick(e)||vivo;
     vivo=this.pantallas.tick(dt,{rows:this.rows,minute:this.minute,date:this.date,ojo:this.ojo})||vivo;
-    vivo=puertasDeTren(ctx.trenes,dt,this.layout)||vivo;
+    if(!ctx.trenes?.gestionaPuertas)vivo=puertasDeTren(ctx.trenes,dt,this.layout)||vivo;
     return vivo;
   }
   actualizar({minute=this.minute,date=this.date,rows=this.rows}={}){
@@ -115,9 +121,9 @@ class Conjunto{
 function normaliza(o){
   const m=new Map();
   for(const d of o||[]){
-    if(d.sitios){m.set(Symbol(),d);continue}
-    const k=d.id+'|'+(d.variante??0)+'|'+JSON.stringify(d.datos||null);
-    (m.get(k)||m.set(k,{id:d.id,variante:d.variante,datos:d.datos,sitios:[]}).get(k)).sitios.push(d);
+    const k=d.id+'|'+(d.variante??0);
+    const t=m.get(k)||m.set(k,{id:d.id,variante:d.variante,sitios:[]}).get(k);
+    for(const s of d.sitios||[d])t.sitios.push({...s,datos:{...d.datos,...s.datos}});
   }
   return [...m.values()];
 }
@@ -147,21 +153,27 @@ class Tipo{
     Object.assign(this,{casa,grupo,id,mod,variante});
     this.sitios=[];this.capas=[[],[],[]];this.caja=new T.Box3();
     this.def=mod.cab.anima?ANIMACIONES[mod.cab.anima.tipo]:null;
-    const l=mod.cab.lod||[12,45],k=casa.calidad>1?1:casa.calidad?.6:.35;
+    const l=mod.cab.lod||[12,45],k=casa.calidad>1?1:casa.calidad?.76:.56;
     const c=mod.cab.caja;if(c)this.caja.set(new T.Vector3(c[0],c[1],c[2]),new T.Vector3(c[3],c[4],c[5]));
     else for(const m of mod.cab.mallas)if(m.caja&&!(m.lod>0))this.caja.union(new T.Box3(new T.Vector3(...m.caja.slice(0,3)),new T.Vector3(...m.caja.slice(3))));
     this.radio=Math.max(.3,this.caja.getBoundingSphere(new T.Sphere()).radius);
-    this.tramos=[l[0]*k,l[1]*k,Math.max(l[1]*1.6,this.radio*(casa.calidad>1?170:80))];
+    this.tramos=[l[0]*k,l[1]*k,Math.min(casa.calidad?360:135,Math.max(l[1]*1.6,this.radio*(casa.calidad>1?170:80)))];
     this.hay=[0,1,2].map(n=>mod.cab.mallas.some(m=>(m.lod||0)===n));
   }
   pon(s,datos){
     const m=M4().compose(_v.set(s.x,s.y,s.z),_q.setFromAxisAngle(_y,s.giro||0),_e);
     if(s.escala)m.scale(_v.setScalar(s.escala));
-    this.sitios.push({m,x:s.x,y:s.y,z:s.z,giro:s.giro||0,datos:{...datos,...s.datos},est:{},azar:azar(s.x,s.z)});
+    const d={...datos,...s.datos};
+    this.radio=Math.max(this.radio,Math.hypot(d.largo||0,d.alto||0)*.62);
+    this.sitios.push({m,x:s.x,y:s.y,z:s.z,giro:s.giro||0,datos:d,est:{},azar:azar(s.x,s.z)});
   }
   geo(i){
-    const g=this.mod.geos;if(!g.has(i))g.set(i,geometria(this.mod.f,this.mod.cab.mallas[i]));
-    return g.get(i);
+    const g=this.mod.geos,t=this.casa.taller,k=t.prepara?'p'+i:i;
+    if(!g.has(k)){
+      const q=geometria(this.mod.f,this.mod.cab.mallas[i]);
+      g.set(k,t.prepara?t.prepara(q):q);
+    }
+    return g.get(k);
   }
   monta(otraVez=false){
     const {casa,mod}=this,{cab}=mod,[vid,vi]=varianteDe(cab,this.variante,casa.date),n=this.sitios.length;
@@ -233,12 +245,14 @@ class Tipo{
   }
   anima(e){
     if(!this.def||!this.L)return false;
+    if(this.cerca>(this.def.alcance||60))return false;
+    if(!this.grupo.visible||!this.grupo.parent?.visible)return false;
     let vivo=false;
     const alcance=this.def.alcance||60;
     for(const s of this.sitios)if(s.d<alcance&&s.lod<3)vivo=this.def.tick(s,e,this.mod.cab,this)||vivo;
     if(!vivo&&this.quieto)return false;
     this.quieto=!vivo;
-    for(let n=0;n<3;n++)if(this.L[n].length)for(const c of this.capas[n])if(c.pieza)this.escribe(c,this.L[n]);
+    for(let n=0;n<3;n++)if(this.L[n].length)for(const c of this.capas[n])if(c.pieza&&!this.def.estatica?.(c.pieza))this.escribe(c,this.L[n]);
     for(const s of this.sueltas||[])if(s.pieza&&s.q.visible){this.def.pose(s.pieza,this.sitios[s.i],0,_m,this.mod.cab);s.q.matrix.copy(_m.premultiply(this.sitios[s.i].m));s.q.matrixWorldNeedsUpdate=true}
     return vivo;
   }
