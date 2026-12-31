@@ -278,8 +278,9 @@ export async function visit(g,id,mode='home',train=null){
       },onSelectTrain:key=>act('trip',key)};
     if(train)view.api=await openTrain(mount,{...identity,...train});
     else{
-      const data=board(g.cat,g.sim,station.id,day,minute,g.preview?'real':'auto');
-      view.api=await openStation(mount,{...identity,station:code,city:plan.city,...data});
+      const getBoard=(iso,m)=>board(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
+      const data=getBoard(day,minute);
+      view.api=await openStation(mount,{...identity,station:code,city:plan.city,getBoard,...data});
     }
     if(view!==g.viewer)view.api?.dispose();else g.audio?.station?.(view);
   }catch(e){close();throw e}

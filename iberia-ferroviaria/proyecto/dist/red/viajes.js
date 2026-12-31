@@ -1,6 +1,6 @@
 import {coordinates,clamp,project} from './geo.js';
 import {planGeometry,planPoints} from './red.js';
-import {callRows,journeyPaths,trainDuty,serviceDepartures} from './circulacion.js';
+import {callRows,journeyPaths,trainDuty,serviceDepartures,serviceArrivals} from './circulacion.js';
 import {referenceDay,shortName,addDays} from './catalogo.js';
 import {finder,visit} from './paradas.js';
 import {template,chip} from './lineas.js';
@@ -11,22 +11,29 @@ const root=(g,id)=>({station:id||'mad',to:'',day:referenceDay(g.s.date),from:Mat
 const filters=[['','Todos los servicios'],['fast','Alta velocidad'],['ld','Larga y media distancia'],['local','Cercanías y vía estrecha']];
 const times=(g,q)=>{
   if(q.which==='own'){
-    const own=serviceDepartures(g.sim,q.station,q.from,1000);
+    const incoming=q.arrivals;
+    const own=(incoming?serviceArrivals:serviceDepartures)(g.sim,q.station,q.from,4000);
     const match=q.to?g.cat.options(q.to,g.s):null;
-    return own.filter(t=>{
-      if(q.number&&!t.number.includes(q.number)&&!t.product.toLowerCase().includes(q.number.toLowerCase()))return false;
-      if(match){
-        const duty=trainDuty(g.sim,t.id);
-        const j=duty?.calls.findIndex(c=>c.id===t.station)??-1;
-        if(!duty?.calls.slice(j+1).some(c=>match.includes(c.id)))return false;
-      }
-      return true;
-    }).map(t=>({row:t,station:g.cat.node(t.station,g.s),minute:t.dep,other:{name:t.destination},otherTime:trainDuty(g.sim,t.id)?.end}));
+    const rows=[];
+    for(const row of own){
+      if(q.number&&!row.number.includes(q.number)&&!row.product.toLowerCase().includes(q.number.toLowerCase()))continue;
+      const duty=trainDuty(g.sim,row.id);
+      if(!duty)continue;
+      const offset=row.day===g.s.date?0:-1440,calls=duty.calls;
+      const j=calls.findIndex(c=>c.id===row.station&&c.arrival+offset===row.arrival);
+      if(j<0)continue;
+      const options=incoming?calls.slice(0,j).reverse():calls.slice(j+1);
+      const end=match?options.find(c=>match.includes(c.id)):options.at(-1);
+      if(!end)continue;
+      rows.push({row,station:g.cat.node(row.station,g.s),minute:incoming?row.arrival:row.dep,
+        other:g.cat.node(end.id,g.s),otherTime:offset+(incoming?end.departure:end.arrival)});
+    }
+    return rows;
   }
   return g.cat.departures(q.station,q.day,{showArrivals:q.arrivals,from:q.from,scope:q.scope,number:q.number,destination:q.to,limit:4000});
 };
 function timetableRow(g,t,q){
-  const r=t.row,arrival=q.arrivals&&q.which==='real';
+  const r=t.row;
   return `<button data-do="trip" data-id="${esc(r.id)}" class="timetable-row item">
     <span><b>${clock(t.minute)}${t.minute>=1440?'<sup>+1</sup>':''}</b><small>${esc(r.number)}</small></span>
     <span><b>${esc(shortName(t.other.name))}</b><small>${esc(r.product)} · ${esc(shortName(t.station.name))}</small></span>
@@ -39,7 +46,7 @@ const searchStation=(g,n,action,title)=>{
 };
 function results(g){
   const q=g.schedule,rows=times(g,q);
-  const title=q.arrivals&&q.which==='real'?'Llegadas':'Salidas';
+  const title=q.arrivals?'Llegadas':'Salidas';
   return `<div class="stack tight">
     ${sub(title+' · '+num(rows.length),btn('schedule-csv','CSV','download','','tiny ghost'))}
     <div>${rows.slice(0,q.limit).map(t=>timetableRow(g,t,q)).join('')||empty('Sin circulaciones','Cambia la estación, la hora o el día de referencia.','clock-3',btn('first-hour','Ver todo el día','sun','','tiny'))}</div>
@@ -56,12 +63,12 @@ function schedules(g,p){
       <small class="smallprint data-date">${num(table.rows.length)} servicios · ${date(table.date,'long')} · GTFS</small></div>`:''}
     <div class="stack tight">
       ${searchStation(g,q.station,'time-from','Estación de consulta')}
-      ${searchStation(g,q.to,'time-to',q.arrivals&&real?'Filtrar por origen':'Filtrar por destino')}
+      ${searchStation(g,q.to,'time-to',q.arrivals?'Filtrar por origen':'Filtrar por destino')}
       ${q.to&&q.station?btn('reverse-time','Intercambiar','arrow-up-down','','tiny ghost'):''}
       <div class="two">${field('Desde las',`<input type="time" data-query="from" id="query-hour" value="${clock(q.from)}">`)}
         ${field('Número o servicio',`<input type="search" data-query="number" id="query-product" placeholder="AVE, 00621…" value="${esc(q.number)}">`)}</div>
-      ${real?`<select aria-label="Tipo de servicio" data-query="scope">${options(filters,q.scope)}</select>
-        ${tabs('time-side',[['depart','Salidas'],['arrive','Llegadas']],q.arrivals?'arrive':'depart')}`:''}
+      ${real?`<select aria-label="Tipo de servicio" data-query="scope">${options(filters,q.scope)}</select>`:''}
+      ${tabs('time-side',[['depart','Salidas'],['arrive','Llegadas']],q.arrivals?'arrive':'depart')}
     </div>
     <section id="gt-results">${station?results(g):blurb('Elige la estación de consulta.')}</section>
   </div>`;

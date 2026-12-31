@@ -22,24 +22,37 @@ export function journeyPaths(cat,row){
   const lines=callRows(cat,row);
   return lines.flatMap(call=>call.edge?[getGeometry(call.edge)]:[]);
 }
-export function publishedDepartures(cat,id,day,minute,limit=60){
-  const reference=referenceDay(day),duration=cat.day(reference);
-  const items=[];
-  for(const period of [0,1]){
-    const table=period?referenceDay(addDays(day,1)):reference;
-    const calls=cat.departures(id,table,{from:period?0:Math.max(0,minute-28),limit:limit+3});
+// Una parada puede tener dos horas diferentes y autorizar solo la bajada.
+// Se mantiene el identificador de expedición en los dos tablones. En GTFS,
+// 24:xx pertenece al servicio del día anterior, aunque ya haya cambiado la fecha.
+function publishedCalls(cat,id,day,minute,limit,showArrivals){
+  const items=[],event=showArrivals?'arrival':'dep',earliest=Math.floor(minute)-28;
+  for(const period of [-1,0,1]){
+    const offset=period*1440;
+    if(earliest-offset>=2000)continue;
+    const iso=period?addDays(day,period):day;
+    const table=referenceDay(iso),reference=cat.feed.dates[table];
+    const calls=cat.departures(id,table,{showArrivals,from:Math.max(0,earliest-offset),limit:limit+28});
     for(const entry of calls){
-      const row=entry.row;
+      const {row,j}=entry;
       if(row.bus)continue;
-      const model=fromSchedule(row,cat);
-      items.push({id:row.id,number:row.number,model,product:rowProduct(row,day),dep:entry.minute+period*1440,
-        arrival:row.calls[entry.j+1]+period*1440,destination:shortName(row.to.name),station:entry.station.id,
-        line:row.local?row.product:'',origin:shortName(row.from.name),local:!!row.local,reference:duration.date,delay:0});
-      if(items.length>=limit)break;
+      const model=fromSchedule(row,cat),c=row.calls,arrival=c[j+1]+offset,dep=c[j+2]+offset;
+      items.push({id:row.id,number:row.number,model,product:rowProduct(row,addDays(day,Math.floor((showArrivals?arrival:dep)/1440))),
+        dep,arrival,first:j===0,last:j===c.length-4,destination:shortName(row.to.name),station:entry.station.id,
+        line:row.local?row.product:'',origin:shortName(row.from.name),local:!!row.local,reference,day:iso,delay:0});
     }
-    if(items.length>=limit)break;
+    // La última hora válida puede sobrepasar las 24:00. Esperamos a mezclar
+    // el siguiente día si puede haber otra circulación anterior a esa hora.
+    items.sort((a,b)=>a[event]-b[event]);
+    if(items.length>=limit&&items[limit-1][event]<offset+1440)break;
   }
-  return items;
+  return items.slice(0,limit);
+}
+export function publishedDepartures(cat,id,day,minute,limit=60){
+  return publishedCalls(cat,id,day,minute,limit,false);
+}
+export function publishedArrivals(cat,id,day,minute,limit=60){
+  return publishedCalls(cat,id,day,minute,limit,true);
 }
 // Asignación por tramo. Los billetes de un viaje incluyen viajeros que ya
 // se han bajado, de modo que no se pueden dividir directamente por el aforo.
@@ -53,46 +66,60 @@ export function tripLoad(service,slot,leg){
   const onboard=clamp(Math.round(q.loads[i]/q.trips*factor),0,capacity);
   return {onboard,occupancy:onboard/capacity};
 }
-export function serviceDepartures(sim,id,from=0,limit=160,withTomorrow=false){
+function serviceCalls(sim,id,from,limit,withTomorrow,showArrivals,iso){
   const {s,cat}=sim;
   const ids=new Set(cat.options(id,s)),list=[];
+  const event=showArrivals?'arrival':'dep';
   for(const dayOffset of withTomorrow?[-1,0,1]:[-1,0]){
-    const day=addDays(s.date,dayOffset);
+    const day=addDays(iso,dayOffset);
     for(const service of sim.ops.list){
       if(!service.plan.ok||service.blocked||service.paused||!runs(day,service.days))continue;
       for(const back of [false,true]){
-        const calls=timetableFor(service,back);
-        for(let i=0;i<calls.length-1;i++){
+        const calls=timetableFor(service,back),slots=departuresOf(service,back);
+        for(let i=showArrivals?1:0;i<calls.length-(showArrivals?0:1);i++){
           const call=calls[i];
           if(!ids.has(call.id))continue;
           const destination=cat.name(calls.at(-1).requested,s);
-          const slots=departuresOf(service,back);
+          const origin=cat.name(calls[0].requested,s);
+          const leg=showArrivals?i-1:i;
           for(let index=0;index<slots.length;index++){
             const start=slots[index]+dayOffset*1440;
-            const dep=start+call.departure;
-            if(dep<from||!withTomorrow&&dep>=1440)continue;
+            const dep=start+call.departure,arrival=start+call.arrival;
+            const at=showArrivals?arrival:dep;
             const id=service.id+(back?'.v.':'.i.')+index;
+            const slot=day===s.date?sim.byDuty.get(id):null,delay=slot?.delay||0;
+            if(at+(withTomorrow?delay:0)<from||!withTomorrow&&at>=1440)continue;
             const number=departureNo(service,back,index);
-            const slot=dayOffset?null:sim.byDuty.get(id);
-            const load=tripLoad(service,slot,back?calls.length-2-i:i);
-            list.push({id,number,...load,product:productName(STOCK[service.model],day),model:service.model,
-              dep,arrival:start+call.arrival,station:call.id,delay:slot?.delay||0,
-              destination,origin:cat.name(calls[0].requested,s),line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false});
+            const load=tripLoad(service,slot,back?calls.length-2-leg:leg);
+            list.push({id,number,...load,product:productName(STOCK[service.model],addDays(iso,Math.floor(at/1440))),model:service.model,
+              dep,arrival,station:call.id,delay,first:i===0,last:i===calls.length-1,
+              destination,origin,line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false});
           }
         }
       }
     }
   }
-  return list.sort((a,b)=>a.dep-b.dep).slice(0,limit);
+  return list.sort((a,b)=>a[event]-b[event]).slice(0,limit);
 }
-const replaceCalls=n=>n.map(a=>({...a,dep:Math.max(0,a.dep)}));
+export function serviceDepartures(sim,id,from=0,limit=160,withTomorrow=false,iso=sim.s.date){
+  return serviceCalls(sim,id,from,limit,withTomorrow,false,iso);
+}
+export function serviceArrivals(sim,id,from=0,limit=160,withTomorrow=false,iso=sim.s.date){
+  return serviceCalls(sim,id,from,limit,withTomorrow,true,iso);
+}
 export function board(cat,sim,station,day,minute,which='auto'){
-  const own=sim&&which!=='real'?serviceDepartures(sim,station,Math.max(0,Math.floor(minute)-20),62,true):[];
-  if(which==='own'||which==='auto'&&own.some(t=>t.dep>=minute&&t.dep<=minute+156)){
-    return {departures:replaceCalls(own),source:'simulated'};
+  if(sim&&which!=='real'){
+    const from=Math.floor(minute)-28;
+    const departures=serviceDepartures(sim,station,from,62,true,day);
+    const arrivals=serviceArrivals(sim,station,from,62,true,day);
+    const nearby=(t,event)=>t[event]+t.delay>=minute-9&&t[event]+t.delay<=minute+156;
+    if(which==='own'||departures.some(t=>nearby(t,'dep'))||arrivals.some(t=>nearby(t,'arrival'))){
+      return {departures,arrivals,source:'simulated',reference:day};
+    }
   }
   const departures=publishedDepartures(cat,station,day,minute,62);
-  return {departures,source:'scheduled',reference:cat.feed.dates[referenceDay(day)]};
+  const arrivals=publishedArrivals(cat,station,day,minute,62);
+  return {departures,arrivals,source:'scheduled',reference:cat.feed.dates[referenceDay(day)]};
 }
 export function trainDuty(sim,id){
   const match=/^(L\d+)\.([iv])\.(\d+)$/.exec(id);
