@@ -5,6 +5,8 @@ import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
 import {board,serviceDepartures} from './circulacion.js';
 import {productName,STOCK,trainColor} from './material.js';
 import {stationSnapshot,assumeStation,manageStation} from './terminales.js';
+import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
+import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
 import * as S from '../complementos/estacion-viva/index.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial} from './ui.js';
 
@@ -117,16 +119,44 @@ function stations(g,p){
 }
 const serviceLabel=(g,l)=>`<button data-do="line" data-id="${esc(l.id)}" class="row"><i class="line-chip" style="--ink-line:${color(l.color)}">${esc(l.id)}</i>
   <span><b>${esc(l.name)}</b><small>${num(l.count)} por sentido · ${esc(STOCK[l.model].name)}</small></span>${icon('chevron-right',17)}</button>`;
-function stopBoard(g,id){
-  const {s,cat,sim}=g;
-  const data=board(cat,sim,id,s.date,s.minute);
-  const trains=data.departures.filter(t=>t.dep>=Math.floor(s.minute)).slice(0,5);
-  if(!trains.length)return '';
+// El tablón de la ficha es el mismo que cuelga en la estación 3D. La vía sale del
+// mismo reparto que usa la visita, así que coincide al entrar.
+const plans=new Map();
+function platforms(g,id,data){
+  const plan=g.cat.node(id,g.s)?.kind==='city'?null:g.cat.plan(id,g.s);
+  if(!plan)return null;
+  let q=plans.get(plan.id);
+  if(!q){
+    plans.set(plan.id,q={});
+    resolveStation({station:plan.id}).then(r=>{q.layout=r.layout;refreshBoard(g)}).catch(()=>{});
+  }
+  if(!q.layout)return null;
+  try{
+    const rows=simulateTraffic(q.layout,{minute:g.s.minute,departures:data.departures,arrivals:data.arrivals},q.rows);
+    q.rows=rows;
+    return new Map(rows.filter(r=>!r.arrivalOnly).map(r=>[String(r.id)+'@'+Math.round(r.dep),r.platform]));
+  }catch{return null}
+}
+function boardData(g,id){
+  const {s,cat,sim}=g,data=board(cat,sim,id,s.date,s.minute);
+  const trains=data.departures.filter(t=>!t.last&&t.dep+(t.delay||0)>=Math.floor(s.minute)).slice(0,7);
+  if(!trains.length)return null;
+  const via=platforms(g,id,data);
+  const filas=trains.map(t=>({...t,platform:via?.get(String(t.id)+'@'+Math.round(t.dep))||''}));
+  const buttons=filas.map(t=>`<button type="button" data-do="trip" data-id="${esc(t.id)}" aria-label="${esc([clock(t.dep),t.destination,t.product+' '+t.number,t.platform&&'vía '+t.platform,t.delay>0&&'retraso de '+Math.round(t.delay)+' minutos'].filter(Boolean).join(', '))}"></button>`).join('');
+  return {data,buttons,options:{modo:'salidas',filas,fecha:s.date,minuto:s.minute,reloj:()=>g.s.minute}};
+}
+function refreshBoard(g){
+  const box=$('#live-departures');
+  if(!box||g.page.kind!=='place')return;
+  const q=boardData(g,g.page.id);
+  if(!q||!actualizaTablero(box,q.options,q.buttons))box.innerHTML=stopBoard(g,g.page.id,q);
+}
+function stopBoard(g,id,q=boardData(g,id)){
+  if(!q)return '';
   return `<div>${sub('Próximas salidas',btn('schedules','Ver horario','clock-3',id,'ghost tiny'))}
-    <div class="depart-board">${trains.map(t=>`<button data-do="trip" data-id="${esc(t.id)}">
-      <time>${clock(t.dep)}${t.dep>=1440?'<sup>+1</sup>':''}</time><span><b class="ell">${esc(t.destination)}</b><small>${esc(t.product)} ${esc(t.number)}</small></span>
-      ${t.delay>0?'<em>+'+t.delay+' min</em>':''}${icon('chevron-right',16)}</button>`).join('')}</div>
-    <small class="smallprint">${data.source==='scheduled'?'Horario de referencia · '+date(data.reference):'Servicios de tu partida'}</small>
+    ${tableroHTML(q.options,q.buttons)}
+    <small class="smallprint">${q.data.source==='scheduled'?'Horario de referencia · '+date(q.data.reference):'Servicios de tu partida'}</small>
     </div>`;
 }
 function weatherRow(g,n){
@@ -168,6 +198,7 @@ function place(g,p){
   if(n.plan){
     body.push(`<div class="actions">${btn('visit','Entrar en 3D','box',n.id,'primary tall fill')}${btn('plan','Plantas','layers-3',n.id,'tall')}</div>`);
   }
+  if(accessible)body.push(`<section id="live-departures">${stopBoard(g,n.id)}</section>`);
   body.push(`<div class="metrics ${summary.length===3?'three':''}">${summary.map(([a,b])=>metric(a,b)).join('')}</div>`);
   body.push(`<div id="weather-live">${weatherRow(g,n)}</div>`);
   if(city){
@@ -184,7 +215,6 @@ function place(g,p){
   const population=n.town&&sim.purpose.pueblo(n.town);
   if(population)body.push(row('town',n.town,'Conexiones de '+population.nombre,
     num(population.poblacion)+' habitantes · Acceso al tren '+population.acceso+'/100','map-pinned'));
-  if(accessible)body.push(`<section id="live-departures">${stopBoard(g,n.id)}</section>`);
   if(lines.length)body.push(`<div>${sub('Líneas de tu red')}${lines.map(l=>serviceLabel(g,l)).join('')}</div>`);
   if(!city&&n.city&&cat.node(n.city,s))body.push(btn('place','Otras estaciones de '+cat.name(n.city,s),'building-2',n.city,'ghost'));
   if(n.plan)body.push(blurb(n.plan.tier==='plan'?'La ficha de planta distingue los elementos documentados y los recreados.':'Vías y andenes según cartografía. La arquitectura interior es una interpretación para el juego.','info'));
@@ -333,8 +363,9 @@ export function tick(g,newDay,plans){
   if(g.page.kind==='place'){
     const climate=$('#weather-live'),hour=Math.floor(g.s.minute/30);
     if(climate&&(newDay||g.page.forecast!==hour)){climate.innerHTML=weatherRow(g,g.cat.node(g.page.id,g.s));g.page.forecast=hour}
-    const box=$('#live-departures'),value=Math.floor(g.s.minute/5);
-    if(box&&g.page.tick!==value){box.innerHTML=stopBoard(g,g.page.id);g.page.tick=value}
+    const value=Math.floor(g.s.minute),now=performance.now();
+    // Como mucho una vez por segundo, aunque el juego vaya a toda velocidad.
+    if(g.page.tick!==value&&!(now-g.page.tickAt<1000)){g.page.tick=value;g.page.tickAt=now;refreshBoard(g)}
   }
   if(plans&&['management','stations'].includes(g.page.kind)&&!document.activeElement?.matches('input,select'))g.render();
 }

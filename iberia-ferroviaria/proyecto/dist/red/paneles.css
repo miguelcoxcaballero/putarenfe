@@ -8,24 +8,19 @@
 .finder .finder-results>.row:first-child{color:#0e625b}
 .station-row{display:flex;align-items:center;gap:6px;min-height:59px}
 .station-row .where{flex:1;display:flex;align-items:center;gap:11px;padding:12px 4px;line-height:1.32;min-width:0}
-.station-row .where span,.depart-board button>span{display:grid;gap:4px;flex:1;min-width:0}
+.station-row .where span{display:grid;gap:4px;flex:1;min-width:0}
 .station-row .where .i{color:#5d7781}
 .station-row .where small{color:var(--muted);font-size:11.5px}
 .station-row .mini-3d.btn{color:var(--teal);background:#dff1ed;gap:5px;min-height:31px}
 .station-row .mini-3d.btn:hover{background:#087667;color:white}
 .panel-place .metrics:first-child{padding-top:0;border-top:0}
 #live-departures:empty{display:none}
-.depart-board{background:#122c38;color:#fcfbea;border-radius:8px;overflow:hidden;padding:0 10px;margin-bottom:4px}
-.depart-board>button{width:100%;display:flex;gap:12px;align-items:center;padding:9px 3px}
-.depart-board>button:hover b{color:var(--mint)}
-.depart-board>button+button{border-top:1px solid #ffffff20}
-.depart-board time{font-weight:680;font-size:14px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#ffdb8d}
-.depart-board time sup{font-size:9px;margin-left:1px}
-.depart-board button>span{gap:2px}
-.depart-board b{font-size:12.5px;letter-spacing:-.012em}
-.depart-board small{font-size:10.5px;color:#bdd1d7}
-.depart-board em{font-size:11px;color:#ffac8c;font-style:normal}
-.depart-board .i{color:#a1b9c3}
+tablero-estacion{display:block;position:relative;aspect-ratio:820/calc(80*(var(--filas) + 1));background:#102341;border-radius:6px;overflow:hidden;margin-bottom:5px;box-shadow:0 0 0 3px #1c1f24,0 6px 16px #0003}
+tablero-estacion canvas{position:absolute;inset:0;width:100%;height:100%}
+tablero-estacion>div{position:absolute;inset:0;display:grid;grid-auto-rows:1fr;padding-top:calc(100%*80/820)}
+tablero-estacion button{display:block;width:100%;min-height:0;padding:0;background:none;border-radius:0}
+tablero-estacion button:hover{background:#ffffff14}
+tablero-estacion button:focus-visible{outline:2px solid #5fe0af;outline-offset:-2px}
 .station-event{background:#faf0da;border-radius:9px;padding:12px 10px}
 .station-event>.row{padding:7px 3px}
 .tip-station{font-size:12px;line-height:1.48;padding-block:10px}

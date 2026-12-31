@@ -1,0 +1,275 @@
+// Pantallas de información de estación con el aspecto de las de Adif.
+//
+// Parte del panel en lienzo del visor de este mismo repositorio (/index.html,
+// drawAdifCanvasPanel): logotipo, placas de producto, texto que se desplaza y hora que
+// parpadea. Las proporciones, los colores y el reparto de filas siguen el diseño que
+// muestra https://pantallas-estaciones.es (Mario Montes, GPL-3.0,
+// github.com/mariomnts/pantallas-estaciones). La letra es Host Grotesk (OFL).
+//
+// No depende de three: lo usan las pantallas 3D y la ficha de la estación.
+import {drawBadge} from '../../red/galleta.js';
+
+const LOGO=["M211.6,105.9c-5.3,0-10-1.6-14.4-4.8c-5.1-3.6-7.7-8.4-7.7-14.5c0-5.3,2.2-9.8,6.5-13.5 c4.3-3.8,9.5-5.7,15.6-5.7c6.2,0,11.4,1.9,15.6,5.7c4.3,3.8,6.5,8.3,6.5,13.5c0,5.3-2.2,9.9-6.5,13.7 C223,104.1,217.7,105.9,211.6,105.9 M253.3,85.6c-0.1-7.3-4.2-13.5-12.5-18.6c-8.2-5.2-18.1-7.8-29.7-7.8c-11.7,0-21.7,2.6-30,7.9 c-8.3,5.2-12.5,11.4-12.5,18.7c0,7.4,4.1,13.7,12.4,19c8.3,5.2,18.2,7.8,29.9,7.8c7.7,0,14.9-1.2,21.5-3.6v2.3h21V85.6z","M421.8,73.7h22.9c2,0,3.6,1.7,3.6,3.7v4.1c0,2.4-2,3.7-3.6,3.7h-22.9v22.4c0,2.1-1.7,3.7-3.7,3.7h-13.7 c-2,0-3.7-1.7-3.7-3.7V61c0-9.9,8.3-20,20.3-23.8c5.8-1.8,10.6-1.8,14.3-1.8H455v5.8l-11.9,0c-3.6,0-7.5,1.4-9.8,2.4 c-8.6,4-11.5,9.3-11.5,17.8V73.7","M362.7,111.2h20.9V63.4c0-2-1.6-3.7-3.7-3.7h-13.5c-1.5,0-3.7,1.2-3.7,3.7V111.2","M373.3,40.2c-3,0-5.6,0.7-7.7,2.1c-2.1,1.4-3.1,3.1-3.1,5.1c0,2,1,3.7,3.1,5.1c2.1,1.4,4.6,2,7.6,2 c3,0,5.5-0.7,7.6-2.1c2.1-1.4,3.1-3.1,3.1-5c0-2-1-3.7-3.1-5.1C378.7,40.9,376.2,40.2,373.3,40.2","M343.4,32h-14.3c-2.3,0-3.7,1.9-3.7,3.7v26.9c-6.3-2.2-13.2-3.3-20.4-3.3c-11.7,0-21.7,2.6-30,7.9 c-8.2,5.2-12.4,11.4-12.4,18.7c0,7.3,4.2,13.6,12.5,18.9c8.3,5.2,18.3,7.7,30.1,7.7c11.6,0,21.5-2.6,29.6-7.7 c8.2-5.2,12.3-11.4,12.3-18.9V35.7C347.1,34,345.9,32,343.4,32 M320.7,99.9c-4.2,3.7-9.4,5.6-15.4,5.6c-6,0-11.2-1.9-15.5-5.6 c-4.2-3.8-6.4-8.4-6.4-13.7c0-5.3,2.1-9.9,6.4-13.6c4.3-3.8,9.4-5.7,15.4-5.7c6,0,11.2,1.9,15.4,5.7c4.3,3.7,6.5,8.3,6.5,13.6 C327.1,91.5,325,96.1,320.7,99.9z","M78,18.4c1.9,1.4,25.6,20.6,60.2,63.9c4.6,5.8,9.1,12.8,9.4,17c0.6,7.1-6.7,13.1-19.4,17.7 c-8.4,3-41.8,15.5-65.1,23.9c6.5-8.7,13.1-18.6,19.2-29.4c21.5-38,23.7-49.3,20.7-58c-2.8-8.2-8.8-7.9-10.8-7.5 c1.8-0.3,7.9,0.6,9.1,8.9c1.5,10.4-4.7,19.7-35.7,59.6c-10.1,13-20.4,24.9-30,35c-10.1,1.3-30.9,0.8-19.1-31.7 c0.8-2.1,1.6-4.3,2.4-6.5c12.5-8.2,35.2-24.2,54.6-40.6c28.8-24.4,15.7-25,15.7-25s11.4,2.2-19.6,23.5C54.3,79.8,37.8,89,25,95.7 c13.5-33.6,30.2-68.5,32.8-72.8C62.5,15.5,69.6,12.3,78,18.4"];
+export const LETRA='"Panel IF","Host Grotesk","Archivo","Helvetica Neue",Arial,sans-serif';
+const ERA='2027-01-01';
+const C={
+  salidas:{cab:'#bfefd5',cabTexto:'#102341',a:'#102341',b:'#1a3254',vacio:'#102341',texto:'#fff',aviso:'#5fe0af',previa:'#b9d0ff'},
+  llegadas:{cab:'#102341',cabTexto:'#fff',a:'#bfefd5',b:'#acdac6',vacio:'#bfefd5',texto:'#102341',aviso:'#4358e0',previa:'#045648'}
+};
+const AZUL='#102341',VERDE='#5fe0af';
+const LINEA={C1:'#66a1d2',C2:'#008c4a',C3:'#8e1d67',C4:'#2a256a',C5:'#f0a01e',C6:'#d5313b',C7:'#c7332b',C8:'#7d8287',C9:'#a65e1a',C10:'#8fae1b',
+  R1:'#66a1d2',R2:'#009640',R3:'#e63027',R4:'#e8941a',R5:'#00a0a8',R6:'#8a8d8f',R7:'#b06fae',R8:'#8b1a6b',R11:'#0063a7',R12:'#e0b400',R13:'#c93d8c',R14:'#6256a3',R15:'#96836a',R16:'#a5005a',RG1:'#0071ce',RT1:'#00a896',RT2:'#c43ab0'};
+
+let fuente;
+export function cargaLetra(){
+  return fuente||=(async()=>{
+    try{
+      const f=new FontFace('Panel IF','url('+new URL('../../red/fonts/panel.woff2',import.meta.url)+') format("woff2")',{weight:'300 800'});
+      document.fonts.add(await f.load());
+    }catch{/* se queda la letra de reserva */}
+  })();
+}
+export const hora=m=>{const t=((Math.floor(m)%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const segundos=m=>String(Math.floor((((m%1)+1)%1)*60+1e-6)).padStart(2,'0');
+const pon=(g,peso,px)=>{g.font=`${peso} ${px}px ${LETRA}`};
+
+// Reparto de filas de la pantalla real según la proporción y el tamaño de letra. En
+// vertical usa la letra grande; la ficha del juego, una versión compacta.
+export function medidas(W,H,{compacta=false}={}){
+  const ancho=compacta?820:H>W?1138:1280,u=W/ancho;
+  const n=Math.max(1,Math.round(H/(80*u))-1);
+  return {ancho,u,n,alto:H/u/(n+1)};
+}
+
+let trazos;
+export function logo(g,x,y,alto,color){
+  trazos||=LOGO.map(d=>new Path2D(d));
+  g.save();g.translate(x,y);g.scale(alto/165,alto/165);g.fillStyle=color;
+  for(const p of trazos)g.fill(p,'evenodd');
+  g.restore();
+}
+function caja(g,x,y,w,h,r,color){
+  g.fillStyle=color;g.beginPath();
+  if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);
+  g.fill();
+}
+// Texto que cabe se escribe quieto. Si no cabe, espera, corre hasta el final y vuelve.
+function corre(g,texto,x,y,w,px,t,desfase=0){
+  if(!texto||w<=0)return;
+  const largo=g.measureText(texto).width;
+  if(largo<=w){g.fillText(texto,x,y);return}
+  const d=largo-w+20,v=.056,rampa=500,entra=450,pausa=4600,fin=2000,sale=450,vacio=500;
+  const s=.5*v*rampa,corto=d<=2*s,mueve=corto?d/(v/2):2*rampa+(d-2*s)/v;
+  let q=t==null?entra:(t+desfase)%(entra+pausa+mueve+fin+sale+vacio),alfa=1,dx=0;
+  if(q<entra)alfa=q/entra;
+  else if((q-=entra)<pausa)dx=0;
+  else if((q-=pausa)<mueve){
+    if(corto){const p=q/mueve;dx=d*p*p*(3-2*p)}
+    else if(q<rampa)dx=.5*(v/rampa)*q*q;
+    else if(q<mueve-rampa)dx=s+v*(q-rampa);
+    else{const r=mueve-q;dx=d-.5*(v/rampa)*r*r}
+  }else if((q-=mueve)<fin)dx=d;
+  else if((q-=fin)<sale){dx=d;alfa=1-q/sale}
+  else return;
+  g.save();g.globalAlpha*=alfa;g.beginPath();g.rect(x,y-px,w,px*1.36);g.clip();g.fillText(texto,x-dx,y);g.restore();
+}
+// Una línea estrechada, solo si hace falta.
+function justo(g,texto,x,y,w){
+  const a=g.measureText(texto).width;
+  if(a<=w){g.fillText(texto,x,y);return}
+  g.save();g.translate(x,y);g.scale(Math.max(.6,w/a),1);g.fillText(texto,0,0);g.restore();
+}
+const parpadeo=t=>{const c=t%1000;return c<150?1:c<575?1-(c-150)/425*.85:.15+(c-575)/425*.85};
+
+export function lineaDe(r){
+  for(const v of [r.line,r.local&&r.product]){
+    const m=/^(RG|RT|RL|R|C|E|T|S)-?(\d{1,2})\s?([A-Z]{0,2})$/i.exec(String(v||'').trim());
+    if(m){const k=m[1].toUpperCase()+m[2];return {k,texto:(m[1].toUpperCase()==='C'?'C-':m[1].toUpperCase())+m[2]+m[3].toUpperCase()}}
+  }
+  return null;
+}
+// Placa de la compañía y el producto. Cambia con la identidad de ten fe de 2027.
+export function placa(g,x,y,w,h,r,fecha){
+  const p=String(r.product||''),k=h/40,nueva=String(fecha||'')>=ERA,l=lineaDe(r),cx=x+w/2;
+  const local=!!(r.local||l||/cercan|rodali/i.test(p));
+  g.save();g.textBaseline='alphabetic';g.textAlign='center';
+  if(/ouigo/i.test(p)){caja(g,x,y,w,h,5*k,'#0093d0');g.fillStyle='#fff';pon(g,800,24*k);g.fillText('OUIGO',cx,y+28.5*k)}
+  else if(/iryo/i.test(p)){caja(g,x,y,w,h,5*k,'#db241e');g.fillStyle='#fff';pon(g,700,28*k);g.fillText('iryo',cx,y+28*k)}
+  else if(local&&l&&l.k[0]==='R'){
+    caja(g,x,y,w,h,5*k,'#fff');caja(g,x+9*k,y+7*k,26*k,26*k,3*k,'#ef7d00');
+    g.fillStyle='#fff';pon(g,800,22*k);g.fillText('R',x+22*k,y+28*k);
+    g.fillStyle='#4c4a4c';g.textAlign='left';pon(g,500,20*k);justo(g,'Rodalies',x+42*k,y+27*k,w-48*k);
+  }else if(nueva&&local){
+    caja(g,x,y,w,h,5*k,'#e5303c');caja(g,x+31*k,y+9*k,w-39*k,22*k,11*k,'#fff');
+    drawBadge(g,x+7*k,y+10*k,20*k,'#fff');
+    g.fillStyle='#e5303c';pon(g,700,17*k);g.textAlign='left';justo(g,'cercanías',x+41*k,y+25.5*k,w-58*k);
+  }else if(nueva){
+    const alta=/^(ave|avlo|avant)/i.test(p),color=alta?'#0b1f4f':'#6b1450';
+    caja(g,x,y,w,h,5*k,'#f1efeb');drawBadge(g,x+11*k,y+10*k,21*k,color);g.fillStyle=color;
+    const t=/^avlo/i.test(p)?'avlo':p.toUpperCase(),ave=t==='AVE';
+    g.translate(x+(w+34*k)/2,y+(ave?28.5:26.5)*k);
+    pon(g,ave||t==='avlo'?800:600,(ave?24:t==='avlo'?24:17)*k);
+    const a=g.measureText(t).width*(ave?1.28:1);g.scale(Math.min(1,(w-46*k)/a)*(ave?1.28:1),1);g.fillText(t,0,0);
+  }else{
+    caja(g,x,y,w,h,5*k,'#82155b');g.fillStyle='#fff';
+    g.textAlign='left';pon(g,700,16*k);g.save();g.translate(x+9*k,y+16*k);g.transform(1,0,-.2,1,0,0);g.fillText('ten fe',0,0);g.restore();
+    const t=/^avlo/i.test(p)?'avlo':local?'Cercanías':p,ave=/^AVE$/.test(p);
+    pon(g,ave?800:500,(ave?20:16)*k);g.textAlign='right';
+    const a=g.measureText(t).width*(ave?1.25:1);g.translate(x+w-8*k,y+34*k);g.scale(Math.min(1,(w-16*k)/a)*(ave?1.25:1),1);g.fillText(t,0,0);
+  }
+  g.restore();
+}
+
+// Filas: {dep, arrival, delay, destination, origin, product, number, platform, line, local, stops}
+// `minuto` con decimales; `t` en milisegundos mueve los textos. Sin `t`, todo quieto.
+export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',fecha='',t=null,compacta=false,cuenta}={}){
+  const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
+  g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';
+  g.fillStyle=c.vacio;g.fillRect(0,0,A,H/u);
+  g.fillStyle=c.cab;g.fillRect(0,0,A,h);
+  const Y=y0;
+  logo(g,14,Y+17,45,c.cabTexto);
+  g.fillStyle=c.cabTexto;g.textAlign='left';pon(g,800,compacta?50:52);
+  const titulo=llega?'Llegadas':'Salidas';g.fillText(titulo,156,Y+57);
+  const xe=156+g.measureText(titulo).width+16;
+  // Reloj
+  const hh=hora(minuto),ss=':'+segundos(minuto);g.textAlign='right';
+  pon(g,500,29);const ws=g.measureText(ss).width,xr=A-16;g.fillText(ss,xr,Y+47);
+  pon(g,500,50);const wh=g.measureText(hh).width;g.fillText(hh,xr-ws,Y+47);
+  g.textAlign='center';pon(g,700,21);g.fillText('Vía',A-54,Y+75);
+  if(estacion&&!compacta){
+    // «Estación de» en fina y el nombre en negra, en dos líneas si no cabe.
+    const w=A-16-ws-wh-24-xe,s='Estación de ',px=29;g.textAlign='left';
+    pon(g,400,px);const w0=g.measureText(s).width;pon(g,700,px);
+    let uno=[],dos=[...String(estacion).split(/\s+/)];
+    while(dos.length&&g.measureText([...uno,dos[0]].join(' ')).width+w0<=Math.min(w,430))uno.push(dos.shift());
+    if(!uno.length&&dos.length)uno.push(dos.shift());
+    const base=dos.length?Y+31:Y+50;
+    pon(g,400,px);g.fillText(s,xe,base);pon(g,700,px);justo(g,uno.join(' '),xe+w0,base,w-w0);
+    if(dos.length)justo(g,dos.join(' '),xe,base+32,w);
+  }
+  const pw=136,xv=A-54,xn=compacta?0:A-112,xp=compacta?A-110-pw:xn-74-12-pw;
+  for(let i=0;i<n;i++){
+    const r=filas[i],y=h*(i+1);
+    if(!r)continue;
+    g.fillStyle=i%2?c.b:c.a;g.fillRect(0,y,A,h+.5);
+    const b=y+y0+39,b2=y+y0+70,at=llega?r.arrival:r.dep,tarde=Math.round(r.delay||0),f=cuenta?cuenta(r):at+tarde-minuto;
+    g.save();if(t!=null&&f<=3&&f>-3)g.globalAlpha=parpadeo(t);
+    g.fillStyle=c.texto;g.textAlign='left';pon(g,500,41);g.fillText(hora(at),22,b);
+    if(tarde>0){g.fillStyle=c.aviso;pon(g,500,27);g.fillText(hora(at+tarde),22,b2)}
+    g.restore();
+    let x=156;const l=lineaDe(r);
+    if(l){
+      pon(g,800,27);const w=Math.max(58,g.measureText(l.texto).width+22);
+      caja(g,x,y+y0+7,w,37,18.5,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.textAlign='center';g.fillText(l.texto,x+w/2,y+y0+35);x+=w+9;
+    }
+    g.fillStyle=c.texto;g.textAlign='left';pon(g,500,41);
+    corre(g,String(llega?r.origin||r.origen||'—':r.destination||'—'),x,b,xp-12-x,41,t,i*2711+901);
+    pon(g,600,25);corre(g,(r.stops||[]).map(s=>s.n??s).join(' · '),156,b2,xp-12-156,25,t,i*4127);
+    placa(g,xp,y+y0+4,pw,40,r,fecha);
+    g.fillStyle=c.texto;pon(g,500,24);
+    if(compacta){g.textAlign='right';g.fillText(String(r.number||''),xp+pw,b2)}
+    else{g.textAlign='right';justo2(g,String(r.number||''),xn,y+y0+33,74)}
+    const via=String(r.platform??'');
+    if(via){
+      const previa=f>30;g.fillStyle=previa?c.previa:c.texto;g.textAlign='center';pon(g,500,previa?33:41);
+      const a=g.measureText(via).width;g.save();g.translate(xv,b-(previa?2:0));g.scale(Math.min(1,86/a),1);g.fillText(via,0,0);g.restore();
+    }
+  }
+  g.restore();
+  return m;
+}
+function justo2(g,s,x,y,w){const a=g.measureText(s).width;g.save();g.translate(x,y);g.scale(Math.min(1,w/a),1);g.fillText(s,0,0);g.restore()}
+
+// Pantalla de vía: número con la barra verde, próximo tren y sus paradas.
+export function via(g,W,H,{numero='',tren=null,minuto=0,fecha='',t=null}={}){
+  let u=W/960;if(H/u<136)u=H/136;
+  const A=W/u,B=H/u,r=tren,xs=A-192;
+  g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';g.fillStyle=AZUL;g.fillRect(0,0,A,B);
+  const alto=B<200?B:135;
+  g.fillStyle=VERDE;g.fillRect(xs,0,24,alto);if(B>=200)g.fillRect(xs,alto-2,192,2);
+  g.fillStyle='#fff';g.textAlign='center';pon(g,500,122);const a=g.measureText(numero||'–').width;
+  g.save();g.translate(xs+108,(alto+87)/2);g.scale(Math.min(1,152/a),1);g.fillText(numero||'–',0,0);g.restore();
+  if(!r){
+    const k=Math.min(1,B/270);logo(g,28,B/2-46*k,72*k,'#fff');
+    g.textAlign='left';pon(g,500,76*k);g.fillText(hora(minuto),28+230*k,B/2+18*k);
+    g.restore();return;
+  }
+  const fin=!!r.finEnVia,at=fin?r.arrival:r.dep,tarde=Math.round(r.delay||0),y=(alto-135)/2;
+  g.textAlign='left';g.fillStyle='#fff';pon(g,500,62);
+  g.save();if(t!=null&&r.falta<=3&&r.falta>-3)g.globalAlpha=parpadeo(t);
+  g.fillText(hora(at),14,y+53);const wh=g.measureText(hora(at)).width;
+  if(tarde>0){g.fillStyle=VERDE;pon(g,500,34);g.fillText(hora(at+tarde),14+wh+16,y+53)}
+  g.restore();
+  const xn=xs-14;g.textAlign='right';pon(g,500,31);g.fillStyle='#fff';const num=String(r.number||''),wn=g.measureText(num).width;g.fillText(num,xn,y+40);
+  placa(g,xn-Math.max(88,wn)-14-164,y+4,164,49,r,fecha);
+  let x=16;const l=lineaDe(r);
+  if(l){pon(g,800,42);const w=Math.max(88,g.measureText(l.texto).width+32);caja(g,x,y+68,w,56,28,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.textAlign='center';g.fillText(l.texto,x+w/2,y+111);x+=w+14}
+  g.fillStyle='#fff';g.textAlign='left';pon(g,500,70);
+  corre(g,fin?(r.origin||r.origen?'De '+(r.origin||r.origen):'Fin de trayecto'):String(r.destination||''),x,y+120,xs-16-x,70,t);
+  if(B>=200){
+    const lista=fin?[{n:'Fin de trayecto',t:r.arrival}]:[...(r.stops||[]),...(r.fin!=null?[{n:r.destination,t:r.fin}]:[])];
+    const caben=Math.max(1,Math.floor((B-150)/82));
+    // Las que no caben se resumen: las primeras y el destino.
+    let q=lista.length<=caben?lista:caben<2?lista.slice(-1):[...lista.slice(0,caben-1),lista.at(-1)];
+    if(q.length){
+      const paso=(B-135)/q.length,Yp=i=>135+paso*(i+.5);
+      g.fillStyle='#fff';g.fillRect(160,135,8,Yp(q.length-1)-135);
+      q.forEach((s,i)=>{
+        const c=Yp(i);g.beginPath();g.arc(164,c,14,0,7);g.fill();
+        g.textAlign='left';if(Number.isFinite(s.t)){pon(g,500,39);g.fillText(hora(s.t),20,c+14)}
+        pon(g,500,42);corre(g,String(s.n),204,c+15,A-220,42,t,i*1900);
+      });
+    }
+  }
+  g.restore();
+}
+export function reloj(g,W,H,{minuto=0}={}){
+  g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=AZUL;g.fillRect(0,0,W,H);
+  const solo=W/H>2.6,u=solo?Math.min(H/80,W/290):Math.min(W/480,H/270),cx=W/2;
+  g.translate(cx,H/2);g.scale(u,u);g.fillStyle='#fff';
+  if(!solo)logo(g,-129,-96,90,'#fff');
+  const y=solo?25:81,a=hora(minuto),b=':'+segundos(minuto);
+  pon(g,500,70);const wa=g.measureText(a).width;pon(g,500,42);const wb=g.measureText(b).width,x=-(wa+wb)/2;
+  g.textAlign='left';g.fillText(b,x+wa,y);pon(g,500,70);g.fillText(a,x,y);
+  g.restore();
+}
+
+// Elemento para el menú: el mismo tablero en HTML. Cada fila lleva su botón encima.
+const datos=new Map();let serie=0;
+// Cambia los trenes sin rehacer el lienzo, para que los textos no salten.
+export function actualizaTablero(caja,opciones,botones){
+  const el=caja?.querySelector('tablero-estacion');if(!el?.o)return false;
+  el.o=opciones;el.style.setProperty('--filas',opciones.filas.length);
+  const d=el.querySelector('div'),foco=d.contains(document.activeElement)?document.activeElement.dataset.id:null;
+  if(d.innerHTML!==botones){d.innerHTML=botones;if(foco)[...d.children].find(b=>b.dataset.id===foco)?.focus({preventScroll:true})}
+  return true;
+}
+export function tableroHTML(opciones,botones=''){
+  const id='t'+(++serie);datos.set(id,opciones);
+  if(datos.size>12)datos.delete(datos.keys().next().value);
+  return `<tablero-estacion data-tablero="${id}" style="--filas:${opciones.filas.length}"><canvas aria-hidden="true"></canvas><div>${botones}</div></tablero-estacion>`;
+}
+if(typeof customElements!=='undefined'&&!customElements.get('tablero-estacion')){
+  const quieto=matchMedia('(prefers-reduced-motion:reduce)');
+  customElements.define('tablero-estacion',class extends HTMLElement{
+    connectedCallback(){
+      this.o=datos.get(this.dataset.tablero);if(!this.o)return;
+      this.cv=this.querySelector('canvas');this.ultimo=-1e9;
+      const paso=t=>{
+        if(!this.isConnected)return;this.raf=requestAnimationFrame(paso);
+        if(document.hidden||t-this.ultimo<(quieto.matches?1000:33))return;
+        this.ultimo=t;this.pinta(quieto.matches?null:performance.now());
+      };
+      this.raf=requestAnimationFrame(paso);cargaLetra();
+    }
+    disconnectedCallback(){cancelAnimationFrame(this.raf)}
+    pinta(t){
+      const w=this.clientWidth,h=this.clientHeight;if(!w||!h)return;
+      const d=Math.min(3,Math.max(1.5,devicePixelRatio||1)),W=Math.round(w*d),H=Math.round(h*d);
+      if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}
+      const o=this.o;
+      tablero(this.cv.getContext('2d'),W,H,{...o,minuto:o.reloj?o.reloj():o.minuto,t,compacta:true});
+    }
+  });
+}
