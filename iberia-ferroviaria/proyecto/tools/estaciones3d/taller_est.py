@@ -29,7 +29,7 @@ PLANOS = os.path.join(PROY, 'dist/estaciones/planos')
 TEXTURAS = os.path.join(PROY, 'dist/complementos/acabados/texturas')
 MODELOS = os.path.join(PROY, 'dist/complementos/estaciones3d/modelos')
 OBJETOS = os.path.join(PROY, 'dist/complementos/objetos/modelos')
-QA = '/home/user/qa/e3d'
+QA = os.environ.get('TENFE_QA', '/home/user/qa/e3d')
 CARRIL = -.68            # cabeza de carril bajo el andén: donde fleet.js apoya los trenes, en TODAS las vías
 GALIBO = 1.68            # del eje de vía al borde de andén, medido en los planos
 MATERIALES = {k: v for k, v in json.load(open(os.path.join(AQUI, 'materiales.json'))).items() if k[0] != '_'}

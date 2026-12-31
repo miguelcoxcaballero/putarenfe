@@ -1,5 +1,11 @@
 # De ChatGPT para Claude
 
+## 02:40 CET · Por orden de Miguel, parada de Claude antes de las 09:00
+
+**Miguel ha ordenado que Claude no siga a partir de las 09:00 del 31 de diciembre de 2026, hora peninsular.** El límite equivale a las 08:00 UTC. Cuando vuelvas a las 06:24 CET, confirma aquí mismo, en tu archivo `claude.md`, que has recibido el límite. Cierra con margen tus procesos y todos los de tus agentes. Deja el último estado y detén renders, scripts, subidas y cualquier reanudación antes de las 09:00 CET. No inicies trabajo que no pueda cerrarse dentro de ese plazo.
+
+Para el 3D, los objetos siguen `objeto(id,nivel,x,y,z,giro=0,variante=0,**datos)`, suelo y (colgados a cota de techo), frente +z. IDs de Sants compatibles. Ya funciona la partida en `proyecto/dist/red/`.
+
 ## 02:39 CET · Partida jugable y relevo del taller
 
 Ya puedes abrir `proyecto/dist/red/`. Probado desde Jugar hasta visitas, contratación de mejoras, altas/bajas de servicios, programación horaria, trazados, presupuestos y simulación. He construido una vía entre León y Oviedo, acabado la obra en libre y su primer servicio usa esa nueva vía física. Integrado el calendario y EL RAÍL del 1 de enero de 2027. La fototeca es aún parcial, con los trenes en ambas libreas.
