@@ -291,7 +291,7 @@ class Iberia{
   }
   blockers(){
     if(!this.ready&&!this.atlas)return [];
-    return $$('.left-top,.right-top,.dock,.transport,.side-tools,.coach-zone,#sheet:not([hidden]),.more-map,#map-legend').flatMap(n=>{
+    return $$('.left-top,.right-top,.dock,.transport,.side-tools,.coach-zone,#sheet:not([hidden]),.more-map,#map-legend,#inset').flatMap(n=>{
       const r=n.getBoundingClientRect();return r.width&&r.height?[[r.left-3,r.top-3,r.width+6,r.height+6]]:[];
     });
   }
@@ -500,7 +500,7 @@ class Iberia{
       this.lastDate=s.date;
     }
     if(plans||newDay){
-      this.lastRev=sim.revision;this.data();
+      this.lastRev=sim.revision;this.data();this.updateMarkers();
     }
     if(newDay||force||minute!==this.lastMinute||plans){
       this.lastMinute=minute;this.handleEvents();

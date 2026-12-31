@@ -1,0 +1,76 @@
+.mesh-btn{background:#e5f3ed;color:var(--teal);display:flex;align-items:center;padding:11px 12px;gap:12px;width:100%;text-align:left;border-radius:8px;line-height:1.3}
+.mesh-btn span{display:flex;flex-direction:column;flex:1}
+.mesh-btn small{font-size:11.5px;margin-top:3px}
+.mesh-btn:hover{background:#d4ede2}
+.mesh-btn:disabled{opacity:.55}
+.modal.mesh-modal.wide{width:min(910px,100%)}
+.mesh-modal .modal-body{padding:18px 22px 24px}
+.mesh-view{display:flex;flex-direction:column;gap:13px;font-variant-numeric:tabular-nums}
+.mesh-head,.mesh-control,.mesh-legend,.mesh-footer,.mesh-control>div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.mesh-legend b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
+.mesh-legend{min-width:0;gap:15px}
+.mesh-legend span{display:inline-flex;align-items:center;gap:6px;color:#294253;font-size:12px;font-weight:600}
+.mesh-legend span::before{content:"";height:3px;width:16px;border-radius:3px;background:#08776b}
+.mesh-legend span:last-child::before{background:#a74838}
+.mesh-head .btn{flex-shrink:0}
+#mesh{width:100%;display:block;touch-action:pan-y;background:#eff3ef;border-radius:8px;user-select:none;overflow:visible;padding:6px 6px 0}
+#mesh .lines{stroke:#c8d6d1;stroke-width:.7;fill:none}
+#mesh .edge{stroke:#9bb2ab;stroke-width:1}
+#mesh .midnight{stroke:#82978c;stroke-width:1.5}
+#mesh text{font:500 11.6px Inter,sans-serif;fill:#3e5759}
+#mesh text.strong{font-weight:730;fill:#173646}
+#mesh .run{--run-color:#08776b;cursor:grab;touch-action:none}
+#mesh .run.back{--run-color:#a74838}
+#mesh .run:active{cursor:grabbing}
+#mesh polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#mesh .string{stroke:var(--run-color);opacity:.69;stroke-width:1.7}
+#mesh .run.active .string,#mesh .run:hover .string{opacity:1;stroke-width:3.2}
+#mesh .handle{stroke:#0000;stroke-width:10}
+#mesh .present{stroke:#60706f;stroke-dasharray:3 4;pointer-events:none}
+#mesh circle{stroke:var(--run-color);fill:#fff;stroke-width:2}
+.mesh-control{gap:16px}
+.mesh-control select{flex:1;font-size:13px}
+.mesh-control input{max-width:122px;font-weight:660;text-align:center}
+.mesh-control>div{gap:5px}
+.mesh-list{list-style:none;padding:0;margin:0;font-size:12px;line-height:1.24}
+.mesh-list li{padding:9px 0;display:grid;grid-template-columns:1fr 60px 60px;align-items:center;gap:4px;border-bottom:1px solid #dfe6e2}
+.mesh-list.links li{grid-template-columns:1fr 109px 53px}
+.mesh-list li small{display:block;color:var(--muted);font-weight:480;padding-top:2px}
+.mesh-list li span{text-align:right}
+.mesh-label{color:var(--muted);font-size:11px}
+.mesh-tables{display:grid;grid-template-columns:1fr 1.24fr;gap:24px}
+.mesh-stats{display:grid;gap:12px}
+.mesh-metrics{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.mesh-metrics .metric{background:#fff;border:1px solid #e4e9e4}
+.mesh-state{font-size:12px;font-weight:600;color:var(--teal)}
+.mesh-footer{flex-wrap:wrap}
+.mesh-footer .actions{gap:6px;flex-wrap:nowrap}
+.mesh-footer .ib{background:#e9eeeb}
+@media (max-width:680px){
+  .mesh-modal .modal-body{padding:14px}
+  .mesh-tables{grid-template-columns:1fr;gap:12px}
+  .mesh-legend{flex-wrap:wrap;column-gap:12px;row-gap:5px}
+  .mesh-legend b{width:100%;font-size:13px}
+  .mesh-legend span{font-size:11px}
+  .mesh-control{flex-wrap:wrap;gap:5px}
+  .mesh-control>div{justify-content:center;flex:1}
+  .mesh-metrics{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:5px}
+  .mesh-footer .btn{padding:8px;font-size:12px;min-height:39px}
+  .mesh-footer .ib{width:26px;min-width:26px}
+  .mesh-footer{gap:6px}
+  #mesh text{font-size:13px}
+  #mesh .string{stroke-width:2.5}
+  #mesh .run.active .string{stroke-width:4}
+  #mesh .handle{stroke-width:14}
+}
+@media(max-width:440px){
+  .mesh-head .btn svg,.mesh-footer .btn svg{display:none}
+  .mesh-control select{width:100%;flex-basis:100%}
+  .mesh-control>div{justify-content:space-between}
+  .mesh-control input{max-width:none;flex:1}
+}
+.mesh-view .mesh-metrics .metric{padding:10px 12px;border-radius:8px;display:grid;align-content:center;gap:3px}
+.mesh-legend b{min-width:0}
+@media(max-width:680px){
+  .mesh-view .mesh-metrics .metric{padding:8px 10px}
+}

@@ -134,7 +134,19 @@ export class Simulation{
     const net=new RailNet(cat,s);
     makeInitial(s,cat,net,scenario(config.id).lines);
     initialEdition(s);
-    return new Simulation(cat,s,net);
+    const sim=new Simulation(cat,s,net);
+    // El relevo llega con la explotación del día en marcha. El presupuesto
+    // del escenario es el saldo al tomar el mando, después de las salidas
+    // de la mañana. No se repiten al editar o al recuperar la partida.
+    s.ridersAtDawn=0;
+    if(s.services.length&&s.minute>0){
+      const available=s.cash;
+      sim.operate(0,s.minute);
+      s.initialCash=available-(s.cash-available);
+      s.cash=available;
+      if(s.month.trips)s.punctuality=100*(1-s.month.delayed/s.month.trips);
+    }
+    return sim;
   }
   constructor(cat,s,net){
     defaults(s);

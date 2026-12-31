@@ -54,11 +54,16 @@ function townLights(ctx,cam,rows,intensity){
 }
 const noAccent=text=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const occupied=(boxes,x,y,w,h)=>boxes.items.some(r=>r[0]<x+w&&r[1]<y+h&&x<r[2]&&y<r[3]);
-function labelPosition(boxes,c,x,y,w,h,r,prefer=''){
+function labelPosition(boxes,c,x,y,w,h,r,prefer='',prominent=false){
   const east=[x+r,y-h/2],west=[x-w-r,y-h/2],north=[x-w*.5,y-h-r],south=[x-w*.5,y+r];
   const directions=prefer==='left'?[west,east,north,south]:prefer==='top'?[north,east,west,south]:
     prefer==='bottom'?[south,east,west,north]:[east,west,north,south];
   directions.push([x+r,y-h-r*.6],[x-w-r,y-h-r*.6],[x+r,y+r*.6],[x-w-r,y+r*.6]);
+  if(prominent){
+    for(const dy of [-1,1,-1.7,1.7]){
+      for(const dx of [-.6,-.25,-.9])directions.push([x+w*dx,y+(r+4)*dy+(dy<0?-h:0)]);
+    }
+  }
   for(const [a,b] of directions){
     if(a<4||b<8||a+w>c.w-4||b+h>c.h-8)continue;
     if(boxes.register(a-2.2,b-1.6,w+4.4,h+3.2))return [a,b];
@@ -235,7 +240,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
       let box=null;
       if(show){
         const trend=westCoast.has(n.id)?'left':eastCoast.has(n.id)?'':rank>=3?'top':'';
-        const rect=labelPosition(space,c,x,y,w,h,radius+4,trend);
+        const rect=labelPosition(space,c,x,y,w,h,radius+4,trend,city&&rank>=3);
         if(rect)box=[...rect,w,h];
       }
       Object.assign(item,{label,font,box});
@@ -458,7 +463,7 @@ function trainShape(ctx,p,angle,unit,light,full,night){
   ctx.restore();
   return {x:p[0],y:p[1],r:full?12:9};
 }
-export function rolling(ctx,c,units,night,quick){
+export function rolling(ctx,c,units,night,quick,places=[]){
   const hits=[];
   if(!units)return hits;
   const ordered=units.slice().sort((a,b)=>Number(!!a.selected)-Number(!!b.selected));
@@ -478,9 +483,16 @@ export function rolling(ctx,c,units,night,quick){
     const full=c.scale>13;
     if(full&&unit.meters)unit.length=clamp(unit.meters*.001/c.kmPerPixel,26,150);
     let dot;
+    const mask=far&&!unit.selected&&places.some(r=>{
+      if(!r.box||r.rank<2)return false;
+      const [a,b,w,h]=r.box;
+      return x>a-3&&x<a+w+3&&y>b-3&&y<b+h+3;
+    });
+    if(mask){ctx.save();ctx.globalAlpha=.32}
     if(far&&unit.ref&&!unit.selected){
       disk(ctx,x,y,2.85,unit.color||'#296896',ivory,1.1);dot={x,y,r:5};
     }else dot=trainShape(ctx,p,angle,unit,false,full,night);
+    if(mask)ctx.restore();
     hits.push({type:'train',unit,...dot});
     if(unit.selected||full&&c.scale>32&&!unit.ref&&!quick&&ordered.length<35){
       flagLabel(ctx,x,y-22,unit.label||unit.number);

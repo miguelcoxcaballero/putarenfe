@@ -109,7 +109,7 @@ export class Terrain {
   }
   async loadSheet(name){
     const [ground,img]=await Promise.all([Ground.get(name),asImage(file('red/atlas/'+name+'.webp'))]);
-    return {name,box:rectangle(name),ground,img:name==='marco'?img:imageFade(img)};
+    return {name,box:rectangle(name),ground,img:imageFade(img)};
   }
   async setRegion(name){
     this.cancel();this.local=null;this.ortho=null;

@@ -102,7 +102,7 @@ export class Atlas{
     if(!this.ready||this.disposed||this.hidden)return;
     const ctx=this.top,c=this.cam;
     ctx.clearRect(0,0,c.w,c.h);
-    this.movers=this.style.trains?rolling(ctx,c,this.units,this.surface.dark>.44,this.quick):[];
+    this.movers=this.style.trains?rolling(ctx,c,this.units,this.surface.dark>.44,this.quick,this.places):[];
     if(this.crosshair){
       const [x,y]=c.screen(this.crosshair);
       disk(ctx,x,y,9,'#122637b9','#fff5d5',2);

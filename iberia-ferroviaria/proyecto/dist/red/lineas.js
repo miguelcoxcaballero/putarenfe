@@ -1,3 +1,4 @@
+import {meshButton,meshActions} from './malla.js';
 import {boardingLink,boardAt} from './embarque.js';
 import {deskLink} from './control.js';
 import {projectServices,linePreferences} from './obras.js';
@@ -183,6 +184,7 @@ function timeForm(g,a){
   const d=a.draft,custom=d.explicit;
   return `<div class="stack">
     ${field('Días de servicio',`<select data-line="days" id="line-days">${options(Object.entries(patterns),d.days)}</select>`)}
+    <div id="mesh-launch">${meshButton(a.snapshot,a.invalid)}</div>
     ${tabs('line-mode',[['regular','Frecuencia regular'],['manual','Horas exactas']],custom?'manual':'regular')}
     ${custom?`<div class="stack tight">
       ${field('Salidas de ida',`<textarea id="line-out" rows="3" data-line="out" spellcheck="false">${datesText(d.out)}</textarea>`)}
@@ -342,6 +344,7 @@ export function input(g,el,value,finished){
     setText($('#count-view'),num(d.count));setText($('#out-slots'),datesText(departuresOf(d)));
     setText($('#back-slots'),datesText(departuresOf(d,true)));
     $('#service-preview').innerHTML=servicePreview(g,a);
+    if($('#mesh-launch'))$('#mesh-launch').innerHTML=meshButton(a.snapshot,a.invalid);
     $('[data-do=save-line]').disabled=!!a.snapshot.blocked;
     return true;
   }
@@ -351,6 +354,7 @@ export function input(g,el,value,finished){
     a.invalid=d.out.concat(d.back).some(n=>!Number.isInteger(n));
     if(!a.invalid)refreshDraft(g);
     $('#service-preview').innerHTML=a.invalid?blurb('Escribe horas en formato 06:45.','clock','warn'):servicePreview(g,a);
+    if($('#mesh-launch'))$('#mesh-launch').innerHTML=meshButton(a.snapshot,a.invalid);
     $('[data-do=save-line]').disabled=a.invalid||!!a.snapshot.blocked;
     return true;
   }
@@ -391,6 +395,7 @@ export function template(g,stations,model,reference,at){
 }
 export const panels={editor,line,lines};
 export const actions={
+  ...meshActions(updateDraft),
   'board-at':boardAt,
   'new-line':(g,id)=>newLine(g,id?[id]:[]),
   'freight-line':(g,id)=>{

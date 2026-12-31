@@ -4,44 +4,10 @@ import {addDays,referenceDay,daysBetween} from './catalogo.js';
 import {STOCK,MODELS,FAMILIES,fareFor,colorFor,productName,newBrand,palette} from './material.js';
 import {followPlan} from './red.js';
 
-export const patterns={all:'Todos los días',work:'De lunes a viernes',rest:'Sábados y domingos',fri:'Viernes y domingos'};
-export function runs(day,pattern){
-  if(!pattern||pattern==='all')return true;
-  const n=new Date(day+'T12:00Z').getUTCDay();
-  return pattern==='work'?n>=1&&n<=5:pattern==='rest'?n===6||n===0:pattern==='fri'?n===5||n===0:true;
-}
-export function regular(first=390,last=1260,count=5){
-  const n=clamp(Math.round(count),1,64);
-  return Array.from({length:n},(_,i)=>Math.round(first+(n<=1?0:i*(last-first)/(n-1))));
-}
-function checkedTimes(values){
-  return Array.isArray(values)&&values.length>0&&values.length<=64&&values.every((t,i)=>Number.isInteger(t)&&t>=0&&t<1440&&(!i||t-values[i-1]>=3));
-}
-export function departuresOf(line,returning=false){
-  if(line.explicit)return (returning?line.back:line.out)||[];
-  const d=returning?line.offset||0:0;
-  return regular(line.first+d,line.last+d,line.count);
-}
-export function departureNo(l,returning,index){
-  const series=Math.max(1,Number(l.id?.replace(/\D/g,''))||1);
-  return String((series*100+index*2+Number(returning))%100000).padStart(5,'0');
-}
-function table(times,opposite,turnround){
-  const events=[...times.map(n=>[n,1]),...opposite.map(n=>[n+turnround,-1])];
-  // Periodic vehicle diagram. A train arriving after midnight is available
-  // to the next service day, after a minimum reversal time.
-  let current=0,peak=0;
-  for(const [,d] of events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){
-    current+=d;peak=Math.max(peak,current);
-  }
-  return peak;
-}
-export function unitsFor(line,plan){
-  if(!plan?.ok)return 0;
-  const turnaround=STOCK[line.model]?.freight?85:STOCK[line.model]?.local?7:16;
-  const a=departuresOf(line),b=departuresOf(line,true),time=plan.minutes+turnaround;
-  return table(a,b,time)+table(b,a,time);
-}
+import {patterns,runs,departuresOf,departureNo,checkedTimes,unitsFor,timetableFor} from './horas.js';
+export {patterns,runs,regular,departuresOf,departureNo,unitsFor,timetableFor} from './horas.js';
+import {connectionIndex,connectionsFor} from './coordinacion.js';
+
 export function draftService(index=0,stops=[],initial={}){
   return {id:null,stations:[...stops],name:'',model:'s103',color:palette[index%palette.length],
     count:5,first:385,last:1225,offset:12,days:'all',dwell:2,priority:'time',prefer:null,
@@ -97,18 +63,16 @@ function market(line,plan,cat,s){
       const frequent=(departuresOf(line).length+departuresOf(line,true).length)*.5;
       const freq=clamp((frequent/(local?11:5))**.41,.2,1.92);
       const pull=clamp(Math.exp(-.86*(rate-1)),.16,1.78);
-      const transfers=(s.hubs?.[a.id]||0)+(s.hubs?.[b.id]||0);
-      const change=1+Math.min(.25,transfers*.027);
       const affluence=clamp((s.stations[a.id]?.reputacion??79)/79,.78,1.18)*clamp((s.stations[b.id]?.reputacion??79)/79,.78,1.18);
       const density=local?1.85:1;
       const capacityIndex=1+Math.log(1+Math.max(0,length-2))*.33;
-      const potential=(4050*popIndex+105)*Math.exp(-km/760)*quality*freq*pull*change*affluence*density/capacityIndex;
+      const potential=(4050*popIndex+105)*Math.exp(-km/760)*quality*freq*pull*affluence*density/capacityIndex;
       const family=FAMILIES[m.family].service;
       const benefit=s.difficulty==='easy'?1.21:s.difficulty==='hard'?.89:1;
       const modifier=clamp(s.effects?.demanda?.[family]||1,.67,1.5);
       const key=pairKey(linkId(cat,s,a),linkId(cat,s,b));
       list.push({i,j,km,key,priority:quality*freq*pull,people:Math.round(potential*modifier*benefit),
-        fare:price*Math.pow(km/plan.km,.84),transfers});
+        fare:price*Math.pow(km/plan.km,.84)});
     }
   }
   return list;
@@ -134,7 +98,10 @@ function simulateLoad(r,s,byOd){
   for(const pair of market){
     const rivals=byOd.get(pair.key)||pair.priority;
     const share=clamp(pair.priority/rivals,.05,1);
-    pair.demand=Math.round(pair.people*share);
+    const points=r.coordination?.bonus;
+    const uplift=points?(points.get(p.stops[pair.i].id)||0)+(points.get(p.stops[pair.j].id)||0):0;
+    pair.demand=Math.round(pair.people*share*(1+uplift));
+    pair.connected=pair.demand-Math.round(pair.people*share);
     potential+=pair.demand;
     for(let k=pair.i;k<pair.j;k++)loads[k]+=pair.demand;
   }
@@ -215,9 +182,10 @@ export function operatingPlan(cat,net,s){
     byId.set(l.id,l);list.push(l);
   }
   s.hubs=hubs;
-  const byOd=indexLoad(list),totals={};
+  const byOd=indexLoad(list),totals={},index=connectionIndex(list,cat,s);
   for(const l of list){
     if(!l.plan.ok)continue;
+    l.coordination=connectionsFor(l,index);
     l.stats=simulateLoad(l,s,byOd);
     if(l.paused||l.blocked)continue;
     for(let i=0;i<l.plan.stops.length;i++){
@@ -229,7 +197,7 @@ export function operatingPlan(cat,net,s){
       z.lines.push(l.id);
     }
   }
-  return {list,byId,free,totals,byOd};
+  return {list,byId,free,totals,byOd,index};
 }
 export function previewService(line,cat,net,s,operating){
   const old=operating.byId.get(line.id);
@@ -237,13 +205,11 @@ export function previewService(line,cat,net,s,operating){
   if(old&&!old.paused&&old.plan.ok&&!old.blocked)free[old.model]+=old.need-old.rented;
   const r=prepareService(line,cat,net,s,free);
   const byOd=indexLoad([...operating.list.filter(l=>l.id!==r.id&&!l.blocked),r]);
-  if(r.plan.ok)r.stats=simulateLoad(r,s,byOd);
+  if(r.plan.ok){
+    r.coordination=connectionsFor(r,operating.index);
+    r.stats=simulateLoad(r,s,byOd);
+  }
   return r;
-}
-export function timetableFor(service,returning=false){
-  if(!service.plan?.ok)return [];
-  const p=service.plan;
-  return returning?p.stops.slice().reverse().map(stop=>({...stop,km:p.km-stop.km,arrival:p.minutes-stop.departure,departure:p.minutes-stop.arrival})):p.stops;
 }
 export function duty(service,out,index,day,delay=0){
   const table=timetableFor(service,!out),start=departuresOf(service,!out)[index],number=departureNo(service,!out,index);

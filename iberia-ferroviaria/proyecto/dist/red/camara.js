@@ -25,7 +25,11 @@ export class Camera {
     this.panel={left:0,top:69,bottom:95,right:0};
     this.home();
   }
-  get minScale(){return Math.max(this.w/4770,this.h/2710,this.homeScale*.71)}
+  get minScale(){
+    // En vertical la anchura determina la escala. El límite por altura de la
+    // lámina continental recortaba Barcelona, la costa de Girona y Baleares.
+    return Math.max(.105,Math.min(this.homeScale,Math.max(this.w/4770,this.h/2710)),this.homeScale*.71);
+  }
   get maxScale(){return 1750}
   get kmPerPixel(){return this.latitudeScale/this.scale}
   get zoom(){return this.scale/this.homeScale}
@@ -45,14 +49,16 @@ export class Camera {
   fitHome(){
     const a=REGIONS[this.region];
     const compact=this.w<760;
-    const wide=(this.w-20)*Math.cos(a.center[1]*RAD)/(a.km*(compact?1.09:1.04));
+    const national=this.region==='peninsula'&&this.h>this.w*1.1;
+    const wide=(this.w-20)*Math.cos(a.center[1]*RAD)/(a.km*(national?1.26:compact?1.13:1.04));
     const tall=(this.h-(compact?135:158))*Math.cos(a.center[1]*RAD)/(this.region==='canarias'?242:826);
     return Math.max(.105,Math.min(wide,tall));
   }
   home(animate=false){
     this.homeScale=this.fitHome();
     const [x,y]=project(REGIONS[this.region].center);
-    const target={x,y,scale:this.homeScale,cxRatio:.5,cyRatio:this.w<760?.492:.49,pitch:28*RAD,bearing:0};
+    const portrait=this.h>this.w*1.1;
+    const target={x,y,scale:this.homeScale,cxRatio:portrait?.471:.5,cyRatio:this.w<760?.465:.49,pitch:28*RAD,bearing:0};
     if(animate)return target;
     this.assign(target);
   }

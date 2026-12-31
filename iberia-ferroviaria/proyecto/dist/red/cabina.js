@@ -2,7 +2,7 @@ import {legend} from './demografia.js';
 import {brandImage} from './material.js';
 import {SPEEDS} from './campanas.js';
 import {$,$$,icon,ib,btn,esc,num,short,date,clock,money,signed,initial,pct,setText,web,ratio,metric,sub,blurb,field,options,toggle,tabs,pair,row,empty} from './ui.js';
-import {clamp,RAD} from './geo.js';
+import {clamp,RAD,file} from './geo.js';
 import {addDays} from './catalogo.js';
 import {nextMonth} from './partida.js';
 
@@ -20,7 +20,10 @@ const gauge=(action,label,symbol,id)=>`<button data-do="${action}" class="readou
 export function dashboard(g){
   return `<section class="atlas" id="atlas"></section>
     <div class="cockpit">
-      <button id="map-legend" class="chrome" data-do="layers" hidden></button>
+      <button type="button" class="inset" id="inset" hidden data-do="area" data-id="canarias">
+        <img alt="" decoding="async" src="${file('red/atlas/canarias.webp')}"><span>Canarias</span>${icon('arrow-up-right',14)}
+      </button>
+      <button id="map-legend"  class="chrome" data-do="layers" hidden></button>
       <div class="left-top">
         <div class="chrome brand-bar">
           ${ib('menu','Menú de partida · Esc','menu')}
@@ -152,6 +155,16 @@ export function viewport(g,cam){
   if(k&&k.dataset.layer!==layer){
     k.innerHTML=legend(layer);
     k.dataset.layer=layer||'';k.hidden=!k.innerHTML;
+  }
+  const inset=el('inset'),region=cam.region==='canarias'?'peninsula':'canarias';
+  if(inset){
+    inset.hidden=!!g.page||cam.zoom>1.14||cam.w<340||cam.h<570||
+      cam.w<1080&&cam.h<cam.w*1.49||cam.w>=1080&&cam.h<660;
+    if(inset.dataset.id!==region){
+      inset.dataset.id=region;
+      inset.querySelector('img').src=file('red/atlas/'+region+'.webp');
+      inset.querySelector('span').textContent=region==='canarias'?'Canarias':'Península';
+    }
   }
   const tilt=$('.toggle-tilt');
   setText(tilt,cam.pitch<.1?'3D':Math.round(cam.pitch/RAD)+'°');

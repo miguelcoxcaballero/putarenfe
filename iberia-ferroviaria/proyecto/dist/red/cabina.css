@@ -201,3 +201,16 @@
 @media(max-height:650px){#map-legend{right:calc(var(--gutter) + 55px)}}
 @media(max-width:720px){#map-legend{font-size:10.5px;right:auto;left:var(--gutter);padding:7px 9px;width:185px;gap:4px}.cockpit:has(#coach:not(:empty)) #map-legend{top:calc(var(--top) + var(--hud) + 68px)}.with-panel #map-legend{top:calc(var(--top) + var(--hud) + 6px)!important}}
 @media(max-height:490px){.with-panel #map-legend{left:auto;right:calc(var(--gutter) + 55px);width:170px}.with-panel #map-legend .key-lines{gap:3px}}
+.inset{position:absolute;left:var(--gutter);bottom:calc(var(--edge) + 82px);display:block;width:178px;height:91px;overflow:hidden;border:1px solid #ebf8ef69;background:#153645;border-radius:9px;box-shadow:0 3px 14px #06141c35;pointer-events:auto;color:#fff;text-align:left}
+.inset img{position:absolute;width:135%;height:auto;max-width:none;left:-13%;top:46%;transform:translateY(-50%);pointer-events:none}
+.inset span,.inset svg{position:absolute;bottom:7px;left:10px;font-weight:650;font-size:12px;filter:drop-shadow(0 1px 3px #001c29)}
+.inset svg{left:auto;right:9px;bottom:9px}
+.inset::after{content:'';position:absolute;inset:0;background:linear-gradient(175deg,transparent 58%,#061d29aa);z-index:0}
+.inset span,.inset svg{z-index:1}
+.inset:hover{border-color:var(--mint);color:var(--mint)}
+.inset[data-id=peninsula] img{width:100%;left:0;top:50%}
+.with-panel .inset{display:none}
+@media(max-width:759px){
+  .inset{bottom:calc(var(--edge) + 125px);width:127px;height:69px}
+  .inset span{font-size:11px;left:7px}
+}
