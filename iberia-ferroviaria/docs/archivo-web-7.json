@@ -1,0 +1,133 @@
+{
+  "version": "7.0.1",
+  "base": "ed477972111deefc43dbc661a915056b2dd308ac",
+  "dir": "iberia-ferroviaria",
+  "purpose": "Copias de caché históricas conservadas en Git. La portada 7.0.1 y el auditorio no dependen de estos archivos.",
+  "files": [
+    {
+      "url": "assets/game-script-4-88d86b32c9ec.js",
+      "bytes": 11726729,
+      "sha256": "88d86b32c9ec0c2f27acb58ae1aebe5aa0d456bc6ba327432fab5b121c4ba877"
+    },
+    {
+      "url": "assets/game-script-4-c810e6d77de7.js",
+      "bytes": 11726346,
+      "sha256": "c810e6d77de77c3c9dd59f17fed28fde49097953d3c5fe085b3d74f25ad21bed"
+    },
+    {
+      "url": "assets/game-script-4-9a5b50df7668.js",
+      "bytes": 11711387,
+      "sha256": "9a5b50df76688c04b13d352a478523eba030696291b022f2b0c6e75600549afb"
+    },
+    {
+      "url": "assets/game-script-4-95e906b9c7f9.js",
+      "bytes": 11711683,
+      "sha256": "95e906b9c7f91728e89a253e7887e3343544ebe7a96c8b5e04af4c118990cf93"
+    },
+    {
+      "url": "assets/game-script-4-ae2a2130c9fc.js",
+      "bytes": 11710671,
+      "sha256": "ae2a2130c9fcc67b0111219db52e88944ba01018c7850c2a82ae8fdbc5c6ce37"
+    },
+    {
+      "url": "assets/game-script-4-31e274fe4042.js",
+      "bytes": 11710761,
+      "sha256": "31e274fe40429559ff3df59c1c5742154a54e87a8de60d63813ee10ac63c51c8"
+    },
+    {
+      "url": "assets/game-script-4-9bcfcf5a1eae.js",
+      "bytes": 11712429,
+      "sha256": "9bcfcf5a1eae212b15caf0b75e19461022d61c14efd9a758a457ebe924446a8f"
+    },
+    {
+      "url": "assets/game-script-4-5befab2d0afd.js",
+      "bytes": 11710615,
+      "sha256": "5befab2d0afdde14518d3a03586d84655ead47bee26feb75b6611502df13daef"
+    },
+    {
+      "url": "assets/game-script-4-625a40ad46b9.js",
+      "bytes": 11706191,
+      "sha256": "625a40ad46b9bb7cb76f1f9d38e7fdb5a615d28242c41c6a0f7397ddc45473d9"
+    },
+    {
+      "url": "assets/game-script-4-f0075ef456d3.js",
+      "bytes": 11703398,
+      "sha256": "f0075ef456d32218cfaa963daa19f7a02ab6160e0df4145049ee05c5ca49e8ac"
+    },
+    {
+      "url": "assets/game-script-4-d005e85b8238.js",
+      "bytes": 11653116,
+      "sha256": "d005e85b8238e46d26a20d92ed4607f1ce5d323e35c655735c67db0c1f43f963"
+    },
+    {
+      "url": "assets/game-script-4-7bac7f69d63e.js",
+      "bytes": 11644691,
+      "sha256": "7bac7f69d63e69121fa940fa52dddab5cd80d24b992de3592f46670f454b7df9"
+    },
+    {
+      "url": "assets/game-script-4-663c930bf61e.js",
+      "bytes": 11644675,
+      "sha256": "663c930bf61eb94d21a398f2cf0db3204e8582527ba82181a11d58088f8b4492"
+    },
+    {
+      "url": "assets/game-script-4-a111d3fdc262.js",
+      "bytes": 11645304,
+      "sha256": "a111d3fdc262720b5b6946eb04f90e4b8493dc25d1e5bd493aa06b5433ddeb35"
+    },
+    {
+      "url": "assets/game-script-4-922447757162.js",
+      "bytes": 11643347,
+      "sha256": "9224477571627c8c7241561403b05f44e8a594697a6feebf1e3e9072dea4a5c2"
+    },
+    {
+      "url": "assets/game-script-4-023a4bc5ab91.js",
+      "bytes": 11626433,
+      "sha256": "023a4bc5ab911750a014aaee32977bf875642fc1cd7188f64f302fdbb8271567"
+    },
+    {
+      "url": "assets/game-script-4-12f55a026bd9.js",
+      "bytes": 11625892,
+      "sha256": "12f55a026bd96dcc6ba15bc12bf70b90f6df4cdf6b69c3e285bd27d9758c5cdf"
+    },
+    {
+      "url": "assets/game-script-4-670682465042.js",
+      "bytes": 11503986,
+      "sha256": "670682465042cfeb0e4b1a7c19d08243535efddbd3a67e50d858eeef4524a9be"
+    },
+    {
+      "url": "assets/game-script-4-69a005f5837f.js",
+      "bytes": 11708026,
+      "sha256": "69a005f5837fda71f99662c0f2f1f46543a2410d5f0a5c52040dd4125a75f978"
+    },
+    {
+      "url": "assets/game-script-4-879e8f62afd0.js",
+      "bytes": 11587227,
+      "sha256": "879e8f62afd03ff735e291ab4533f1be34fca4a01fc7225eb9b7e1ee203a19b7"
+    },
+    {
+      "url": "assets/game-script-4-225ab9e80ba0.js",
+      "bytes": 11583734,
+      "sha256": "225ab9e80ba0a3dde011c59d2d823f15fea3970d00ce279f2ca990f0ae83ea7d"
+    },
+    {
+      "url": "assets/game-script-4-6e67aa416d73.js",
+      "bytes": 11345036,
+      "sha256": "6e67aa416d734ed1b3323a2a02f075891084644fd6ba192910c81f113467b233"
+    },
+    {
+      "url": "assets/game-script-4-c961b4834c8b.js",
+      "bytes": 11340751,
+      "sha256": "c961b4834c8ba6f1b817dc4143e77f12fc6cb26fcf41cc889d88e453ee1c212b"
+    },
+    {
+      "url": "assets/game-script-4-20124302adf8.js",
+      "bytes": 11353396,
+      "sha256": "20124302adf81881f4f1abdcd47142bf7fbdfb77a3cfa5fdd0730826dfb36858"
+    },
+    {
+      "url": "assets/game-script-4-f8efa465802a.js",
+      "bytes": 11350127,
+      "sha256": "f8efa465802a35da39fa51aa64d28a693613781fd484d6b0b12bc5270273cd50"
+    }
+  ]
+}
