@@ -227,6 +227,8 @@ def main(argv=None):
     parser.add_argument('--muestras',type=int,default=16)
     parser.add_argument('--lado',type=int,choices=(512,1024,2048),default=1024)
     parser.add_argument('--laminas',type=int,default=1)
+    parser.add_argument('--rebotes',type=int,choices=(2,3,4,5,6),default=4,help='Rebotes máximos de luz indirecta en Cycles')
+    parser.add_argument('--muestras-sonda',type=int,default=24,help='Muestras por dirección de cada sonda de irradiancia')
     parser.add_argument('--densidad',type=float,default=1.)
     parser.add_argument('--hilos',type=int,default=2)
     parser.add_argument('--compresion',type=int,choices=range(1,10),default=7)

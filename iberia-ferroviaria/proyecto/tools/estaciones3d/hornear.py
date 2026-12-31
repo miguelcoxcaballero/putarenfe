@@ -270,7 +270,9 @@ def hornear(E,piezas,ruta,op):
     informe = mesh.empaquetar(piezas,op.laminas,op.lado)
     print('UV1', informe,flush=True)
     inicio=time.monotonic()
-    e = ver.motor(op.lado,op.lado,op.muestras,op.hilos,4)
+    rebotes=getattr(op,'rebotes',4)
+    muestras_sonda=max(op.muestras,getattr(op,'muestras_sonda',24))
+    e = ver.motor(op.lado,op.lado,op.muestras,op.hilos,rebotes)
     e.render.use_persistent_data=True
     e.cycles.use_adaptive_sampling=False
     e.cycles.sample_clamp_indirect=6.
@@ -280,7 +282,7 @@ def hornear(E,piezas,ruta,op):
     prototipo,cab=sondas(E,getattr(op,'paso',4.))
     print('Escena reducida',len(objetos),'láminas,',len(cab['alturas'])*cab['nz']*cab['nx'],'sondas',flush=True)
     ficha=dict(luz=dict(laminas=[{} for _ in objetos],referencia=REFERENCIA,
-                         motor='Cycles',muestras=op.muestras,lado=op.lado,uv=informe))
+                         motor='Cycles',muestras=op.muestras,muestras_sonda=muestras_sonda,rebotes=rebotes,lado=op.lado,uv=informe))
     capas={}
     for nombre in ('dia','art'):
         cielo(nombre=='dia')
@@ -293,7 +295,7 @@ def hornear(E,piezas,ruta,op):
             h[nombre]=archivo
             h['escala_'+nombre]=webp(ruta/archivo,a)
             print(archivo, np.round(np.percentile(a,[25,50,80,95,99,100]),4), round(time.monotonic()-inicio,1),'s',flush=True)
-        e.cycles.samples=max(op.muestras,24)
+        e.cycles.samples=muestras_sonda
         capas[nombre]=cocer(prototipo,0)
         print('Sondas',nombre,np.round(np.percentile(capas[nombre],[0,20,50,90,100]),4),round(time.monotonic()-inicio,1),'s',flush=True)
     ficha['sondas']=combinar_sondas(ruta,cab,capas)
