@@ -231,3 +231,176 @@ def sants(code,clip):
     return p
 
 LANDMARKS['71801']=sants
+
+def chamartin(code,clip):
+    p=Scene(code,clip,17.4,'chamartin','through','plan',center=(-42,408))
+    p.cite('https://www.openstreetmap.org/way/1493062398','Chamartín · planta del vestíbulo',
+           'Huella del volumen transversal y accesos de la planta pública de la estación.',True)
+    p.cite('https://www.openstreetmap.org/way/714623622','Chamartín · edificio de viajeros',
+           'Perímetro del conjunto. Pasos inferiores cartografiados en las vías OSM 714623608 y 1454914753.')
+    p.cite('https://www.openstreetmap.org/way/1454914753','Galería de conexión · cota inferior',
+           'Posición y cota relativa del itinerario público bajo el haz de alta velocidad.')
+    p.cite('https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_Madrid-Chamart%C3%ADn-Clara_Campoamor',
+           'Esquema de vías de Madrid Chamartín','Comprobación de las agrupaciones de andenes y de los anchos de vía.')
+    p.cite(custom_url('madrid-chamartin-clara-campoamor'),'Renfe · Madrid Chamartín','Nombre y enlaces de la estación.')
+    p.cite('https://www.seat61.com/stations/madrid-chamartin.htm','The Man in Seat 61 · Madrid Chamartín',
+           'Vestíbulo elevado, uso de las vías 1 a 13 y 14 a 25 y orientación de los servicios.')
+    p.scene['notes']=('Geometría basada en las huellas y los pasos públicos de las distintas cotas de OpenStreetMap. '
+        'Se representan las 25 vías principales sin los apartaderos interiores. Alturas, escaleras, servicios y controles aproximados. '
+        'Se omiten los desvíos y cierres temporales por obras.')
+    p.level('N1','Paso inferior y Metro',-5)
+    p.level('P0','Andenes',0)
+    p.level('P1','Vestíbulo de Chamartín',7)
+    axes=(51.4,48.1,36.2,32.8,20.7,17.1,5,1.9,-13.6,-17.2,-33.5,-36.7,-48.9,
+          -52.2,-63.5,-67.4,-78.8,-82.8,-94.2,-105.4,-117.8,-123,-133.6,-138.2,-149.9)
+    # OSM passenger stop positions at the central cross section, z≈280/300.
+    spans=((178,528),(183,523),(183,522),(183,523),(198,529),(198,529),(188,534),
+           (136,670),(136,740),(135,775),(136,596),(143,589),(144,588))
+    for j,u in enumerate(axes):
+        z0,z1=spans[(j+1)//2]
+        p.track(j+1,u,65,z1+22,type='cer' if j<10 else 'ld' if j<13 else 'av')
+    p.platform([1],57.4,353,8.4,350)
+    for j,(a,b) in enumerate(spans[1:],1):
+        p.platform_between(j*2,j*2+1,a,b)
+    # Two distinct floor traces. The detailed underground system and works
+    # are deliberately outside the scope of the public-station model.
+    p.hall('Vestíbulo principal',0,172.9,144,86.2,11,'P1','chamartin')
+    p.hall('Ampliación de alta velocidad',-115.8,172.9,87.6,86.2,10,'P1','modern')
+    p.hall('Enlace lateral',78.5,172.9,13,86.2,9,'P1','modern')
+    p.hall('Galería de Cercanías',10,310,137,12,4.7,'N1','modern')
+    p.hall('Conexión de alta velocidad',-113,296,109,14,4.7,'N1','modern')
+    p.hall('Paso de enlace',-58.5,303,9,13,4.7,'N1','modern')
+    p.hall('Acceso al Metro',72,277,19,55,4.7,'N1','modern')
+    p.roof(-22.4,112.9,28.2,34.4,6.6,'P1','canopy')
+    p.roof(-142.8,100.4,33.4,58.6,6.6,'P1','canopy')
+    for j,a in enumerate(p.scene['platforms']):
+        u=a['x']
+        top=a['z']+a['d']/2-5
+        p.roof(u,(top+216)/2,max(a['w']-.3,4),top-216,6,'P0','canopy')
+        landing=206 if j<7 else 189
+        p.feature('escalator','Acceso al vestíbulo',u,landing,min(4,a['w']-.6),16,'P0',to='P1',angle=180)
+        p.feature('lift','Ascensor del andén',u,landing-11,3.2,3.2,'P0',to='P1')
+        p.feature('stairs','Galería de conexión',u,313 if j<7 else 300,3.4,12,'N1',to='P0')
+    for u,label in ((43,'Cercanías'),(-21.5,'Media y larga distancia'),(-123.2,'Alta velocidad')):
+        p.feature('entry',label,u,130,12,2,'P1')
+    p.feature('entry','Acceso lateral',84.8,145,8,2,'P1',angle=-90)
+    p.feature('metro','Metro L1 y L10',71,263,10,5,'N1')
+    p.feature('gate','Acceso desde el Metro',68,290,11,3,'N1')
+    p.feature('gate','Acceso a Cercanías',23,178,38,3,'P1')
+    p.feature('ticket','Billetes de Cercanías',52,147,14,5,'P1')
+    p.feature('ticket','Venta y atención al viajero',-16,155,25,5,'P1')
+    p.feature('info','Información',6,151,7,3,'P1')
+    p.feature('retail','Comercios',-102,138,21,6,'P1')
+    p.feature('cafe','Restauración',75,180,16,11,'P1')
+    p.feature('lounge','Sala de espera',-139,193,23,14,'P1')
+    p.feature('wc','Aseos',75,206,11,6,'P1')
+    p.feature('wc','Aseos',-147,159,9,5,'P1')
+    p.feature('check','Embarque de alta velocidad',-58,162,20,7,'P1')
+    p.feature('taxi','Taxis',-176,202,18,8,'P0',angle=90)
+    p.feature('entry','Acceso exterior',-167,295,8,2,'N1',angle=90)
+    return p
+
+def santa_justa(code,clip):
+    p=Scene(code,clip,43.3,'santa-justa','through','plan',center=(-13,170))
+    p.cite('https://arquitecturaviva.com/obras/estacion-de-santa-justa-sevilla',
+           'Cruz y Ortiz · plantas y secciones de Santa Justa',
+           'Láminas 209676, 209674 y 209677 de Arquitectura Viva. Vestíbulo transversal, rampas, andenes pasantes y seis bóvedas.',True)
+    p.cite('https://www.cruzyortiz.com/porfolio/estacion-de-ferrocarril-de-alta-velocidad-santa-justa/',
+           'Cruz y Ortiz Arquitectos · Sevilla Santa Justa','Croquis del conjunto y fotografías de la arquitectura construida.')
+    p.cite('https://www.openstreetmap.org/way/18548712','OpenStreetMap · Sevilla Santa Justa',
+           'Planta y orientación del edificio, acceso occidental y 12 ejes ferroviarios.')
+    p.cite(custom_url('sevilla-santa-justa'),'Renfe · Sevilla Santa Justa','Servicios de la estación y enlaces urbanos.')
+    p.cite('https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_Sevilla-Santa_Justa','Sevilla Santa Justa · arquitectura',
+           'Andenes de 525 m, dos anchos de vía, fachada elíptica y seis naves translúcidas.')
+    p.cite('https://www.seat61.com/stations/seville-santa-justa.htm','The Man in Seat 61 · Sevilla Santa Justa',
+           'Posición relativa del vestíbulo, accesos, billetes y servicios.')
+    p.scene['notes']=('Plantas de Cruz y Ortiz ajustadas a la cartografía de la estación. Se ha simplificado el trazado de los extremos '
+        'de andén. La ubicación del mobiliario y de los servicios es orientativa.')
+    p.level('N1','Andenes',-7.5)
+    p.level('P0','Vestíbulo de Santa Justa',0)
+    axes=(-55.3,-49.8,-39.3,-33.3,-23.9,-18.9,-7,-2.5,9,13.5,24,28.5)
+    for j,u in enumerate(axes):
+        p.track(j+1,u,-134,485,'N1','av' if j<6 else 'cer' if j>=9 else 'md')
+    p.platform([1],-61.1,206.5,8,525,'N1')
+    for j in (2,4,6,8,10):p.platform_between(j,j+1,-56,469)
+    p.platform([12],34.2,206.5,8,525,'N1')
+    p.hall('Vestíbulo de Cruz y Ortiz',-12,-48,150,128,14,'P0','santa-justa')
+    p.roof(-18,154,123,276,17,'N1','santa-justa')
+    for a in p.scene['platforms']:
+        p.roof(a['x'],365,a['w']-.3,140,5.5,'N1','canopy')
+    p.feature('entry','Avenida de Kansas City',-86.4,-62.3,16,2,angle=90)
+    p.feature('entry','Plaza de Santa Justa',-11,-112,25,2)
+    p.feature('ticket','Venta de billetes',23,-82,26,6)
+    p.feature('info','Información',-1,-73,6,4)
+    p.feature('retail','Tiendas',-64,-93,27,9)
+    p.feature('cafe','Cafeterías',51,-65,11,31)
+    p.feature('lounge','Sala de espera',-54,-29,18,9)
+    p.feature('wc','Aseos',-77,-36,8,8)
+    p.feature('wc','Aseos',50,-98,8,7)
+    p.feature('check','Embarque de alta velocidad',-29,-52,19,7)
+    p.feature('gate','Acceso a Cercanías',20,-43,14,3)
+    p.feature('taxi','Taxis de Santa Justa',-101,-62,21,7,angle=90)
+    p.feature('bus','Autobuses urbanos',-15,-138,27,6)
+    for a in p.scene['platforms']:
+        u=a['x']
+        p.feature('escalator','Rampa de acceso',u,-19,min(4,a['w']-.5),31,'N1',to='P0',angle=180)
+        p.feature('lift','Ascensor al vestíbulo',u,-41,3.2,3.2,'N1',to='P0')
+    return p
+
+LANDMARKS.update({'17000':chamartin,'51003':santa_justa})
+
+def delicias(code,clip):
+    p=Scene(code,clip,110.6,'delicias','through','plan',center=(10,0))
+    p.cite('https://ferrater.com/project/intermodal-station-zaragoza-delicias/',
+           'OAB · Zaragoza Delicias','Plantas P01, P02 y P03 y secciones P05 y P06. Galería transversal, '
+           'accesos escalonados, dos cabeceras sobre las vías y cubierta triangular.',True)
+    p.cite('https://www.openstreetmap.org/way/23735099','OpenStreetMap · Zaragoza Delicias',
+           'Contorno construido, accesos, ejes comerciales y longitud de los andenes.')
+    p.scene['notes']=('El proyecto de OAB dispone diez ejes. La visita se centra en las vías comerciales 1 a 8 del plano de explotación. '
+        'Se han simplificado las crujías, alturas y conexiones con la estación de autobuses.')
+    p.level('N1','Galería de enlace',-4.8)
+    p.level('P0','Andenes',0)
+    p.level('P1','Vestíbulos elevados',8)
+    axes=(-30.5,-17,-3.2,8.8,15.9,27.3,34.3,49.1)
+    for j,u in enumerate(axes):
+        p.track(j+1,u,-233,243,type='av' if j<4 else 'cer' if j>=6 else 'md')
+    p.platform([1],-34.6,22,4.7,400)
+    for j in (1,2,3,4):p.platform_between(j,j+1,-178,222)
+    p.platform_between(5,6,-207,193)
+    p.platform_between(7,8,-209,191)
+    p.hall('Galería de transbordo',11,-37,134,25,4.5,'N1','modern')
+    # The north side occupies the back of the published plan. The four
+    # staggered entrances at each end are explicit nodes on the OSM map.
+    p.hall('Galería norte',64,-47,22,374,19,'P1','modern')
+    for j in range(4):
+        x=42-21.8*j
+        east=156+21.8*j
+        west=-226+21.8*j
+        p.hall('Vestíbulo este',x,east-31,21.8,62,11,'P1','modern')
+        p.hall('Vestíbulo oeste',x,west+26,21.8,52,11,'P1','modern')
+        p.feature('entry','Acceso este',x,east,10,2,'P1',angle=180)
+        p.feature('entry','Acceso oeste',x,west,10,2,'P1')
+    p.roof(3,3,108,406,30,'P0','delicias')
+    p.feature('entry','Avenida de Navarra',76.8,-38.3,12,2,'P1',angle=-90)
+    p.feature('bus','Autobuses interurbanos',73,-37,11,3,'N1',angle=90)
+    p.feature('info','Información y enlaces',38,128,5,4,'P1')
+    p.feature('ticket','Billetes',-22,198,13,5,'P1')
+    p.feature('cafe','Restauración',65,38,12,18,'P1')
+    p.feature('retail','Galería comercial',65,-132,10,40,'P1')
+    p.feature('wc','Aseos',65,97,9,7,'P1')
+    p.feature('wc','Aseos',-20,-146,8,5,'P1')
+    p.feature('check','Embarque de alta velocidad',-19,186,12,7,'P1')
+    p.feature('taxi','Taxis',8,215,23,5,'P1')
+    for j,a in enumerate(p.scene['platforms']):
+        u=a['x']
+        # The transfer passage serves the islands. Stair landings lie
+        # along each of the two sloping vestibule edges.
+        if j==0:continue
+        p.feature('stairs','Galería inferior',u,-36,min(3.2,a['w']-.25),12,'N1',to='P0')
+        access=min(188,152-u)
+        p.feature('escalator','Vestíbulo este',u,access,min(3.5,a['w']-.25),18,'P0',to='P1')
+        p.feature('lift','Ascensor',u,access+14,3,3,'P0',to='P1')
+        p.feature('escalator','Vestíbulo oeste',u,-141-u,min(3.5,a['w']-.25),18,'P0',to='P1',angle=180)
+    return p
+
+LANDMARKS['04040']=delicias

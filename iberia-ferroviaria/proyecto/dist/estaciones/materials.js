@@ -1,6 +1,6 @@
 import * as T from './vendor/three.js';
 import {shapeGeometry} from './geometry.js';
-import {clamp} from './layout.js';
+import {clamp,clock} from './layout.js';
 
 const textureBase=new URL('./textures/',import.meta.url);
 const surfaces={
@@ -39,7 +39,7 @@ function configure(material,name,flags={}) {
 // even on signs that are repeated along hundreds of metres of platform.
 class Signs {
   constructor(look) {
-    this.look=look; this.size=2048; this.pages=[]; this.cache=new Map();
+    this.look=look; this.size=2048; this.pages=[]; this.cache=new Map(); this.dynamic=[];
   }
   page(){
     const c=canvasOf(this.size,this.size);
@@ -74,8 +74,24 @@ class Signs {
     const u=(x+.6)/this.size,v=1-(y+.6)/this.size;
     const uu=(x+width-.6)/this.size,vv=1-(y+height-.6)/this.size;
     const result={material:p.material,uv:[[u,vv],[uu,vv],[uu,v],[u,v]]};
+    if(opt.style==='clock'||opt.style==='board')this.dynamic.push({p,x,y,width,height,pad,opt,text});
     this.cache.set(key,result);
     return result;
+  }
+  refresh(minute,rows) {
+    for(const entry of this.dynamic){
+      const {p,x,y,width,height,opt,pad}=entry;
+      const body=opt.style==='clock'?String(Math.floor(minute)):
+        boardContent(rows,minute);
+      if(body===entry.text)continue;
+      entry.text=body;
+      const g=p.ctx;
+      g.save();g.translate(x,y);
+      g.beginPath();g.rect(-pad,-pad,width+pad*2,height+pad*2);g.clip();
+      this.draw(g,width,height,body,opt,pad);
+      g.restore();
+      p.tex.needsUpdate=true;
+    }
   }
   draw(ctx,w,h,body,opt,pad){
     const {style='text',bg='#122a49',fg='#ffffff',band,weight=750}=opt;
@@ -147,8 +163,15 @@ class Signs {
   }
   dispose(){
     for(const p of this.pages){p.material.dispose();p.tex.dispose();p.c.width=1;p.c.height=1}
-    this.pages=[];this.cache.clear();
+    this.pages=[];this.dynamic=[];this.cache.clear();
   }
+}
+
+export function boardContent(rows=[],minute=0) {
+  const relevant=rows.filter(row=>row.dep+row.delay>=minute-.5).slice(0,6);
+  const title='Salidas   Departures                 '+clock(minute);
+  return [title,...relevant.map(r=>clock(r.dep)+'  '+r.destination.slice(0,20).padEnd(21,' ')+
+    ' '+String(r.platform||'–').padStart(2,' '))].join('\n');
 }
 
 export class Look {

@@ -2,6 +2,8 @@ import * as T from './vendor/three.js';
 import {Batch,span,centers,blend,tone} from './geometry.js';
 import {vehicleFor,liveryMaterial} from './liveries.js';
 import {clamp} from './layout.js';
+import {canvasOf,drawnTexture} from './materials.js';
+import {drawBadge} from '../red/galleta.js';
 
 // The driving profile is a loft of measured-scale, curved cross sections.
 // (distance along the cab, half-width, lower edge, roof relative to the body).
@@ -108,6 +110,33 @@ function patch(b,pt,side,a,z1,z2,u1,u2,color,mat,expand=.017,max=5) {
   }
 }
 
+function noseBadge(b,v,pt,front){
+  const ink=v.family==='cercanias'?'#c91835':'#f8f6f1';
+  const key='Galleta 2027 · '+ink;
+  let mat=b.look.materials.get(key);
+  if(!mat){
+    const c=canvasOf(192,192),g=c.getContext('2d');
+    drawBadge(g,4,4,184,ink);
+    mat=new T.MeshBasicMaterial({map:drawnTexture(c,8),side:T.DoubleSide,
+      toneMapped:false,transparent:true,depthWrite:false,alphaTest:.16});
+    mat.name=key;mat.userData={noCast:true,order:5};b.look.materials.set(key,mat);
+  }
+  const short=v.cab<4;
+  const z=v.cab*front*(short?.599:.653);
+  const diam=short?.321:.464,run=diam*(short?.531:.899);
+  const make=(u,t)=>{
+    const localZ=z+(t-.5)*run,side=u<.5?1:-1;
+    const x0=pt(localZ,15,side,.031)[0];
+    const q=16-Math.abs((u-.5)*diam/x0);
+    return pt(localZ,clamp(q,13,16),side,.032);
+  };
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    const u=i*.25,t=j*.25;
+    const uv=[[u,t],[u+.25,t],[u+.25,t+.25],[u,t+.25]];
+    b.panel(uv.map(([x,y])=>make(x,y)),0xffffff,mat,uv);
+  }
+}
+
 function cab(b,v,pt,rear,detail) {
   const shape=v.nose,a=v.cab;
   const flat=shape==='classic',local=v.local;
@@ -152,6 +181,7 @@ function cab(b,v,pt,rear,detail) {
       b.box(s*(v.width*.5+.044),2.394,z,.024,.57,.45,CAB,'window');
     }
   }
+  if(v.modern)noseBadge(b,v,pt,front);
   const lamp=rear?0xeb312d:0xf4f5ea;
   if(flat||local){
     b.box(0,.881,.085,v.width*.61,.37,.244,RUBBER,'paint');
@@ -159,7 +189,7 @@ function cab(b,v,pt,rear,detail) {
     b.ball(0,.816,-.378,.39,.33,.15,BLACK,'steel');
     b.ball(0,1.368,.014,.26,.115,.107,lamp,'light');
   }else{
-    b.ball(0,1.094,.092,.58,.245,.31,v.enamel,'train');
+    b.ball(0,1.062,.066,.288,.154,.156,v.enamel,'train');
     if(detail){
       b.tube([-.24,1.02,.021],[.24,1.02,.021],.016,0x575258,'paint');
       b.ball(0,1.217,.107,.177,.054,.072,lamp,'light');

@@ -6,6 +6,10 @@ from pathlib import Path
 from catalog import STATIONS,OUT
 from geometry import read_clip, OUT_FIELDS
 from landmarks import LANDMARKS
+from guides import PLANS
+from references import include_guides
+
+MODELS={**PLANS,**LANDMARKS}
 
 def write(path,data):
     path.parent.mkdir(exist_ok=True,parents=True)
@@ -28,7 +32,8 @@ def index(out):
 def build(work,out,codes):
     for code in codes:
         clip=read_clip(work,code)
-        plan=LANDMARKS[code](code,clip)
+        plan=MODELS[code](code,clip)
+        include_guides(plan)
         data=plan.export()
         size=write(out/(code+'.json'),data)
         print(code,data['name'],len(data['tracks']),'vías,',len(data['platforms']),'andenes,',size,'bytes',flush=True)
@@ -40,4 +45,4 @@ if __name__=='__main__':
     ap.add_argument('--work',type=Path,default=Path.cwd())
     ap.add_argument('--out',type=Path,default=OUT)
     args=ap.parse_args()
-    build(args.work,args.out,args.stations or list(LANDMARKS))
+    build(args.work,args.out,args.stations or list(MODELS))

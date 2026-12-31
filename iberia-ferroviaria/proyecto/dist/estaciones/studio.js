@@ -1,0 +1,229 @@
+import * as T from './vendor/three.js';
+import {Batch,span,centers} from './geometry.js';
+import {normalise,rad,clamp} from './layout.js';
+import {vehicleFor,displayedProduct} from './liveries.js';
+import {stockFor,makeTrain} from './train.js';
+import {orbitPose,pose} from './controls.js';
+import {signBox} from './infrastructure.js';
+
+const rails=0x9a968d,steel=0x48535a,chrome=0xc4c6c3,light=0xfff0ce;
+export function studioLayout(options){
+  const v=vehicleFor(options,options.date);
+  const length=v.count*v.car+2*(v.head-v.car)+(v.count-1)*.32;
+  return normalise({
+    id:'studio',city:'studio',name:displayedProduct(options.product,options.date),
+    kind:'through',tier:'studio',style:'studio',
+    levels:[{id:'P0',name:'Material rodante',y:0}],
+    tracks:[{n:'1',x:0,z0:-4,z1:length+4,level:'P0',through:true}],
+    halls:[{x:0,z:length*.5,w:23,d:length+34,h:13,name:'Sala de material',level:'P0',style:'studio'}]
+  });
+}
+
+function trackBed(b,L,v){
+  const mid=L*.5,d=L+48;
+  b.floor(0,-.209,mid,650,650,0xf5f2ec,'granite');
+  b.box(0,-.186,mid,3.717,.064,d,0x646665,'paint');
+  const g=v.width<2.6?.5:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?.718:.834;
+  for(const s of [-1,1]){
+    b.box(s*g,-.128,mid,.155,.037,d,0x5e4937,'rail');
+    b.box(s*g,-.067,mid,.051,.098,d,0x654b3f,'steel');
+    b.box(s*g,-.02,mid,.071,.044,d,0xd7d8d6,'metal');
+    b.box(s*1.867,-.145,mid,.057,.154,d,0x767774,'aluminium');
+    b.floor(s*2.32,-.183,mid,.096,d,0xd8af4b,'paint');
+    b.floor(s*2.47,-.183,mid,.021,d,0xf6f2df,'paint');
+    b.floor(s*4.68,-.184,mid,.034,d,0x7d817e,'paint');
+    for(let i=0;i<Math.floor(d);i++){
+      const z=-24+i;
+      const big=i%5===4,w=big?.171:.077;
+      b.floor(s*(4.68-w*.5),-.176,z,w,.025,0x424e52,'flat');
+    }
+    for(let z=0;z<L+.01;z+=10){
+      b.floorLabel(s*4.217,-.169,z,.451,.319,String(z)+' m',
+        {bg:'#6b7273',fg:'#f0f3ed',fontSize:.571,weight:570});
+    }
+  }
+  centers(-24,L+24,.646,(z)=>{
+    b.box(0,-.142,z,2.52,.087,.237,0xb1aea5,'paint');
+    if(b.detailed&&z<32)for(const s of [-1,1]){
+      b.box(s*g,-.106,z,.429,.083,.176,0x4c4945,'steel');
+      for(const q of [-1,1])b.column(s*g+q*.134,-.048,z,.031,.061,0x8e8272,'metal','tube');
+    }
+  });
+  // Contact shadows under the bogies and underfloor equipment remain
+  // visible in the non-shadow-mapped path used on battery-limited devices.
+  for(let z=1.8;z<L;z+=7.8)b.contact(0,-.057,z,5.77,14.4,1);
+}
+
+function glassShed(b,L){
+  const d=L+46,mid=L*.5,width=33.2,h=11.6;
+  b.at(0,0,mid,0,()=>{
+    b.box(0,h+.147,0,width,.302,d,0x838785,'paint');
+    for(const s of [-1,1]){
+      const x=s*width*.5;
+      b.wall(x,1.52,0,d,3.501,0x9a9a94,'concrete',s*Math.PI*.5);
+      b.wall(x,7.44,0,d,8.391,0x80a1af,'skylight',s*Math.PI*.5);
+      b.box(x,3.311,0,.409,.354,d,0x334651,'steel');
+      for(let y=4.91;y<h;y+=1.797)b.box(x,y,0,.117,.127,d,0x607079,'steel');
+      b.box(0,5.49,s*d*.5,width,11.337,.23,0xa9aea9,'paint');
+      b.box(0,2.76,s*d*.5-s*.251,6.712,5.548,.147,0x485059,'metal');
+      span(.212,5.383,.293,y=>b.box(0,y,s*d*.5-s*.336,6.641,.037,.067,0x8a8f92,'aluminium'));
+      signBox(b,0,6.931,s*d*.5-s*.428,5.473,.921,'ten fe',s===1?Math.PI:0,
+        {bg:'#5b1547',fg:'#fffaf3',style:'logo'},false);
+      for(const k of [-1,1])b.box(k*8.46,8.226,s*d*.5-s*.241,8.056,4.379,.161,0x889da7,'window');
+    }
+    span(-d*.5,d*.5,3.142,(z,i)=>{
+      for(const s of [-1,1]){
+        const x=s*width*.5;
+        b.box(x,7.532,z,.084,h-3.432,.093,steel,'steel');
+        if(!(i%3)){
+          b.box(x-s*.184,h*.5,z,.377,h,.416,steel,'steel');
+          b.box(x-s*.242,1.182,z,.54,2.4,.51,0xc0ad72,'paint');
+          b.beam([x-s*.324,6.88,z],[x*.647,h-.68,z],.314,.312,steel);
+        }
+      }
+      if(!(i%3)){
+        b.box(0,h-.542,z,width-.502,.514,.421,steel,'steel');
+        b.box(0,h-1.071,z,width-.456,.221,.209,chrome,'aluminium');
+        for(const s of [-1,1]){
+          b.box(s*6.375,h-1.324,z,8.327,.171,.387,steel,'metal');
+          b.box(s*6.375,h-1.436,z,8.161,.052,.281,light,'light');
+        }
+      }
+    });
+    for(const x of [-10.63,-3.826,3.826,10.63]){
+      b.box(x,h-.324,0,.285,.368,d,0x788385,'steel');
+      b.box(x,h-.56,0,.144,.069,d,0xf4f1de,'light');
+    }
+  });
+}
+function studioBackdrop(b,L){
+  // A seamless light cyclorama, with a gentle gradient that is unaffected
+  // by the camera yaw. A separate shed can be switched on for a sense of scale.
+  const n=48,x=0,z=L*.5,r=Math.max(150,L*.98);
+  const path=[];
+  for(let i=0;i<=n;i++){
+    const a=2*Math.PI*i/n;
+    path.push([x+r*Math.cos(a),z+r*Math.sin(a)]);
+  }
+  for(let i=1;i<=n;i++){
+    const a=path[i-1],q=path[i];
+    b.panel([[a[0],-.276,a[1]],[q[0],-.276,q[1]],[q[0],34,q[1]],[a[0],34,a[1]]],
+      [0xdddcd5,0xdddcd5,0xf1efe9,0xf1efe9],'flat');
+  }
+}
+function releaseStock(group,look) {
+  const geo=new Set(look.geometry.values());
+  group.traverse(o=>{
+    if(o.isInstancedMesh)o.dispose();
+    if(o.geometry&&!geo.has(o.geometry))o.geometry.dispose();
+  });
+  group.removeFromParent();group.clear();
+}
+
+export function studioModel(layout,look,options,rows,extra={}){
+  const group=new T.Group();
+  let selected,train,token=0,closed=false,settings={...options};
+  const fixed=new Batch(look,'Banco de exposición');
+  const hall=new Batch(look,'Nave de exposición');
+  const initial=stockFor(settings,settings.date,Infinity);
+  trackBed(fixed,initial.length,initial.v);
+  studioBackdrop(fixed,initial.length);
+  glassShed(hall,initial.length);
+  const backdrop=fixed.finish(),shed=hall.finish();
+  group.add(backdrop,shed);shed.visible=true;
+  const replace=g=>{
+    if(train)releaseStock(train,look);
+    train=g;group.add(g);look.invalidate();
+  };
+  const load=async row=>{
+    const seq=++token;
+    selected=stockFor(row,row.date,Infinity);
+    replace(makeTrain(look,selected,look.detailed?2:1));
+    if(!extra.cargarTren)return;
+    try{
+      const glb=await extra.cargarTren({modelo:selected.v.model,producto:row.product,
+        fecha:row.date,coches:selected.count,calidad:2,look});
+      if(!glb?.isObject3D)return;
+      if(seq!==token||closed){releaseStock(glb,look);return}
+      glb.userData.addon=true;replace(glb);
+    }catch{ /* The local parametric model stays available offline. */ }
+  };
+  load(settings);
+  return {group,backdrop,shed,
+    get train(){return train},get stock(){return selected},
+    update(rows,changes){
+      const next={...settings,...changes};
+      if(next.date!==settings.date||next.model!==settings.model||next.product!==settings.product)load(next);
+      settings=next;
+    },
+    section(level,enabled){shed.visible=enabled},
+    dispose(){closed=true;token++}
+  };
+}
+
+export class StudioNavigation{
+  constructor(layout,model,rig,handlers={}){
+    this.layout=layout;this.model=model;this.rig=rig;this.handlers=handlers;
+    this.mode='front';this.level=layout.levels[0];this.roof=true;
+    rig.zoomMin=2.176;
+  }
+  get status(){
+    return {mode:this.mode,walk:false,level:this.level,roof:this.roof,room:this.model.stock.v.label};
+  }
+  focus(name,detail={},instant=false) {
+    const {rig,model}=this;
+    const {v,length}=model.stock;
+    const camera=rig.camera;
+    const fit=w=>w/(2*Math.tan(rad(camera.fov*.5))*camera.aspect);
+    const d=Math.max(10.98,fit(13.13)),z=v.cab*.737;
+    let next;
+    if(name==='home'||name==='train'||name==='facade')name='front';
+    switch(name){
+      case 'front':case 'rear':{
+        const rear=name==='rear';
+        const s=rear?-1:1;
+        const origin=rear?length:0;
+        const depth=d*Math.cos(.515);
+        next=pose([s*d*Math.sin(.605),2.491+.071*d,origin+s*(z-depth)],[0,v.height*.514,origin+s*z]);
+        this.roof=d<23;
+        break;
+      }
+      case 'nose':
+        next=pose([Math.max(1.71,v.width*.63),2.193,-Math.max(4.214,fit(5.2))],[0,2.032,2.203]);
+        this.roof=true;break;
+      case 'side':{
+        const focus=v.power?v.head*.78:v.head*.47;
+        const radius=Math.max(12.248,fit(v.head*1.16));
+        next=orbitPose([0,v.height*.461,focus],radius,90,4.96);
+        this.roof=radius<15.68;break;
+      }
+      case 'top':{
+        const radius=Math.max(14.972,fit(v.head*1.17));
+        next=orbitPose([0,v.height*.673,v.head*.5],radius,90,72.414);
+        this.roof=false;break;
+      }
+      case 'exterior':case 'whole':case 'overview':{
+        next=orbitPose([0,2,length*.496],Math.max(length*.494,fit(length*.954)),64,13.687);
+        this.roof=false;name='whole';break;
+      }
+      default:return false;
+    }
+    this.mode=name;this.rig.floor=-.23;
+    rig.go(next,{instant,duration:759});
+    this.model.section(this.level,this.roof);
+    this.handlers.change?.(this.status);return true;
+  }
+  toggleRoof(){
+    this.roof=!this.roof;
+    this.model.section(this.level,this.roof);
+    this.handlers.change?.(this.status);
+    this.rig.change(false);
+  }
+  pick(x,y,twice){
+    if(!twice)return;
+    const p=this.rig.ground(x,y,1.683);
+    if(!p)return;
+    const z=clamp(p.z,0,this.model.stock.length);
+    this.rig.go({...this.rig.pose,x:0,z,y:1.961,range:8.158,tilt:.171});
+  }
+}

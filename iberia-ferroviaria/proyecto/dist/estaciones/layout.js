@@ -130,7 +130,7 @@ export function simulateTraffic(layout, options) {
       destination:String(r.destination||r.dest||r.name||'Destino'),
       delay:finite(r.delay,0)})).sort((a,b)=>(a.dep+a.delay)-(b.dep+b.delay));
   const usedUntil = new Map();
-  const tracks = layout.tracks.slice().sort((a,b)=>Number(a.n)-Number(b.n));
+  const tracks = layout.tracks.filter(t=>t.passenger!==false).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true}));
   for (let i=0;i<rows.length;i++){
     const r=rows[i];
     const local=/cercan|rodali|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);

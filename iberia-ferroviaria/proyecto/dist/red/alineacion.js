@@ -1,6 +1,7 @@
 // Planificación de una línea de viajeros. El problema horizontal usa estados
 // (sección, desplazamiento, rumbo) y el vertical (punto kilométrico, cota).
 // Todas las distancias internas de las dos optimizaciones están en metros.
+import {exposure} from './riesgos.js';
 import {RAD,clamp,distance,lengths,mix,pointAt,sampleEvery,thinPath} from './geo.js';
 
 const sq=x=>x*x;
@@ -30,7 +31,8 @@ function cell(ground,p){
 function leg(ground,a,b,norm){
   const len=distance(a,b)*1000;
   if(len<200)throw Error('Separa los puntos de paso al menos 200 m.');
-  const {radius,speed,grade}=norm;
+  const {radius,speed,grade,purpose='balanced',anchors=[],avoid=[]}=norm;
+  const direct=purpose==='time',gentle=purpose==='earth',town=purpose==='people';
   const fast=(speed-60)/290;
   const referenceStep=Math.max(ground.resolution?Math.min(450,ground.resolution*2.7):300, radius*.168, len/236);
   const n=clamp(Math.ceil(len/referenceStep),5,240),ds=len/n;
@@ -47,7 +49,7 @@ function leg(ground,a,b,norm){
   // comparten las mismas cotas, también al mover el control de velocidad.
   const cols=K*2-1;
   const height=new Float32Array((n*2+1)*cols);
-  const land=new Float32Array(height.length);
+  const land=new Float32Array(height.length),pull=new Float32Array(height.length);
   const widthAt=i=>Math.min(side,M*i,M*(n-i));
   for(let i=0;i<=2*n;i++){
     const extent=Math.ceil(widthAt(i*.5)*2);
@@ -55,7 +57,25 @@ function leg(ground,a,b,norm){
     for(let j=-extent;j<=extent;j++){
       const p=fromLocal(i*.5,j*.5*dl),k=i*cols+j+2*side;
       const [h,mask]=cell(ground,p);
-      height[k]=h;land[k]=landCost(mask,relief);
+      height[k]=h;
+      land[k]=landCost(mask,relief*(town?.32:gentle?1.32:1));
+      if(town){
+        for(const target of anchors){
+          const dt=(i/(2*n)-target.t)*len,off=j*.5*dl-target.d;
+          const width=clamp(len*.067,210,6300);
+          const deviation=(dt*dt+off*off*3.1)/sq(width);
+          if(deviation<18)pull[k]-=5.1*Math.exp(-deviation*.5);
+        }
+      }
+      if(avoid.length){
+        // Price the already occupied pass so alternatives find another saddle.
+        const width=clamp(len*.03,60,4600);
+        const t=i/(2*n),x=j*.5*dl;
+        for(const q of avoid){
+          const dx=(p[0]-q[0])*111195*Math.cos(q[1]*RAD),dy=(p[1]-q[1])*111195;
+          if(Math.abs(dx)+Math.abs(dy)<width*5)pull[k]+=2.6*Math.exp(-.6*(dx*dx+dy*dy)/sq(width));
+        }
+      }
     }
   }
   let prev=new Float64Array(F),curr=new Float64Array(F);
@@ -101,7 +121,9 @@ function leg(ground,a,b,norm){
         const l=lengths[h];
         // Las líneas rápidas sacrifican seguimiento de ladera a cambio de
         // radio, menor tiempo de viaje y menos cambios bruscos de rumbo.
-        const cost=l*(1+terrain+structure*(1.1-.68*fast))+(l-ds)*(.44+4.4*sq(fast));
+        const environment=direct?.085:gentle?3.75:town?.68:1;
+        const bend=direct?11:gentle?.2:town?.53:1;
+        const cost=l*(1+terrain+structure*(1.1-.68*fast)*environment)+(l-ds)*(.44+4.4*sq(fast))*bend+ds*pull[cell1];
         curr[right+h]=best+cost;
         links[i*F+right+h]=index;
       }
@@ -172,7 +194,7 @@ function relax(points,radius){
   }
   return spline(pts,5);
 }
-export function horizontal(ground,points,norm){
+export function horizontal(ground,points,norm,settings={}){
   if(points.length<2||points.length>14)throw Error('Indica los dos extremos y hasta doce puntos de paso.');
   for(const p of points){
     if(!Array.isArray(p)||!Number.isFinite(p[0]+p[1])||!ground.contains(p))throw Error('Elige los puntos de paso dentro de la región activa.');
@@ -180,7 +202,9 @@ export function horizontal(ground,points,norm){
   let path=[];
   for(let i=1;i<points.length;i++){
     if(i!==1)path.pop();
-    path.push(...leg(ground,points[i-1],points[i],norm));
+    const a=points[i-1],b=points[i];
+    const anchors=settings.purpose==='people'?settings.towns?.anchors(a,b)||[]:[];
+    path.push(...leg(ground,a,b,{...norm,...settings,anchors}));
   }
   path=relax(spline(path,5),norm.radius);
   // A single short corner can remain below design radius after several
@@ -363,4 +387,50 @@ export function design(ground,path,norm,remote=null){
 export function alignment(ground,points,options){
   const norm=standard(options);
   return design(ground,horizontal(ground,points,norm),norm);
+}
+
+export const ALTERNATIVES=[
+  {id:'balanced',name:'Equilibrada',color:'#f9a825',description:'Reparte el peso entre coste de obra y tiempo de viaje.'},
+  {id:'time',name:'Directa',color:'#16b9cf',description:'Busca el recorrido más corto sin relajar el radio de las curvas.'},
+  {id:'people',name:'De cercanía',color:'#ca648c',description:'Busca núcleos intermedios que admitan nuevas paradas.'},
+  {id:'earth',name:'De valle',color:'#57b88f',description:'Penaliza cambios de cota, desmontes y suelos urbanizados.'}
+];
+export function annotate(route,towns,purpose){
+  const area=towns?.catchment(route.pts)??{residents:0,places:0,radius:5,stops:[]};
+  const stops=area.stops.filter(s=>!route.structures.some(t=>s.km>=t.from-.15&&s.km<=t.to+.15));
+  route.catchment={...area,stops};
+  route.purpose=purpose;
+  const risk=exposure(route);
+  route.risk=risk.probability;
+  route.reserve=risk.reserve;
+  return route;
+}
+function collision(pts,previous,len){
+  const samples=sampleEvery(pts,Math.max(.03,len/14),14,14).pts;
+  const tolerance=clamp(len*.004,.02,.36);
+  for(const other of previous){
+    const fixed=sampleEvery(other.pts,Math.max(.03,len/14),14,14).pts;
+    const offsets=fixed.map((p,i)=>distance(p,samples[i]));
+    if(Math.max(...offsets)<tolerance*1.6){
+      return [fixed[4],fixed[7],fixed[10]];
+    }
+  }
+  return [];
+}
+export function solution(ground,points,options,towns,purpose,previous=[]){
+  const norm=standard(options),settings={purpose,towns};
+  let path=horizontal(ground,points,norm,settings);
+  const avoid=collision(path,previous,lengths(path).at(-1));
+  if(avoid.length){
+    const different=horizontal(ground,points,norm,{...settings,avoid});
+    if(minRadius(different)>=norm.radius*.98)path=different;
+  }
+  return {route:annotate(design(ground,path,norm),towns,purpose),path};
+}
+export function alternatives(ground,points,options,towns){
+  const out=[];
+  for(const variant of ALTERNATIVES){
+    out.push(solution(ground,points,options,towns,variant.id,out).route);
+  }
+  return out;
 }

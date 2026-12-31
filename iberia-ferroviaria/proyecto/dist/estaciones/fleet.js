@@ -1,7 +1,5 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
-import {clamp} from './layout.js';
-import {newLook} from './liveries.js';
 
 const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
 const reserve={av:['s103','s112','s106avlo','s104'],cer:['r465','s446'],md:['s449','r599'],ld:['s130','s120']};
@@ -49,7 +47,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9){
   }
   // With a sparse game timetable leave a few idle consists stabled as scale
   // references. They have no destination, time, real service ID or action.
-  const available=layout.tracks.filter(t=>layout.platforms.some(p=>
+  const available=layout.tracks.filter(t=>t.passenger!==false&&layout.platforms.some(p=>
     p.level===t.level&&p.tracks.includes(t.n)));
   const target=Math.min(limit,Math.ceil(available.length*.34));
   if(staged.length<target){
@@ -83,12 +81,14 @@ function freeTrain(group,look) {
 }
 
 export class Fleet {
-  constructor(layout,look){
+  constructor(layout,look,extra={}){
+    this.cargarTren=extra.cargarTren;this.disposed=false;this.pending=new Set();
     this.layout=layout;this.look=look;this.items=[];this.used=new Set();
     this.group=new T.Group();this.group.name='Material rodante';
     this.capacity=look.detailed?9:5;
   }
   update(traffic,options){
+    this.date=options.date;
     const next=stageTrains(this.layout,traffic,options.minute,options.date,this.capacity);
     const existing=new Map(this.items.map(item=>[item.key,item]));
     for(const entry of next){
@@ -126,6 +126,7 @@ export class Fleet {
   }
   promote(selected){
     if(!selected)return;
+    this.loadDetail(selected);
     const level=this.look.detailed?2:1;
     if(selected.group.userData.quality>=level)return;
     const object=makeTrain(this.look,selected.stock,level);
@@ -135,6 +136,24 @@ export class Fleet {
     this.group.add(object);
     freeTrain(selected.group,this.look);
     selected.group=object;
+  }
+  async loadDetail(selected){
+    if(!this.cargarTren||selected.group.userData.addon||this.pending.has(selected.key))return;
+    const {key,stock,row}=selected;
+    this.pending.add(key);
+    try{
+      const group=await this.cargarTren({modelo:stock.v.model,producto:row.product,
+        fecha:this.date,coches:stock.count,calidad:2,look:this.look});
+      if(!group?.isObject3D)return;
+      const item=this.items.find(t=>t.key===key);
+      if(!item||this.disposed){freeTrain(group,this.look);return}
+      group.position.copy(item.group.position);group.visible=item.group.visible;
+      group.userData.entry=item;group.userData.addon=true;group.userData.quality=2;
+      this.group.add(group);freeTrain(item.group,this.look);
+      item.group=group;
+      this.look.invalidate();
+    }catch{ /* The procedural mesh stays on screen. */ }
+    finally{this.pending.delete(key)}
   }
   tick(seconds){
     let active=false;
@@ -150,6 +169,7 @@ export class Fleet {
     return active;
   }
   dispose(){
+    this.disposed=true;
     for(const item of this.items)freeTrain(item.group,this.look);
     this.items=[];
     this.used.clear();
