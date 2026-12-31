@@ -72,8 +72,9 @@ def compone(c, cie, C, P, b, f, W, H, via=None, sol=None):
     d = rayos(b, W, H); d /= np.linalg.norm(d, axis=-1, keepdims=True); C = alfa(C.copy()); x = C[..., :3]; A = np.clip(C[..., 3:], 0, 1)
     L = np.linalg.norm(P - b[0], axis=-1); L = np.where(np.isfinite(L), L, 0); pano, _ = c.cielo_pano(); h, w = pano.shape[:2]; ph = np.arctan2(d[..., 0], d[..., 2]) / (2 * math.pi) % 1
     hor = gaussian_filter(pano[int(h * .47):int(h * .492)].mean(0), (60, 0), mode='wrap')[(ph * w).astype(int) % w] * KSOL; k = (1 - np.exp(-np.maximum(L - 60, 0) / c.c.get('vis', 5200)))[..., None]
+    x = x * (1 - k) + hor * k * A                            # el aire va detrás de la gente, que está cerca
     if via and via.hay: Y, S = via.en(f, P, b, sol, W, H); x = x * S * (1 - Y[..., 3:]) + Y[..., :3]; A = A + (1 - A) * Y[..., 3:]
-    x = x * (1 - k) + hor * k * A; hay = A.min() < .999
+    hay = A.min() < .999
     if hay: x = x + (1 - A) * cie.en(d, f)
     return x
 

@@ -17,3 +17,6 @@ CLIPS = {
     'delicias-anden': dict(est='04040', hora=10.4, ojo=[(-20.4, 1.6, -30), (-20.2, 1.6, -22)], mira=[(-14, 5.6, 40), (-14, 5.8, 48)], fov=50, paso=1, seg=6, suelo=-.3, tren=dict(serie='s103', x=-13.2, z=26, v=-14, a=2.4)),
     'chamartin-av': dict(est='17000', hora=18.6, ojo=[(-17.6, 1.7, -206), (-17.9, 1.75, -200)], mira=[(-31, 2.6, -165), (-31, 2.8, -160)], fov=30, seg=6, suelo=-.9, tren=dict(serie='s103', x=-25.4, z=-120, v=-11, a=0), gente=dict(fuera=[(-29.5, -18.4)])),
 }
+# Bajo techo no hay neblina de lejanía: si se pone, el cielo se cuela en el fondo de la sala.
+for _n in ('sants-vestibulo', 'sorolla-vestibulo', 'sorolla-banco', 'franca-vestibulo', 'nord-vestibulo', 'abando-vidriera', 'delicias-nave', 'delicias-anden'):
+    CLIPS[_n].setdefault('vis', 4e5)
