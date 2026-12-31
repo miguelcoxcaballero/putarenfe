@@ -5,11 +5,12 @@ import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
 import {file,unproject,clamp,coordinates,distance} from './geo.js';
 import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
-import {board,serviceDepartures} from './circulacion.js';
+import {board,serviceDepartures,tablonDelDia} from './circulacion.js';
 import {productName,STOCK,trainColor} from './material.js';
 import {stationSnapshot,assumeStation,manageStation} from './terminales.js';
 import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
+import {juntaDia} from '../complementos/pantallas/dia.js';
 import * as S from '../complementos/estacion-viva/index.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial} from './ui.js';
 
@@ -149,12 +150,13 @@ function platforms(g,id,data){
 }
 function boardData(g,id){
   const {s,cat,sim}=g,data=board(cat,sim,id,s.date,s.minute);
-  const trains=data.departures.filter(t=>!t.last&&t.dep+(t.delay||0)>=Math.floor(s.minute)).slice(0,7);
-  if(!trains.length)return null;
   const via=platforms(g,id,data);
-  const filas=trains.map(t=>({...t,platform:via?.get(String(t.id)+'@'+Math.round(t.dep))||''}));
+  // Los próximos llevan la vía del reparto. El resto del día se ve al desplazar la pantalla.
+  const cerca=data.departures.map(t=>({...t,key:t.id+'@'+Math.round(t.dep),platform:via?.get(String(t.id)+'@'+Math.round(t.dep))||''}));
+  const {filas,inicio}=juntaDia(tablonDelDia(cat,sim,id,s.date,s.minute),cerca,s.minute);
+  if(!filas.length)return null;
   const buttons=filas.map(t=>`<button type="button" data-do="trip" data-id="${esc(t.id)}" aria-label="${esc([clock(t.dep),t.destination,t.product+' '+t.number,t.platform&&'vía '+t.platform,t.delay>0&&'retraso de '+Math.round(t.delay)+' minutos'].filter(Boolean).join(', '))}"></button>`).join('');
-  return {data,buttons,options:{modo:'salidas',filas,fecha:s.date,minuto:s.minute,reloj:()=>g.s.minute}};
+  return {data,buttons,options:{modo:'salidas',filas,inicio,visibles:Math.min(7,filas.length),fecha:s.date,minuto:s.minute,reloj:()=>g.s.minute}};
 }
 function refreshBoard(g){
   const box=$('#live-departures');
@@ -166,7 +168,7 @@ function stopBoard(g,id,q=boardData(g,id)){
   if(!q)return '';
   return `<div>${sub('Próximas salidas',btn('schedules','Ver horario','clock-3',id,'ghost tiny'))}
     ${tableroHTML(q.options,q.buttons)}
-    <small class="smallprint">${q.data.source==='scheduled'?'Horario de referencia · '+date(q.data.reference):'Servicios de tu partida'}</small>
+    <small class="smallprint">${q.data.source==='scheduled'?'Horario de referencia, ':'Tus trenes y el horario de referencia, '}${date(q.data.reference)}</small>
     </div>`;
 }
 function weatherRow(g,n){
@@ -357,7 +359,8 @@ export async function visit(g,id,mode='home',train=null){
       mount.addEventListener('click',e=>{
         const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
       },true);
-      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,lengua:lenguaDe(g.cat,station),getBoard,...data});
+      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,lengua:lenguaDe(g.cat,station),getBoard,
+        getDia:(iso,m,llegadas)=>tablonDelDia(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data});
       if(view===g.viewer)await view.api?.ready;
       if(view===g.viewer){
         mount.classList.remove('arriving');stage.done();

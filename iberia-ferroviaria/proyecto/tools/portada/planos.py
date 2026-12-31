@@ -22,6 +22,6 @@ for _n in ('sants-vestibulo', 'sorolla-vestibulo', 'sorolla-banco', 'franca-vest
     CLIPS[_n].setdefault('vis', 4e5)
 # Veinte segundos en Full HD y sin prisa: la cámara va a medio metro por segundo como mucho.
 for _c in CLIPS.values():
-    _c.setdefault('seg', 20); _c.setdefault('fps', 24); _c.setdefault('tam', (1920, 1080)); _c.setdefault('claves', 6); _c.setdefault('muestras', 18); _c.setdefault('cielo_tam', (1440, 810))
+    _c.setdefault('seg', 20); _c.setdefault('fps', 24); _c.setdefault('tam', (1920, 1080)); _c.setdefault('claves', 6); _c.setdefault('muestras', 12); _c.setdefault('cielo_tam', (1440, 810))
     if _c.get('paso'): _c['paso'], _c['cadencia'] = .4, .9
-CLIPS['sants-vestibulo']['tramo'] = (.1, .62); CLIPS['sorolla-vestibulo']['tramo'] = (.05, .7)
+CLIPS['sants-vestibulo']['tramo'] = (.37, .87); CLIPS['sorolla-vestibulo']['tramo'] = (.05, .7)

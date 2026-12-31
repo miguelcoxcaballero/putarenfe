@@ -96,7 +96,13 @@ class Viajeros:
     def corre(s, d):
         """Alarga cada silueta hacia los lados, más cuanto más cerca pasa, para que un instante enlace con el siguiente."""
         from scipy.ndimage import gaussian_filter1d
-        C = np.nan_to_num(d['C'].astype('f4')); k = s.c.W / 1280; L = np.where(C[..., 3] > .01, np.nan_to_num(d['L'], posinf=60), 60); ll = -maximum_filter(-L, (3, int(41 * k))); sg = np.clip(s.paso * 9 / ll, 0, 4.5) * k; R = C; ant = 0
+        C = np.nan_to_num(d['C'].astype('f4')); k = s.c.W / 1280; L = np.where(C[..., 3] > .01, np.nan_to_num(d['L'], posinf=60), 60)
+        n = int(d.get('esc', 1))
+        if n > 1:                                             # la gente se traza a menor tamaño: va emborronada
+            from scipy.ndimage import zoom
+            h, w = L.shape; d['caja'] = d['caja'] * n; C = np.stack([zoom(C[..., i], n, order=1, grid_mode=True, mode='nearest') for i in range(4)], -1); L = np.repeat(np.repeat(L, n, 0), n, 1)
+            y0, y1, x0, x1 = d['caja']; d['caja'] = np.array([y0, min(y1, s.c.H), x0, min(x1, s.c.W)]); C = C[:d['caja'][1] - y0, :d['caja'][3] - x0]; L = L[:C.shape[0], :C.shape[1]]
+        ll = -maximum_filter(-L, (3, int(41 * k))); sg = np.clip(s.paso * 9 / ll, 0, 4.5) * k; R = C; ant = 0
         for q in (1.2 * k, 2.4 * k, 4.8 * k): B = gaussian_filter1d(C, q, axis=1, truncate=2.5); R = R + (B - R) * np.clip((sg - ant) / (q - ant), 0, 1)[..., None]; ant = q
         d['C'] = R; d['L'] = ll; return d
 
@@ -154,7 +160,8 @@ def monta(c, ini=0, fin=None):
                 # Vale si alguno de los píxeles vecinos de la clave ve ese mismo punto.
                 for a, e in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
                     Q = Pk[np.clip(iw + e, 0, H - 1), np.clip(iu + a, 0, W - 1)]; dq = np.linalg.norm(Q - X, axis=-1); dq = np.where(np.isfinite(dq), np.where(cielo, 9, dq / (.012 + .006 * L)), np.where(cielo, 0, 9)); err = np.minimum(err, dq)
-                w0 = np.clip(1.6 - err, 0, 1) * den_; w0 = w0 * (max(1e-3, 1 - abs(f - k) / (K[1] - K[0])) if i in cerca else 1e-3); num += bicubico(C, u, w).astype('f4') * w0[..., None]; den += w0[..., None].astype('f4')
+                m = .16 * W; bo = np.clip(np.minimum(np.minimum(u, W - 1 - u), np.minimum(w, H - 1 - w)) / m, 0, 1); w0 = np.clip(1.6 - err, 0, 1) * den_ * (bo * bo * (3 - 2 * bo) + 2e-3);   # los bordes de cada clave se funden, sin costuras
+                w0 = w0 * (max(1e-3, 1 - abs(f - k) / (K[1] - K[0])) if i in cerca else 1e-3); num += bicubico(C, u, w).astype('f4') * w0[..., None]; den += w0[..., None].astype('f4')
             if (den > 1e-4).mean() > .9995: break
         mal = den[..., 0] < 1e-4; x = num / np.maximum(den, 1e-6)
         if mal.any():

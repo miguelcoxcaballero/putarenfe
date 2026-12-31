@@ -1,8 +1,9 @@
-import {esc,clock,preciseTime,localDate,upcoming,upcomingArrivals,arrivalAt,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
+import {esc,clock,preciseTime,localDate,arrivalAt,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 import {locator} from './local-map.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
+import {juntaDia,filasQueCaben} from '../complementos/pantallas/dia.js';
 
 const css=new URL('./viewer.css',import.meta.url);
 const atlas=new URL('./textures/sources.json',import.meta.url);
@@ -698,32 +699,42 @@ export function createShell(root,route,studio,signal){
     const index=rows.indexOf(r),place=arrivals?r.origin||'Sin origen indicado':r.destination;
     const here=model?.fleet?.items.some(i=>i.inScene&&i.row.key===r.key);
     const label=[clock(arrivals?r.arrival:r.dep),displayedProduct(r.product,options.date)+' '+(r.number||''),(arrivals?'desde ':'a ')+place,
-      r.platform&&'vía '+r.platform,r.delay>0&&'retraso de '+Math.round(r.delay)+' minutos',here?'ver el tren':'reproducir'].filter(Boolean).join(', ');
-    return `<button type="button" data-action="${here?'see-row':r.track?'replay-start':'departure'}" data-id="${esc(r.key)}" data-index="${index}" aria-label="${esc(label)}" title="${here?'Ver el tren':'Reproducir'}"></button>`;
+      r.platform&&'vía '+r.platform,r.delay>0&&'retraso de '+Math.round(r.delay)+' minutos',here?'ver el tren':index<0?'ver el viaje':'reproducir'].filter(Boolean).join(', ');
+    return `<button type="button" data-action="${here?'see-row':r.track?'replay-start':'departure'}" data-id="${esc(r.key)}" data-index="${index}" aria-label="${esc(label)}" title="${here?'Ver el tren':index<0?'Ver el viaje':'Reproducir'}"></button>`;
   }
-  const boardOptions=list=>({modo:arrivals?'llegadas':'salidas',ancha:true,filas:list,estacion:layout?.name||'',fecha:options.date,minuto:options.minute,reloj:()=>options.minute});
-  const boardRows=()=>(arrivals?upcomingArrivals:upcoming)(rows,options.minute,innerHeight<560?4:7);
-  const boardKey=()=>[arrivals,!!options.visiting,options.reference,options.source,
-    ...boardRows().map(r=>[r.key,r.delay,r.platform,r.destination,r.origin,r.arrival,rows.indexOf(r)].join(':'))].join('|');
+  const boardOptions=({filas,inicio})=>({modo:arrivals?'llegadas':'salidas',ancha:true,filas,inicio,visibles:Math.min(filas.length,boardFit()),estacion:layout?.name||'',fecha:options.date,minuto:options.minute,reloj:()=>options.minute});
+  let dayRows={filas:[],inicio:0};
+  const boardFit=()=>filasQueCaben(Math.min(920,innerWidth-44),(root.host?.clientHeight||innerHeight)-(innerWidth<720?330:285));
+  // El día entero: los trenes de esta franja con su vía y los demás según el horario.
+  function boardRows(){
+    let dia=[];
+    try{dia=options.getDia?.(options.date,options.minute,arrivals)||[]}
+    catch(error){options.onExtensionIssue?.('horarios',error)}
+    return dayRows=juntaDia(dia,rows,options.minute,arrivals);
+  }
+  const boardKey=(q=boardRows())=>[arrivals,!!options.visiting,options.reference,options.source,options.date,q.filas.length,q.inicio,
+    ...rows.map((r,i)=>[r.key,r.delay,r.platform,r.track?1:0].join(':'))].join('|');
+  drawer.addEventListener('rueda',e=>{const b=drawer.querySelector('.board-now');if(b)b.hidden=e.detail.ahora});
   function redrawBoard(){
     const list=boardRows(),tabs=[...drawer.querySelectorAll('.board-tabs button')];
-    if(list.length&&tabs.length&&tabs[1].ariaPressed===String(arrivals)&&
-      actualizaTablero(drawer.querySelector('.drawer-body'),boardOptions(list),list.map(boardButton).join(''))){lastSchedule=boardKey();return}
+    if(list.filas.length&&tabs.length&&tabs[1].ariaPressed===String(arrivals)&&
+      actualizaTablero(drawer.querySelector('.drawer-body'),boardOptions(list),list.filas.map(boardButton).join(''))){lastSchedule=boardKey(list);return}
     const target=root.activeElement?.dataset.action;
     drawer.innerHTML=schedule();
     if(target&&target.startsWith('board-'))drawer.querySelector('[data-action="'+target+'"]')?.focus({preventScroll:true});
   }
   function schedule(){
     const list=boardRows();
-    lastSchedule=boardKey();
+    lastSchedule=boardKey(list);
     return `<div class="drawer-header board-head">
       <div class="board-tabs" role="group" aria-label="Panel de horarios">
         ${btn('board-departures','Ver salidas','','Salidas','',`aria-pressed="${!arrivals}"`)}
         ${btn('board-arrivals','Ver llegadas','','Llegadas','',`aria-pressed="${arrivals}"`)}
+        ${btn('board-now','Volver al próximo tren','','Ahora','board-now','hidden')}
       </div>${small('dismiss','Cerrar pantalla','close')}</div>
       <div class="drawer-body">
-      ${list.length?tableroHTML(boardOptions(list),list.map(boardButton).join('')):
-        '<p>No hay '+(arrivals?'llegadas':'salidas')+' previstas en este tramo horario.</p>'}
+      ${list.filas.length?tableroHTML(boardOptions(list),list.filas.map(boardButton).join('')):
+        '<p>No hay '+(arrivals?'llegadas':'salidas')+' previstas hoy.</p>'}
       ${typeof options.onAction==='function'?`<div class="board-actions">${btn('timetable','Ver todos los horarios','timetable','Todos los horarios')}${btn('new-service','Crear una línea desde esta estación','new','Nueva línea')}</div>`:''}</div>`;
   }
   function dimensions(points){
@@ -1035,6 +1046,7 @@ export function createShell(root,route,studio,signal){
     }
     if(a==='dismiss')return dismiss();
     if(a==='unpick')return pick(null);
+    if(a==='board-now'){drawer.querySelector('tablero-estacion')?.ahora?.();return}
     if(a==='board-arrivals'||a==='board-departures'){
       arrivals=a==='board-arrivals';redrawBoard();return;
     }
@@ -1103,7 +1115,7 @@ export function createShell(root,route,studio,signal){
       if(layout.id!==id)route(a,id);dismiss();return;
     }
     if(a==='departure'||a==='see-row'){
-      const row=rows[Number(index)];if(!row)return;
+      const row=rows[Number(index)]||dayRows.filas.find(r=>r.key===id);if(!row)return;
       if(a==='departure'&&options.onSelectTrain&&row.id!==undefined)route('select-train',row.id);
       else {
         dismiss();focus('train',{train:row.key,track:row.platform});

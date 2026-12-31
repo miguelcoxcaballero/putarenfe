@@ -968,6 +968,10 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .drawer tablero-estacion { display:block; position:relative; overflow:hidden; aspect-ratio:820/calc(80*(var(--filas) + 1)); background:#102341; border-radius:3px }
 .drawer tablero-estacion canvas { position:absolute; inset:0; width:100%; height:100% }
 .drawer tablero-estacion>div { position:absolute; inset:0; display:grid; grid-auto-rows:1fr; padding-top:calc(100%*80/820) }
+.drawer tablero-estacion>.rueda { display:block; inset:calc(100%/(var(--filas) + 1)) 0 0; padding:0; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#5fe0af99 transparent }
+.drawer tablero-estacion .filas { height:calc(100%*var(--total)/var(--filas)); display:grid; grid-auto-rows:1fr }
+.board-head .board-tabs .board-now { color:#5fe0af }
+.board-head .board-tabs .board-now[hidden] { display:none }
 .drawer tablero-estacion button { display:block; width:100%; height:auto; min-height:0; padding:0; background:none; border-radius:0 }
 .drawer tablero-estacion button:hover { background:#ffffff14 }
 .drawer tablero-estacion button:focus-visible { outline:2px solid #5fe0af; outline-offset:-2px }

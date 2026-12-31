@@ -174,6 +174,27 @@ export function board(cat,sim,station,day,minute,which='auto'){
   return {...base,departures:mezcla(departures,rivalCalls(cat,sim,station,day,minute,false),'dep'),
     arrivals:mezcla(arrivals,rivalCalls(cat,sim,station,day,minute,true),'arrival')};
 }
+// Todas las salidas o llegadas del día, hasta la madrugada siguiente. Se guarda media hora de juego.
+const dias=new Map();
+export function tablonDelDia(cat,sim,id,day,minute,which='auto',llegadas=false){
+  const k=[id,day,which,llegadas].join('|'),tramo=Math.floor(minute/30),q=dias.get(k);
+  if(q&&q.tramo===tramo&&q.sim===sim)return q.filas;
+  const campo=llegadas?'arrival':'dep';
+  const propios=sim&&which!=='real'?(llegadas?serviceArrivals:serviceDepartures)(sim,id,0,1e4,true,day).map(t=>conVia(sim,t)):[];
+  const base=conHorario(propios,(llegadas?publishedArrivals:publishedDepartures)(cat,id,day,28,1e4),llegadas);
+  const filas=base.concat(rivalCalls(cat,sim,id,day,28,llegadas)).filter(t=>t[campo]>=0&&t[campo]<1620);
+  if(dias.size>7)dias.delete(dias.keys().next().value);
+  dias.set(k,{tramo,sim,filas});
+  return filas;
+}
+// Tus trenes circulan junto a los del horario. Si uno tuyo cubre el mismo viaje a la misma
+// hora, sustituye al publicado: así no aparece dos veces.
+export function conHorario(propios,horario,llegadas){
+  if(!propios.length)return horario;
+  const campo=llegadas?'arrival':'dep',lugar=llegadas?'origin':'destination',por=new Map();
+  for(const t of propios){const k=t[lugar];if(!por.has(k))por.set(k,[]);por.get(k).push(t[campo])}
+  return propios.concat(horario.filter(t=>!por.get(t[lugar])?.some(h=>Math.abs(h-t[campo])<=10))).sort((a,b)=>a[campo]-b[campo]);
+}
 function conVia(sim,t){
   const via=t.day===sim?.s.date&&sim.slots?.byTrain.get(t.id)?.via?.[t.station];
   return via?{...t,platform:via}:t;
@@ -183,10 +204,13 @@ function boardBase(cat,sim,station,day,minute,which='auto'){
     const from=Math.floor(minute)-28;
     const departures=serviceDepartures(sim,station,from,62,true,day);
     const arrivals=serviceArrivals(sim,station,from,62,true,day);
+    if(which==='own')return {departures,arrivals,source:'simulated',reference:day};
     const nearby=(t,event)=>t[event]+t.delay>=minute-9&&t[event]+t.delay<=minute+156;
-    if(which==='own'||departures.some(t=>nearby(t,'dep'))||arrivals.some(t=>nearby(t,'arrival'))){
-      return {departures,arrivals,source:'simulated',reference:day};
-    }
+    const reference=cat.feed.dates[referenceDay(day,cat.feed)];
+    if(departures.length||arrivals.length)return {
+      departures:conHorario(departures,publishedDepartures(cat,station,day,minute,62),false).slice(0,80),
+      arrivals:conHorario(arrivals,publishedArrivals(cat,station,day,minute,62),true).slice(0,80),
+      source:departures.some(t=>nearby(t,'dep'))||arrivals.some(t=>nearby(t,'arrival'))?'simulated':'scheduled',reference};
   }
   const departures=publishedDepartures(cat,station,day,minute,62);
   const arrivals=publishedArrivals(cat,station,day,minute,62);

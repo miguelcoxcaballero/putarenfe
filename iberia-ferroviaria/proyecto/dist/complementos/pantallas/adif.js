@@ -129,7 +129,7 @@ export function placa(g,x,y,w,h,r,fecha){
 
 // Filas: {dep, arrival, delay, destination, origin, product, number, platform, line, local, stops}
 // `minuto` con decimales; `t` en milisegundos mueve los textos. Sin `t`, todo quieto.
-export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta}={}){
+export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta,desde=0,ahora=0}={}){
   const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';
   g.fillStyle=c.vacio;g.fillRect(0,0,A,H/u);
@@ -158,12 +158,16 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
     if(dos.length)justo(g,dos.join(' '),xe,base+32,w);
   }
   const pw=136,xv=A-54,xn=compacta?0:A-112,xp=compacta?A-110-pw:xn-74-12-pw;
-  for(let i=0;i<n;i++){
-    const r=filas[i],y=h*(i+1);
+  // `desde` admite decimales: las filas pasan por debajo de la cabecera al desplazarse.
+  const d0=Math.floor(desde),resto=desde-d0;
+  if(resto){g.beginPath();g.rect(0,h,A,H/u-h);g.clip()}
+  for(let v=0;v<n+(resto?1:0);v++){
+    const i=d0+v,r=filas[i],y=h*(v+1-resto);
     if(!r)continue;
-    g.fillStyle=i%2?c.b:c.a;g.fillRect(0,y,A,h+.5);
+    g.globalAlpha=1;g.fillStyle=i%2?c.b:c.a;g.fillRect(0,y,A,h+.5);
+    if(i<ahora)g.globalAlpha=.45;
     const b=y+y0+39,b2=y+y0+70,at=llega?r.arrival:r.dep,tarde=Math.round(r.delay||0),f=cuenta?cuenta(r):at+tarde-minuto;
-    g.save();if(t!=null&&f<=3&&f>-3)g.globalAlpha=parpadeo(t);
+    g.save();if(t!=null&&f<=3&&f>-3&&i>=ahora)g.globalAlpha=parpadeo(t);
     g.fillStyle=c.texto;g.textAlign='left';pon(g,500,41);g.fillText(hora(at),22,b);
     if(tarde>0){g.fillStyle=c.aviso;pon(g,500,27);g.fillText(hora(at+tarde),22,b2)}
     g.restore();
@@ -249,14 +253,20 @@ const datos=new Map();let serie=0;
 // Cambia los trenes sin rehacer el lienzo, para que los textos no salten.
 export function actualizaTablero(caja,opciones,botones){
   const el=caja?.querySelector('tablero-estacion');if(!el?.o)return false;
-  el.o=opciones;el.style.setProperty('--filas',opciones.filas.length);
-  const d=el.querySelector('div'),foco=d.contains(document.activeElement)?document.activeElement.dataset.id:null;
-  if(d.innerHTML!==botones){d.innerHTML=botones;if(foco)[...d.children].find(b=>b.dataset.id===foco)?.focus({preventScroll:true})}
+  const rueda=!!opciones.visibles;if(rueda!==!!el.rueda)return false;
+  const arriba=rueda&&el.o.filas[Math.round(el.desde())]?.key;
+  el.o=opciones;el.style.setProperty('--filas',opciones.visibles||opciones.filas.length);
+  if(rueda)el.style.setProperty('--total',opciones.filas.length);
+  const d=el.querySelector(rueda?'.filas':'div'),foco=d.contains(document.activeElement)?document.activeElement.dataset.id:null;
+  if(el.botones!==botones){el.botones=botones;d.innerHTML=botones;if(foco)[...d.children].find(b=>b.dataset.id===foco)?.focus({preventScroll:true})}
+  if(rueda)el.coloca(arriba);
   return true;
 }
 export function tableroHTML(opciones,botones=''){
   const id='t'+(++serie);datos.set(id,opciones);
   if(datos.size>12)datos.delete(datos.keys().next().value);
+  // Con `visibles` el tablero es una rueda: caben esas filas y el resto del día se desplaza.
+  if(opciones.visibles)return `<tablero-estacion data-tablero="${id}" style="--filas:${opciones.visibles};--total:${opciones.filas.length}"><canvas aria-hidden="true"></canvas><div class="rueda" tabindex="-1"><div class="filas">${botones}</div></div></tablero-estacion>`;
   return `<tablero-estacion data-tablero="${id}" style="--filas:${opciones.filas.length}"><canvas aria-hidden="true"></canvas><div>${botones}</div></tablero-estacion>`;
 }
 if(typeof customElements!=='undefined'&&!customElements.get('tablero-estacion')){
@@ -265,20 +275,47 @@ if(typeof customElements!=='undefined'&&!customElements.get('tablero-estacion'))
     connectedCallback(){
       this.o=datos.get(this.dataset.tablero);if(!this.o)return;
       this.cv=this.querySelector('canvas');this.ultimo=-1e9;
+      this.rueda=this.querySelector('.rueda');this.sigue=true;this.y=-1;
+      if(this.rueda){
+        this.rueda.addEventListener('scroll',()=>{
+          const s=Math.abs(this.desde()-this.meta())<.6;if(s===this.sigue)return;
+          this.sigue=s;this.dispatchEvent(new CustomEvent('rueda',{bubbles:true,composed:true,detail:{ahora:s}}));
+        },{passive:true});
+      }
       const paso=t=>{
         if(!this.isConnected)return;this.raf=requestAnimationFrame(paso);
-        if(document.hidden||t-this.ultimo<(quieto.matches?1000:33))return;
+        if(this.rueda&&!this.puesta&&this.rueda.clientHeight){this.puesta=true;this.ahora(false)}
+        const y=this.rueda?this.rueda.scrollTop:0,corre=y!==this.y;
+        if(document.hidden||!corre&&t-this.ultimo<(quieto.matches?1000:33))return;
+        this.y=y;
         this.ultimo=t;this.pinta(quieto.matches?null:performance.now());
       };
       this.raf=requestAnimationFrame(paso);cargaLetra();
     }
     disconnectedCallback(){cancelAnimationFrame(this.raf)}
+    // Fila que asoma arriba, con decimales, y la que toca enseñar ahora.
+    paso(){return this.rueda.scrollHeight/Math.max(1,this.o.filas.length)}
+    desde(){return this.rueda?this.rueda.scrollTop/Math.max(1,this.paso()):0}
+    meta(){return Math.max(0,Math.min(this.o.inicio||0,this.o.filas.length-this.o.visibles))}
+    ahora(suave=true){
+      if(!this.rueda)return;
+      const p=this.paso(),y=this.meta()*p,lejos=y-this.rueda.scrollTop,max=this.rueda.clientHeight*1.5;
+      // Desde lejos salta casi hasta allí y llega frenando, sin recorrer cientos de filas.
+      if(Math.abs(lejos)>max)this.rueda.scrollTop=y-Math.sign(lejos)*max;
+      this.rueda.scrollTo({top:y,behavior:suave&&!quieto.matches?'smooth':'instant'});
+    }
+    // Si se estaba mirando el próximo tren, avanza con él. Si no, no se mueve lo que se lee.
+    coloca(clave){
+      if(this.sigue){if(Math.abs(this.desde()-this.meta())>.02)this.ahora();return}
+      const i=clave?this.o.filas.findIndex(r=>r.key===clave):-1,ahora=Math.round(this.desde());
+      if(i>=0&&i!==ahora)this.rueda.scrollTop+=(i-ahora)*this.paso();
+    }
     pinta(t){
       const w=this.clientWidth,h=this.clientHeight;if(!w||!h)return;
       const d=Math.min(3,Math.max(1.5,devicePixelRatio||1)),W=Math.round(w*d),H=Math.round(h*d);
       if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}
       const o=this.o;
-      tablero(this.cv.getContext('2d'),W,H,{...o,minuto:o.reloj?o.reloj():o.minuto,t,compacta:!(o.ancha&&w>640)});
+      tablero(this.cv.getContext('2d'),W,H,{...o,minuto:o.reloj?o.reloj():o.minuto,t,desde:this.desde(),ahora:o.visibles?o.inicio:0,compacta:!(o.ancha&&w>640)});
     }
   });
 }

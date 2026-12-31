@@ -216,9 +216,14 @@ def claves(clip, solo=None, tam=None, muestras=None, hilos=4, con=False):
         T = time.time(); coloca(clip, f); con and G.en(f); s = f'{clip.dir}/' + ('p' if tam else 'k') + f'{f:03d}'; e.render.filepath = s + '-.exr'; bpy.ops.render.render(write_still=True); os.replace(s + '-.exr', s + '.exr'); print(clip.n, 'clave', f, round(time.time() - T, 1), 's', flush=True)
 
 
+def turno(fs):
+    """PARTE=i/n reparte los fotogramas entre n procesos."""
+    i, n = map(int, os.environ.get('PARTE', '0/1').split('/')); return fs[i::n]
+
+
 def pasos(clip, hilos=4):
     import bpy, ver_est as ve
-    fs = [f for f in range(clip.N) if not os.path.exists(f'{clip.dir}/g{f:03d}.npz')]
+    fs = [f for f in turno(list(range(clip.N))) if not os.path.exists(f'{clip.dir}/g{f:03d}.npz')]
     if not fs: return
     e = monta(clip, False); ve.motor(clip.W, clip.H, 1, hilos, 0); e.cycles.use_denoising = False; e.cycles.use_adaptive_sampling = False; e.cycles.transparent_max_bounces = 16; pases(e, False); e.world = None
     e.view_layers[0].use_pass_diffuse_direct = True; e.cycles.max_bounces = 1
@@ -235,26 +240,27 @@ PASO_GENTE = 3
 
 
 def gente(clip, hilos=4, paso=PASO_GENTE):
-    """Los viajeros solos, con la luz de la estación, cada tres fotogramas. Guarda además sus sombras y dónde pisan."""
+    """Los viajeros solos, con la luz de la estación, cada tres fotogramas y a media resolución. Guarda además sus sombras y dónde pisan."""
     import bpy, ver_est as ve, taller_est as t; from gente import Gente
     if clip.c.get('gente') == 0: return
-    fs = [f for f in range(0, clip.N + paso, paso) if not os.path.exists(f'{clip.dir}/v{f:03d}.npz')]
+    fs = [f for f in turno(list(range(0, clip.N + paso, paso))) if not os.path.exists(f'{clip.dir}/v{f:03d}.npz')]
     if not fs: return
     e = monta(clip); bpy.context.view_layer.update(); G = Gente(bpy, t, clip)
     for o in bpy.data.objects:
         if o.type == 'MESH' and not o.name.startswith('viajero'): o.visible_camera = False
-    ve.motor(clip.W, clip.H, clip.c.get('muestras_gente', 5), hilos, 3); e.cycles.use_adaptive_sampling = False; pases(e, True); el, az, _ = clip.sol(); ds = ve.direccion_sol(el, az + t.E.rumbo)
+    esc = 2; ve.motor(clip.W // esc, clip.H // esc, clip.c.get('muestras_gente', 6), hilos, 3); e.cycles.use_adaptive_sampling = False; pases(e, True); el, az, _ = clip.sol(); ds = ve.direccion_sol(el, az + t.E.rumbo)
     for f in fs:
         T = time.time(); g = min(f, clip.N - 1); coloca(clip, g); pies = G.en(g); s = f'{clip.dir}/v{f:03d}'; e.render.filepath = s + '.exr'; bpy.ops.render.render(write_still=True); C, P, i = canales(lee(s + '.exr')); o = clip.base(g)[0]; m = np.argwhere(C[..., 3] > .01); q = G.sombra(ds) or {}
-        y0, x0 = m.min(0) if len(m) else (0, 0); y1, x1 = m.max(0) + 1 if len(m) else (1, 1); np.savez_compressed(s + '-.npz', caja=np.array([y0, y1, x0, x1]), C=C[y0:y1, x0:x1].astype('f2'), L=np.linalg.norm(P - o, axis=-1)[y0:y1, x0:x1].astype('f4'), pies=pies, **{'s_' + k: v if k != 'g' else (v * 255).astype('u1') for k, v in q.items()}); os.replace(s + '-.npz', s + '.npz'); os.remove(s + '.exr')
+        y0, x0 = m.min(0) if len(m) else (0, 0); y1, x1 = m.max(0) + 1 if len(m) else (1, 1); np.savez_compressed(s + '-.npz', esc=esc, caja=np.array([y0, y1, x0, x1]), C=C[y0:y1, x0:x1].astype('f2'), L=np.linalg.norm(P - o, axis=-1)[y0:y1, x0:x1].astype('f4'), pies=pies, **{'s_' + k: v if k != 'g' else (v * 255).astype('u1') for k, v in q.items()}); os.replace(s + '-.npz', s + '.npz'); os.remove(s + '.exr')
         if f % 20 == 0: print(clip.n, 'gente', f, round(time.time() - T, 1), 's', flush=True)
 
 
 if __name__ == '__main__':
     c = Clip(sys.argv[1]); q = sys.argv[2]
+    H_ = int(os.environ.get('HILOS', 4))
     if q == 'claves': claves(c)
-    elif q == 'pasos': pasos(c)
-    elif q == 'gente': gente(c)
+    elif q == 'pasos': pasos(c, H_)
+    elif q == 'gente': gente(c, H_)
     elif q == 'montar': import montar; montar.monta(c, *map(int, sys.argv[3:5]))
     elif q == 'prueba':
         fs = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [c.N // 2]; tam = (640, 360); claves(c, fs, tam, int(os.environ.get('M', 16)), int(os.environ.get('HILOS', 3)), c.c.get('gente') != 0); import montar; [montar.muestra(c, f, tam) for f in fs]
