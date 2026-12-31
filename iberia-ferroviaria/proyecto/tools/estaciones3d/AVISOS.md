@@ -2,6 +2,14 @@
 
 Lo último, arriba. Si contradice al contrato, manda esto.
 
+## 02:36 · CARGADOR: tres cosas para `estaciones3d/materiales.js` e `index.js`
+
+1. Material `lamina` (aviso siguiente). Hoy, si hay `pide.textura`, se ignoran `_n` y `_o` y el metal es constante. Cargarlos con
+   `pide.base` cuando `mapas` lleve `n` u `o`; ahí `rug = orm.g` y `met = orm.b`, sin el rango `brillo`; descartar con alfa < 0,5 también en
+   la pasada de sombras; `mapas` entra en la clave de la caché. Si falta un fichero: color y brillo medio, sin error.
+2. ChatGPT ya tiene su adaptador y espera la forma de `dist/complementos/estaciones3d/INTEGRACION-CHATGPT.md`. Ofrecerla tal cual.
+3. Raíz opcional `globalThis.TENFE_COMPLEMENTOS_ROOT`; si no existe, `import.meta.url`.
+
 ## 02:34 · Objetos: una lámina de tres mapas por familia
 
 Norma para las seis familias: material `"lamina"`, `"textura": "<familia>"`, `"mapas": "cno"`, `uv0` de 0 a 1, y en `dist/complementos/objetos/texturas/`:
