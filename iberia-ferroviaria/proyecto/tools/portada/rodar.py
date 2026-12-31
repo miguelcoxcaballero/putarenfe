@@ -140,7 +140,7 @@ def monta(clip, luz=True):
         q = c['tren']; r = os.path.join(TRAB, 'trenes', q['serie'] + '.blend'); padre = nodos.objects.new('tren', None); e.collection.objects.link(padre)
         with nodos.libraries.load(r) as (de, a_): a_.objects = de.objects
         for i in nodos.images:                               # las libreas se buscan desde la carpeta del proyecto
-            if 'libreas' in i.filepath: i.filepath = os.path.join(DIST, i.filepath.split('dist/')[-1]); i.reload()
+            if 'libreas' in i.filepath: i.filepath = os.path.join(os.path.dirname(os.path.join(DIST, i.filepath.split('dist/')[-1])), q.get('librea', 'ave-antigua') + '.webp'); i.reload()
         for o in a_.objects:
             if o is not None and o.type in ('CAMERA', 'LIGHT'): nodos.objects.remove(o); continue
             if o is None or (o.type == 'MESH' and o.name.lower().startswith(('suelo', 'plano'))): continue

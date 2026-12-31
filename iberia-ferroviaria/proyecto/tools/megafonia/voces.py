@@ -1,6 +1,7 @@
 """Graba la megafonía por fragmentos con voces sintéticas libres.
 
   python voces.py es|en|ca|va|gl|eu  nombres.json  carpeta_de_voces  salida  [--muestra]
+  … --solo=p:ouigo,p:iryo   regraba esas claves y las añade a la salida existente
 
 Español: es_ES-sharvard-medium, locutora F (Sharvard, CC BY 3.0). Inglés: en_GB-cori-high
 (LibriVox, dominio público). Ambas de rhasspy/piper-voices. El inglés dice los nombres con
@@ -59,7 +60,7 @@ c={}
 def parte(l): m=re.match(r'([A-Z]+)(\d+)([a-z]?)',l);return m[1],int(m[2]),m[3]
 if LANG in('ca','va','gl','eu'): c=textos(LANG,fin,LINEAS,parte,dicho)
 elif LANG=='es':
-    for k,t in dict(ave='Tren ave,',avlo='Tren avlo,',avant='Tren Avánt,',alvia='Tren alvia,',intercity='Tren intersiti,',euromed='Tren euroméd,',md='Tren de Media Distancia,',regional='Tren regional,',cercanias='Tren de Cercanías,',ouigo='Tren uigo,',iryo='Tren irio,',tren='Tren,').items(): c['p:'+k]=t
+    for k,t in dict(ave='Tren ave,',avlo='Tren avlo,',avant='Tren Avánt,',alvia='Tren alvia,',intercity='Tren intersiti,',euromed='Tren euroméd,',md='Tren de Media Distancia,',regional='Tren regional,',cercanias='Tren de Cercanías,',ouigo='Tren uí uí,',iryo='Tren yá iré,',tren='Tren,').items(): c['p:'+k]=t
     for l in LINEAS: c['l:'+l]=('Tren de Rodalíes, línea ' if l[0]=='R' else 'Tren de Cercanías, línea ')+letra(l)+','
     for h in range(24):
         c[f'h:{h}']='efectuará su salida a '+('las ' if h!=1 else 'la ')+nes(h,True)+' horas'
@@ -73,7 +74,7 @@ elif LANG=='es':
     for n in todas: c['d:'+clave(n)]=f'con destino {dicho(n)},'
     for n in fin: c['o:'+clave(n)]=f'procedente de {dicho(n)},'
 else:
-    for k,t in dict(ave=('The','ˈɑːveɪ','train'),avlo=('The','ˈavləʊ','train'),avant=('The','avˈant','train'),alvia='The alvia train',intercity='The intercity train',euromed=('The','jˈʊəɹəʊmˌɛd','train'),md='The regional train',regional='The regional train',cercanias='The commuter train',ouigo=('The','wˈiːɡəʊ','train'),iryo=('The','ˈɪɹiəʊ','train'),tren='The train').items(): c['p:'+k]=t
+    for k,t in dict(ave=('The','ˈɑːveɪ','train'),avlo=('The','ˈavləʊ','train'),avant=('The','avˈant','train'),alvia='The alvia train',intercity='The intercity train',euromed=('The','jˈʊəɹəʊmˌɛd','train'),md='The regional train',regional='The regional train',cercanias='The commuter train',ouigo=('The','wˈiːwˈiː','train'),iryo=('The','jˌɑːiːɹˈeɪ','train'),tren='The train').items(): c['p:'+k]=t
     for h in range(24): c[f'h:{h}']='will depart at '+nen(h) if h else 'will depart at zero hours'
     c['m:0']='hundred hours,'
     for m in range(1,60): c[f'm:{m}']=('oh ' if m<10 else '')+nen(m)+','
@@ -85,6 +86,8 @@ else:
     for n in fin: c['o:'+clave(n)]=('from',dicho(n))
 if MUESTRA:
     q=['p:ave','d:barcelona sants','h:15','m:30','v:4','f:atencion','d:xativa','d:malaga maria zambrano','p:cercanias','V:12','f:equipaje','d:valencia j sorolla','r:15','p:ouigo','p:iryo','d:sevilla santa justa','d:zaragoza delicias','d:gijon sanz crespo','d:alcala de henares'];c={k:c[k] for k in q if k in c}
+SOLO=next((a[7:].split(',') for a in sys.argv if a.startswith('--solo=')),None)
+if SOLO: c={k:c[k] for k in SOLO}
 MAPA={'θ':'s','x':'h','ɲ':'nj','ʎ':'j','ʝ':'j','β':'b','ɣ':'ɡ','ð':'d','r':'ɹ','ɾ':'ɹ','e':'ɛ','o':'ɒ','u':'uː','i':'iː','ŋ':'ŋ'}
 def fonemas(t):
     if propia: return sum(propia.phonemize(t),[])
@@ -119,5 +122,9 @@ for i,(k,t) in enumerate(c.items()):
     m=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','24k','-f','mp3','-'],input=a.astype('<f4').tobytes(),capture_output=True,check=True).stdout
     idx[k]=[blob.tell(),len(m)];blob.write(m)
     if i%300==0: print(i,len(c),round(tot),flush=True)
+if SOLO:
+    # Se añade al final y se actualiza el índice; lo demás no se toca.
+    viejo=open(SALIDA+'.bin','rb').read();todo=json.load(open(SALIDA+'.json'))
+    todo.update({k:[a+len(viejo),n] for k,(a,n) in idx.items()});idx=todo;nuevo=blob.getvalue();blob=io.BytesIO();blob.write(viejo+nuevo)
 open(SALIDA+'.bin','wb').write(blob.getvalue());json.dump(idx,open(SALIDA+'.json','w'),separators=(',',':'))
 print('hecho',LANG,len(idx),round(tot),'s',round(blob.tell()/1e6,1),'MB')

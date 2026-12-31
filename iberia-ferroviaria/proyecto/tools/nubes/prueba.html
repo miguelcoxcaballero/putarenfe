@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+// Banco de pruebas del cielo: prueba.html?e=.6&c=.3&g=0.2 (elevación, nubes, hacia dónde se mira)
+import {T,TSL} from '../../dist/complementos/imagen/nucleo.js';
+import {Cielo} from '../../dist/complementos/imagen/cielo.js';
+import {Nubes} from '../../dist/complementos/imagen/nubes.js';
+const q=new URLSearchParams(location.search),n=(k,d)=>+(q.get(k)??d);
+try{
+const r=new T.WebGPURenderer({forceWebGL:!q.has('gpu'),antialias:false});await r.init();r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=n('x',1.1);
+if(q.has('wgsl')){                                        // solo recoge los sombreadores, para compilarlos aparte
+  const d=r.backend.device,crea=d.createShaderModule.bind(d);window.L=[];d.createShaderModule=x=>{L.push(x.code);return crea(x)};
+}
+const s=new T.Scene(),cam=new T.PerspectiveCamera(n('f',55),innerWidth/innerHeight,.1,2000),c=new Cielo();s.add(c.malla);
+c.dia({elevation:n('e',.6),yaw:n('y',-.6),cloud:n('c',.3),fog:0});
+cam.rotation.set(n('a',.32),n('g',0),0,'YXZ');cam.updateMatrixWorld();c.sigue(cam);const t=performance.now();
+r.backend.device?.lost.then(e=>console.warn('PERDIDO',e.reason,e.message.slice(0,300)));
+if(!q.has('sin')){const u=new Nubes(r,c,{compact:q.has('m')});if(q.has('w')){u.w=n('w');u.h=n('w')/4}
+while(!u.pase)await new Promise(f=>setTimeout(f,20));
+let k=0;while(!u.lista){u.avanza();k++;if(k%8===0){await new Promise(f=>setTimeout(f));if(!q.has('wgsl'))await r.backend.device?.queue.onSubmittedWorkDone()}}
+c.u.fundido.value.set(0,1,0);c.u.volumen.value=1;}r.autoClear=true;r.setRenderTarget(null);r.render(s,cam);
+if(q.has('wgsl')){window.listo=1;throw 0}
+const rt=new T.RenderTarget(480,270);r.backend.device?.addEventListener('uncapturederror',e=>console.warn('GPU',e.error.message.slice(0,500)));r.setRenderTarget(rt);r.render(s,cam);r.setRenderTarget(null);const px=await r.readRenderTargetPixelsAsync(rt,0,0,480,270);let m='';for(let y=20;y<270;y+=30){for(let x=0;x<480;x+=40){const i=(y*480+x)*4;m+=(px[i]+px[i+1]+px[i+2]).toFixed?.(0)+' '}m+='| '}window.pix=m;window.motor=r.backend.constructor.name+(r.backend.isWebGPUBackend?' webgpu':' webgl');window.listo=Math.round(performance.now()-t);
+}catch(e){if(e!==0)window.fallo=e.stack}
+</script>

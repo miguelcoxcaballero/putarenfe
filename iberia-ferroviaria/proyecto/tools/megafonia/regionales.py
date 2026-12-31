@@ -35,7 +35,7 @@ def vasco(s):
     for a,b in [('qu','k'),('Qu','K'),('ce','ze'),('ci','zi'),('cé','zé'),('cí','zí'),('Ce','Ze'),('Ci','Zi'),('ch','tx'),('Ch','Tx'),('ç','z'),('gue','ge'),('gui','gi'),('v','b'),('V','B'),('c','k'),('C','K')]: s=s.replace(a,b)
     return s.replace('ll','il') if 'lla' not in s else s
 def clave(s): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip()
-PR=dict(ave='AVE',avlo='Avlo',avant='Avant',alvia='Alvia',intercity='Intercity',euromed='Euromed',ouigo='Uigo',iryo='Irio')
+PR=dict(ave='AVE',avlo='Avlo',avant='Avant',alvia='Alvia',intercity='Intercity',euromed='Euromed',ouigo='Uí Uí',iryo='Ia Iré')
 def textos(l,fin,lineas,parte,dicho=str):
     c={}
     if l in('ca','va'):

@@ -27,7 +27,7 @@ class Gente:
         for tipo in ['q'] * m + ['a'] * n:
             for _ in range(160):
                 a = lejos[0] + (lejos[1] - lejos[0]) * s.r.random() ** 1.35; x = A + d * a + la * s.r.uniform(-1, 1) * a * an; y = suelo(x)
-                if y is None or abs(y - y0) > q.get('margen', .22) or np.linalg.norm(cam - x, axis=1).min() < lejos[0] * .8: continue
+                if y is None or any(u < x[0] < w for u, w in q.get('fuera', ())) or abs(y - y0) > q.get('margen', .22) or np.linalg.norm(cam - x, axis=1).min() < lejos[0] * .8: continue
                 if tipo == 'q':
                     if any(np.linalg.norm(x - z) < .75 for z in libre) or not all(pasa(x, x + .55 * np.array([math.cos(g), math.sin(g)]), y) for g in np.arange(0, 6.2, 1.57)): continue
                     g = s.r.uniform(0, 6.28); s.crea(['esperar', 'movil', 'panel', 'esperar', 'movil'][s.r.integers(5)], x, y, g, 0); libre.append(x)
@@ -39,6 +39,7 @@ class Gente:
                 if ej is not None: g = ej + s.r.choice([0, math.pi]) + s.r.normal(0, .12); u = np.array([math.sin(g), math.cos(g)])
                 ve = s.r.normal(1.32, .14); a0, b0 = x - u * ve * T * .5, x + u * ve * T * .5
                 if any(np.linalg.norm(cam[i * (len(cam) - 1) // 10] - (a0 + (b0 - a0) * i / 10)) < 3.2 for i in range(11)): continue
+                if any(u < e[0] < w for u, w in q.get('fuera', ()) for e in (a0, b0)): continue
                 if suelo(a0) is None or not pasa(a0, b0, y): continue
                 if any(abs(np.cross(np.append(u, 0), np.append(z - a0, 0))[2]) < .5 and 0 < np.dot(z - a0, u) < ve * T for z in libre): continue
                 s.crea('andarMaleta' if s.r.random() < .42 else 'andar', a0, y, math.atan2(u[0], u[1]), ve); break

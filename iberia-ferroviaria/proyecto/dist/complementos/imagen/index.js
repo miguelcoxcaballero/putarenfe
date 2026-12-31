@@ -8,6 +8,7 @@
 // Devuelve null si el equipo no da para ello: el visor sigue como estaba.
 import {T,TSL,hayNodos,limita,suave} from './nucleo.js';
 import {Cielo} from './cielo.js';
+import {Nubes} from './nubes.js';
 import {Claridad} from './claridad.js';
 import {SombraSol} from './sombras.js';
 import {Pantalla} from './pantalla.js';
@@ -56,6 +57,7 @@ class Imagen{
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.BasicShadowMap;
     this.cielo=new Cielo();
     scene.add(this.cielo.malla);
+    if(!gpu.slow&&!studio)this.nubes=new Nubes(renderer,this.cielo,{compact:!!gpu.compact});
     const caja=this.caja=this.mide();
     const datos=this.datos={cielo:this.cielo,claridad:null,sonda:null,u:{
       lampara:TSL.uniform(new T.Color()),calle:TSL.uniform(new T.Color()),rebote:TSL.uniform(.85),sonda:TSL.uniform(1)}};
@@ -173,7 +175,7 @@ class Imagen{
   }
   calidad(n){const v=this.niveles.fija(n);if(this.tamano.w)this.resize(this.tamano.w,this.tamano.h);this.pide(24);return v}
   get nivel(){return this.niveles.n}
-  get pendiente(){return !this.muerta&&!!(this.restan>0||this.sonda?.ocupada||(this.claridad&&!this.claridad.lista))}
+  get pendiente(){return !this.muerta&&!!(this.restan>0||this.sonda?.ocupada||this.nubes?.preparando||(this.claridad&&!this.claridad.lista))}
   pide(n){this.restan=Math.max(this.restan,n)}
   // La geometría visible ha cambiado (corte de planta, tren que entra…).
   cambia({fijo=false}={}){this.escenaSucia=true;if(fijo){this.pideSonda=true;this.pide(24)}}
@@ -269,6 +271,7 @@ class Imagen{
     U.mezcla.value=cortado?1:quieta?Math.max(1/(this.quietos+1.6),1/22):.11;
     U.gamma.value=quieta?1.9:1.05;
     U.adapta.value=this.salto||this.serie<2?1:quieta?.14:.07;
+    this.nubes?.avanza();
     this.cielo.sigue(camera);
     this.enEscena(()=>{r.setRenderTarget(this.pantalla.escena);r.render(scene,camera)});
     U.vpAO.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
@@ -338,6 +341,6 @@ class Imagen{
     for(const q of [this.cielo?.malla,this.sol,this.sol?.target,this.luz])q?.removeFromParent();
     for(const [m,c] of this.retocados||[])m.color.copy(c);
     for(const [q,v,c] of this.apartadas||[]){q.visible=v;q.castShadow=c}
-    for(const x of [this.pantalla,this.sonda,this.claridad,this.sombra,this.cielo])x?.dispose();
+    for(const x of [this.pantalla,this.sonda,this.claridad,this.sombra,this.nubes,this.cielo])x?.dispose();
   }
 }

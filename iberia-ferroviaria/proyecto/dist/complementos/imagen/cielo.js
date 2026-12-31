@@ -42,9 +42,12 @@ export class Cielo{
       colorSol:uniform(new T.Color()),                    // irradiancia directa en el suelo
       arriba:uniform(new T.Color()),                      // radiancia media del cielo
       horizonte:uniform(new T.Color()),noche:uniform(0),resplandor:uniform(new T.Color()),
-      suelo:uniform(new T.Color()),nubes:uniform(.42),viento:uniform(new T.Vector2())
+      suelo:uniform(new T.Color()),nubes:uniform(.42),volumen:uniform(0),fundido:uniform(new T.Vector3()),viento:uniform(new T.Vector2())
     };
     const u=this.u,L=texture(this.lut),N=texture(this.ruido);
+    // Bóvedas de nubes. Hasta que estén pintadas, una textura vacía ocupa su sitio.
+    const nada=this.nada=new T.DataTexture(new Uint8Array(4),1,1,T.RGBAFormat,T.UnsignedByteType);nada.needsUpdate=true;
+    const V=this.bovedas=[0,1,2].map(()=>texture(nada));
     // Radiancia de la atmósfera limpia en una dirección (y≥0).
     this.aire=Fn(([d])=>{
       const el=TSL.asin(d.y.clamp(0,1));
@@ -68,11 +71,21 @@ export class Cielo{
       const hebra=N.sample(vec2(p.x.mul(.012).add(p.y.mul(.004)),p.y.mul(.055)).add(u.viento.mul(.6))).level(0);
       const cirro=TSL.smoothstep(.42,.95,hebra.x.mul(.55).add(hebra.y.mul(.3)).add(hebra.z.mul(.2))).mul(u.nubes).mul(.55);
       const lejos=TSL.smoothstep(.015,.2,d.y);
-      const alfa=TSL.max(cumulo.mul(.86),cirro).mul(lejos).toVar();
+      // Volumétricas. El borde se recorta aquí, con ruido fino, a la resolución de la pantalla.
+      const en=vec2(TSL.atan(d.x,d.z).div(Math.PI*2).add(1).fract(),TSL.asin(d.y.clamp(0,1)).div(Math.PI/2).sqrt()).toConst();
+      const fina=N.sample(p.mul(.62).add(u.viento)).level(0).toConst(),en2=en.add(fina.xy.sub(.5).mul(vec2(.0014,.0036))).toConst();
+      const v=V[0].sample(en2).level(0).mul(u.fundido.x).add(V[1].sample(en2).level(0).mul(u.fundido.y)).add(V[2].sample(en2).level(0).mul(u.fundido.z)).toConst();
+      const corte=TSL.smoothstep(float(.05).add(fina.z.mul(.2)),.86,v.w).mul(TSL.smoothstep(.012,.07,d.y)).mul(u.volumen).toConst();
+      const alfa=TSL.max(cumulo.mul(.86).mul(u.volumen.oneMinus()),cirro).mul(lejos).toVar();
       const g=float(.72),fase=float(1).sub(g.mul(g)).div(TSL.pow(float(1).add(g.mul(g)).sub(g.mul(2).mul(mu)),1.5)).mul(.07);
       const sombra=TSL.smoothstep(.45,.85,forma).mul(.45).oneMinus();
       const nube=u.colorSol.mul(fase.add(.052)).mul(sombra).add(u.arriba.mul(.82)).add(u.horizonte.mul(.2)).add(u.resplandor.mul(.75));
+      const plata=float(.045).add(fase.mul(.62)).add(.062).toConst();
+      const masa=u.colorSol.mul(plata).mul(v.x).mul(1.42).add(u.arriba.mul(v.y).mul(.78)).add(u.horizonte.mul(.12)).add(u.resplandor.mul(v.y.mul(-.45).add(.8)));
       c.assign(TSL.mix(c,nube,alfa));
+      const limpio=c.toConst();
+      c.assign(TSL.mix(c,TSL.mix(limpio,masa,v.z.clamp(.25,1)),corte));
+      alfa.assign(TSL.max(alfa,corte));
       // Disco y aureola del sol. El disco es algo mayor que el real para que el
       // resplandor tenga de qué tirar sin parpadear.
       const disco=TSL.smoothstep(.99993,.99997,mu).mul(26).mul(fino);
@@ -127,11 +140,12 @@ export class Cielo{
     this.noche=noche;this.elevacion=e;
     return true;
   }
+  enlazaNubes(texturas){this.bovedas.forEach((n,i)=>{n.value=texturas[i]})}
   sigue(camera){
     this.malla.position.setFromMatrixPosition(camera.matrixWorld);
     this.malla.scale.setScalar(camera.far*.62);
     this.malla.updateMatrixWorld();
   }
-  dispose(){this.lut.dispose();this.ruido.dispose();this.material.dispose();this.malla.geometry.dispose()}
+  dispose(){this.nada.dispose();this.lut.dispose();this.ruido.dispose();this.material.dispose();this.malla.geometry.dispose()}
 }
 export {SOL};

@@ -3,22 +3,25 @@ import {poster,brandImage} from './material.js';
 import {file} from './geo.js';
 import {icon,ib,btn,esc,web,VERSION,date,clock,money,initial,tabs,options,field,checked,selected} from './ui.js';
 
-// Fondos: escenas de las estaciones 3D del propio juego. Se puede entrar en cada una.
+// Fondos: escenas de las estaciones del juego. Las que llevan un 1 al final son vídeos
+// trazados con rayos; las demás, imágenes. Se puede entrar en cada estación.
 export const SCENES=[
   ['st79400','franca','Barcelona Estació de França'],
   ['st60000','atocha','Madrid Puerta de Atocha'],
-  ['st13200','abando','Bilbao Abando'],
   ['st04040','delicias','Zaragoza Delicias'],
   ['st65000','nord','València Estació del Nord'],
+  ['st13200','abando','Bilbao Abando'],
   ['st17000','chamartin','Madrid Chamartín']
 ];
-const sceneImage=key=>file('red/media/portada/'+key+'.webp');
+const media=(key,ext)=>file('red/media/portada/'+key+'.'+ext);
+const sceneImage=key=>media(key,'webp');
+const layer=()=>'<div class="capa"><img alt=""><video muted playsinline preload="none" tabindex="-1"></video></div>';
 const option=(name,action,note='')=>`<button type="button" class="opening-choice" data-do="${action}"><b>${esc(name)}</b>${note?'<small>'+esc(note)+'</small>':''}</button>`;
 let first=Math.floor(Math.random()*SCENES.length),coverTimer=0;
 export function titleScreen({owned=null,day='2026-03-16',music=false}={}){
   const [id,key,name]=SCENES[first];
   return `<section class="opening" aria-label="Menú principal">
-    <div class="opening-scene" aria-hidden="true"><img class="on" src="${sceneImage(key)}" alt="" fetchpriority="high"><img alt=""></div>
+    <div class="opening-scene" aria-hidden="true">${layer().replace('capa"','capa on"').replace('<img','<img src="'+sceneImage(key)+'" fetchpriority="high"')}${layer()}</div>
     <div class="opening-shade"></div>
     <div class="opening-tools">
       ${ib('sound','Activar o silenciar el sonido',music?'volume-2':'volume-x','','sound-trigger')}
@@ -50,19 +53,34 @@ export function liveCover(){
   const root=document.querySelector('.opening');clearTimeout(coverTimer);
   if(!root)return;
   const scene=root.querySelector('.opening-scene'),place=root.querySelector('.opening-enter'),ticks=[...root.querySelectorAll('[data-scene]')];
-  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let turn=0;
-  const next=()=>{clearTimeout(coverTimer);if(!still)coverTimer=setTimeout(()=>show((first+1)%SCENES.length),11000)};
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,ligero=still||navigator.connection?.saveData;
+  const calidad=Math.min(innerWidth,innerHeight)*Math.min(devicePixelRatio,2)<700?'-m':'';
+  let turn=0,actual=scene.firstElementChild;
+  const later=ms=>{clearTimeout(coverTimer);if(!still)coverTimer=setTimeout(()=>show((first+1)%SCENES.length),ms)};
+  // El vídeo empieza oculto sobre su primer fotograma y se destapa cuando ya se mueve.
+  const pon=(capa,n)=>{
+    const v=capa.lastElementChild,key=SCENES[n][1],mine=turn;
+    v.classList.remove('on');capa.classList.toggle('fija',!SCENES[n][3]||ligero);
+    if(!SCENES[n][3]||ligero){v.removeAttribute('src');v.load();return later(9000)}
+    later(15000);
+    v.src=media(key+calidad,'mp4');v.ontimeupdate=()=>{
+      if(mine!==turn||capa!==actual)return;
+      v.classList.add('on');
+      if(v.duration-v.currentTime<1.9){v.ontimeupdate=null;later(0)}
+    };
+    v.play().catch(()=>{});
+  };
   const show=async n=>{
     if(!root.isConnected)return;
-    if(document.hidden)return next();
-    const mine=++turn,[id,key,name]=SCENES[n],[now,other]=scene.querySelector('img').classList.contains('on')?scene.children:[...scene.children].reverse();
-    other.src=sceneImage(key);
-    try{await other.decode()}catch{return next()}
+    if(document.hidden)return later(3000);
+    const mine=++turn,[id,key,name]=SCENES[n],now=actual,other=[...scene.children].find(x=>x!==now),img=other.firstElementChild;
+    img.src=sceneImage(key);
+    try{await img.decode()}catch{return later(6000)}
     if(mine!==turn||!root.isConnected)return;
-    first=n;other.classList.add('on');now.classList.remove('on');
+    actual=other;first=n;pon(other,n);other.classList.add('on');now.classList.remove('on');
+    setTimeout(()=>{if(actual!==now)now.lastElementChild.pause()},1700);
     place.dataset.id=id;place.firstElementChild.textContent=name;
-    ticks.forEach((t,i)=>t.classList.toggle('on',i===n));next();
+    ticks.forEach((t,i)=>t.classList.toggle('on',i===n));
   };
   ticks.forEach((t,n)=>t.addEventListener('click',()=>show(n)));
   root.addEventListener('keydown',e=>{
@@ -73,7 +91,7 @@ export function liveCover(){
     if(e.pointerType!=='mouse')return;
     scene.style.transform=`translate(${(.5-e.clientX/innerWidth)*18}px,${(.5-e.clientY/innerHeight)*10}px)`;
   },{passive:true});
-  next();
+  pon(actual,first);
 }
 export function scenarioPicker({id='today',difficulty='standard',startYear=2027,company='ten fe',teach=true}={}){
   const scene=scenario(id),day=scene.unlimited?startYear+'-01-01':scene.date;
