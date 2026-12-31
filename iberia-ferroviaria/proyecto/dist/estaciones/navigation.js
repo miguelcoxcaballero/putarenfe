@@ -68,7 +68,7 @@ const cameras={
   '65000':{hall:'vestibulo',facade:'portada',platforms:'anden'},
   '03216':{hall:'vestibulo',facade:'entrada',platforms:'tope'},
   '79400':{hall:'vestibulo',facade:'portada',platforms:'cabecera'},
-  '13200':{home:'portada',hall:'vestibulo',security:'tornos',facade:'portada',platforms:'andenes'}
+  '13200':{home:'portada',hall:'vidriera',security:'tornos',facade:'portada',platforms:'andenes'}
 };
 // Clear sightlines measured against the public concourse meshes. The default
 // wide shot can fall behind a shopfront, notably in the short Sorolla hall.
