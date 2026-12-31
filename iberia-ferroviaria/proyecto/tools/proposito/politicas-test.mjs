@@ -75,6 +75,7 @@ prueba('casos límite: foto vacía, rota o mínima', () => {
   }
   for (const f of fotos) { const e = {}; finitos(P.cerrarMes(e, f, {}).efectos); finitos(P.verPoliticas(e, f)); finitos(P.verPoliticas({}, f, { nivelCarrera: 3 })); assert.equal(P.dilemaAbierto({}), null); }
   assert.equal(P.dilemaAbierto(undefined), null);
+  for (const f of [undefined, {}, { fecha: '2026-03-01', semilla: 1 }]) { const r = efectos({ maquinistas: 2, limpieza: 2, wifi: 1, autobus: 3 }, f); assert.deepEqual([r.satisfaccion, r.puntualidad, r.costeOperacion], [0, 0, 1], 'sin trenes, nada que repartir'); }
   const nada = efectos({}, fotoEjemplo(3));
   assert.deepEqual([nada.satisfaccion, nada.puntualidad, nada.pueblos, nada.netoMes, nada.costeOperacion, ...Object.values(nada.demanda)], [0, 0, 0, 0, 1, 1, 1, 1, 1]);
 });

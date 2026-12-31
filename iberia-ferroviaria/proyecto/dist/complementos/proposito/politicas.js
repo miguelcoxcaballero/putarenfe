@@ -643,6 +643,7 @@ export function efectos(activas, foto, extras = [], { sinPueblos = false } = {})
   }
   if (!c.presencia.m) neto.m = 0;
   if (!c.presencia.r && !c.pueblos.length) neto.pue = 0;
+  if (!c.trenKm && !c.viaj && !c.ingresos) neto.sat = neto.pun = 0;   // sin trenes no hay a quién contentar
   neto.sat = tope(neto.sat, -12, 12); neto.pun = tope(neto.pun, -6, 5);
 
   const propio = apilar(ingresos, .85), topeIngreso = c.ingresos * .08, ingreso = topeIngreso > 0 ? suave(propio, topeIngreso) : 0;
