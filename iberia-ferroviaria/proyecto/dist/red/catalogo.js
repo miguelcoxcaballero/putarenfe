@@ -3,6 +3,7 @@
 // across two terminals: routing has to select an actual station in it.
 import {CITIES,CITY,POP} from '../data.js';
 import * as I from '../infra.js';
+import {Competencia} from './rivales.js';
 import {file,clamp,coordinates,distance,lengths,pointAt,mix} from './geo.js';
 import {Towns,fold} from './poblacion.js';
 
@@ -130,12 +131,12 @@ const parallel=[
 ];
 export class Catalogue {
   static async load(){
-    const [feed,links,plans,towns,stats,cargo,studies]=await Promise.all([
+    const [feed,links,plans,towns,stats,cargo,studies,rivals]=await Promise.all([
       json('red/atlas/calendario.bin').catch(()=>json('assets/renfe.json')),json('red/atlas/trayectos.bin'),
-      json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({})),json('red/atlas/logistica.bin').catch(()=>null),json('red/atlas/proyectos.bin').catch(()=>null)]);
-    return new Catalogue(feed,links,plans,towns,stats,cargo,studies);
+      json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({})),json('red/atlas/logistica.bin').catch(()=>null),json('red/atlas/proyectos.bin').catch(()=>null),json('red/atlas/rivales.json').catch(()=>null)]);
+    return new Catalogue(feed,links,plans,towns,stats,cargo,studies,rivals);
   }
-  constructor(feed,links,plans,towns,stats={},cargo=null,studies=null){
+  constructor(feed,links,plans,towns,stats={},cargo=null,studies=null,rivals=null){
     feed=unpackCalendar(feed);
     this.stats=stats;
     this.towns=towns;this.feed=feed;this.plans=plans;this.places={};this.links=new Map();this.indexes={};this.byCode={};
@@ -254,6 +255,8 @@ export class Catalogue {
       this.dwell.set(linkKey(a,b,k),{id:'dwell-'+a+'-'+b,a:this.byIndex[a].id,b:this.byIndex[b].id,
         km:0,sameSite:true,gtfs:true,source:'GTFS',pts:[point,point]});
     }
+    this.unidos=new Map();
+    this.rivals=rivals?new Competencia(this,rivals):null;
     this.terminals=(cargo?.terminals||[]).map(h=>{
       const town=towns.near(coordinates(h),10)[0]?.row[5];
       const n={...h,town,kind:'terminal',cargo:true,population:0,count:0,tokens:fold(h.name+' '+h.id+' '+(h.alias||''))};
@@ -321,7 +324,13 @@ export class Catalogue {
     }
     return rows.sort((a,b)=>b.rank-a.rank).slice(0,limit).map(t=>t.o);
   }
-  segment(a,b,mode){const key=linkKey(a,b,mode);return this.links.get(key)||this.dwell.get(key)}
+  segment(a,b,mode){const key=linkKey(a,b,mode);return this.links.get(key)||this.dwell.get(key)||this.unidos.get(key)}
+  // Recorrido continuo por varios tramos. No se añade a la red: solo sirve para dibujar.
+  une(a,b,tramos){
+    const pts=[];let km=0,min=0;
+    for(const [u,v,e] of tramos){const g=getGeometry(e);pts.push(...(u<v?g:[...g].reverse()));km+=e.km;min+=e.km/Math.max(40,e.v)}
+    if(pts.length>1)this.unidos.set(linkKey(a,b,2),{id:'union-'+a+'-'+b,a:this.byIndex[a].id,b:this.byIndex[b].id,k:2,km,g:'std',e:'25kv',v:Math.round(km/min),pts,source:'OSM',gtfs:true});
+  }
   day(day=0){
     let result=this.dayIndexes.get(day);
     if(result){this.dayIndexes.delete(day);this.dayIndexes.set(day,result);return result}
@@ -332,6 +341,8 @@ export class Catalogue {
         from:this.byIndex[calls[0]],to:this.byIndex[calls.at(-4)],dep:calls[2],arr:calls.at(-3),bus:product==='BUS'};
       return row;
     });
+    // La competencia comparte tablón en la semana de referencia.
+    for(const r of this.rivals?.activos(this.feed.dates[day])||[])rows.push({...r,i:rows.length,day});
     markSections(rows);
     for(const {i,calls,section} of rows)if(!section)for(let j=0;j<calls.length;j+=4)byStop[calls[j]].push([i,j]);
     for(const stop of byStop)stop.sort(([a,i],[b,j])=>rows[a].calls[i+2]-rows[b].calls[j+2]);
@@ -340,6 +351,7 @@ export class Catalogue {
     this.dayIndexes.set(day,result);return result;
   }
   journey(id){
+    if(/^r[vx]/.test(id))return this.rivals?.journey(id)||null;
     const m=/^gt(\d{1,3})-(\d{1,6})$/.exec(id);
     return m&&+m[1]<this.feed.dates.length?this.day(+m[1]).rows[+m[2]]||null:null;
   }

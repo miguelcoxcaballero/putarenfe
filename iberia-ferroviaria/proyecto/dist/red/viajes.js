@@ -162,7 +162,7 @@ function journey(g,p){
       <em>${i?clock(c.arrival):''}${i&&!last&&c.departure!==c.arrival?' · ':''}${!i||!last&&c.departure!==c.arrival?clock(c.departure):''}</em></button>
       ${n.plan?ib('visit','Entrar en 3D','box',n.id,'small'):''}</li>`;
   }).join('');
-  return {title:product+' '+number,overline:ref?'GTFS · '+date(g.cat.feed.dates[rt.day]):'Servicio '+own.service.id,
+  return {title:product+' '+number,overline:rt?.rival?'Competencia':ref?'GTFS · '+date(g.cat.feed.dates[rt.day]):'Servicio '+own.service.id,
     head:ib('fit-trip','Centrar recorrido','scan','','small'),cover:true,content:`<div class="stack">
       <div class="trip-endpoints"><div><b>${clock(start)}</b><span>${esc(g.cat.name(ids[0],g.s))}</span></div>
         <small>${travelTime(end-start)}${icon('arrow-right',16)}</small>
@@ -175,7 +175,7 @@ function journey(g,p){
       ${ref&&!rt.bus&&paths.length<calls.length-1?blurb('Hay tramos sin geometría disponible. Solo se representan los recorridos documentados.','info'):''}
       ${ref&&calls.some(c=>c.edge?.source==='IGN IGR-RT')?blurb('El mapa usa el eje de referencia del IGN en parte del recorrido. La vía concreta puede cambiar por obras.','map'):''}
       ${rt?.bus?blurb('Este viaje se presta por carretera. No admite material ferroviario.','bus'):''}
-      <div>${sub(calls.length+' paradas',ref&&!rt.bus?btn('trip-template','Usar en mi red','copy',p.id,'tiny ghost'):own&&g.sim.service(own.service.id)?btn('line',own.service.id,'route',own.service.id,'tiny ghost'):'')}
+      <div>${sub(calls.length+' paradas',rt?.rival?btn('rivals','Competencia','users',rt.rival,'tiny ghost'):ref&&!rt.bus?btn('trip-template','Usar en mi red','copy',p.id,'tiny ghost'):own&&g.sim.service(own.service.id)?btn('line',own.service.id,'route',own.service.id,'tiny ghost'):'')}
         <ol class="stop-list" style="--ink-line:${color(tint)}">${rows}</ol></div>
       ${ref?blurb('Los horarios son los publicados por el operador. La posición se interpola entre paradas.','info'):''}
     </div>`,footer:canPlay?`<div class="actions even">${btn('play-trip',g.playback?'Volver al reloj':'Reproducir',g.playback?'clock-3':'play',a.id)}

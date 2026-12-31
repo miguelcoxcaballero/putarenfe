@@ -93,8 +93,8 @@ export function placa(g,x,y,w,h,r,fecha){
   const p=String(r.product||''),k=h/40,nueva=String(fecha||'')>=ERA,l=lineaDe(r),cx=x+w/2;
   const local=!!(r.local||l||/cercan|rodali/i.test(p));
   g.save();g.textBaseline='alphabetic';g.textAlign='center';
-  if(/ouigo/i.test(p)){caja(g,x,y,w,h,5*k,'#0093d0');g.fillStyle='#fff';pon(g,800,24*k);g.fillText('OUIGO',cx,y+28.5*k)}
-  else if(/iryo/i.test(p)){caja(g,x,y,w,h,5*k,'#db241e');g.fillStyle='#fff';pon(g,700,28*k);g.fillText('iryo',cx,y+28*k)}
+  if(/ouigo|ouioui/i.test(p)){caja(g,x,y,w,h,5*k,'#0093d0');g.fillStyle='#fff';pon(g,800,24*k);g.fillText('OuiOui',cx,y+28.5*k)}
+  else if(/iryo|yair/i.test(p)){caja(g,x,y,w,h,5*k,'#db241e');g.fillStyle='#fff';pon(g,700,28*k);g.fillText('YaIré',cx,y+28*k)}
   else if(local&&l&&l.k[0]==='R'){
     caja(g,x,y,w,h,5*k,'#fff');caja(g,x+9*k,y+7*k,26*k,26*k,3*k,'#ef7d00');
     g.fillStyle='#fff';pon(g,800,22*k);g.fillText('R',x+22*k,y+28*k);

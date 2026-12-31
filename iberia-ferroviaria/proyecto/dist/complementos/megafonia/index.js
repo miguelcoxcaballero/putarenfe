@@ -9,7 +9,7 @@ import {lineaDe} from '../pantallas/adif.js';
 
 const clave=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const limita=(v,a,b)=>Math.min(b,Math.max(a,v));
-const PRODUCTOS=[[/avlo/i,'avlo'],[/avant/i,'avant'],[/euromed/i,'euromed'],[/^ave/i,'ave'],[/alvia/i,'alvia'],[/intercity/i,'intercity'],[/ouigo/i,'ouigo'],[/iryo/i,'iryo'],[/media|^md/i,'md'],[/regional/i,'regional'],[/cercan|rodal/i,'cercanias']];
+const PRODUCTOS=[[/avlo/i,'avlo'],[/avant/i,'avant'],[/euromed/i,'euromed'],[/^ave/i,'ave'],[/alvia/i,'alvia'],[/intercity/i,'intercity'],[/ouigo|ouioui/i,'ouigo'],[/iryo|yair/i,'iryo'],[/media|^md/i,'md'],[/regional/i,'regional'],[/cercan|rodal/i,'cercanias']];
 
 const pausa=k=>k[0]==='f'?.24:/^[hp]:/.test(k)?.03:.1;
 // Un paquete por idioma: índice de fragmentos y un .bin que se lee a trozos.

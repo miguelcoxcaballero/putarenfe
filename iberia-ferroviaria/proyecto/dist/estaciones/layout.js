@@ -19,7 +19,7 @@ export function vehicleWidths(row){
   if(/^s(120|130|730|106v)$/.test(model))return [1668,1435];
   if(/^(s(100|103|104|106f|106avlo|112|114)|av2030|iryo|ouigo)$/.test(model))return [1435];
   if(/^[sr](253|334|440|446|449|450|452|465|592|594|599)$/.test(model))return [1668];
-  if(/ouigo|iryo|^ave\b|^avlo|^avant/i.test(row.product))return [1435];
+  if(/ouigo|iryo|ouioui|yair|^ave\b|^avlo|^avant/i.test(row.product))return [1435];
   return [];
 }
 export function trackGauge(track,row={}){
@@ -272,7 +272,7 @@ export function simulateTraffic(layout, options, previous=[]) {
   const pending=[];
   for(const r of rows){
     const local=r.local||/cercan|rodali|lottu|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);
-    r.type=local?'cer':/^av(e|lo|ant)|ouigo|iryo|alta.velocidad/i.test(r.product)?'av':
+    r.type=local?'cer':/^av(e|lo|ant)|ouigo|iryo|ouioui|yair|alta.velocidad/i.test(r.product)?'av':
       /media|regional|^MD/i.test(r.product)?'md':'ld';
     const fits=tracks.filter(t=>canStand(t,r)),old=assignments.get(r.key);
     if(old&&fits.includes(old))place(r,old);else pending.push([r,fits]);

@@ -1,3 +1,4 @@
+import {enLinea} from './competencia.js';
 import {meshButton,meshActions} from './malla.js';
 import {boardingLink,boardAt} from './embarque.js';
 import {deskLink} from './control.js';
@@ -111,6 +112,7 @@ function line(g,p){
         ${pair('Parque asignado',unitCount(l.need))}${pair('En alquiler',unitCount(l.rented))}
         ${pair('Punta de velocidad',num(plan.maxSpeed)+' km/h')}\n${plan.changes?pair('Cambios de ancho',num(plan.changes)):''}</div>`);
     }
+    stats.push(enLinea(g,l));
     stats.push(`<div class="actions">${btn('clone-line','Duplicar','copy',l.id,'tiny')}\n${btn('remove-line','Retirar línea','trash-2',l.id,'tiny danger')}</div>`);
   }else if(tab==='times')stats.push(timetable(g,l,!!p.back));
   else if(q&&m.freight){

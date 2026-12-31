@@ -19,6 +19,7 @@ export function effect(raw,action){
 }
 export function cause(s,t){
   if(t.weather)return t.weather;
+  if(t.turno)return 'Sin vía libre en la estación';
   const key=sorteo(s.seed,s.date,t.id,'cause');
   if(key<.26)return (s.fleet[t.service.model]?.condition||99)<85?'Revisión preventiva en el taller':'Comprobación de frenos';
   if(key<.53)return t.freight?'Maniobras en la terminal':'Rotación tardía de material';

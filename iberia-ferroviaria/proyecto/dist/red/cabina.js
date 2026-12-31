@@ -9,7 +9,7 @@ import {nextMonth} from './partida.js';
 export const dock=[
   ['lines','Líneas','route','lines line editor train cargo dispatch incident-train schedules journey connections combination'],
   ['build','Construir','train-track','build projects project infra'],
-  ['stations','Estaciones','landmark','stations place management'],
+  ['stations','Estaciones','landmark','stations place management slots rivals'],
   ['fleet','Trenes','train-front','fleet model'],
   ['finances','Finanzas','chart-column','finances'],
   ['goals','Retos','trophy','goals guide boardroom campaign direction commissions assignment policies measure territory request-line platform annual achievements town']
@@ -17,6 +17,7 @@ export const dock=[
 // Fichas hermanas: se cambia de una a otra desde la cabecera del panel.
 const groups=[
   [['lines','Mis líneas'],['schedules','Horarios'],['dispatch','Centro de control']],
+  [['stations','Estaciones'],['slots','Andenes'],['rivals','Competencia']],
   [['build','Vía nueva'],['projects','Obras']]
 ];
 export function groupTabs(kind){
@@ -253,6 +254,8 @@ export function creditsPanel(){
       ['Edificios · Diputaciones Forales de Álava, Bizkaia y Gipuzkoa','https://b5m.gipuzkoa.eus/'],
       ['Edificios · Gobierno de Navarra, IDENA · CC BY 4.0','https://idena.navarra.es/'],
       ['Horarios · datos abiertos del operador ferroviario · CC BY 4.0','https://data.renfe.com/'],
+      ['Horarios de los rivales · Punto de Acceso Nacional de Transporte, Ministerio de Transportes','https://nap.transportes.gob.es/licencia-datos'],
+      ['Horarios de los rivales · Clément Desouche · CC BY 4.0','https://clementdesouche.fr/gtfs'],
       ['Voz de megafonía en español · Sharvard corpus, Universidad de Edimburgo · CC BY 3.0','https://datashare.ed.ac.uk/handle/10283/574'],
       ['Voz de megafonía en inglés · LibriVox · dominio público','https://librivox.org'],
       ['Voz en catalán y valenciano · Festcat, Universitat Politècnica de Catalunya · CC BY-SA 3.0','https://festcat.talp.cat/'],

@@ -42,7 +42,7 @@ function publishedCalls(cat,id,day,minute,limit,showArrivals){
     const calls=cat.departures(id,table,{showArrivals,from:Math.max(0,earliest-offset),limit:limit+28});
     for(const entry of calls){
       const {row,j}=entry;
-      if(row.bus)continue;
+      if(row.bus||row.rival)continue;
       const model=fromSchedule(row,cat),c=row.calls,arrival=c[j+1]+offset,dep=c[j+2]+offset;
       items.push({id:row.id,number:row.number,model,product:rowProduct(row,addDays(day,Math.floor((showArrivals?arrival:dep)/1440))),
         dep,arrival,first:j===0,last:j===c.length-4,destination:shortName(row.to.name),station:entry.station.id,
@@ -147,7 +147,38 @@ export function serviceDepartures(sim,id,from=0,limit=160,withTomorrow=false,iso
 export function serviceArrivals(sim,id,from=0,limit=160,withTomorrow=false,iso=sim.s.date){
   return serviceCalls(sim,id,from,limit,withTomorrow,true,iso);
 }
+// Trenes de la competencia en el tablón, con la vía que les ha tocado.
+function rivalCalls(cat,sim,id,day,minute,showArrivals){
+  if(!cat.rivals||!id)return [];
+  const ids=new Set(cat.options(id)),L=[],desde=Math.floor(minute)-28;
+  for(const p of [0,1]){
+    const iso=p?addDays(day,1):day,o=p*1440;
+    for(const row of sim?sim.slotsOn(iso).filas:cat.rivals.activos(iso)){
+      const c=row.calls,n=c.length-4;
+      for(let j=showArrivals?4:0;j<c.length-(showArrivals?0:4);j+=4){
+        const st=cat.byIndex[c[j]].id;if(!ids.has(st))continue;
+        const arrival=c[j+1]+o,dep=c[j+2]+o;if((showArrivals?arrival:dep)<desde)continue;
+        L.push({id:row.id,number:row.number,model:row.rival,rival:row.rival,product:row.product,dep,arrival,first:j===0,last:j===n,
+          destination:shortName(row.to.name),origin:shortName(row.from.name),station:st,line:'',local:false,reference:iso,day:iso,delay:0,
+          platform:row.via?.[st],...publishedStops(cat,c,j,o,showArrivals)});
+      }
+    }
+  }
+  return L;
+}
+const mezcla=(a,b,k)=>b.length?a.concat(b).sort((x,y)=>x[k]-y[k]).slice(0,80):a;
 export function board(cat,sim,station,day,minute,which='auto'){
+  const base=boardBase(cat,sim,station,day,minute,which);
+  if(which==='own')return base;
+  const departures=base.departures.map(t=>conVia(sim,t)),arrivals=base.arrivals.map(t=>conVia(sim,t));
+  return {...base,departures:mezcla(departures,rivalCalls(cat,sim,station,day,minute,false),'dep'),
+    arrivals:mezcla(arrivals,rivalCalls(cat,sim,station,day,minute,true),'arrival')};
+}
+function conVia(sim,t){
+  const via=t.day===sim?.s.date&&sim.slots?.byTrain.get(t.id)?.via?.[t.station];
+  return via?{...t,platform:via}:t;
+}
+function boardBase(cat,sim,station,day,minute,which='auto'){
   if(sim&&which!=='real'){
     const from=Math.floor(minute)-28;
     const departures=serviceDepartures(sim,station,from,62,true,day);
@@ -222,7 +253,7 @@ export class Traffic{
     const position=this.cat.position(row,selected?clamp(t,row.dep,row.arr):t);
     if(!position)return null;
     const product=rowProduct(row,day),id=row.id,model=fromSchedule(row,this.cat),m=STOCK[model];
-    return {id,selected,number:row.number,label:product+' '+row.number,product,ref:true,row,position,
+    return {id,selected,rival:row.rival,number:row.number,label:product+' '+row.number,product,ref:true,row,position,
       color:colorFor(model,day),model,meters:m?.length,local:!!row.local,
       intercity:['regional','intercity'].includes(m?.family),date:day,elapsed:t-row.dep,waiting:t<row.dep||t>row.arr};
   }
@@ -243,6 +274,11 @@ export class Traffic{
         if(u&&inView(cam,u.position.point))units.push(u);
       }
     }
+    if(day==null&&sim.slots&&!service)for(const row of sim.slots.filas){
+      if(row.id===select||t<row.dep||t>row.arr||units.length>=limit)continue;
+      const u=this.realUnit(row,playerDay,t);
+      if(u&&inView(cam,u.position.point))units.push(u);
+    }
     if(reference||day!=null){
       const d=day??referenceDay(s.date,cat.feed),date0=day==null?playerDay:cat.feed.dates[d];
       const past=day??referenceDay(behind(playerDay),cat.feed);
@@ -255,7 +291,7 @@ export class Traffic{
         }
         const bucket=this.tables.get(which)[Math.floor(clock/10)]||[];
         for(const row of bucket){
-          if(row.id===select||clock<row.dep||clock>row.arr||units.length>=limit)continue;
+          if(row.id===select||day==null&&row.rival||clock<row.dep||clock>row.arr||units.length>=limit)continue;
           if(day==null&&!near&&row.local)continue;
           const k=row.number+'/'+row.product+'/'+row.dep+'/'+row.from.id;
           if(seen.has(k))continue;

@@ -1,3 +1,4 @@
+import {compite} from './competencia.js';
 import {rise,warm} from './aparicion.js';
 import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
@@ -219,6 +220,11 @@ function place(g,p){
     body.push(blurb('Aquí puedes construir una estación al crear un nuevo trazado.','train-track'));
     const near=cat.stations.map(s=>({n:s,d:distance(coordinates(n),coordinates(s))})).filter(o=>o.d<65).sort((a,b)=>a.d-b.d).slice(0,4);
     if(near.length)body.push(`<div>${sub('Estaciones más próximas')}${near.map(r=>row('place',r.n.id,r.n.name,'A '+distanceLabel(r.d),kind(r.n))).join('')}</div>`);
+  }
+  const andenes=city?n.stations.find(t=>compite(cat,t.id)):compite(cat,n.id)?n:null;
+  if(andenes&&sim.slots){
+    const q=sim.slots.libro[andenes.id].flat(),ajenos=q.filter(z=>z.t.quien!=='propio').length;
+    body.push(row('slots',andenes.id,'Reparto de andenes',num(q.length-ajenos)+' trenes tuyos y '+num(ajenos)+' de la competencia','layers-3'));
   }
   const population=n.town&&sim.purpose.pueblo(n.town);
   if(population)body.push(row('town',n.town,'Conexiones de '+population.nombre,

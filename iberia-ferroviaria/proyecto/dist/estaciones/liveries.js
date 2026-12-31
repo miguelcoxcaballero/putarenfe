@@ -50,8 +50,8 @@ const original={
   mercancias:['#edece8','#454654','#7c2954','#a68a9f','#ecebe6','#71274d','Mercancías'],
   rodalies:['#f5f3ef','#52565a','#ed702e','#ea711e','#ed702e','#cc531a','Rodalies'],
   lottu:['#f5f3ef','#455558','#0f9677','#054c47','#058069','#10534b','Lottu'],
-  ouigo:['#eceff1','#325a78','#398bb4','#e05291','#e05291','#1474ac','OUIGO'],
-  iryo:['#c62034','#483a49','#aa1924','#e9c6c2','#c0bfc4','#ffffff','iryo']
+  ouigo:['#eceff1','#325a78','#398bb4','#e05291','#e05291','#1474ac','OuiOui'],
+  iryo:['#c62034','#483a49','#aa1924','#e9c6c2','#c0bfc4','#ffffff','YaIré']
 };
 const renewal={
   ave:['#072848','#071c36','#1678a1','#43b4db','#1f88b5','#f2f6fa','AVE'],
@@ -71,8 +71,8 @@ export function newLook(date){
 
 export function familyOf(product,model=''){
   const name=String(product||'').toLowerCase();
-  if(/ouigo/.test(name))return 'ouigo';
-  if(/iryo/.test(name))return 'iryo';
+  if(/ouigo|ouioui/.test(name)||model==='ouigo')return 'ouigo';
+  if(/iryo|yair/.test(name)||model==='iryo')return 'iryo';
   if(model==='s253'||model==='s333'||/mercanc[ií]as|freight/.test(name))return 'mercancias';
   if(/rodali/.test(name))return 'rodalies';
   if(/lottu/.test(name))return 'lottu';

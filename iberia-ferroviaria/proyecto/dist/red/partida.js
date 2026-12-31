@@ -13,6 +13,7 @@ import {scenario} from './campanas.js';
 import {RailNet} from './red.js';
 import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor,leaseEntry,TRACK_LIMIT} from './operaciones.js';
 import {publicJobs,jobDate,jobPaths,authorizeTrack,authorizeProposal,authorizeUpgrade,tickJob} from './obras.js';
+import {delDia,mesSurcos,hitoRival,iguala,cede,fijaCanon,revisa,inicial} from './surcos.js';
 import {publish,careerEdition,historicEdition,monthlyEdition,brandEdition,initialEdition} from './diario.js';
 import {stationMonth,stationSpec} from './terminales.js';
 import {esc,money,num,pct,clock,date,color} from './ui.js';
@@ -72,6 +73,7 @@ export function validation(s,cat){
     if(line.explicit)for(const times of [line.out,line.back])check(Array.isArray(times)&&times.length>0&&times.length<=64&&times.every(t=>finite(t,0,1439)));
   }
   checkNights(s,check,finite,safeId);
+  revisa(s,check);
   if(s.control)check(Array.isArray(s.control)&&s.control.length<=40);
   if(s.responses){
     check(isRecord(s.responses));
@@ -131,6 +133,7 @@ function defaults(s){
   for(const stats of [s.month,s.all]){
     stats.teu??=0;stats.tonnes??=0;stats.tonneKm??=0;stats.freight??=0;
   }
+  s.surcos??=inicial();
   s.transit??={};s.control??=[];s.responses??={};s.operated??={};
   for(const field of ['incidents','satisfactionSum','managed','minutesSaved'])s.month[field]??=0;
   s.awards??=[];s.goals??={};s.effects??={};s.guideSeen??={};s.view??={};s.hubs??={};s.upgrades??={};s.alerts??=[];
@@ -216,7 +219,7 @@ export class Simulation{
     this.emit('scenario',s.completed,story);
   }
   replan(){
-    const s=this.s;
+    const s=this.s;this.planVer=(this.planVer||0)+1;
     this.net.refresh();this.public=publicJobs(s,this.cat);
     this.ops=operatingPlan(this.cat,this.net,s);
     this.generateDay();
@@ -227,6 +230,8 @@ export class Simulation{
     const departures=[];
     const day=s.date,wd=new Date(day+'T12:00Z').getUTCDay();
     let average=0,riders=0,sat=0,dailyFixed=0,fixedIdles=0;
+    this.slots=this.cat.rivals?delDia(this,day):null;
+    if(this.cat.rivals)this.cat.rivals.hoy=new Map(this.slots.filas.map(r=>[r.id,r]));
     for(const l of this.ops.list){
       if(l.paused||l.blocked||!l.stats)continue;
       const stats=l.stats;
@@ -259,14 +264,15 @@ export class Simulation{
             localWeather(this.cat,point,day,start,s.seed):null;
           const climate=weather&&draw>stats.regularity-weather.risk;
           const isLate=draw>stats.regularity||climate;
-          const baseDelay=isLate?6+Math.round((climate?23:35)*sorteo(s.seed,day,l.id,'minutes',index,back)**2):0;
-          const reply=isLate?s.responses[signature(id,start,l.model)]?.action:null;
+          const turno=this.slots?.waits.get(id);
+          const baseDelay=Math.max(turno?.min||0,isLate?6+Math.round((climate?23:35)*sorteo(s.seed,day,l.id,'minutes',index,back)**2):0);
+          const reply=isLate||turno?s.responses[signature(id,start,l.model)]?.action:null;
           const {delay,harm,refund}=effect(baseDelay,reply);
           const satisfaction=clamp(stats.satisfaction-harm,0,100);
           const income=(freight?teu*l.fare/1e6:load*price)*(1-refund);
           const handling=freight?(teu-stats.teu/n)*2*commodity(l.cargo).handling/1e6:0;
           const cost=(stats.costs-stats.fixed)/n+.000043*delay+handling;
-          const slot={id,baseDelay,reply,satisfaction,service:l,index,back,start,arrival:start+l.plan.minutes,
+          const slot={id,turno:turno?.station,baseDelay,reply,satisfaction,service:l,index,back,start,arrival:start+l.plan.minutes,
             passengers:load,freight,teu,tonnes,income,cost,grant:stats.grant/n,delay,weather:climate?(weather.temperature>39?'Calor extremo':weather.kind):null,trainKm:l.plan.km,passengerKm:kmPerTraveler*load};
           departures.push(slot);
           riders+=load;sat+=satisfaction*load;average+=(delay>5?0:1);
@@ -299,6 +305,10 @@ export class Simulation{
     this.emit('dispatch',result);
     return result;
   }
+  matchBid(){return iguala(this)}
+  yieldBid(){return cede(this)}
+  setCanon(id,v){return fijaCanon(this,id,v)}
+  slotsOn(iso){return iso===this.s.date?this.slots:this.cat.rivals?delDia(this,iso):null}
   service(id){return this.ops.byId.get(id)}
   draft(stops=[]){return draftService(this.s.services.length,stops)}
   quote(draft){return previewService(draft,this.cat,this.net,this.s,this.ops)}
@@ -346,6 +356,7 @@ export class Simulation{
       priority:q.priority==='distance'?'distance':'time',prefer:q.prefer||null,fare:q.fare,lease:q.lease!==false,
       paused:!!q.paused,explicit:!!q.explicit,started:original?.started||s.date,startedAt:original?original.startedAt||0:Math.ceil(s.minute),reference:q.reference||null,original:original?.original||false};
     if(q.freight)line.cargo=q.cargo;
+    if(q.canon>0)line.canon=q.canon;
     if(q.explicit){line.out=[...q.out];line.back=[...q.back]}
     if(index>=0)s.services[index]=line;
     else{
@@ -537,6 +548,8 @@ export class Simulation{
       if(netChange>0)this.income(netChange,'assistance');else this.expense(-netChange,'management');
       entry(s,'direction',netChange,'Carrera, encargos y puesta en marcha de medidas');
     }
+    if(this.slotsMoved){plansChanged=true;this.slotsMoved=false}
+    if(this.cat.rivals?.rows.some(r=>r.desde===s.date)){plansChanged=true;hitoRival(this)}
     if(s.date.endsWith('-01-01'))this.dividend(previous.slice(0,4));
     const before=this.public;
     const reports=I.applyHistoric(s,s.date);
@@ -616,6 +629,7 @@ export class Simulation{
       }
     }
     stationMonth(this);
+    this.slotsMoved=mesSurcos(this);
     if(s.effects?.subvencionMes>0)this.income(s.effects.subvencionMes,'assistance');
     if(s.effects?.subvencionMes<0)this.expense(-s.effects.subvencionMes,'management');
     if(s.effects?.ingresoMes)this.income(s.effects.ingresoMes,'other');

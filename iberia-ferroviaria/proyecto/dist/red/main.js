@@ -21,9 +21,10 @@ import * as market from './trenespop.js';
 import * as direction from './direccion.js';
 import * as dispatch from './control.js';
 import * as council from './consejo.js';
+import * as rivalry from './competencia.js';
 import * as audio from './sonido.js';
 
-const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch];
+const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch,rivalry];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;
@@ -478,6 +479,8 @@ class Iberia{
     if(brand)return;
     for(const {key,record,story} of events.slice(-7)){
       if(key==='commission'){notice(record.titulo||'Hay una nueva propuesta en el buzón.','info','commissions','Ver',6800);continue}
+      if(key==='bid'){notice(record.marca+' puja por tu andén de '+record.sitio+'.','warn','slots','Responder',12000);continue}
+      if(key==='rival'){notice(story.title,'news','rivals','Ver',8500);continue}
       if(key==='career'&&story){notice(story.title,'news',story.link?.type||'goals','Ver',7500);continue}
       if(key==='scenario'){notice('Reto superado · +'+money(record.premio),'ok','campaign','Resultado',9500);continue}
       if(key==='unlocked'){notice(record.length===1?'Logro · '+record[0].nombre:record.length+' logros desbloqueados','ok','achievements','Logros');continue}

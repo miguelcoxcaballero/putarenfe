@@ -110,6 +110,7 @@ function trackLoad(list){
   return load;
 }
 const crowding=(l,load)=>Math.round(Math.max(0,...l.plan.segments.map(z=>load.get(z.edge.id)||0)));
+const conRivales=(byOd,cat,s)=>{byOd.rivales=cat.rivals?.carga(s)||null;return byOd};
 function simulateLoad(r,s,byOd){
   const {plan:p,model:id,market,activeFleet}=r,m=STOCK[id];
   const trips=departuresOf(r).length+departuresOf(r,true).length;
@@ -117,14 +118,18 @@ function simulateLoad(r,s,byOd){
   const capacity=m.capacity*trips;
   const loads=new Float64Array(p.stops.length-1);
   const stops=Array.from(p.stops,()=>0);
-  let potential=0;
+  let potential=0,lost=0,contested=0;
   for(const pair of market){
-    const rivals=byOd.get(pair.key)||pair.priority;
-    const share=clamp(pair.priority/rivals,.05,1);
+    const propios=byOd.get(pair.key)||pair.priority,ajeno=byOd.rivales?.get(pair.key)||0;
+    // Parte de los viajeros elige a la competencia, que también crea viajes nuevos.
+    const fuera=ajeno/(propios+ajeno);
+    const share=clamp(pair.priority/propios*(1-fuera)*(1+.45*fuera),.05,1);
+    pair.rival=fuera;
     const points=r.coordination?.bonus;
     const uplift=points?(points.get(p.stops[pair.i].id)||0)+(points.get(p.stops[pair.j].id)||0):0;
     pair.demand=Math.round(pair.people*share*(1+uplift));
     pair.connected=pair.demand-Math.round(pair.people*share);
+    if(fuera){lost+=pair.people*pair.priority/propios-pair.people*share;contested+=pair.people}
     potential+=pair.demand;
     for(let k=pair.i;k<pair.j;k++)loads[k]+=pair.demand;
   }
@@ -146,7 +151,8 @@ function simulateLoad(r,s,byOd){
   const trainKm=p.km*trips;
   const energyRate=(p.km-p.diesel)*1.78+p.diesel*3.86;
   const access=p.segments.reduce((sum,z)=>sum+z.edge.km*(z.edge.v>=220?5.7:z.edge.g==='met'?1.04:2.55),0);
-  const running=trips*(energyRate*(m.speed>260?1.45:.94)+access+Math.ceil(p.minutes/60)*120+(m.local?52:213)+p.stops.length*36);
+  const canon=(r.canon||0)*trips;
+  const running=canon+trips*(energyRate*(m.speed>260?1.45:.94)+access+Math.ceil(p.minutes/60)*120+(m.local?52:213)+p.stops.length*36);
   const wear=trainKm*(m.price*.064+1.23)*(1+(100-condition)*.008);
   const lease=r.rented*dailyLease(m);
   const grant=(m.local||m.family==='regional'||m.family==='avant')?trainKm*(m.local?4.7:3.85):0;
@@ -157,7 +163,7 @@ function simulateLoad(r,s,byOd){
   const satisfaction=clamp(Math.round(84+(regularity-.91)*50-Math.max(0,potential-passengers)/Math.max(1,potential)*24-
     Math.max(0,r.fare/fareFor(m,p.km)-1)*23+Math.min(5,trips*.21)+(s.effects?.satisfaccion||0)),26,99);
   return {passengers,income:income/1e6,costs:costs/1e6,grant:grant/1e6,profit:(income+grant-costs)/1e6,passengerKm,
-    trips,trainKm,lease:lease/1e6,energy:energyRate*trips/1e6,access:access*trips/1e6,wear:wear/1e6,fixed:fixed/1e6,
+    trips,trainKm,lease:lease/1e6,energy:energyRate*trips/1e6,access:(access*trips+canon)/1e6,canon:canon/1e6,lost:Math.round(lost),rivals:contested>0,wear:wear/1e6,fixed:fixed/1e6,
     occupancy:passengerKm/Math.max(1,p.km*capacity),peak:maxLoad/Math.max(1,capacity),potential,denied:Math.max(0,potential-passengers),
     regularity,satisfaction,seats,stops,loads:[...used],capacity};
 }
@@ -205,7 +211,7 @@ export function operatingPlan(cat,net,s){
     byId.set(l.id,l);list.push(l);
   }
   s.hubs=hubs;
-  const byOd=indexLoad(list),totals={},index=connectionIndex(list,cat,s),tracks=trackLoad(list);
+  const byOd=conRivales(indexLoad(list),cat,s),totals={},index=connectionIndex(list,cat,s),tracks=trackLoad(list);
   for(const l of list){
     if(!l.plan.ok)continue;
     l.coordination=connectionsFor(l,index);l.crowd=crowding(l,tracks);
@@ -227,7 +233,7 @@ export function previewService(line,cat,net,s,operating){
   const free={...operating.free};
   if(old&&!old.paused&&old.plan.ok&&!old.blocked)free[old.model]+=old.need-old.rented;
   const r=prepareService(line,cat,net,s,free);
-  const others=[...operating.list.filter(l=>l.id!==r.id&&!l.blocked),r],byOd=indexLoad(others);
+  const others=[...operating.list.filter(l=>l.id!==r.id&&!l.blocked),r],byOd=conRivales(indexLoad(others),cat,s);
   if(r.plan.ok){
     r.coordination=connectionsFor(r,operating.index);r.crowd=crowding(r,trackLoad(others));
     r.stats=simulateLoad(r,s,byOd);

@@ -1,5 +1,6 @@
 import {MODEL} from '../data.js';
 import {file,clamp} from './geo.js';
+import {MARCAS} from './rivales.js';
 
 // Models are representative consists for the operating simulation. The same
 // vehicle keeps its serial number, capacity and performance after repainting.
@@ -82,12 +83,14 @@ export const trainName=(model,date)=>familyName(model.family,date)+' · '+model.
 export const trainColor=(model,date)=>FAMILIES[model.family]?.[newBrand(date)?'renew':'color']||'#516879';
 export const productName=(model,date)=>familyName(model.family,date);
 export function colorFor(id,date){
+  if(MARCAS[id])return MARCAS[id].color;
   const m=STOCK[id];
   return m?trainColor(m,date):'#594c88';
 }
 export function fromSchedule(row,catalogue){
   const l=row.product;
   if(row.bus)return 'bus';
+  if(row.rival)return row.rival;
   if(l==='AVLO')return 's106avlo';
   if(l==='AVE Euromed')return 's106v';
   if(l.startsWith('AVANT'))return +row.number%2?'s104':'s114';
@@ -104,6 +107,7 @@ export function fromSchedule(row,catalogue){
 }
 export function rowProduct(row,date){
   if(row.bus)return 'Autobús';
+  if(row.rival)return MARCAS[row.rival].nombre;
   if(row.local)return row.product;
   if(row.product==='AVE Euromed')return newBrand(date)?(date<'2027-07-01'?'AVE Euromed':'AVE'):'Euromed';
   if(row.product==='AVLO')return 'Avlo';
