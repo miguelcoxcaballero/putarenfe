@@ -1,0 +1,122 @@
+{
+ "titulo": "Obras nocturnas",
+ "familia": "red",
+ "animo": "night",
+ "bpm": 78,
+ "compas": 4,
+ "descripcion": "El intervalo entre dos golpes de yunque se convierte en el pulso del turno de noche. Las maderas dejan paso a la cuerda grave.",
+ "id": "obras",
+ "duracion": 200.51,
+ "lufs": -17.05,
+ "lra": 10.07,
+ "pico_real": -2.65,
+ "secciones": [
+  {
+   "nombre": "Relevo",
+   "inicio": 0.03,
+   "fin": 12.27,
+   "compases": 4,
+   "lufs": -21.6
+  },
+  {
+   "nombre": "Inspección",
+   "inicio": 12.27,
+   "fin": 36.75,
+   "compases": 8,
+   "lufs": -21.3
+  },
+  {
+   "nombre": "Presión",
+   "inicio": 36.75,
+   "fin": 61.27,
+   "compases": 8,
+   "lufs": -16.3
+  },
+  {
+   "nombre": "El tajo",
+   "inicio": 61.27,
+   "fin": 85.77,
+   "compases": 8,
+   "lufs": -17.7
+  },
+  {
+   "nombre": "Bajo el puente",
+   "inicio": 85.77,
+   "fin": 110.67,
+   "compases": 8,
+   "lufs": -15.6
+  },
+  {
+   "nombre": "Se corta la tensión",
+   "inicio": 110.67,
+   "fin": 135.63,
+   "compases": 8,
+   "lufs": -18.1
+  },
+  {
+   "nombre": "Ventana de paso",
+   "inicio": 135.63,
+   "fin": 159.22,
+   "compases": 8,
+   "lufs": -13.0
+  },
+  {
+   "nombre": "Liberación",
+   "inicio": 159.22,
+   "fin": 183.92,
+   "compases": 8,
+   "lufs": -20.4
+  },
+  {
+   "nombre": "Vía lista",
+   "inicio": 183.92,
+   "fin": 197.31,
+   "compases": 4,
+   "lufs": -23.6
+  }
+ ],
+ "instrumentos": {
+  "chelos": 197,
+  "violas": 135,
+  "piano": 113,
+  "caja": 92,
+  "contrabajos": 81,
+  "bombo": 52,
+  "trompas": 37,
+  "violines1": 36,
+  "violines2": 35,
+  "vibrafono": 33,
+  "arpa": 32,
+  "yunque": 30,
+  "clarinete": 29,
+  "fagot": 20,
+  "violin_solo": 18,
+  "trompeta": 18,
+  "oboe": 10,
+  "tuba": 8,
+  "trombones": 7,
+  "timbales": 7,
+  "freno": 3,
+  "plato_susp": 2,
+  "platos": 1
+ },
+ "notas": 996,
+ "octavas": {
+  "31.5": -34.3,
+  "63": -10.8,
+  "125": -8.1,
+  "250": -6.3,
+  "500": -4.3,
+  "1000": -9.6,
+  "2000": -14.7,
+  "4000": -20.1,
+  "8000": -32.2,
+  "16000": -43.4
+ },
+ "correlacion": 0.39,
+ "avisos": [
+  "Banda de 31.5 Hz -15.3 dB frente a la referencia (falta)",
+  "Melodía tapada en 3 compases: 5, 7, 59"
+ ],
+ "melodia_media_db": 9.2
+}

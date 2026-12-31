@@ -1,0 +1,134 @@
+{
+ "titulo": "Cambio de guardia",
+ "familia": "red",
+ "animo": "any",
+ "bpm": 112,
+ "compas": 4,
+ "descripcion": "Una fanfarria de madera y metal estrena el año. El gesto de los tres silbidos reaparece en la orquesta completa.",
+ "id": "relevo",
+ "duracion": 149.86,
+ "lufs": -17.04,
+ "lra": 8.67,
+ "pico_real": -2.13,
+ "secciones": [
+  {
+   "nombre": "Año nuevo",
+   "inicio": 0.03,
+   "fin": 8.59,
+   "compases": 4,
+   "lufs": -16.9
+  },
+  {
+   "nombre": "La señal",
+   "inicio": 8.59,
+   "fin": 25.63,
+   "compases": 8,
+   "lufs": -18.7
+  },
+  {
+   "nombre": "Por las vías",
+   "inicio": 25.63,
+   "fin": 42.73,
+   "compases": 8,
+   "lufs": -16.4
+  },
+  {
+   "nombre": "El reloj",
+   "inicio": 42.73,
+   "fin": 59.79,
+   "compases": 8,
+   "lufs": -20.6
+  },
+  {
+   "nombre": "El relevo",
+   "inicio": 59.79,
+   "fin": 77.26,
+   "compases": 8,
+   "lufs": -16.8
+  },
+  {
+   "nombre": "Treinta y uno",
+   "inicio": 77.26,
+   "fin": 86.41,
+   "compases": 4,
+   "lufs": -23.1
+  },
+  {
+   "nombre": "Día uno",
+   "inicio": 86.41,
+   "fin": 103.3,
+   "compases": 8,
+   "lufs": -17.6
+  },
+  {
+   "nombre": "La nueva red",
+   "inicio": 103.3,
+   "fin": 119.65,
+   "compases": 8,
+   "lufs": -13.4
+  },
+  {
+   "nombre": "Mañana",
+   "inicio": 119.65,
+   "fin": 136.85,
+   "compases": 8,
+   "lufs": -17.1
+  },
+  {
+   "nombre": "El diario",
+   "inicio": 136.85,
+   "fin": 146.66,
+   "compases": 4,
+   "lufs": -18.8
+  }
+ ],
+ "instrumentos": {
+  "caja": 216,
+  "chelos": 186,
+  "arpa": 169,
+  "piano": 162,
+  "violas": 155,
+  "contrabajos": 107,
+  "violines1": 99,
+  "trombones": 91,
+  "bombo": 68,
+  "flauta": 63,
+  "trompas": 62,
+  "violines2": 52,
+  "clarinete": 51,
+  "trompa": 47,
+  "trompeta": 35,
+  "violin_solo": 34,
+  "trompetas": 32,
+  "caja_china": 20,
+  "fagot": 17,
+  "glockenspiel": 15,
+  "oboe": 13,
+  "tuba": 11,
+  "timbales": 8,
+  "triangulo": 8,
+  "plato_susp": 3,
+  "platos": 3,
+  "campanas": 1
+ },
+ "notas": 1728,
+ "octavas": {
+  "31.5": -35.4,
+  "63": -12.7,
+  "125": -8.6,
+  "250": -6.8,
+  "500": -4.0,
+  "1000": -8.3,
+  "2000": -13.5,
+  "4000": -20.2,
+  "8000": -31.9,
+  "16000": -42.3
+ },
+ "correlacion": 0.41,
+ "avisos": [
+  "Banda de 31.5 Hz -16.4 dB frente a la referencia (falta)",
+  "Melodía tapada en 1 compases: 67",
+  "2 choques de semitono: c.52.0 trombones F#2 / violas G3 (Em9); c.52.1 trombones F#2 / trombones G3 (Em9)"
+ ],
+ "melodia_media_db": 7.1
+}

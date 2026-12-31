@@ -478,7 +478,16 @@ def _nota(n, notas, k, peso, at, fu, F, curvas, buf, t0):
         if ant is not None and ant['midi'] is not None and por:
             D = float(np.clip(ant['midi'] - midi, -2.4, 2.4)) * por * (1. if dur > .28 else .5)
             if abs(D) > .02: L = min(nd, int(X * 1.7 * SR)); bend = np.zeros(L); v = np.arange(L) / L; bend[:] = D * (1 - v) ** 2.2
-        if bend is not None: L = len(bend); xx = xx.copy(); dd = dd.copy(); xx[:L], dd[:L] = N.doblar(x[i0:i0 + L + 512], bend), N.doblar(d[i0:i0 + L + 512], bend)
+        if bend is not None:
+            # La lectura de un portamento acumula una deriva de fase. Anclamos
+            # el último fotograma en la onda estable y retrocedemos hasta el
+            # inicio, ya cruzado con la nota anterior. Empalmar en sentido
+            # directo saltaba varias decenas de muestras al final del ligado.
+            L = len(bend)
+            xx = xx.copy(); dd = dd.copy()
+            base = slice(max(0, i0 - 512), i0 + L)
+            xx[:L] = N.doblar(x[base][::-1], bend[::-1])[::-1]
+            dd[:L] = N.doblar(d[base][::-1], bend[::-1])[::-1]
         if n.get('vib'):
             pr, hz = n['vib']; tt = np.arange(nd) / SR; b = pr / 100 * np.sin(2 * np.pi * hz * tt + rng.random() * 6) * np.clip((tt - .25) / .5, 0, 1); xx, dd = N.doblar(x[i0:i0 + nd + 256], b), N.doblar(d[i0:i0 + nd + 256], b)
         if sig is not None and sig['midi'] is not None and por:
@@ -630,6 +639,15 @@ def masterizar(mel, resto, mz, fams, crudo=False):
     L = M.sonoridad(mel + resto)['lufs']; g0 = np.float32(10 ** ((-20. - L) / 20)) if L > -90 else np.float32(1.); todas(lambda x: x * g0)
     if not crudo:
         b = [('pa', 27, 0, .7), ('graves', 110, .3 + mz['calor'], .7), ('pico', 300, -.8, .7), ('pico', 3000, -.6, .8), ('agudos', 9500, 1.2 + mz['brillo'], .7)]; todas(lambda x: M.eq(x, b))
+        # Centro grave estable al plegar a mono en un móvil. Solo filtramos
+        # el componente lateral, conservando el panorama de la sala.
+        def centrar(x):
+            medio = (x[:, 0] + x[:, 1]) * np.float32(.5)
+            lado = (x[:, 0] - x[:, 1]) * np.float32(.5)
+            lado = signal.sosfilt(signal.butter(2, 102, 'highpass', fs=SR, output='sos').astype(np.float32), lado)
+            x[:, 0] = medio + lado; x[:, 1] = medio - lado
+            return x
+        todas(centrar)
         g = M.nivelador(mel + resto, mz['lra_max']); todas(lambda x: M.aplicar(x, g)); s = mel + resto; L = M.sonoridad(s)['lufs']
         g = M.compresor(s, L + 1.5, 1.6, .03, .28, 8.); todas(lambda x: M.aplicar(x, g))
     s = mel + resto; L = M.sonoridad(s)['lufs']; gan = 10 ** ((mz['lufs'] - L) / 20) if L > -90 else 1.; todas(lambda x: x * np.float32(gan)); s = mel + resto

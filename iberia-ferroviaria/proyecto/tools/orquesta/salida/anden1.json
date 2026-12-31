@@ -1,0 +1,121 @@
+{
+ "titulo": "Andén 1",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 108,
+ "compas": 4,
+ "descripcion": "Bossa de andén para flauta, guitarra española, vibráfono y banda. El último estribillo descubre la orquesta.",
+ "id": "anden1",
+ "duracion": 145.8,
+ "lufs": -17.04,
+ "lra": 5.66,
+ "pico_real": -1.91,
+ "secciones": [
+  {
+   "nombre": "La máquina del café",
+   "inicio": 0.03,
+   "fin": 8.91,
+   "compases": 4,
+   "lufs": -18.1
+  },
+  {
+   "nombre": "Flauta",
+   "inicio": 8.91,
+   "fin": 26.62,
+   "compases": 8,
+   "lufs": -17.6
+  },
+  {
+   "nombre": "Piano y sordina",
+   "inicio": 26.62,
+   "fin": 44.35,
+   "compases": 8,
+   "lufs": -20.0
+  },
+  {
+   "nombre": "Vibráfono",
+   "inicio": 44.35,
+   "fin": 62.06,
+   "compases": 8,
+   "lufs": -16.1
+  },
+  {
+   "nombre": "Cuerda",
+   "inicio": 62.06,
+   "fin": 79.78,
+   "compases": 8,
+   "lufs": -16.0
+  },
+  {
+   "nombre": "Contrabajo y guitarra",
+   "inicio": 79.78,
+   "fin": 97.52,
+   "compases": 8,
+   "lufs": -15.7
+  },
+  {
+   "nombre": "La banda",
+   "inicio": 97.52,
+   "fin": 115.26,
+   "compases": 8,
+   "lufs": -16.0
+  },
+  {
+   "nombre": "Último aviso",
+   "inicio": 115.26,
+   "fin": 133.01,
+   "compases": 8,
+   "lufs": -18.1
+  },
+  {
+   "nombre": "La puerta",
+   "inicio": 133.01,
+   "fin": 142.6,
+   "compases": 4,
+   "lufs": -19.9
+  }
+ ],
+ "instrumentos": {
+  "guitarra": 450,
+  "bateria": 309,
+  "contrabajo_jazz": 256,
+  "piano": 163,
+  "violines2": 76,
+  "flauta": 70,
+  "vibrafono": 55,
+  "clarinete": 54,
+  "violas": 42,
+  "trompeta": 39,
+  "chelos": 30,
+  "violines1": 26,
+  "trombon": 24,
+  "trompa": 24,
+  "arpa": 14,
+  "saxo_tenor": 13,
+  "fagot": 8,
+  "oboe": 8,
+  "plato_susp": 1,
+  "triangulo": 1
+ },
+ "notas": 1663,
+ "octavas": {
+  "31.5": -43.8,
+  "63": -14.7,
+  "125": -8.9,
+  "250": -5.7,
+  "500": -4.2,
+  "1000": -8.9,
+  "2000": -13.2,
+  "4000": -22.2,
+  "8000": -32.4,
+  "16000": -37.9
+ },
+ "correlacion": 0.61,
+ "avisos": [
+  "LRA 5.66 (objetivo 6-14): pieza plana, da más contraste entre secciones",
+  "Banda de 31.5 Hz -24.8 dB frente a la referencia (falta)",
+  "2 choques de semitono: c.16.75 violines2 A#4 / trompeta A4 (Gm7); c.43.25 violines2 A#4 / guitarra A3 (Gm7)",
+  "Secciones casi iguales: Flauta ≈ Último aviso (87%)"
+ ],
+ "melodia_media_db": 7.7
+}

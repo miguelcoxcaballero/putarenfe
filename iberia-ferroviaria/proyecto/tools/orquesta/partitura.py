@@ -92,6 +92,7 @@ def _conducir(cifra, rangos, previa, techo, con_bajo, semilla):
         if any(v[i] >= v[i + 1] for i in range(n - 1)): continue
         s = {m % 12 for m in v}; c = 9. * len(ess - s) + 2. * max(0, min(n, tot) - len(s))
         if a.raiz not in s and not con_bajo: c += 1.
+        if v[0] < 55 and (v[0]-a.bajo) % 12 in (1, 11): c += 9.
         for i in range(n - 1):
             d = v[i + 1] - v[i]
             if d < 3: c += 5. if d == 1 else 2.5 if v[i] > 55 else 5.
@@ -355,7 +356,15 @@ class Pieza:
         for a, d, ac in self.acordes(compas, n):
             te = self.techo(a, a + d, 1); tope = min(hi, te) if te is not None and te > lo + 10 else hi; pasos = int(round(d / paso)); cl = list(dict.fromkeys(ac.clases)); esc = [m for m in range(lo, tope + 1) if m % 12 in cl]
             b = en_rango(ac.bajo, lo, lo + 11)[0]; esc = [m for m in esc if m >= b] or [b]
-            if len(esc) > 4: esc = [esc[0]] + [m for m in esc[1:] if m - esc[0] >= 5]   # abierto por abajo
+            # Evita segundas menores en los registros graves bajo el pedal.
+            # Las séptimas y novenas regresan en la mano derecha.
+            if esc[0] < 60:
+                abierta = [esc[0]]
+                for m in esc[1:]:
+                    if m < 61 and (m-abierta[-1] < 3 or m-esc[0] < 5): continue
+                    if m < 71 and m-13 in abierta: continue
+                    abierta.append(m)
+                esc = abierta
             if forma == 'sube': ix = [i % len(esc) for i in range(pasos)]
             elif forma == 'baja': ix = [len(esc) - 1 - i % len(esc) for i in range(pasos)]; ix[0] = 0
             elif forma == 'quebrado': z = [0, 2, 1, 2, 3, 2, 1, 2]; ix = [min(z[i % 8], len(esc) - 1) for i in range(pasos)]
@@ -370,7 +379,7 @@ class Pieza:
     def glissando(self, inst, compas, p, dur, de, a, vel=.45, escala=None, **k):
         """Glissando de arpa (o celesta, piano) por la escala del acorde; acelera un poco y crece hacia el final."""
         ac = self.acorde(self.pulso(compas, p)); esc = escala or ac.escala(); x, y = (nombre_a_midi(v) if isinstance(v, str) else v for v in (de, a)); ns = [m for m in range(min(x, y), max(x, y) + 1) if m % 12 in esc]; ns = ns if y >= x else ns[::-1]
-        for i, m in enumerate(ns): f = i / max(1, len(ns) - 1); self.nota(inst, compas, p + dur * f ** .92, max(.8, dur * (1 - f) + 1), m, DINAMICA.get(vel, vel) * (.6 + .45 * f) * self.rng.uniform(.93, 1.05), 'normal', **k)
+        for i, m in enumerate(ns): f = i / max(1, len(ns) - 1); self.nota(inst, compas, p + dur * f ** .92, max(.38, min(.82, dur * (1 - f) + .42)), m, DINAMICA.get(vel, vel) * (.6 + .45 * f) * self.rng.uniform(.93, 1.05), 'normal', **k)
 
     def rasgueo(self, compas, p, dur, vel=.45, sentido='abajo', inst='guitarra', cifra=None, tiempo=.045, **k):
         """Rasgueo de guitarra con una posición real de seis cuerdas (afinación española)."""

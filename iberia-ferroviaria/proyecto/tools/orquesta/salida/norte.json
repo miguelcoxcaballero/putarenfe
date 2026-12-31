@@ -1,0 +1,141 @@
+{
+ "titulo": "Estación del Norte",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 126,
+ "compas": 3,
+ "descripcion": "Vals sobre el reloj de la estación. Las maderas se relevan sobre un acompañamiento de pizzicatos y arcos largos.",
+ "id": "norte",
+ "duracion": 129.41,
+ "lufs": -17.04,
+ "lra": 6.71,
+ "pico_real": -2.11,
+ "secciones": [
+  {
+   "nombre": "Reloj",
+   "inicio": 0.03,
+   "fin": 5.67,
+   "compases": 4,
+   "lufs": -20.0
+  },
+  {
+   "nombre": "Salón",
+   "inicio": 5.67,
+   "fin": 17.0,
+   "compases": 8,
+   "lufs": -18.2
+  },
+  {
+   "nombre": "El cristal",
+   "inicio": 17.0,
+   "fin": 28.35,
+   "compases": 8,
+   "lufs": -15.9
+  },
+  {
+   "nombre": "Prisa",
+   "inicio": 28.35,
+   "fin": 39.8,
+   "compases": 8,
+   "lufs": -16.0
+  },
+  {
+   "nombre": "Escalinata",
+   "inicio": 39.8,
+   "fin": 51.18,
+   "compases": 8,
+   "lufs": -18.7
+  },
+  {
+   "nombre": "El paraguas",
+   "inicio": 51.18,
+   "fin": 63.12,
+   "compases": 8,
+   "lufs": -19.0
+  },
+  {
+   "nombre": "De la mano",
+   "inicio": 63.12,
+   "fin": 74.82,
+   "compases": 8,
+   "lufs": -20.6
+  },
+  {
+   "nombre": "Bajo el reloj",
+   "inicio": 74.82,
+   "fin": 86.05,
+   "compases": 8,
+   "lufs": -17.1
+  },
+  {
+   "nombre": "Andén",
+   "inicio": 86.05,
+   "fin": 97.22,
+   "compases": 8,
+   "lufs": -16.0
+  },
+  {
+   "nombre": "El vals",
+   "inicio": 97.22,
+   "fin": 108.4,
+   "compases": 8,
+   "lufs": -13.0
+  },
+  {
+   "nombre": "Despedida",
+   "inicio": 108.4,
+   "fin": 119.94,
+   "compases": 8,
+   "lufs": -18.8
+  },
+  {
+   "nombre": "Las campanas",
+   "inicio": 119.94,
+   "fin": 126.21,
+   "compases": 4,
+   "lufs": -20.6
+  }
+ ],
+ "instrumentos": {
+  "piano": 278,
+  "arpa": 163,
+  "violas": 139,
+  "violines2": 101,
+  "clarinete": 81,
+  "chelos": 74,
+  "oboe": 68,
+  "contrabajos": 54,
+  "fagot": 49,
+  "violin_solo": 44,
+  "violines1": 44,
+  "trompa": 42,
+  "flauta": 37,
+  "trombon": 24,
+  "trompas": 18,
+  "triangulo": 12,
+  "tuba": 9,
+  "bombo": 8,
+  "glockenspiel": 3,
+  "timbales": 2,
+  "plato_susp": 1,
+  "platos": 1
+ },
+ "notas": 1252,
+ "octavas": {
+  "31.5": -34.4,
+  "63": -13.9,
+  "125": -10.1,
+  "250": -6.9,
+  "500": -4.3,
+  "1000": -7.1,
+  "2000": -11.0,
+  "4000": -18.9,
+  "8000": -33.0,
+  "16000": -42.4
+ },
+ "correlacion": 0.41,
+ "avisos": [
+  "Banda de 31.5 Hz -15.4 dB frente a la referencia (falta)"
+ ],
+ "melodia_media_db": 10.3
+}

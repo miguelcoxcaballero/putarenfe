@@ -1,0 +1,122 @@
+{
+ "titulo": "Cambio de ancho",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 84,
+ "compas": 4,
+ "descripcion": "Vibráfono, pizzicatos y saxo tenor cambian de pulso en el intercambiador. La cuerda recoge las últimas frases.",
+ "id": "ancho",
+ "duracion": 185.75,
+ "lufs": -17.03,
+ "lra": 8.0,
+ "pico_real": -2.56,
+ "secciones": [
+  {
+   "nombre": "El rodal",
+   "inicio": 0.03,
+   "fin": 11.44,
+   "compases": 4,
+   "lufs": -20.5
+  },
+  {
+   "nombre": "Vibráfono",
+   "inicio": 11.44,
+   "fin": 34.22,
+   "compases": 8,
+   "lufs": -20.9
+  },
+  {
+   "nombre": "Carril ancho",
+   "inicio": 34.22,
+   "fin": 57.09,
+   "compases": 8,
+   "lufs": -16.6
+  },
+  {
+   "nombre": "Transición",
+   "inicio": 57.09,
+   "fin": 79.87,
+   "compases": 8,
+   "lufs": -15.7
+  },
+  {
+   "nombre": "Carril estrecho",
+   "inicio": 79.87,
+   "fin": 102.59,
+   "compases": 8,
+   "lufs": -16.4
+  },
+  {
+   "nombre": "A solas",
+   "inicio": 102.59,
+   "fin": 125.54,
+   "compases": 8,
+   "lufs": -20.0
+  },
+  {
+   "nombre": "Desvío",
+   "inicio": 125.54,
+   "fin": 147.48,
+   "compases": 8,
+   "lufs": -13.8
+  },
+  {
+   "nombre": "Ya en marcha",
+   "inicio": 147.48,
+   "fin": 170.22,
+   "compases": 8,
+   "lufs": -18.6
+  },
+  {
+   "nombre": "Estación",
+   "inicio": 170.22,
+   "fin": 182.55,
+   "compases": 4,
+   "lufs": -19.6
+  }
+ ],
+ "instrumentos": {
+  "piano": 241,
+  "bateria": 176,
+  "guitarra": 144,
+  "contrabajo_jazz": 112,
+  "violas": 76,
+  "violines2": 69,
+  "chelos": 62,
+  "clarinete": 40,
+  "vibrafono": 40,
+  "contrabajos": 32,
+  "arpa": 32,
+  "trompas": 29,
+  "cajon": 24,
+  "piano_vertical": 24,
+  "flauta": 23,
+  "saxo_tenor": 23,
+  "violines1": 23,
+  "trompeta": 23,
+  "caja_china": 12,
+  "trompa": 9,
+  "fagot": 4,
+  "oboe": 2,
+  "plato_susp": 1
+ },
+ "notas": 1221,
+ "octavas": {
+  "31.5": -36.8,
+  "63": -15.1,
+  "125": -10.0,
+  "250": -6.0,
+  "500": -3.6,
+  "1000": -8.8,
+  "2000": -14.1,
+  "4000": -20.8,
+  "8000": -31.5,
+  "16000": -37.2
+ },
+ "correlacion": 0.52,
+ "avisos": [
+  "Banda de 31.5 Hz -17.8 dB frente a la referencia (falta)",
+  "2 choques de semitono: c.24.75 violines2 A#4 / vibrafono A4 (Gm7); c.27.0 violines2 G#4 / vibrafono G4 (Bb7sus4)"
+ ],
+ "melodia_media_db": 9.7
+}

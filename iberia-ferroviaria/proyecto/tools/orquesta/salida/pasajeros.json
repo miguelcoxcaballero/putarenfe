@@ -1,0 +1,124 @@
+{
+ "titulo": "Pasajeros al tren",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 116,
+ "compas": 4,
+ "descripcion": "Rumba de embarque con guitarra española, cajón, palmas, clarinete y respuestas en la cuerda y el metal.",
+ "id": "pasajeros",
+ "duracion": 135.68,
+ "lufs": -17.05,
+ "lra": 5.74,
+ "pico_real": -1.4,
+ "secciones": [
+  {
+   "nombre": "Llamada",
+   "inicio": 0.03,
+   "fin": 8.27,
+   "compases": 4,
+   "lufs": -18.5
+  },
+  {
+   "nombre": "Primeras maletas",
+   "inicio": 8.27,
+   "fin": 24.75,
+   "compases": 8,
+   "lufs": -16.9
+  },
+  {
+   "nombre": "La cola",
+   "inicio": 24.75,
+   "fin": 41.23,
+   "compases": 8,
+   "lufs": -17.8
+  },
+  {
+   "nombre": "En pareja",
+   "inicio": 41.23,
+   "fin": 57.72,
+   "compases": 8,
+   "lufs": -16.9
+  },
+  {
+   "nombre": "Pasacalle",
+   "inicio": 57.72,
+   "fin": 74.28,
+   "compases": 8,
+   "lufs": -16.0
+  },
+  {
+   "nombre": "Un momento",
+   "inicio": 74.28,
+   "fin": 91.14,
+   "compases": 8,
+   "lufs": -20.0
+  },
+  {
+   "nombre": "Todos a bordo",
+   "inicio": 91.14,
+   "fin": 107.17,
+   "compases": 8,
+   "lufs": -14.2
+  },
+  {
+   "nombre": "Último coche",
+   "inicio": 107.17,
+   "fin": 123.67,
+   "compases": 8,
+   "lufs": -18.9
+  },
+  {
+   "nombre": "El silbato",
+   "inicio": 123.67,
+   "fin": 132.48,
+   "compases": 4,
+   "lufs": -19.2
+  }
+ ],
+ "instrumentos": {
+  "guitarra": 866,
+  "cajon": 224,
+  "chelos": 130,
+  "palmas": 111,
+  "piano": 104,
+  "clarinete": 83,
+  "contrabajo_jazz": 62,
+  "trompas": 61,
+  "violines2": 59,
+  "trompeta": 45,
+  "bajo_electrico": 44,
+  "violas": 37,
+  "contrabajos": 33,
+  "oboe": 32,
+  "violin_solo": 28,
+  "trombones": 24,
+  "flauta": 22,
+  "violines1": 22,
+  "bateria": 20,
+  "fagot": 17,
+  "pandereta": 12,
+  "plato_susp": 2,
+  "timbales": 2,
+  "platos": 1
+ },
+ "notas": 2041,
+ "octavas": {
+  "31.5": -37.0,
+  "63": -14.2,
+  "125": -8.2,
+  "250": -5.7,
+  "500": -5.4,
+  "1000": -7.5,
+  "2000": -12.1,
+  "4000": -20.2,
+  "8000": -30.0,
+  "16000": -37.7
+ },
+ "correlacion": 0.62,
+ "avisos": [
+  "LRA 5.74 (objetivo 6-14): pieza plana, da más contraste entre secciones",
+  "Banda de 31.5 Hz -18.0 dB frente a la referencia (falta)",
+  "Melodía tapada en 3 compases: 0, 1, 3"
+ ],
+ "melodia_media_db": 7.8
+}

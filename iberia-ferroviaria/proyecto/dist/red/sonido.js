@@ -1,70 +1,138 @@
 import {file} from './geo.js';
-import {ib,btn,icon,esc,field,options,row,notice,$,$$,web,setText,blurb} from './ui.js';
+import {ib,icon,esc,field,options,notice,$,$$,web,setText} from './ui.js';
 import {savePrefs} from './memoria.js';
+import {Album,SONGS} from './album.js';
 globalThis.IBERIA_SAMPLE_BASE=file('assets/');
 globalThis.TENFE_MUSIC_ROOT=file('assets/musica/');
 globalThis.TENFE_COMPLEMENTOS_ROOT=file('complementos/');
 const mood=g=>!g.s||g.viewer?'estacion':g.s.minute<372||g.s.minute>=1270?'night':g.s.minute>=1120?'dusk':'day';
-let library;
+const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const current=g=>g.track?.current?.song||SONGS[0];
 export function preload(g){
-  if(!library)library=import(file('music.js')).then(mod=>{
-    g.songs=mod.SONGS;g.track=new mod.Soundtrack(()=>mood(g));
-    g.track.enabled=g.pref.sound;g.track.volume=g.pref.music;
-    g.track.on?.(()=>status(g));
-    return g.track;
-  }).catch(()=>{library=null;return null});
-  return library;
+  if(g.track)return g.track;
+  const t=g.track=new Album(()=>mood(g),()=>status(g),()=>position(g),message=>notice(message,'warn'));
+  t.enabled=g.pref.sound;t.volume=g.pref.music;t.mode=g.pref.musicMode||'auto';
+  return t;
 }
-const current=g=>g.track?.current?.song;
+function position(g){
+  if(g.modalName!=='music')return;
+  const t=g.track.position,slider=$('#audio-seek');
+  if(slider&&!slider.matches(':active'))slider.value=t;
+  setText($('#audio-time'),stamp(t));
+  const section=current(g).sections.findLast(([s])=>s<=t)||current(g).sections[0];
+  setText($('#audio-section'),section?.[1]||'');
+  for(const n of $$('.cue'))n.classList.toggle('here',Number(n.dataset.id)===section?.[0]);
+}
 function status(g){
   const cur=current(g),sound=g.pref.sound;
   for(const el of $$('.sound-trigger'))el.innerHTML=icon(sound?'volume-2':'volume-x',18);
-  if(g.modalName==='music'){
-    setText($('#song-title'),cur?.title||'Música en pausa');
-    for(const n of $$('[data-do=song]'))n.classList.toggle('listening',n.dataset.id===cur?.id);
-    const control=$('#audio-toggle');if(control)control.innerHTML=icon(sound?'pause':'play',16);
+  if(g.modalName!=='music')return;
+  const playing=sound&&!g.track.paused&&!g.track.blocked&&!!g.track.current;
+  for(const n of $$('[data-do=song]')){
+    const selected=n.dataset.id===cur.id;
+    n.classList.toggle('listening',selected);
+    n.setAttribute('aria-pressed',String(selected&&playing));
+    $('.song-symbol',n).innerHTML=icon(selected&&playing?'audio-lines':'play',15);
   }
+  const deck=$('#audio-player');
+  if(!deck)return;
+  if(deck.dataset.id!==cur.id){
+    deck.dataset.id=cur.id;
+    setText($('#song-title'),cur.title);setText($('#song-copy'),cur.description);
+    setText($('#audio-end'),stamp(cur.duration));$('#audio-seek').max=cur.duration;
+    $('#audio-cues').innerHTML=cur.sections.map(([t,name],i)=>{
+      const w=((cur.sections[i+1]?.[0]??cur.duration)-t)/cur.duration*100;
+      return `<button type="button" class="cue" data-do="song-cue" data-id="${t}" style="width:${w}%" aria-label="${esc(name)} · ${stamp(t)}" title="${esc(name)} · ${stamp(t)}"></button>`;
+    }).join('');
+    setText($('#song-meter'),cur.bpm+' ppm · '+cur.meter+'/4');
+  }
+  const control=$('#audio-toggle');
+  control.innerHTML=icon(playing?'pause':'play',18);
+  control.title=playing?'Pausar música':'Reproducir música';
+  control.setAttribute('aria-label',control.title);
+  position(g);
+}
+function enable(g){
+  const t=preload(g);t.enabled=true;
+  if(!g.pref.sound){g.pref.sound=true;savePrefs(g.pref)}
+  return t;
 }
 function toggle(g,on){
-  if(!g.track)return preload(g).then(t=>{if(!t)throw Error('No se pudo cargar la música.');toggle(g,on)});
-  const t=g.track;g.pref.sound=on;t.enabled=on;
-  if(on){t.unlock();t.setVolume(g.pref.music)}
-  else{t.applyVolume();t.stop()}
-  savePrefs(g.pref);status(g);
+  if(on){const t=enable(g);t.paused=false;t.unlock()}
+  else{const t=preload(g);t.enabled=g.pref.sound=false;t.silence()}
+  savePrefs(g.pref);refresh(g);
 }
 export function refresh(g){
-  if(g.track&&g.pref.sound&&g.track.enabled)g.track.setVolume(g.pref.music);
-  else return toggle(g,g.pref.sound);
+  const t=preload(g);
+  if(t.enabled!==g.pref.sound)return toggle(g,g.pref.sound);
+  t.setVolume(g.pref.music);g.audio?.mix?.(g.pref);status(g);
 }
 export function gesture(g){
   if(!g.pref.sound)return;
-  if(g.track&&(!g.track.current||g.track.ctx?.state==='suspended'))g.track.unlock();
-  else if(!g.track)preload(g).then(t=>t?.unlock());
+  const t=preload(g);
+  if(!t.paused&&(!t.current||t.blocked||t.ctx?.state==='suspended'))t.unlock();
+}
+export function visibility(g){
+  g.track?.suspend(document.hidden);
+}
+export function premiere(g){
+  const t=preload(g);
+  if(t.live&&t.mode==='auto')t.unlock(SONGS.find(s=>s.id==='relevo'));
 }
 function screen(g){
-  if(!g.track)return preload(g).then(t=>{if(!t)throw Error('No se pudo cargar la música.');screen(g)});
-  g.modal('music','Banda sonora',`<div class="stack">
-    <div class="listening-controls"><button class="ib" data-do="sound" id="audio-toggle"></button>
-      <span class="fill"><small>IBERIA FERROVIARIA</small><b id="song-title"></b></span>
-      ${ib('next-song','Siguiente pieza','skip-forward')}</div>
+  const t=preload(g);
+  const premieres=SONGS.filter(s=>s.premiere).length;
+  const total=SONGS.reduce((n,s)=>n+s.duration,0);
+  g.modal('music','Banda sonora',`<div class="stack album">
+    <div class="album-deck" id="audio-player">
+      <div class="listening-controls">
+        ${ib('prev-song','Pieza anterior','skip-back')}
+        <button type="button" class="ib" data-do="audio-play" id="audio-toggle"></button>
+        ${ib('next-song','Siguiente pieza','skip-forward')}
+        <span class="fill"><small>BANDA Y ORQUESTA</small><b id="song-title" aria-live="polite"></b></span>
+      </div>
+      <p id="song-copy"></p>
+      <div class="album-progress"><time id="audio-time"></time><input type="range" id="audio-seek" step=".1" min="0" aria-label="Posición en la pieza"><time id="audio-end"></time></div>
+      <div id="audio-cues" aria-label="Secciones"></div>
+      <div class="album-bar"><span id="audio-section"></span><span id="song-meter"></span></div>
+    </div>
     <div class="two">${field('Volumen',`<input type="range" min="0" max="1" step=".01" value="${g.pref.music}" data-pref="music">`)}
-      ${field('Reproducción',`<select data-music-mode>${options([['auto','Según la hora'],['list','En orden'],['repeat','Repetir']],g.track.mode)}</select>`)}</div>
-    <div>${g.songs.map((s,i)=>`<button class="song-entry" data-do="song" data-id="${esc(s.id)}"><span>${String(i+1).padStart(2,'0')}</span>
-      <b>${esc(s.title)}</b>${icon('play',15)}</button>`).join('')}</div>
+      ${field('Reproducción',`<select data-music-mode>${options([['auto','Según la hora'],['list','En orden'],['repeat','Repetir pieza']],t.mode)}</select>`)}</div>
+    <div><p class="album-count">${SONGS.length} piezas · ${premieres} estrenos · ${Math.floor(total/60)} min ${Math.floor(total%60)} s</p>
+      ${SONGS.map((s,i)=>`<button class="song-entry" data-do="song" data-id="${esc(s.id)}"><span>${String(i+1).padStart(2,'0')}</span>
+      <b>${esc(s.title)}</b>${s.premiere?'<small>Estreno</small>':''}<time>${stamp(s.duration)}</time><span class="song-symbol"></span></button>`).join('')}</div>
     <a class="btn" href="${web('dialogos.html')}">${icon('mic',18)}Auditorio de voces</a></div>`);
   status(g);
 }
 export function input(g,el,value,finished){
-  if(el.dataset.musicMode!==undefined&&finished){g.track?.setMode(value);return true}
+  if(el.dataset.musicMode!==undefined&&finished){
+    g.track.setMode(value);g.pref.musicMode=value;savePrefs(g.pref);return true;
+  }
+  if(el.id==='audio-seek'){
+    if(finished){if(!g.track.current)enable(g).unlock(current(g));g.track.seek(value)}
+    else setText($('#audio-time'),stamp(value));
+    return true;
+  }
+}
+function select(g,song){
+  const t=enable(g);
+  t.unlock(song);refresh(g);
 }
 export const actions={
   'music':screen,
   'sound':g=>toggle(g,!g.pref.sound),
-  'next-song':g=>{if(!g.pref.sound)toggle(g,true);else g.track.next()},
+  'audio-play':g=>{
+    const t=enable(g);
+    if(t.current&&!t.paused&&!t.blocked&&!t.current.media.paused){t.paused=true;t.silence()}
+    else {t.paused=false;t.unlock(!t.current?current(g):null)}
+    refresh(g);
+  },
+  'prev-song':g=>{const t=enable(g);t.back();if(t.paused){t.paused=false;t.unlock()}refresh(g)},
+  'next-song':g=>{enable(g).next();refresh(g)},
+  'song-cue':(g,id)=>{const t=enable(g);t.paused=false;t.unlock(!t.current?current(g):null);t.seek(Number(id));refresh(g)},
   'song':(g,id)=>{
-    const song=g.songs.find(s=>s.id===id);if(!song)return;
-    const t=g.track;g.pref.sound=true;savePrefs(g.pref);
-    t.enabled=true;t.unlock(song);if(t.current?.song!==song)t.play(song);
-    status(g);
+    const song=SONGS.find(s=>s.id===id);if(!song)return;
+    if(g.track?.current?.song===song)return actions['audio-play'](g);
+    select(g,song);
   }
 };

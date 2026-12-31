@@ -1,0 +1,110 @@
+{
+ "titulo": "El último regional",
+ "familia": "red",
+ "animo": "night",
+ "bpm": 72,
+ "compas": 4,
+ "descripcion": "La guitarra queda sola en el andén. Un saxofón tenor y un violín se contestan a través de la ventanilla.",
+ "id": "regional",
+ "duracion": 176.93,
+ "lufs": -17.04,
+ "lra": 6.8,
+ "pico_real": -1.4,
+ "secciones": [
+  {
+   "nombre": "La taquilla",
+   "inicio": 0.03,
+   "fin": 13.3,
+   "compases": 4,
+   "lufs": -20.3
+  },
+  {
+   "nombre": "La vía dos",
+   "inicio": 13.3,
+   "fin": 39.95,
+   "compases": 8,
+   "lufs": -17.0
+  },
+  {
+   "nombre": "El viajero",
+   "inicio": 39.95,
+   "fin": 66.4,
+   "compases": 8,
+   "lufs": -16.4
+  },
+  {
+   "nombre": "Al otro lado",
+   "inicio": 66.4,
+   "fin": 92.5,
+   "compases": 8,
+   "lufs": -17.4
+  },
+  {
+   "nombre": "Farolas",
+   "inicio": 92.5,
+   "fin": 105.99,
+   "compases": 4,
+   "lufs": -19.5
+  },
+  {
+   "nombre": "La ventanilla",
+   "inicio": 105.99,
+   "fin": 131.83,
+   "compases": 8,
+   "lufs": -14.4
+  },
+  {
+   "nombre": "El último regional",
+   "inicio": 131.83,
+   "fin": 158.64,
+   "compases": 8,
+   "lufs": -18.0
+  },
+  {
+   "nombre": "El apeadero",
+   "inicio": 158.64,
+   "fin": 173.73,
+   "compases": 4,
+   "lufs": -21.9
+  }
+ ],
+ "instrumentos": {
+  "piano": 218,
+  "guitarra": 211,
+  "saxo_tenor": 73,
+  "bateria": 52,
+  "violas": 37,
+  "violin_solo": 36,
+  "violines1": 36,
+  "clarinete": 25,
+  "violines2": 24,
+  "chelos": 24,
+  "contrabajo_jazz": 22,
+  "contrabajos": 16,
+  "arpa": 16,
+  "vibrafono": 14,
+  "trompas": 11,
+  "trompa": 8,
+  "plato_susp": 1
+ },
+ "notas": 824,
+ "octavas": {
+  "31.5": -45.0,
+  "63": -15.4,
+  "125": -8.7,
+  "250": -5.3,
+  "500": -4.1,
+  "1000": -10.0,
+  "2000": -13.9,
+  "4000": -21.2,
+  "8000": -34.7,
+  "16000": -42.6
+ },
+ "correlacion": 0.54,
+ "avisos": [
+  "Banda de 31.5 Hz -26.0 dB frente a la referencia (falta)",
+  "Banda de 8000 Hz -7.2 dB frente a la referencia (falta)",
+  "Melodía tapada en 3 compases: 0, 2, 3"
+ ],
+ "melodia_media_db": 5.6
+}

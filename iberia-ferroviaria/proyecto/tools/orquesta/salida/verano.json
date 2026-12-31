@@ -1,0 +1,124 @@
+{
+ "titulo": "Horario de verano",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 92,
+ "compas": 4,
+ "descripcion": "Dos guitarras cruzadas, palmas, flauta y una sección de metales que se abre en el último estribillo.",
+ "id": "verano",
+ "duracion": 170.48,
+ "lufs": -17.04,
+ "lra": 7.29,
+ "pico_real": -2.25,
+ "secciones": [
+  {
+   "nombre": "El toldo",
+   "inicio": 0.03,
+   "fin": 10.45,
+   "compases": 4,
+   "lufs": -21.2
+  },
+  {
+   "nombre": "La brisa",
+   "inicio": 10.45,
+   "fin": 31.24,
+   "compases": 8,
+   "lufs": -17.2
+  },
+  {
+   "nombre": "Hora punta",
+   "inicio": 31.24,
+   "fin": 52.05,
+   "compases": 8,
+   "lufs": -15.7
+  },
+  {
+   "nombre": "Los cristales",
+   "inicio": 52.05,
+   "fin": 72.82,
+   "compases": 8,
+   "lufs": -17.2
+  },
+  {
+   "nombre": "Paseo",
+   "inicio": 72.82,
+   "fin": 93.78,
+   "compases": 8,
+   "lufs": -17.3
+  },
+  {
+   "nombre": "Bajo los pinos",
+   "inicio": 93.78,
+   "fin": 114.89,
+   "compases": 8,
+   "lufs": -18.3
+  },
+  {
+   "nombre": "En la playa",
+   "inicio": 114.89,
+   "fin": 134.98,
+   "compases": 8,
+   "lufs": -13.9
+  },
+  {
+   "nombre": "Fin del turno",
+   "inicio": 134.98,
+   "fin": 155.9,
+   "compases": 8,
+   "lufs": -19.2
+  },
+  {
+   "nombre": "Regreso",
+   "inicio": 155.9,
+   "fin": 167.28,
+   "compases": 4,
+   "lufs": -23.0
+  }
+ ],
+ "instrumentos": {
+  "guitarra": 719,
+  "piano": 144,
+  "bateria": 136,
+  "clarinete": 90,
+  "violas": 68,
+  "bajo_electrico": 67,
+  "violines2": 67,
+  "cajon": 66,
+  "chelos": 60,
+  "violines1": 54,
+  "flauta": 53,
+  "contrabajo_jazz": 50,
+  "oboe": 43,
+  "arpa": 35,
+  "trompas": 30,
+  "trompeta": 27,
+  "trombon": 24,
+  "trompa": 24,
+  "contrabajos": 20,
+  "congas": 20,
+  "fagot": 16,
+  "palmas": 16,
+  "violin_solo": 15,
+  "timbales": 2,
+  "plato_susp": 1
+ },
+ "notas": 1847,
+ "octavas": {
+  "31.5": -37.5,
+  "63": -15.1,
+  "125": -8.7,
+  "250": -5.6,
+  "500": -5.1,
+  "1000": -7.2,
+  "2000": -12.9,
+  "4000": -19.8,
+  "8000": -31.3,
+  "16000": -41.3
+ },
+ "correlacion": 0.5,
+ "avisos": [
+  "Banda de 31.5 Hz -18.5 dB frente a la referencia (falta)",
+  "Melodía tapada en 5 compases: 2, 32, 33, 62, 63"
+ ],
+ "melodia_media_db": 6.0
+}

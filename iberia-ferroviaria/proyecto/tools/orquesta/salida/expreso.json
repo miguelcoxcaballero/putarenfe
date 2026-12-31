@@ -1,0 +1,122 @@
+{
+ "titulo": "Expreso de Andalucía",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 118,
+ "compas": 4,
+ "descripcion": "Entrada de banda de música, trío en el relativo mayor y reexposición con toda la orquesta.",
+ "id": "expreso",
+ "duracion": 118.54,
+ "lufs": -17.04,
+ "lra": 6.73,
+ "pico_real": -3.2,
+ "secciones": [
+  {
+   "nombre": "Entra la banda",
+   "inicio": 0.03,
+   "fin": 8.13,
+   "compases": 4,
+   "lufs": -19.3
+  },
+  {
+   "nombre": "Pasodoble",
+   "inicio": 8.13,
+   "fin": 24.33,
+   "compases": 8,
+   "lufs": -16.4
+  },
+  {
+   "nombre": "Desplante",
+   "inicio": 24.33,
+   "fin": 40.77,
+   "compases": 8,
+   "lufs": -19.7
+  },
+  {
+   "nombre": "Trío",
+   "inicio": 40.77,
+   "fin": 57.88,
+   "compases": 8,
+   "lufs": -19.8
+  },
+  {
+   "nombre": "Salón",
+   "inicio": 57.88,
+   "fin": 74.61,
+   "compases": 8,
+   "lufs": -19.3
+  },
+  {
+   "nombre": "Pasacalle",
+   "inicio": 74.61,
+   "fin": 90.74,
+   "compases": 8,
+   "lufs": -15.6
+  },
+  {
+   "nombre": "Toda la plaza",
+   "inicio": 90.74,
+   "fin": 106.63,
+   "compases": 8,
+   "lufs": -13.9
+  },
+  {
+   "nombre": "Doble compás",
+   "inicio": 106.63,
+   "fin": 115.34,
+   "compases": 4,
+   "lufs": -17.3
+  }
+ ],
+ "instrumentos": {
+  "caja": 452,
+  "clarinete": 206,
+  "chelos": 119,
+  "violines2": 115,
+  "trompeta": 112,
+  "trombon": 97,
+  "trompa": 97,
+  "tuba": 88,
+  "violines1": 82,
+  "bombo": 78,
+  "arpa": 64,
+  "piano": 60,
+  "contrabajos": 58,
+  "flauta": 57,
+  "violas": 54,
+  "trompetas": 40,
+  "pandereta": 24,
+  "trompas": 23,
+  "fagot": 22,
+  "oboe": 19,
+  "trombones": 15,
+  "violin_solo": 12,
+  "saxo_tenor": 9,
+  "platos": 4,
+  "triangulo": 4,
+  "timbales": 4,
+  "plato_susp": 1
+ },
+ "notas": 1916,
+ "octavas": {
+  "31.5": -33.2,
+  "63": -15.9,
+  "125": -9.3,
+  "250": -8.1,
+  "500": -4.9,
+  "1000": -5.5,
+  "2000": -11.1,
+  "4000": -18.5,
+  "8000": -29.4,
+  "16000": -41.5
+ },
+ "correlacion": 0.42,
+ "avisos": [
+  "Banda de 31.5 Hz -14.2 dB frente a la referencia (falta)",
+  "Banda de 63 Hz -5.4 dB frente a la referencia (falta)",
+  "Banda de 1000 Hz +3.5 dB frente a la referencia (sobra)",
+  "Melodía tapada en 1 compases: 55",
+  "1 choques de semitono: c.38.75 violas A3 / trompetas A#4 (A7)"
+ ],
+ "melodia_media_db": 10.4
+}

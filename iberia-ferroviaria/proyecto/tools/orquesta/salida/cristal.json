@@ -1,0 +1,128 @@
+{
+ "titulo": "Marquesinas de cristal",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 91,
+ "compas": 3,
+ "descripcion": "Pequeño ballet de arpa, madera, piano y campanillas. Seis pasos de cuatro tiempos cruzan ocho compases de vals.",
+ "id": "cristal",
+ "duracion": 137.37,
+ "lufs": -17.04,
+ "lra": 8.59,
+ "pico_real": -2.49,
+ "secciones": [
+  {
+   "nombre": "Cristal biselado",
+   "inicio": 0.03,
+   "fin": 7.87,
+   "compases": 4,
+   "lufs": -22.9
+  },
+  {
+   "nombre": "La vidriera",
+   "inicio": 7.87,
+   "fin": 23.57,
+   "compases": 8,
+   "lufs": -19.8
+  },
+  {
+   "nombre": "El reflejo",
+   "inicio": 23.57,
+   "fin": 39.42,
+   "compases": 8,
+   "lufs": -16.4
+  },
+  {
+   "nombre": "Dos sombras",
+   "inicio": 39.42,
+   "fin": 55.15,
+   "compases": 8,
+   "lufs": -17.8
+  },
+  {
+   "nombre": "Viajeros",
+   "inicio": 55.15,
+   "fin": 70.92,
+   "compases": 8,
+   "lufs": -15.6
+  },
+  {
+   "nombre": "El reloj",
+   "inicio": 70.92,
+   "fin": 79.14,
+   "compases": 4,
+   "lufs": -21.2
+  },
+  {
+   "nombre": "La plaza",
+   "inicio": 79.14,
+   "fin": 94.26,
+   "compases": 8,
+   "lufs": -15.6
+  },
+  {
+   "nombre": "Un rayo de sol",
+   "inicio": 94.26,
+   "fin": 109.27,
+   "compases": 8,
+   "lufs": -13.7
+  },
+  {
+   "nombre": "A media voz",
+   "inicio": 109.27,
+   "fin": 125.17,
+   "compases": 8,
+   "lufs": -19.3
+  },
+  {
+   "nombre": "Se apaga el cristal",
+   "inicio": 125.17,
+   "fin": 134.17,
+   "compases": 4,
+   "lufs": -22.4
+  }
+ ],
+ "instrumentos": {
+  "piano": 204,
+  "arpa": 175,
+  "chelos": 97,
+  "violines2": 58,
+  "clarinete": 57,
+  "violines1": 52,
+  "vibrafono": 46,
+  "violas": 45,
+  "violin_solo": 41,
+  "flauta": 40,
+  "oboe": 40,
+  "contrabajos": 32,
+  "glockenspiel": 32,
+  "trompa": 26,
+  "trompas": 26,
+  "fagot": 24,
+  "campanillas": 12,
+  "triangulo": 8,
+  "plato_susp": 2,
+  "timbales": 2,
+  "platos": 1
+ },
+ "notas": 1020,
+ "octavas": {
+  "31.5": -41.2,
+  "63": -18.2,
+  "125": -9.2,
+  "250": -7.0,
+  "500": -3.6,
+  "1000": -7.8,
+  "2000": -13.4,
+  "4000": -18.7,
+  "8000": -31.3,
+  "16000": -42.2
+ },
+ "correlacion": 0.37,
+ "avisos": [
+  "Banda de 31.5 Hz -22.2 dB frente a la referencia (falta)",
+  "Banda de 63 Hz -7.7 dB frente a la referencia (falta)",
+  "Melodía tapada en 2 compases: 2, 63"
+ ],
+ "melodia_media_db": 8.7
+}

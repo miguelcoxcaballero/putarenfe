@@ -295,7 +295,15 @@ def _percusion():
     b('tom_grave', 'ltom', r'ltom_center_vl(?P<c>\d+)')
 
 
-_cuerdas(); _maderas(); _metales(); _teclas(); _percusion()
+def _iberia():
+    for inst in ('piano', 'guitarra', 'contrabajo_jazz', 'bajo_electrico'):
+        art = 'pizz' if inst == 'contrabajo_jazz' else 'normal'
+        _f(inst, art, 'iberia', 'puls', 'iberia', rf'{inst}_{N}_(?P<c>\d)\.flac', fiel=True)
+    for art in ('kick', 'snare', 'ghost', 'xstick', 'hat', 'hatopen', 'hatpedal', 'ride', 'ridebell', 'crash', 'shaker'):
+        _f('bateria', art, 'iberia', 'golpe', 'iberia', rf'{art}_(?P<r>\d+)\.flac', sin_altura=True)
+
+
+_cuerdas(); _maderas(); _metales(); _teclas(); _percusion(); _iberia()
 
 
 # ------------------------------------------------------------------ medidas

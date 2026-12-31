@@ -1,0 +1,121 @@
+{
+ "titulo": "Vía libre",
+ "familia": "red",
+ "animo": "day",
+ "bpm": 104,
+ "compas": 4,
+ "descripcion": "El relevo entre las trompas, las violas y el clarinete acompaña la aceleración de una locomotora.",
+ "id": "vialibre",
+ "duracion": 151.15,
+ "lufs": -17.05,
+ "lra": 9.65,
+ "pico_real": -3.0,
+ "secciones": [
+  {
+   "nombre": "Bajo tensión",
+   "inicio": 0.03,
+   "fin": 9.25,
+   "compases": 4,
+   "lufs": -23.0
+  },
+  {
+   "nombre": "Señal verde",
+   "inicio": 9.25,
+   "fin": 27.64,
+   "compases": 8,
+   "lufs": -17.9
+  },
+  {
+   "nombre": "Tracción",
+   "inicio": 27.64,
+   "fin": 46.04,
+   "compases": 8,
+   "lufs": -17.0
+  },
+  {
+   "nombre": "Las traviesas",
+   "inicio": 46.04,
+   "fin": 64.44,
+   "compases": 8,
+   "lufs": -21.9
+  },
+  {
+   "nombre": "Primer puente",
+   "inicio": 64.44,
+   "fin": 83.02,
+   "compases": 8,
+   "lufs": -15.2
+  },
+  {
+   "nombre": "Punto muerto",
+   "inicio": 83.02,
+   "fin": 101.9,
+   "compases": 8,
+   "lufs": -19.8
+  },
+  {
+   "nombre": "En carga",
+   "inicio": 101.9,
+   "fin": 119.77,
+   "compases": 8,
+   "lufs": -13.3
+  },
+  {
+   "nombre": "Campo abierto",
+   "inicio": 119.77,
+   "fin": 138.25,
+   "compases": 8,
+   "lufs": -17.3
+  },
+  {
+   "nombre": "Salida",
+   "inicio": 138.25,
+   "fin": 147.95,
+   "compases": 4,
+   "lufs": -22.0
+  }
+ ],
+ "instrumentos": {
+  "piano": 173,
+  "chelos": 165,
+  "caja": 141,
+  "contrabajos": 137,
+  "violas": 124,
+  "trombones": 83,
+  "violines2": 69,
+  "violines1": 64,
+  "arpa": 64,
+  "trompas": 55,
+  "bombo": 40,
+  "trompa": 32,
+  "oboe": 26,
+  "flauta": 19,
+  "trompetas": 18,
+  "clarinete": 14,
+  "timbales": 9,
+  "tuba": 9,
+  "plato_susp": 3,
+  "platos": 1,
+  "fagot": 1
+ },
+ "notas": 1247,
+ "octavas": {
+  "31.5": -35.3,
+  "63": -13.2,
+  "125": -10.1,
+  "250": -7.7,
+  "500": -3.8,
+  "1000": -7.3,
+  "2000": -11.9,
+  "4000": -18.7,
+  "8000": -30.4,
+  "16000": -43.1
+ },
+ "correlacion": 0.4,
+ "avisos": [
+  "Banda de 31.5 Hz -16.3 dB frente a la referencia (falta)",
+  "Melodía tapada en 2 compases: 23, 63",
+  "1 choques de semitono: c.41.75 violines2 G4 / trompa F#4 (Cmaj9)"
+ ],
+ "melodia_media_db": 10.2
+}

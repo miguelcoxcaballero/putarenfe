@@ -1,0 +1,120 @@
+{
+ "titulo": "Primera salida",
+ "familia": "red",
+ "animo": "day",
+ "bpm": 74,
+ "compas": 4,
+ "descripcion": "El arpa anuncia la salida. Oboe y piano abren paso a las trompas y la cuerda en divisi.",
+ "id": "primera",
+ "duracion": 211.78,
+ "lufs": -17.05,
+ "lra": 10.19,
+ "pico_real": -2.86,
+ "secciones": [
+  {
+   "nombre": "Farolas",
+   "inicio": 0.03,
+   "fin": 12.87,
+   "compases": 4,
+   "lufs": -25.4
+  },
+  {
+   "nombre": "Piano",
+   "inicio": 12.87,
+   "fin": 38.74,
+   "compases": 8,
+   "lufs": -21.6
+  },
+  {
+   "nombre": "El primer rayo",
+   "inicio": 38.74,
+   "fin": 64.52,
+   "compases": 8,
+   "lufs": -16.6
+  },
+  {
+   "nombre": "Cambio de vía",
+   "inicio": 64.52,
+   "fin": 90.3,
+   "compases": 8,
+   "lufs": -17.8
+  },
+  {
+   "nombre": "El viaducto",
+   "inicio": 90.3,
+   "fin": 116.57,
+   "compases": 8,
+   "lufs": -14.6
+  },
+  {
+   "nombre": "De cerca",
+   "inicio": 116.57,
+   "fin": 142.85,
+   "compases": 8,
+   "lufs": -19.3
+  },
+  {
+   "nombre": "Horizonte",
+   "inicio": 142.85,
+   "fin": 168.12,
+   "compases": 8,
+   "lufs": -13.1
+  },
+  {
+   "nombre": "Retorno",
+   "inicio": 168.12,
+   "fin": 194.35,
+   "compases": 8,
+   "lufs": -20.4
+  },
+  {
+   "nombre": "A lo lejos",
+   "inicio": 194.35,
+   "fin": 208.58,
+   "compases": 4,
+   "lufs": -22.7
+  }
+ ],
+ "instrumentos": {
+  "piano": 235,
+  "arpa": 219,
+  "violas": 122,
+  "chelos": 80,
+  "violines1": 72,
+  "violines2": 62,
+  "contrabajos": 47,
+  "flauta": 41,
+  "trompas": 38,
+  "oboe": 32,
+  "clarinete": 23,
+  "violin_solo": 18,
+  "trompa": 15,
+  "trombones": 13,
+  "trompeta": 10,
+  "timbales": 5,
+  "fagot": 5,
+  "vibrafono": 2,
+  "plato_susp": 2,
+  "platos": 1
+ },
+ "notas": 1042,
+ "octavas": {
+  "31.5": -38.7,
+  "63": -13.2,
+  "125": -8.8,
+  "250": -6.8,
+  "500": -4.9,
+  "1000": -6.8,
+  "2000": -11.8,
+  "4000": -19.2,
+  "8000": -30.3,
+  "16000": -42.7
+ },
+ "correlacion": 0.37,
+ "avisos": [
+  "Banda de 31.5 Hz -19.7 dB frente a la referencia (falta)",
+  "Melodía tapada en 2 compases: 11, 59",
+  "1 choques de semitono: c.31.75 violas G3 / trompas F#3 (Em9)"
+ ],
+ "melodia_media_db": 8.5
+}

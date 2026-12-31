@@ -1,0 +1,116 @@
+{
+ "titulo": "Tarifa reducida",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 112,
+ "compas": 4,
+ "descripcion": "Paseo de contrabajo, saxo tenor y trompeta con sordina. La orquesta responde al piano como una big band.",
+ "id": "tarifa",
+ "duracion": 140.31,
+ "lufs": -17.04,
+ "lra": 6.64,
+ "pico_real": -2.12,
+ "secciones": [
+  {
+   "nombre": "Apertura",
+   "inicio": 0.03,
+   "fin": 8.58,
+   "compases": 4,
+   "lufs": -19.2
+  },
+  {
+   "nombre": "Cuarteto",
+   "inicio": 8.58,
+   "fin": 25.68,
+   "compases": 8,
+   "lufs": -20.0
+  },
+  {
+   "nombre": "El revisor",
+   "inicio": 25.68,
+   "fin": 42.79,
+   "compases": 8,
+   "lufs": -17.5
+  },
+  {
+   "nombre": "Pregunta y respuesta",
+   "inicio": 42.79,
+   "fin": 59.9,
+   "compases": 8,
+   "lufs": -17.7
+  },
+  {
+   "nombre": "Big band",
+   "inicio": 59.9,
+   "fin": 77.0,
+   "compases": 8,
+   "lufs": -16.4
+  },
+  {
+   "nombre": "Escobillas",
+   "inicio": 77.0,
+   "fin": 94.29,
+   "compases": 8,
+   "lufs": -16.5
+  },
+  {
+   "nombre": "El tren completo",
+   "inicio": 94.29,
+   "fin": 111.05,
+   "compases": 8,
+   "lufs": -13.5
+  },
+  {
+   "nombre": "Relevo",
+   "inicio": 111.05,
+   "fin": 128.01,
+   "compases": 8,
+   "lufs": -19.4
+  },
+  {
+   "nombre": "Último billete",
+   "inicio": 128.01,
+   "fin": 137.11,
+   "compases": 4,
+   "lufs": -20.2
+  }
+ ],
+ "instrumentos": {
+  "bateria": 478,
+  "contrabajo_jazz": 240,
+  "piano": 183,
+  "saxo_tenor": 80,
+  "clarinete": 76,
+  "trompeta": 64,
+  "violines2": 55,
+  "trompas": 42,
+  "violas": 35,
+  "chelos": 33,
+  "trombon": 32,
+  "trompa": 32,
+  "vibrafono": 32,
+  "trombones": 28,
+  "violines1": 23,
+  "trompetas": 22,
+  "flauta": 22,
+  "contrabajos": 1
+ },
+ "notas": 1478,
+ "octavas": {
+  "31.5": -40.5,
+  "63": -11.8,
+  "125": -8.1,
+  "250": -6.0,
+  "500": -4.3,
+  "1000": -9.4,
+  "2000": -14.8,
+  "4000": -22.8,
+  "8000": -29.3,
+  "16000": -32.4
+ },
+ "correlacion": 0.61,
+ "avisos": [
+  "Banda de 31.5 Hz -21.5 dB frente a la referencia (falta)"
+ ],
+ "melodia_media_db": 7.2
+}

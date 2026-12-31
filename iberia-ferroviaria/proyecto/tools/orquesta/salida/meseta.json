@@ -1,0 +1,119 @@
+{
+ "titulo": "Atardecer en la meseta",
+ "familia": "red",
+ "animo": "dusk",
+ "bpm": 68,
+ "compas": 4,
+ "descripcion": "La guitarra y el corno se relevan ante una cuerda distante. El horizonte se ensancha en el último atardecer.",
+ "id": "meseta",
+ "duracion": 229.45,
+ "lufs": -17.05,
+ "lra": 7.87,
+ "pico_real": -1.4,
+ "secciones": [
+  {
+   "nombre": "La llanura",
+   "inicio": 0.03,
+   "fin": 14.08,
+   "compases": 4,
+   "lufs": -20.9
+  },
+  {
+   "nombre": "Sol bajo",
+   "inicio": 14.08,
+   "fin": 42.12,
+   "compases": 8,
+   "lufs": -19.6
+  },
+  {
+   "nombre": "Sombras largas",
+   "inicio": 42.12,
+   "fin": 70.28,
+   "compases": 8,
+   "lufs": -16.6
+  },
+  {
+   "nombre": "El apeadero",
+   "inicio": 70.28,
+   "fin": 98.22,
+   "compases": 8,
+   "lufs": -20.1
+  },
+  {
+   "nombre": "Ventanilla",
+   "inicio": 98.22,
+   "fin": 126.3,
+   "compases": 8,
+   "lufs": -15.9
+  },
+  {
+   "nombre": "Campo de trigo",
+   "inicio": 126.3,
+   "fin": 154.89,
+   "compases": 8,
+   "lufs": -16.8
+  },
+  {
+   "nombre": "El horizonte",
+   "inicio": 154.89,
+   "fin": 182.28,
+   "compases": 8,
+   "lufs": -13.4
+  },
+  {
+   "nombre": "Última loma",
+   "inicio": 182.28,
+   "fin": 210.57,
+   "compases": 8,
+   "lufs": -18.9
+  },
+  {
+   "nombre": "Ocaso",
+   "inicio": 210.57,
+   "fin": 226.25,
+   "compases": 4,
+   "lufs": -20.4
+  }
+ ],
+ "instrumentos": {
+  "guitarra": 207,
+  "piano": 175,
+  "arpa": 90,
+  "chelos": 70,
+  "violas": 52,
+  "violines2": 46,
+  "trompas": 39,
+  "flauta": 28,
+  "violines1": 28,
+  "violin_solo": 26,
+  "oboe": 25,
+  "contrabajos": 22,
+  "trompa": 20,
+  "trombones": 16,
+  "fagot": 10,
+  "clarinete": 9,
+  "plato_susp": 2,
+  "timbales": 2
+ },
+ "notas": 867,
+ "octavas": {
+  "31.5": -46.1,
+  "63": -16.8,
+  "125": -8.3,
+  "250": -6.1,
+  "500": -5.2,
+  "1000": -6.5,
+  "2000": -12.7,
+  "4000": -20.5,
+  "8000": -31.9,
+  "16000": -44.6
+ },
+ "correlacion": 0.43,
+ "avisos": [
+  "Banda de 31.5 Hz -27.1 dB frente a la referencia (falta)",
+  "Banda de 63 Hz -6.3 dB frente a la referencia (falta)",
+  "Melodía tapada en 5 compases: 3, 7, 11, 58, 59",
+  "2 choques de semitono: c.2.5 guitarra A3 / trompa A#3 (Bbmaj7); c.39.03 guitarra A#2 / chelos A2 (Bbmaj7)"
+ ],
+ "melodia_media_db": 5.8
+}

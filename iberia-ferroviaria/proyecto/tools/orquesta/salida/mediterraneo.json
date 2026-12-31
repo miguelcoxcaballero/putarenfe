@@ -1,0 +1,126 @@
+{
+ "titulo": "Corredor Mediterráneo",
+ "familia": "red",
+ "animo": "day",
+ "bpm": 96,
+ "compas": 4,
+ "descripcion": "Las olas del arpa se cruzan con las cuerdas en subdivisión ternaria. Trompetas y trombones anuncian el puerto.",
+ "id": "mediterraneo",
+ "duracion": 163.52,
+ "lufs": -17.05,
+ "lra": 8.66,
+ "pico_real": -2.94,
+ "secciones": [
+  {
+   "nombre": "El puerto",
+   "inicio": 0.03,
+   "fin": 10.01,
+   "compases": 4,
+   "lufs": -20.8
+  },
+  {
+   "nombre": "Mar abierto",
+   "inicio": 10.01,
+   "fin": 29.99,
+   "compases": 8,
+   "lufs": -17.9
+  },
+  {
+   "nombre": "Rumbo al sur",
+   "inicio": 29.99,
+   "fin": 49.89,
+   "compases": 8,
+   "lufs": -15.4
+  },
+  {
+   "nombre": "Dunas",
+   "inicio": 49.89,
+   "fin": 69.82,
+   "compases": 8,
+   "lufs": -21.6
+  },
+  {
+   "nombre": "A toda marcha",
+   "inicio": 69.82,
+   "fin": 90.02,
+   "compases": 8,
+   "lufs": -15.7
+  },
+  {
+   "nombre": "La calma",
+   "inicio": 90.02,
+   "fin": 110.55,
+   "compases": 8,
+   "lufs": -19.6
+  },
+  {
+   "nombre": "El cabo",
+   "inicio": 110.55,
+   "fin": 129.67,
+   "compases": 8,
+   "lufs": -13.2
+  },
+  {
+   "nombre": "Terrazas",
+   "inicio": 129.67,
+   "fin": 149.69,
+   "compases": 8,
+   "lufs": -19.4
+  },
+  {
+   "nombre": "Bajo el faro",
+   "inicio": 149.69,
+   "fin": 160.32,
+   "compases": 4,
+   "lufs": -21.1
+  }
+ ],
+ "instrumentos": {
+  "arpa": 209,
+  "chelos": 190,
+  "caja": 136,
+  "violas": 89,
+  "contrabajos": 89,
+  "piano": 89,
+  "trombones": 77,
+  "bombo": 72,
+  "guitarra": 64,
+  "violines2": 63,
+  "trompa": 42,
+  "violines1": 36,
+  "trompas": 31,
+  "flauta": 30,
+  "oboe": 19,
+  "trompeta": 18,
+  "clarinete": 17,
+  "violin_solo": 16,
+  "pandereta": 12,
+  "trompetas": 10,
+  "tuba": 8,
+  "timbales": 5,
+  "plato_susp": 3,
+  "mar": 2,
+  "platos": 1,
+  "fagot": 1
+ },
+ "notas": 1329,
+ "octavas": {
+  "31.5": -34.7,
+  "63": -12.1,
+  "125": -9.0,
+  "250": -7.2,
+  "500": -4.0,
+  "1000": -7.8,
+  "2000": -13.0,
+  "4000": -19.9,
+  "8000": -31.3,
+  "16000": -42.8
+ },
+ "correlacion": 0.38,
+ "avisos": [
+  "Banda de 31.5 Hz -15.7 dB frente a la referencia (falta)",
+  "Melodía tapada en 3 compases: 27, 59, 63",
+  "6 choques de semitono: c.16.25 violas D4 / violines1 D#5 (Gm); c.16.25 violas D4 / trompa D#4 (Gm); c.28.5 violines2 A#4 / trompeta A4 (Gm); c.32.25 violas D3 / trompeta D#4 (Gm); c.48.25 trombones D3 / trompas D#4 (Gm)"
+ ],
+ "melodia_media_db": 7.6
+}

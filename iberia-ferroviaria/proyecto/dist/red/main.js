@@ -429,7 +429,7 @@ class Iberia{
     if(brand){
       this.setSpeed(0);
       if(this.viewer)this.closeViewer();
-      press.read(this,brand.story.id);
+      $('#notices').replaceChildren();audio.premiere(this);press.read(this,brand.story.id);
       this.laterSave();
     }
     for(const {key,record,story} of events.filter(e=>e.key!=='brand').slice(-6)){
@@ -495,7 +495,7 @@ class Iberia{
   async do(key,id='',el=null){
     if(!key)return;
     if(key!=='speeds')this.closeFloat();
-    if(!['sound','music','song'].includes(key))audio.gesture?.(this,key);
+    if(!['sound','music','song','audio-play','prev-song','next-song','song-cue'].includes(key))audio.gesture?.(this,key);
     if(['stations','schedules','explore'].includes(key)&&!this.ready){
       return this.start({preview:key==='schedules'?'schedules':'stations',scenario:{id:'today',teach:false}});
     }

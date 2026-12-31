@@ -1,0 +1,117 @@
+{
+ "titulo": "Despeñaperros",
+ "familia": "red",
+ "animo": "day",
+ "bpm": 176,
+ "compas": 6,
+ "descripcion": "El paso entre los tajos de Sierra Morena, con guitarra, dos grupos de palmas y una respuesta de banda.",
+ "id": "despenaperros",
+ "duracion": 118.13,
+ "lufs": -17.04,
+ "lra": 6.95,
+ "pico_real": -1.42,
+ "secciones": [
+  {
+   "nombre": "La llamada",
+   "inicio": 0.03,
+   "fin": 8.19,
+   "compases": 4,
+   "lufs": -19.1
+  },
+  {
+   "nombre": "En el desfiladero",
+   "inicio": 8.19,
+   "fin": 24.5,
+   "compases": 8,
+   "lufs": -19.0
+  },
+  {
+   "nombre": "Los tajos",
+   "inicio": 24.5,
+   "fin": 40.91,
+   "compases": 8,
+   "lufs": -17.9
+  },
+  {
+   "nombre": "Dos guitarras",
+   "inicio": 40.91,
+   "fin": 57.22,
+   "compases": 8,
+   "lufs": -18.4
+  },
+  {
+   "nombre": "Contraluz",
+   "inicio": 57.22,
+   "fin": 73.54,
+   "compases": 8,
+   "lufs": -16.8
+  },
+  {
+   "nombre": "La subida",
+   "inicio": 73.54,
+   "fin": 90.15,
+   "compases": 8,
+   "lufs": -18.9
+  },
+  {
+   "nombre": "El puerto",
+   "inicio": 90.15,
+   "fin": 106.18,
+   "compases": 8,
+   "lufs": -13.3
+  },
+  {
+   "nombre": "Cierre",
+   "inicio": 106.18,
+   "fin": 114.93,
+   "compases": 4,
+   "lufs": -18.7
+  }
+ ],
+ "instrumentos": {
+  "guitarra": 1029,
+  "palmas": 422,
+  "cajon": 269,
+  "chelos": 190,
+  "trombones": 130,
+  "trompas": 99,
+  "piano": 73,
+  "contrabajos": 69,
+  "pandereta": 60,
+  "violas": 59,
+  "violines1": 52,
+  "bombo": 48,
+  "violin_solo": 44,
+  "violines2": 42,
+  "oboe": 33,
+  "trompeta": 27,
+  "flauta": 27,
+  "trompetas": 27,
+  "arpa": 19,
+  "clarinete": 16,
+  "timbales": 5,
+  "plato_susp": 2,
+  "platos": 1
+ },
+ "notas": 2743,
+ "octavas": {
+  "31.5": -35.5,
+  "63": -15.6,
+  "125": -7.3,
+  "250": -5.2,
+  "500": -5.8,
+  "1000": -7.8,
+  "2000": -13.2,
+  "4000": -21.7,
+  "8000": -30.0,
+  "16000": -38.1
+ },
+ "correlacion": 0.54,
+ "avisos": [
+  "Banda de 31.5 Hz -16.5 dB frente a la referencia (falta)",
+  "Banda de 63 Hz -5.1 dB frente a la referencia (falta)",
+  "Melodía tapada en 1 compases: 55",
+  "15 choques de semitono: c.10.0 guitarra A4 / violines2 A#4 (Gm7); c.10.33 violines2 A#4 / guitarra A4 (Gm7); c.10.83 violas F4 / guitarra E4 (Gm7); c.11.0 piano D5 / violas C#4 (A7b9); c.11.0 guitarra D4 / violas C#4 (A7b9)"
+ ],
+ "melodia_media_db": 4.7
+}

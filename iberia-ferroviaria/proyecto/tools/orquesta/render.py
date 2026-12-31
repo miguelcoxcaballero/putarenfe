@@ -12,21 +12,26 @@ import numpy as np
 import soundfile as sf
 
 AUDIO = os.environ.get('ORQ_AUDIO', '/home/user/audio')
-MP3 = os.environ.get('ORQ_MP3', os.path.normpath(os.path.join(AQUI, '../../../assets/musica')))   # destino de los MP3 del juego
+MP3 = os.environ.get('ORQ_MP3', os.path.normpath(os.path.join(AQUI, '../../dist/assets/musica')))   # destino de los MP3 del juego
 
 
 def cargar(pid):
     """Importa piezas/<id>.py y la compone. Devuelve la Pieza ya escrita."""
     import partitura
     ruta = os.path.join(AQUI, 'piezas', pid + '.py'); esp = importlib.util.spec_from_file_location('pieza_' + pid, ruta); mod = importlib.util.module_from_spec(esp); esp.loader.exec_module(mod)
-    p = partitura.Pieza(mod.META); mod.componer(p); return p
+    p = partitura.Pieza(mod.META)
+    mod.componer(p)
+    if pid != 'demo':
+        from atriles import espaciar
+        espaciar(p)
+    return p
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('id'); a.add_argument('--desde', type=float); a.add_argument('--hasta', type=float)
     a.add_argument('--stems', action='store_true'); a.add_argument('--mp3', action='store_true'); a.add_argument('--sin-png', action='store_true'); o = a.parse_args(); import medir
     t = time.time(); p = cargar(o.id); print(f'{p.id}: {len(p.eventos)} notas, {p.largo:.1f} s, {len(p.secciones)} secciones'); tramo = o.desde is not None or o.hasta is not None
-    res = p.renderizar(o.desde, o.hasta, stems=o.stems, registro=print if o.stems else None); res['t0'] = (o.desde or 0.) - res['desfase']; base = os.path.join(AUDIO, o.id + ('-tramo' if tramo else '')); os.makedirs(AUDIO, exist_ok=True)
+    res = p.renderizar(o.desde, o.hasta, hilos=int(os.environ.get('ORQ_HILOS', '2')), stems=o.stems, registro=print if o.stems else None); res['t0'] = (o.desde or 0.) - res['desfase']; base = os.path.join(AUDIO, o.id + ('-tramo' if tramo else '')); os.makedirs(AUDIO, exist_ok=True)
     sf.write(base + '.wav', res['audio'], 48000, subtype='PCM_24')
     if o.stems:
         for k, x in [('melodia', res['melodia']), ('resto', res['resto']), *res['familias'].items()]: sf.write(f'{base}.{k}.wav', x, 48000, subtype='PCM_24')

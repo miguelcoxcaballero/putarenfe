@@ -235,3 +235,32 @@
 .location-weather small{margin-left:auto;font-size:11px}
 .forecast{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
 .forecast time{min-width:60px}.forecast svg{color:var(--teal)}
+
+.album-deck{padding:16px 18px 14px;background:linear-gradient(115deg,#112836,#174045);color:#fff;border-radius:12px}
+.album-deck .listening-controls{padding:0;gap:7px;background:none}
+.album-deck .listening-controls .fill{padding-left:9px}
+.album-deck #song-title{font:670 19px/1.1 Archivo,sans-serif;letter-spacing:-.02em}
+.album-deck #song-copy{margin:13px 0 7px;font-size:12px;color:#dce7e7}
+.album-progress,.album-bar,#audio-cues{display:flex;gap:12px;align-items:center;font-size:11px;font-variant-numeric:tabular-nums}
+.album-progress input{flex:1;accent-color:var(--mint);padding:0;min-width:0}
+.album-progress time,.song-entry time{width:3ch;min-width:max-content}
+.album-bar{justify-content:space-between;color:#c5dedc}
+#audio-section{font-weight:620;color:var(--mint)}
+#audio-cues{gap:2px;height:20px;margin-bottom:3px}
+.cue{height:100%;display:flex;align-items:center}
+.cue::before{content:'';height:5px;width:100%;background:#608086;border-radius:1px}
+.cue.here::before,.cue:hover::before{height:8px;background:var(--mint)}
+.album .song-entry small{color:#0b705c;font-size:10px;font-weight:650;border-radius:4px;padding:3px 6px;background:#d6f5e8}
+.album .song-entry time{color:var(--muted);font:500 12px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.album .song-symbol{display:flex}
+.album .song-entry.listening .song-symbol{color:#0b705c}
+.album-count{padding:0 8px 8px;color:var(--muted);font-size:12px;letter-spacing:.015em}
+@media(max-width:450px){
+  .album-deck .listening-controls{flex-wrap:wrap;justify-content:center}
+  .album-deck .listening-controls .fill{flex-basis:100%;order:-1;text-align:center;padding:0 0 4px}
+  .album .song-entry{gap:8px}.album-deck{padding:13px}
+}
+@media(min-height:625px){
+  .album-deck{position:sticky;top:0;z-index:2;box-shadow:0 -16px 0 10px var(--surface),0 0 0 7px var(--surface)}
+  .modal-body:has(.album){scroll-padding-top:245px}
+}

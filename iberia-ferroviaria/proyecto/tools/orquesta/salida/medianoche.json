@@ -1,0 +1,120 @@
+{
+ "titulo": "Talgo a medianoche",
+ "familia": "red",
+ "animo": "night",
+ "bpm": 64,
+ "compas": 4,
+ "descripcion": "Un piano de pared y el vibráfono marcan el paso de los postes. La trompeta con sordina dialoga con el saxo tenor.",
+ "id": "medianoche",
+ "duracion": 243.35,
+ "lufs": -17.06,
+ "lra": 10.21,
+ "pico_real": -2.45,
+ "secciones": [
+  {
+   "nombre": "Luces de cola",
+   "inicio": 0.03,
+   "fin": 14.87,
+   "compases": 4,
+   "lufs": -20.8
+  },
+  {
+   "nombre": "En penumbra",
+   "inicio": 14.87,
+   "fin": 44.69,
+   "compases": 8,
+   "lufs": -19.4
+  },
+  {
+   "nombre": "Pasillo",
+   "inicio": 44.69,
+   "fin": 74.8,
+   "compases": 8,
+   "lufs": -15.2
+  },
+  {
+   "nombre": "Fuera de la ciudad",
+   "inicio": 74.8,
+   "fin": 104.69,
+   "compases": 8,
+   "lufs": -19.3
+  },
+  {
+   "nombre": "Compartimento",
+   "inicio": 104.69,
+   "fin": 134.39,
+   "compases": 8,
+   "lufs": -15.6
+  },
+  {
+   "nombre": "Río",
+   "inicio": 134.39,
+   "fin": 164.85,
+   "compases": 8,
+   "lufs": -20.2
+  },
+  {
+   "nombre": "Cruce",
+   "inicio": 164.85,
+   "fin": 193.89,
+   "compases": 8,
+   "lufs": -13.1
+  },
+  {
+   "nombre": "Corredor",
+   "inicio": 193.89,
+   "fin": 223.91,
+   "compases": 8,
+   "lufs": -21.3
+  },
+  {
+   "nombre": "La última luz",
+   "inicio": 223.91,
+   "fin": 240.15,
+   "compases": 4,
+   "lufs": -22.2
+  }
+ ],
+ "instrumentos": {
+  "piano": 169,
+  "piano_vertical": 100,
+  "violas": 86,
+  "vibrafono": 50,
+  "arpa": 44,
+  "clarinete": 42,
+  "chelos": 41,
+  "violines2": 37,
+  "violines1": 36,
+  "contrabajo_jazz": 36,
+  "contrabajos": 28,
+  "bateria": 28,
+  "saxo_tenor": 26,
+  "trompas": 21,
+  "trompeta": 18,
+  "trompa": 11,
+  "fagot": 10,
+  "violin_solo": 10,
+  "flauta": 9,
+  "plato_susp": 2
+ },
+ "notas": 804,
+ "octavas": {
+  "31.5": -42.7,
+  "63": -14.0,
+  "125": -9.8,
+  "250": -4.7,
+  "500": -4.1,
+  "1000": -11.0,
+  "2000": -14.2,
+  "4000": -19.4,
+  "8000": -31.5,
+  "16000": -42.9
+ },
+ "correlacion": 0.41,
+ "avisos": [
+  "Banda de 31.5 Hz -23.7 dB frente a la referencia (falta)",
+  "Melodía tapada en 4 compases: 5, 7, 8, 11",
+  "1 choques de semitono: c.34.5 violines2 C4 / clarinete B3 (Am9)"
+ ],
+ "melodia_media_db": 7.5
+}

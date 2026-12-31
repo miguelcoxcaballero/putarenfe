@@ -1,0 +1,108 @@
+{
+ "titulo": "La llave del puerto",
+ "familia": "red",
+ "animo": "day",
+ "bpm": 106,
+ "compas": 7,
+ "descripcion": "Pajares en siete pulsos. Un reclamo de trompa pierde sus dos últimas notas en el túnel y las recupera al salir a Asturias.",
+ "id": "puerto",
+ "duracion": 146.72,
+ "lufs": -17.05,
+ "lra": 9.03,
+ "pico_real": -1.71,
+ "secciones": [
+  {
+   "nombre": "En la boca sur",
+   "inicio": 0.03,
+   "fin": 15.78,
+   "compases": 4,
+   "lufs": -21.0
+  },
+  {
+   "nombre": "La llave",
+   "inicio": 15.78,
+   "fin": 39.41,
+   "compases": 6,
+   "lufs": -17.1
+  },
+  {
+   "nombre": "Alta montaña",
+   "inicio": 39.41,
+   "fin": 63.31,
+   "compases": 6,
+   "lufs": -16.9
+  },
+  {
+   "nombre": "Bajo la cordillera",
+   "inicio": 63.31,
+   "fin": 80.1,
+   "compases": 4,
+   "lufs": -22.2
+  },
+  {
+   "nombre": "Las dovelas",
+   "inicio": 80.1,
+   "fin": 103.05,
+   "compases": 6,
+   "lufs": -17.9
+  },
+  {
+   "nombre": "Asturias",
+   "inicio": 103.05,
+   "fin": 125.64,
+   "compases": 6,
+   "lufs": -13.4
+  },
+  {
+   "nombre": "La boca norte",
+   "inicio": 125.64,
+   "fin": 143.52,
+   "compases": 4,
+   "lufs": -20.1
+  }
+ ],
+ "instrumentos": {
+  "chelos": 157,
+  "arpa": 131,
+  "violas": 128,
+  "piano": 86,
+  "violines1": 71,
+  "contrabajos": 63,
+  "caja": 62,
+  "trompa": 54,
+  "trompas": 50,
+  "bombo": 42,
+  "violines2": 41,
+  "clarinete": 37,
+  "flauta": 24,
+  "fagot": 17,
+  "violin_solo": 17,
+  "vibrafono": 16,
+  "trombones": 16,
+  "yunque": 6,
+  "timbales": 5,
+  "plato_susp": 2,
+  "platos": 1,
+  "oboe": 1
+ },
+ "notas": 1027,
+ "octavas": {
+  "31.5": -34.6,
+  "63": -11.9,
+  "125": -9.5,
+  "250": -6.2,
+  "500": -3.3,
+  "1000": -10.7,
+  "2000": -16.0,
+  "4000": -21.6,
+  "8000": -34.3,
+  "16000": -45.1
+ },
+ "correlacion": 0.42,
+ "avisos": [
+  "Banda de 31.5 Hz -15.6 dB frente a la referencia (falta)",
+  "Banda de 8000 Hz -6.8 dB frente a la referencia (falta)",
+  "4 choques de semitono: c.18.14 violines2 A#4 / fagot A3 (Bb/D); c.27.57 violas F3 / trompas E3 (Fmaj7); c.27.57 trombones F3 / trompas E3 (Fmaj7); c.32.86 violas G3 / trompa F#3 (Gmaj7)"
+ ],
+ "melodia_media_db": 7.4
+}
