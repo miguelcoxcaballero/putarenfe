@@ -185,3 +185,5 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
   #notices{bottom:auto;top:calc(var(--top) + 56px)}
 }
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation-duration:.00001ms!important;scroll-behavior:auto!important}}
+.row.board-at{border:1px solid color-mix(in srgb,var(--accent,#177967) 22%,transparent);padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent,#177967) 7%,transparent)}
+.row.board-at:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent,#177967) 14%,transparent)}

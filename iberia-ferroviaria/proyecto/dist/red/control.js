@@ -24,7 +24,7 @@ function dispatch(g,p){
   const risk=affected.reduce((n,t)=>n+t.passengers,0);
   const total=completed.length;
   const content=[`<div class="metrics">
-    ${metric('Puntualidad de hoy',total?pct(1-delayed.length/total,1):'—',num(total)+' salidas contabilizadas')}
+    ${metric('Puntualidad de hoy',total?pct(1-delayed.length/total,1):'—',num(total)+(total===1?' salida contabilizada':' salidas contabilizadas'))}
     ${metric('Pendientes',num(affected.length),num(risk)+' viajeros previstos')}
     ${metric('Intervenciones',num(s.month.managed),'Este mes · '+money(s.month.incidents,0))}
     ${metric('Minutos recuperados',num(s.month.minutesSaved),'Este mes · en origen')}</div>`];
@@ -58,12 +58,12 @@ function sheet(g,p){
   if(t.reply)body.push(blurb(RESPONSES[t.reply].label+' · '+t.baseDelay+' → '+t.delay+' min. Respuesta registrada.','circle-check'));
   else if(!pending)body.push(blurb('La salida ya está cerrada. Puedes seguir el tren durante el recorrido.','clock'));
   if(atRisk.length)body.push(`<div>${sub('Enlaces en riesgo',tag(atRisk.length))}
-    ${atRisk.slice(0,8).map(x=>row('trip',x.id,cat.name(x.station,s)+' → '+cat.name(x.to,s),clock(x.dep)+' · '+x.number+' · Faltan '+x.extra+' min','arrow-left-right',tag('≈ '+x.projected+' viajer.'))).join('')}
+    ${atRisk.slice(0,8).map(x=>row('trip',x.id,cat.name(x.station,s)+' → '+cat.name(x.to,s),clock(x.dep)+' · '+x.number+' · Faltan '+x.extra+' min','arrow-left-right',tag('≈ '+x.projected+' personas'))).join('')}
     <small class="smallprint">Estimación de transferencias en el mismo recinto con un margen mínimo de 6 a 10 minutos.</small></div>`);
   if(pending){
     const protectedLinks=atRisk.filter(a=>t.delay-q.delay>=a.extra).length;
     const hint={
-      crew:'La demora baja de '+num(t.delay)+' a '+num(q.delay)+' min.'+(protectedLinks?' Se salvan '+num(protectedLinks)+' enlaces.':''),
+      crew:'La demora baja de '+num(t.delay)+' a '+num(q.delay)+' min.'+(protectedLinks?protectedLinks===1?' Se salva un enlace.':' Se salvan '+num(protectedLinks)+' enlaces.':''),
       care:'Información y alternativas para '+num(t.passengers)+' viajeros. Reduce un 87 % la penalización de satisfacción. La demora se mantiene.',
       carry:'El tren conserva los '+num(t.delay)+' minutos de demora. Se aplican las consecuencias de la espera.'
     };
@@ -73,6 +73,7 @@ function sheet(g,p){
         <small>${esc(hint[id])}</small></button>`).join('')}</div>`);
     if(!t.freight)body.push(interview(g,'17x5pj5',true));
   }
+  if(!pending&&t.start+t.delay>=s.minute)body.push(row('board-at',s.date+'|'+t.id,'Avanzar a la salida · '+clock(t.start+t.delay),train(g,t),'clock-3','','board-at'));
   body.push(row('trip',t.id,'Ver la circulación',train(g,t),'map-pinned'));
   return {title:cause(s,t),overline:productName(m,s.date)+' '+tripNo(t),content:`<div class="stack">${body.join('')}</div>`,
     head:ib('pause','Pausa o continuar',g.speed?'pause':'play','','small'),

@@ -1,3 +1,4 @@
+import {boardingLink} from './embarque.js';
 import {itinerary} from './recorrido.js';
 import {coordinates,clamp,project,lengths,pointAt} from './geo.js';
 import {planGeometry,planPoints} from './red.js';
@@ -125,7 +126,7 @@ function liveStatus(g,a){
   const prev=a.start+a.delay>t,after=a.end+a.delay<t;
   const next=live&&!prev&&!after?a.calls.findIndex(c=>c.arrival+a.delay>t):-1;
   const fraction=clamp((t-a.start-a.delay)/Math.max(1,a.end-a.start),0,1);
-  const message=!live?'Hoy no circula':prev?'Salida a las '+clock(a.start):after?'Trayecto terminado':next>0?'Siguiente · '+g.cat.name(a.calls[next].id,g.s):'En la estación';
+  const message=!live?'Hoy no circula':prev?'Salida a las '+clock(a.start+a.delay):after?'Trayecto terminado':next>0?'Siguiente · '+g.cat.name(a.calls[next].id,g.s):'En la estación';
   return `<div class="stack tight">
     <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(t)}</time></div>
     ${ratio(fraction,'','Avance del tren')}
@@ -153,6 +154,7 @@ function journey(g,p){
         <small>${travelTime(end-start)}${icon('arrow-right',16)}</small>
         <div><b>${clock(end)}${end>=1440?'<sup>+1</sup>':''}</b><span>${esc(g.cat.name(ids.at(-1),g.s))}</span></div></div>
       <section id="duty-status">${liveStatus(g,a)}</section>
+      ${own&&!g.playback&&!own.age&&start+a.delay>g.s.minute?boardingLink(g,own.service,a.id):''}
       ${own&&g.sim.byDuty.get(a.id)?.baseDelay>5?row('incident-train',a.id,'Parte de circulación',g.sim.byDuty.get(a.id).reply?'Respuesta registrada':a.start>=g.s.minute?'Puedes intervenir en origen':'Salida cerrada','radio'):''}
       ${m?`<button data-do="trip-view" data-id="${esc(a.id)}" class="model-choice">
         ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true)}<span><small>${ref?'Material estimado':'Material asignado'}</small><b>${esc(m.name)}</b></span>${icon('box',17)}</button>`:''}
@@ -210,6 +212,7 @@ export function tick(g,newDay,plans){
   const a=g.page.train,n=$('#duty-status');
   if(!a||!n)return;
   n.innerHTML=liveStatus(g,a);
+  if(a.own&&!g.playback&&a.start+a.delay<=g.s.minute)$('#sheet .board-at')?.remove();
   const {i}=currentLeg(g,a);
   for(const el of $$('[data-call]'))el.classList.toggle('active',Number(el.dataset.call)===i);
 }

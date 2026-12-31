@@ -1,3 +1,4 @@
+import {boardingLink,boardAt} from './embarque.js';
 import {deskLink} from './control.js';
 import {projectServices,linePreferences} from './obras.js';
 import {FREIGHT,commodity,cargoDraft,nearestTerminal} from './logistica.js';
@@ -84,12 +85,19 @@ function line(g,p){
   const active=!l.paused&&!l.blocked;
   const moving=[...g.sim.nights,...g.sim.today].filter(t=>t.service.id===l.id&&
     t.start+t.delay<=g.s.minute+(t.age||0)&&t.arrival+t.delay>=g.s.minute+(t.age||0));
+  p.validUntil=1440;
+  for(const t of [...g.sim.nights,...g.sim.today]){
+    if(t.service.id!==l.id)continue;
+    const d=t.delay-(t.age||0);
+    for(const k of [t.start,t.start+d,t.arrival+d])if(k>=g.s.minute)p.validUntil=Math.min(p.validUntil,k+1);
+  }
   const ids=plan.ok?plan.stops.map(t=>t.id):l.stations;
   stats.push(`<div class="flex split">${chip(l)}<b class="fill ${l.blocked?'warn':active?'positive':'weak'}">${lineState(l)}</b>
     ${btn('pause-line',l.paused?'Reanudar':'Pausar',l.paused?'play':'pause',p.id,'tiny')}</div>`);
   if(l.blocked)stats.push(blurb(l.blocked,'triangle-alert','warn'));
   if(plan.ok)stats.push(tabs('line-tab',modes,tab));
   if(tab==='detail'||!plan.ok){
+    if(active)stats.push(boardingLink(g,l));
     stats.push(strip(g,l));
     if(plan.ok){
       stats.push(`<div class="metrics three">${metric('Trayecto',distanceLabel(plan.km,0))}${metric('Tiempo',travelTime(plan.minutes))}${metric(m.freight?'€/TEU':'Billete',euro(l.fare,1))}</div>`);
@@ -363,7 +371,12 @@ export function input(g,el,value,finished){
   updateDraft(g,['prefer','model','priority'].includes(field));return true;
 }
 export function tick(g,newDay,plans){
-  if(g.page.kind==='line'&&(newDay||plans))g.render();
+  if(g.page.kind==='line'){
+    // Actualizar únicamente al pasar una salida o llegada, sin reconstruir
+    // el panel en cada fotograma ni interrumpir una pulsación.
+    const changed=g.page.validUntil<=g.s.minute;
+    if(newDay||plans||changed)g.render();
+  }
   if(g.page.kind==='lines'&&newDay)g.render();
   if(g.page.kind==='editor'&&plans&&g.line&&!document.activeElement?.matches('input,textarea,select'))updateDraft(g,true);
 }
@@ -378,6 +391,7 @@ export function template(g,stations,model,reference,at){
 }
 export const panels={editor,line,lines};
 export const actions={
+  'board-at':boardAt,
   'new-line':(g,id)=>newLine(g,id?[id]:[]),
   'freight-line':(g,id)=>{
     const [ids,kind,model]=id.split('|');
