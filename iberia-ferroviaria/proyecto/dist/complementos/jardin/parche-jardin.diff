@@ -1,0 +1,42 @@
+diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
+--- a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
++++ b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
+@@ -77,18 +77,18 @@
+       .then(city=>{
+         if(city?.isObject3D&&!closed){context=city;group.add(city);city.visible=contextOn;look.invalidate()}
+       }).catch(error=>extra.issue?.('ciudad',error));
+-    if(extra.plantarArbolado){
+-      Promise.resolve().then(()=>extra.plantarArbolado({layout,look,y:layout.bottom-1.025}))
+-        .then(layer=>{
+-          if(!layer?.isObject3D||closed)return;
+-          trees=layer;trees.visible=contextOn;group.add(trees);look.invalidate();
+-        }).catch(error=>extra.issue?.('jardin',error));
+-    }
++  }
++  if(extra.plantarArbolado){
++    Promise.resolve().then(()=>extra.plantarArbolado({layout,look,y:layout.bottom-1.025,date:options.date}))
++      .then(layer=>{
++        if(!layer?.isObject3D||closed)return;
++        trees=layer;group.add(trees);look.invalidate();
++      }).catch(error=>extra.issue?.('jardin',error));
+   }
+   return {
+     group,levels,fleet,crowd,table,building:extra.building,
+     get city(){return context},
+-    context(show){contextOn=show;if(context)context.visible=show;if(trees)trees.visible=show},
++    context(show){contextOn=show;if(context)context.visible=show},
+     daylight(amount){
+       for(const row of levels)row.lighting.day(amount);
+       extra.building?.daylight(amount);
+diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js b/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
+--- a/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
++++ b/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
+@@ -23,7 +23,7 @@
+     if(!flags[key])return null;
+     if(studio&&!['trenes','imagen'].includes(key))return null;
+     if(typeof flags[key]==='object')return flags[key];
+-    if(key==='jardin'&&layout&&!layout.features.some(f=>f.kind==='garden')&&!flags.ciudad)return null;
++    if(key==='jardin'&&layout&&!layout.features.some(f=>f.kind==='garden')&&!layout.urban)return null;
+     try{return await modules[key]()}catch(error){issue(key,error);return null}
+   };
+   const [rooms,buildings,trains,props,city,garden,people,surfaces,pipeline]=

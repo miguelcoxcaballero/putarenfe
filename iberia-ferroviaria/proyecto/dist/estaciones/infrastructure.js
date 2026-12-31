@@ -1,6 +1,6 @@
 import * as T from './vendor/three.js';
 import {span,centers,footprint,tone,blend} from './geometry.js';
-import {seeded,clamp} from './layout.js';
+import {seeded,clamp,rad,railOffsets} from './layout.js';
 import {canvasOf,drawnTexture} from './materials.js';
 
 const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5;
@@ -24,8 +24,9 @@ function repeatMap(look,key,w,h,draw,stepX,stepZ,alpha=false,rough=.75){
   return material;
 }
 
-function sleeperMap(look) {
-  return repeatMap(look,'Traviesas bibloque',512,384,(g,w,h)=>{
+function sleeperMap(look,rails) {
+  const key='Traviesas '+rails.map(v=>Math.round(v*1000)).join(' ');
+  return repeatMap(look,key,512,384,(g,w,h)=>{
     const rand=seeded('traviesas');
     g.scale(w/3,h/(4*.623));
     for(let i=0;i<4;i++){
@@ -33,8 +34,8 @@ function sleeperMap(look) {
       g.fillStyle='rgba(36,31,26,.77)';g.fillRect(.114,z-.127,2.77,.315);
       g.fillStyle=i%2?'#857e76':'#8c877d';g.fillRect(.158,z-.136,2.68,.258);
       g.fillStyle='#a69d92';g.fillRect(.188,z-.136,2.627,.02);
-      for(const s of [-1,1]){
-        const x=1.5+s*.735;
+      for(const offset of rails){
+        const x=1.5+offset;
         g.fillStyle='#46423b';g.fillRect(x-.233,z-.133,.445,.257);
         g.fillStyle='#756f64';g.fillRect(x-.197,z-.119,.391,.215);
         for(const t of [-1,1]){
@@ -112,13 +113,29 @@ export function poster(b,x,y,z,yaw=0,caption='Red ferroviaria') {
 function track(b,t){
   const z=(t.z0+t.z1)*.5,d=t.z1-t.z0;
   if(d<1)return;
-  const gauge=t.type==='av'?.7175:/metric|feve/.test(t.type)?.5:.834;
+  const rails=railOffsets(t),gauge=rails[1];
   b.at(t.x,t.y,z,0,()=>{
     b.floor(0,-.906,0,3.519,d,0xaaa59e,'ballast');
-    b.floor(0,-.837,0,3,d,0xffffff,sleeperMap(b.look));
+    if(t.projected){
+      // Inactive construction alignments have a surveyed bed, striped end
+      // barriers and orange wayfinding instead of an operating track.
+      for(const s of [-1,1]){
+        b.box(s*gauge,-.809,0,.117,.127,d,0x785043,'steel');
+        centers(-d*.5,d*.5,32,p=>{
+          b.box(s*1.479,-.447,p,.127,.972,.123,0xd35823,'paint');
+          b.box(s*1.479,-.149,p,.141,.182,.139,0xe9e5d7,'paint');
+        });
+      }
+      centers(-d*.5,d*.5,87,p=>{
+        for(const s of [-1,1])b.box(s*.979,-.162,p,.077,1.493,.087,0x6a6b60,'steel');
+        signBox(b,0,.434,p,2.664,.438,'Vía '+t.n+'  ·  En proyecto',0,{bg:'#9d471a',fg:'#ffffff'});
+        for(let i=0;i<9;i++)b.box((i-4)*.305,.025,p,.307,.307,.104,i%2?0xb75c2c:0xf2eee3,'paint');
+      });
+      return;
+    }
+    b.floor(0,-.837,0,3,d,0xffffff,sleeperMap(b.look,rails));
     const a=-d*.5,c=d*.5;
-    for(const s of [-1,1]){
-      const x=s*gauge;
+    for(const x of rails){
       b.box(x,-.814,0,.151,.031,d,0x604e40,'steel');
       b.box(x,-.756,0,.047,.122,d,0x6a4832,'steel');
       b.box(x,-.702,0,.073,.044,d,0xb8b4ab,'rail');
@@ -131,7 +148,7 @@ function track(b,t){
       for(let i=0;i<116;i++){
         const p=first+.3115+.623*i;if(p>c)break;
         b.box(0,-.853,p,2.596,.084,.238,i%5?0x827a6b:0x968876,'paint');
-        for(const s of [-1,1])b.box(s*gauge,-.809,p,.402,.043,.19,0x49453f,'rail');
+        for(const x of rails)b.box(x,-.809,p,.402,.043,.19,0x49453f,'rail');
       }
     }
     if(!t.through){
@@ -151,7 +168,7 @@ function track(b,t){
       }
     }
     // Light catenary. Contact wire 5.28 m above the railhead.
-    if(t.electrified!==false&&t.type!=='metro'){
+    if(t.electrified!==false&&t.type!=='metro'&&!t.historical){
       b.box(0,4.6,0,.027,.027,d,0x7d6146,'steel');
       const p0=a+Math.min(3,d*.11),p1=c-Math.min(2,d*.15);
       centers(p0,p1,43,(p,step)=>{
@@ -166,6 +183,79 @@ function track(b,t){
       });
     }
   });
+}
+function borderingTracks(b,l){
+  // Distances between adjacent track centres vary. Join each pair with a
+  // ballast shoulder, leaving platform islands and concourses unobstructed.
+  const tracks=[...l.tracks].sort((a,b)=>a.x-b.x);
+  for(let i=1;i<tracks.length;i++){
+    const a=tracks[i-1],c=tracks[i],w=c.x-a.x;
+    if(w<3.41||w>10.9||l.platforms.some(p=>p.x>a.x&&p.x<c.x))continue;
+    const near=Math.max(a.z0,c.z0),far=Math.min(a.z1,c.z1);
+    if(far<=near+.3)continue;
+    const x=(a.x+c.x)*.5,z=(near+far)*.5,d=far-near;
+    b.floor(x,l.y-.913,z,w-2.835,d,0x989593,'ballast');
+    if(w>4.66){
+      b.box(x,l.y-.869,z,.353,.128,d,0x73706a,'paint');
+      b.box(x,l.y-.796,z,.393,.063,d,0x918c84,'paint');
+      if(b.detailed)centers(near,far,3.14,p=>b.box(x,l.y-.762,p,.391,.006,.02,0x494845,'paint'));
+    }
+  }
+}
+export function terminalHead(b,l){
+  l.aprons=[];
+  // Link each buffer stop to the diagonal front of its concourse. Track
+  // lengths and platform starts are independent in the surveyed plans.
+  for(const t of l.tracks){
+    if(t.through||t.projected)continue;
+    const sides=[];
+    let start=t.z0-1.42;
+    for(const dir of [-1,1]){
+      let gap=Infinity;
+      for(const p of l.platforms){
+        const distance=(p.x-t.x)*dir-p.w*.5;
+        if(distance<.764||distance>6.36||p.z+p.d*.5<t.z0-.7)continue;
+        gap=Math.min(gap,distance);
+        const z=p.z-p.d*.5;
+        if(z<t.z0&&z>t.z0-71)start=Math.min(start,z);
+      }
+      for(const other of l.tracks){
+        const distance=(other.x-t.x)*dir;
+        if(distance<2.66||distance>10.95)continue;
+        gap=Math.min(gap,distance*.5);
+      }
+      if(!Number.isFinite(gap))gap=2.38;
+      const x=t.x+dir*(gap+.026);
+      sides.push(x);
+      for(const hall of l.halls){
+        const angle=rad(hall.angle),co=Math.cos(angle),si=Math.sin(angle);
+        if(Math.abs(co)<.646)continue;
+        const front=hall.z+(hall.d*.5-Math.sign(co)*si*(x-hall.x))/Math.abs(co);
+        if(Math.abs(co*(x-hall.x)-si*(front-hall.z))>hall.w*.5+3.517)continue;
+        if(front<t.z0&&front>t.z0-69)start=Math.min(start,front-.157);
+      }
+    }
+    const w=sides[1]-sides[0],x=(sides[0]+sides[1])*.5;
+    const z=(start+t.z0)*.5,d=t.z0-start;
+    l.aprons.push({x,z,w,d,y:l.y,level:l.id});
+    if(!b)continue;
+    const uv=[[sides[0],-t.z0],[sides[1],-t.z0],[sides[1],-start],[sides[0],-start]];
+    const y=l.y;
+    b.box(x,y-.483,z,w,.937,d,0x837d73,'paint');
+    b.floor(x,y-.004,z,w,d,0xf4f0e7,'granite',uv);
+    b.box(x,y-.049,t.z0-.114,w,.106,.236,0xcac6b9,'paint');
+    b.floor(x,y+.008,t.z0-.383,w,.117,0xf0b916,'paint');
+    b.floor(x,y+.009,t.z0-.484,w,.048,0xf5f2e7,'flat');
+    if(w>2.66){
+      const width=Math.min(w-.3,3.529);
+      for(const s of [-1,1]){
+        b.box(t.x+s*width*.483,y+.47,t.z0-.214,.087,.936,.092,0x687278,'steel');
+      }
+      b.box(t.x,y+.936,t.z0-.214,width,.071,.089,0x778389,'metal');
+      b.box(t.x,y+.29,t.z0-.214,width,.062,.074,0x616d77,'steel');
+      signBox(b,t.x,y+.606,t.z0-.221,1.066,.429,'Vía '+t.n,Math.PI,{bg:signBlue,fg:'#ffffff'});
+    }
+  }
 }
 
 function platformBoard(b,p,offset,name,index,showName=true){
@@ -249,6 +339,8 @@ function platform(b,p,layout,index){
 }
 function lerp(a,b,t){return a+(b-a)*t}
 export function platformsAndTracks(batch,layout,level){
+  borderingTracks(batch,level);
+  terminalHead(batch,level);
   for(const t of level.tracks)track(batch,t);
   level.platforms.forEach((p,i)=>platform(batch,p,layout,i));
 }

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Banco del visor de estaciones</title>
+<style>html,body{margin:0;height:100%;background:#fff}#m{position:fixed;inset:0}</style><div id="m"></div>
+<script type="module">
+const q=new URLSearchParams(location.search);
+const {openStation}=await import('../../dist/estaciones/index.js');
+const ext={estaciones:q.has('ext'),trenes:q.has('trenes'),ciudad:q.has('ciudad')};
+try{
+  window.v=await openStation(document.getElementById('m'),{station:q.get('s')||'60000',minute:+(q.get('min')||590),date:q.get('d')||'2027-01-03',extensions:ext,quality:q.get('q')||undefined});
+  await window.v.ready; window.listo=true;
+}catch(e){window.fallo=String(e?.stack||e)}
+</script>

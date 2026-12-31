@@ -1,0 +1,428 @@
+import {clamp,rad,boundingBox} from './layout.js';
+import {pose,orbitPose} from './controls.js';
+import {contains,localPoint,worldPoint} from './structure.js';
+import {roomAt} from './rooms.js';
+import {Paths} from './paths.js';
+
+function onRect(r,x,y,z){
+  const q=worldPoint(r,x,z);
+  return [q.x,r.y+y,q.z];
+}
+function inRoom(r,eye,target,walk=false){
+  return pose(onRect(r,...eye),onRect(r,...target),walk);
+}
+const size=(a,b)=>b.w*b.d-a.w*a.d;
+const findHall=level=>[...level.halls].sort(size).find(h=>h.style!=='sants-hotel');
+const isLift=f=>f.kind==='lift';
+const slopes=new Set(['escalator','stairs']);
+const objects=new Set(['wc','ticket','retail','cafe','lounge','info','lift']);
+const rectOfTrack=t=>({x:t.x,y:t.y,z:(t.z0+t.z1)*.5,w:3.26,d:t.z1-t.z0,level:t.level});
+
+function targetForLevel(layout,level){
+  const hall=findHall(level);
+  if(hall)return hall;
+  const platforms=level.platforms;
+  if(platforms.length){
+    const bounds=boundingBox(platforms);
+    const longest=[...platforms].sort(size)[0];
+    const terminal=level.tracks.filter(t=>!t.through);
+    const z=terminal.length?Math.min(...terminal.map(t=>t.z0))+24:longest.z;
+    return {...bounds,z,d:Math.min(bounds.d,Math.max(33,bounds.w*.71)),y:level.y,level:level.id};
+  }
+  return {...level.bounds,y:level.y,level:level.id};
+}
+export function localHall(layout){
+  return layout.halls.find(r=>r.style==='atocha-historic')||
+    [...layout.halls].filter(r=>r.style!=='sants-hotel').sort(size)[0];
+}
+function platformNear(layout,t){
+  if(!t)return null;
+  return layout.platforms.find(p=>p.level===t.level&&p.tracks.includes(String(t.n)))||
+    [...layout.platforms].filter(p=>p.level===t.level).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];
+}
+
+// Intersect a room-aligned rectangular volume with the cursor ray. Selecting a
+// train at eye height must not depend on the ray eventually reaching the floor.
+function volume(eye,ray,r,floor,height,pad=0){
+  const a=rad(r.angle||0),c=Math.cos(a),s=Math.sin(a);
+  const p=localPoint(r,eye.x,eye.z);
+  const axes=[[p.x,c*ray.x-s*ray.z,r.w*.5+pad],
+    [eye.y-floor-height*.5,ray.y,height*.5+pad],
+    [p.z,s*ray.x+c*ray.z,r.d*.5+pad]];
+  let near=-Infinity,far=Infinity;
+  for(const [x,v,half] of axes){
+    if(Math.abs(v)<1e-8){
+      if(Math.abs(x)>half)return Infinity;
+      continue;
+    }
+    const u=(-half-x)/v,t=(half-x)/v;
+    near=Math.max(near,Math.min(u,t));far=Math.min(far,Math.max(u,t));
+    if(near>far)return Infinity;
+  }
+  return near>.06?near:Infinity;
+}
+
+function serviceHeight(f){
+  return ({stairs:1.55,escalator:2.1,gate:1.25,garden:1.24,check:2.89,lift:3.3,
+    ticket:2.61,metro:2.31,cafe:2.77,lounge:1.35,taxi:.93})[f.kind]||2.43;
+}
+
+export class Navigation {
+  constructor(layout,model,rig,handlers={}){
+    this.layout=layout;this.model=model;this.rig=rig;this.handlers=handlers;
+    this.mode='exterior';this.level=layout.byId.get(layout.main.level);
+    this.roof=true;this.item=null;this.selection=null;
+    this.paths=new Paths(layout,model);
+    this.obstacles=new Map(model.levels.map(r=>[r.level.id,r.lighting.obstacles||[]]));
+  }
+  get status(){
+    return {level:this.level,roof:this.roof,mode:this.mode,walk:this.rig.walk,
+      links:this.rig.walk?this.paths.links(this.level):null,
+      connection:this.rig.walk&&!this.rig.animation?this.paths.nearby(this.level,this.rig.pose):null,
+      train:this.item,selection:this.selection,room:this.room||this.level?.name||this.layout.name};
+  }
+  frame(rect,tilt=40,yaw=34,margin=1.25){
+    const angle=rad(yaw),a=Math.abs(Math.sin(angle)),c=Math.abs(Math.cos(angle));
+    const across=rect.w*c+rect.d*a,along=rect.w*a+rect.d*c;
+    const cam=this.rig.camera,half=Math.tan(rad(cam.fov*.5));
+    const fit=Math.max(across/Math.max(.16,cam.aspect),along*Math.sin(rad(tilt)));
+    const radius=fit*margin/(2*half)+along*.21;
+    return orbitPose([rect.x,(rect.y||0)+1.4,rect.z],Math.max(radius,11),yaw,tilt);
+  }
+  widthFit(span,minimum=5){
+    const cam=this.rig.camera;
+    return Math.max(minimum,span/(2*Math.tan(rad(cam.fov*.5))*cam.aspect));
+  }
+  face(rect){
+    const w=rect.w;
+    if(rect.style==='atocha-historic'){
+      const d=this.widthFit(102,74.8);
+      return inRoom(rect,[d*.303,7.36+d*.166,-rect.d*.5-d],[0,12.117,-rect.d*.5+17.1]);
+    }
+    const distance=this.widthFit(Math.max(28,w*1.14),w*.716);
+    return inRoom(rect,[distance*.439,rect.h*.87+distance*.331,-rect.d*.5-distance],
+      [0,rect.h*.55,-rect.d*.5+Math.min(26,rect.d*.31)]);
+  }
+  hall(r){
+    const historic=r.style==='atocha-historic';
+    if(historic)return inRoom(r,[.47,5.681,-r.d*.404],[.12,6.839,-r.d*.041]);
+    const d=Math.min(32,r.d*.39),h=Math.min(3.83,r.h*.623),offset=Math.min(r.w*.236,14);
+    const info=this.layout.byId.get(r.level)?.features.find(f=>f.kind==='info'&&contains(r,f.x,f.z));
+    const target=info?[info.x,r.y+1.79,info.z]:onRect(r,0,1.684,0);
+    const eyes=[.7,-.71,0,.33,-.43,1,-1].map(f=>onRect(r,offset*f,h,-d));
+    return this.avoidColumns(r.level,eyes,target,info);
+  }
+  avoidColumns(levelId,eyes,target,focus){
+    const level=this.layout.byId.get(levelId);
+    const blocks=this.obstacles.get(levelId)||[];
+    const clearance=this.paths.available.get(levelId)?.clearance;
+    let best=eyes[0],lowest=Infinity;
+    for(let i=0;i<eyes.length;i++){
+      const e=eyes[i],dx=target[0]-e[0],dz=target[2]-e[2];
+      const norm=dx*dx+dz*dz;
+      let penalty=i*.065+(clearance?.cost(e,target)||0);
+      for(const q of blocks){
+        const dot=(q.x-e[0])*dx+(q.z-e[2])*dz;
+        const u=clamp(dot/Math.max(.01,norm),0,1);
+        if(u>.916||e[1]+(target[1]-e[1])*u>level.y+q.height+.42)continue;
+        const d=Math.hypot(e[0]+u*dx-q.x,e[2]+u*dz-q.z);
+        penalty+=Math.max(0,1.984+q.r-d)*(2.33-1.6*u);
+      }
+      for(const f of level.features){
+        if(f===focus||!objects.has(f.kind)&&!slopes.has(f.kind))continue;
+        if(contains(f,e[0],e[2],.815))penalty+=8;
+        if(contains(f,e[0]+dx*.437,e[2]+dz*.437,.241))penalty+=4;
+      }
+      if(penalty<lowest){lowest=penalty;best=e}
+    }
+    return pose(best,target);
+  }
+  findTrain(target){
+    const items=this.model.fleet.items;
+    if(target&&typeof target==='object'&&target.stock)return items.find(i=>i.key===target.key);
+    if(target!==undefined&&target!==null){
+      return items.find(i=>i.row.key===target)||items.find(i=>String(i.row.id)===String(target))||
+        items.find(i=>String(i.track.n)===String(target));
+    }
+    return items.find(i=>!i.parked)||items[0];
+  }
+  trainPose(item,overview=false){
+    const t=item.track,p=platformNear(this.layout,t);
+    const side=p&&p.x<t.x?-1:1;
+    const width=p?Math.abs(p.x-t.x):5;
+    const x=item.x,z=item.group.position.z,y=t.y;
+    if(overview){
+      const size=this.widthFit(49,33);
+      return pose([x+side*size*.62,y+size*.427,z-size*.71],[x-side*2.56,y+1.26,z+size*.401]);
+    }
+    const distance=this.widthFit(7.6,6.96);
+    const offset=Math.min(width*.68,4.866);
+    const eyes=[[.994,.82],[.866,.856],[.746,.922],[1.115,1.073],[.851,1.148],[.724,.711],[1.33,.751],[.861,.595]]
+      .map(([u,v])=>[x+side*offset*u,y+1.875,z-distance*v]);
+    return this.avoidColumns(t.level,eyes,[x,y+1.387,z+3.285]);
+  }
+  replayPose(item,arrival){
+    const t=item.track,p=platformNear(this.layout,t);
+    const side=p&&p.x<t.x?-1:1;
+    const width=p?Math.abs(p.x-t.x):5;
+    const x=item.x,z=item.berth,y=t.y;
+    const offset=Math.min(width*.68,4.866);
+    // Through trains enter at the low-z end. At a terminal the approaching
+    // cab is also the rear cab as the service pulls out of the platform.
+    const toward=arrival&&t.through?-1:1;
+    const distance=this.widthFit(8.42,7.36);
+    const eyes=[[.98,.825],[.89,.792],[.82,1.03],[1.12,.93],[.746,.824],[.71,.66],[1.31,1.08],[1.16,.644]]
+      .map(([u,v])=>[x+side*offset*u,y+2.058,z-toward*distance*v]);
+    return this.avoidColumns(t.level,eyes,[x,y+1.429,z+toward*5.26]);
+  }
+  checkPose(f){
+    const d=this.widthFit(f.w*1.38,Math.min(f.w*.823,11.97));
+    const y=Math.min(f.y<0?2.387:3.974,2.38+d*.083);
+    const x=Math.min(5.415,f.w*.428);
+    const eyes=[.72,-.72,.237,-.237,0,.964,-.964].map(k=>onRect(f,x*k,y,-f.d*.5-d*.832));
+    return this.avoidColumns(f.level,eyes,onRect(f,0,1.41,.039),f);
+  }
+  cutView(level){
+    const terminal=level.tracks.filter(t=>!t.through);
+    if(terminal.length>1){
+      const x=terminal.reduce((v,t)=>v+t.x,0)/terminal.length;
+      const z=terminal.reduce((v,t)=>v+t.z0,0)/terminal.length;
+      const w=Math.min(132,Math.max(46,level.bounds.w*.77));
+      const d=this.widthFit(w*1.13,w*.841);
+      return pose([x+d*.497,level.y+d*.561,z-d*.531],[x,level.y+1.367,z+4]);
+    }
+    return this.frame(targetForLevel(this.layout,level),49,24,1.15);
+  }
+  floorPose(level){
+    if(level.tracks.length&&!level.halls.length)return this.cutView(level);
+    const rect=targetForLevel(this.layout,level);
+    return this.frame(rect,52,rect.angle?rect.angle+165:24,1.13);
+  }
+  topSurface(x,z,level=this.level){return this.paths.surface(level,x,z)}
+  walkHere(level,preferred){
+    const {layout,rig,paths}=this,p=rig.pose;
+    if(preferred||level!==this.level)return paths.start(level,preferred,p.yaw);
+    if(['exterior','facade','hall'].includes(this.mode)){
+      const hall=localHall(layout);
+      if(hall?.style==='atocha-historic'&&hall.level===level.id){
+        const point=worldPoint(hall,0,-hall.d*.399);
+        return paths.start(level,point,Math.PI+rad(hall.angle||0));
+      }
+    }
+    if(this.mode==='train'||this.mode==='platforms'||this.mode==='track'){
+      const item=this.item||this.findTrain(this.selection?.n);
+      const track=this.mode==='track'?this.selection:item?.track;
+      const pl=platformNear(layout,track)||level.platforms[0];
+      if(pl){
+        const toward=track&&track.x<pl.x?-1:1;
+        const x=pl.x+toward*Math.min(2.532,pl.w*.286);
+        const initial=item?item.group.position.z-3:track&&!track.through?track.z0+6:pl.z-12;
+        const z=clamp(initial,pl.z-pl.d*.5+3,pl.z+pl.d*.5-5);
+        const yaw=Math.atan2(x-(item?.x??track?.x??pl.x),-10);
+        return paths.start(level,{x,z},yaw);
+      }
+    }
+    const eye=rig.camera.position;
+    if(rig.pose.range<62&&eye.y-level.y<8.51){
+      const standing=paths.nextTo(level,eye,3.8);
+      if(standing)return paths.start(level,standing,p.yaw);
+    }
+    if(rig.pose.range<35&&paths.surface(level,p.x,p.z)){
+      return paths.start(level,p,p.yaw);
+    }
+    return paths.start(level);
+  }
+  useConnection(link){
+    if(!this.rig.walk||!link||link.level!==this.level?.id)return false;
+    const dest=this.layout.byId.get(link.dest);
+    if(!dest)return false;
+    const next=this.paths.landing(link,this.rig.pose);
+    if(!next)return false;
+    return this.focus('walk',{level:dest,landing:next},true);
+  }
+  walkDelta(x,z,prior){
+    const q=this.paths.move(this.level,x,z,prior);
+    if(q.level!==this.level){
+      this.level=q.level;this.rig.floor=q.level.y;
+      this.room=q.level.name;
+      this.model.section(q.level,this.roof,true);
+      this.handlers.change?.(this.status);
+    }
+    return q;
+  }
+  focus(name,detail={},instant=false) {
+    const {layout,rig}=this;
+    const hall=localHall(layout);
+    const trackLevel=layout.levels.find(l=>l.tracks.length);
+    let next,level=this.level,roof=false,walk=false,room=null,item=null,selection=null;
+    if(name==='home'){
+      if(this.model.building?.views?.length)name='view';
+      else if(hall?.style==='atocha-historic')name='facade';
+      else if(hall&&layout.tier==='plan')name='cut';
+      else name=layout.tracks.length?'platforms':'exterior';
+    }
+    if(name!=='view')rig.lens();
+    if(layout.byId.has(name)){
+      level=layout.byId.get(name);room=level.name;
+      next=this.floorPose(level);
+      if(level.halls.every(r=>r.style==='sants-hotel')&&level.halls.length)roof=true;
+      name='floor';
+    }else switch(name){
+      case 'view':{
+        const views=this.model.building?.views;
+        const shot=views?.find(v=>v.id===detail.id)||detail.view||views?.[0];
+        if(!shot)return this.focus('exterior',detail,instant);
+        level=layout.byId.get(shot.level)||level;
+        rig.lens(shot.fov);
+        next=pose(shot.eye,shot.target);
+        room=shot.name;selection=shot;roof=shot.roof;
+        break;
+      }
+      case 'exterior':case 'overview':{
+        const bounds=layout.bounds;
+        const yaw=bounds.d>bounds.w?61:31;
+        next=this.frame({...bounds,y:(layout.top+layout.bottom)*.35},43,yaw,1.098);
+        room='Vista general';roof=true;name='exterior';
+        break;
+      }
+      case 'facade':
+        if(!hall)return this.focus('exterior',detail,instant);
+        level=layout.byId.get(hall.level);room=hall.name||'Fachada';
+        next=this.face(hall);roof=true;
+        break;
+      case 'cut':
+        level=layout.kind==='terminus'&&trackLevel?trackLevel:
+          (hall&&layout.byId.get(hall.level))||trackLevel||layout.levels[0];
+        next=this.cutView(level);room='Sección · '+level.name;
+        break;
+      case 'hall':
+        if(!hall)return this.focus('cut',detail,instant);
+        level=layout.byId.get(hall.level);room=hall.name;
+        next=this.hall(hall);roof=true;
+        break;
+      case 'track':{
+        const track=typeof detail.track==='object'?detail.track:
+          layout.tracks.find(t=>t.n===String(detail.track));
+        if(!track)return false;
+        level=layout.byId.get(track.level);
+        room='Vía '+track.n+(track.projected?' · En proyecto':track.historical?' · Histórica':'');
+        const pl=platformNear(layout,track);
+        const side=pl&&pl.x<track.x?-1:1;
+        const z=track.through?pl?.z??(track.z0+track.z1)*.5:track.z0+8;
+        next=pose([track.x+side*8.46,level.y+8.891,z-18.944],[track.x,level.y+1.036,z+6.483]);
+        selection=track;
+        break;
+      }
+      case 'security':{
+        const check=level.features.find(f=>f.kind==='check')||layout.checkpoint;
+        if(!check)return this.focus('hall',detail,instant);
+        level=layout.byId.get(check.level);room=check.name;
+        next=this.checkPose(check);roof=true;selection=check;
+        break;
+      }
+      case 'train':case 'platforms':{
+        item=this.findTrain(detail?.train??detail?.track);
+        level=layout.byId.get(item?.level)||trackLevel||level;
+        if(!item){next=this.cutView(level);room=level.name;name='platforms';break}
+        if(name==='train')this.model.fleet.promote(item);
+        next=detail.replay?this.replayPose(item,detail.arrival):this.trainPose(item,name==='platforms');
+        room=(item.parked?'Material en espera':item.row.product)+' · Vía '+item.track.n;
+        roof=name==='train';break;
+      }
+      case 'walk':{
+        level=detail.level||level;
+        if(!this.paths.has(level)){
+          level=layout.levels.filter(l=>this.paths.has(l)).sort((a,b)=>
+            Math.abs(a.y-level.y)-Math.abs(b.y-level.y))[0];
+        }
+        if(!level)return false;
+        next=detail.landing||this.walkHere(level,detail.point);
+        if(!next)return false;
+        roof=true;walk=true;room=level.name;
+        break;
+      }
+      case 'feature':{
+        const f=detail.feature;
+        if(!f)return false;
+        level=layout.byId.get(f.level)||level;room=f.name;selection=f;
+        if(f.kind==='check'||f.kind==='gate'){
+          next=this.checkPose(f);roof=true;
+        }else if(f.kind==='garden'&&hall){
+          next=this.hall(hall);roof=true;
+        }else{
+          const distance=Math.max(9,Math.min(34,Math.max(f.w,f.d)*1.413));
+          next=inRoom(f,[distance*.48,distance*.57,-distance*.617],[0,1.475,0]);
+        }
+        break;
+      }
+      case 'room':{
+        const r=detail.room||hall;
+        if(!r)return false;
+        level=layout.byId.get(r.level)||level;room=r.name;selection=r;
+        next=this.frame(r,49,32,1.104);break;
+      }
+      default:return false;
+    }
+    this.level=level;this.roof=roof;this.mode=name;this.room=room||level.name;
+    this.item=item;this.selection=selection;
+    this.rig.floor=level.y;
+    this.model.section(level,roof,walk);
+    if(!instant&&rig.rotate)rig.autorotate(false);
+    rig.go(next,{instant,walk,duration:walk?487:712});
+    this.handlers.change?.(this.status);
+    return true;
+  }
+  toggleRoof(){
+    this.roof=!this.roof;
+    this.model.section(this.level,this.roof,false);
+    this.handlers.change?.(this.status);
+    this.rig.change(false);
+  }
+  pick(x,y,twice){
+    const {rig,layout,level,model}=this;
+    const hit=rig.ground(x,y,level.y);
+    const eye=rig.camera.position,ray=rig.ray(x,y);
+    const radius=clamp(rig.pose.range*.011,.374,3.456);
+    let nearby=hit?eye.distanceTo(hit)+.79:220,feature,train;
+    for(const f of level.features){
+      const d=volume(eye,ray,f,f.y,serviceHeight(f),Math.min(radius*.314,.31));
+      if(d<nearby){nearby=d;feature=f}
+    }
+    for(const t of model.fleet.items)if(t.group.visible&&t.level===level.id){
+      const box={x:t.x,z:t.group.position.z+t.stock.length*.5,w:t.stock.v.width,d:t.stock.length};
+      const d=volume(eye,ray,box,t.y,t.stock.v.height,.042);
+      if(d<nearby){nearby=d;train=t;feature=null}
+    }
+    if(!feature&&!train&&hit){
+      const features=level.features.filter(f=>contains(f,hit.x,hit.z,radius));
+      feature=features.sort((a,b)=>a.w*a.d-b.w*b.d)[0];
+    }
+    if(feature){
+      if(rig.walk&&(isLift(feature)||slopes.has(feature.kind))&&feature.to){
+        const link=this.paths.links(level).find(l=>l.feature===feature);
+        if(link&&this.useConnection(link))return;
+      }
+      if(twice){
+        if(feature.to&&layout.byId.has(feature.to))return this.focus(feature.to);
+        return this.focus('feature',{feature});
+      }
+      this.handlers.pick?.({feature,kind:'feature',x,y});return;
+    }
+    if(train){
+      if(twice)return this.focus('train',{train});
+      this.handlers.pick?.({train,kind:'train',x,y});return;
+    }
+    if(!hit)return;
+    const track=level.tracks.find(t=>contains(rectOfTrack(t),hit.x,hit.z,radius));
+    if(track&&!twice){this.handlers.pick?.({track,kind:'track',x,y});return}
+    const hall=roomAt(level,hit.x,hit.z)||level.halls.find(r=>contains(r,hit.x,hit.z));
+    if(twice){
+      if(this.topSurface(hit.x,hit.z))this.focus('walk',{point:hit});
+      else if(!rig.walk){
+        rig.go({...rig.pose,x:hit.x,z:hit.z,range:Math.max(3,rig.pose.range*.484)});
+      }
+      return;
+    }
+    this.handlers.pick?.(hall?{room:hall,kind:'hall',x,y}:null);
+  }
+}

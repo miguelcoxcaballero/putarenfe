@@ -1,0 +1,88 @@
+{
+ "titulo": "Demostración de la orquesta",
+ "familia": "red",
+ "animo": "any",
+ "bpm": 80,
+ "compas": 4,
+ "descripcion": "Banco de pruebas del motor orquestal",
+ "id": "demo",
+ "duracion": 85.27,
+ "lufs": -17.06,
+ "lra": 10.18,
+ "pico_real": -1.4,
+ "secciones": [
+  {
+   "nombre": "tutti",
+   "inicio": 0.03,
+   "fin": 24.21,
+   "compases": 8,
+   "lufs": -15.4
+  },
+  {
+   "nombre": "íntimo",
+   "inicio": 24.21,
+   "fin": 48.09,
+   "compases": 8,
+   "lufs": -22.9
+  },
+  {
+   "nombre": "pizzicato",
+   "inicio": 48.09,
+   "fin": 68.89,
+   "compases": 8,
+   "lufs": -20.0
+  },
+  {
+   "nombre": "final",
+   "inicio": 68.89,
+   "fin": 82.07,
+   "compases": 5,
+   "lufs": -13.7
+  }
+ ],
+ "instrumentos": {
+  "arpa": 86,
+  "violines2": 69,
+  "violas": 65,
+  "piano": 64,
+  "chelos": 50,
+  "contrabajos": 43,
+  "caja": 36,
+  "shaker": 32,
+  "trompas": 31,
+  "violines1": 24,
+  "fagot": 23,
+  "flauta": 21,
+  "trombones": 21,
+  "chelo_solo": 18,
+  "oboe": 10,
+  "clarinete": 10,
+  "tuba": 9,
+  "flauta2": 9,
+  "timbales": 6,
+  "bombo": 5,
+  "triangulo": 4,
+  "platos": 2,
+  "plato_susp": 1
+ },
+ "notas": 639,
+ "octavas": {
+  "31.5": -39.2,
+  "63": -15.3,
+  "125": -8.2,
+  "250": -6.7,
+  "500": -4.9,
+  "1000": -6.9,
+  "2000": -11.6,
+  "4000": -20.2,
+  "8000": -30.7,
+  "16000": -40.3
+ },
+ "correlacion": 0.3,
+ "avisos": [
+  "Banda de 31.5 Hz -20.2 dB frente a la referencia (falta)",
+  "31 choques de semitono: c.1.0 trombones F#3 / arpa G3 (Gmaj7); c.1.0 arpa G3 / violas F#3 (Gmaj7); c.2.0 trombones D3 / chelos C#3 (Dmaj7/F#); c.2.5 chelos C#3 / trompas D3 (Dmaj7/F#); c.3.75 trombones G3 / trompas F#3 (Em9)",
+  "Posibles clics en [1.661, 2.363, 6.814, 9.072, 10.543, 11.335] s (39)"
+ ],
+ "melodia_media_db": 9.2
+}

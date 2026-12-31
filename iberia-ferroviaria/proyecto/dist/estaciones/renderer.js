@@ -1,0 +1,463 @@
+import * as T from './vendor/three.js';
+import {Look} from './materials.js';
+import {clamp,rad} from './layout.js';
+import {colour,blend,destroyTree} from './geometry.js';
+import {Rig} from './controls.js';
+import {Navigation} from './navigation.js';
+import {stationModel} from './architecture.js';
+import {loadBuilding} from './estacion3d.js';
+import {StudioNavigation,studioLayout,studioModel} from './studio.js';
+import {extensions} from './extensions.js';
+import {selectiveDrawing} from './visibility.js';
+export {studioLayout};
+
+const soft=/swiftshader|llvmpipe|softpipe|software|basic render|microsoft.*warp/i;
+const softwareAdapter=info=>!!(info?.isFallbackAdapter||soft.test([info?.architecture,info?.description,info?.device,info?.vendor].join(' ')));
+const abort=signal=>{if(signal?.aborted)throw signal.reason||new DOMException('Cancelado','AbortError')};
+const promiseFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+const maxWait=(promise,ms)=>new Promise(resolve=>{
+  const id=setTimeout(()=>resolve(null),ms);
+  Promise.resolve(promise).then(v=>{clearTimeout(id);resolve(v)},()=>{clearTimeout(id);resolve(null)});
+});
+
+function glMachine(gl){
+  if(!gl)return '';
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  return info&&gl.getParameter(info.UNMASKED_RENDERER_WEBGL)||gl.getParameter(gl.RENDERER)||'';
+}
+async function device(canvas,options,signal){
+  let adapter=null,slow=false;
+  if(options.engine!=='webgl2'&&navigator.gpu&&window.isSecureContext){
+    try{
+      adapter=await maxWait(navigator.gpu.requestAdapter({powerPreference:'high-performance'}),2800);
+      slow=softwareAdapter(adapter?.info);
+      // Some software WebGPU adapters report readiness even when the browser
+      // cannot present their swap chain. Prefer the reliable WebGL 2 path
+      // there, and leave the native backend selectable for explicit testing.
+      if(slow&&options.engine!=='webgpu')adapter=null;
+    }catch{adapter=null}
+  }
+  abort(signal);
+  let context=null;
+  if(!adapter){
+    const c=document.createElement('canvas'),probe=c.getContext('webgl2',{alpha:false});
+    if(!probe)throw Error('No hay aceleración 3D disponible.');
+    slow=soft.test(glMachine(probe));
+    probe.getExtension('WEBGL_lose_context')?.loseContext();
+    c.width=c.height=1;
+  }
+  const compact=matchMedia('(pointer:coarse)').matches||Math.min(window.innerWidth,window.innerHeight)<525;
+  const full=options.quality==='high';
+  const low=options.quality==='low'||(slow&&!full);
+  const antialias=full||!low;
+  if(!adapter){
+    context=canvas.getContext('webgl2',{alpha:false,antialias,depth:true,stencil:false,
+      powerPreference:'high-performance',preserveDrawingBuffer:false});
+    if(!context)throw Error('No hay contexto de dibujo WebGL 2.');
+  }
+  const params={canvas,antialias,alpha:false,forceWebGL:!adapter,powerPreference:'high-performance'};
+  if(low)params.outputBufferType=T.UnsignedByteType;
+  if(context)params.context=context;
+  const renderer=new T.WebGPURenderer(params);
+  try{
+    await renderer.init();
+    abort(signal);
+  }catch(error){try{renderer.dispose()}catch{}throw error}
+  const engine=renderer.backend.isWebGPUBackend?'webgpu':'webgl2';
+  if(engine==='webgl2'){
+    context=renderer.backend.gl||context;
+    slow=soft.test(glMachine(context));
+  }
+  const detailed=full||(!slow&&!low);
+  return {renderer,engine,context,slow,detailed,compact,software:slow&&!full,
+    shadows:detailed&&options.shadows!==false,full};
+}
+
+function buildSky(){
+  const geo=new T.SphereGeometry(4800,30,22);
+  const position=geo.attributes.position;
+  const colors=new T.Float32BufferAttribute(new Float32Array(position.count*3),3);
+  geo.setAttribute('color',colors);
+  const material=new T.MeshBasicMaterial({side:T.BackSide,depthWrite:false,vertexColors:true,
+    toneMapped:false,fog:false});
+  const sky=new T.Mesh(geo,material);
+  sky.frustumCulled=false;sky.renderOrder=-50;
+  function paint(horizon,top){
+    for(let i=0;i<position.count;i++){
+      const altitude=clamp(position.getY(i)/4800,0,1);
+      const c=blend(horizon,top,Math.pow(altitude,.461));
+      colors.setXYZ(i,c.r,c.g,c.b);
+    }
+    colors.needsUpdate=true;
+  }
+  return {sky,paint};
+}
+
+function solar(layout,minute,date,preset){
+  const shift=String(date||'').slice(5,7);
+  const month=Number(shift)||5;
+  const summer=month>3&&month<11;
+  const offset=(summer?2:1)*60-(layout.lon||-3.68)*4;
+  const hour=preset==='day'?13:preset==='night'?23:preset==='sunset'?18.54:(minute-offset)/60;
+  const declination=rad(23.44)*Math.sin(Math.PI*2*(month-3.08)/12);
+  const latitude=rad(layout.lat||40);
+  const angle=rad(15*(hour-12));
+  const sin=Math.sin(latitude)*Math.sin(declination)+Math.cos(latitude)*Math.cos(declination)*Math.cos(angle);
+  const elevation=preset==='day'?.847:preset==='sunset'?.171:Math.asin(sin);
+  const daylight=clamp((elevation+.22)/.309,0,1);
+  const gold=clamp(1-Math.abs(elevation-.08)/.37,0,1);
+  const azimuth=pi+Math.atan2(Math.sin(angle),
+    Math.cos(angle)*Math.sin(latitude)-Math.tan(declination)*Math.cos(latitude));
+  const yaw=rad(layout.bearing||0)-azimuth;
+  return {daylight,gold,elevation,yaw};
+}
+const pi=Math.PI;
+function lighting(scene,layout,look,device,studio){
+  const {sky,paint}=buildSky();
+  const hemi=new T.HemisphereLight(0xfffaf0,0x93a2b3,1.14);
+  const sun=new T.DirectionalLight(0xfff0d7,2.4);
+  const fill=new T.DirectionalLight(0xa6cfff,.527);
+  fill.position.set(-7,9,3);
+  sun.castShadow=device.shadows;
+  sun.shadow.mapSize.setScalar(device.compact?1536:2048);
+  sun.shadow.bias=-.00023;sun.shadow.normalBias=.027;
+  sun.shadow.radius=2;
+  scene.add(sky,hemi,sun,sun.target,fill);
+  scene.fog=new T.Fog(0xdee2e4,104,731);
+  const local=[];
+  if(!device.software){
+    for(const c of [0xffedc4,0xaed8fc]){
+      const light=new T.PointLight(c,0,27,1.85);
+      scene.add(light);local.push(light);
+    }
+  }
+  const data={daylight:1,elevation:.74,gold:0,yaw:-.618};
+  function day(options,preset){
+    Object.assign(data,solar(layout,options.minute,options.date,preset));
+    const {daylight:d,gold:g}=data;
+    const skyline=blend(blend(0x14273b,0xd7e3ed,d),0xf3bd93,g*.67);
+    const top=blend(blend(0x071329,0x6199c2,d),0xa2b1c2,g*.52);
+    paint(skyline,top);
+    scene.background=skyline;
+    scene.fog.color.copy(skyline);
+    hemi.color.copy(blend(0x718cba,0xfffcf7,d));
+    hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));
+    hemi.intensity=(device.software?1.32:.914)*(.87+d*.18);
+    sun.color.copy(blend(blend(0xa7bef3,0xfff5e6,d),0xffb06b,g*.82));
+    sun.intensity=studio?2.36:.52+d*1.95-g*.24;
+    fill.intensity=studio?.392:.22+(1-d)*.066;
+    scene.environmentIntensity=(studio?.329:.184)*(.826+.174*d);
+    device.renderer.toneMappingExposure=studio?1.03:device.software?1.043:.986;
+    look.night=d<.33;
+  }
+  let lastRadius=0;
+  function update(rig){
+    const p=rig.pose,eye=rig.camera.position;
+    sky.position.copy(eye);
+    const range=Math.max(2,p.range);
+    scene.fog.near=studio?Math.max(28,range*1.31):Math.max(47,range*.927);
+    scene.fog.far=studio?Math.max(128,range*3):Math.max(459,range*2.35+251);
+    const r=clamp(range*.97,studio?15:23,studio?150:435);
+    const height=clamp(data.elevation,.223,1.212);
+    const radius=studio?70:Math.max(178,r*2.174);
+    const yaw=studio?.722-pi:data.yaw;
+    const x=p.x+(rig.walk?-Math.sin(p.yaw)*6:0);
+    const z=p.z+(rig.walk?-Math.cos(p.yaw)*6:0);
+    const dir=studio?.82:height;
+    sun.target.position.set(x,p.y,z);
+    sun.position.set(x+Math.sin(yaw)*Math.cos(dir)*radius,p.y+Math.sin(dir)*radius,z+Math.cos(yaw)*Math.cos(dir)*radius);
+    if(device.shadows&&Math.abs(lastRadius-r)>.131){
+      const cam=sun.shadow.camera;
+      Object.assign(cam,{left:-r,right:r,top:r,bottom:-r,near:.1,far:radius+r*2.92+91});
+      cam.updateProjectionMatrix();lastRadius=r;
+    }
+    if(local.length){
+      const interior=clamp((56-range)/43,0,1);
+      const k=(studio?.59:1)*(interior*.57+(1-data.daylight)*.75);
+      local[0].position.set(x+3.46,p.y+4.087,z-3.87);
+      local[1].position.set(x-6.349,p.y+4.762,z+5.357);
+      local[0].intensity=31*k;local[1].intensity=24*k;
+    }
+  }
+  return {day,update,sky,sun,data};
+}
+
+function waitForDrawing(device,signal){
+  if(device.engine==='webgpu')return maxWait(device.renderer.backend.device?.queue.onSubmittedWorkDone(),6000);
+  const gl=device.context;
+  if(!gl||gl.isContextLost())return Promise.resolve();
+  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(!fence)return Promise.resolve();
+  gl.flush();
+  return new Promise(resolve=>{
+    const start=performance.now();
+    const check=()=>{
+      if(signal.aborted||performance.now()-start>6000||gl.isContextLost()){
+        gl.deleteSync(fence);resolve();return;
+      }
+      const result=gl.clientWaitSync(fence,0,0);
+      if(result===gl.TIMEOUT_EXPIRED){setTimeout(check,30);return}
+      gl.deleteSync(fence);resolve();
+    };
+    setTimeout(check,17);
+  });
+}
+
+function releaseDevice(device){
+  const {renderer,context}=device;
+  try{renderer.dispose()}catch{}
+  if(context&&!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext();
+}
+
+export async function makeView(canvas,options,layout,traffic,handlers,signal){
+  const studio=layout.tier==='studio';
+  const extraPromise=extensions(options,layout);
+  const gpu=await device(canvas,options,signal);
+  const {renderer,slow,software,engine,detailed,compact}=gpu;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const scene=new T.Scene();
+  const camera=new T.PerspectiveCamera(43,1,.075,7600);
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled=gpu.shadows;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  const aborter=new AbortController();
+  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull,building;
+  let raf=0,timer=0,dirty=true,busy=false,lastTime=0,lastDraw=0,lastCost=0;
+  let preset=studio?'day':options.lighting||'auto',settings={...options};
+  let detailScale=1,liveScale=0,moved=false,activeSeconds=6;
+  let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
+  const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
+  const light=lighting(scene,layout,look,gpu,studio);
+  const reduced=()=>slow||motion.matches||!!options.reducedMotion;
+  function hideLabels(){handlers.hide?.()}
+  function schedule(delay=0){
+    if(raf||disposed||!active||!loaded||document.hidden||busy)return;
+    if(timer&&delay>0)return;
+    if(timer){clearTimeout(timer);timer=0}
+    if(delay){
+      timer=setTimeout(()=>{timer=0;schedule()},delay);
+    }else raf=requestAnimationFrame(draw);
+  }
+  function invalidate(){
+    if(disposed)return;
+    dirty=true;schedule();
+  }
+  function onMove(){
+    gestureUntil=performance.now()+181;
+    moved=true;
+    hideLabels();
+  }
+  function settleFrame(){
+    // Holding a pointer still doesn't change the scene. When a transient
+    // low-resolution drag ends, draw just one sharp frame after it settles.
+    if(moved)schedule(Math.max(1,gestureUntil-performance.now()+8));
+  }
+  function info(){
+    return {engine,detailed,software,slow,studio,frames:frameNumber,frameMs:lastCost,
+      drawCalls,triangles,
+      scale:liveScale,width,height,bakedParts:building?.partCount||0};
+  }
+  function resize(){
+    if(disposed||canvas.hidden)return;
+    const w=Math.max(1,Math.floor(canvas.clientWidth||canvas.parentElement?.clientWidth||1));
+    const h=Math.max(1,Math.floor(canvas.clientHeight||canvas.parentElement?.clientHeight||1));
+    if(w===width&&h===height)return;
+    width=w;height=h;
+    camera.aspect=width/height;
+    rig.fov=camera.aspect<.82?(studio?53:57):studio?39:45;
+    camera.fov=!studio&&nav?.mode==='view'?nav.selection.fov:rig.fov;
+    camera.updateProjectionMatrix();
+    liveScale=0;invalidate();
+  }
+  function dimensions(activeGesture){
+    const ratio=window.devicePixelRatio||1;
+    const base=software?Math.min(studio?1.1:1,Math.sqrt((studio?830000:655000)/(width*height))):
+      Math.min(compact?1.6:1.75,ratio,Math.sqrt(2950000/(width*height)));
+    const multiplier=activeGesture?(software?.532:.817):1;
+    const target=Math.max(.31,Math.round(base*multiplier*detailScale*32)/32);
+    if(Math.abs(liveScale-target)>.01){
+      liveScale=target;
+      renderer.setPixelRatio(1);
+      renderer.setSize(Math.max(1,Math.round(width*target)),Math.max(1,Math.round(height*target)),false);
+    }
+  }
+  function updateVisible(){
+    if(studio){
+      model.shed.visible=nav.roof&&Math.abs(camera.position.x)<15.59&&camera.position.y<10.72&&
+        camera.position.z>-21&&camera.position.z<model.stock.length+21;
+      return;
+    }
+    if(nav.roof&&['hall','train','security','feature'].includes(nav.mode)&&!rig.walk){
+      const r=nav.selection||layout.main;
+      const ceiling=(r.y??nav.level.y)+(r.h||6.48);
+      const cut=camera.position.y>Math.max(ceiling+.19,nav.level.y+5.73)&&rig.pose.tilt>.287;
+      model.section(nav.level,!cut,false);
+    }
+    if(!gpu.software)return;
+    const range=rig.pose.range;
+    const [x,y,z]=camera.position.toArray();
+    // In software rendering, skip geometry well beyond the current hall.
+    for(const row of model.levels){
+      const level=row.level;
+      if(!row.container.visible)continue;
+      if(range<45){
+        const dist=(q)=>Math.hypot(Math.max(0,Math.abs(q.x-x)-q.w*.5),
+          Math.max(0,Math.abs(q.z-z)-q.d*.5));
+        if(level.tracks.length&&level.platforms.length)row.rails.visible=level.platforms.some(p=>dist(p)<141);
+        if(level.features.length)row.services.visible=level.features.some(p=>dist(p)<135);
+      }else row.rails.visible=row.services.visible=true;
+    }
+  }
+  function draw(now){
+    raf=0;
+    if(disposed||!active||!loaded||document.hidden||busy)return;
+    const dt=clamp((now-(lastTime||now-16))*.001,.001,software?.184:.066);
+    lastTime=now;
+    let again=false;
+    try{
+      const changed=rig.tick(dt,now);
+      const gesture=now<gestureUntil||!!rig.animation||rig.moving;
+      const animate=!reduced()&&settings.animate!==false;
+      if(animate)activeSeconds+=dt;
+      let moving=false;
+      if(model.fleet){
+        moving=model.fleet.tick(software?1.32:dt);
+      }
+      if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved)return;
+      if(!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
+        schedule(28);return;
+      }
+      dirty=false;lastDraw=now;
+      dimensions(gesture);
+      updateVisible();light.update(rig);model.daylight?.(light.data.daylight);
+      model.tick?.(animate?dt:0,activeSeconds,camera);
+      cull?.(camera,height*liveScale,rig.pose.range,gesture);
+      if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate);
+      const before=performance.now();
+      renderer.render(scene,camera);
+      ({drawCalls,triangles}=renderer.info.render);
+      lastCost=performance.now()-before;
+      frameNumber++;
+      handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
+        status:nav.status,stats:info()});
+      if(moved&&!gesture)moved=false;
+      again=!!rig.animation||rig.rotate||rig.moving||moving||(animate&&!studio);
+      if(software||slow){
+        busy=true;
+        waitForDrawing(gpu,aborter.signal).then(()=>{
+          if(disposed)return;
+          busy=false;lastCost=performance.now()-before;
+          if(frameNumber===1)handlers.ready?.(info());
+          if(dirty||again)schedule();else settleFrame();
+        });
+      }else{
+        if(frameNumber===1)handlers.ready?.(info());
+        if(frameNumber>15&&gesture&&changed){
+          const duration=dt*1000;
+          if(duration>49)detailScale=Math.max(.68,detailScale-.03125);
+          else if(duration<26)detailScale=Math.min(1,detailScale+.015625);
+        }
+        if(again)schedule(changed||gesture||rig.rotate?0:30);
+        else settleFrame();
+      }
+    }catch(error){
+      if(!disposed){active=false;handlers.issue?.(error)}
+    }
+  }
+  function dispose(){
+    if(disposed)return;
+    disposed=true;active=false;
+    aborter.abort();
+    cancelAnimationFrame(raf);clearTimeout(timer);
+    resizeObserver?.disconnect();rig?.dispose();
+    model?.dispose();building?.dispose();destroyTree(scene);look.dispose();
+    releaseDevice(gpu);
+    canvas.width=canvas.height=1;
+  }
+  function visibility(on){
+    active=Boolean(on);
+    rig.active=active;
+    if(!active){
+      rig.release();cancelAnimationFrame(raf);clearTimeout(timer);raf=timer=0;
+    }else{lastTime=0;resize();invalidate()}
+  }
+  function focus(name,detail={},instant=false){
+    if(!active)visibility(true);
+    return nav.focus(name,detail,instant);
+  }
+  function update(changes,rows){
+    settings={...settings,...changes};
+    traffic=rows;
+    model.update(rows,settings);
+    model.section(nav.level,nav.roof,rig.walk);
+    light.day(settings,preset);
+    if(nav.item)nav.item=nav.findTrain(nav.item);
+    if(active)invalidate();
+  }
+  function seek(minute){
+    if(!model.fleet||disposed)return;
+    if(Math.floor(settings.minute)!==Math.floor(minute)){
+      update({minute},traffic);
+    }else settings.minute=minute;
+    model.fleet.seek(minute);
+    if(active)invalidate();
+  }
+  function command(name,arg){
+    if(name==='transfer')return nav.useConnection?.(arg||nav.status.connection);
+    if(name==='roof'){nav.toggleRoof();return true}
+    if(name==='light'){
+      preset=arg||'auto';light.day(settings,preset);invalidate();return true;
+    }
+    if(name==='city'){model.context?.(arg);invalidate();return true}
+    if(name==='north'){
+      rig.go({...rig.pose,yaw:rad((layout.bearing||0)-180)}, {walk:rig.walk,instant:reduced()});return true;
+    }
+    return rig.command(name);
+  }
+  try{
+    const extra=await extraPromise;
+    abort(signal);
+    handlers.progress?.('Preparando geometría',.48);
+    await promiseFrame();
+    abort(signal);
+    light.day(settings,preset);
+    if(extra.vestir){
+      try{look.acabados=extra.vestir(look,{compacto:compact})}
+      catch(error){extra.issue('acabados',error)}
+    }
+    if(!studio&&extra.cargarEstacion3d){
+      handlers.progress?.('Preparando la estación',.56);
+      building=await loadBuilding(layout,look,settings,extra,signal);
+      abort(signal);
+      extra.building=building;
+      handlers.progress?.('Organizando las plantas',.72);
+    }
+    model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
+    if(!studio)cull=selectiveDrawing(model,{software,sun:gpu.shadows?light.sun:null});
+    scene.add(model.group);
+    const lights=detailed?look.environment(scene):null;
+    rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
+      onPick:(x,y,twice)=>nav.pick(x,y,twice),
+      walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
+    nav=studio?new StudioNavigation(layout,model,rig,handlers):new Navigation(layout,model,rig,handlers);
+    resize();
+    focus(options.focus||'home',{},true);
+    if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
+    handlers.progress?.('Ajustando la luz',.79);
+    await maxWait(Promise.allSettled([...look.pending,lights]),2400);
+    abort(signal);
+    light.day(settings,preset);
+    resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);
+    document.addEventListener('visibilitychange',()=>{lastTime=0;invalidate()},{signal:aborter.signal});
+    renderer.onDeviceLost=reason=>{if(!disposed)handlers.issue?.(reason)};
+    loaded=true;invalidate();
+    return {
+      engine,detailed,software,slow,info,model,layout,rig,nav,
+      get status(){return nav.status},get preset(){return preset},
+      get hasCity(){return !!extra.crearCiudad},
+      command,focus,update,seek,dispose,visibility,invalidate,
+      key:(code,down)=>rig.key(code,down),
+      project:(x,y,z)=>rig.project(x,y,z)
+    };
+  }catch(error){dispose();throw error}
+}

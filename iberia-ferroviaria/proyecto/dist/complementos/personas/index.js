@@ -1,0 +1,109 @@
+// Viajeros de las estaciones. Mismo contrato que `Crowd` de estaciones/people.js:
+//   const crowd = new Crowd(layout, look, {fleet, options}?);
+//   crowd.group · crowd.people · crowd.level · crowd.refresh(tiempo, posiciónDeCámara, forzar, cámara?)
+// Lo que va con «?» es optativo: sin `fleet` nadie sube a los trenes y sin cámara no se
+// descarta a quien queda fuera de plano. Si el navegador no puede, pinta la multitud de siempre.
+import * as T from '../../estaciones/vendor/three.js';
+import {medir,hornear,GESTO} from './animacion.js';
+import {cargarModelos,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
+import {Vestuario} from './reparto.js';
+import {Conducta,afluencia} from './conducta.js';
+import {Crowd as Sencilla} from '../../estaciones/people.js';
+
+const {hypot,tan,PI,max,min}=Math;
+let modelos;                                     // una sola lectura para todas las estaciones
+const enTramos=()=>new Promise(r=>setTimeout(r));
+
+export class Crowd{
+  constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla}={}){
+    this.layout=layout;this.look=look;this.fleet=fleet;this.options=options;this.Reserva=Reserva;
+    this.densidad=densidad;this.sombras=sombras??look.detailed;
+    this.group=new T.Group();this.group.name='Viajeros';
+    this.people=[];this.level=null;this.last=-1e6;this.E={x:0,y:0,z:0,yaw:0,f0:0,f1:0,m:0,v:1};
+    this.cuenta={personas:0,triangulos:0,llamadas:0};
+    this.tronco=new T.Frustum();this.esfera=new T.Sphere();this.mat=new T.Matrix4();
+    this.umbrales=look.software?[.42,.15,.012]:look.detailed?[.155,.050,.0036]:[.26,.075,.0055];
+    this.tope=look.software?4:look.detailed?30:10;this.ajuste=1;
+    this.listo=this.preparar().catch(e=>{console.warn('Viajeros: vuelvo a las figuras sencillas.',e?.message||e);this.respaldo()});
+    look.pending?.push(this.listo);
+  }
+  respaldo(){
+    if(this.cerrada||!this.Reserva||this.reserva)return;
+    this.reserva=new this.Reserva(this.layout,this.look);this.group.add(this.reserva.group);
+    this.people=this.reserva.people;this.look.invalidate?.();
+  }
+  async preparar(){
+    if(!compatible())throw Error('faltan TSL o DecompressionStream');
+    const {look}=this,cargador=new T.TextureLoader(),tex=(n,srgb)=>new Promise((ok,mal)=>cargador.load(new URL('./'+n,import.meta.url).href,t=>{
+      t.colorSpace=srgb?T.SRGBColorSpace:'';t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.anisotropy=look.detailed?4:1;ok(t)},undefined,()=>mal(Error('textura '+n))));
+    const detalle=!look.software;
+    let m,color,relieve;
+    [m,color,relieve]=await Promise.all([modelos||(modelos=cargarModelos().catch(e=>{modelos=null;throw e})),tex('viajeros-color.webp',true),detalle?tex('viajeros-relieve.jpg',false):null]);
+    if(this.cerrada){color.dispose();relieve?.dispose();return}
+    this.modelos=m;
+    // Movimiento: cada cuerpo tarda unos milisegundos; se reparte para no congelar la página.
+    const a=this.mov=texturaMovimiento(m.cuerpos.length);let t=performance.now();
+    for(const [i,c] of m.cuerpos.entries()){
+      if(!c.med){c.med=Object.assign(medir(c.juntas,c.fin),{espalda:c.espalda,busto:c.busto,flanco:c.flanco});c.kp=c.med.kp}
+      hornear(c.med,a.d,a.w,i*56);
+      if(performance.now()-t>24){await enTramos();if(this.cerrada)return;t=performance.now()}
+    }
+    aMedia(a.d,a.q);a.d=null;a.t.needsUpdate=true;
+    const mats=this.materiales=crearMateriales({movimiento:a.t,color,relieve,detalle});
+    this.texturas=[a.t,color,relieve];
+    mats.cuerpo.addEventListener('dispose',()=>{for(const x of this.texturas)x?.dispose();this.cerrada=true});
+    const lote=(n,q,s)=>{const l=new Lote(n,q,mats.cuerpo,s&&this.sombras);this.group.add(l.malla);return l};
+    this.cuerpos=m.cuerpos.map(c=>c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2)));
+    this.atrezo=Object.fromEntries(m.atrezo.map(c=>[c.nombre,c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2))]));
+    this.contacto=new Lote('Viajeros · contacto',mallaSombra(),mats.sombra,false);
+    this.contacto.malla.receiveShadow=false;this.contacto.malla.renderOrder=2;this.group.add(this.contacto.malla);
+    this.lotes=[...this.cuerpos.flat(),...Object.values(this.atrezo).flat(),this.contacto];
+    this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet);
+    this.people=[...this.conducta.gente,...this.conducta.tren];
+    this.last=-1e6;look.invalidate?.();
+  }
+  // Cambio de hora o de fecha sin rehacer la estación.
+  actualizar(options){this.options={...this.options,...options}}
+  dispose(){this.cerrada=true;this.materiales?.cuerpo.dispose();this.materiales?.sombra.dispose()}
+  refresh(tiempo,ojo,forzar=false,camara=null){
+    if(this.reserva){this.reserva.level=this.level;return this.reserva.refresh(tiempo,ojo,forzar)}
+    if(!this.conducta||!forzar&&tiempo-this.last<(this.look.detailed?.024:.09)&&tiempo>=this.last)return false;
+    this.last=tiempo;
+    this.conducta.trenes();
+    const {E,umbrales:U,ajuste:K,cuerpos,atrezo,esfera,tronco}=this,cuanta=afluencia(this.options.minute)*this.densidad;
+    const plano=camara?.isPerspectiveCamera?2*tan(camara.fov*PI/360)/(camara.zoom||1):.83;
+    if(camara){this.mat.multiplyMatrices(camara.projectionMatrix,camara.matrixWorldInverse);tronco.setFromProjectionMatrix(this.mat,camara.coordinateSystem,camara.reversedDepth)}
+    let vistos=0,cerca=0;
+    for(const p of this.people){
+      if(p.umbral>cuanta||this.level&&p.y>=this.level.y+.015)continue;
+      if(!p.g.en(tiempo+p.desfase,E,p.zancada,p.fase))continue;
+      if(this.level&&E.y>this.level.y+2.2)continue;
+      const d=max(.3,hypot(E.x-ojo.x,E.y+.9-ojo.y,E.z-ojo.z)),h=1.72*p.escala/(d*plano);
+      if(h<U[2]||d>(this.maxDistance||900))continue;
+      if(camara){
+        esfera.center.set(E.x,E.y+.9,E.z);esfera.radius=this.sombras&&h>.05?3.2:1.5;
+        if(!tronco.intersectsSphere(esfera))continue;
+      }
+      const n=h>U[0]*K?0:h>U[1]*K?1:2;
+      if(!n)cerca++;
+      vistos++;
+      cuerpos[p.i][n].poner(E,p,p.acento,p.marcas);
+      if(p.maleta&&E.equipaje)atrezo[p.maleta][n].poner(E,p,p.tMaleta,0);
+      if(p.mochila)atrezo.mochila[n].poner(E,p,p.tBolsa,0);
+      if(p.bolso)atrezo.bolso[n].poner(E,p,p.tBolsa,0);
+      if(p.silla)atrezo.silla[n].poner(E,p,p.acento,0);
+      if(p.carrito)atrezo.carrito[n].poner(E,p,p.acento,0);
+      if(n<2){
+        if(p.baston)atrezo.baston[n].poner(E,p,p.acento,0);
+        else if(E.gesto==='movil'||E.gesto==='movilSentado')atrezo.movil[n].poner(E,p,p.acento,0);
+        if(h>.035)this.contacto.poner(E,p,0,0);
+      }
+    }
+    // Si se juntan demasiados en primer plano, el detalle máximo se reserva a los más cercanos.
+    this.ajuste=cerca>this.tope?min(4,K*1.12):max(1,K*(cerca<this.tope*.8?.96:1));
+    const c=this.cuenta;c.personas=vistos;c.triangulos=0;c.llamadas=0;
+    for(const l of this.lotes){const n=l.cerrar();if(n){c.llamadas++;c.triangulos+=n*l.tri}}
+    return true;
+  }
+}
+export {GESTO,afluencia};

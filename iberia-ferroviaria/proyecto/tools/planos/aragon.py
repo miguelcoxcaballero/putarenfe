@@ -1,0 +1,152 @@
+"""Public passenger infrastructure in Aragón."""
+
+from railplan import Plan, island, side
+from references import wiki
+
+PLANS = {
+    "70807": Plan(
+        123,
+        {1: -4.2, 2: -13.8},
+        [side(1, -80, 80, 12.6)],
+        (1, 6.8, 14.4, 73.4, 5.6),
+        arrangement="above",
+        service="cer",
+        inferred=True,
+        features=(
+            ("ticket", "Billetes", 0.5, -21, 6, 3),
+            ("gate", "Cercanías", 1, -11, 8, 2),
+            ("escalator", "Escalera mecánica", -0.6, 9, 3, 14, "N1", "P0"),
+            ("lift", "Ascensor", 4, 24, 3, 3, "N1", "P0"),
+        ),
+        sources=(
+            (
+                wiki("Estación de Zaragoza-Goya"),
+                "Goya · estación",
+                "Andén de 160 m de longitud y hasta 13 m de ancho, con escaleras y ascensor.",
+            ),
+        ),
+        notes="Se representa la vía de ancho ibérico con andén. La línea paralela de alta velocidad no tiene parada.",
+    ),
+    "70806": Plan(
+        154.6,
+        {1: -17.6, 3: -11.7, 5: 7},
+        [island(3, 5, -112, 110)],
+        (-0.7, 4.9, 30.5, 34.5, 6.7),
+        arrangement="above",
+        service="cer",
+        services={3: "md"},
+        inferred=True,
+        features=(
+            ("ticket", "Billetes", 10, -4, 5, 3),
+            ("gate", "Cercanías", 1, -8, 8, 2),
+            ("escalator", "Escalera mecánica", 2, 5, 3, 12, "N1", "P0"),
+            ("lift", "Ascensor", -7, 5, 3, 3, "N1", "P0"),
+        ),
+        notes="Estación subterránea de 2008 y tres vías de ancho ibérico. No se representa la antigua terminal.",
+    ),
+    "71100": Plan(
+        125,
+        {1: -37.7, 3: -31.2, 5: -27.4},
+        [island(1, 3, -64, 262), side(5, -64, 218, 4.3)],
+        (3.5, -1, 47.4, 27.3, 6.8),
+        arrangement="above",
+        service="cer",
+        services={1: "md"},
+        extras=(("Pasarela de acceso", -29, -1, 18, 19, 4.8, "P0", "modern"),),
+        roofs=((-34.4, 60, 3.8, 73, 4.9, "N1", "canopy"), (-23.6, 55, 4, 71, 4.9, "N1", "canopy")),
+        features=(
+            ("ticket", "Billetes", 8, 3, 5, 3),
+            ("gate", "Cercanías", -9, 1, 9, 2, "P0", None, 90),
+            ("lift", "Ascensor", -34.4, 8, 2.5, 2.5, "N1", "P0"),
+            ("lift", "Ascensor", -23.6, 8, 2.5, 2.5, "N1", "P0"),
+        ),
+        notes="La línea paralela de alta velocidad queda fuera de las tres vías convencionales de Miraflores.",
+    ),
+    "74200": Plan(
+        191.5,
+        {1: 19.4, 2: 14.6, 3: 5.1, 4: 0.9, 5: -3.3, 6: -7.5},
+        [side(1, 57, 211, 6.9), island(2, 3, 57, 211), side(6, 58, 156, -4.1)],
+        (2.1, 28.2, 54.1, 39.1, 8.5),
+        kind="terminus",
+        service="md",
+        services={1: "av", 2: "av"},
+        roofs=((9, 129, 38, 164, 9.3, "P0", "canopy"), (-11, 106, 4, 81, 5.3, "P0", "canopy")),
+        extras=(("Frente de andenes", 2.1, 52.4, 54.1, 9.3, 7, "P0", "modern"),),
+        features=(
+            ("ticket", "Billetes", -8, 20, 8, 4),
+            ("bus", "Autobuses", -21, 31, 6, 3),
+            ("check", "Embarque de alta velocidad", 16, 40, 13, 5),
+            ("info", "Información", 1, 27, 5, 4),
+            ("taxi", "Taxi", 23, 2, 6, 3),
+        ),
+        sources=(
+            (
+                "https://www.openstreetmap.org/way/155152366",
+                "Huesca · terminal intermodal",
+                "Cabecera de 54 × 39 m, dos anchos de vía, marquesinas y andenes.",
+            ),
+            (wiki("Estación de Huesca"), "Huesca · vías terminales", "Dos vías de ancho estándar y cuatro ibéricas."),
+        ),
+        notes="Terminal ferroviaria sin el complejo hotelero. Se mantiene la numeración cartografiada de las vías 1 a 3.",
+    ),
+    "67200": Plan(
+        175.2,
+        {5: -24, 3: -15.2, 1: -10.9, 4: -1.3},
+        [island(3, 5, -47, 169), island(1, 4, -46, 170)],
+        (3.1, 2.9, 11.8, 47.6, 9.6),
+        kind="hybrid",
+        style="classic",
+        service="md",
+        passage=-25,
+        spans={4: (66, 188, False)},
+        mapped_numbers=True,
+        roofs=(
+            (-5.7, -7, 7.3, 67, 5.6, "P0", "canopy"),
+            (-19.6, 5, 5, 41, 5, "P0", "canopy"),
+            (-19.6, 65, 5, 41, 5, "P0", "canopy"),
+        ),
+        features=(
+            ("ticket", "Billetes", 4, 8, 5, 3),
+            ("wc", "Aseos", -0.5, -15, 4, 5),
+            ("lift", "Ascensor", -19.6, -29, 2.8, 2.8, "N1", "P0"),
+            ("lift", "Ascensor", -6.1, -29, 2.8, 2.8, "N1", "P0"),
+        ),
+        sources=(
+            (
+                wiki("Estación de Teruel"),
+                "Teruel · vías de viajeros",
+                "Andén lateral de las vías 1 y 4, central de las vías 3 y 5 y paso subterráneo.",
+            ),
+        ),
+        notes="La vía 4 termina junto al edificio. Se han excluido las vías de cocheras y servicio.",
+    ),
+    "70600": Plan(
+        53.8,
+        {1: -19.7, 2: -23.8, 3: -34, 4: -38.8, 5: -44.7, 6: -50.5},
+        [side(1, -81, 256, 6.7), island(2, 3, -53, 348), side(6, -53, 347, -7.2)],
+        (-66.6, 2.3, 11, 31.6, 7.4),
+        service="md",
+        passage=5,
+        services={3: "av", 4: "av", 5: "av", 6: "av"},
+        roofs=(
+            (-55.8, 39, 7.2, 122, 6.3, "P0", "canopy"),
+            (-28.9, 39, 6.7, 122, 6.3, "P0", "canopy"),
+            (-14.6, 25, 6.3, 91, 5, "P0", "canopy"),
+        ),
+        features=(
+            ("ticket", "Billetes", -67, -7, 5, 3),
+            ("check", "Embarque", -66, 8, 7, 5),
+            ("lift", "Ascensor", -56, 1, 2.8, 2.8, "N1", "P0"),
+            ("lift", "Ascensor", -29, 1, 2.8, 2.8, "N1", "P0"),
+            ("lift", "Ascensor", -14.6, 1, 2.8, 2.8, "N1", "P0"),
+        ),
+        sources=(
+            (
+                wiki("Estación de Calatayud"),
+                "Calatayud · disposición de vías",
+                "Cuatro vías de alta velocidad y dos convencionales. Tres andenes, accesos bajo vías y marquesina.",
+            ),
+        ),
+        notes="Se mantiene la numeración del andén de la vía 1 y se esquematizan las vías UIC centrales sin andén.",
+    ),
+}

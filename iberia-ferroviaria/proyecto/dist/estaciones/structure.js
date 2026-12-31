@@ -155,7 +155,7 @@ function column(b,x,z,h,style){
 function glassHall(b,cover,layout,r) {
   const {w,d,h,style}=r;
   const sants=style==='sants',atocha=style==='atocha-av',chamartin=style==='chamartin';
-  const clearance=Math.max(2.5,h-.32);
+  const clearance=Math.max(2.5,chamartin?h*.58-.12:h-.32);
   const tier=layout.byId.get(r.level);
   const occupied=(x,z,margin)=>{
     const p=worldPoint(r,x,z);
@@ -163,7 +163,7 @@ function glassHall(b,cover,layout,r) {
   };
   paired(b,cover,r,()=>{
     const gap=sants?14.1:atocha?16.62:13.6;
-    if(w>gap*1.67&&d>gap*1.29){
+    if(!chamartin&&w>gap*1.67&&d>gap*1.29){
       centers(-w*.5,w*.5,gap,(x)=>{
         centers(-d*.5,d*.5,gap,(z)=>{
           if(occupied(x,z,1.19))return;
@@ -183,8 +183,8 @@ function glassHall(b,cover,layout,r) {
         };
         glazedSide(cover,len,clearance,{spacing:sants?2.54:2.198,frame:mat,perforate:passage,
           tint:sants?0x72949d:0x96aeb0,low:.48});
-        cover.box(0,h-.352,.047,len,.302,.29,mat,'steel');
-        cover.box(0,h-.55,.004,len,.045,.367,0xe8ece5,'light');
+        cover.box(0,clearance-.032,.047,len,.302,.29,mat,'steel');
+        cover.box(0,clearance-.23,.004,len,.045,.367,0xe8ece5,'light');
         if(sants){
           const skirt=Math.min(2.4,h*.3);
           cover.box(0,h-skirt*.45,.686,len+.74,skirt,1.383,0xb7b3a5,'paint');
@@ -213,6 +213,7 @@ function glassHall(b,cover,layout,r) {
         });
       }
     }
+    if(chamartin&&r.w>60&&r.d>30)return;
     // Light coffers along the ceiling also leave structure visible from a
     // traveller's eye height and in a deliberate vertical section.
     const rib=sants?5.4:5.86;
@@ -227,7 +228,6 @@ function glassHall(b,cover,layout,r) {
     }
     // A lower room under the next slab has a ceiling but no duplicate roof.
     if(layout.halls.some(k=>k!==r&&Math.abs(k.y-r.y-h)<.28&&contains(k,r.x,r.z)))return;
-    if(chamartin&&r.w>60&&r.d>30)return;
     const roofTop=h-.011;
     const base=atocha?0x998876:sants?0xc6beb0:0xc0beba;
     cover.box(0,h-.139,0,w+.428,.252,d+.428,base,'paint');

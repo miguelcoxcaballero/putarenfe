@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Banco de trenes · Iberia Ferroviaria</title>
+<style>html,body{margin:0;height:100%;background:#9fb4c4}canvas{display:block}</style>
+<canvas id="lienzo"></canvas>
+<!-- Uso habitual: node banco.mjs s103. A mano: node banco.mjs --servir y abrir banco.html?tren=s103 (se orbita con el ratón;
+     teclas p puertas, l luces, n noche, espacio marcha). Usa el Look, el entorno y Three.js del motor real de dist/estaciones. -->
+<script type="module">
+import * as T from '/dist/estaciones/vendor/three.js';
+import {Look} from '/dist/estaciones/materials.js';
+import {makeTrain, stockFor} from '/dist/estaciones/train.js';
+import * as trenes from '/dist/complementos/trenes/index.js';
+
+const lienzo = document.getElementById('lienzo');
+let renderer, escena, camara, tren, look, largo = 0;
+
+function via(L) {
+  const g = new T.Group(), caja = new T.BoxGeometry(1, 1, 1);
+  const mat = (c, r, m = 0) => new T.MeshStandardMaterial({color: c, roughness: r, metalness: m});
+  const pon = (n, m, f) => {
+    const o = new T.InstancedMesh(caja, m, n), M = new T.Matrix4();
+    for (let i = 0; i < n; i++) { const [x, y, z, a, b, c] = f(i); o.setMatrixAt(i, M.makeScale(a, b, c).setPosition(x, y, z)); }
+    o.castShadow = o.receiveShadow = true;
+    g.add(o);
+  };
+  const suelo = new T.Mesh(new T.BoxGeometry(400, .1, 700), mat(0x9b958a, .95));
+  suelo.position.set(0, -.27, L / 2);
+  suelo.receiveShadow = true;
+  g.add(suelo);
+  const z = L / 2, d = L + 120;
+  pon(2, mat(0x5e4634, .7), i => [(i * 2 - 1) * .753, -.09, z, .06, .16, d]);
+  pon(2, mat(0xcfd0cf, .25, .9), i => [(i * 2 - 1) * .753, -.008, z, .07, .016, d]);
+  pon(Math.round(d / .6), mat(0xaaa69c, .9), i => [0, -.19, z - d / 2 + i * .6, 2.6, .12, .26]);
+  return g;
+}
+
+async function abrir(op) {
+  const w = op.ancho || 1280, h = op.alto || 720;
+  renderer = new T.WebGPURenderer({canvas: lienzo, antialias: true, forceWebGL: !op.webgpu});
+  await renderer.init();
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h);
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .986;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  look = new Look({detailed: op.calidad !== 0, night: !!op.noche, textures: true});
+  escena = new T.Scene();
+  camara = new T.PerspectiveCamera(40, w / h, .05, 1500);
+  const d = op.noche ? 0 : 1;
+  const cielo = new T.Mesh(new T.SphereGeometry(900, 32, 20), new T.MeshBasicMaterial({color: op.noche ? 0x101a2a : 0xbfd2e2, side: T.BackSide, fog: false}));
+  escena.add(cielo, new T.HemisphereLight(op.noche ? 0x718cba : 0xfffcf7, op.noche ? 0x77727a : 0xaaa49d, op.noche ? .35 : .95));
+  const sol = new T.DirectionalLight(op.noche ? 0xa7bef3 : 0xfff5e6, op.noche ? .52 : 2.47);
+  sol.position.set(-34, 46, -30);
+  sol.castShadow = true;
+  sol.shadow.mapSize.setScalar(2048);
+  Object.assign(sol.shadow.camera, {left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160});
+  sol.shadow.bias = -.00023;
+  sol.shadow.normalBias = .027;
+  escena.add(sol, sol.target);
+  await look.environment(escena).catch(() => {});
+  escena.environmentIntensity = op.noche ? .152 : .184;       // los valores de renderer.js
+  const t0 = performance.now();
+  tren = op.procedural ? makeTrain(look, stockFor({model: op.modelo, product: op.producto}, op.fecha, 900), 2) : await trenes.cargarTren({...op, look});
+  if (!tren) throw new Error('No hay tren para ' + op.modelo);
+  const carga = Math.round(performance.now() - t0);
+  tren.userData.noche?.(!!op.noche);
+  largo = tren.userData.length;
+  escena.add(tren, via(largo));
+  camara.position.set(-8, 2, -9);
+  await pinta();
+  const {ficha, ...u} = tren.userData;
+  return {carga, ...JSON.parse(JSON.stringify(u)), puertas: tren.userData.posicionesPuertas?.('derecho').map(p => +p.z.toFixed(2))};
+}
+async function pinta() { renderer.render(escena, camara); }
+
+const coche0 = () => tren.userData.ficha?.vehiculos.find(v => v.id === tren.userData.ficha.formacion[0].vehiculo) || {largo: 25, puertas: [], bogies: []};
+function vista(n) {
+  const v = coche0(), L = v.largo, b = v.bogies[0]?.z ?? 4, p = v.puertas[0]?.z ?? 8;
+  if (n.includes('/')) { const [o, a, f] = n.split('/').map(q => q.split(',').map(Number)); return [o, a, f?.[0] || 40]; }
+  return {
+    '34': [[-7.2, 1.9, -8.5], [-.1, 1.75, 4.6], 28], '34d': [[9.5, 3.4, -9.5], [.2, 1.7, 6.5], 30],
+    morro: [[-3.2, 1.7, -4.2], [-.05, 1.75, 1.7], 30], frontal: [[0, 1.8, -13], [0, 2, 0], 22],
+    lateral: [[-60, 2.1, L / 2], [0, 2.1, L / 2], 14], entero: [[-largo * 1.05, largo * .09, -largo * .12], [0, 0, largo * .46], 40],
+    bogie: [[-4.6, .95, b - 1.6], [-1, .62, b], 26], puerta: [[-4.4, 2.2, p - 2.6], [-1.4, 2.2, p + .1], 40],
+    techo: [[-6, 7.8, L * .75], [0, 3.9, L * .97], 34], cola: [[-8, 2.6, largo + 8.5], [0, 1.8, largo - 5], 30],
+    ventanas: [[-4.2, 2.2, L * .52], [-1.4, 2.2, L * .62], 36], pantografo: [[-7, 6.6, L * 1.5], [0, 4.6, L * 1.82], 34],
+  }[n];
+}
+async function captura(n, o = {}) {
+  const v = vista(n);
+  if (!v) throw new Error('Vista desconocida: ' + n);
+  camara.position.set(...v[0]);
+  camara.fov = v[2];
+  camara.updateProjectionMatrix();
+  camara.lookAt(...v[1]);
+  camara.updateMatrixWorld();
+  if (o.abre !== undefined) tren.userData.puertas?.('ambos', o.abre);
+  if (o.avanza) tren.userData.avanzar?.(o.avanza, .1);
+  if (o.limpia !== undefined) tren.userData.limpiar?.(o.limpia);
+  if (o.panto !== undefined) tren.userData.pantografo?.(o.panto);
+  tren.userData.actualizar?.(camara);
+  await pinta();
+  const t = performance.now();
+  await pinta();
+  const i = renderer.info.render;
+  return {imagen: lienzo.toDataURL('image/png'), triangulos: i.triangles, llamadas: i.drawCalls, ms: Math.round(performance.now() - t)};
+}
+window.banco = {abrir, captura, T, get tren() { return tren; }, trenes};
+window.listo = true;
+
+const q = new URLSearchParams(location.search);
+if (q.has('tren')) {
+  await abrir({modelo: q.get('tren'), producto: q.get('producto') || 'AVE', fecha: q.get('fecha') || '2027-03-01', coches: +q.get('coches') || 0, noche: q.has('noche'),
+    ancho: innerWidth, alto: innerHeight, webgpu: !!navigator.gpu, calidad: +(q.get('calidad') ?? 2)});
+  let a = -2.4, e = .12, r = 13, m = [0, 1.9, 4], abre = 0, meta = 0, v = 0, antes = performance.now();
+  addEventListener('pointermove', ev => { if (ev.buttons === 1) { a += ev.movementX * .006; e = Math.max(-.05, Math.min(1.5, e + ev.movementY * .005)); } else if (ev.buttons === 2) m[2] += ev.movementX * .02; });
+  addEventListener('wheel', ev => { r = Math.max(2, Math.min(600, r * Math.exp(ev.deltaY * .001))); });
+  addEventListener('contextmenu', ev => ev.preventDefault());
+  let noche = q.has('noche');
+  addEventListener('keydown', ev => { if (ev.key === 'p') meta = 1 - meta; if (ev.key === ' ') v = v ? 0 : 12; if (ev.key === 'n') tren.userData.noche(noche = !noche); });
+  renderer.setAnimationLoop(t => {
+    const dt = Math.min(.1, (t - antes) / 1000); antes = t;
+    if (abre !== meta) { abre += Math.sign(meta - abre) * Math.min(Math.abs(meta - abre), dt / 2.6); tren.userData.puertas('ambos', abre); }
+    if (v) tren.userData.avanzar(v * dt, dt);
+    camara.position.set(m[0] + r * Math.sin(a) * Math.cos(e), m[1] + r * Math.sin(e), m[2] + r * Math.cos(a) * Math.cos(e));
+    camara.lookAt(...m);
+    renderer.render(escena, camara);
+  });
+}
+</script>
+</html>

@@ -1,0 +1,225 @@
+import {coordinates,clamp,project} from './geo.js';
+import {planGeometry,planPoints} from './red.js';
+import {callRows,journeyPaths,trainDuty,serviceDepartures} from './circulacion.js';
+import {referenceDay,shortName,addDays} from './catalogo.js';
+import {finder,visit} from './paradas.js';
+import {template,chip} from './lineas.js';
+import {fromSchedule,STOCK,productName,rowProduct,colorFor} from './material.js';
+import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile,csv} from './ui.js';
+
+const root=(g,id)=>({station:id||'mad',to:'',day:referenceDay(g.s.date),from:Math.max(0,Math.floor(g.s.minute/60)*60),number:'',scope:'',arrivals:false,limit:40,which:'real'});
+const filters=[['','Todos los servicios'],['fast','Alta velocidad'],['ld','Larga y media distancia'],['local','Cercanías y vía estrecha']];
+const times=(g,q)=>{
+  if(q.which==='own'){
+    const own=serviceDepartures(g.sim,q.station,q.from,1000);
+    const match=q.to?g.cat.options(q.to,g.s):null;
+    return own.filter(t=>{
+      if(q.number&&!t.number.includes(q.number)&&!t.product.toLowerCase().includes(q.number.toLowerCase()))return false;
+      if(match){
+        const duty=trainDuty(g.sim,t.id);
+        const j=duty?.calls.findIndex(c=>c.id===t.station)??-1;
+        if(!duty?.calls.slice(j+1).some(c=>match.includes(c.id)))return false;
+      }
+      return true;
+    }).map(t=>({row:t,station:g.cat.node(t.station,g.s),minute:t.dep,other:{name:t.destination},otherTime:trainDuty(g.sim,t.id)?.end}));
+  }
+  return g.cat.departures(q.station,q.day,{showArrivals:q.arrivals,from:q.from,scope:q.scope,number:q.number,destination:q.to,limit:4000});
+};
+function timetableRow(g,t,q){
+  const r=t.row,arrival=q.arrivals&&q.which==='real';
+  return `<button data-do="trip" data-id="${esc(r.id)}" class="timetable-row item">
+    <span><b>${clock(t.minute)}${t.minute>=1440?'<sup>+1</sup>':''}</b><small>${esc(r.number)}</small></span>
+    <span><b>${esc(shortName(t.other.name))}</b><small>${esc(r.product)} · ${esc(shortName(t.station.name))}</small></span>
+    <span><time>${clock(t.otherTime)}</time><small>${travelTime(Math.abs(t.minute-t.otherTime))}</small></span>
+    ${icon('chevron-right',14)}</button>`;
+}
+const searchStation=(g,n,action,title)=>{
+  if(n)return `<button data-do="${action}-change" class="chosen-place"><span><small>${title}</small><b class="ell">${esc(g.cat.name(n,g.s))}</b></span>${icon('x',15)}</button>`;
+  return finder(action,{filter:'service',placeholder:title,id:'search-'+action});
+};
+function results(g){
+  const q=g.schedule,rows=times(g,q);
+  const title=q.arrivals&&q.which==='real'?'Llegadas':'Salidas';
+  return `<div class="stack tight">
+    ${sub(title+' · '+num(rows.length),btn('schedule-csv','CSV','download','','tiny ghost'))}
+    <div>${rows.slice(0,q.limit).map(t=>timetableRow(g,t,q)).join('')||empty('Sin circulaciones','Cambia la estación, la hora o el día de referencia.','clock-3',btn('first-hour','Ver todo el día','sun','','tiny'))}</div>
+    ${q.limit<rows.length?btn('later-slots','Mostrar más','chevron-down','','wide'):''}
+  </div>`;
+}
+function schedules(g,p){
+  if(!g.schedule||p.id&&p.id!==g.schedule.last)g.schedule={...root(g,p.id),last:p.id};
+  const q=g.schedule,real=q.which==='real',table=g.cat.day(q.day);
+  const station=g.cat.node(q.station,g.s),to=g.cat.node(q.to,g.s);
+  const content=`<div class="stack">
+    ${tabs('time-source',[['real','Horarios reales'],['own','Mi red']],q.which)}
+    ${real?`<div>${tabs('time-day',g.cat.feed.dates.map((day,i)=>[i,initial(date(day,'wd'))+' '+date(day,'short')]),q.day)}
+      <small class="smallprint data-date">${num(table.rows.length)} servicios · ${date(table.date,'long')} · GTFS</small></div>`:''}
+    <div class="stack tight">
+      ${searchStation(g,q.station,'time-from','Estación de consulta')}
+      ${searchStation(g,q.to,'time-to',q.arrivals&&real?'Filtrar por origen':'Filtrar por destino')}
+      ${q.to&&q.station?btn('reverse-time','Intercambiar','arrow-up-down','','tiny ghost'):''}
+      <div class="two">${field('Desde las',`<input type="time" data-query="from" id="query-hour" value="${clock(q.from)}">`)}
+        ${field('Número o servicio',`<input type="search" data-query="number" id="query-product" placeholder="AVE, 00621…" value="${esc(q.number)}">`)}</div>
+      ${real?`<select aria-label="Tipo de servicio" data-query="scope">${options(filters,q.scope)}</select>
+        ${tabs('time-side',[['depart','Salidas'],['arrive','Llegadas']],q.arrivals?'arrive':'depart')}`:''}
+    </div>
+    <section id="gt-results">${station?results(g):blurb('Elige la estación de consulta.')}</section>
+  </div>`;
+  return {title:'Horarios',head:ib('time-info','Fuentes y días de referencia','info','','small'),cover:true,content,
+    footer:g.preview?`<div class="actions even">${btn('title','Menú','arrow-left')}${btn('claim','Jugar','play','','primary')}</div>`:
+      real?`<div class="flex split"><span class="smallprint">Datos publicados · Sin tiempo real</span>${ib('time-info','Fuentes','info','','small')}</div>`:'',
+    focus:{ids:[q.station,q.to].filter(Boolean)},fit:()=>{if(to&&station)g.atlas.fit([coordinates(to),coordinates(station)])}};
+}
+function patch(g,values){
+  Object.assign(g.schedule,{limit:40},values);g.render(true);
+}
+function clear(g,which){
+  patch(g,which==='time-to'?{to:''}:{station:''});
+  $('#search-'+which)?.focus();
+}
+function scheduleCSV(g){
+  const q=g.schedule;
+  const rows=times(g,q);
+  const date0=q.which==='real'?g.cat.feed.dates[q.day]:g.s.date;
+  const cells=[['Fecha','Servicio','Número','Estación','Hora',q.arrivals?'Origen':'Destino','Hora en la otra estación']];
+  for(const t of rows)cells.push([date0,t.row.product,t.row.number,t.station.name,clock(t.minute),t.other.name,clock(t.otherTime)]);
+  saveFile('horarios-'+date0+'.csv',csv(cells),'text/csv;charset=utf-8');
+}
+export function input(g,el,value,finished){
+  if(!el.dataset.query||!g.schedule)return;
+  const key=el.dataset.query;
+  if(!finished&&key!=='number')return true;
+  if(key==='from')value=Number.isFinite(readTime(value))?readTime(value):0;
+  Object.assign(g.schedule,{[key]:value,limit:40});
+  if(g.schedule.station)$('#gt-results').innerHTML=results(g);return true;
+}
+function details(g,id){
+  const rt=g.cat.journey(id),own=rt?null:trainDuty(g.sim,id);
+  if(!rt&&!own)return;
+  const calls=rt?callRows(g.cat,rt):own.calls,model=rt?fromSchedule(rt,g.cat):own.model;
+  const ref=!!rt,start=rt?rt.dep:own.start,end=rt?rt.arr:own.end,number=rt?rt.number:own.number;
+  const product=rt?rt.product:own.product;
+  const tint=ref?colorFor(model,g.s.date):own.service.color;
+  const paths=rt?journeyPaths(g.cat,rt):planGeometry(own.service.plan);
+  const ids=calls.map(c=>c.id),nodeIds=ids.filter(k=>g.cat.node(k,g.s));
+  const points=paths.length?paths.flat():ids.map(k=>coordinates(g.cat.node(k,g.s)));
+  return {id,rt,own,calls,model,ref,start,end,number,product,tint,paths,ids:nodeIds,points,delay:own?.delay||0};
+}
+function liveStatus(g,a){
+  const t=g.time,live=!a.own||g.sim.byDuty.has(a.id)||!!g.playback;
+  const prev=a.start+a.delay>t,after=a.end+a.delay<t;
+  const next=live&&!prev&&!after?a.calls.findIndex(c=>c.arrival+a.delay>t):-1;
+  const fraction=clamp((t-a.start-a.delay)/Math.max(1,a.end-a.start),0,1);
+  const message=!live?'Hoy no circula':prev?'Salida a las '+clock(a.start):after?'Trayecto terminado':next>0?'Siguiente · '+g.cat.name(a.calls[next].id,g.s):'En la estación';
+  return `<div class="stack tight">
+    <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(t)}</time></div>
+    ${ratio(fraction,'','Avance del tren')}
+    <div class="flex split"><small class="weak">${g.playback?'Reproducción del viaje':a.ref?'Horario publicado':'Reloj de la partida'}</small>
+       <small class="${a.delay?'warn':'positive'}">${a.delay?'Demora · '+a.delay+' min':a.ref?'Sin datos de demora':live?'En hora':''}</small></div>
+    </div>`;
+}
+function journey(g,p){
+  const a=details(g,p.id);if(!a)return;
+  p.train=a;
+  const {rt,own,model,number,product,start,end,paths,ids,tint,calls}=a,m=STOCK[model],ref=!!rt;
+  const canPlay=!rt?.bus&&paths.length>0;
+  const rows=calls.map((c,i)=>{
+    const n=g.cat.node(c.id,g.s),last=i===calls.length-1;
+    return `<li class="stop-row" data-call="${i}"><i></i>
+      <button data-do="place" data-id="${esc(c.id)}"><span><b>${esc(shortName(n.name))}</b>
+      <small>${esc(i===0?'Origen':last?'Destino':c.pick===false?'Solo bajada':c.drop===false?'Solo subida':n.code||'Parada')}</small></span>
+      <em>${i?clock(c.arrival):''}${i&&!last&&c.departure!==c.arrival?' · ':''}${!i||!last&&c.departure!==c.arrival?clock(c.departure):''}</em></button>
+      ${n.plan?ib('visit','Entrar en 3D','box',n.id,'small'):''}</li>`;
+  }).join('');
+  return {title:product+' '+number,overline:ref?'GTFS · '+date(g.cat.feed.dates[rt.day]):'Servicio '+own.service.id,
+    head:ib('fit-trip','Centrar recorrido','scan','','small'),cover:true,content:`<div class="stack">
+      <div class="trip-endpoints"><div><b>${clock(start)}</b><span>${esc(g.cat.name(ids[0],g.s))}</span></div>
+        <small>${travelTime(end-start)}${icon('arrow-right',16)}</small>
+        <div><b>${clock(end)}${end>=1440?'<sup>+1</sup>':''}</b><span>${esc(g.cat.name(ids.at(-1),g.s))}</span></div></div>
+      <section id="duty-status">${liveStatus(g,a)}</section>
+      ${m?`<button data-do="view-train" data-id="${model}" class="model-choice">
+        ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true)}<span><small>${ref?'Material estimado':'Material asignado'}</small><b>${esc(m.name)}</b></span>${icon('box',17)}</button>`:''}
+      ${ref&&!rt.bus&&paths.length<calls.length-1?blurb('Hay tramos sin geometría disponible. Solo se representan los recorridos documentados.','info'):''}
+      ${rt?.bus?blurb('Este viaje se presta por carretera. No admite material ferroviario.','bus'):''}
+      <div>${sub(calls.length+' paradas',ref&&!rt.bus?btn('trip-template','Usar en mi red','copy',p.id,'tiny ghost'):own?btn('line',own.service.id,'route',own.service.id,'tiny ghost'):'')}
+        <ol class="stop-list" style="--ink-line:${color(tint)}">${rows}</ol></div>
+      ${ref?blurb('Los horarios son los publicados por el operador. La posición se interpola entre paradas.','info'):''}
+    </div>`,footer:canPlay?`<div class="actions even">${btn('play-trip',g.playback?'Volver al reloj':'Reproducir',g.playback?'clock-3':'play',a.id)}
+      ${btn('follow',g.follow?'Dejar de seguir':'Seguir tren',g.follow?'locate-off':'locate',a.id,'primary tall')}</div>`:'',
+    fit:()=>g.atlas.fit(a.points,{maxScale:55}),
+    focus:{unit:a.id,id:own?.service.id,ids,paths:[{main:true,paths,color:color(tint)}],pins:ids.map((k,i)=>({node:g.cat.node(k,g.s),soft:true,color:color(tint)}))}};
+}
+function playTrip(g,id,follow=true){
+  const a=g.page.train;
+  if(!a)return;
+  if(g.playback){
+    g.stopPlayback();g.render();return;
+  }
+  const old=g.speed;
+  g.playback={ref:a.ref,day:a.rt?.day,t:a.start+a.delay,end:a.end+a.delay,previous:old};
+  g.setSpeed(2);g.render();
+  if(follow)track(g,id);
+}
+function track(g,id){
+  if(g.follow===id){g.stopFollow();return}
+  let u=g.traffic.unit(id,g.time);
+  if(u?.waiting||!u){
+    if(!g.playback)playTrip(g,id,false);
+    u=g.traffic.unit(id,g.time);
+  }
+  if(!u)throw Error('En este momento no hay una posición disponible.');
+  if(!g.speed)g.setSpeed(1);
+  g.follow=id;
+  if(g.mobile){g.folded=true;g.render()}
+  g.atlas.fit([u.position.point],{pitch:.76,scale:Math.max(g.atlas.cam.scale,15),time:510});
+  followChanged(g);followTick(g,u);
+}
+export function followTick(g,u){
+  const n=$('#follow-info');if(!n)return;
+  if(n.hidden||!n.children.length){
+    n.hidden=false;
+    n.innerHTML=`<button data-do="follow" data-id="${esc(u.id)}" class="chrome chasing">${icon('train-front',18)}
+      <span>${esc(u.label)}</span><b></b>${icon('x',14)}</button>`;
+  }
+  setText($('b',n),num(u.position.kmh||0)+' km/h');
+}
+export function followChanged(g){
+  const main=$('.panel-foot [data-do=follow]');
+  if(main)main.innerHTML=icon(g.follow?'locate-off':'locate',17)+'<span>'+(g.follow?'Dejar de seguir':'Seguir tren')+'</span>';
+}
+export function tick(g,newDay,plans){
+  if(g.page.kind!=='journey')return;
+  if(newDay||plans){g.render();return}
+  const a=g.page.train,n=$('#duty-status');
+  if(!a||!n)return;
+  n.innerHTML=liveStatus(g,a);
+  const i=a.calls.findIndex(c=>c.arrival+a.delay>g.time);
+  for(const el of $$('[data-call]'))el.classList.toggle('active',Number(el.dataset.call)===i);
+}
+export const panels={schedules,journey};
+export const actions={
+  'trip':(g,id)=>g.open('journey',id),
+  'time-day':(g,id)=>patch(g,{day:+id}),
+  'time-source':(g,id)=>patch(g,{which:id}),
+  'time-side':(g,id)=>patch(g,{arrivals:id==='arrive'}),
+  'time-from':(g,id)=>patch(g,{station:id}),
+  'time-to':(g,id)=>patch(g,{to:id}),
+  'time-from-change':g=>clear(g,'time-from'),
+  'time-to-change':g=>clear(g,'time-to'),
+  'reverse-time':g=>patch(g,{station:g.schedule.to,to:g.schedule.station}),
+  'first-hour':g=>patch(g,{from:0}),
+  'later-slots':g=>patch(g,{limit:g.schedule.limit+50}),
+  'schedule-csv':g=>scheduleCSV(g),
+  'time-info':g=>g.modal('sources-time','Horarios reales',`<div class="stack"><p>Se incluyen los horarios públicos de alta velocidad, larga y media distancia y Cercanías de España. Puedes ver cada recorrido, filtrar por destino, exportar la tabla y utilizar las paradas en una nueva línea.</p>
+    ${g.cat.feed.dates.map((day,i)=>pair(initial(date(day,'paper')),num(g.cat.day(i).rows.length)+' servicios')).join('')}
+    ${blurb('Los horarios corresponden a estas tres jornadas de referencia. Las animaciones siguen el horario previsto. Los modelos y las vías de salida son estimaciones, sin seguimiento en directo.')}
+    <a class="btn" href="https://data.renfe.com/" target="_blank" rel="noopener">Datos abiertos del operador ${icon('external-link',15)}</a></div>`),
+  'play-trip':(g,id)=>playTrip(g,id),
+  'follow':(g,id)=>track(g,id),
+  'fit-trip':g=>{g.stopFollow();g.atlas.fit(g.page.train.points,{maxScale:55})},
+  'trip-template':g=>{
+    const a=g.page.train;if(!a||!a.ref)return;
+    const stops=a.calls.filter(c=>c.pick||c.drop).map(c=>c.id);
+    template(g,stops,a.model,a.id,a.start);
+  }
+};

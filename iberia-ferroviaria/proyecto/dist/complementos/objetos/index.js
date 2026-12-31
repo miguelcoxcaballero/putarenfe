@@ -1,0 +1,275 @@
+// Objetos de las estaciones: mobiliario, control de accesos, comunicaciones verticales,
+// teleindicadores… Un modelo por fichero (modelos/<id>.bin), instancias por tipo, tres
+// niveles de detalle por distancia, variantes por fecha y animaciones por tipo.
+//
+//   const o=crearObjetos({taller,luz,look,layout,date,minute});
+//   await o.colocar(grupo,[{id:'banco-adif',variante:0,sitios:[{x,y,z,giro}]}]);
+//   o.tick(dt,{camera,trenes,personas,rows,minute,date});  o.actualizar({minute,date,rows});  o.dispose();
+//
+// También sueltos: colocar(grupo,objetos) y tick(dt,ctx) usan un conjunto común.
+import * as T from '../../estaciones/vendor/three.js';
+import {trae,geometria} from '../estaciones3d/lector.js';
+import {TallerMateriales,raiz} from '../estaciones3d/materiales.js';
+import {ANIMACIONES,Movil} from './animaciones.js';
+import {Pantallas} from './pantallas.js';
+
+const modelos=new URL('objetos/modelos/',raiz),texturas=new URL('objetos/texturas/',raiz);
+const M4=()=>new T.Matrix4(),_m=M4(),_v=new T.Vector3(),_e=new T.Vector3(1,1,1),_q=new T.Quaternion(),_y=new T.Vector3(0,1,0);
+let indice=null,catalogo=null;
+const lista=()=>indice||=fetch(new URL('indice.json',modelos)).then(r=>r.ok?r.json():null).catch(()=>null);
+const ficheros=new Map();
+export function modelo(id,signal){
+  if(!ficheros.has(id))ficheros.set(id,lista().then(i=>{
+    if(i?.objetos&&!i.objetos.includes?.(id)&&!i.objetos[id])return null;
+    return trae(new URL(id+'.bin',modelos).href,'TFE1',signal);
+  }).catch(()=>null).then(f=>f&&{f,cab:f.cab,geos:new Map()}));
+  return ficheros.get(id);
+}
+const dia=d=>String(d||'').slice(0,10);
+// Librea o versión que toca: por fecha si la ficha la da; si no, la colocada.
+export function varianteDe(cab,pedida,fecha){
+  const v=cab.variantes||[];if(!v.length)return [null];
+  const f=dia(fecha)||'2026-06-01',porFecha=v.filter(q=>q.desde||q.hasta);
+  let q=null;
+  if(typeof pedida==='string')q=v.find(k=>k.id===pedida);
+  if(!q&&porFecha.length){
+    const vale=v.map((k,i)=>[k,i]).filter(([k])=>(!k.desde||f>=k.desde)&&(!k.hasta||f<k.hasta));
+    const n=typeof pedida==='number'?pedida:0,exacta=vale.find(([,i])=>i===n);
+    // Varias que valgan hoy (dos colores de la misma época): se respeta el número pedido.
+    q=(exacta||vale[n%Math.max(1,vale.length)]||[v[n%v.length]])[0];
+  }
+  q||=v[(typeof pedida==='number'?pedida:0)%v.length];
+  return [q.id,v.indexOf(q)];
+}
+
+export function crearObjetos(o={}){return new Conjunto(o)}
+
+class Conjunto{
+  constructor({taller=null,luz=null,look=null,layout=null,date=null,minute=720,calidad=null}){
+    Object.assign(this,{look,layout,date,minute,luz});
+    this.calidad=calidad??(look?.software?0:look?.detailed===false?1:2);
+    this.taller=taller;this.tipos=new Map();this.moviles=[];this.rows=[];this.cerrado=false;
+    this.pantallas=new Pantallas({look,layout,calidad:this.calidad});
+    this.ojo=new T.Vector3(1e9,0,0);this.tiempo=0;this.gente=[];
+  }
+  async taller_(){
+    if(this.taller)return this.taller;
+    const {materialesComunes,Luz}=await import('../estaciones3d/index.js');
+    this.catalogoPropio=true;
+    const luz=new Luz({nivel:this.calidad});luz.ajena=true;luz.dia({});
+    return this.taller=new TallerMateriales({catalogo:{...await materialesComunes()},look:this.look,luz,nivel:this.calidad});
+  }
+  async colocar(grupo,objetos){
+    const taller=await this.taller_(),obstaculos=[];
+    await Promise.all(normaliza(objetos).map(async d=>{
+      const mod=await modelo(d.id);if(!mod||this.cerrado)return;
+      for(const [n,f] of Object.entries(mod.cab.materiales||{}))taller.catalogo[n]||=f;
+      const clave=grupo.uuid+'|'+d.id+'|'+(d.variante??0);
+      let t=this.tipos.get(clave);
+      if(!t)this.tipos.set(clave,t=new Tipo(this,grupo,d.id,mod,d.variante??0));
+      for(const s of d.sitios)t.pon(s,d.datos||s.datos);
+      t.monta();
+      const c=t.caja,r=Math.max(c.max.x-c.min.x,c.max.z-c.min.z)*.5,alto=c.max.y;
+      if(c.min.y<.4&&alto>.35&&r<3)for(const s of d.sitios)obstaculos.push({x:s.x,z:s.z,r:Math.min(r,Math.max(.2,r*.86)),height:alto});
+    }));
+    this.ojo.set(1e9,0,0);this.look?.invalidate?.();
+    return {obstaculos};
+  }
+  // Elementos animados que vienen modelados dentro de la estación.
+  movil(datos,piezas){this.moviles.push(new Movil(this,datos,piezas))}
+  tick(dt,ctx={}){
+    if(this.cerrado)return false;
+    this.tiempo+=dt;
+    const {camera,rows,minute,date}=ctx;
+    if(rows)this.rows=rows;if(minute!=null)this.minute=minute;
+    if(date&&dia(date)!==dia(this.date))this.actualizar({date});
+    const ojo=camera?_v.setFromMatrixPosition(camera.matrixWorld):null;
+    this.gente=puntos(ctx.personas,this.gente);
+    let vivo=false;
+    if(ojo){
+      const lejos=ojo.distanceToSquared(this.ojo)>(this.calidad>1?.6:2.5);
+      if(lejos){this.ojo.copy(ojo);for(const t of this.tipos.values())t.reparte(this.ojo)}
+    }
+    const e={dt,t:this.tiempo,ojo:this.ojo,gente:this.gente,minute:this.minute,rows:this.rows,trenes:ctx.trenes,calidad:this.calidad};
+    for(const t of this.tipos.values())vivo=t.anima(e)||vivo;
+    for(const m of this.moviles)vivo=m.tick(e)||vivo;
+    vivo=this.pantallas.tick(dt,{rows:this.rows,minute:this.minute,date:this.date,ojo:this.ojo})||vivo;
+    vivo=puertasDeTren(ctx.trenes,dt,this.layout)||vivo;
+    return vivo;
+  }
+  actualizar({minute=this.minute,date=this.date,rows=this.rows}={}){
+    const cambia=dia(date)!==dia(this.date);
+    Object.assign(this,{minute,date,rows:rows||[]});
+    if(cambia)for(const t of this.tipos.values())t.monta(true);
+    if(cambia)this.ojo.set(1e9,0,0);
+    this.pantallas.pide();
+  }
+  dispose(){
+    this.cerrado=true;
+    for(const t of this.tipos.values())t.dispose();
+    for(const m of this.moviles)m.dispose();
+    this.pantallas.dispose();this.tipos.clear();
+    if(this.catalogoPropio)this.taller?.dispose();
+  }
+}
+function normaliza(o){
+  const m=new Map();
+  for(const d of o||[]){
+    if(d.sitios){m.set(Symbol(),d);continue}
+    const k=d.id+'|'+(d.variante??0)+'|'+JSON.stringify(d.datos||null);
+    (m.get(k)||m.set(k,{id:d.id,variante:d.variante,datos:d.datos,sitios:[]}).get(k)).sitios.push(d);
+  }
+  return [...m.values()];
+}
+// Las personas llegan como lista de {x,z}, de objetos 3D o de la muchedumbre del visor.
+function puntos(p,antes){
+  if(!p)return antes;
+  if(typeof p.posiciones==='function')return p.posiciones();
+  const l=Array.isArray(p)?p:p.people||[];
+  if(!l.length)return antes;
+  const r=[];
+  for(const q of l){
+    if(q.position)r.push(q.position);
+    else if(q.a&&q.dx!==undefined)r.push(paseante(q));
+    else if(q.x!==undefined)r.push(q);
+  }
+  return r;
+}
+// Dónde está ahora un paseante del visor: la misma cuenta que hace people.js.
+const paseante=p=>{
+  const t=performance.now()/1000+p.phase,i=p.length/Math.max(.15,p.speed),c=i+1.13,a=t%(c*2),f=a%c,m=Math.min(1,f/i),u=a<c?m:1-m;
+  return {x:p.a.x+p.dx*u,y:p.y,z:p.a.z+p.dz*u};
+};
+
+// Un modelo colocado n veces: una InstancedMesh por malla y nivel de detalle.
+class Tipo{
+  constructor(casa,grupo,id,mod,variante){
+    Object.assign(this,{casa,grupo,id,mod,variante});
+    this.sitios=[];this.capas=[[],[],[]];this.caja=new T.Box3();
+    this.def=mod.cab.anima?ANIMACIONES[mod.cab.anima.tipo]:null;
+    const l=mod.cab.lod||[12,45],k=casa.calidad>1?1:casa.calidad?.6:.35;
+    const c=mod.cab.caja;if(c)this.caja.set(new T.Vector3(c[0],c[1],c[2]),new T.Vector3(c[3],c[4],c[5]));
+    else for(const m of mod.cab.mallas)if(m.caja&&!(m.lod>0))this.caja.union(new T.Box3(new T.Vector3(...m.caja.slice(0,3)),new T.Vector3(...m.caja.slice(3))));
+    this.radio=Math.max(.3,this.caja.getBoundingSphere(new T.Sphere()).radius);
+    this.tramos=[l[0]*k,l[1]*k,Math.max(l[1]*1.6,this.radio*(casa.calidad>1?170:80))];
+    this.hay=[0,1,2].map(n=>mod.cab.mallas.some(m=>(m.lod||0)===n));
+  }
+  pon(s,datos){
+    const m=M4().compose(_v.set(s.x,s.y,s.z),_q.setFromAxisAngle(_y,s.giro||0),_e);
+    if(s.escala)m.scale(_v.setScalar(s.escala));
+    this.sitios.push({m,x:s.x,y:s.y,z:s.z,giro:s.giro||0,datos:{...datos,...s.datos},est:{},azar:azar(s.x,s.z)});
+  }
+  geo(i){
+    const g=this.mod.geos;if(!g.has(i))g.set(i,geometria(this.mod.f,this.mod.cab.mallas[i]));
+    return g.get(i);
+  }
+  monta(otraVez=false){
+    const {casa,mod}=this,{cab}=mod,[vid,vi]=varianteDe(cab,this.variante,casa.date),n=this.sitios.length;
+    if(otraVez&&vid===this.vid&&this.capacidad>=n)return;
+    this.vid=vid;this.capacidad=n;this.quita();
+    cab.mallas.forEach((m,i)=>{
+      if(m.variante!=null&&m.variante!==vid&&m.variante!==vi)return;
+      const lod=Math.min(2,m.lod||0),r=casa.taller.receta(m.material),geo=this.geo(i);
+      let mat,copias=1;
+      if(m.pantalla||m.rotulo||r.clase==='pantalla'){this.pantalla(m,lod,geo);return}
+      mat=casa.taller.material({material:m.material,tinte:m.tinte,luz:null,zona:this.zona(),doble:m.doble,tinta:!!m.col,textura:m.textura,base:texturas});
+      if(m.pieza&&this.def?.copias)copias=Math.max(...this.sitios.map(s=>this.def.copias(m.pieza,s,cab)),1);
+      const q=new T.InstancedMesh(geo,mat,n*copias);
+      q.name=this.id+' · '+(m.pieza||m.material);q.count=0;q.frustumCulled=true;
+      const claro=r.clase==='vidrio';
+      q.castShadow=lod<2&&m.sombra!==false&&!claro&&r.clase!=='emisor'&&casa.calidad>0;q.receiveShadow=true;
+      if(mat.userData.order)q.renderOrder=mat.userData.order;
+      if(m.pieza&&this.def)q.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      this.capas[lod].push({m,q,pieza:m.pieza&&this.def?m.pieza:null,copias});
+      this.grupo.add(q);
+    });
+  }
+  // Pantallas y rótulos dibujados: cada sitio puede enseñar algo distinto, así que no van instanciados.
+  pantalla(m,lod,geo){
+    if(lod>1)return;
+    this.sueltas||=[];
+    this.sitios.forEach((s,i)=>{
+      const mat=this.casa.pantallas.material(m,s);if(!mat)return;
+      const q=new T.Mesh(geo,mat);q.matrixAutoUpdate=false;q.matrix.copy(s.m);q.matrixWorldNeedsUpdate=true;q.visible=false;
+      q.name=this.id+' · pantalla';this.sueltas.push({q,i,lod,pieza:m.pieza});this.grupo.add(q);
+    });
+  }
+  zona(){
+    const s=this.sitios[0],l=this.casa.luz;
+    return l&&s?l.zonaDe(s.x,s.y+1,s.z):null;
+  }
+  // Reparte los sitios entre los niveles de detalle según lo lejos que estén.
+  reparte(ojo){
+    const L=[[],[],[]];
+    this.cerca=Infinity;
+    this.sitios.forEach((s,i)=>{
+      const d=Math.max(0,Math.hypot(s.x-ojo.x,s.y-ojo.y,s.z-ojo.z)-this.radio*.7);
+      s.d=d;this.cerca=Math.min(this.cerca,d);
+      let n=d<this.tramos[0]?0:d<this.tramos[1]?1:d<this.tramos[2]?2:3;
+      while(n<3&&!this.hay[n]&&n>0)n--;
+      if(n===0&&!this.hay[0])n=[1,2].find(k=>this.hay[k])??3;
+      s.lod=n;if(n<3)L[n].push(i);
+    });
+    const clave=L.map(l=>l.join()).join('|');
+    if(clave!==this.clave){
+      this.clave=clave;this.L=L;
+      for(let n=0;n<3;n++)for(const c of this.capas[n])this.escribe(c,L[n]);
+      for(const s of this.sueltas||[])s.q.visible=L[s.lod].includes(s.i)||(s.lod===0&&L[1].includes(s.i)&&!this.sueltas.some(k=>k.lod===1&&k.i===s.i));
+    }
+  }
+  escribe(c,l){
+    const {q,pieza,copias,m}=c;let k=0;
+    for(const i of l){
+      const s=this.sitios[i];
+      if(!pieza){q.setMatrixAt(k++,s.m);continue}
+      const n=this.def.copias?this.def.copias(pieza,s,this.mod.cab):1;
+      for(let j=0;j<n;j++){
+        if(this.def.pose(pieza,s,j,_m,this.mod.cab,m)===false)continue;
+        q.setMatrixAt(k++,_m.premultiply(s.m));
+      }
+    }
+    q.count=k;q.visible=k>0;q.instanceMatrix.needsUpdate=true;
+    if(k){q.computeBoundingSphere()}
+  }
+  anima(e){
+    if(!this.def||!this.L)return false;
+    let vivo=false;
+    const alcance=this.def.alcance||60;
+    for(const s of this.sitios)if(s.d<alcance&&s.lod<3)vivo=this.def.tick(s,e,this.mod.cab,this)||vivo;
+    if(!vivo&&this.quieto)return false;
+    this.quieto=!vivo;
+    for(let n=0;n<3;n++)if(this.L[n].length)for(const c of this.capas[n])if(c.pieza)this.escribe(c,this.L[n]);
+    for(const s of this.sueltas||[])if(s.pieza&&s.q.visible){this.def.pose(s.pieza,this.sitios[s.i],0,_m,this.mod.cab);s.q.matrix.copy(_m.premultiply(this.sitios[s.i].m));s.q.matrixWorldNeedsUpdate=true}
+    return vivo;
+  }
+  quita(){
+    for(const l of this.capas)for(const c of l){c.q.removeFromParent();c.q.dispose()}
+    for(const s of this.sueltas||[])s.q.removeFromParent();
+    this.capas=[[],[],[]];this.sueltas=null;this.clave='';this.L=null;
+  }
+  dispose(){this.quita();for(const g of this.mod.geos.values())g.dispose();this.mod.geos.clear()}
+}
+const azar=(x,z)=>{const v=Math.sin(x*12.9898+z*78.233)*43758.5453;return v-Math.floor(v)};
+
+// Puertas de los trenes: se abren al parar junto al andén y se cierran al salir.
+function puertasDeTren(trenes,dt,layout){
+  const l=Array.isArray(trenes)?trenes:trenes?.items;if(!l)return false;
+  let vivo=false;
+  for(const i of l){
+    const g=i.group||i,p=g.userData?.puertas;if(!p||!i.track)continue;
+    const parado=!i.parked&&Math.abs(i.z-g.position.z)<.03&&Math.abs(i.offset||0)<.01;
+    const e=g.userData.apertura??=0,meta=parado?1:0;
+    if(e===meta)continue;
+    const n=meta>e?Math.min(1,e+dt/2.4):Math.max(0,e-dt/2.4);g.userData.apertura=n;
+    let lado='ambos';
+    const an=layout?.platforms?.find(a=>a.level===i.track.level&&a.tracks.includes(i.track.n));
+    // Mirando hacia +z la izquierda es +x; el morro del tren mira a −z.
+    if(an)lado=an.x>i.track.x?'derecho':'izquierdo';
+    p(lado,n);vivo=true;
+  }
+  return vivo;
+}
+
+let comun=null;
+export function colocar(grupo,objetos,opciones){comun||=crearObjetos(opciones);return comun.colocar(grupo,objetos)}
+export function tick(dt,ctx){return comun?.tick(dt,ctx)||false}

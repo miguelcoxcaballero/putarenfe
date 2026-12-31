@@ -1,6 +1,7 @@
 import {footprint,span,centers,TAU,blend,tone} from './geometry.js';
 import {paired,glazedSide} from './structure.js';
 import {signBox,shortName} from './infrastructure.js';
+import {palacioWing,palacioScreen,forecourt,clockTower,rise} from './palacio.js';
 
 const iron=0x284441,edge=0x43615b,bronze=0x977846,copper=0x817049,
       terra=0xa55235,brick=0xb4553b,stone=0xb1aaa0,ivory=0xe0cba6,
@@ -101,6 +102,7 @@ function pavilionFace(b,w,h,flagship,valencia=false) {
 }
 
 export function historicPavilion(base,b,layout,r) {
+  if(layout.halls.some(h=>h.style==='atocha-historic'))return palacioWing(base,b,layout,r);
   const {w,d,h}=r;
   const valencia=/valencia|nord/.test(layout.style)||/valencia|nord/.test(r.style);
   paired(base,b,r,()=>{
@@ -159,11 +161,11 @@ function ironCrest(b,roofY){
   }
 }
 
-function curtain(b,w,base,peak,minute,primary){
+function curtain(b,w,base,peak){
   const rx=w*.5,ry=peak-base;
-  const height=x=>base+ry*Math.sqrt(Math.max(0,1-(x/rx)**2));
-  const baseline=primary?4.554:2.983;
-  const n=primary?28:20,dx=w/n;
+  const height=x=>rise(rx,base,peak,x);
+  const baseline=2.983;
+  const n=20,dx=w/n;
   for(let i=0;i<n;i++){
     const x=-rx+dx*i,k=x+dx,y0=height(x),y1=height(k);
     const jamb=i%4===0?.178:.089;
@@ -172,46 +174,33 @@ function curtain(b,w,base,peak,minute,primary){
     if(b.detailed)b.box(x+dx*.5,(baseline+(y0+y1)*.5)*.5,.072,.036,(y0+y1)*.5-baseline,.075,edge,'metal');
     const p=[x,y0,.181],q=[k,y1,.181];
     b.beam(p,q,.306,.351,iron);b.beam([x,y0-.777,.161],[k,y1-.777,.161],.137,.188,edge);
-    if(primary)b.beam([x,y0-.811,.197],[k,y1,.197],.091,.089,edge);
-    if(i%4===0&&primary){
-      b.box(x,y0+.431,.194,.082,1.354,.116,iron,'steel');
-      b.ball(x,y0+1.102,.194,.209,.391,.2,bronze,'metal');
-    }
   }
   for(let y=baseline;y<peak-.35;y+=1.46){
-    const len=y<base?w:2*rx*Math.sqrt(1-((y-base)/ry)**2);
+    const radius=(rx*rx+ry*ry)/(2*ry);
+    const len=y<base?w:2*Math.sqrt(Math.max(0,radius**2-(y-peak+radius)**2));
     b.box(0,y,.096,len,.067,.117,iron,'steel');
   }
   b.box(0,baseline,.149,w,.469,.404,iron,'steel');
   b.box(0,baseline+.331,.174,w,.096,.61,bronze,'metal');
   b.box(0,base,.151,w,.241,.314,iron,'steel');
-  if(!primary)return;
-  for(let i=0;i<9;i++){
-    const x=(i-4)*w/9;
-    b.box(x,baseline*.5,0,.339,baseline,.47,iron,'steel');
-    b.box(x,.269,0,.592,.551,.682,stone,'paint');
-    if(Math.abs(i-4)>1)b.wall(x+w/18,baseline*.48,0,w/9,baseline*.956,0x426466,'glass');
-  }
-  b.box(0,4.114,1.416,w*.951,.213,2.992,0x395650,'metal');
-  span(-w*.43,w*.43,5.04,x=>{
-    b.beam([x,3.211,.351],[x,4.018,2.796],.132,.121,iron);
-    b.box(x,4.114,2.921,.078,.426,.16,edge,'metal');
-  });
-  const y=peak-3.765;
-  b.box(0,y,.28,3.144,3.132,.272,iron,'metal');
-  b.sign(0,y,.424,2.896,2.896,String(Math.round(minute)),0,{style:'clock',bg:'#263b37'});
-  b.sign(0,6.097,.199,10.614,1.207,'A T O C H A',0,
-    {bg:'#23413e',fg:'#d0b782',fontSize:.761,weight:630});
-  ironCrest(b,peak);
 }
 
-export function historicNave(base,b,r,minute){
+export function historicNave(base,b,r,minute,level){
   const {w,d,h}=r,rx=w*.5;
   const eave=h*.432,ry=h-eave;
-  const curve=(t,z,inset=0)=>[(rx-inset)*Math.cos(t),eave+(ry-inset)*Math.sin(t),z];
+  const radius=(rx*rx+ry*ry)/(2*ry),half=Math.asin(rx/radius);
+  const curve=(t,z,inset=0)=>{
+    const a=half*(1-2*t/pi);
+    return [(radius-inset)*Math.sin(a),h-radius+(radius-inset)*Math.cos(a),z];
+  };
   paired(base,b,r,()=>{
-    b.at(0,0,-d*.5,pi,()=>curtain(b,w,eave,h,minute,true));
-    b.at(0,0,d*.5,0,()=>curtain(b,w,eave,h,minute,false));
+    b.at(0,0,-d*.5,pi,()=>{
+      palacioScreen(b,w,eave,h,minute);
+      ironCrest(b,h);
+    });
+    forecourt(base,r,level);
+    clockTower(base,b,minute,36.36,72.86);
+    b.at(0,0,d*.5,0,()=>curtain(b,w,eave,h));
     // The historic De Dion vault has ten great untied iron trusses over a
     // span of 48.76 m. The outer and inner chord, web and riveted feet are
     // separate, so the geometry reads from inside as well as above the roof.

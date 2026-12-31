@@ -1,14 +1,15 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
-import {clamp} from './layout.js';
-import {newLook} from './liveries.js';
+import {servesPassengers,trackGauge,trackWidths,canStand,departureAt} from './layout.js';
+import {approach,dwellTime} from './replay.js';
 
 const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
-const reserve={av:['s103','s112','s106avlo','s104'],cer:['r465','s446'],md:['s449','r599'],ld:['s130','s120']};
+const reserve={av:['s103','s112','s106avlo','s104','s100'],cer:['r465','s446','s440'],md:['s449','r599','r592'],ld:['s130','s120']};
+const introduction={s100:1992,s103:2007,s112:2010,s106avlo:2024,s104:2004,
+  s446:1989,r465:2004,s440:1974,s449:2009,r599:2009,r592:1981,s130:2007,s120:2006,
+  s2400:1983,s2700:2009,s3600:2000};
 function minutesTo(row,minute){
-  let t=row.dep+row.delay-minute;
-  if(t < -720)t+=1440;
-  return t;
+  return departureAt(row,minute)-minute;
 }
 function startZ(track,stock){
   const space=track.z1-track.z0-stock.length;
@@ -17,41 +18,44 @@ function startZ(track,stock){
 
 // An attribution in the UI distinguishes simulated platform use from a
 // published departure. Never add invented trains to the real timetable.
-export function stageTrains(layout,traffic,minute,date,limit=9){
+export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
   const seen=new Set(),staged=[];
   const place=(track,row,parked=false)=>{
     if(!track||seen.has(track)||staged.length>=limit)return;
     const available=track.z1-track.z0;
-    const stock=stockFor(row,date,available-8);
+    const gauge=trackGauge(track,row),widths=trackWidths(track);
+    const spec={...row,gauge};
+    if(!row.model&&gauge===1000)spec.model=track.electrified===false?'s2700':'s3600';
+    const stock=stockFor(spec,date,available-8);
     if(stock.length>available+8)return;
     const t=minutesTo(row,minute);
     const berth=startZ(track,stock);
-    const stay=track.through?(row.type==='cer'?3.5:9):(row.type==='cer'?9:32);
-    let offset=0;
+    const stay=dwellTime(row,track);
     // Near the stopping point speed tends continuously to zero. The front
     // of a terminating service runs towards the buffer, then reverses.
-    if(!parked&&t<0)offset=Math.min(available,Math.pow(-t*60,2)*.164);
-    else if(!parked&&t>stay){
-      const seconds=(t-stay)*60;
-      offset=Math.min(available,seconds*seconds*.137)*(track.through?-1:1);
-    }
+    const offset=parked?0:approach(row,minute,stay,track);
     const z=berth+offset;
-    if(z>track.z1||z+stock.length<track.z0)return;
-    staged.push({row,track,stock,parked,berth,z,x:track.x,y:track.y-.68,
+    const inScene=z<=track.z1&&z+stock.length>=track.z0;
+    if(!inScene&&row.key!==priority)return;
+    const offsetX=widths.length>1?(gauge-Math.max(...widths))/2000:0;
+    staged.push({row,track,stock,parked,berth,z,inScene,x:track.x+offsetX,y:track.y-.68,
       level:track.level,minutes:t,offset,stay,key:track.n+'|'+stock.key+'|'+row.key});
     seen.add(track);
   };
   const sorted=traffic.filter(r=>r.track)
     .map(r=>[r,minutesTo(r,minute)]).sort((a,b)=>a[1]-b[1]);
+  const selected=priority&&traffic.find(r=>r.key===priority);
+  if(selected)place(selected.track,selected);
   for(const [row,t] of sorted){
-    if(t< -1.05||t>34)continue;
+    if(t< -1.53||t>dwellTime(row)+1.62)continue;
     place(row.track,row);
   }
   // With a sparse game timetable leave a few idle consists stabled as scale
   // references. They have no destination, time, real service ID or action.
-  const available=layout.tracks.filter(t=>layout.platforms.some(p=>
+  const available=layout.tracks.filter(t=>servesPassengers(t)&&layout.platforms.some(p=>
     p.level===t.level&&p.tracks.includes(t.n)));
   const target=Math.min(limit,Math.ceil(available.length*.34));
+  const year=Number(String(date||'').slice(0,4))||2026;
   if(staged.length<target){
     const choices=available.slice();
     for(let i=0;i<target;i++){
@@ -59,9 +63,12 @@ export function stageTrains(layout,traffic,minute,date,limit=9){
       const track=choices[index];
       if(!track||seen.has(track))continue;
       const type=track.type||'md';
-      const choicesFor=reserve[type]||reserve.md;
+      const choicesFor=(trackGauge(track)===1000?['s3600','s2700','s2400']:[
+        ...reserve[type]||reserve.md,...reserve.ld]).filter(model=>canStand(track,{model})&&year>=introduction[model]);
+      if(!choicesFor.length)continue;
       const model=choicesFor[i%choicesFor.length];
-      const product=model==='s106avlo'?'Avlo':model==='s104'?'Avant':productFor[type]||'Regional';
+      const product=model==='s106avlo'?'Avlo':model==='s104'?'Avant':
+        type==='cer'&&['bcn','gir','lle','tar'].includes(layout.city)?'Rodalies':productFor[type]||'Regional';
       place(track,{parked:true,key:'depósito-'+track.n,product,type,model,dep:minute,delay:0,track,
         platform:track.n,destination:'Sin servicio',number:''},true);
       if(staged.length>=target)break;
@@ -83,25 +90,32 @@ function freeTrain(group,look) {
 }
 
 export class Fleet {
-  constructor(layout,look){
+  constructor(layout,look,extra={}){
+    this.cargarTren=extra.cargarTren;this.disposed=false;this.pending=new Set();
+    this.issue=extra.issue;this.unavailable=new Set();
     this.layout=layout;this.look=look;this.items=[];this.used=new Set();
     this.group=new T.Group();this.group.name='Material rodante';
     this.capacity=look.detailed?9:5;
   }
   update(traffic,options){
-    const next=stageTrains(this.layout,traffic,options.minute,options.date,this.capacity);
+    this.date=options.date;
+    this.replayKey=options.replayKey||null;
+    const next=stageTrains(this.layout,traffic,options.minute,options.date,this.capacity,this.replayKey);
     const existing=new Map(this.items.map(item=>[item.key,item]));
-    for(const entry of next){
+    for(let i=0;i<next.length;i++){
+      let entry=next[i];
       const old=existing.get(entry.key);
       if(old){
-        entry.group=old.group;
+        // Preserve the selected instance used by the inspector and camera.
+        next[i]=entry=Object.assign(old,entry);
         existing.delete(entry.key);
       }else{
         entry.group=makeTrain(this.look,entry.stock,this.look.detailed?1:0);
         this.group.add(entry.group);
       }
-      if(!old)entry.group.position.set(entry.x,entry.y,entry.z);
+      if(!old||this.replayKey)entry.group.position.set(entry.x,entry.y,entry.z);
       entry.group.userData.entry=entry;
+      entry.group.visible=entry.inScene&&entry.exposed!==false;
     }
     for(const item of existing.values())freeTrain(item.group,this.look);
     this.items=next;
@@ -113,7 +127,21 @@ export class Fleet {
     this.used=used;
   }
   visible(level){
-    for(const item of this.items)item.group.visible=!level||item.track.y<=level.y+.01;
+    for(const item of this.items){
+      item.exposed=!level||item.track.y<=level.y+.01;
+      item.group.visible=item.exposed&&item.inScene;
+    }
+  }
+  seek(minute){
+    for(const item of this.items){
+      if(item.parked)continue;
+      item.minutes=minutesTo(item.row,minute);
+      item.offset=approach(item.row,minute,item.stay,item.track);
+      item.z=item.berth+item.offset;
+      item.group.position.z=item.z;
+      item.inScene=item.z<=item.track.z1&&item.z+item.stock.length>=item.track.z0;
+      item.group.visible=item.exposed!==false&&item.inScene;
+    }
   }
   nearest(x,z){
     let best,d=Infinity;
@@ -126,6 +154,7 @@ export class Fleet {
   }
   promote(selected){
     if(!selected)return;
+    this.loadDetail(selected);
     const level=this.look.detailed?2:1;
     if(selected.group.userData.quality>=level)return;
     const object=makeTrain(this.look,selected.stock,level);
@@ -135,6 +164,25 @@ export class Fleet {
     this.group.add(object);
     freeTrain(selected.group,this.look);
     selected.group=object;
+  }
+  async loadDetail(selected){
+    if(!this.cargarTren||selected.group.userData.addon||this.pending.has(selected.key)||
+      this.unavailable.has(selected.stock.v.model))return;
+    const {key,stock,row}=selected;
+    this.pending.add(key);
+    try{
+      const group=await this.cargarTren({modelo:stock.v.model,producto:row.product,
+        fecha:this.date,coches:stock.count,calidad:2,look:this.look});
+      if(!group?.isObject3D){this.unavailable.add(stock.v.model);return}
+      const item=this.items.find(t=>t.key===key);
+      if(!item||this.disposed){freeTrain(group,this.look);return}
+      group.position.copy(item.group.position);group.visible=item.group.visible;
+      group.userData.entry=item;group.userData.addon=true;group.userData.quality=2;
+      this.group.add(group);freeTrain(item.group,this.look);
+      item.group=group;
+      this.look.invalidate();
+    }catch(error){this.issue?.('trenes',error)}
+    finally{this.pending.delete(key)}
   }
   tick(seconds){
     let active=false;
@@ -150,6 +198,7 @@ export class Fleet {
     return active;
   }
   dispose(){
+    this.disposed=true;
     for(const item of this.items)freeTrain(item.group,this.look);
     this.items=[];
     this.used.clear();

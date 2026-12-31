@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Banco del atlas</title><link rel="stylesheet" href="../../dist/red/estilo.css">
+<style>html,body{margin:0;height:100%}#m{position:fixed;inset:0}</style><div id="m"></div>
+<script type="module">
+try{
+const {Atlas}=await import('../../dist/red/atlas.js');const {Catalogue}=await import('../../dist/red/catalogo.js');
+const cat=await Catalogue.load();window.cat=cat;
+const a=window.a=new Atlas(document.getElementById('m'),cat,{},{});a.minute=600;await a.open();window.listo=1;
+}catch(e){window.fallo=String(e.stack||e)}
+</script>

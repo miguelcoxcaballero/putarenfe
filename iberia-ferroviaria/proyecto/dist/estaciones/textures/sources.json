@@ -156,6 +156,78 @@
           "sha256": "016a678038f885f58fdb2ab642835dddd5a4d1302dbec8cb656e37ddd17dbbff"
         }
       ]
+    },
+    {
+      "id": "roof_slates_02",
+      "label": "Roof Slates 02",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "source": "https://polyhaven.com/a/roof_slates_02",
+      "files": [
+        {
+          "name": "roof_slates_02_diff_1k.jpg",
+          "bytes": 515626,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "de3d2729ab385c5f7dd7106d3b435c737f6d2c3ea8883cea37de53cec2a34867"
+        },
+        {
+          "name": "roof_slates_02_nor_gl_1k.jpg",
+          "bytes": 763206,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "32be0c0ba1565856156a315dc98a773d72f1a03415930657b8a8ad62bf60c1bf"
+        }
+      ]
+    },
+    {
+      "id": "clay_roof_tiles_02",
+      "label": "Clay Roof Tiles 02",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+      "files": [
+        {
+          "name": "clay_roof_tiles_02_diff_1k.jpg",
+          "bytes": 903929,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "227a062b38b170e02c27eaa513dae45dc8bc893a62cbd8d0c08e2c32b381fc25"
+        },
+        {
+          "name": "clay_roof_tiles_02_nor_gl_1k.jpg",
+          "bytes": 990101,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "1548d3ebce335a4590d9e421556c4189a7b63852c793a568c71b9e533f8b62d5"
+        }
+      ]
+    },
+    {
+      "id": "grass_ground",
+      "label": "Grass Ground",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "source": "https://polyhaven.com/a/grass_ground",
+      "files": [
+        {
+          "name": "grass_ground_diff_1k.jpg",
+          "bytes": 876584,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b"
+        },
+        {
+          "name": "grass_ground_nor_gl_1k.jpg",
+          "bytes": 1310516,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826"
+        }
+      ]
     }
   ]
 }

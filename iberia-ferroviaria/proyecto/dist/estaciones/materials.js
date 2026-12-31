@@ -1,6 +1,6 @@
 import * as T from './vendor/three.js';
 import {shapeGeometry} from './geometry.js';
-import {clamp} from './layout.js';
+import {clamp,clock,upcoming} from './layout.js';
 
 const textureBase=new URL('./textures/',import.meta.url);
 const surfaces={
@@ -9,6 +9,9 @@ const surfaces={
   granite:['granite_tile_03',1.45,.34,.16,1.75],
   concrete:['concrete_tiles_02',3.3,.77,.24,1.56],
   corrugated:['corrugated_iron_02',3.1,.53,.42,1.9],
+  slates:['roof_slates_02',2.45,.54,.35,1.29],
+  clay:['clay_roof_tiles_02',2.55,.72,.54,1.41],
+  turf:['grass_ground',4.24,.91,.36,1.85],
 };
 const white=0xffffff;
 export function canvasOf(w,h){
@@ -33,13 +36,34 @@ function configure(material,name,flags={}) {
   material.userData={...material.userData,...flags};
   return material;
 }
+// Hand-drawn waviness, subtle tint and highlights of a historic glass screen.
+// The HDR environment still supplies the view-dependent reflection.
+function patternedGlass(){
+  const c=canvasOf(512,512),g=c.getContext('2d');
+  const tint=g.createLinearGradient(0,0,0,512);
+  for(const [value,color] of [[0,'#e4f0ffde'],[.17,'#ccdfebdf'],[.48,'#acc4d7d4'],
+    [.79,'#9bacc4ed'],[1,'#7898aedd']])tint.addColorStop(value,color);
+  g.fillStyle=tint;g.fillRect(0,0,512,512);
+  for(let i=0;i<32;i++){
+    const x=i*16;
+    g.fillStyle='rgba(6,29,53,'+(.033+.032*Math.sin(i*9.137))+')';
+    g.fillRect(x+.6,0,15,512);
+    g.fillStyle='rgba(227,240,253,.336)';g.fillRect(x,0,.91,512);
+    g.fillStyle='rgba(27,46,54,.44)';g.fillRect(x+14.7,0,1.22,512);
+  }
+  const l=g.createLinearGradient(0,0,512,73);
+  for(const [p,a] of [[0,0],[.47,.05],[.57,.013],[.639,.16],[.725,.044],[.764,.142],[.823,.048],[1,.015]])
+    l.addColorStop(p,'rgba(255,255,255,'+a+')');
+  g.fillStyle=l;g.fillRect(0,0,512,512);
+  return drawnTexture(c);
+}
 
 // The station's signs are written at their final aspect ratio, then packed into
 // one or two textures. This keeps legible, correctly spelled Spanish typography
 // even on signs that are repeated along hundreds of metres of platform.
 class Signs {
   constructor(look) {
-    this.look=look; this.size=2048; this.pages=[]; this.cache=new Map();
+    this.look=look; this.size=2048; this.pages=[]; this.cache=new Map(); this.dynamic=[];
   }
   page(){
     const c=canvasOf(this.size,this.size);
@@ -74,8 +98,24 @@ class Signs {
     const u=(x+.6)/this.size,v=1-(y+.6)/this.size;
     const uu=(x+width-.6)/this.size,vv=1-(y+height-.6)/this.size;
     const result={material:p.material,uv:[[u,vv],[uu,vv],[uu,v],[u,v]]};
+    if(opt.style==='clock'||opt.style==='board')this.dynamic.push({p,x,y,width,height,pad,opt,text});
     this.cache.set(key,result);
     return result;
+  }
+  refresh(minute,rows) {
+    for(const entry of this.dynamic){
+      const {p,x,y,width,height,opt,pad}=entry;
+      const body=opt.style==='clock'?String(Math.floor(minute)):
+        boardContent(rows,minute);
+      if(body===entry.text)continue;
+      entry.text=body;
+      const g=p.ctx;
+      g.save();g.translate(x,y);
+      g.beginPath();g.rect(-pad,-pad,width+pad*2,height+pad*2);g.clip();
+      this.draw(g,width,height,body,opt,pad);
+      g.restore();
+      p.tex.needsUpdate=true;
+    }
   }
   draw(ctx,w,h,body,opt,pad){
     const {style='text',bg='#122a49',fg='#ffffff',band,weight=750}=opt;
@@ -97,18 +137,30 @@ class Signs {
       return;
     }
     if(style==='board'){
-      const lines=body.split('\n'),title=lines.shift();
+      const lines=body.split('\n'),time=lines.shift();
       const lh=h/Math.max(4,lines.length+1.35);
-      ctx.fillStyle='#137d85';ctx.fillRect(0,0,w,lh*1.12);
+      ctx.fillStyle='#08626e';ctx.fillRect(0,0,w,lh*1.12);
       ctx.textAlign='left';ctx.fillStyle='#f8fcf8';
-      ctx.font='700 '+lh*.68+'px Inter, Arial, sans-serif';
-      ctx.fillText(title,w*.035,lh*.57,w*.93);
-      ctx.font='bold '+lh*.64+'px monospace';
+      ctx.font='700 '+lh*.62+'px "IF Station Inter",Arial,sans-serif';
+      ctx.fillText('Salidas   Departures',w*.024,lh*.57,w*.56);
+      ctx.font='600 '+lh*.53+'px "IF Station Inter",Arial,sans-serif';
+      ctx.fillText(time,w*.698,lh*.57,w*.132);
+      ctx.fillText('Vía',w*.892,lh*.57,w*.088);
       lines.forEach((s,i)=>{
         const j=(i+1.17)*lh;
+        const [hora,destino,via,delay]=s.split('\t');
         if(i%2===0){ctx.fillStyle='#1f2c3b';ctx.fillRect(0,j,w,lh)}
-        ctx.fillStyle='#eabf5c';ctx.fillText(s.slice(0,5),w*.035,j+lh*.54,w*.17);
-        ctx.fillStyle='#e4edf7';ctx.fillText(s.slice(5).trim(),w*.235,j+lh*.54,w*.73);
+        ctx.font='bold '+lh*.578+'px monospace';
+        ctx.fillStyle='#eabf5c';ctx.fillText(hora,w*.026,j+lh*.54,w*.144);
+        ctx.fillStyle='#e4edf7';
+        ctx.font='600 '+lh*.543+'px "IF Station Inter",Arial,sans-serif';
+        ctx.fillText(destino,w*.201,j+lh*.54,w*(delay?.538:.639));
+        if(delay){
+          ctx.fillStyle='#ff9975';ctx.fillText(delay,w*.753,j+lh*.54,w*.102);
+        }
+        ctx.fillStyle='#f7f8e9';ctx.textAlign='center';
+        ctx.font='780 '+lh*.628+'px "IF Station Inter",Arial,sans-serif';
+        ctx.fillText(via,w*.929,j+lh*.54,w*.099);ctx.textAlign='left';
       });
       return;
     }
@@ -147,15 +199,21 @@ class Signs {
   }
   dispose(){
     for(const p of this.pages){p.material.dispose();p.tex.dispose();p.c.width=1;p.c.height=1}
-    this.pages=[];this.cache.clear();
+    this.pages=[];this.dynamic=[];this.cache.clear();
   }
 }
 
+export function boardContent(rows=[],minute=0) {
+  const relevant=upcoming(rows,minute,6);
+  return [clock(minute),...relevant.map(r=>[clock(r.dep),r.destination,r.platform||'–',
+    r.delay>0?'+'+Math.round(r.delay):''].map(s=>String(s).replace(/\s+/g,' ')).join('\t'))].join('\n');
+}
+
 export class Look {
-  constructor({detailed=true,night=false,invalidate=()=>{},textures=true}={}){
+  constructor({detailed=true,night=false,invalidate=()=>{},textures=true,software=false}={}){
     this.detailed=detailed;this.night=night;
     this.invalidate=invalidate;
-    this.textures=textures;
+    this.textures=textures;this.software=software;
     this.materials=new Map();
     this.geometry=new Map();
     this.signs=new Signs(this);
@@ -168,12 +226,20 @@ export class Look {
   sign(...args){return this.signs.add(...args)}
   mat(name){
     if(name?.isMaterial)return name;
+    if(this.software){
+      if(['paint','leaf','cloth','floor'].includes(name))name='paint';
+      if(['steel','rail','metal','aluminium'].includes(name))name='steel';
+    }
     if(this.materials.has(name))return this.materials.get(name);
     let m,flags={};
     const normal={color:white,vertexColors:true},double={...normal,side:T.DoubleSide};
-    const pbr=(roughness,metalness=0,extra={})=>new T.MeshStandardMaterial({...double,roughness,metalness,...extra});
+    const pbr=(roughness,metalness=0,extra={})=>{
+      if(this.software&&!['window','train','glass','skylight','steel','screen'].includes(name))
+        return new T.MeshLambertMaterial({...double,...extra});
+      return new T.MeshStandardMaterial({...double,roughness,metalness,...extra});
+    };
     switch(name){
-      case 'steel': m=pbr(.39,.55);break;
+      case 'steel': m=pbr(.39,this.software?.26:.55);break;
       case 'metal': m=pbr(.26,.64);break;
       case 'rail': m=pbr(.41,.69);break;
       case 'aluminium':m=pbr(.27,.44);break;
@@ -184,6 +250,9 @@ export class Look {
       case 'skylight':
         m=pbr(.23,.13,{transparent:true,opacity:.54,depthWrite:false,envMapIntensity:1.28});
         m.forceSinglePass=true;flags.order=3;break;
+      case 'screen':
+        m=pbr(.21,.17,{map:patternedGlass(),transparent:true,opacity:.965,depthWrite:false,envMapIntensity:2.08});
+        m.forceSinglePass=true;flags.order=4;break;
       case 'window':m=pbr(.145,.26,{envMapIntensity:1.32});break;
       case 'floor':m=pbr(.34,.06);break;
       case 'leaf':m=pbr(.79,.025);break;
@@ -193,7 +262,7 @@ export class Look {
         flags.noCast=true;break;
       case 'ao':case 'aoLight':{
         this.contact ||= contactMap();
-        m=new T.MeshBasicMaterial({map:this.contact,transparent:true,opacity:name==='ao'?.56:.26,
+        m=new T.MeshBasicMaterial({map:this.contact,transparent:true,opacity:name==='ao'?.74:.53,
           depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
         flags={order:1,noCast:true};
         break;
@@ -247,6 +316,7 @@ export class Look {
   dispose(){
     if(this.disposed)return;
     this.disposed=true;
+    this.acabados?.dispose?.();
     this.signs.dispose();
     for(const g of this.geometry.values())g.dispose();
     for(const m of this.materials.values()){

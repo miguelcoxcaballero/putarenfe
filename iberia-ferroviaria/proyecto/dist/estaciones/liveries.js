@@ -4,6 +4,7 @@
 import * as T from './vendor/three.js';
 import {canvasOf,drawnTexture} from './materials.js';
 import {clamp} from './layout.js';
+import {drawBadge} from '../red/galleta.js';
 
 const spec={
   // Width, height, end vehicle length, trailer length, number of vehicles,
@@ -109,7 +110,7 @@ export function vehicleFor(row,date){
 
 // A side is parametrised in fractions of the length and height of a car. The
 // letter shapes stay upright on both sides, including on the rear cab.
-function paint(g,v,end,side,w,h){
+export function paint(g,v,end,side,w,h){
   const length=end?v.head:v.car;
   const {family,modern,enamel,band,edge,letter,skirt,label}=v;
   const start=end?v.cab/length:0,dx=1/length,dy=1/(v.height-.46);
@@ -235,6 +236,20 @@ function paint(g,v,end,side,w,h){
   }else{
     text(oper,.245,.263,.235,1.55,letter);
     text(label,.75,.262,.245,2.4,letter);
+  }
+  if(modern){
+    // Full-colour new identity on the bodyside, independently of the cabs.
+    const size=family==='cercanias'?.368:.315;
+    const dark=family==='cercanias'?'#fbf8ee':'#f3f6f7';
+    const mark=(x,y,color)=>{
+      g.save();g.translate(x,y);g.scale(side>0?-dx:dx,dy);g.scale(.01,.01);
+      drawBadge(g,-size*50,-size*50,size*100,color);
+      g.restore();
+    };
+    if(end){
+      mark(start+.337*(1-start),.274,dark);
+      if(v.cab>=5.2)mark(start*.438,.675,dark);
+    }else mark(.59,.273,dark);
   }
   for(const x of [.09,.91]){
     if(x<start)continue;

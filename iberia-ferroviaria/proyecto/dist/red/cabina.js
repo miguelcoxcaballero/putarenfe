@@ -1,0 +1,225 @@
+import {brandImage} from './material.js';
+import {SPEEDS} from './campanas.js';
+import {$,$$,icon,ib,btn,esc,num,short,date,clock,money,signed,initial,pct,setText,web,ratio,metric,sub,blurb,field,options,toggle,tabs,pair,row,empty} from './ui.js';
+import {clamp,RAD} from './geo.js';
+import {addDays} from './catalogo.js';
+import {nextMonth,coaching} from './partida.js';
+
+export const dock=[
+  ['lines','Líneas','route','lines line editor train'],
+  ['build','Construir','train-track','build'],
+  ['projects','Obras','hard-hat','projects project infra'],
+  ['stations','Estaciones','landmark','stations place management'],
+  ['fleet','Trenes','train-front','fleet model'],
+  ['schedules','Horarios','clock-3','schedules journey'],
+  ['finances','Finanzas','chart-column','finances'],
+  ['goals','Retos','trophy','goals goal']
+];
+const gauge=(action,label,symbol,id)=>`<button data-do="${action}" class="readout" title="${label}">${icon(symbol,18)}<span><small>${label}</small><b id="${id}"></b></span></button>`;
+export function dashboard(g){
+  return `<section class="atlas" id="atlas"></section>
+    <div class="cockpit">
+      <div class="left-top">
+        <div class="chrome brand-bar">
+          ${ib('menu','Menú de partida · Esc','menu')}
+          <button data-do="home" class="home-button" title="Volver a la vista nacional"><img src="${brandImage(g.s.date)}" alt="ten fe"></button>
+        </div>
+        <button data-do="lookup" class="chrome atlas-search" title="Buscar ciudad o estación · F">${icon('search',18)}<span>Buscar en el mapa</span><kbd>F</kbd></button>
+      </div>
+      <div class="right-top">
+        <div class="chrome readings">
+          ${gauge('finances','Tesorería','wallet','balance')}
+          ${gauge('lines','Viajeros hoy','users','riders')}
+          ${gauge('finances','Puntualidad','timer','ontime')}
+        </div>
+        <div class="chrome latest">${ib('paper','Periódico · EL RAÍL','newspaper','','paper-btn')}
+          ${ib('music','Banda sonora','music-2','','music-trigger')}
+          ${ib('sound','Activar o silenciar','volume-x','','sound-trigger')}</div>
+      </div>
+      <div class="coach-zone" id="coach"></div>
+      <div class="side-tools">
+        <div class="chrome side-group">
+          ${ib('north','Orientar al norte · N','navigation','','north')}
+          ${ib('home','Ver todo el mapa · Inicio','locate')}
+          <button data-do="tilt" class="ib toggle-tilt" title="Inclinar el mapa · T">3D</button>
+        </div>
+        <div class="chrome side-group">
+          ${ib('zoom','Acercar · +','plus','1.65')}\n${ib('zoom','Alejar · −','minus','.606')}
+        </div>
+        <div class="chrome side-group">
+          ${ib('layers','Capas y relieve · M','layers-3')}\n${ib('areas','Península e islas','globe-2')}
+        </div>
+      </div>
+      <div id="map-detail" hidden></div>
+      <div id="follow-info" hidden></div>
+      <div class="dashboard-bottom">
+        <div class="chrome transport">
+          <button data-do="calendar" class="date-btn" title="Calendario y avance rápido"><span id="hud-clock">08:00</span><span id="hud-day"></span></button>
+          <div class="clock-controls">
+            ${ib('pause','Pausa o continuar · Espacio','pause','','pause-btn')}
+            <button data-do="speed-cycle" class="speed-cycle" title="Acelerar el reloj" id="speed-cycle">1×</button>
+            ${ib('speeds','Todas las velocidades','chevron-up','','speed-more small')}
+          </div>
+        </div>
+        <nav class="chrome dock" aria-label="Gestión ferroviaria">
+          ${dock.map(([key,label,sym])=>`<button data-do="${key}" title="${label}" class="dock-btn">${icon(sym,22)}<span>${label}</span></button>`).join('')}
+        </nav>
+        <div class="more-map">
+          <div class="scale-bar"><span id="scale-value"></span><i></i></div>
+          <button data-do="sources" class="sources" title="Créditos cartográficos y fuentes">© IGN · OSM · ESA</button>
+        </div>
+      </div>
+    </div>
+    <aside id="sheet" class="sheet" hidden aria-label="Gestión de la red"></aside>
+    <div id="floater" hidden></div>`;
+}
+const el=id=>document.getElementById(id);
+export function widgets(g,force=false){
+  const {s,sim}=g;
+  if(!s||!sim||!el('balance'))return;
+  const speed=g.speed,paused=!speed,prev=g.lastShown||{};
+  if(force||prev.date!==s.date){
+    const brand=brandImage(s.date),img=$('.home-button img');
+    if(img.src!==brand)img.src=brand;
+    setText(el('hud-day'),initial(date(s.date,'hud')));
+    Object.assign(prev,{date:s.date});
+    el('hud-day').parentNode.title=initial(date(s.date,'paper'))+' · Abrir calendario';
+  }
+  setText(el('hud-clock'),clock(s.minute));
+  setText(el('balance'),s.unlimited?'Ilimitada':money(s.cash,s.cash<1e4?1:0));
+  el('balance').classList.toggle('low',!s.unlimited&&s.cash<50);
+  setText(el('riders'),num(s.daily?.riders??(s.all.riders-(g.dayStart||0))));
+  setText(el('ontime'),num(s.punctuality,1)+' %');
+  if(force||speed!==prev.speed){
+    const toggle=$('.pause-btn');
+    toggle.innerHTML=icon(paused?'play':'pause',19);
+    toggle.setAttribute('aria-pressed',String(paused));
+    toggle.setAttribute('aria-label',paused?'Continuar · Espacio':'Pausa · Espacio');
+    setText(el('speed-cycle'),paused?'Pausa':SPEEDS[speed].label);
+    $('.transport').classList.toggle('paused',paused);
+    prev.speed=speed;
+  }
+  if(force||prev.sound!==g.pref.sound){
+    for(const n of $$('.sound-trigger'))n.innerHTML=icon(g.pref.sound?'volume-2':'volume-x',18);
+    prev.sound=g.pref.sound;
+  }
+  const unseen=s.press.filter(q=>!q.read).length;
+  if(force||unseen!==prev.unseen){
+    const button=$('.paper-btn');button.dataset.count=unseen>9?'9+':unseen||'';
+    button.title='EL RAÍL · '+(unseen?unseen+' sin leer':'Portada');
+    prev.unseen=unseen;
+  }
+  if(force||prev.goal!==sim.coaching?.id||prev.help!==s.coach){
+    const q=sim.coaching;prev.goal=q?.id;prev.help=s.coach;
+    el('coach').innerHTML=s.coach&&q?`<div class="chrome suggestion">
+      <button data-do="${q.action}" title="${esc(q.text)}">
+        <span class="coach-icon">${icon('target',22)}</span><span><small>Objetivo · +${num(q.award)} M€</small><b>${esc(q.title)}</b></span>
+        ${icon('arrow-right',16)}</button>${ib('hide-coach','Ocultar consejo','x','','small')}</div>`:'';
+  }
+  g.lastShown=prev;
+}
+export function navActive(g){
+  const key=g.page?.kind;
+  $$('.dock-btn').forEach((el,i)=>{
+    const active=dock[i][3].split(' ').includes(key);
+    el.classList.toggle('current',active);el.setAttribute('aria-pressed',String(active));
+  });
+  const root=el('root');root.classList.toggle('with-panel',!!key);
+  root.classList.toggle('folded',!!g.folded&&!!key);
+  $('.atlas-search')?.classList.toggle('current',key==='lookup');
+}
+export function viewport(g,cam){
+  const north=$('.north svg'),ruler=$('.scale-bar');
+  if(!north||!ruler)return;
+  north.style.transform='rotate('+(-cam.bearing/RAD-45)+'deg)';
+  const km=cam.kmPerPixel*93,base=10**Math.floor(Math.log10(km));
+  const size=base*(km/base<2?1:km/base<5?2:5),px=Math.round(size/cam.kmPerPixel);
+  setText(el('scale-value'),size>=1?num(size)+' km':num(size*1000)+' m');
+  ruler.style.width=px+'px';
+  const tilt=$('.toggle-tilt');
+  setText(tilt,cam.pitch<.1?'3D':Math.round(cam.pitch/RAD)+'°');
+  tilt.title='Perspectiva '+Math.round(cam.pitch/RAD)+'° · Cambiar con T';
+}
+export const speedsPanel=g=>`<section class="speed-menu">
+  <h3>Tiempo de juego</h3>
+  ${SPEEDS.map(({description,label},i)=>`<button data-do="speed" data-id="${i}" class="${i===g.speed?'active':''}"><b>${label}</b><span>${description}</span>${icon(i===g.speed?'check':'',16)}</button>`).join('')}
+  ${btn('calendar','Ir a una fecha…','calendar-days','','wide')}</section>`;
+export const calendarPanel=g=>{
+  const {sim,s}=g;
+  const important=sim.public.filter(p=>!p.done&&p.date>s.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  return `<div class="stack">
+    <p class="now">${initial(date(s.date,'paper'))} · ${clock(s.minute)}</p>
+    <div class="two">${btn('skip','Mañana','sun',addDays(s.date,1))}${btn('skip','Una semana','calendar',addDays(s.date,7))}${btn('skip','Próximo mes','calendar-days',nextMonth(s.date))}${btn('skip','Un año','calendar-clock',addDays(s.date,365))}</div>
+    ${sub('Fecha de llegada')}<div class="flex">
+      <input type="date" aria-label="Fecha de llegada" id="jump-to" value="${nextMonth(s.date)}" min="${addDays(s.date,1)}" max="${addDays(s.date,3650)}">${btn('jump','Avanzar','fast-forward','','primary')}</div>
+    <div>${important?row('skip',important.date,important.name,date(important.date,'long'),'hard-hat'):''}
+      ${s.date<'2027-01-01'?row('skip','2027-01-01','Año nuevo, tren nuevo','1 de enero de 2027','newspaper'):''}</div>
+    ${blurb('Los trenes, las obras y los pagos seguirán activos durante el salto. Al llegar, el juego quedará en pausa.','clock')}
+  </div>`;
+};
+export function menuPanel(g){
+  return `<div class="stack tight">
+    <div class="paused-title"><b>${esc(g.s.name)}</b><span>${esc(g.sim.aim.name)} · ${date(g.s.date)}</span></div>
+    ${btn('close-modal','Volver al mapa','play','','primary wide tall')}
+    <div>${row('save','','Guardar ahora','','save')}\n${row('saves','','Partidas guardadas','Cargar, descargar o hacer una copia','folder-open')}
+    ${row('settings','','Ajustes','','settings-2')}\n${row('music','','Banda sonora','','headphones')}
+    ${row('help','','Cómo jugar','Controles y guía rápida','circle-help')}
+    ${row('title','','Guardar y salir al menú','','home')}</div></div>`;
+}
+export function preferencesPanel(g){
+  const p=g.pref;
+  const volume=(name,key)=>field(name,`<input type="range" min="0" max="1" step=".01" data-pref="${key}" value="${p[key]}">`);
+  return `<div class="stack">
+    <div class="two">${field('Motor del mapa',`<select data-pref="graphics">${options([['auto','Automático'],['webgpu','WebGPU'],['webgl','WebGL 2'],['flat','Plano 2D']],p.graphics)}</select>`)}
+    ${field('Detalle gráfico',`<select data-pref="quality">${options([['low','Ligero'],['high','Alto']],p.quality)}</select>`)}</div>
+    ${g.sim?blurb('Motor en uso · '+g.engine+'. Los cambios de motor y detalle se aplican al volver a cargar la partida.','layers-3'):''}
+    <div>${toggle('online',p.online,'Cargar terreno detallado','Pide teselas del relieve y datos del IGN al acercar el mapa y al trazar nuevas líneas.')}
+    ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate a una estación que tenga modelo.','map')}
+    ${toggle('reference',p.reference,'Mostrar la oferta real','Dibuja los trenes de los horarios de referencia junto a tus servicios.')}\n${g.sim?toggle('coach',g.s.coach,'Objetivos de inicio','','session'):''}</div>
+    <div>${toggle('sound',p.sound,'Activar sonido','Música, ambiente y voces')}
+    <div class="three">${volume('Música','music')}\n${volume('Ambiente','effects')}\n${volume('Voces','speech')}</div></div>
+    <div class="actions">${btn('full','Pantalla completa','maximize')}\n${btn('help','Controles','keyboard')}\n${btn('credits','Créditos','info')}</div>
+  </div>`;
+}
+export function helpPanel(){
+  return `<div class="stack">
+    <div>${sub('1 · Pon un tren en marcha')}<p>Abre Líneas y crea una línea. Pulsa en dos ciudades del mapa o busca las estaciones por su nombre. El juego te sugiere un tren compatible. Revisa la tarifa y las salidas antes de confirmar.</p></div>
+    <div>${sub('2 · Viaja en él')}<p>Pulsa sobre un tren en movimiento o en una salida del horario. Puedes seguirlo por el mapa. Acerca la vista a una estación y abre la visita en 3D.</p></div>
+    <div>${sub('3 · Cambia la red')}<p>En Construir dibujas la infraestructura. Elige dos puntos, añade los pasos obligados que prefieras y compara rutas y estructuras. En Obras encontrarás las actuaciones históricas y tus proyectos.</p></div>
+    <div>${sub('4 · Controla los gastos')}<p>El alquiler cubre las unidades que falten. Para reducirlo, adquiere material o separa las salidas. Las obras se pagan por fases. Reserva dinero para posibles desvíos de coste.</p></div>
+    <div>${sub('Controles del mapa')}${[['Mover','Arrastrar · Flechas'],['Acercar','Rueda · + y − · Pellizcar'],['Girar','Botón derecho · Dos dedos'],['Inclinar','Mayús + rueda · T'],['Norte · Vista nacional','N · Inicio'],['Pausa · Velocidad','Espacio · 1 a 6'],['Buscar · Capas','F · M'],['Crear línea · Construir vías','L · B'],['Guardar · Volver','Ctrl + S · Esc']].map(([a,b])=>pair(a,b)).join('')}</div>
+  </div>`;
+}
+export function layersPanel(g){
+  const {style}=g.atlas;
+  const views=[['atlas','Relieve','mountain'],['aerial','Aérea','satellite'],['schematic','Esquema','network'],['altitude','Curvas de nivel','layers-3'],
+    ['people','Población','users'],['access','Cobertura','land-plot'],['gauge','Anchos','train-track'],['power','Electrificación','zap'],['vmax','Velocidades','gauge']];
+  const toggles=[['track','Infraestructura'],['lines','Líneas propias'],['trains','Trenes en movimiento'],['jobs','Obras en curso'],['showStations','Estaciones menores'],['towns','Núcleos de población'],['names','Topónimos'],['borders','Fronteras'],['grid','Cuadrícula']];
+  return {title:'Capas del mapa',content:`<div class="stack">
+    <div class="three layer-choices">${views.map(([key,title,symbol])=>`<button data-do="layer" data-id="${key}" class="${style.layer===key?'chosen':''}" aria-pressed="${style.layer===key}">${icon(symbol,23)}${title}</button>`).join('')}</div>
+    <div>${sub('Luz del mapa')}${tabs('lamp',[['auto','Reloj','sun-moon'],['day','Día','sun'],['night','Noche','moon']],style.light)}</div>
+    <div>${toggles.map(([key,title])=>toggle(key,!!style[key],title,'','map')).join('')}\n${toggle('reference',g.pref.reference,'Trenes de los horarios reales')}</div>
+    ${btn('sources','Fuentes cartográficas','info','','wide')}</div>`};
+}
+export function atlasSources(g){
+  const links=[['Instituto Geográfico Nacional','https://www.ign.es/'],['OpenStreetMap y colaboradores · ODbL','https://www.openstreetmap.org/copyright'],['Copernicus · Sentinel','https://dataspace.copernicus.eu/'],['ESA WorldCover','https://esa-worldcover.org/'],['Instituto Nacional de Estadística','https://www.ine.es/'],['Horarios abiertos de Renfe','https://data.renfe.com/']];
+  return `<div class="stack"><p>Las vías se han trazado con cartografía abierta y recorridos de los horarios. Las fechas posteriores al inicio de la simulación pueden ser previsiones. Los trazados, presupuestos y planos interiores incluyen estimaciones de juego.</p>
+    <div>${links.map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('globe',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
+    ${btn('credits','Créditos y licencias','book-open')}</div>`;
+}
+export function creditsPanel(){
+  return `<div class="stack">
+    <div>${sub('Iberia Ferroviaria')}<p>Un juego de gestión de Miguel Cox Caballero. Ten fe es una compañía ficticia. Esta simulación independiente emplea nombres de lugares y datos ferroviarios públicos.</p></div>
+    <div>${sub('Arte y sonido')}<p>Fotografías recreadas con generación de imágenes y rotulación propia. Música original de Iberia Ferroviaria y voces de su reparto. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
+    <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Inter · Archivo · Manrope. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
+    <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a></div>
+    <small class="smallprint">Iberia Ferroviaria 8.0.0 · ten fe</small></div>`;
+}
+export function goalsPanel(g){
+  const {sim,s}=g;
+  return {title:'Objetivos',content:`<div class="stack">
+    <div class="scenario-head"><b>${esc(sim.aim.name)}</b><p>${esc(sim.aim.goal)}</p></div>
+    <div>${sub('Primeros pasos',`<span class="tag">${s.awards.length} / ${coaching.length}</span>`)}${ratio(coaching.filter(q=>s.goals[q.id]).length/coaching.length)}</div>
+    <div>${coaching.map(q=>row(q.action,'',q.title,q.text,s.goals[q.id]?'circle-check':'target',`<span class="tag">${s.goals[q.id]?'Hecho':'+'+q.award+' M€'}</span>`)).join('')}</div>
+    ${toggle('coach',s.coach,'Ver próximo objetivo en el mapa','','session')}</div>`};
+}

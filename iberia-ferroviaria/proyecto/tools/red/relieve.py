@@ -132,6 +132,7 @@ def make(region,params):
  out.tofile(TMP/f'mask/{region}-surface.bin')
  print('total',region,'tierra',round(100*land.mean(),1),'% cota',dem.max(),'m',flush=True)
 
-for region,params in REGIONS.items():
- if len(sys.argv)<3 or region in sys.argv[2:]:make(region,params)
-(OUT/'fronteras.json').write_text(json.dumps({'country':geo('admin_0_boundary_lines_land',False),'province':geo('admin_1_states_provinces_lines',False),'river':geo('rivers_lake_centerlines',True)},separators=(',',':')))
+if __name__=='__main__':
+ for region,params in REGIONS.items():
+  if len(sys.argv)<3 or region in sys.argv[2:]:make(region,params)
+ (OUT/'fronteras.json').write_text(json.dumps({'country':geo('admin_0_boundary_lines_land',False),'province':geo('admin_1_states_provinces_lines',False),'river':geo('rivers_lake_centerlines',True)},separators=(',',':')))

@@ -7,6 +7,7 @@ export const mix=(a,b,t)=>a+(b-a)*t;
 export const RAD=Math.PI/180;
 export const KM=40075.01668557849/256;
 export const REGIONS={
+  marco:{name:'Europa occidental',id:'marco',rect:[108,84,36,28],center:[-2,39],km:2200},
   peninsula:{name:'Península y Baleares',id:'peninsula',rect:[119,91,14,12],center:[-3.54,40.31],km:1068},
   canarias:{name:'Canarias',id:'canarias',rect:[114,105,6,4],center:[-15.73,28.46],km:548}
 };
@@ -64,12 +65,14 @@ export function thinPath(pts,precision=.03){
 
 // A byte-aligned delta raster. Zero is seawater. Of other values the low
 // two bits (after subtracting 1) encode lakes and built-up areas.
+const heightOf=v=>v===0?0:((v-1)&~3)+2;
 export class Ground {
   constructor(region,scale,data){
     this.region=region;this.scale=scale;this.data=data;
     const [x,y,w,h]=REGIONS[region].rect;
     this.w=w*scale;this.h=h*scale;this.x=(x-128)*KM;this.y=(y-128)*KM;
     this.pixel=KM/scale;
+    this.resolution=Math.round(this.pixel*1000*Math.cos(REGIONS[region].center[1]*RAD));
     if(!data||data.length!==this.w*this.h)throw new Error('El modelo de elevaciones está incompleto.');
   }
   info(){return {region:this.region,scale:this.scale,data:this.data}}
@@ -92,17 +95,27 @@ export class Ground {
     y=(y-this.y)/this.pixel-.5;
     if(x<0||y<0||x>=this.w-1||y>=this.h-1)return 0;
     const a=x|0,b=y|0,k=b*this.w+a,dx=x-a,dy=y-b,f=this.data,r=k+this.w;
-    return mix(mix(f[k]&~3,f[k+1]&~3,dx),mix(f[r]&~3,f[r+1]&~3,dx),dy);
+    return mix(mix(heightOf(f[k]),heightOf(f[k+1]),dx),mix(heightOf(f[r]),heightOf(f[r+1]),dx),dy);
   }
   static async unpack(region,detail,bytes){
-    const scale=detail?512:128,[,,dx,dy]=REGIONS[region].rect;
+    const scale=region==="marco"?64:detail?512:128,[,,dx,dy]=REGIONS[region].rect;
     const width=dx*scale,height=dy*scale,n=width*height;
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const raw=new Uint8Array(await new Response(stream).arrayBuffer());
-    if(raw.length!==2*n)throw new Error('Descarga del terreno incompleta.');
+    // Read byte planes directly into their destination to cap peak memory.
     const data=new Uint16Array(n);
+    const reader=stream.getReader();
+    let offset=0;
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done)break;
+      const split=clamp(n-offset,0,value.length);
+      if(split)data.set(value.subarray(0,split),offset);
+      for(let i=split;i<value.length;i++)data[offset+i-n]|=value[i]<<8;
+      offset+=value.length;
+    }
+    if(offset!==2*n)throw new Error('Descarga del terreno incompleta.');
     for(let j=0,k=0;j<height;j++)for(let i=0,v=0;i<width;i++,k++){
-      v=(v+(raw[k]|raw[k+n]<<8))&65535;
+      v=(v+data[k])&65535;
       data[k]=v;
     }
     return new Ground(region,scale,data);

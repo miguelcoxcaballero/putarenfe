@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><title>Muestrario de acabados</title>
+<style>html,body{margin:0;height:100%;background:#d8dadb;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// Todas las recetas juntas, sin el visor: suelo o paño de 2 m, caja y columna de cada una.
+// ?motor=webgpu|webgl2 · nivel=0..2 · solo=terrazo,anden · min
+const q=new URLSearchParams(location.search),errores=window.errores=[];
+try{
+  const T=await import('../../../dist/estaciones/vendor/three.js');
+  const {vestir,recetas}=await import('../../../dist/complementos/acabados/index.js');
+  const c=document.getElementById('c'),gl=q.get('motor')!=='webgpu';
+  const r=new T.WebGPURenderer({canvas:c,antialias:true,forceWebGL:gl});
+  await r.init();
+  r.backend.device?.lost.then(i=>errores.push('dispositivo perdido: '+i.message));
+  r.backend.device?.addEventListener?.('uncapturederror',e=>{errores.push(e.error.message);console.error(e.error.message)});
+  r.setSize(innerWidth,innerHeight,false);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;
+  const s=new T.Scene();s.background=new T.Color(0xc9ced2);
+  s.add(new T.HemisphereLight(0xfffaf0,0xb9b3aa,.75));
+  const sol=new T.DirectionalLight(0xfff1dc,2.1);sol.position.set(-6,9,7);s.add(sol);
+  // Sonda de reflejos: una sala clara con tiras de luz.
+  const e=new T.Scene();e.add(new T.Mesh(new T.BoxGeometry(20,8,20),new T.MeshBasicMaterial({color:0x8d9296,side:T.BackSide})));
+  for(let i=0;i<5;i++){const m=new T.Mesh(new T.BoxGeometry(1,.1,16),new T.MeshBasicMaterial({color:new T.Color(7,6.6,6)}));m.position.set(-8+i*4,3.6,0);e.add(m)}
+  const p=new T.PMREMGenerator(r);s.environment=p.fromScene(e,.02).texture;s.environmentIntensity=.42;
+  const pend=[],look={detailed:true,software:false,pending:pend,invalidate(){}};
+  const a=vestir(look,{nivel:+(q.get('nivel')??2)});
+  const lista=(q.get('solo')?.split(',')||Object.keys(recetas)),col=+(q.get('col')||7);
+  lista.forEach((id,i)=>{
+    const x=(i%col)*2.3,z=Math.floor(i/col)*2.9,m=a.material(id);
+    if(!m){errores.push('sin material: '+id);return}
+    const blanco=(g,n=g.attributes.position.count)=>g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(n*3).fill(.92),3));
+    const g=new T.PlaneGeometry(2.1,2.1);g.rotateX(-Math.PI/2);const u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*2.1+x,u.getY(k)*2.1-z);
+    blanco(g);const f=new T.Mesh(g,m);f.position.set(x,0,z);s.add(f);
+    for(const [geo,sx,sy,sz,px] of [[new T.BoxGeometry(1,1,1),.8,1.1,.5,-.5],[new T.CylinderGeometry(.5,.5,1,28),.44,1.3,.44,.55]]){
+      const o=new T.InstancedMesh(geo,m,1),M=new T.Matrix4().makeScale(sx,sy,sz).setPosition(x+px,sy/2+.01,z-.55);
+      o.setMatrixAt(0,M);o.setColorAt(0,new T.Color(.92,.92,.92));
+      a.medir(o,[...M.elements,.92,.92,.92]);s.add(o);
+    }
+  });
+  const ancho=Math.min(col,lista.length)*2.3,filas=Math.ceil(lista.length/col);
+  const k=new T.PerspectiveCamera(34,innerWidth/innerHeight,.1,200),cx=ancho/2-1.15,cz=(filas-1)*1.45;
+  const d=+(q.get('dist')||Math.max(ancho*1.05,filas*3.4+3));
+  k.position.set(cx,d*.62,cz+d*.86);k.lookAt(cx,.2,cz);
+  // Con WebGPU por software no hay forma de presentar en el lienzo: se dibuja en una textura y se lee.
+  const rt=gl?null:new T.RenderTarget(innerWidth,innerHeight,{samples:1,type:T.HalfFloatType});
+  const pinta=()=>{r.setRenderTarget(rt);r.render(s,k)};
+  const cuadro=()=>new Promise(requestAnimationFrame);
+  await Promise.allSettled(pend);
+  for(let i=0;i<3;i++){await cuadro();pinta();await r.backend.device?.queue.onSubmittedWorkDone()}
+  window.copia=async()=>{await cuadro();pinta();const o=document.createElement('canvas');o.width=c.width;o.height=c.height;
+    if(rt){
+      const d=await r.readRenderTargetPixelsAsync(rt,0,0,o.width,o.height),g=o.getContext('2d'),im=g.createImageData(o.width,o.height);
+      const f=h=>{const e=h>>10&31,m=h&1023,v=e?2**(e-15)*(1+m/1024):2**-14*m/1024;return h&32768?-v:v},paso=d.length/o.height/1|0;                    // filas alineadas a 256 bytes
+      const curva=x=>{x*=.6;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);x=Math.min(1,Math.max(0,x));return 255*(x<.0031308?x*12.92:1.055*x**(1/2.4)-.055)};
+      for(let y=0;y<o.height;y++)for(let x=0;x<o.width;x++){const a=y*paso+x*4,b=(y*o.width+x)*4;for(let j=0;j<3;j++)im.data[b+j]=curva(d instanceof Uint16Array?f(d[a+j]):d[a+j]);im.data[b+3]=255}
+      g.putImageData(im,0,0);return o.toDataURL();
+    }
+    o.getContext('2d').drawImage(c,0,0);return o.toDataURL()};
+  window.motor=r.backend.isWebGPUBackend?'webgpu':'webgl2';window.listo=true;
+}catch(e){window.fallo=String(e?.stack||e)}
+</script>

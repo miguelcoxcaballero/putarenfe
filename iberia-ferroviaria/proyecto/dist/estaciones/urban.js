@@ -6,9 +6,9 @@ import {canvasOf,drawnTexture} from './materials.js';
 import {seeded,clamp,rad} from './layout.js';
 
 const palette={
-  paper:'#e8e4da', water:'#a5c9cc',waterEdge:'#8eb7be',
-  park:'#c2ceae', green:'#aabf9e', building:'#d5cdbc', outline:'#c8c0af', building2:'#d9d3c4',
-  road:'#fbfaf5', roadLine:'#cfc8ba', roadCenter:'#e7dcc8', path:'#f5f2ea',
+  paper:'#e3e3da', water:'#91bbc1',waterEdge:'#75aab2',
+  park:'#b2c4ac', green:'#93af98', building:'#c5c6bf', outline:'#acafa8', building2:'#cdd0c7',
+  road:'#fdfbf4', roadLine:'#bfbeb1', roadCenter:'#e7dcc8', path:'#f5f2ea',
   rail:'#b5ac9f', ballast:'#d5cfc4', line:'#948e83',grid:'#c2bbac'
 };
 const streetScale={
@@ -122,6 +122,14 @@ export function cartography(layout,span,detailed){
   for(const r of [...layout.halls,...layout.roofs,...layout.platforms]){
     c.save();c.translate(r.x,r.z);c.rotate(-rad(r.angle||0));
     const s=empty?.68:.88;
+    // Soft edges pin the footprint to the map when directional shadows
+    // are unavailable. Broader buildings cast a slightly longer shade.
+    const shade=clamp((r.h||.7)*.36,.71,6.53);
+    for(let i=8;i>0;i--){
+      const gap=shade*i/8;
+      c.fillStyle='rgba(35,40,41,.043)';
+      c.fillRect(-r.w*.5-gap*.67,-r.d*.5-gap*1.1,r.w+2*gap,r.d+2*gap);
+    }
     c.fillStyle='rgba(81,70,53,.13)';
     c.fillRect(-r.w*.5-1.2,-r.d*.5-1.2,r.w+2.4,r.d+2.4);
     c.fillStyle='#cec9bf';c.globalAlpha=s;
@@ -141,9 +149,20 @@ export function buildTable(layout,look) {
   plane.rotation.x=-Math.PI*.5;plane.position.set(x,base,z);
   plane.name='Entorno cartográfico · OpenStreetMap';
   plane.receiveShadow=true;
-  const surround=new T.Mesh(new T.PlaneGeometry(span*8,span*8),
-      new T.MeshStandardMaterial({color:palette.paper,roughness:1,metalness:0}));
-  surround.rotation.x=-Math.PI*.5;surround.position.set(x,base-.035,z);
+  // Keep the entire inner square open. Two overlapping kilometre-wide
+  // planes compete for the same depth at oblique angles on mobile.
+  const ring=new T.BufferGeometry();
+  const vertices=[],indices=[];
+  for(const a of [.5,4])for(const [i,j] of [[-1,1],[1,1],[1,-1],[-1,-1]])
+    vertices.push(i*span*a,0,j*span*a);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    indices.push(i,i+4,j+4,i,j+4,j);
+  }
+  ring.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  ring.setIndex(indices);ring.computeVertexNormals();
+  const surround=new T.Mesh(ring,new T.MeshStandardMaterial({color:palette.paper,roughness:1,metalness:0}));
+  surround.position.set(x,base,z);
   const group=new T.Group();
   group.name='Ciudad en planta';
   group.add(plane,surround);
