@@ -16,6 +16,10 @@ def atocha(code,clip):
            'B. Aróstegui, figs. 5.102 y 5.103. Embarque, conexiones, comercios y ocho andenes.',True)
     p.cite(THESIS+'#page=364','Adif · nivel de llegadas y cubiertas',
            'Figs. 5.277, 5.278 y 5.282. Pasarela de 103,7 × 33,15 m a 9 m sobre los andenes.')
+    p.cite(THESIS+'#page=347','B. Aróstegui · torre del reloj',
+           'Págs. 345–347. Posición de la torre de Rafael Moneo y altura aproximada de 45 m desde la estación.')
+    p.cite('https://www.openstreetmap.org/way/307557636','OpenStreetMap · torre del reloj',
+           'Huella cuadrada de 7,56 m de lado junto a la nave histórica. Para la altura se sigue la tesis.')
     p.cite(ATOCHA_RENFE,'Renfe · Madrid Puerta de Atocha','Identidad de la parada y jardín tropical.')
     p.cite(ATOCHA_GUIDE,'The Man in Seat 61 · Madrid Atocha','Uso actual de las plantas, enlaces y servicios al viajero.')
     p.cite('https://www.openstreetmap.org/way/255246387','OpenStreetMap · antigua estación',

@@ -12,7 +12,7 @@ def sorolla(code,clip):
     p.cite(VALENCIA_GUIDE,'The Man in Seat 61 · València','Localización de las dos estaciones, números de vía y accesos.')
     p.cite(wiki('Estación de Valencia-Joaquín Sorolla'),'Joaquín Sorolla · distribución','Seis vías de ancho estándar y tres de ancho ibérico.')
     p.scene['notes']=('Configuración de nueve vías previa a la ampliación definitiva. Se han rectificado las curvas al final de las '
-        'marquesinas y aproximado la posición de las áreas interiores. La vía lateral 7 se identifica por su posición relativa.')
+        'marquesinas y regularizado los bordes de la planta pública de la estación. Alturas y mobiliario aproximados. La vía lateral 7 se identifica por su posición relativa.')
     p.level('P0','Vestíbulo y andenes',0)
     axes=(99,112.2,116.4,129.6,134.4,147.6,169.1,177.8,181.6)
     starts=(-104,-104,-104,-104,-103,-103,15.6,-173,-173)
@@ -26,7 +26,7 @@ def sorolla(code,clip):
     p.platform([8],173,-7,5.9,354)
     p.platform([9],186.3,1,5.8,366)
     p.hall('Vestíbulo de Joaquín Sorolla',133,-142,70,66,9)
-    p.hall('Acceso de San Vicente Mártir',76,-113,44,46,8)
+    p.hall('Acceso de San Vicente Mártir',76,-115,44,54,8)
     p.hall('Enlace a las vías laterales',160.5,-51,14,116,7.5,'P0','modern')
     p.hall('Vestíbulo lateral',161,-189,54,28,8,'P0','modern')
     p.roof(123,6,62,230,9,'P0','sorolla')
@@ -49,7 +49,7 @@ def nord(code,clip):
            'Planta en U de Demetri Ribes. Perímetro, accesos, longitudes y posición escalonada de los topes.',True)
     p.cite(VALENCIA_GUIDE,'The Man in Seat 61 · València','Nave principal, billetes y vías laterales.')
     p.scene['notes']=('Se representa la planta pública y la nave de arcos metálicos. Se han omitido las dependencias de uso interno. '
-        'Las dimensiones de las alas se han regularizado y los servicios interiores son aproximados.')
+        'Se conserva la planta pública de los pasillos y locales de ambas alas. Alturas, mobiliario y accesos de embarque aproximados.')
     p.level('P0','Vestíbulo modernista y andenes',0)
     for n,u,start,end in ((1,19.9,69.2,532),(2,15.6,69.5,532),(3,7.3,69.6,532),(4,3.4,69.6,519),
                           (5,-5.2,70,519),(6,-8.9,69.9,387),(7,-22.1,220.2,386),(8,-26,220.3,374),
@@ -154,17 +154,18 @@ PLANS={
     '65002':Plan(97.3,{3:-26.8,2:-17.3,1:-13.3},[island(3,2,-8,390),side(1,-19,286,4.5)],
         service='cer',roof=None,notes='Se omiten apartaderos y vías de mercancías de la Font de Sant Lluís.'),
     '60911':Plan(285.7,{1:-78.5,2:-69.5,3:-66,4:-52,5:-48.5,6:-38.9,7:-34.7,9:-4.4,10:2.2,11:6.9,12:15.2,13:19.7,14:28.4},
-        [island(1,2,98,516),island(3,4,97,562),island(5,6,96,490),side(7,96,305,5.5),
+        [island(1,2,98,516),island(3,4,97,562),island(5,6,96,490),
          island(9,10,73,465),island(11,12,74,351),island(13,14,73,256)],
         (9.4,-10.2,68,101.8,12),kind='terminus',style='classic',service='cer',
         services={1:'av',2:'av',3:'av',4:'av',5:'ld',6:'ld',7:'ld',9:'md',10:'md'},mapped_numbers=True,
+        spans={7:(98,199,False)},track_flags={'9':{'historical':True,'passenger':False}},
         extras=(('Vestíbulo de alta velocidad',-53.5,68,61,56,9,'P0','modern'),
                 ('Cabecera de Cercanías',8,56.5,62,32,8,'P0','modern')),
         roofs=((-55,207,59,219,8,'P0','canopy'),(11,177,44,205,10,'P0','arch')),
         features=(('ticket','Billetes',7,-23,14,5),('info','Información',1,21,5,4),
                   ('check','Embarque de alta velocidad',-49,77,16,6),('gate','Cercanías',10,66,18,3)),
         public_entry=(9,-61,0),
-        notes='Cabeceras diferenciadas de Cercanías y larga distancia. Se conservan los números visibles y se omite la vía 8 sin traza alineada.'),
+        notes='Cabeceras diferenciadas de Cercanías y larga distancia. La vía de servicio junto a la 6 se rotula como 7. La antigua vía 9 está en desuso y se omite la 8. Se ha rectificado el abanico de ambas cabeceras.'),
     '62109':Plan(29.7,{1:-7.2,2:-3.4},[side(1,-44,31,-4.1),side(2,-46,30,3.3)],service='cer',roof=None),
     '03410':Plan(47.1,{3:42.9,1:50.1,2:55,4:62.3},[side(3,-24,385,-8.7),side(4,-24,386,9.6)],
         (-5.4,-12.5,48.1,34.6,8),service='av',passage=16,
@@ -198,12 +199,12 @@ PLANS={
         extras=(('Ala lateral',-24,45,11,32,7,'P0','classic'),('Ala lateral',24,45,11,32,7,'P0','classic')),
         features=(('ticket','Billetes',-12,16,10,4),('info','Información',8,19,4,3)),
         notes='Los andenes exteriores y el central se ajustan a las cuatro toperas cartografiadas. No se representa el patio auxiliar.'),
-    '05951':Plan(262.2,{1:5,2:13},[island(1,2,-13,102)],(5,-22,14,17,6),
+    '05951':Plan(82.2,{1:-4.9,2:-12.8},[island(1,2,11.6,81)],(-5.3,5.2,21.8,12.8,6),
         kind='terminus',service='cer',notes='Estación de ancho métrico junto a la plaza de Bastarreche.'),
-    '06006':Plan(24.7,{1:-23,2:-15},[island(1,2,-99,64)],(-1,-22,11,62,10),
-        style='classic',service='cer',roof=None,inferred=True,
+    '06006':Plan(24.7,{2:-23,1:-15},[island(1,2,-99,64)],(-1,-22,11,62,10),
+        style='classic',service='cer',roof=None,inferred=True,historical=True,
         notes='Representación histórica de Lorca Sutullena a partir de los trazados en desuso y sus andenes. No equivale al proyecto de soterramiento.'),
     '06005':Plan(75.9,{1:-32,2:-28},[side(1,-82,102,-4),side(2,-82,102,4)],(-3,.5,16,27,6),
-        service='cer',roof=None,inferred=True,
-        notes='Representación del corredor de Lorca antes de la integración urbana. El trazado está en transformación.'),
+        service='av',roof=None,inferred=True,projected=True,
+        notes='Corredor proyectado de alta velocidad en Lorca. Se combina el eje en obras con el edificio de viajeros de superficie. No implica apertura del servicio.'),
 }

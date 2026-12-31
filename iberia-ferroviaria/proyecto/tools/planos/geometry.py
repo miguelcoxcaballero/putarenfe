@@ -11,7 +11,8 @@ from pathlib import Path
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
-from catalog import CENTRE_CORRECTIONS, OSM_NOTICE, OSM_LICENSE, RENFE_URL, STATIONS
+from catalog import CENTRE_CORRECTIONS, OSM_NOTICE, OSM_LICENSE, STATIONS
+from pnoa import pnoa_url
 
 MINOR_ROADS = {'living_street','service','pedestrian','unclassified'}
 MAIN_ROADS = {'motorway','primary','secondary','trunk','tertiary','residential','busway','road'}
@@ -133,16 +134,20 @@ class Scene:
         meta=self.clip['data']
         self.cite(meta['url'],'Geofabrik · '+meta['region'].replace('-',' ').title(),
                   'Extracto regional de OpenStreetMap · '+str(meta['timestamp'])[:10])
+        self.cite(pnoa_url(data['id']),'IGN y CNIG · PNOA Máxima Actualidad',
+                  'Ortofoto de contraste para el emplazamiento y la huella de las edificaciones. CC BY 4.0.')
+        feed=self.stop['gtfs']
+        description='Código, nombre y punto de parada según Renfe.'
         if data['id'] in CENTRE_CORRECTIONS:
             node=CENTRE_CORRECTIONS[data['id']][2]
             self.cite('https://www.openstreetmap.org/node/'+str(node),'OpenStreetMap · punto de parada',
                       'Se utiliza el centro de los andenes de la misma referencia Adif por el desplazamiento del punto GTFS.')
-            self.cite(RENFE_URL,'Renfe · datos abiertos','Identificador y nombre según GTFS.')
-        else:
-            self.cite(RENFE_URL,'Renfe · datos abiertos','Identificador, nombre y punto de parada según GTFS.')
+            description='Código y nombre según Renfe. Punto de parada ajustado a los andenes.'
+        title='Renfe · GTFS '+('Cercanías' if 'CER' in feed['url'] else 'AV, larga y media distancia')
+        self.cite(feed['url'],title,description+' '+feed['generated']+' · CC BY 4.0.')
         offx,offz=self.center
-        for key in ('tracks','halls','roofs','platforms','features'):
-            for r in data[key]:
+        for key in ('tracks','halls','roofs','platforms','features','rooms'):
+            for r in data.get(key,()):
                 if 'x' in r:r['x']=q(r['x']-offx)
                 for k in ('z','z0','z1'):
                     if k in r:r[k]=q(r[k]-offz)
@@ -217,8 +222,14 @@ class Scene:
             result=[]
             for p in clip_parts(layer,'Polygon'):
                 if p.area<minimum:continue
-                pts=quantize(p.simplify(1.7 if merge else 1.25).exterior.coords)
-                if len(pts)>3:result.append(pts)
+                contour=p.simplify(1.7 if merge else 1.25).exterior
+                # A round to whole metres may create a self-touching corner
+                # on long, narrow strips. Retain decimal places for these.
+                for precision in range(3):
+                    pts=quantize(contour.coords,precision)
+                    if len(pts)>3 and Polygon(pts).is_valid:
+                        result.append(pts)
+                        break
             return result
         return dict(roads=streets,rails=rails,blocks=polygons(blocks,180,True),
                     parks=polygons(greens,160),water=polygons(water,80))

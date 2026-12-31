@@ -8,6 +8,8 @@ from geometry import read_clip, OUT_FIELDS
 from landmarks import LANDMARKS
 from guides import PLANS
 from references import include_guides
+from traceability import trace
+from interiors import apply_interiors
 
 MODELS={**PLANS,**LANDMARKS}
 
@@ -33,7 +35,9 @@ def build(work,out,codes):
     for code in codes:
         clip=read_clip(work,code)
         plan=MODELS[code](code,clip)
+        apply_interiors(plan)
         include_guides(plan)
+        trace(plan)
         data=plan.export()
         size=write(out/(code+'.json'),data)
         print(code,data['name'],len(data['tracks']),'vías,',len(data['platforms']),'andenes,',size,'bytes',flush=True)

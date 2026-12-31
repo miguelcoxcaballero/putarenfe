@@ -10,7 +10,7 @@ DIST = Path(__file__).resolve().parents[2] / "dist"
 OUT = DIST / "estaciones" / "planos"
 OSM_NOTICE = "© OpenStreetMap contributors · ODbL 1.0"
 OSM_LICENSE = "https://opendatacommons.org/licenses/odbl/1-0/"
-RENFE_URL = "https://data.renfe.com/"
+
 REGIONS = {
     "madrid": {
         "mad": "60000 17000 18000 10000 18101 18002 18001 98305 35609 97201 60100 37001 70002",
@@ -71,7 +71,14 @@ CENTRE_CORRECTIONS = {
 }
 
 def station_records():
-    stops = {row[0]:row[1:] for row in json.loads((DIST / "assets" / "renfe.json").read_text())["stations"]}
+    feed = json.loads((DIST / "assets" / "renfe.json").read_text())
+    stops = {row[0]:row[1:] for row in feed["stations"]}
+    provenance = {}
+    for daily in feed["journeys"]:
+        for line,number,src,calls in daily:
+            for n in calls[::4]:
+                key=feed["stations"][n][0]
+                provenance[key]=min(provenance.get(key,src),src)
     result = {}
     for region,cities in REGIONS.items():
         for city,items in cities.items():
@@ -79,7 +86,7 @@ def station_records():
                 name,lon,lat = stops[code]
                 if code in CENTRE_CORRECTIONS: lon,lat,node = CENTRE_CORRECTIONS[code]
                 result[code] = {"id":code, "name":name, "city":city, "region":region, "lon":lon, "lat":lat,
-                                "priority":priority, "codes":[code]}
+                                "priority":priority, "codes":[code],"gtfs":feed["sources"][provenance[code]]}
     return result
 
 STATIONS = station_records()
