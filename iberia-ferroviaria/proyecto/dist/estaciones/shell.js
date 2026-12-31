@@ -312,7 +312,7 @@ export function createShell(root,route,studio,signal){
     el('tabs').dataset.count=String(shots.length);
     el('tabs').innerHTML=shots.map((name,i)=>{
       const [symbol,label]=buttons[name];
-      return btn('shot',label+' ,  '+(i+1),symbol,label,'tab',`data-shot="${name}" aria-pressed="false"`);
+      return btn('shot',label+' '+(i+1),symbol,label,'tab',`data-shot="${name}" aria-pressed="false"`);
     }).join('');
     for(const [i,t] of [...el('tabs').children].entries())t.setAttribute('aria-label',buttons[shots[i]][1]);
   }
@@ -354,7 +354,7 @@ export function createShell(root,route,studio,signal){
     const c=el('context');
     c.hidden=studio;
     c.querySelector('span').textContent=(state.level?.id&&state.mode!=='exterior'?
-      state.level.id+' ,  ':'')+(state.room||'Vista general');
+      state.level.id+'  ':'')+(state.room||'Vista general');
     c.title=c.querySelector('span').textContent+', Explorar la estación';
   }
   function populate(data,other,config,departures){

@@ -13,8 +13,9 @@ generated-manufacturer-provenance.json. Los PNG completos se conservan fuera
 de Git. El encuadre utiliza el área visible del PNG sin recortar ni pintar sus
 píxeles; las variantes monocromas se muestran mediante filtros CSS.
 
-Tenfe, AVArato, OuiOui, YaIré y Trenespop conservan exactamente sus dibujos y
-símbolos originales anteriores. Sus contornos tipográficos usan DejaVu Sans
+OuiOui y YaIré usan los mismos rótulos que sus trenes; los genera
+tools/marcas/rivales.py. Tenfe, AVArato y Trenespop conservan exactamente sus
+dibujos y símbolos originales anteriores. Sus contornos tipográficos usan DejaVu Sans
 y DejaVu Sans Bold Oblique; el permiso y los créditos están en FONT-LICENSE.txt.
 Los diseños y símbolos originales se ofrecen bajo CC0 1.0:
 https://creativecommons.org/publicdomain/zero/1.0/ . La licencia de los
