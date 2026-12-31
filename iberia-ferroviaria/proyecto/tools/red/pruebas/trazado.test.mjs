@@ -75,3 +75,17 @@ test('Un casco urbano continuo requiere accesos y protección de edificios',()=>
   assert.ok(b.probability<a.probability);
   assert.equal(a.base,b.base);
 });
+test('Una línea lenta rodea la sierra y una rápida la atraviesa',()=>{
+  // Cordal de 900 m con un collado bajo a 17 km del eje recto.
+  const pass=[-3.49,40.55],sierra={resolution:110,contains:()=>true,flags:()=>0,
+    at:(x,y)=>{
+      const north=(y-40.55)*111.2,east=(x-pass[0])*84.5;
+      return 600+900*Math.exp(-((north/2)**2))*(1-Math.exp(-((east/3.2)**2)));
+    }};
+  const ends=[[-3.69,40.3],[-3.69,40.8]];
+  const at=speed=>solution(sierra,ends,{speed,gauge:'std',power:'25kv',tracks:2},null,'balanced').route;
+  const slow=at(80),fast=at(330);
+  assert.ok(slow.valid&&fast.valid);
+  assert.ok(slow.minRadius>=slow.radius*.98&&fast.minRadius>=fast.radius*.98);
+  assert.ok(slow.tunnels<fast.tunnels*.6&&slow.km>fast.km+2,'lenta '+slow.km+' km y '+slow.tunnels+' de túnel, rápida '+fast.km+' y '+fast.tunnels);
+});

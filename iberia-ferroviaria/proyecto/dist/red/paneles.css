@@ -129,8 +129,9 @@ tablero-estacion button:focus-visible{outline:2px solid #5fe0af;outline-offset:-
 .panel-build .panel-body>.stack{gap:12px}
 .panel-build .panel-body{padding-inline:15px}
 .panel-build .order-stop{min-height:39px}
-.panel-build .order-stop>i{background:var(--ink);font-weight:680}
-.panel-build .order-stop:last-child:not(:only-child)>i{background:#087667}
+.panel-build .order-stop>i{background:#fff7dd;color:#1b1520;font-weight:680}
+.panel-build .order-stop:first-child>i{background:#62edd2}
+.panel-build .order-stop:last-child:not(:only-child)>i{background:#ffc069}
 .panel-build .order-stop:last-child:not(:only-child):before{height:50%}
 .design-nodes .order-stop>span{line-height:1.26}
 .design-nodes .order-stop b{font-size:12px;font-weight:650}

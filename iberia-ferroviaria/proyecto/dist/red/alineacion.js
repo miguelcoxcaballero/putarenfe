@@ -1,6 +1,7 @@
 // Planificación de una línea de viajeros. El problema horizontal usa estados
 // (sección, desplazamiento, rumbo) y el vertical (punto kilométrico, cota).
 // Todas las distancias internas de las dos optimizaciones están en metros.
+import {corridor} from './corredor.js';
 import {exposure} from './riesgos.js';
 import {RAD,clamp,distance,lengths,mix,pointAt,sampleEvery,thinPath} from './geo.js';
 
@@ -273,7 +274,8 @@ export function horizontal(ground,points,norm,settings={}){
     if(i!==1)path.pop();
     const a=points[i-1],b=points[i];
     const anchors=settings.purpose==='people'?settings.towns?.anchors(a,b)||[]:[];
-    path.push(...leg(ground,a,b,{...norm,...settings,anchors}));
+    const wanted={...norm,...settings,anchors};
+    path.push(...(corridor(ground,a,b,wanted)||leg(ground,a,b,wanted)));
   }
   path=relax(spline(path,5),norm.radius);
   path=guideEnds(path,settings.axes,norm.radius);
