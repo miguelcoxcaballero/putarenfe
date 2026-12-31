@@ -117,9 +117,45 @@ def minuscula(t):
 
 
 @lru_cache(None)
-def ouigo():
-    """«OUIGO» en mayúsculas redondas con la i baja."""
-    return _fuente('OUiGO', 'outfit-700-normal', 70, .0)
+def ouioui():
+    """«OUi OUi» en dos pisos, como el propio tren: mayúsculas redondas con la i baja."""
+    a = letras('OUi', 'outfit-700-normal', 100, .0)[0]
+    b = une(a, mueve(a, dy=84))
+    q = b.computeTightBounds()
+    return _r(mueve(b, dx=-q.left()), 70)
+
+
+@lru_cache(None)
+def guino():
+    """Cara que guiña un ojo y dice que sí: la gracia del disco azul de OuiOui."""
+    boca = contorno(arco(skia.Path(), 0, 2, 27, 25, 18, 144), 8.5)
+    ojo = ovalo(-15, -17, 5.2, 7.6)
+    cierra = contorno(arco(skia.Path(), 16, -12, 9, 7, 200, 140), 6.2)
+    return _r(une(boca, ojo, cierra), 100)
+
+
+@lru_cache(None)
+def visto():
+    """Visto bueno."""
+    return _r(contorno(tray(('M', -26, 2), ('L', -8, 21), ('L', 28, -22)), 13), 100)
+
+
+@lru_cache(None)
+def caracol(espejo=False):
+    """Caracol de YaIré, con estela de velocidad: llegará cuando llegue."""
+    cuerpo = tray(('M', -58, 0), ('C', -40, -14, -20, -14, 0, -14), ('L', 34, -14), ('C', 46, -14, 48, -30, 50, -44),
+                  ('C', 52, -58, 74, -58, 76, -42), ('C', 77, -20, 66, 0, 40, 0), ('Z',))
+    cuernos = une(contorno(tray(('M', 60, -48), ('L', 56, -72)), 5), contorno(tray(('M', 68, -48), ('L', 74, -71)), 5),
+                  circulo(56, -74, 5), circulo(75, -73, 5))
+    concha = resta(circulo(2, -42, 36), contorno(arco(arco(arco(skia.Path(), 2, -42, 22, 22, 60, 180), 5, -42, 14, 14, 240, 180, True),
+                                                     1, -42, 8, 8, 60, 180, True), 6))
+    borde = contorno(ovalo(2, -42, 38, 38), 5)
+    estela = une(*[contorno(tray(('M', a, y), ('L', b, y)), 6) for a, b, y in ((-92, -50, -62), (-108, -48, -42), (-84, -50, -22))])
+    p = une(resta(cuerpo, borde), cuernos, concha, estela)
+    if espejo:
+        p = mueve(p, ex=-1, ey=1)
+    b = p.computeTightBounds()
+    return _r(mueve(p, dx=-b.left()), 80)
 
 
 # --- productos ---------------------------------------------------------------

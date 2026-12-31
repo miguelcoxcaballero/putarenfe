@@ -229,7 +229,7 @@ def pasos(clip, hilos=4):
         if f % 20 == 0: print(clip.n, 'paso', f, round(time.time() - T, 1), 's', flush=True)
 
 
-PASO_GENTE = 3
+PASO_GENTE = 2
 
 
 def gente(clip, hilos=4, paso=PASO_GENTE):

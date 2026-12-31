@@ -352,7 +352,7 @@ def definir(id_):
     ficticio=id_=='av2030'
     bi=id_=='s120'
     nombre={'s104':'Serie 104 · Avant','s114':'Serie 114 · Avant',
-            's120':'Serie 120 · CAF','iryo':'ETR 1000 · iryo','av2030':'AV 2030 · Concepto'}[id_]
+            's120':'Serie 120 · CAF','iryo':'Frecciarrosa · YaIré','av2030':'AV 2030 · Concepto'}[id_]
     sep=.526
     l=round((largo-2*lc)/(nc-2)-sep,3)
     vehiculos=[dict(id='cabeza',largo=round(lc-sep/2,3),cabina=True),dict(id='panto',largo=l)]

@@ -6,6 +6,7 @@ import {icon,ib,btn,esc,web,VERSION,date,clock,money,initial,tabs,options,field,
 // Fondos: escenas de las estaciones del juego. Las que llevan un 1 al final son vídeos
 // trazados con rayos; las demás, imágenes. Se puede entrar en cada estación.
 export const SCENES=[
+  ['st03216','sorolla','València Joaquín Sorolla',1],
   ['st79400','franca','Barcelona Estació de França'],
   ['st60000','atocha','Madrid Puerta de Atocha'],
   ['st04040','delicias','Zaragoza Delicias'],

@@ -2,7 +2,7 @@
 import json, math, os, subprocess, sys, time
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
-from scipy.ndimage import map_coordinates, gaussian_filter, binary_dilation, uniform_filter, distance_transform_edt
+from scipy.ndimage import map_coordinates, gaussian_filter, binary_dilation, uniform_filter, distance_transform_edt, maximum_filter
 from rodar import canales, lee, nor, KSOL, TRAB
 
 
@@ -86,14 +86,21 @@ def alfa(C):
 
 class Viajeros:
     """Suma la gente de varios instantes, como una exposición larga: quedan siluetas en movimiento."""
-    def __init__(s, c): s.c, s.m = c, {}; s.hay = os.path.exists(f'{c.dir}/v000.npz')
+    def __init__(s, c): s.c, s.m = c, {}; s.paso = 2 if os.path.exists(f'{c.dir}/v002.npz') else 3; s.hay = os.path.exists(f'{c.dir}/v000.npz')
 
     def lee(s, f):
-        if f not in s.m: s.m[f] = dict(np.load(f'{s.c.dir}/v{f:03d}.npz')); [s.m.pop(k) for k in list(s.m) if k < f - 14]
+        if f not in s.m: s.m[f] = s.corre(dict(np.load(f'{s.c.dir}/v{f:03d}.npz'))); [s.m.pop(k) for k in list(s.m) if k < f - 14]
         return s.m[f]
 
+    def corre(s, d):
+        """Alarga cada silueta hacia los lados, más cuanto más cerca pasa, para que un instante enlace con el siguiente."""
+        from scipy.ndimage import gaussian_filter1d
+        C = np.nan_to_num(d['C'].astype('f4')); k = s.c.W / 1280; L = np.where(C[..., 3] > .01, np.nan_to_num(d['L'], posinf=60), 60); ll = -maximum_filter(-L, (3, int(41 * k))); sg = np.clip(s.paso * 9 / ll, 0, 4.5) * k; R = C; ant = 0
+        for q in (1.2 * k, 2.4 * k, 4.8 * k): B = gaussian_filter1d(C, q, axis=1, truncate=2.5); R = R + (B - R) * np.clip((sg - ant) / (q - ant), 0, 1)[..., None]; ant = q
+        d['C'] = R; d['L'] = ll; return d
+
     def en(s, f, P, b, sol, W, H):
-        L = np.where(np.isfinite(P[..., 0]), np.linalg.norm(P - b[0], axis=-1), 1e9); Y = np.zeros((H, W, 4), 'f4'); S = np.ones((H, W), 'f4'); e = s.c.c.get('gente', {}).get('estela', 6); q = [(k, max(0, 1 - abs(k - f) / (e + 1))) for k in range(-(-(f - e) // 3) * 3, f + e + 1, 3) if os.path.exists(f'{s.c.dir}/v{k:03d}.npz')]; tot = sum(w for _, w in q) or 1
+        L = np.where(np.isfinite(P[..., 0]), np.linalg.norm(P - b[0], axis=-1), 1e9); Y = np.zeros((H, W, 4), 'f4'); S = np.ones((H, W), 'f4'); pa = s.paso; e = s.c.c.get('gente', {}).get('estela', 5); q = [(k, max(0, 1 - abs(k - f) / (e + 1))) for k in range(-(-(f - e) // pa) * pa, f + e + 1, pa) if os.path.exists(f'{s.c.dir}/v{k:03d}.npz')]; tot = sum(w for _, w in q) or 1
         for k, w in q:
             d = s.lee(k); y0, y1, x0, x1 = d['caja']; w /= tot; Y[y0:y1, x0:x1] += np.nan_to_num(d['C'].astype('f4')) * (d['L'] < L[y0:y1, x0:x1] + .06)[..., None] * w; T = np.ones((H, W), 'f4')
             for p in d['pies']:                               # sombra de contacto

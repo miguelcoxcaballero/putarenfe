@@ -644,13 +644,15 @@ def iryo_fondo(L, v, C):
 
 
 def iryo_rotular(L, v, C):
-    r = R.minuscula('iryo')
+    r = R.minuscula('yairé')                             # parodia: el caracol corre hacia el morro del vehículo
     if v.cabina:
         p = v.puerta_cabina()
-        z = v.a('z_rotulo', (p['z0'] - 1.05) if p and p['z0'] > 2.6 else (p['z1'] + 1.05) if p else v.zc + .9)
-        L.rotulo(r, z, v.a('y_rotulo', (v.yf + .38 + v.yv0 - .17) / 2 + .02), v.a('alto_rotulo', .26), C['texto'])
-    elif v.orden % 2 == 0:
-        L.rotulo(r, v.L / 2, (v.yf + .38 + v.yv0 - .17) / 2, .15, C['texto'])
+        z = v.a('z_rotulo', (p['z0'] - 1.32) if p and p['z0'] > 2.6 else (p['z1'] + 1.32) if p else v.zc + .9)
+        L.rotulo(r, z, v.a('y_rotulo', (v.yf + .38 + v.yv0 - .17) / 2 + .17), v.a('alto_rotulo', .22), C['texto'])
+    else:
+        y = (v.yf + .38 + v.yv0 - .17) / 2
+        L.rotulo(r, v.L / 2 + .62, y, .16, C['texto'])
+        L.rotulo(R.caracol(L.izq), v.L / 2 - .62, y, .33, C['texto'])
 
 
 def _discos_ouigo(v):
@@ -708,14 +710,15 @@ def ouigo_fondo(L, v, C):
 def ouigo_rotular(L, v, C):
     if v.cabina:
         z, y, d, _ = _discos_ouigo(v)[-1]
-        L.rotulo(R.ouigo(), z, v.a('y_rotulo', y - .22), v.a('alto_rotulo', .50), C['texto'])
-        L.rotulo(R.texto('OUIGO.COM', 'outfit-700-normal', 0), z + d * .55, v.yt - .02, .17, C['texto2'])
+        L.rotulo(R.ouioui(), z, v.a('y_rotulo', y - .05), v.a('alto_rotulo', .50), C['texto'])
+        z, y, d, _ = _discos_ouigo(v)[0]
+        L.rotulo(R.guino(), z, y, d, C['texto'])
         return
     z = v.a('z_rotulo', _sitio(v, v.L * .40, 3.0, y=0))
     ys = sorted({(round(w['y0'], 2), round(w['y1'], 2)) for w in v.pasaje})
     dos = len(ys) > 1 and ys[-1][0] - ys[0][1] > .30
     y = (ys[0][1] + ys[-1][0]) / 2 if dos else (v.yv0 + v.yf) / 2 + .04
-    L.rotulo(R.texto('OUIGO.COM', 'outfit-700-normal', 0), z, v.a('y_rotulo', y), v.a('alto_rotulo', .34), C['texto2'])
+    L.rotulo(R.texto('DI QUE SÍ', 'outfit-700-normal', 0), z, v.a('y_rotulo', y), v.a('alto_rotulo', .34), C['texto2'])
 
 
 def mercancias_fondo(L, v, C):
@@ -890,5 +893,5 @@ def capo(v, familia, C):
     if familia == 'ouigo':
         return []
     if familia == 'iryo':
-        return [(R.minuscula('iryo'), v.a('z_capo'), .24, C['texto'])]
+        return [(R.minuscula('yairé'), v.a('z_capo'), .34, C["texto"])]
     return []

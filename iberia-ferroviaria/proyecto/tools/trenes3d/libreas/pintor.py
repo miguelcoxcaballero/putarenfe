@@ -135,7 +135,7 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
             L.chapa = None
             if detalle:
                 detalles.inscripciones(L, v, C, _num(serie), unidad, epoca, v.a('operador') or (
-                    {'iryo': 'ES-IRYO', 'ouigo': 'FR-OUIGO'}.get(familia, 'ES-TENFE')), familia)
+                    {'iryo': 'ES-YAIRE', 'ouigo': 'ES-OUIOUI'}.get(familia, 'ES-TENFE')), familia)
                 detalles.pictos(L, v, C, epoca, familia)
             if v.a('extra'):
                 v.a('extra')(L, v, C)

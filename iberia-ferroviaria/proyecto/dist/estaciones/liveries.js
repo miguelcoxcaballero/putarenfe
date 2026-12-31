@@ -50,8 +50,8 @@ const original={
   mercancias:['#edece8','#454654','#7c2954','#a68a9f','#ecebe6','#71274d','Mercancías'],
   rodalies:['#f5f3ef','#52565a','#ed702e','#ea711e','#ed702e','#cc531a','Rodalies'],
   lottu:['#f5f3ef','#455558','#0f9677','#054c47','#058069','#10534b','Lottu'],
-  ouigo:['#eceff1','#325a78','#398bb4','#e05291','#e05291','#1474ac','OuiOui'],
-  iryo:['#c62034','#483a49','#aa1924','#e9c6c2','#c0bfc4','#ffffff','YaIré']
+  ouigo:['#efeeeb','#4a4d51','#1f9cc6','#b8285c','#b8285c','#1f8fbc','OuiOui'],
+  iryo:['#d3141f','#9a9c9f','#17181b','#a3a5a8','#d3141f','#ffffff','YaIré']
 };
 const renewal={
   ave:['#072848','#071c36','#1678a1','#43b4db','#1f88b5','#f2f6fa','AVE'],
@@ -203,12 +203,21 @@ export function paint(g,v,end,side,w,h){
   }else{
     const local=v.local;
     if(family==='iryo'){
-      full('#5b1d26',.355,.31);
-      full(edge,.695,.026);full('#f8ece0',.728,.007);
+      // Rojo, banda negra de ventanas entre dos platas y bajos plata.
+      full(edge,.262,.026,start*.8);full(band,.288,.312,start*.8);full(edge,.600,.022,start*.8);full(edge,.745,.17);
     }else if(family==='ouigo'){
-      full(band,.145,.69);
-      full(edge,.770,.065);
-      oval(start+.23,.49,.93,.12,'#fcf2ed');
+      // Discos azules y magenta: tras la cabina o en la puerta de cada coche.
+      const r=(v.height-.46)*.41,x=end?start+(r+.15)*dx:.13;
+      oval(x+r*1.32*dx,.5,r,0,band,true);
+      if(end)oval(x+r*4.6*dx,.5,r,0,band,true);
+      oval(x,.5,r,0,edge,true);
+      if(end){
+        text('OUi',x,.39,.68,2.2,'#ffffff','800');text('OUi',x,.62,.68,2.2,'#ffffff','800');
+        g.save();g.translate(x+r*4.6*dx,.5);g.scale(side>0?-dx:dx,dy);g.strokeStyle='#fff';g.fillStyle='#fff';g.lineCap='round';g.lineWidth=r*.17;
+        g.beginPath();g.arc(0,.04*r,r*.54,.32,2.82);g.stroke();
+        g.beginPath();g.ellipse(-r*.3,-r*.34,r*.1,r*.15,0,0,7);g.fill();
+        g.lineWidth=r*.12;g.beginPath();g.arc(r*.32,-r*.22,r*.18,3.5,5.95);g.stroke();g.restore();
+      }else text('DI QUE SÍ',.42,.5,.42,3.2,letter,'800');
     }else if(family==='avlo'){
       full('#58264e',.33,.33);
       for(let j=0;j<6;j++)oval(.18+j*.15,j%2?.91:.12,.66,.085,j%2?edge:band);
@@ -234,8 +243,11 @@ export function paint(g,v,end,side,w,h){
   full('rgba(8,16,24,.24)',.097,.005,end?start:0,1);
   // Lettering and vehicle inscriptions. They are part of the skin instead of
   // separate billboards so the livery reflects the station lighting coherently.
-  const oper=v.emblem;
-  if(end){
+  const oper=v.emblem,rival=family==='ouigo'||family==='iryo';
+  if(family==='iryo'){
+    if(end)text('yairé',start*.6,.46,.42,1.6,letter,'800');else text('yairé',.5,.675,.27,1.4,letter,'800');
+  }else if(rival){}
+  else if(end){
     if(!(modern&&family==='avlo'&&v.power))
       text(label,start+.19*(1-start),v.power?.48:.236,v.power?.72:.35,v.power?4.3:2.8,letter);
     text(oper,start+.74*(1-start),.274,.236,1.88,letter);
@@ -261,7 +273,7 @@ export function paint(g,v,end,side,w,h){
   }
   for(const x of [.09,.91]){
     if(x<start)continue;
-    text('ES   TEN FE   '+v.model.replace(/^[a-z]/,'').toUpperCase(),x,.853,.054,1.3,'#414450','600');
+    text(rival?'ES   '+label.toUpperCase():'ES   TEN FE   '+v.model.replace(/^[a-z]/,'').toUpperCase(),x,.853,.054,1.3,'#414450','600');
     text('▧  ▤  ◫',x,.809,.084,1.04,'#555460','600');
   }
   // Restrained weathering: bodyside panel seams, service hatches and vents.
@@ -271,7 +283,7 @@ export function paint(g,v,end,side,w,h){
     if(x<start)continue;
     full('rgba(29,25,34,.18)',.104,.786,x,dx*.012);full(light,.104,.786,x+dx*.012,dx*.01);
   }
-  if(end&&v.power){
+  if(end&&v.power&&family!=='ouigo'){
     for(let i=0;i<3;i++){
       const left=.57+i*.122;
       full('#252632',.126,.114,left,.085);

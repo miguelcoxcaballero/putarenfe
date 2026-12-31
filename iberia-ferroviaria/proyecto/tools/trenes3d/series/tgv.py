@@ -274,7 +274,7 @@ def montar(t,nivel):
 
 def definir(id_):
     duplex=id_=='ouigo'
-    nombre='TGV Duplex · OUIGO' if duplex else 'Serie 100 · AVE'
+    nombre='Malstom de dos pisos · OuiOui' if duplex else 'Serie 100 · AVE'
     sep=.534
     largo=200.19 if duplex else 200.15
     a,b,c=(22.15 if duplex else 22.13),21.845,18.7

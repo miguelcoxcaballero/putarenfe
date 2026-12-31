@@ -7,8 +7,8 @@ La columna de cotejos cuenta dimensiones con valor de referencia documentado. El
 | Clave | Modelo | Cajas | Longitud | Vía | Ejes | Capacidad | De pie | Cotejos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `av2030` | AV 2030 · Concepto | 8 | 200 | 1435 | 32 | 540 | — | 0 |
-| `iryo` | ETR 1000 · iryo | 8 | 202 | 1435 | 32 | 419 | — | 3 |
-| `ouigo` | TGV Duplex · OUIGO | 10 | 200,19 | 1435 | 26 | 509 | — | 7 |
+| `iryo` | Frecciarrosa · YaIré | 8 | 202 | 1435 | 32 | 419 | — | 3 |
+| `ouigo` | Malstom de dos pisos · OuiOui | 10 | 200,19 | 1435 | 26 | 509 | — | 7 |
 | `r465` | Serie 465 · Civia | 5 | 98,05 | 1668 | 12 | 277 | 720 | 4 |
 | `r592` | Serie 592 · Camello | 3 | 70,214 | 1668 | 12 | 220 | — | 3 |
 | `r599` | Serie 599 · Media Distancia | 3 | 75,93 | 1668 | 12 | 187 | — | 1 |
@@ -56,7 +56,7 @@ Diseño ficticio sugerido por la fotografía conceptual de la partida. Sin cotas
 
 No hay cotas exteriores contrastadas para este modelo.
 
-### ETR 1000 · iryo
+### Frecciarrosa · YaIré
 
 El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. La altura del equipo fijo se modela con carenas, ventilación y cubierta. Los dos bogies de cada coche comparten geometría, sin distinguir ejes motores y portadores.
 
@@ -74,7 +74,7 @@ El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los p
 | anchura de caja | 2,924 | 2,924 | 0 | [es.wikipedia.org](https://es.wikipedia.org/wiki/Frecciarossa_1000) |
 | altura fija sobre el carril | 4,08 | 4,08 | 0 | [es.wikipedia.org](https://es.wikipedia.org/wiki/Frecciarossa_1000) |
 
-### TGV Duplex · OUIGO
+### Malstom de dos pisos · OuiOui
 
 El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. La longitud de cada vehículo incluye el medio hueco de su acoplamiento. Los dos bogies extremos y los siete compartidos pertenecen a los ocho remolques. Diseño de cafetería inspirado en las fotografías de los coches bar.
 
