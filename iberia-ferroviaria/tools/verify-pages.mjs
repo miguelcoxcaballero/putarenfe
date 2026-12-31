@@ -10,8 +10,11 @@ const out = process.argv[3];
 const sha = b => createHash('sha256').update(b).digest('hex');
 async function get(url) {
   for (let attempt = 1; ; attempt++) {
-    try { const r = await fetch(url, {cache: 'no-store'}); const b = Buffer.from(await r.arrayBuffer()); return {status: r.status, bytes: b, attempt}; }
-    catch (e) { if (attempt >= 3) return {status: 0, bytes: Buffer.alloc(0), attempt, error: e.message}; await new Promise(r => setTimeout(r, 1500 * attempt)); }
+    try { const r = await fetch(url, {cache: 'no-store'}); const b = Buffer.from(await r.arrayBuffer());
+      // Un 5xx o un 429 suelto de la red de GitHub no es un fichero roto: se reintenta.
+      if ((r.status >= 500 || r.status === 429) && attempt < 4) throw new Error('HTTP ' + r.status);
+      return {status: r.status, bytes: b, attempt}; }
+    catch (e) { if (attempt >= 4) return {status: 0, bytes: Buffer.alloc(0), attempt, error: e.message}; await new Promise(r => setTimeout(r, 1500 * attempt)); }
   }
 }
 const rel = await get(base + 'release.json?nocache=' + Date.now());
