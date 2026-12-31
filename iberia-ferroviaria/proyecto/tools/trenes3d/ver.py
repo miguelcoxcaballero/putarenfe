@@ -86,7 +86,7 @@ class Estudio:
         self.e.collection.objects.link(o)
         self.sol = o
 
-    def suelo(self, largo=60, vias=True):
+    def suelo(self, largo=60, vias=True, galga=1435):
         b = self.bpy
         me = b.data.meshes.new('suelo')
         me.from_pydata([(-60, 60, -.2), (-60, -largo - 60, -.2), (60, -largo - 60, -.2), (60, 60, -.2)], [], [(0, 1, 2, 3)])
@@ -108,8 +108,8 @@ class Estudio:
         self.e.collection.objects.link(o)
         if vias:
             for s in (-1, 1):
-                self.caja(s * .7535, -.086, largo / 2 - 10, .072, .172, largo + 60, (.22, .13, .09), .6)
-                self.caja(s * .7535, -.006, largo / 2 - 10, .05, .013, largo + 60, (.5, .5, .5), .3, 1.)
+                self.caja(s * (galga + 73) / 2000, -.086, largo / 2 - 10, .072, .172, largo + 60, (.22, .13, .09), .6)
+                self.caja(s * (galga + 73) / 2000, -.006, largo / 2 - 10, .05, .013, largo + 60, (.5, .5, .5), .3, 1.)
             for i in range(int((largo + 40) / .6)):
                 self.caja(0, -.2, -20 + i * .6, 2.6, .12, .26, (.33, .32, .3), .9, unico='traviesa')
 
@@ -269,7 +269,7 @@ def cargar(estudio, mid, nivel, librea, coches=None, vehiculo=None, carpeta=None
             if i.get('union'):
                 # Una sola unión por hueco. Su eje longitudinal no se invierte
                 # aunque la caja que la cede esté girada.
-                if n_coche == len(F) - 1 or c.get('acople'):
+                if n_coche == len(F) - 1 or c.get('acople') or (c.get('sinRodal') and (i.get('bogie') or i.get('radio'))):
                     continue
                 X = np.eye(4)
                 largo = next(q['largo'] for q in ficha['vehiculos'] if q['id'] == vid)
@@ -337,10 +337,19 @@ def principal():
     va = {v['id']: v for v in ficha['vehiculos']}
     v0 = va[a.vehiculo] if a.vehiculo else va[ficha['formacion'][0]['vehiculo']]
     L, alto = v0['largo'], v0['alto']
-    E.suelo(L * a.coches)
+    E.suelo(L * a.coches, galga=ficha.get('ancho_via', 1435))
     pf = os.path.join(sal, a.prefijo)
     bg = (v0.get('bogies') or [{'z': 4}])[0]
     pu = (v0.get('puertas') or [{'z': 8, 'ancho': 1, 'y0': 1, 'y1': 3}])[0]
+    if not v0.get('puertas') and not a.vehiculo:
+        z = 0.
+        for c in ficha['formacion'][:a.coches]:
+            v_i = va[c['vehiculo']]
+            if v_i.get('puertas'):
+                pu = v_i['puertas'][0].copy()
+                pu['z'] = z + (v_i['largo']-pu['z'] if c.get('girado') else pu['z'])
+                break
+            z += v_i['largo'] + c.get('hueco', ficha['separacion'])
     for v in vistas:
         s = E.e.cycles.samples
         t = (W, H)

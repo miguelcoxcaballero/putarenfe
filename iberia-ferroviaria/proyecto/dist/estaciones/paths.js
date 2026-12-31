@@ -27,6 +27,7 @@ function connection(f,level,dest){
 export class Paths {
   constructor(layout,model){
     this.layout=layout;
+    this.inclines=model.inclines;
     this.available=new Map();
     for(const row of model.levels){
       const l=row.level;
@@ -157,13 +158,29 @@ export class Paths {
       const q=localPoint(f,x,z);
       const ascent=clamp(q.z/slopeRun(f)+.5,0,1);
       const next=this.layout.byId.get(f.to);
-      const y=f.y+(next.y-f.y)*ascent;
+      const profile=this.inclines?.get(f);
+      if(profile&&!profile.lane(q.x).inside)return null;
+      const y=profile?profile.sample(profile.phase(q.z)).y:f.y+(next.y-f.y)*ascent;
       if(Math.abs(y+eyeHeight-prior.y)>.613)continue;
       const level=ascent>.5?next:this.layout.byId.get(f.level);
       return {x,z,y:y+eyeHeight,level};
     }
     if(Math.abs(l.y+eyeHeight-prior.y)>.517||!this.surface(l,x,z))return null;
     return {x,z,y:l.y+eyeHeight,level:l};
+  }
+  ride(l,p,dt){
+    if(!this.inclines?.size)return null;
+    for(const f of this.available.get(l.id).slopes){
+      const belt=this.inclines.get(f);
+      if(!belt||!contains(f,p.x,p.z))continue;
+      const q=localPoint(f,p.x,p.z),lane=belt.lane(q.x);
+      if(!lane.inside||q.z<belt.start.z||q.z>belt.end.z)continue;
+      const t=belt.phase(q.z),at=belt.sample(t);
+      if(Math.abs(at.y+eyeHeight-p.y)>.139)continue;
+      const next=belt.sample(clamp(t+lane.dir*.5*dt,0,belt.length));
+      if(Math.abs(next.z-q.z)>.0001)return worldPoint(f,q.x,next.z);
+    }
+    return null;
   }
   move(l,x,z,prior){
     // Wheel and pinch inputs can move several metres per event. Subdivide so

@@ -111,13 +111,23 @@ class Curva:
         w[0] *= 12
         w[-5:] *= 6
         self.f = splrep(self._q(z), v, w=w, k=3, s=len(z) * .9)
+        # Una cúbica suavizada puede salirse de los límites entre dos cotas
+        # distantes, incluso invertir techo y cintura. En tal caso, Hermite
+        # monótona conserva las cotas y la continuidad de las tangentes.
+        t = self._q(z)
+        q = np.linspace(t[:-1],t[1:],33)
+        r = np.asarray(splev(q,self.f))
+        margen = max(3*tol,.009)
+        fuera = np.any(r<np.minimum(v[1:],v[:-1])-margen) or np.any(r>np.maximum(v[1:],v[:-1])+margen)
+        self.hermite = PchipInterpolator(t,v) if fuera else None
 
     def _q(self, z):
         return np.sqrt(np.maximum(z, 0)) if self.raiz else np.asarray(z, float)
 
     def __call__(self, z):
         z = np.asarray(z, float)
-        v = splev(self._q(np.minimum(z, self.z1 * 1.3)), self.f)
+        t = self._q(np.minimum(z, self.z1 * 1.3))
+        v = self.hermite(t) if self.hermite is not None else splev(t,self.f)
         k = np.clip((z / self.z1 - .88) / .12, 0, 1)
         k = k * k * k * (k * (k * 6 - 15) + 10)
         return v * (1 - k) + self.v1 * k
@@ -186,6 +196,10 @@ class Morro(Recto):
         self.punta = y0
         cin = self.d['cintura'] or [(0, y0), (L * .5, y0 + (self.ya - y0) * .75)]
         self.cintura = Curva(cin, (L, self.ya), .02)
+        estaciones = np.linspace(0, L, 240)[1:]
+        if np.any((self.cintura(estaciones) < self.bajo(estaciones)-.002) |
+                  (self.cintura(estaciones) > self.techo(estaciones)+.002)):
+            raise ValueError('Perfil de morro incoherente: la cintura sale del casco')
         # polares normalizadas de la caja
         def polares(sec, tt):
             q = sec(tt)
@@ -320,7 +334,8 @@ class MorroPlano(Recto):
 
     def _inicio(self, t):
         z = np.full(t.shape, .3)
-        for _ in range(7):
+        # Sin estrechamiento la sección no depende de la longitud.
+        for _ in range(7 if any(self._lin.values()) else 1):
             q = self._anillo(z, t)
             r = self._r(q[..., 1])
             z = self.cara(q[..., 0], q[..., 1]) + r

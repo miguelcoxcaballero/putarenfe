@@ -40,7 +40,7 @@ def encajar(o, nombre, modulo):
         o.poner(t['P'], t['F'], **argumentos)
 
 
-@modelo('escalera-mecanica',lod=(13,45),suelo=False,anima=dict(
+@modelo('escalera-mecanica','rampa-mecanica',lod=(13,45),suelo=False,anima=dict(
     tipo='escalera', alto=H_BASE, largo=TOTAL, ancho=1., angulo=30, modulo=em.LT,
     inferior=em.APOYO[30][0], superior=em.APOYO[30][1], empalmeInf=em.EMP_PIE,
     empalmeSup=em.EMP_CAB, radioInf=em.R_BAJO, radioSup=em.R_ALTO,
@@ -56,7 +56,20 @@ def escalera(o):
     with o.en(z=0,y=H_BASE/2):
         encajar(o,'tramo',em.tramo(D))
     with o.en(z=ZPEL):
-        encajar(o,'peldano',em.peldano(D))
+        if o.id=='rampa-mecanica':
+            # Compuesta por tablillas sin contrahuella. La cinemática mantiene
+            # cada extremo de la tablilla en su correspondiente eslabón.
+            with o.ctx(pieza='peldano'):
+                o.caja((-.498,.498),(-.05,.004),(-em.PASO+.001,0),'fundido')
+                o.cuadro((-.461,.006,0),(.922,0,0),(0,0,-.398),lam='viajeros',
+                         celda='estrias')
+                for s in (-1,1):
+                    with o.en(x=s*.479):
+                        o.caja((-.018,.018),(.002,.006),(-.398,0),'amarillo')
+                        if D==0:
+                            o.tornillo((0,.006,-.19),(0,1,0),.005)
+        else:
+            encajar(o,'peldano',em.peldano(D))
 
 
 def caja_cabina(o):

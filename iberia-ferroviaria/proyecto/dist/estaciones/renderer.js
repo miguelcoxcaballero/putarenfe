@@ -10,7 +10,7 @@ import {equipment} from './equipment.js';
 import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
-import {atmosphere,precipitation} from './weather.js';
+import {atmosphere,precipitation,roofMap} from './weather.js';
 export {studioLayout};
 
 const soft=/swiftshader|llvmpipe|softpipe|software|basic render|microsoft.*warp/i;
@@ -116,6 +116,7 @@ function solar(layout,minute,date,preset){
 const pi=Math.PI;
 function lighting(scene,layout,look,device,studio){
   const {sky,paint}=buildSky();
+  const roof=!studio&&roofMap(layout);
   const hemi=new T.HemisphereLight(0xfffaf0,0x93a2b3,1.14);
   const sun=new T.DirectionalLight(0xfff0d7,2.4);
   const fill=new T.DirectionalLight(0xa6cfff,.527);
@@ -161,9 +162,11 @@ function lighting(scene,layout,look,device,studio){
     const p=rig.pose,eye=rig.camera.position;
     sky.position.copy(eye);
     const range=Math.max(2,p.range);
-    const haze=clamp(data.fog*.82+data.intensity*.39,0,1);
-    scene.fog.near=studio?Math.max(28,range*1.31):Math.max(47*(1-.82*haze),range*.927);
-    scene.fog.far=studio?Math.max(128,range*3):Math.max(459-355*haze,range*(2.35-haze*.8)+251-180*haze);
+    const inside=roof&&eye.y<roof(eye.x,eye.z);
+    const haze=clamp(data.fog*.82+data.intensity*.39,0,1)*(inside?.38:1);
+    scene.fog.near=studio?Math.max(28,range*1.31):Math.max((inside?104:62)*(1-.82*haze),range*.927);
+    scene.fog.far=studio?Math.max(128,range*3):Math.max((inside?987:652)*(1-.83*haze),
+      range*(2.35-haze*.8)+251-180*haze);
     const r=clamp(range*.97,studio?15:23,studio?150:435);
     const height=clamp(data.elevation,.223,1.212);
     const radius=studio?70:Math.max(178,r*2.174);
@@ -268,7 +271,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   function info(){
     return {engine,detailed,software,slow,studio,particles,frames:frameNumber,frameMs:lastCost,
       drawCalls,triangles,
-      scale:liveScale,width,height,bakedParts:building?.partCount||0,objects:props?.count||0,
+      scale:liveScale,width,height,bakedParts:building?.partCount||0,lightMaps:!!building?.baked,
+      objects:(props?.count||0)+(building?.count||0),
       image:pipeline?.info()??null};
   }
   function resize(){
@@ -279,7 +283,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     width=w;height=h;
     camera.aspect=width/height;
     rig.fov=camera.aspect<.82?(studio?53:57):studio?39:45;
-    camera.fov=!studio&&nav?.mode==='view'?nav.selection.fov:rig.fov;
+    camera.fov=rig.inside?camera.fov:nav?.selection?.fov||rig.fov;
     camera.updateProjectionMatrix();
     liveScale=0;invalidate();
   }
@@ -334,9 +338,10 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     lastTime=now;
     let again=false;
     try{
-      const changed=rig.tick(dt,now);
-      const gesture=now<gestureUntil||!!rig.animation||rig.moving;
       const animate=!reduced()&&settings.animate!==false;
+      const changedRig=rig.tick(dt,now);
+      const changed=nav.follow?.()||changedRig||animate&&nav.ride?.(dt);
+      const gesture=now<gestureUntil||!!rig.animation||rig.moving;
       if(animate)activeSeconds+=dt;
       let moving=false;
       if(model.fleet){
@@ -421,7 +426,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     settings={...settings,...changes};
     traffic=rows;
     model.update(rows,settings);
-    model.section(nav.level,nav.roof,rig.walk);
+    model.section(nav.level,nav.roof,rig.walk&&!rig.inside);
     applyLight();
     pipeline?.cambia();
     if(nav.item)nav.item=nav.findTrain(nav.item);

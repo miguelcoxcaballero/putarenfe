@@ -178,12 +178,14 @@ function escalator(b,r,layout){
   const w=r.w,d=r.d;
   const n=mech?clamp(Math.round(w/1.843),1,4):1;
   const width=w/n;
-  if(mech&&b.hasModel?.('escalera-mecanica')&&Math.abs(height)>=1.71){
-    const lanes=clamp(Math.floor((w+.127)/1.536),1,5),pitch=w/lanes;
+  const asset=r.ramp?'rampa-mecanica':'escalera-mecanica';
+  const profile=b.inclines?.get(r);
+  if(mech&&b.hasModel?.(asset)&&profile){
+    const {lanes,pitch,width:laneWidth}=profile;
     for(let i=0;i<lanes;i++){
       const x=(i-(lanes-1)*.5)*pitch;
-      b.place('escalera-mecanica',x,Math.min(0,height),0,height>0?pi:0,
-        {alto:Math.abs(height),largo:d,ancho:clamp((pitch-.04)/1.58,.69,1.17),sube:i%2===0});
+      b.place(asset,x,Math.min(0,height),0,height>0?pi:0,
+        {alto:Math.abs(height),largo:d,ancho:laneWidth,sube:i%2===0});
       b.contact(x,Math.min(0,height)+.003,height>0?-d*.321:d*.321,pitch*1.61,d*.516,.59);
     }
     return;
@@ -199,7 +201,7 @@ function escalator(b,r,layout){
     const walkway=width-(mech?.338:.172);
     const mat=mech?0x687179:0xc2b7a3;
     b.box(x,mid-.252,0,width-.068,.484,k+.271,mat,mech?'aluminium':'paint',0,-theta);
-    if(mech&&run>Math.abs(height)*2.621){
+    if(mech&&(r.ramp||run>Math.abs(height)*2.621)){
       b.box(x,mid+.046,0,walkway,.096,k+.012,0x525a5c,'steel',0,-theta);
       const n=b.detailed?Math.max(1,Math.floor(run/.411)):8;
       for(let j=0;j<n;j++){
@@ -452,10 +454,15 @@ function taxi(b,w,d,r){
   const width=Math.max(2.431,w),bus=r.kind==='bus';
   b.floor(0,.023,0,width,d,0x777c7d,'paint');
   const label=bus?'BUS':'TAXI';
-  centers(-width*.5,width*.5,bus?7.53:5.48,(x,step)=>{
+  const asset=b.cityCode==='bcn'?'taxi-barcelona':b.cityCode==='mad'?'taxi-madrid':null;
+  centers(-width*.5,width*.5,bus?7.53:5.48,(x,step,i,n)=>{
     b.floorLabel(x,.036,0,Math.min(step*.73,4.54),Math.min(d*.423,1.28),label,
       {bg:'#62696c',fg:'#fae29c',fontSize:.661});
     b.floor(x-step*.498,.035,0,.14,d,0xefe484,'paint');
+    if(!bus&&asset&&step>4.83&&d>=2.122&&(n===1||i%4!==1)){
+      const z=d>4.4?-d*.5+1.54:0;
+      b.place?.(asset,x,.049,z+(i%2?.052:-.033),-pi*.5+(i%3-1)*.025);
+    }
   });
   b.column(0,1.33,d*.5-.315,.066,2.651,steel);
   signBox(b,0,2.498,d*.5-.315,1.232,.451,bus?'Autobús':'Taxi',0,sign);
@@ -492,15 +499,16 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
   const random=seeded(layout.id+level.id);
   // The ten surveyed buildings can include their own furnishings. Complete
   // the public services left to the viewer, without rebuilding a whole hall.
-  const manual=extra.props?.manual,code=String(layout.id);
-  const skip={gate:'torno-paso',check:'escaner-equipajes',ticket:'expendedora-tenfe',
+  const manual=extra.props?.manualByLevel?.get(level.id)??extra.props?.manual,code=String(layout.id);
+  const skip={gate:'torno-paso',check:'escaner-equipajes',ticket:'expendedora-tenfe',info:'mostrador-info',
     escalator:'escalera-mecanica',lift:'ascensor'};
   for(const f of level.features){
+    const automatic=code==='60000'&&(['garden','gate','lift','check','taxi'].includes(f.kind)||f.ramp);
+    if(!automatic&&manual?.has(f.ramp?'rampa-mecanica':skip[f.kind]))continue;
     if(baked){
-      if(!['stairs','escalator','lift','check','ticket','gate'].includes(f.kind))continue;
-      if(manual?.has(skip[f.kind]))continue;
+      if(!automatic&&!['stairs','escalator','lift','check','ticket','gate'].includes(f.kind)&&
+        !(code==='60000'&&f.kind==='info'))continue;
       if(code==='71801'&&['stairs','lift'].includes(f.kind))continue;
-      if(code==='60000'&&['stairs','lift'].includes(f.kind)&&manual?.has('escalera-mecanica'))continue;
     }
     if(f.kind==='garden'){
       if(!extra.jardinTropical?.(b,f))tropicalGarden(b,f);

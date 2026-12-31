@@ -26,6 +26,7 @@ const f32=new Float32Array(1),i32=new Int32Array(f32.buffer);
 // ---------------------------------------------------------------------------
 export class Sondas{
   constructor(f){
+    this.provisional=!!f.crudo;
     const c=this.cab=f.cab,{nx,nz}=c,nh=c.alturas.length,n=nx*nz*nh;
     this.nx=nx;this.nz=nz;this.nh=nh;this.origen=c.origen;this.paso=[].concat(c.paso,c.paso).slice(0,2);
     const lee=k=>{
@@ -74,13 +75,14 @@ export class Sondas{
       return {id,y:l.map(v=>v[0]),i:l.map(v=>v[1])};
     }).sort((a,b)=>a.y[0]-b.y[0]).slice(0,8);
   }
-  // Textura 3D con la mezcla de día y artificial de ahora mismo: siete rebanadas por
-  // altura (seis caras y la dirección dominante). Se rehace al cambiar la luz.
+  // Siete capas por altura (seis caras y la dirección dominante). Una textura
+  // 2D por capas permite interpolación horizontal por hardware y conserva el
+  // corte vertical de cada planta, también en implementaciones antiguas de Dawn.
   textura(){
     if(this.tex)return this.tex;
-    const {nx,nz,nh}=this,D=nh*CAPAS,t=this.tex=new T.Texture();
+    const {nx,nz,nh}=this,D=nh*CAPAS;
     this.datos=new Uint16Array(nx*nz*D*4);
-    t.isData3DTexture=true;t.image={data:this.datos,width:nx,height:nz,depth:D};
+    const t=this.tex=new T.DataArrayTexture(this.datos,nx,nz,D);
     t.format=T.RGBAFormat;t.type=T.HalfFloatType;t.magFilter=t.minFilter=T.LinearFilter;
     t.wrapS=t.wrapT=t.wrapR=T.ClampToEdgeWrapping;t.generateMipmaps=false;t.flipY=false;t.unpackAlignment=1;
     return t;
@@ -92,7 +94,11 @@ export class Sondas{
       const s=h*w+i,p=peso[s];let t=1e-6;
       for(let k=0;k<6;k++){
         const c=orden[k],o=((h*CAPAS+c)*w+i)*4,e=(s*6+k)*3;
-        for(let j=0;j<3;j++){v[j]=dia[e+j]*kd[j]+art[e+j]*ka[j];datos[o+j]=media16(v[j]*p)}
+        for(let j=0;j<3;j++){
+          const a=art[e+j]*ka[j];
+          v[j]=dia[e+j]*kd[j]+(this.provisional?.21+kd[j]*1.49+a/(1+a*.35):a);
+          datos[o+j]=media16(v[j]*p);
+        }
         datos[o+3]=media16(p);t+=L[c]=lum(v);
       }
       // Dirección dominante (contraste entre caras opuestas): da relieve a la sombra.
@@ -168,21 +174,21 @@ export class Luz{
     this.entorno.onObjectUpdate(({material},yo)=>{yo.value=material?._p?.zona?.pm?.texture||this.texEntorno});
     this.clave='';this.kArt=1;
   }
-  async abre(base,signal){
+  async abre(base,signal,ruta=a=>new URL(a,base).href){
     const f=this.ficha;
-    const s=f.sondas===null?null:await trae(new URL(typeof f.sondas==='string'?f.sondas:f.sondas?.archivo||'sondas.bin',base).href,'TFS1',signal).catch(e=>{if(signal?.aborted)throw e;return null});
+    const s=!f.sondas?null:await trae(ruta(typeof f.sondas==='string'?f.sondas:f.sondas?.archivo||'sondas.bin'),'TFS1',signal).catch(e=>{if(signal?.aborted)throw e;return null});
     if(s)this.pon(new Sondas(s));
     const lado=this.nivel>1?1024:512;
     this.zonas=(f.reflejos||[]).map((d,i)=>new Zona(d,i));
     await Promise.all(this.zonas.map(async z=>{
-      const d=z.d,uno=a=>a?pixeles(new URL(a,base).href,lado,signal).catch(()=>null):null;
+      const d=z.d,uno=a=>a?pixeles(ruta(a),lado,signal).catch(()=>null):null;
       [z.dia,z.art]=await Promise.all([uno(d.archivo||d.archivo_dia),uno(d.archivo_art)]);
     }));
     this.zonas=this.zonas.filter(z=>z.dia||z.art);
   }
   get conReflejo(){return this.zonas.length>0||!!this.ajeno}
   pon(s){
-    this.sondas=s;this.tex3=S.texture3D(s.textura());
+    this.sondas=s;this.tex3=S.texture(s.textura());
     this.u.origen.value.set(s.origen[0],s.origen[1],s.paso[0],s.paso[1]);
     this.u.talla.value.set(s.nx,s.nz,s.nh*CAPAS,0);this.u.hay.value=1;
     this.mediana=s.medianaArt();
@@ -274,9 +280,9 @@ export class Luz{
     return v;
   }
   lector(p){
-    const {vec3,float,mix}=S,u=this.u,c=this.capa(p.y).toConst();
+    const {int,mix}=S,u=this.u,c=this.capa(p.y).toConst();
     const g=p.xz.sub(u.origen.xy).div(u.origen.zw).toConst(),q=g.add(.5).div(u.talla.xy).toConst();
-    const una=(h,k)=>this.tex3.sample(vec3(q,h.mul(CAPAS).add(k).add(.5).div(u.talla.z))).level(0);
+    const una=(h,k)=>this.tex3.sample(q).depth(int(h.mul(CAPAS).add(k))).level(0);
     const lee=k=>mix(una(c.x,k),una(c.y,k),c.z);
     // Fuera de la rejilla, a cielo abierto.
     const e=S.max(S.max(g.x.negate(),g.x.sub(u.talla.x.sub(1))),S.max(g.y.negate(),g.y.sub(u.talla.y.sub(1))));

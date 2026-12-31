@@ -1,0 +1,158 @@
+// Pruebas de integración en Chromium con la librería y las mallas reales.
+// Desde tools/trenes3d, node banco.mjs todos --pruebas
+const exigir = (si, texto) => { if (!si) throw new Error(texto); };
+const cerca = (a,b,eps=.002) => Number.isFinite(a) && Math.abs(a-b) <= eps;
+const vehiculosVisibles = tren => tren.children.filter(o => o.isInstancedMesh && o.visible && o.count);
+const serie = (tren, patron, tipo) => vehiculosVisibles(tren)
+  .filter(o => patron.test(o.name) && (!tipo || o.material.name === 'Tren '+tipo));
+const numeroInstancias = (tren,patron,tipo) => serie(tren,patron,tipo).reduce((s,o)=>s+o.count,0);
+const matriz = (o,i=0) => o?.instanceMatrix?.array.slice(i*16,i*16+16);
+const distintas = (a,b) => a.length===b.length && a.some((x,i)=>!cerca(x,b[i],1e-5));
+
+function validar(tren, vistas) {
+  let triangulos=0;
+  exigir(vehiculosVisibles(tren).length>0,'tren sin objetos visibles');
+  for(const o of vehiculosVisibles(tren)){
+    const g=o.geometry, a=g.attributes, n=a.position.count;
+    exigir(o.count<=o.instanceMatrix.count,'instancias fuera de rango en '+o.name);
+    exigir(o.instanceMatrix.array.subarray(0,o.count*16).every(Number.isFinite),'transformación no finita en '+o.name);
+    exigir(o.boundingSphere.radius>0 && Number.isFinite(o.boundingSphere.radius),'esfera de recorte inválida de '+o.name);
+    exigir(o.material?.isMaterial,'sin material de '+o.name);
+    triangulos+=g.index.count*o.count/3;
+    if(vistas.has(g))continue;
+    vistas.add(g);
+    exigir(n>0&&n===a.normal.count && n===a.color.count,'atributos desiguales en '+o.name);
+    exigir(a.position.array.every(Number.isFinite) && a.normal.array.every(Number.isFinite),'vértice no finito en '+o.name);
+    exigir(g.index.count%3===0 && g.index.array.every(x=>x<n),'índices fuera de rango en '+o.name);
+    if(o.material.map)exigir(a.uv?.count===n && a.uv.array.every(v=>Number.isFinite(v)&&v>=0&&v<=1),'UV en '+o.name);
+  }
+  return triangulos;
+}
+
+function puertas(tren,vistas) {
+  const d=tren.userData, puertas=d.posicionesPuertas('derecho'), otras=d.posicionesPuertas('izquierdo');
+  exigir(puertas.length>0&&otras.length>0,'faltan accesos a la composición');
+  for(const p of [puertas,otras])for(const [i,q] of p.entries()){
+    exigir(q.z>0&&q.z<d.length&&q.ancho>.40&&q.y>=.45,'puerta fuera de caja');
+    exigir(!i||p[i-1].z<q.z,'puertas duplicadas o desordenadas');
+  }
+  const origenes=new Map();
+  let z=0;
+  for(const coche of d.ficha.formacion){
+    const v=d.ficha.vehiculos.find(t=>t.id===coche.vehiculo);
+    if(!origenes.has(v.id))origenes.set(v.id,[]);
+    origenes.get(v.id).push(z+(coche.girado?v.largo:0));
+    z+=v.largo+(coche.hueco??d.ficha.separacion);
+  }
+  const desplazamiento=(hoja,i)=>Math.abs(matriz(hoja,i)[14]-origenes.get(hoja.name.split('~')[0])[i]);
+  d.puertas('derecho',1);
+  validar(tren,vistas);
+  const hojas=serie(tren,/~puerta/,'carroceria');
+  exigir(hojas.length>0,'puerta sin animación');
+  let apertura=0;
+  for(const hoja of hojas){
+    for(let i=0;i<hoja.count;i++){
+      const m=matriz(hoja,i);
+      const lado=(hoja.name.split(' ')[0].endsWith('d')?1:-1)*Math.sign(m[0]);
+      const sentido=lado===1;
+      if(sentido){
+        exigir(desplazamiento(hoja,i)>.17,'la hoja derecha no se aparta');
+        apertura++;
+      }else exigir(desplazamiento(hoja,i)<.001,'la hoja izquierda se abre a la vez');
+    }
+  }
+  exigir(apertura>=1,'no se abrió ninguna puerta derecha');
+  d.puertas('ambos',2);
+  for(const hoja of hojas)for(let i=0;i<hoja.count;i++)exigir(desplazamiento(hoja,i)>.17,'apertura parcial inesperada');
+  d.puertas('ambos',0);
+  exigir(!serie(tren,/~puerta/).length,'hoja suelta tras el cierre');
+  return puertas.length;
+}
+
+function mecanismos(tren,vistas) {
+  const d=tren.userData, pantos=d.posicionesPantos();
+  const elevado=()=>Math.max(...serie(tren,/mesilla/).flatMap(o=>Array.from({length:o.count},(_,i)=>matriz(o,i)[13])));
+  if(pantos.length){
+    exigir(pantos.every(p=>p.z>0&&p.z<d.length&&p.y>2.7&&p.y<4.6),'posición de pantógrafo errónea');
+    exigir(pantos.some(p=>p.activo),'ningún pantógrafo seleccionado');
+    exigir(cerca(elevado(),5.12,.035),'mesilla a altura imprevista '+elevado());
+    d.pantografo(0);
+    exigir(elevado()<5,'no se repliega el pantógrafo');
+    d.pantografo(.35);validar(tren,vistas);d.pantografo(1);
+  }
+  const ruedas=serie(tren,/^(eje|semieje)/,'metal');
+  exigir(ruedas.length>0,'faltan ejes');
+  const eje=ruedas[0], inicio=matriz(eje);
+  d.tick(.12,{distancia:-.16,velocidad:-1.333,lluvia:true,minuto:1103});
+  exigir(distintas(matriz(eje),inicio),'no giran las ruedas');
+  d.tick(.12,{distancia:.16,velocidad:1.333,lluvia:true,minuto:111});
+  exigir(!distintas(matriz(eje),inicio),'el giro no vuelve a su origen');
+  const brazos=serie(tren,/~limpia/);
+  exigir(brazos.length>0,'falta limpiaparabrisas');
+  const a=matriz(brazos[0]); d.limpiar(.82);
+  exigir(distintas(a,matriz(brazos[0])),'no barre el limpiaparabrisas');
+  const foco=serie(tren,/./,'faro')[0];
+  exigir(foco?.material.emissiveIntensity>0,'faltan luces de cabeza');
+  d.luces({cabeza:0,cola:0,interior:0});
+  exigir(foco.material.emissiveIntensity===0,'no se apagan los faros');
+  d.luces({cabeza:1,cola:1,interior:1});
+  validar(tren,vistas);
+  return pantos.length;
+}
+
+async function verificar({T,trenes},modelo){
+  const vistos=new Set(), guardados=[];
+  const poner=async op=>{ const g=await trenes.cargarTren({modelo,...op}); exigir(g?.isGroup,'falló la carga de '+modelo); guardados.push(g); return g; };
+  try{
+    const g=await poner({fecha:'2026-12-31',nivel:'cerca',calidad:2});
+    const d=g.userData, ficha=d.ficha;
+    exigir(cerca(d.length,ficha.largo_total),'longitud '+d.length+' ≠ '+ficha.largo_total);
+    exigir(ficha.formacion.length===d.count,'composición distinta de la ficha');
+    for(const cotejo of ficha.exactitud)exigir(Math.abs(cotejo.diferencia)<.006,'dimensión '+cotejo.que+' desajustada '+cotejo.diferencia);
+    const cercaTotal=validar(g,vistos);
+    const entradas=puertas(g,vistos), pantos=mecanismos(g,vistos);
+    const ejes=numeroInstancias(g,/^(eje|semieje)/,'metal');
+    if(ficha.ejes)exigir(ejes===ficha.ejes,'se esperaban '+ficha.ejes+' ejes y hay '+ejes);
+    exigir(numeroInstancias(g,/^fuelle /,'mate')===d.count-1,'cantidad de fuelles');
+    const op={fecha:'2027-01-01',calidad:1,ancho:1435};
+    const m=await poner(op), md=m.userData;
+    exigir(md.trackGauge===1435,'no se adapta a la vía');
+    if(ficha.libreas.some(l=>l.endsWith('-nueva'))){
+      exigir(d.livery.endsWith('antigua'),'librea de 2026 incorrecta');
+      exigir(md.livery.endsWith('nueva'),'librea de 2027 incorrecta');
+    }else exigir(d.livery===md.livery,'cambio inesperado de pintura');
+    const camara=new T.PerspectiveCamera(50,1,.05,1500);
+    camara.position.set(-5.4,1.7,-3.04);
+    md.actualizar(camara);
+    validar(m,vistos);
+    camara.position.set(-70,4,md.length*.5);
+    md.actualizar(camara);
+    const medio=validar(m,vistos);
+    camara.position.set(-419,4,md.length*.5);
+    md.actualizar(camara);
+    const lejano=validar(m,vistos);
+    exigir(lejano<medio&&medio<cercaTotal,'los niveles de detalle no reducen geometría');
+    if(ficha.acoplable!==false){
+      const doble=trenes.crearTren({modelo,...op,coches:d.count*2,nivel:'cerca'});
+      exigir(doble,'no se creó la composición desde caché');guardados.push(doble);
+      exigir(doble.userData.count===2*d.count,'composición múltiple truncada');
+      exigir(numeroInstancias(doble,/^fuelle /,'mate')===2*(d.count-1),'fuelles duplicados en el acople');
+      exigir(numeroInstancias(doble,/^(eje|semieje)/,'metal')===2*ejes,'ejes duplicados o ausentes al acoplar');
+      validar(doble,vistos);
+    }
+    const simple=await poner({fecha:'2026-01-01',calidad:0,coches:Math.max(2,d.count-1)});
+    validar(simple,vistos);
+    return {modelo,largo:+d.length.toFixed(3),coches:d.count,entradas,pantos,ejes,pinturas:ficha.libreas.length,cerca:cercaTotal,medio,lejano};
+  }finally{for(const g of guardados){ g.userData.dispose();g.userData.dispose(); exigir(!vehiculosVisibles(g).length,'recursos activos tras liberar'); }}
+}
+export async function comprobar(banco,lista){
+  const indice=await banco.trenes.listo;
+  const ids=lista.includes('todos')?Object.keys(indice):lista;
+  exigir(ids.length,'sin trenes para verificar');
+  const resultados=[];
+  for(const modelo of ids){
+    try{resultados.push(await verificar(banco,modelo));}
+    catch(e){resultados.push({modelo,error:e.message});console.error(e.stack||e);}
+  }
+  return resultados;
+}

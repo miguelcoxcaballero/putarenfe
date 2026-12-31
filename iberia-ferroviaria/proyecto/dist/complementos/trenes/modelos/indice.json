@@ -13,5 +13,41 @@
    "ave-antigua",
    "ave-nueva"
   ]
+ },
+ "s112": {
+  "alias": [
+   "s112",
+   "112",
+   "102",
+   "s102",
+   "pato"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "ave-antigua",
+   "ave-nueva"
+  ]
+ },
+ "s130": {
+  "alias": [
+   "s130",
+   "130"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "alvia-antigua",
+   "intercity-nueva",
+   "intercity-antigua",
+   "euromed-antigua",
+   "ave-nueva"
+  ]
  }
 }

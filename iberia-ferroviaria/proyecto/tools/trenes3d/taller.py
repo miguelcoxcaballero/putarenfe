@@ -255,7 +255,12 @@ class Vehiculo:
                     if self.medio:
                         M.cilindro(p + nn * .022, p + nn * .026, r, luz, 8)
                         continue
-                    M.añadir(optica(p - d * r * .35, d, r, luz))
+                    # El borde superior del aro también debe quedar detrás del
+                    # cristal de un faro a ras de un capó muy tendido.
+                    oblicuo = max(.01, min(1., float(np.dot(d,nn))))
+                    saliente = r * 1.105 * np.sqrt(1.-oblicuo**2) + .016 * oblicuo
+                    margen = max(0., saliente + .006 - .018 - oblicuo * r * .35)
+                    M.añadir(optica(p - d * r * .35 - nn * margen, d, r, luz))
         self.malla.añadir(M)
 
     def rejilla(self, contorno_caja, vista='lateral', laminas=8, lados='ambos', hondo=.035, a_lo_largo=True, mat='gris_oscuro', orden=7):

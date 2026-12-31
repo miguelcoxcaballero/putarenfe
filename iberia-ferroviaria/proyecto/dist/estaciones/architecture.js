@@ -57,13 +57,15 @@ function levelObject(layout,level,look,options,traffic,extra){
     }
   }
   if(!pack?.base)surveyedRooms(base,layout,level);
-  if(!pack?.services||extra.props)fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);
+  if(!pack?.services||extra.props||layout.id==='60000')
+    fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);
   const serviceLayer=services.finish();
   if(pack?.services&&serviceLayer.children.length)pack.services.add(serviceLayer);
   const groups={base:pack?.base||base.finish(),cover:pack?.cover||cover.finish(),
     rails:pack?.rails||rails.finish(),services:pack?.services||serviceLayer};
+  for(const [name,branch] of Object.entries(pack?.additions||{}))groups[name].add(branch);
   // Baked light maps already contain the indirect illumination of the level.
-  const lighting=pack?{target:new T.Group(),obstacles:pack.obstacles,day(){}}:
+  const lighting=pack?.base||pack?.rails?{target:new T.Group(),obstacles:pack.obstacles,day(){}}:
     floorLighting(layout,level,look,groups);
   container.add(...Object.values(groups),lighting.target);
   const row={level,container,...groups,lighting,pack};
@@ -82,7 +84,8 @@ export function stationModel(layout,look,options,traffic,extra={}){
   extra.building?.update(traffic,options);
   const decks=new Map(levels.filter(row=>row.deck).map(row=>[row.level.id,row.deck]));
   const benches=extra.props?.benches??extra.building?.benches;
-  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches});
+  const inclines=extra.props?.inclines;
+  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines});
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);
   let context=null,trees=null,contextOn=false,closed=false,started=false;
   const urbanController=new AbortController();
@@ -106,7 +109,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
     }
   }
   return {
-    group,levels,fleet,crowd,table,building:extra.building,
+    group,levels,fleet,crowd,table,building:extra.building,inclines,
     get city(){return context},
     context(show){contextOn=show;if(show)loadContext();if(context)context.visible=show;if(trees)trees.visible=show},
     daylight(amount,sun){

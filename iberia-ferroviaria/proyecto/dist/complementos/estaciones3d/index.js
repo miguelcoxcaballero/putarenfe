@@ -13,10 +13,12 @@ import {trae,geometria,copias,reales,posiciones} from './lector.js';
 import {TallerMateriales,raiz} from './materiales.js';
 import {Luz,LuzSondas,Sondas} from './luz.js';
 import {sondea} from './sondeo.js';
+import {PARTES,nombres,capasDe,letreroDe} from './capas.js';
+import {fusionar} from './lotes.js';
 
-const aqui=new URL('estaciones3d/modelos/',raiz),PARTES=['base','cover','rails','services'];
-const _v=new T.Vector3(),_m=new T.Matrix4(),_c=new T.Box3();
-const json=(u,signal)=>fetch(u,{signal}).then(r=>r.ok?r.json():null);
+const aqui=new URL('estaciones3d/modelos/',raiz);
+const _v=new T.Vector3(),_c=new T.Box3();
+const json=(u,signal,cache='default')=>fetch(u,{signal,cache}).then(r=>r.ok?r.json():null);
 let catalogo=null,indice=null;
 export const materialesComunes=()=>catalogo||=json(new URL('estaciones3d/materiales.json',raiz).href).then(c=>{
   if(!c)throw Error('Falta materiales.json');
@@ -24,25 +26,35 @@ export const materialesComunes=()=>catalogo||=json(new URL('estaciones3d/materia
   return c;
 }).catch(e=>{catalogo=null;throw e});
 // Lista de modelos publicados: evita preguntar por estaciones que no lo tienen.
-const disponibles=()=>indice||=json(new URL('indice.json',aqui).href).catch(()=>null);
+const versiones=new Map();
+const disponibles=()=>indice||=json(new URL('indice.json',aqui).href,undefined,'no-cache')
+  .catch(()=>null).finally(()=>{indice=null});
 
 const codigoDe=l=>String(l?.modelo3d||l?.code||l?.codes?.[0]||l?.id||'');
 export async function hayEstacion3d(layout){
   const i=await disponibles(),c=[codigoDe(layout),...(layout?.codes||[]).map(String),String(layout?.id||'')];
-  return i?.estaciones?c.find(q=>i.estaciones[q])||null:null;
+  const id=c.find(q=>i?.estaciones?.[q]);
+  if(!id)return null;
+  versiones.set(id,String(i.estaciones[id].sha256??'').slice(0,16));
+  return id;
 }
 
 export async function cargarEstacion3d({layout=null,look=null,date=null,minute=720,signal,codigo=null,base=null,nivel=null,objetos=null}={}){
   const cual=codigo||(base?'x':await hayEstacion3d(layout));
   if(!cual)return null;
   const dir=base?new URL(base,location.href):new URL(cual+'/',aqui);
+  const version=base?null:versiones.get(cual);
+  const ruta=f=>{const u=new URL(f,dir);if(version)u.searchParams.set('v',version);return u.href};
+  let e;
   try{
-    const [ficha,geo,mat]=await Promise.all([json(new URL('ficha.json',dir).href,signal),trae(new URL('geo.bin',dir).href,'TFE1',signal),materialesComunes()]);
-    const e=new Estacion3d({layout,look,date,minute,signal,dir,ficha:ficha||{},geo,catalogo:{...mat,...geo.cab.materiales,...ficha?.materiales},nivel,objetos});
+    const [ficha,geo,mat]=await Promise.all([json(ruta('ficha.json'),signal),trae(ruta('geo.bin'),'TFE1',signal),materialesComunes()]);
+    if(signal?.aborted)return null;
+    e=new Estacion3d({layout,look,date,minute,signal,dir,ruta,ficha:ficha||{},geo,catalogo:{...mat,...geo.cab.materiales,...ficha?.materiales},nivel,objetos});
     await e.monta(signal);
     if(signal?.aborted){e.dispose();return null}
     return e;
   }catch(error){
+    e?.dispose();
     if(!signal?.aborted)console.warn('La estación 3D '+cual+' no se ha podido abrir; sigue la vista básica.',error?.stack||error);
     return null;
   }
@@ -62,7 +74,7 @@ class Estacion3d{
     this.mapas=await Promise.all(l.map(async(d,i)=>{
       const una=async a=>{
         if(!a)return null;
-        const r=await fetch(new URL(a,this.dir).href,{signal});if(!r.ok)return null;
+        const r=await fetch(this.ruta(a),{signal});if(!r.ok)return null;
         const op={imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'};
         let im=await createImageBitmap(await r.blob(),op);
         if(!alto&&im.width>1024){const q=await createImageBitmap(im,{resizeWidth:1024,resizeHeight:1024,resizeQuality:'medium',premultiplyAlpha:'none',colorSpaceConversion:'none'});im.close();im=q}
@@ -78,10 +90,13 @@ class Estacion3d{
   async monta(signal){
     const {geo:f,layout}=this,cab=f.cab;
     const luz=this.iluminacion=new Luz({ficha:this.hoja,nivel:this.calidad});
-    await Promise.all([this.laminas(signal),luz.abre(this.dir,signal)]);
+    await Promise.all([this.laminas(signal),luz.abre(this.dir,signal,this.ruta)]);
+    if(signal?.aborted)return;
     if(!luz.sondas&&this.geo.cab.mallas.length){             // aún sin hornear: se calcula una luz gruesa aquí
       const t=performance.now(),niv=layout?.levels?.map(l=>({id:l.id,y:l.y}))||[{id:cab.mallas[0].nivel,y:0}];
-      const q=await sondea({geo:f,catalogo:this.catalogo,niveles:niv,signal,rayos:this.calidad>1?48:28}).catch(e=>{console.warn('Sin luz aproximada:',e);return null});
+      const q=await sondea({geo:f,catalogo:this.catalogo,niveles:niv,signal,
+        rayos:this.calidad>1?38:18,tope:this.calidad>1?2.6e6:1.55e6,
+        pasoMinimo:this.calidad>1?4.7:7.7}).catch(e=>{console.warn('Sin luz aproximada:',e);return null});
       if(signal?.aborted)return;
       if(q)luz.pon(new Sondas(q));
       this.sondeo={ms:Math.round(performance.now()-t),focos:q?.focos,cubo:q?.cubo};
@@ -89,57 +104,89 @@ class Estacion3d{
     luz.dia({});
     const taller=this.taller=new TallerMateriales({catalogo:this.catalogo,look:this.look,luz,nivel:this.calidad});
     const niveles=layout?.levels?.map(l=>({id:l.id,y:l.y}))||[...new Set(cab.mallas.map(m=>m.nivel))].map(id=>({id,y:0}));
-    const hay=this.sustituye=Object.fromEntries(PARTES.map(p=>[p,this.hoja.sustituye?.[p]??(cab.mallas.some(m=>m.parte===p)||p==='services'&&!!cab.objetos?.length)]));
+    const partes=capasDe(cab,this.hoja,niveles);
+    this.sustituye=Object.fromEntries(PARTES.map(p=>[p,[...partes.values()].every(s=>s.has(p))]));
+    this.primero=[];
+    function grupo(fila,p){
+      p=PARTES.includes(p)?p:'base';
+      if(fila[p])return fila[p];
+      const adicionales=!partes.get(fila.id)?.has(p);
+      const lista=adicionales?fila.additions:fila;
+      if(lista[p])return lista[p];
+      const g=lista[p]=new T.Group();
+      g.name=nombres[p]+' · '+fila.id;
+      g.userData.nivel=fila.id;
+      if(p==='cover'&&!adicionales)tapaConSombra(g);
+      return g;
+    }
+    const capa=(fila,p)=>{
+      const g=grupo(fila,p);
+      if(!this.primero.includes(g))this.primero.push(g);
+      return g;
+    };
     for(const n of niveles){
-      const fila={id:n.id,y:n.y,obstacles:[]};
-      for(const p of PARTES)if(hay[p]){const g=fila[p]=new T.Group();g.name=({base:'Suelo y estructura',cover:'Fachadas y cubiertas',rails:'Vías y andenes',services:'Servicios'})[p]+' · '+n.id}
-      if(fila.cover)tapaConSombra(fila.cover);
-      this.levels.push(fila);this.niveles.set(n.id,fila);
+      const fila={id:String(n.id),y:n.y,obstacles:[],additions:{}};
+      for(const p of PARTES)if(partes.get(fila.id).has(p))capa(fila,p);
+      this.levels.push(fila);this.niveles.set(fila.id,fila);
+    }
+    if(cab.objetos?.length||cab.moviles?.length||cab.mallas.some(m=>letreroDe(m))){
+      const mod=this.objetos||await import(new URL('objetos/index.js',raiz).href).catch(e=>{console.warn('Sin objetos 3D:',e);return null});
+      if(mod?.crearObjetos){
+        this.cosas=mod.crearObjetos({taller,luz,look:this.look,layout,date:this.date,minute:this.minute,calidad:this.calidad});
+      }
     }
     this.moviles=new Map();
     let i=0;
     for(const m of cab.mallas){
-      const fila=this.niveles.get(m.nivel)||this.levels[0],g=fila[m.parte]||fila.base;if(!g)continue;
+      const fila=this.niveles.get(String(m.nivel));
+      if(!fila)continue;
+      const g=capa(fila,m.parte);
       if(m.movil!=null&&m.movil>=0){(this.moviles.get(m.movil)||this.moviles.set(m.movil,[]).get(m.movil)).push([m,g]);continue}
       for(const q of this.pinta(m))g.add(q);
       if(m.copias&&m.parte==='base')this.obstaculos(m,fila);
       if(++i%40===0){await new Promise(r=>setTimeout(r));if(signal?.aborted)return}
     }
+    for(const g of this.primero)fusionar(g);
     for(const o of cab.obstaculos||this.hoja.obstaculos||[])this.niveles.get(o.nivel)?.obstacles.push({x:o.x,z:o.z,r:o.r,height:o.height??o.alto??2.5});
     // Objetos sueltos y lo que se mueve: van aparte y no frenan la entrada.
-    if(cab.objetos?.length||cab.moviles?.length){
-      const mod=this.objetos||await import(new URL('objetos/index.js',raiz).href).catch(e=>{console.warn('Sin objetos 3D:',e);return null});
-      if(mod?.crearObjetos){
-        this.cosas=mod.crearObjetos({taller,luz,look:this.look,layout,date:this.date,minute:this.minute,calidad:this.calidad});
-        const espera=[];
+    if(this.cosas){
+        const espera=[],listas=new Map();
         for(const o of cab.objetos||[]){
-          const fila=this.niveles.get(o.nivel)||this.levels[0],g=fila[o.parte]||fila.services||fila.base,p=reales(f,o.en,o.n*4),sitios=[];
+          const fila=this.niveles.get(String(o.nivel));
+          if(!fila)continue;
+          const g=capa(fila,o.parte||'services'),p=reales(f,o.en,o.n*4),sitios=[];
           for(let k=0;k<o.n;k++)sitios.push({x:p[k*4],y:p[k*4+1],z:p[k*4+2],giro:p[k*4+3]});
-          espera.push(this.cosas.colocar(g,[{id:o.id,variante:o.variante,datos:o.datos,sitios}]).then(r=>{for(const q of r?.obstaculos||[])fila.obstacles.push(q)}));
+          if(!listas.has(g))listas.set(g,[]);
+          listas.get(g).push({id:o.id,variante:o.variante,datos:o.datos,sitios});
+        }
+        for(const [g,lista] of listas){
+          const fila=this.niveles.get(g.userData.nivel);
+          espera.push(this.cosas.colocar(g,lista).then(r=>fila.obstacles.push(...r?.obstaculos||[])));
         }
         (cab.moviles||[]).forEach((d,k)=>{
-          const fila=this.niveles.get(d.nivel)||this.levels[0];
-          this.cosas.movil(d,{piezas:(this.moviles.get(k)||[]).map(([m,g])=>({malla:m,grupo:g,mallas:this.pinta(m)})),grupo:fila.services||fila.base||fila.rails});
+          const fila=this.niveles.get(String(d.nivel));
+          if(!fila)return;
+          this.cosas.movil(d,{piezas:(this.moviles.get(k)||[]).map(([m,g])=>({malla:m,grupo:g,mallas:this.pinta(m)})),grupo:capa(fila,'services')});
         });
         this.pendiente=Promise.allSettled(espera).then(()=>{this.look?.invalidate?.()});
         this.look?.pending?.push?.(this.pendiente);
-      }
     }
     this.geo=null;
-    // El primero que entre en una escena conecta el conjunto.
-    this.primero=this.levels.flatMap(l=>PARTES.map(p=>l[p])).filter(Boolean);
   }
   // Malla del fichero → una o varias mallas de Three (instancias troceadas por zonas).
   pinta(m){
     const f=this.geo,geo=geometria(f,m),r=this.taller.receta(m.material);
     const b=m.copias?null:geo.boundingBox,l=this.iluminacion;
     const lam=!m.copias&&m.lamina>=0?this.mapas[m.lamina]:null;
-    const hecho=(zona)=>this.taller.material({material:m.material,tinte:m.tinte,luz:lam?.dia||lam?.art?lam:null,zona,doble:m.doble,tinta:!!m.col,
+    const panel=letreroDe(m),centro=geo.boundingBox.getCenter(new T.Vector3());
+    const hecho=(zona)=>panel&&this.cosas?this.cosas.pantallas.material(panel,{...centro,datos:panel.pantalla||{}}):
+      this.taller.material({material:m.material,tinte:m.tinte,luz:lam?.dia||lam?.art?lam:null,zona,doble:m.doble,tinta:!!m.col,
       textura:m.textura,base:new URL('texturas/',this.dir)});
     const viste=(q,mat)=>{
       q.material=mat;q.name=m.nombre||m.material;q.matrixAutoUpdate=false;q.updateMatrix();
       const claro=r.clase==='vidrio'&&(r.transmite??0)>.3;
-      q.castShadow=m.sombra!==false&&!claro&&r.clase!=='emisor';q.receiveShadow=true;
+      q.userData.estatica=!m.copias&&!panel&&!(m.movil!=null&&m.movil>=0);
+      q.castShadow=m.sombra!==false&&!claro&&r.clase!=='emisor'&&!panel;q.receiveShadow=!panel;
       if(mat.userData.order)q.renderOrder=mat.userData.order;
       return q;
     };
@@ -150,7 +197,7 @@ class Estacion3d{
     const lista=copias(f,m),c0=geo.boundingBox.getCenter(new T.Vector3()),grupos=new Map();
     for(const M of lista){
       const p=c0.clone().applyMatrix4(M),z=l.zonaDe(p.x,p.y,p.z,m.nivel);
-      const k=(lista.length>6?Math.floor(p.x/70)+'/'+Math.floor(p.z/70):'')+'|'+(z?.id||'');
+      const k=(lista.length>8?Math.floor(p.x/128)+'/'+Math.floor(p.z/128):'')+'|'+(z?.id||'');
       (grupos.get(k)||grupos.set(k,{z,l:[]}).get(k)).l.push(M);
     }
     return [...grupos.values()].map(({z,l:ms})=>{

@@ -34,7 +34,7 @@ export function publishedDepartures(cat,id,day,minute,limit=60){
       const model=fromSchedule(row,cat);
       items.push({id:row.id,number:row.number,model,product:rowProduct(row,day),dep:entry.minute+period*1440,
         arrival:row.calls[entry.j+1]+period*1440,destination:shortName(row.to.name),station:entry.station.id,
-        local:row.local,reference:duration.date,delay:0});
+        line:row.local?row.product:'',origin:shortName(row.from.name),local:!!row.local,reference:duration.date,delay:0});
       if(items.length>=limit)break;
     }
     if(items.length>=limit)break;
@@ -63,7 +63,7 @@ export function serviceDepartures(sim,id,from=0,limit=160,withTomorrow=false){
             const number=departureNo(service,back,index);
             list.push({id,number,product:productName(STOCK[service.model],day),model:service.model,
               dep,arrival:start+call.arrival,station:call.id,delay:dayOffset?0:sim.byDuty.get(id)?.delay||0,
-              destination,service:service.id,day,ref:false});
+              destination,origin:cat.name(calls[0].requested,s),line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false});
           }
         }
       }

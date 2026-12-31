@@ -40,6 +40,21 @@ function platformNear(layout,t){
   return layout.platforms.find(p=>p.level===t.level&&p.tracks.includes(String(t.n)))||
     [...layout.platforms].filter(p=>p.level===t.level).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];
 }
+// These are calibrated photographic positions in the architectural packs.
+// In a model with a low ceiling a generic orbit can end up inside a column
+// or on the wrong side of a partition.
+const cameras={
+  '71801':{hall:'corredor',security:'control',facade:'paisos-catalans',platforms:'anden-7-8'},
+  '04040':{hall:'entre-escaleras',facade:'sur',platforms:'anden'}
+};
+const hints={hall:/^(vestibulo|nave|hall|vestibulo-central|corredor)$/,
+  security:/^(control|seguridad|filtro)$/,facade:/^(fachada|portada|fachada-principal|exterior)$/,
+  platforms:/^(anden|andenes|vias|anden-ave)$/};
+function surveyShot(id,views,name){
+  if(!views?.length||!hints[name])return null;
+  const key=cameras[id]?.[name];
+  return views.find(v=>v.id===key)||views.find(v=>hints[name].test(v.id));
+}
 
 // Intersect a room-aligned rectangular volume with the cursor ray. Selecting a
 // train at eye height must not depend on the ray eventually reaching the floor.
@@ -202,6 +217,9 @@ export class Navigation {
   walkHere(level,preferred){
     const {layout,rig,paths}=this,p=rig.pose;
     if(preferred||level!==this.level)return paths.start(level,preferred,p.yaw);
+    if(this.selection?.eye&&Math.abs(rig.camera.position.y-level.y-1.7)<2.06){
+      return paths.start(level,rig.camera.position,p.yaw);
+    }
     if(['exterior','facade','hall'].includes(this.mode)){
       const hall=localHall(layout);
       if(hall?.style==='atocha-historic'&&hall.level===level.id){
@@ -250,6 +268,15 @@ export class Navigation {
     }
     return q;
   }
+  ride(dt){
+    const {rig}=this;
+    if(!rig.walk||rig.moving||rig.animation)return false;
+    const next=this.paths.ride(this.level,rig.pose,dt);
+    if(!next)return false;
+    const p=this.walkDelta(next.x,next.z,rig.pose);
+    rig.pose.x=p.x;rig.pose.y=p.y;rig.pose.z=p.z;
+    rig.apply();return true;
+  }
   focus(name,detail={},instant=false) {
     const {layout,rig}=this;
     const hall=localHall(layout);
@@ -261,8 +288,14 @@ export class Navigation {
       else if(hall&&layout.tier==='plan')name='cut';
       else name=layout.tracks.length?'platforms':'exterior';
     }
-    if(name!=='view')rig.lens();
-    if(layout.byId.has(name)){
+    const survey=!detail.track&&!detail.train&&surveyShot(layout.id,this.model.building?.views,name);
+    if(name!=='view'&&!survey)rig.lens();
+    if(survey){
+      level=layout.byId.get(survey.level)||level;
+      rig.lens(survey.fov);
+      next=pose(survey.eye,survey.target);room=survey.name;
+      selection=survey;roof=survey.roof;
+    }else if(layout.byId.has(name)){
       level=layout.byId.get(name);room=level.name;
       next=this.floorPose(level);
       if(level.halls.every(r=>r.style==='sants-hotel')&&level.halls.length)roof=true;

@@ -112,6 +112,12 @@ def liberar(v, z, h, altura):
         return
     v.piel.recorte([(a,.12),(a+.08,altura-.08),(a+.16,altura),
                      (b-.16,altura),(b-.08,altura-.08),(b,.12)])
+    # Viga de apoyo detrás del faldón. Sin ella se vería el andén opuesto
+    # a través del forjado en los planos a ras de vía.
+    ancho = v.ancho-.45
+    v.malla.caja(0,altura+.053,(a+b)/2,ancho,.136,b-a-.164,'bajo')
+    if b-a>2.8 and v.cerca:
+        v.malla.caja(0,altura-.04,(a+b)/2,ancho-.45,.11,b-a-.40,'gris_oscuro')
 
 
 def bajos(v, z0, z1, y0=.38, y1=.92, rejas=(1,3), cajas=False, deposito=False):
@@ -288,3 +294,67 @@ def subestacion(v,z,sentido=-1,tipo='dsa350',base=None):
                   (-.13,base-.04,b+sentido*.44)],.021,'cable_rojo',7)
     v.malla.caja(.36,base+.034,b,.5,.082,.55,'gris_oscuro',bisel=.018)
     v.malla.cilindro((.36,base+.065,b),(.36,base+.14,b),.065,'aislador',8)
+
+
+def indicador(v,y,ancho=1.145,alto=.188,x=0.,color='#ffb344',apertura=True):
+    """Cajetín del indicador frontal y malla curva de los LED del servicio.
+
+    El mensaje y el número de línea se pintan en el navegador cuando llega
+    el servicio. Las coordenadas de la pantalla quedan medidas en el morro.
+    """
+    if v.lejano:
+        return
+    c=v.piel
+    if apertura:
+        c.abrir(rect(x-ancho*.5-.033,y-alto*.5-.024,x+ancho*.5+.033,y+alto*.5+.024,
+                     .044,4 if v.cerca else 2),'frontal',material='negro',hundido=.008,
+                canto='goma',orden=10,nombre='teleindicador de destino')
+    nx,ny=14,4
+    xs=np.linspace(x-ancho/2,x+ancho/2,nx+1)
+    ys=np.linspace(y-alto/2,y+alto/2,ny+1)
+    puntos=np.array([(xx,yy) for yy in ys for xx in xs])
+    uv=c.a_uv(np.stack([np.maximum(.00001,np.abs(puntos[:,0])),puntos[:,1]],-1),'frontal')
+    p=c.S(uv[:,0],uv[:,1])+c.normal(uv[:,0],uv[:,1])*.004
+    p[:,0]*=np.sign(puntos[:,0])
+    v.ficha.setdefault('destinos',[]).append(dict(nx=nx,ny=ny,p=p.round(5).ravel().tolist(),color=color,
+                                                  ancho=ancho,alto=alto,uso='servicio'))
+
+
+def escudo(v,puntos,material='gris_oscuro',orden=2.7):
+    """Inserto de fibra en el frontal, separado de las lunas y ópticas."""
+    if v.lejano:
+        return
+    v.piel.abrir(radios(puntos,5 if v.cerca else 2),'frontal',nombre='marco de fibra',
+                 material=material,canto='goma',hundido=.003,orden=orden)
+
+
+def acoplador(v,altura=1.014,hueco=.70,y0=.61,y1=1.495,z=.143):
+    """Acoplador a la vista en la abertura inferior del testero."""
+    c=v.piel
+    if v.lejano:
+        return
+    c.abrir(rect(-hueco,y0,hueco,y1,.166,5),'frontal',material='negro',canto='gris_oscuro',
+            hundido=.414 if v.cerca else 0,orden=8,nombre='hueco del acoplador')
+    if v.cerca:
+        v.malla.añadir(enganche_scharfenberg(z,altura,hasta=.875))
+        for s in (-1,1):
+            v.malla.caja(s*.316,altura+.042,z+.206,.102,.479,.14,'gris_bogie',bisel=.024)
+            v.malla.caja(s*.241,altura+.16,z+.09,.052,.095,.073,'amarillo',bisel=.012)
+            v.malla.caja(s*.203,altura+.386,z+.176,.386,.088,.232,'gris_oscuro',bisel=.027)
+            v.malla.tubo([(s*.153,altura-.144,z+.22),(s*.278,altura-.30,z+.36),
+                          (s*.436,altura-.31,z+.64)],.027,'cable',6)
+    else:
+        v.malla.caja(0,altura,z+.2,.51,.39,.5,'gris_bogie')
+
+
+def piso(v,a,b,ya,yb,ancho=1.15,guia=False):
+    """Rampa interior de transición entre plataformas a distinta cota."""
+    if v.lejano or b-a<.08:
+        return
+    v.malla.cuadro([(-ancho,ya,a),(-ancho,yb,b),(ancho,yb,b),(ancho,ya,a)],
+                    'tapizado:suelo',doble=True)
+    if v.cerca and guia:
+        for s in (-1,1):
+            x=s*(ancho-.095)
+            v.malla.tubo([(x,ya,a+.033),(x,ya+.89,a+.033),(x,yb+.89,b-.033),
+                          (x,yb,b-.033)],.019,'aluminio',7)

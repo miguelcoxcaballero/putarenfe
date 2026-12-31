@@ -11,6 +11,7 @@ import * as T from '../../estaciones/vendor/three.js';
 import {trae,geometria} from '../estaciones3d/lector.js';
 import {TallerMateriales,raiz} from '../estaciones3d/materiales.js';
 import {ANIMACIONES,Movil} from './animaciones.js';
+export {alzado} from './animaciones.js';
 import {Pantallas} from './pantallas.js';
 import {Paleta} from './paleta.js';
 

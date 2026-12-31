@@ -10,9 +10,10 @@ const elige=(r,l)=>l[floor(r()*l.length)];
 const rumbo=(a,b)=>atan2(b[0]-a[0],b[2]-a[2]);
 
 export class Conducta{
-  constructor(layout,vestuario,detalle,fleet,decks,benches){
+  constructor(layout,vestuario,detalle,fleet,decks,benches,inclines){
     this.layout=layout;this.v=vestuario;this.detalle=detalle;this.fleet=fleet;
     this.decks=decks;this.bancos=benches;this.ocupados=new Set();
+    this.inclines=inclines;
     this.r=seeded('viajeros-'+layout.id);this.gente=[];this.tren=[];
     for(const l of layout.levels){
       const ref={y:l.y,level:l,suelo:l.y+.012};
@@ -254,26 +255,31 @@ export class Conducta{
   mecanica(ref,f){
     const {r,v,layout}=this,to=layout.byId.get(String(f.to)),y0=ref.y,alto=(to?.y??y0+3.513)-y0;
     if(abs(alto)<.21)return;
-    const n=clamp(round(f.w/1.843),1,4),w=f.w/n,run=min(.966*f.d,max(f.d-2.161,f.d*.713)),liso=run>abs(alto)*2.621;
+    const perfil=this.inclines?.get(f);
+    const n=perfil?.lanes||clamp(round(f.w/1.843),1,4),w=f.w/n,run=min(.966*f.d,max(f.d-2.161,f.d*.713)),liso=f.ramp||!perfil&&run>abs(alto)*2.621;
     const L=(x,z,y)=>{const q=worldPoint(f,x,z);return [q.x,y,q.z]};
     const cuantos=this.detalle?3:1;
     for(let i=0;i<n;i++){
-      const x=(i-(n-1)/2)*w,sube=n===1?r()<.5:i%2===0,s=sube?1:-1;
-      const der=-s*max(0,w/2-.088-.40),px=x+der;       // pegado al pasamanos derecho
-      const yb=y0+.075,yt=y0+alto+.075,a=L(px,-run/2-.15,yb),b=L(px,run/2+.15,yt);
+      const x=(i-(n-1)/2)*w,sube=perfil?perfil.lane(x).dir*alto>0:n===1?r()<.5:i%2===0,s=sube?1:-1;
+      const der=-s*(perfil?perfil.width*.2:max(0,w/2-.088-.40)),px=x+der;
+      const yb=y0+.025,yt=y0+alto+.025,a=L(px,perfil?.start.z??-run/2-.15,yb),b=L(px,perfil?.end.z??run/2+.15,yt);
       const sal=(z,y,lv)=>{                              // hasta dónde se puede andar en cada extremo
         for(const d of [7,5,3.5,2.2]){const q=L(px+(r()-.5)*2,z+sign(z)*d,y);if(!lv||this.libre(lv,q[0],q[2],.2)&&this.suelo(lv,q[0],q[2],-.1))return q}
         return L(px,z+sign(z)*1.7,y)};
       const A=sal(-f.d/2,ref.suelo,ref.level),B=sal(f.d/2,y0+alto+.012,to);
-      const seg=hypot(run,alto)/.55,T=seg+22+r()*8;
+      const seg=perfil?perfil.length/.5:hypot(run,alto)/.55,T=seg+22+r()*8;
       for(let k=0;k<cuantos;k++){
         const p=v.persona(r,{vale:x=>!x.lento}),g=new Guion();
         const [o,d,O,D]=sube?[a,b,A,B]:[b,a,B,A];
         g.anda([O,o],1.1,p.maleta?'andarMaleta':'pasear',{entra:1});
-        const sub=(q,h)=>[q[0],q[1]+h,q[2]];
-        g.monta(sub(o,liso?.045:.02),sub(d,liso?.045:.02),seg,p.maleta?'esperarMaleta':'escalera',{});
+        const curva=perfil?(t,E)=>{
+          const fase=(sube===(alto>0)?t:1-t)*perfil.length;
+          const u=perfil.sample(fase),q=worldPoint(f,px,u.z);
+          E.x=q.x;E.z=q.z;E.y=u.y+(liso?.012:.038);
+        }:null;
+        g.monta(o,d,seg,p.maleta?'esperarMaleta':'escalera',{curva});
         g.anda([d,D],1.2,p.maleta?'andarMaleta':'andar',{sale:1});
-        if(g.T>T*1)g.T=g.T;g.cerrar(T);
+        g.cerrar(T);
         this.alta(ref,p,g,{desfase:g.T*(k+.25*r())/cuantos,umbral:k*.3});
         p.baja=min(0,alto);
       }

@@ -1,5 +1,6 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
+import {Batch} from './geometry.js';
 import {servesPassengers,trackGauge,trackWidths,canStand,departureAt} from './layout.js';
 import {approach,dwellTime} from './replay.js';
 
@@ -81,6 +82,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
 // Unit geometry, PBR finishes and atlases belong to the station's shared Look.
 function freeTrain(group,look) {
   if(group.userData.addon){
+    if(group.userData.grounding)freeTrain(group.userData.grounding,look);
     group.removeFromParent();
     group.userData.dispose?.();
     return;
@@ -92,6 +94,19 @@ function freeTrain(group,look) {
   });
   group.removeFromParent();
   group.clear();
+}
+
+// A broad, soft contact band keeps the bogies grounded below canopies and
+// in the battery-saving mode, where the direct sun shadow is unavailable.
+function trainShadow(look,item,length){
+  const b=new Batch(look,'Contacto del material rodante');
+  const count=Math.max(1,item.stock.count||Math.round(length/21)),pitch=length/count;
+  for(let i=0;i<count;i++){
+    const z=(i+.5)*pitch;
+    b.contact(0,.026,z,4.27,pitch*1.72,.8);
+    for(const s of [-1,1])b.contact(0,.018,z+pitch*.348*s,3.54,5.04,.59);
+  }
+  return b.finish();
 }
 
 export class Fleet {
@@ -186,6 +201,9 @@ export class Fleet {
     this.pending.add(key);
     try{
       const group=await this.cargarTren({modelo:stock.v.model,producto:row.product,
+        tension:row.tension??row.track?.tension??row.track?.voltage,
+        destino:row.destination,linea:String(row.linea||row.line?.name||row.line?.id||
+          (typeof row.line==='string'?row.line:'')||row.local&&/^([CR][A-Z]?\d+)\b/.exec(row.product)?.[1]||''),
         fecha:this.date,coches:stock.count,ancho:stock.v.gauge,calidad:this.look.software?1:2,look:this.look});
       if(!group?.isObject3D){this.unavailable.add(stock.v.model);return}
       group.userData.addon=true;
@@ -195,6 +213,8 @@ export class Fleet {
       }
       group.position.copy(item.group.position);group.visible=item.group.visible;
       group.userData.entry=item;group.userData.addon=true;group.userData.quality=2;
+      const shade=trainShadow(this.look,item,group.userData.length||stock.length);
+      group.userData.grounding=shade;group.add(shade);
       const platform=this.layout.platforms.find(p=>p.level===item.track.level&&p.tracks.includes(item.track.n));
       item.side=platform?(platform.x>item.track.x?'derecho':'izquierdo'):null;
       if(item.track.electrified===false)group.userData.pantografo?.(0);

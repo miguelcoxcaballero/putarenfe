@@ -6,16 +6,17 @@
 //   node banco.mjs s103 --vistas=34,morro,bogie,puerta,techo,lateral,frontal,cola,entero,ventanas,pantografo,34d
 //   node banco.mjs s103 --vistas=-6,2,-8/0,1.8,4/35       cámara libre: ojo/objetivo/campo (varias, con ; entre ellas)
 //   --producto=AVE --coches=8 --calidad=0|1|2 --nivel=medio --noche --puertas=1 --limpia=.5 --panto=.5
-//   --carpeta=/home/user/qa/trenes/s103/prueba            modelos de prueba en vez de los publicados
-//   --procedural                                          el tren de antes, para comparar
+//   --carpeta=/tmp/taller            modelos de prueba en vez de los publicados
+//   --procedural                                          material simplificado de apoyo
 //   --salida=CARPETA  --prefijo=x  --ancho=1280 --alto=720  --servir
 //
-// Pide turno solo; las capturas van a /home/user/qa/trenes/<id>/banco/.
+//   --via=1000|1435|1668 --webgpu --pruebas
+// Con --pruebas se pueden pasar varios modelos o la palabra todos.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {spawnSync} from 'node:child_process';
+import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url)), proyecto = path.resolve(aqui, '../..');
@@ -25,11 +26,6 @@ for (const a of process.argv.slice(2)) {
   if (m) op[m[1]] = m[2] ?? true; else libres.push(a);
 }
 if (!libres.length && !op.servir) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\nimport ')[0]); process.exit(0); }
-const turno = '/home/user/herramientas/turno.sh';
-if (!process.env.EN_TURNO && !op.servir && fs.existsSync(turno)) {
-  const r = spawnSync(turno, [process.execPath, ...process.argv.slice(1)], {stdio: 'inherit', env: {...process.env, EN_TURNO: '1'}});
-  process.exit(r.status ?? 1);
-}
 const tipos = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.hdr': 'application/octet-stream'};
 const MODELOS = '/dist/complementos/trenes/modelos/', permitidas = [proyecto + path.sep, ...(op.carpeta ? [path.resolve(op.carpeta) + path.sep] : [])];
 const servidor = http.createServer((req, res) => {
@@ -46,12 +42,12 @@ await new Promise(r => servidor.listen(op.servir && op.servir !== true ? +op.ser
 const base = `http://127.0.0.1:${servidor.address().port}`;
 if (op.servir) { console.log(`${base}/tools/trenes3d/banco.html?tren=${libres[0] || 's103'}`); await new Promise(() => {}); }
 
-const id = libres[0], salida = path.resolve(op.salida || `/home/user/qa/trenes/${id}/banco`);
+const id = libres[0], salida = path.resolve(op.salida || path.join(process.env.TENFE_QA || os.tmpdir(), 'trenes', id, 'banco'));
 fs.mkdirSync(salida, {recursive: true});
 const require = createRequire(import.meta.url);
 let pw;
 for (const r of ['playwright', '/opt/node22/lib/node_modules/playwright', '/usr/local/lib/node_modules_global/playwright']) try { pw = require(r); break; } catch {}
-const nav = await pw.chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
+const nav = await pw.chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(op.webgpu ? ['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader'] : [])]});
 let codigo = 0;
 try {
   const ancho = +(op.ancho || 1280), alto = +(op.alto || 720), p = await nav.newPage({viewport: {width: ancho, height: alto}});
@@ -59,8 +55,16 @@ try {
   p.on('pageerror', e => { codigo = 1; console.log('[excepción] ' + (e.stack || e.message)); });
   await p.goto(base + '/tools/trenes3d/banco.html');
   await p.waitForFunction('window.listo', null, {timeout: 90000});
+  if (op.pruebas) {
+    const resultados = await p.evaluate(async x => {
+      const modulo = await import('/tools/trenes3d/pruebas.js');
+      return modulo.comprobar(banco, x);
+    }, libres);
+    console.table(resultados);
+    if (resultados.some(r => r.error)) codigo = 1;
+  } else {
   const i = await p.evaluate(o => banco.abrir(o), {modelo: op.modelo || id, producto: op.producto || 'AVE', fecha: op.fecha || '2027-03-01', coches: +op.coches || 0, calidad: op.calidad === undefined ? 2 : +op.calidad,
-    nivel: op.nivel, noche: !!op.noche, procedural: !!op.procedural, ancho, alto});
+    nivel: op.nivel, noche: !!op.noche, procedural: !!op.procedural, ancho, alto, via:+op.via || undefined, webgpu:!!op.webgpu, destino:op.destino, linea:op.linea, tension:op.tension});
   console.log(JSON.stringify(i));
   const o = {abre: op.puertas === undefined ? undefined : +op.puertas, limpia: op.limpia === undefined ? undefined : +op.limpia, panto: op.panto === undefined ? undefined : +op.panto, avanza: +op.avanza || 0};
   let n = 0;
@@ -70,6 +74,7 @@ const vistas = String(op.vistas || '34,morro,bogie,puerta,techo,entero');
     const f = path.join(salida, `${op.prefijo ? op.prefijo + '-' : ''}${v.includes('/') ? 'libre' + ++n : v}${op.noche ? '-noche' : ''}.png`);
     fs.writeFileSync(f, Buffer.from(c.imagen.split(',')[1], 'base64'));
     console.log(f, c.triangulos, 'triángulos', c.llamadas, 'llamadas', c.ms, 'ms');
+  }
   }
 } catch (e) { codigo = 1; console.log('FALLO:', e.stack || e); }
 await nav.close();

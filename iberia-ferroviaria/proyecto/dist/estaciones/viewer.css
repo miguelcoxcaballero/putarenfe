@@ -347,6 +347,17 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .facts>div { padding:11px 13px; background:#ffffff09; border-radius:9px }
 .facts strong { display:block; color:#edf9f7; font:740 19px/1.3 var(--head) }
 .facts span { font-size:11px; color:#b4c8c9 }
+.dimensions { background:#ffffff08; border:1px solid var(--line); border-radius:9px; margin:14px 0; padding:0 12px }
+.dimensions summary { color:var(--aqua); font-size:12px; font-weight:690; cursor:pointer; padding:12px 0 }
+.dimensions summary:hover { color:white }
+.dimensions .caption { margin-top:1px }
+.dimensions table { width:100%; border-collapse:collapse; font-size:11px; line-height:1.35; font-variant-numeric:tabular-nums }
+.dimensions th,.dimensions td { text-align:right; padding:7px 2px 6px 6px; border-bottom:1px solid var(--line) }
+.dimensions th:first-child { text-align:left; font-weight:540; padding-left:0 }
+.dimensions thead,.dimensions sup,.dimensions td:last-child,.dimensions li::marker { color:var(--aqua) }
+.dimensions sup { font-size:9px; margin-left:3px }
+.dimensions ol { color:#b8c9cb; font-size:11px; line-height:1.5; padding-left:17px }
+.dimensions li+li { margin-top:6px }
 .references,.links { display:flex; flex-direction:column; gap:9px }
 .references a,.links a { font-size:12.5px; line-height:1.45; text-decoration:none }
 .references a:hover strong,.links a:hover { text-decoration:underline }

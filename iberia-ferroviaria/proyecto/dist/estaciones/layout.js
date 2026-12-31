@@ -144,6 +144,16 @@ export function normalise(raw) {
   const roofs = arr(raw.roofs).map(r=>({...rect(r,16,70),h:Math.max(2.4,finite(r.h,7)),style:r.style||raw.style}));
   const features = arr(raw.features).map((f,i)=>({...rect(f,...(sizes[f.kind]||[4,3])),fid:i,
     name:gameName(f.name||featureLabels[f.kind]||'Servicios'),to:f.to==null?null:String(f.to)}));
+  // The six high-speed boarding bridges at Chamartín have inclined moving
+  // walkways. Keep their two landings in the source plan coordinate system.
+  if(String(raw.id)==='17000')for(const f of features){
+    if(f.kind!=='escalator'||f.to!=='P1')continue;
+    const p=platforms.find(p=>p.level===f.level&&Math.abs(f.x-p.x)<p.w*.5);
+    if(p&&Number(p.tracks[0])>=14){f.ramp=true;f.name='Rampa mecánica · Vías '+p.tracks.join(' y ')}
+  }
+  if(String(raw.id)==='60000')for(const f of features){
+    if(f.kind==='escalator'&&/^Rampa\b/i.test(f.name))f.ramp=true;
+  }
   const rooms = arr(raw.rooms).map((r,i)=>publicRoom({...r,...onLevel(r),
     name:gameName(r.name||featureLabels[r.kind]||'Espacio')},i)).filter(Boolean);
   rooms.forEach((room,i)=>{room.index=i});

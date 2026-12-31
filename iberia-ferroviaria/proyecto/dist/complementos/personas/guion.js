@@ -75,7 +75,9 @@ export class Guion{
       const {c,r,d}=a,s=u<r?a.v*u*u/(2*r):u>d-r?c.L-a.v*(d-u)*(d-u)/(2*r):a.v*(u-r*.5);
       c.en(s,E);f=s/(g.S*k)+fase;
     }else if(a.q===2){
-      const w=u/a.d;for(let j=0;j<3;j++){const x=a.a[j]+(a.b[j]-a.a[j])*w;if(j===0)E.x=x;else if(j===1)E.y=x;else E.z=x}
+      const w=u/a.d;
+      if(a.curva)a.curva(w,E);
+      else for(let j=0;j<3;j++){const x=a.a[j]+(a.b[j]-a.a[j])*w;if(j===0)E.x=x;else if(j===1)E.y=x;else E.z=x}
       E.yaw=a.g;f=t/g.seg+fase;
     }else{
       [E.x,E.y,E.z]=a.p;E.yaw=a.a;f=a.q===3?(a.reves?1-u/a.d:u/a.d):t/g.seg+fase;

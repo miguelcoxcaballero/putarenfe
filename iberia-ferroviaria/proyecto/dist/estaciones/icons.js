@@ -1,6 +1,8 @@
 // One line family for the station viewer. Icons are paired with text or an
 // accessible button name, so none of the controls depend on an emoji font.
 const paths={
+  cab:'M3 16 5 5h14l2 11M2 19h20M6 13h12M12 5v8M6 16h3m6 0h3',
+  seat:'M5 5a2 2 0 0 1 4-.5l2 8.5h7a2 2 0 0 1 0 4H9L5 5ZM9 17l-2 4m9-4 2 4M12 8h7',
   doors:'M3 20V4h18v16M7 8v3m10-3v3M3 20h7V4m11 16h-7V4M1 22h22',
   pantograph:'M2 19h20M6 17l11-6-10-6h10M4 3h16M9 17h6',
   play:'M7 4v16l13-8Z',

@@ -11,7 +11,7 @@ const SOL=[7.6,7.1,6.2],CIELO=[1.1,1.5,2.2];            // la misma referencia q
 const respira=()=>new Promise(r=>setTimeout(r));
 const limita=(v,a,b)=>Math.min(b,Math.max(a,v));
 
-export async function sondea({geo:f,catalogo,niveles,signal,rayos=40,tope=2.6e6}){
+export async function sondea({geo:f,catalogo,niveles,signal,rayos=40,tope=2.6e6,pasoMinimo=3}){
   const cab=f.cab,mallas=cab.mallas.filter(m=>m.vertices&&m.indices);
   if(!mallas.length)return null;
   let reloj=performance.now();
@@ -81,7 +81,7 @@ export async function sondea({geo:f,catalogo,niveles,signal,rayos=40,tope=2.6e6}
     punto[0]=NaN;return t;
   };
   // ---- rejilla ----
-  const paso=Math.max(3,Math.min(5,Math.max(b[0]-a[0],b[2]-a[2])/90)),nx=Math.ceil((b[0]-a[0])/paso)+1,nz=Math.ceil((b[2]-a[2])/paso)+1;
+  const paso=Math.max(pasoMinimo,Math.min(5,Math.max(b[0]-a[0],b[2]-a[2])/90)),nx=Math.ceil((b[0]-a[0])/paso)+1,nz=Math.ceil((b[2]-a[2])/paso)+1;
   const orden=[...niveles].sort((p,q)=>p.y-q.y),alturas=[];
   orden.forEach((n,i)=>{
     const techo=Math.min(12,(orden[i+1]?orden[i+1].y-n.y:99)-1.3),l=techo>6?[1,3.6,techo]:[.9,Math.min(2.4,techo),Math.max(2.6,Math.min(techo,4.6))];

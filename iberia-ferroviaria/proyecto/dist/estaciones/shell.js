@@ -469,6 +469,29 @@ export function createShell(root,route,studio,signal){
       ${hasFeatures?btn('timetable','Ver todos los horarios','timetable','Todos los horarios','wide')+
         btn('new-service','Crear una línea desde esta estación','new','Nueva línea','wide primary'):''}</div>`;
   }
+  function dimensions(points){
+    const measures=(points||[]).filter(m=>m.que&&Number.isFinite(m.real)&&Number.isFinite(m.modelo));
+    if(!measures.length)return '';
+    const notes=new Map(),length=n=>n.toLocaleString('es-ES',{maximumFractionDigits:3});
+    const rows=measures.map(({que,real,modelo,fuente,nota})=>{
+      let suffix='';
+      if(fuente||nota){
+        const key=JSON.stringify([fuente,nota]);
+        if(!notes.has(key))notes.set(key,{fuente,nota,id:notes.size+1});
+        suffix=`<sup>${notes.get(key).id}</sup>`;
+      }
+      return `<tr><th scope="row">${uiText(que)}${suffix}</th><td>${length(real)}</td><td>${length(modelo)}</td></tr>`;
+    }).join('');
+    const citations=[...notes.values()].map(({fuente,nota})=>{
+      const link=/^https?:\/\//.test(fuente||'')?
+        `<a href="${safeLink(fuente)}" target="_blank" rel="noopener noreferrer">Fuente ${icon('out',11)}</a>`:uiText(fuente||'');
+      return `<li>${[link,uiText(nota||'')].filter(Boolean).join(' · ')}</li>`;
+    }).join('');
+    return `<details class="dimensions"><summary>Medidas del edificio · ${measures.length} cotas</summary>
+      <p class="caption">Comparación en metros. Las medidas tomadas sobre planos o imágenes tienen un margen de error.</p>
+      <table><thead><tr><th>Elemento</th><th>Referencia</th><th>Modelo</th></tr></thead><tbody>${rows}</tbody></table>
+      ${citations?'<ol>'+citations+'</ol>':''}</details>`;
+  }
   function sourceSheet(){
     if(studio){
       const v=model?.stock?.v||vehicleFor(options,options.date);
@@ -501,9 +524,10 @@ export function createShell(root,route,studio,signal){
     const views=building?.views?.filter(v=>/^https?:\/\//.test(v.url||''))||[];
     const imagery=views.length?`<h4>Referencias visuales</h4><div class="references">${views.map(v=>
       `<a href="${safeLink(v.url)}" target="_blank" rel="noopener noreferrer"><strong>${uiText(v.name)} ${icon('out',13)}</strong></a>`).join('')}</div>`:'';
-    const measures=building?.measurements||[];
-    const modelInfo=building?`<p>Modelo de estación con iluminación precalculada.${measures.length?
-      ' La ficha recoge '+measures.length+' comprobaciones dimensionales.':''}</p>`:'';
+    const modelInfo=building?`<p>${building.baked?
+      'La luz del edificio combina mapas precalculados con la hora de la partida.':
+      'La iluminación del edificio se estima a partir de su geometría y la hora de la partida.'}</p>
+      ${dimensions(building.measurements)}`:'';
     return header('Sobre la estación',tierNames[layout.tier]||'Cartografía')+
       `<div class="drawer-body"><h3>${esc(layout.name)}</h3>
       <div class="facts">${stats.map(([n,s])=>`<div><strong>${n}</strong><span>${s}</span></div>`).join('')}</div>

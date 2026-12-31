@@ -30,7 +30,7 @@ export class Rig {
     this.callbacks=callbacks;
     this.active=true;this.keys=new Set();this.pointers=new Map();
     this.pose=orbitPose([bounds.x,1,bounds.z],70);
-    this.walk=false;this.rotate=false;this.zoomMin=1.92;
+    this.walk=false;this.inside=false;this.rotate=false;this.zoomMin=1.92;
     this.zoomMax=Math.max(bounds.w,bounds.d)*3.63+89;
     this.floor=0;this.ceiling=45;
     this.abort=new AbortController();
@@ -153,6 +153,11 @@ export class Rig {
   }
   walkDelta(right,forward){
     const p=this.pose;
+    if(this.inside){
+      p.yaw-=right*.296;
+      this.lens(clamp(this.camera.fov*Math.exp(-forward*.105),25,105));
+      return;
+    }
     const x=p.x+right*Math.cos(p.yaw)-forward*Math.sin(p.yaw);
     const z=p.z-right*Math.sin(p.yaw)-forward*Math.cos(p.yaw);
     if(this.callbacks.walk){
@@ -208,9 +213,10 @@ export class Rig {
     }
     this.animation=null;
   }
-  go(target,{instant=false,walk=false,duration=700}={}){
-    this.stopTween();this.walk=walk;this.release();
-    this.canvas.classList.toggle('walking',walk);
+  go(target,{instant=false,walk=false,inside=false,duration=700}={}){
+    if(inside||this.inside)instant=true;
+    this.stopTween();this.inside=inside;this.walk=walk||inside;this.release();
+    this.canvas.classList.toggle('walking',this.walk);
     if(instant||this.callbacks.reduced?.()){
       this.pose={...target};
     }else{

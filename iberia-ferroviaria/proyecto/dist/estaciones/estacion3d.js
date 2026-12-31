@@ -17,12 +17,15 @@ function cameras(list,layout){
   return items.filter(v=>xyz(v.ojo??v.eye)&&xyz(v.mira??v.target)).map((v,i)=>{
     const eye=v.ojo??v.eye,target=v.mira??v.target;
     const floor=String(v.nivel??v.level??'');
+    // At ground level the photographer can be looking at the ceiling or
+    // across a mezzanine. Use their footing, not the height of the subject.
+    const height=layout.levels.some(l=>Math.abs(eye[1]-l.y-1.65)<1.9)?eye[1]:target[1];
     const nearest=layout.levels.reduce((a,b)=>
-      Math.abs(target[1]-a.y-1.6)<Math.abs(target[1]-b.y-1.6)?a:b);
+      Math.abs(height-a.y-1.65)<Math.abs(height-b.y-1.65)?a:b);
     const level=layout.byId.has(floor)?floor:nearest.id;
     const id=String(v.id??i);
     return {id,level,name:String(v.nombre??v.name??id),eye,target,
-      fov:clamp(Number(v.fov)||48,21,91),roof:v.cubierta!==false&&v.roof!==false,
+      fov:clamp(Number(v.fov)||48,8,105),roof:v.cubierta!==false&&v.roof!==false,
       url:v.foto??v.url};
   });
 }
@@ -48,13 +51,18 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     const levels=new Map(),placed=new Set();
     for(const [id,row] of levelRows(pack)){
       if(!layout.byId.has(String(id))||!row)continue;
-      const layer={};
+      const layer={additions:{}};
       for(const p of parts){
         const obj=row[p];
         if(!obj?.isObject3D||placed.has(obj))continue;
         layer[p]=obj;placed.add(obj);
       }
-      if(!Object.keys(layer).length)continue;
+      for(const p of parts){
+        const obj=row.additions?.[p];
+        if(!obj?.isObject3D||placed.has(obj))continue;
+        layer.additions[p]=obj;placed.add(obj);
+      }
+      if(Object.keys(layer).length===1&&!Object.keys(layer.additions).length)continue;
       layer.obstacles=(row.obstacles??row.obstaculos??[]).filter(o=>
         [o.x,o.z,o.r].every(Number.isFinite)&&o.r>0);
       levels.set(String(id),layer);
@@ -62,6 +70,8 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     if(!levels.size)throw Error('El modelo no incluye plantas de esta estación.');
     const data=pack.ficha??pack.hoja??pack;
     const equipment=[...(pack.cosas?.tipos?.values()||[])];
+    const manualByLevel=new Map(layout.levels.map(l=>[l.id,new Set(equipment
+      .filter(t=>t.grupo.userData.nivel===l.id).map(t=>t.id))]));
     const benches=equipment.filter(t=>/^banco-/.test(t.id))
       .flatMap(t=>t.sitios.map(({x,y,z,giro})=>({id:t.id,x,y,z,giro})));
     const measured=data.exactitud??data.measurements;
@@ -75,7 +85,9 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     }
     return {
       levels,views,measurements:Array.isArray(measured)?measured:[],
-      manual:new Set(equipment.map(t=>t.id)),benches,layers:pack.sustituye,
+      baked:!!(data.sondas||data.luz?.laminas?.length),
+      manual:new Set(equipment.map(t=>t.id)),manualByLevel,benches,layers:pack.sustituye,
+      count:equipment.reduce((n,t)=>n+t.sitios.length,0),
       taller:pack.taller,illumination:pack.iluminacion,
       partCount:placed.size,
       daylight:(value,sun)=>pack.luz?call('luz',{...sun,night:1-value}):call('daylight',value),

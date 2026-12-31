@@ -93,6 +93,12 @@ function encaja(pieza,s,j,M,cab){
   const q=(j-1)*PASO+(s.est.fase||0);
   if(q>r.L+.02)return false;
   const [x,y]=r.en(q),b=q<0||q>r.L-PASO;
+  if(cab.id==='rampa-mecanica'){
+    const [x1,y1]=r.en(q+PASO),a=Math.atan2(y1-y,x1-x);
+    return M.makeScale(sx,1,sz).setPosition(0,y-(b?.01:0),pie-sz*x)
+      .multiply(_a.makeRotationX(a)).scale(_v.set(1,1,Math.hypot(x1-x,y1-y)/PASO))
+      .multiply(_b.makeTranslation(0,0,-d.origenPel));
+  }
   return M.makeScale(sx,1,sz).setPosition(0,y-(b?.01:0),pie-sz*(x+d.origenPel));
 }
 const escalera={

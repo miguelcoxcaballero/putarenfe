@@ -1,7 +1,7 @@
 // Optional local detail packs. Keep the adapters here so that assets can be
 // installed independently and the viewer remains usable without the packs.
 const available={
-  estaciones:true,estaciones3d:false,trenes:true,objetos:true,ciudad:true,
+  estaciones:true,estaciones3d:true,trenes:true,objetos:true,ciudad:true,
   jardin:true,personas:true,acabados:true,imagen:true
 };
 const modules={

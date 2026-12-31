@@ -15,7 +15,8 @@ import * as trenes from '/dist/complementos/trenes/index.js';
 const lienzo = document.getElementById('lienzo');
 let renderer, escena, camara, tren, look, largo = 0;
 
-function via(L) {
+function via(L, galga=1435) {
+  const centro=(galga+73)/2000;
   const g = new T.Group(), caja = new T.BoxGeometry(1, 1, 1);
   const mat = (c, r, m = 0) => new T.MeshStandardMaterial({color: c, roughness: r, metalness: m});
   const pon = (n, m, f) => {
@@ -29,8 +30,8 @@ function via(L) {
   suelo.receiveShadow = true;
   g.add(suelo);
   const z = L / 2, d = L + 120;
-  pon(2, mat(0x5e4634, .7), i => [(i * 2 - 1) * .753, -.09, z, .06, .16, d]);
-  pon(2, mat(0xcfd0cf, .25, .9), i => [(i * 2 - 1) * .753, -.008, z, .07, .016, d]);
+  pon(2, mat(0x5e4634, .7), i => [(i * 2 - 1) * centro, -.09, z, .06, .16, d]);
+  pon(2, mat(0xcfd0cf, .25, .9), i => [(i * 2 - 1) * centro, -.008, z, .07, .016, d]);
   pon(Math.round(d / .6), mat(0xaaa69c, .9), i => [0, -.19, z - d / 2 + i * .6, 2.6, .12, .26]);
   return g;
 }
@@ -62,22 +63,24 @@ async function abrir(op) {
   await look.environment(escena).catch(() => {});
   escena.environmentIntensity = op.noche ? .152 : .184;       // los valores de renderer.js
   const t0 = performance.now();
-  tren = op.procedural ? makeTrain(look, stockFor({model: op.modelo, product: op.producto}, op.fecha, 900), 2) : await trenes.cargarTren({...op, look});
+  tren = op.procedural ? makeTrain(look, stockFor({model: op.modelo, product: op.producto}, op.fecha, 900), 2) : await trenes.cargarTren({...op, ancho:op.via, look});
   if (!tren) throw new Error('No hay tren para ' + op.modelo);
   const carga = Math.round(performance.now() - t0);
   tren.userData.noche?.(!!op.noche);
   largo = tren.userData.length;
-  escena.add(tren, via(largo));
+  escena.add(tren, via(largo, tren.userData.trackGauge));
   camara.position.set(-8, 2, -9);
   await pinta();
   const {ficha, ...u} = tren.userData;
-  return {carga, ...JSON.parse(JSON.stringify(u)), puertas: tren.userData.posicionesPuertas?.('derecho').map(p => +p.z.toFixed(2))};
+  return {carga, motor:renderer.backend.isWebGPUBackend?'WebGPU':'WebGL', ...JSON.parse(JSON.stringify(u)), pantos:tren.userData.posicionesPantos?.(), puertas: tren.userData.posicionesPuertas?.('derecho').map(p => +p.z.toFixed(2))};
 }
 async function pinta() { renderer.render(escena, camara); }
 
 const coche0 = () => tren.userData.ficha?.vehiculos.find(v => v.id === tren.userData.ficha.formacion[0].vehiculo) || {largo: 25, puertas: [], bogies: []};
 function vista(n) {
-  const v = coche0(), L = v.largo, b = v.bogies[0]?.z ?? 4, p = v.puertas[0]?.z ?? 8;
+  const v = coche0(), L = v.largo, b = v.bogies[0]?.z ?? 4, p = tren.userData.posicionesPuertas?.('izquierdo')?.[0]?.z ?? 8;
+  const pantos=tren.userData.posicionesPantos?.() || [];
+  const z = (pantos.find(p=>p.activo)||pantos[0])?.z || L*1.72;
   if (n.includes('/')) { const [o, a, f] = n.split('/').map(q => q.split(',').map(Number)); return [o, a, f?.[0] || 40]; }
   return {
     '34': [[-7.2, 1.9, -8.5], [-.1, 1.75, 4.6], 28], '34d': [[9.5, 3.4, -9.5], [.2, 1.7, 6.5], 30],
@@ -85,7 +88,10 @@ function vista(n) {
     lateral: [[-60, 2.1, L / 2], [0, 2.1, L / 2], 14], entero: [[-largo * 1.05, largo * .09, -largo * .12], [0, 0, largo * .46], 40],
     bogie: [[-4.6, .95, b - 1.6], [-1, .62, b], 26], puerta: [[-4.4, 2.2, p - 2.6], [-1.4, 2.2, p + .1], 40],
     techo: [[-6, 7.8, L * .75], [0, 3.9, L * .97], 34], cola: [[-8, 2.6, largo + 8.5], [0, 1.8, largo - 5], 30],
-    ventanas: [[-4.2, 2.2, L * .52], [-1.4, 2.2, L * .62], 36], pantografo: [[-7, 6.6, L * 1.5], [0, 4.6, L * 1.82], 34],
+    ventanas: [[-4.2, 2.2, L * .52], [-1.4, 2.2, L * .62], 36], pantografo: [[-6, 6.6, z - 4.25], [0, 4.6, z], 28],
+    salon: [[-.12,2.1,p+2.6],[0,2.04,p+11.9],64],
+    cabina: [[-.01,2.91,Math.max(1.45,(v.parabrisas?.z0 || 0)+1.075)], [0,2.52,0],70],
+    enlace: [[-5,1.36,L-1.024],[-.65,1.62,L+.13],40],
   }[n];
 }
 async function captura(n, o = {}) {

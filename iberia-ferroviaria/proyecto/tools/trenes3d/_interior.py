@@ -166,6 +166,9 @@ def vestibulo(v, z0, z1, suelo, techo=3.25, grosor=.10, barras_=True, luz=True, 
         pol = [(-a, b) for a, b in zip(x, y)] + [(a, b) for a, b in zip(x[::-1], y[::-1])]
         pol = np.array(pol[::-1])
         for z, s, pu in ((z0, 1, puerta_sala[0]), (z1, -1, puerta_sala[1])):
+            if pu is None:
+                # Coches urbanos de salones abiertos, sin mampara divisoria.
+                continue
             ag = [np.array([(-.42, suelo + .001), (.42, suelo + .001), (.42, suelo + 1.98), (-.42, suelo + 1.98)])] if pu else []
             m.prisma(pol, 'z', z - .02, z + .02, pared, agujeros=[a[::-1] for a in ag])
             if pu:

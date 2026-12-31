@@ -11,6 +11,7 @@
 import * as T from '../../estaciones/vendor/three.js';
 import {familyOf, newLook} from '../../estaciones/liveries.js';
 import {leerMalla, unir} from './malla.js';
+import {montarIndicadores} from './teleindicador.js';
 
 // Modelos bajo demanda. El paquete puede residir en la web del juego o en
 // un segundo origen (manual de instalación en tools/trenes3d).
@@ -48,9 +49,13 @@ export function libreaDe(ficha, producto, modelo, fecha) {
   const hay = new Set(ficha.libreas), nueva = newLook(fecha), p = String(producto || '').toLowerCase();
   const familia = familyOf(producto, limpio(modelo)), epoca = nueva ? 'nueva' : 'antigua', otra = nueva ? 'antigua' : 'nueva';
   const propias = [];
-  if (!nueva && /alvia/.test(p)) propias.push('alvia-antigua');
+  if (!nueva && (/alvia/.test(p) || (familia === 'intercity' && !/intercity|euromed/.test(p)))) propias.push('alvia-antigua');
   if (/euromed/.test(p)) propias.push(nueva ? 'ave-nueva' : 'euromed-antigua');
-  for (const l of [...propias, `${familia}-${epoca}`, `${familia}-${otra}`]) if (hay.has(l)) return l;
+  propias.push(`${familia}-${epoca}`);
+  // El cambio se decide por fecha, incluso si cambia el nombre comercial.
+  // Las marcas territoriales y los competidores mantienen su propia pintura.
+  if (/^(rodalies|lottu|ouigo|iryo)$/.test(familia)) propias.push(`${familia}-${otra}`);
+  for (const l of propias) if (hay.has(l)) return l;
   const principal = ficha.libreas.find(l => l.endsWith(epoca) && !/^(rodalies|lottu|avlo)-/.test(l));
   return principal || ficha.libreas.find(l => l.endsWith(epoca)) || ficha.libreas[0] || null;
 }
@@ -201,7 +206,7 @@ function formacionDe(ficha, coches) {
   }
   const k = ficha.acoplable === false ? 1 : Math.min(3, Math.max(1, Math.round(n / F.length)));
   return Array.from({length: k}, (_, i) => F.map((c, j) => i < k - 1 && j === F.length - 1 ? {...c, hueco: ficha.hueco_acople ?? .8, acople: true}
-    : i && !j ? {...c, acople: true} : c)).flat();
+    : c)).flat();
 }
 
 class Composicion {
@@ -228,6 +233,7 @@ class Composicion {
       return r;
     });
     this.largo = z;
+    this.indicadores = montarIndicadores(this.grupo,this.coches,op);
     this.niveles = op.niveles.filter(n => m.niveles[n]);
     this.vigia();
     const galga = f.ancho_via || 1435;
@@ -334,12 +340,19 @@ class Composicion {
         const zc = (c.z1 - c.z0) / 2;
         caja.multiply(B.makeTranslation(0, 0, zc)).multiply(A).multiply(B.makeTranslation(0, -.9, -zc));
       }
+      for(const panel of c.pantallas || []){
+        panel.visible = c.nivel !== 'lejano';
+        if(panel.visible){
+          panel.matrix.copy(caja);
+          panel.matrixWorldNeedsUpdate = true;
+        }
+      }
       const luces = c.delante ? 'D' : c.detras ? 'T' : '';
       const abiertas = v.moviles?.length && (e.puertas.derecho > 0 || e.puertas.izquierdo > 0);
       this.pon(c.nivel, c.v.id + (v.moviles?.some(x => /puerta|estribo/.test(x.tipo)) && !abiertas ? '#' : ''), caja, luces);
       for (const i of v.instancias) {
         if (i.union) {
-          if (c.detras || c.c.acople) continue;
+          if (c.detras || c.c.acople || (c.c.sinRodal && (i.bogie || i.radio))) continue;
           // Los fuelles y rodales compartidos ocupan el hueco siguiente,
           // siempre orientados en el sentido de la formación completa.
           A.copy(i.M); A.elements[14] += c.z0;
@@ -461,6 +474,7 @@ class Composicion {
     for (const o of this.objetos.values()) { o.removeFromParent(); o.dispose(); }
     this.lotes.clear();
     this.objetos.clear();
+    this.indicadores.liberar();
     this.centinela.geometry.dispose();
     this.centinela.material.dispose();
     this.grupo.removeFromParent();
@@ -480,7 +494,7 @@ class Composicion {
   }
 }
 
-function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, ancho: anchoVia}) {
+function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, ancho: anchoVia, destino, linea, tension}) {
   const id = idDe(modelo, producto);
   if (!id) return null;
   const m = modeloDe(id);
@@ -488,7 +502,12 @@ function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, an
   const librea = libreaDe(m.ficha, producto, modelo, fecha);
   calidad = Math.round(Math.max(0, Math.min(2, calidad)));
   const niveles = nivel ? [nivel] : NIVELES.filter((n, i) => m.ficha.niveles.includes(n) && (i || calidad > 0));
-  return {m, librea, calidad, anchoVia, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion: formacionDe(m.ficha, coches), look, nivel, producto, modelo};
+  let formacion = formacionDe(m.ficha, coches);
+  const continua = /^(3|3000)(?:$|\s|k|v)/i.test(String(tension || '').trim());
+  if (m.ficha.tensiones?.[1] === '3 kV CC' && (continua || (!tension && (anchoVia || m.ficha.ancho_via) === 1668))) {
+    formacion = formacion.map(c => c.pantos?.length === 2 ? {...c,pantos:[c.pantos[1],c.pantos[0]]} : c);
+  }
+  return {m, librea, calidad, anchoVia, linea, destino, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
 }
 
 // Sincrónico: devuelve el tren si todo está ya en memoria; si no, null.
@@ -515,6 +534,7 @@ export function crearTren(opciones) {
       if (cambio) c.recolocar();
     },
     pantografo: f => { c.estado.panto = Math.max(0, Math.min(1, f)); c.recolocar(); },
+    rotular: (linea,destino) => c.indicadores.rotular(linea,destino),
     limpiar: f => { c.estado.limpia = Math.max(0, Math.min(1, f)); c.recolocar(); },
     luces: l => c.luces(l),
     noche: si => { c.estado.noche = !!si; c.luces(); },
