@@ -572,14 +572,14 @@ def techo_vestibulo(pil):
     m = Malla('acero-pintado')
     m.torno([(.098, .0), (.104, -.03), (.135, -.034), (.142, -.018), (.142, -.012)][::-1], n=14)
     m.mat = 'lampara'
-    m.tapa(circulo(0, 0, .099, 14), -.006, False)
+    m.tapa(circulo(0, 0, .099, 14), -.031, False)
     g = m.objeto('foco', nivel='P0', parte='cover', luz=0)
     for o in g:
         if o['material'] == 'acero-pintado':
             o['tinte'] = [2.5, 2.5, 2.45]
     repetir(g, f, 'foco')
     for p in f:
-        luz_foco(p[0], p[1] - .02, p[2], 2600, (1, .93, .83), angulo=105, radio=.095, nivel='P0')
+        luz_foco(p[0], p[1] - .05, p[2], 2600, (1, .93, .83), angulo=105, radio=.095, nivel='P0')
     # difusores, rociadores y detectores
     d = [(x + 1, TECHO, z) for i, x in enumerate(X[1::4]) for z in np.arange(FS + 8.5 + 4 * (i % 2), FN - 3, 12.) if z_.contains(Point(x + 1, z))]
     m = Malla(BANDEJA)

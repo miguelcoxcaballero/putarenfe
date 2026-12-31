@@ -1,0 +1,554 @@
+{
+  "codigo": "65000",
+  "exactitud": [
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 42.85,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Luz entre rótulas de la nave",
+      "real": 42.85
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 20.75,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Altura del arco en la clave",
+      "real": 20.75
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 16.0,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Distancia entre arcos principales",
+      "real": 16.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 15.625,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Distancia entre el muro norte y la primera cercha",
+      "real": 15.625
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 196.0,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Longitud de la nave cubierta",
+      "real": 196.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 44.8,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Ancho de la cubierta en planta",
+      "real": 44.8
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 3.0,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Altura del arranque de alma llena",
+      "real": 3.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.4,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Ancho de ala de los arranques",
+      "real": 0.4
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.03,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Espesor de ala de los arranques",
+      "real": 0.03
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.011,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Espesor del alma en el arranque",
+      "real": 0.011
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.3,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Ancho de las placas de los cordones",
+      "real": 0.3
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.04,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Cabeza del roblón",
+      "real": 0.04
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.85,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Canto de las vigas Pratt longitudinales",
+      "real": 0.85
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 1.0,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Paso de montantes de las vigas Pratt",
+      "real": 1.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 2.3,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Altura del linternón sobre la clave",
+      "real": 2.3
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 2.0,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Distancia entre cerchas del linternón",
+      "real": 2.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.6,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Canto de la viga de zuncho",
+      "real": 0.6
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.2,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Ancho de ala de la viga de zuncho",
+      "real": 0.2
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/handle/10251/240441",
+      "modelo": 0.008,
+      "nota": "Estudio UPV de la cubierta de la nave. Magnitudes nominales de la estructura original.",
+      "que": "Espesor de chapa del canalón",
+      "real": 0.008
+    }
+  ],
+  "geometria": {
+    "bytes": 2695385,
+    "instancias": 5041,
+    "luces": 81,
+    "mallas": 517,
+    "objetos": 107,
+    "triangulos": 230536,
+    "visibles": 1699433
+  },
+  "huella": "03d38f944fb0e9d5a349",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.139307,
+        "escala_dia": 4.52796
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 48,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 1.0,
+      "islas": 5797,
+      "laminas": 1,
+      "ocupacion": [
+        0.429
+      ]
+    }
+  },
+  "niveles": {
+    "P0": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ]
+  },
+  "nombre": "València-Estació del Nord",
+  "notas": [
+    "Los 12 arcos, las 11 líneas de vigas longitudinales, los apoyos y las 90 cerchas del linternón siguen la planta y las secciones publicadas por Alcaide de Wandeleer y Ruiz Valiente. Las ordenadas intermedias del arco se han leído gráficamente.",
+    "La planta de los locales y los pasos se ajusta a los contornos públicos del plano. Los montantes, colores y detalles de escudos, águila, paneles, mosaicos, mobiliario y farolas son interpretaciones en volumen contrastadas con las vistas enlazadas.",
+    "Se representa la nave terminada sin andamios provisionales de restauración. El modelo incluye la boca de Xàtiva, sin desarrollar el metro subterráneo.",
+    "Las dos columnas, la madera de las taquillas y los motivos de la Sala dels Mosaics se contrastan con https://www.jdiezarnal.com/valenciaestaciondelnorte.html . La ubicación de la antigua cafetería junto a la plaza de Toros y las particiones sin contorno público son aproximaciones. Los paisajes de la Albufera y la huerta son composiciones originales de teselas, no copias de los paneles históricos."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "centro": [
+        14.913,
+        1.642,
+        -256.684
+      ],
+      "escala": 0.630107,
+      "escala_art": 0.515676,
+      "id": "vestibulo",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "a47f5cb7c2126100a99da0de99036a7284d46c02e51d3b96725f33613dbd0b4c",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_del_Norte,_Valencia,_España,_2014-06-30,_DD_122.JPG",
+      "fov": 39.0,
+      "id": "portada",
+      "mira": [
+        0.56,
+        10.48,
+        -265.3
+      ],
+      "nombre": "Alzado de la calle Xàtiva",
+      "ojo": [
+        0.52,
+        1.82,
+        -323.67
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_del_Norte,_Valencia,_España,_2014-06-30,_DD_125.JPG",
+      "fov": 35.0,
+      "id": "reloj",
+      "mira": [
+        0.39,
+        9.873,
+        -264.4
+      ],
+      "nombre": "Reloj, banderas y portada modernista",
+      "ojo": [
+        0.39,
+        1.68,
+        -297.47
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estació_del_Nord_(València)_-_4.jpg",
+      "fov": 45.0,
+      "id": "torre",
+      "mira": [
+        31.644,
+        10.12,
+        -267.78
+      ],
+      "nombre": "Torreón junto a la plaza de Toros",
+      "ojo": [
+        30.451,
+        1.63,
+        -291.62
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Valencia_-_Estación_del_Nord_04.jpg",
+      "fov": 39.0,
+      "id": "detalle",
+      "mira": [
+        0.601,
+        16.58,
+        -265.14
+      ],
+      "nombre": "Globo y águila de bronce",
+      "ojo": [
+        5.7,
+        12.618,
+        -270.92
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Valencia-_Estación_del_Norte_(25016382220).jpg",
+      "fov": 48.0,
+      "id": "plaza",
+      "mira": [
+        18.28,
+        7.163,
+        -265.687
+      ],
+      "nombre": "Farola y marquesina",
+      "ojo": [
+        10.773,
+        1.727,
+        -286.844
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Valencia_-_Estación_del_Nord_02.jpg",
+      "fov": 59.0,
+      "id": "esquina",
+      "mira": [
+        -1.932,
+        8.978,
+        -264.41
+      ],
+      "nombre": "Portada desde el lado de la plaza de Toros",
+      "ojo": [
+        13.294,
+        1.59,
+        -272.38
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:València_-_Valencia_27-detall.jpg",
+      "fov": 42.0,
+      "id": "citricos",
+      "mira": [
+        32.102,
+        16.42,
+        -267.826
+      ],
+      "nombre": "Naranjas de cerámica y escudo",
+      "ojo": [
+        32.102,
+        16.254,
+        -271.25
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Interior_de_la_Estación_del_Norte_(Valencia)_2.JPG",
+      "fov": 39.4,
+      "id": "galeria",
+      "luces": true,
+      "mira": [
+        -18.38,
+        4.48,
+        -217.07
+      ],
+      "nombre": "Comercios del ala de Bailén",
+      "ojo": [
+        6.92,
+        1.618,
+        -213.438
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Interior_de_la_Estación_del_Norte_(Valencia)_10.JPG",
+      "fov": 47.0,
+      "id": "nave",
+      "luces": true,
+      "mira": [
+        2.87,
+        3.848,
+        -211.9
+      ],
+      "nombre": "Vista general de la nave",
+      "ojo": [
+        5.55,
+        1.67,
+        -231.64
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Interior_de_la_Estación_del_Norte_(Valencia)_11.JPG",
+      "fov": 45.0,
+      "id": "nave-central",
+      "luces": true,
+      "mira": [
+        3.858,
+        4.79,
+        -201.6
+      ],
+      "nombre": "Cabecera desde el eje de la nave",
+      "ojo": [
+        3.785,
+        1.665,
+        -231.21
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:L04_529_Bf_Valencia_Norte,_Bahnsteighallensanierung.jpg",
+      "fov": 39.0,
+      "id": "anden",
+      "luces": true,
+      "mira": [
+        3.601,
+        6.39,
+        -184.48
+      ],
+      "nombre": "Andén bajo el linternón",
+      "ojo": [
+        -1.706,
+        1.701,
+        -143.2
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Andanes_de_l'estació_del_Nord_de_València.JPG",
+      "fov": 37.0,
+      "id": "testero",
+      "luces": true,
+      "mira": [
+        8.64,
+        4.882,
+        -46.76
+      ],
+      "nombre": "Testero sur del edificio",
+      "ojo": [
+        9.384,
+        1.398,
+        -88.06
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estacion_del_Norte_de_Valencia_exterior_01.JPG",
+      "fov": 45.0,
+      "id": "ala",
+      "mira": [
+        30.295,
+        7.916,
+        -53.27
+      ],
+      "nombre": "Remate del ala de Alicante",
+      "ojo": [
+        51.653,
+        1.41,
+        -33.818
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:València,_Estació_del_Nord-PM_52054.jpg",
+      "fov": 40.0,
+      "id": "vestibulo",
+      "luces": true,
+      "mira": [
+        -1.393,
+        2.71,
+        -249.389
+      ],
+      "nombre": "Vestíbulo de Demetri Ribes",
+      "ojo": [
+        14.913,
+        1.642,
+        -256.684
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estació_del_Nord_(Ciutat_de_València),_vestíbul.jpg",
+      "fov": 41.0,
+      "id": "billetes",
+      "luces": true,
+      "mira": [
+        -0.582,
+        2.55,
+        -245.211
+      ],
+      "nombre": "Carpintería de las taquillas",
+      "ojo": [
+        12.18,
+        1.61,
+        -254.11
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estació_vestíbul.jpg",
+      "fov": 49.0,
+      "id": "columna",
+      "luces": true,
+      "mira": [
+        5.78,
+        2.76,
+        -251.74
+      ],
+      "nombre": "Columna con banco y tulipas",
+      "ojo": [
+        -3.773,
+        1.619,
+        -251.829
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:102_Estació_del_Nord_(València),_columna_i_llum_del_vestíbul.jpg",
+      "fov": 47.0,
+      "id": "lamparas",
+      "luces": true,
+      "mira": [
+        -5.19,
+        4.267,
+        -251.74
+      ],
+      "nombre": "Detalle de los globos colgantes",
+      "ojo": [
+        -2.906,
+        1.849,
+        -255.418
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:002_Estació_del_Nord_(València),_antiga_cafeteria.jpg",
+      "fov": 42.5,
+      "id": "mosaicos",
+      "luces": true,
+      "mira": [
+        21.885,
+        4.233,
+        -258.86
+      ],
+      "nombre": "Sala dels Mosaics",
+      "ojo": [
+        21.776,
+        1.615,
+        -248.668
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:PM_052071_E_Valencia.jpg",
+      "fov": 39.0,
+      "id": "albufera",
+      "luces": true,
+      "mira": [
+        21.853,
+        3.938,
+        -258.984
+      ],
+      "nombre": "Detalle del friso",
+      "ojo": [
+        21.853,
+        2.562,
+        -252.671
+      ]
+    }
+  ]
+}

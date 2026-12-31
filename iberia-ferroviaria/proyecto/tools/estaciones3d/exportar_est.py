@@ -234,6 +234,7 @@ def main(argv=None):
     parser.add_argument('--compresion',type=int,choices=range(1,10),default=7)
     parser.add_argument('--panoramas',type=int,choices=range(5),default=0)
     parser.add_argument('--comprobar',action='store_true')
+    parser.add_argument('--cycles',action='store_true',help='Luz con Cycles en vez de Embree: mucho más lenta')
     op=parser.parse_args(argv)
     destino=op.destino or (Path(t.MODELOS) if op.publicar else Path(t.QA)/'modelos')
     inicio=time.monotonic()
@@ -248,7 +249,8 @@ def main(argv=None):
         from reflejos import panoramas as calcular
         panoramas=calcular(E,ruta,op.panoramas,hilos=op.hilos)
     if op.luz:
-        from hornear import hornear
+        from importlib import import_module
+        hornear = import_module('hornear' if op.cycles else 'luz_rapida').hornear
         luz = hornear(E,piezas,ruta,op)
     if panoramas:
         luz = dict(luz or {'sondas':None}, reflejos=panoramas)

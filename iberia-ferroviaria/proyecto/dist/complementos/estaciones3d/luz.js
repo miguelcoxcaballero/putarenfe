@@ -237,7 +237,7 @@ export class Luz{
     u.cielo.value.set(...cielo);
     u.suelo.value.set(...[0,1,2].map(c=>(cielo[c]+sol[c]*seno/Math.PI)*.24+.006));
     // La luz artificial se ajusta por la que llega al suelo: cada casa mide sus vatios a su manera.
-    const objetivo=this.cadena?.42:sencilla?.753:.62,m=this.ficha.luz?.nivel_art||this.mediana*this.unidad||.35*this.unidad;
+    const objetivo=this.cadena?.42:sencilla?1.42:.62,m=this.ficha.luz?.nivel_art||this.mediana*this.unidad||.35*this.unidad;
     const a=this.kArt=objetivo/m*this.unidad*(this.ficha.luz?.k_art??1);
     u.kArt.value.set(a,a,sencilla?a*1.052:a);
     const noche=limita((.10-elevation)/.22,0,1);

@@ -1,0 +1,10 @@
+{
+  "estaciones": {
+    "65000": {
+      "bytes": 2695385,
+      "nombre": "València-Estació del Nord",
+      "sha256": "3f4eac330ed0cfb9"
+    }
+  },
+  "version": 1
+}
