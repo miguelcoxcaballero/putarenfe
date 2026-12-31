@@ -339,7 +339,7 @@ export class Fleet {
       const at=m=>i.parked?0:Math.abs(approach(i.row,m,i.stay,i.track)),m=this.minute;
       const v0=Math.abs(at(m)-at(m-e))/(e*60),v1=Math.abs(at(m+e)-at(m))/(e*60),v=running?(v0+v1)/2:0;
       return {clave:i.key,modelo:i.stock.v.model,x:i.group.position.x,y:i.group.position.y,z:i.group.position.z,largo:i.stock.length,
-        v:v*3.6,a:running?(v1-v0)/(e*60):0,puertas:i.doors||0,conPuertas:!i.parked,panto:i.panto??1,falta:i.parked?1e6:i.minutes*60,llega:i.parked?-1e6:(i.minutes-i.stay)*60,
+        v:v*3.6,s:Math.abs(at(m)),a:running?(v1-v0)/(e*60):0,puertas:i.doors||0,conPuertas:!i.parked,panto:i.panto??1,falta:i.parked?1e6:i.minutes*60,llega:i.parked?-1e6:(i.minutes-i.stay)*60,
         electrico:i.track.electrified!==false,kv:i.stock.v.gauge===1435?25:3};
     });
   }

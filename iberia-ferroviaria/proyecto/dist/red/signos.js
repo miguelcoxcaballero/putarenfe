@@ -463,7 +463,7 @@ function trainShape(ctx,p,angle,unit,light,full,night){
   ctx.restore();
   return {x:p[0],y:p[1],r:full?12:9};
 }
-export function rolling(ctx,c,units,night,quick,places=[]){
+export function rolling(ctx,c,units,night,quick,places=[],trails=false,fast=false){
   const hits=[];
   if(!units)return hits;
   const ordered=units.slice().sort((a,b)=>Number(!!a.selected)-Number(!!b.selected));
@@ -475,8 +475,10 @@ export function rolling(ctx,c,units,night,quick,places=[]){
     const p=c.screen(point),[x,y]=p;
     if(!c.onMap(p,20))continue;
     const key=Math.floor(x/14)+'_'+Math.floor(y/14);
-    if(grid.has(key)&&!unit.selected)continue;
+    if(grid.has(key)&&!unit.selected&&!(trails&&!unit.ref))continue;
     grid.add(key);
+    // Con estela, la cabeza la dibuja el propio trazo y no parpadea al cruzarse con otro.
+    if(trails&&(unit.ref||fast)&&!unit.selected){hits.push({type:'train',unit,x,y,r:7});continue}
     const next=unit.position?.next||unit.next;
     const q=next&&c.screen(next);
     const angle=q?Math.atan2(q[1]-p[1],q[0]-p[0]):0;

@@ -378,10 +378,10 @@ def letrero(texto, x, y, z, alto, grueso=.10, mat='letra-blanca', giro=180, anch
     """Letras corpóreas mirando a −z (giro 180). x = borde izquierdo visto de frente."""
     import bpy
     cu = bpy.data.curves.new('letra', 'FONT')
-    for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf'):
-        if os.path.exists(f):
-            cu.font = bpy.data.fonts.load(f)
-    cu.body, cu.size, cu.extrude, cu.resolution_u = texto, alto / .73, grueso / 2, 3
+    import tipos
+    f, cuerpo, k = tipos.elige(texto, alto, ancho, 680)
+    cu.font = bpy.data.fonts.load(f, check_existing=True)
+    cu.body, cu.size, cu.extrude, cu.resolution_u = texto, cuerpo, grueso / 2, 3
     cu.bevel_depth = 0
     o = bpy.data.objects.new('letra', cu)
     bpy.context.scene.collection.objects.link(o)
@@ -392,7 +392,6 @@ def letrero(texto, x, y, z, alto, grueso=.10, mat='letra-blanca', giro=180, anch
     o.evaluated_get(dg).to_mesh_clear()
     bpy.data.objects.remove(o)
     w = V[:, 0].max() - V[:, 0].min()
-    k = (ancho / w) if ancho else 1.
     m = Malla(mat)
     m.V = [((v[0] - V[:, 0].min()) * k, v[1], v[2]) for v in V]
     for f in F:

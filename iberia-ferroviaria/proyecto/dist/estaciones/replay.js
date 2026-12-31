@@ -26,18 +26,18 @@ function distance(t,acceleration,limit,soft){
   const top=limit/acceleration+soft/2,q=Math.min(t,top)-soft,v0=acceleration*soft/2;
   return acceleration*soft**2/6+v0*q+acceleration*q*q/2+limit*Math.max(0,t-top);
 }
-// Velocidades de entrada en agujas: 30 km/h en vías de tope y 45 km/h en las de paso.
+// Velocidades de entrada en agujas: 35 km/h en vías de tope y 48 km/h en las de paso.
 export function approach(row,minute,stay=dwellTime(row),track=row.track){
   const t=clearanceAt(row,minute,stay)-minute;
   const local=row.type==='cer'||row.local;
-  const max=track?.through?local?12.5:11.1:8.3;
-  if(t<0)return distance(-t*60,local?.42:.24,max*1.15,local?4:7);
-  if(t>stay)return distance((t-stay)*60,local?.4:.24,max,local?3.5:6)*(track?.through?-1:1);
+  const max=track?.through?local?14:13.2:9.6;
+  if(t<0)return distance(-t*60,local?.56:.34,max*1.2,local?3:5);
+  if(t>stay)return distance((t-stay)*60,local?.54:.33,max,local?2.8:4.6)*(track?.through?-1:1);
   return 0;
 }
 // Segundos que tarda en detenerse desde que asoma por el extremo del andén.
 export const runIn=(row,track=row.track)=>{
-  const local=row.type==='cer'||row.local;return local?track?.through?32:36:track?.through?52:58;
+  const local=row.type==='cer'||row.local;return local?track?.through?28:31:track?.through?43:48;
 };
 
 // Dentro de una estación el tiempo va de real a cinco veces más rápido, nunca más.

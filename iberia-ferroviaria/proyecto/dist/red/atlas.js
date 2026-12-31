@@ -6,13 +6,15 @@ import {Cartographer,Collision,disk,line} from './carta.js';
 import {networkLines,focusRoutes,assignCitySigns,surveyPins,rolling,flagLabel} from './signos.js';
 import {RAD,regionFor,coordinates,distance,project,clamp,toLat,unproject} from './geo.js';
 import {shortName} from './catalogo.js';
+import {Trails} from './estela.js';
 
 const make=(parent,cls)=>{
   const canvas=document.createElement('canvas');
   canvas.className=cls;canvas.setAttribute('aria-hidden','true');parent.append(canvas);
-  return canvas.getContext('2d',{alpha:true,willReadFrequently:cls==='ink'});
+  return canvas.getContext('2d',{alpha:true,willReadFrequently:false});
 };
 const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const now=()=>performance.now();
 const pxDist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const center=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 const hit=(r,x,y)=>{
@@ -26,6 +28,7 @@ export class Atlas{
     this.el=el;this.cat=cat;this.opts=opts;this.events=events;
     this.abort=new AbortController();this.disposed=false;
     this.data={};this.units=[];this.targets=[];this.movers=[];
+    this.trails=new Trails();this.rate=0;this.ease=0;this.slow=0;this.inkCost=12;
     this.pointer=new Map();this.pinch=null;this.dirty=true;this.quick=false;
     this.canvas=make(el,'ink');this.top=make(el,'rolling');
     this.cam=new Camera(el.clientWidth||innerWidth,el.clientHeight||innerHeight);
@@ -61,7 +64,8 @@ export class Atlas{
   layout(){
     const c=this.cam;
     c.resize(this.el.clientWidth||innerWidth,this.el.clientHeight||innerHeight);
-    const dpr=this.dpr=Math.min(window.devicePixelRatio||1,this.opts.quality==='low'?1.25:2.08);
+    const dpr=this.dpr=Math.min(window.devicePixelRatio||1,this.opts.quality==='low'?1.25:2.08)*[1,1,.85,.72][this.ease];
+    this.surface.ease=[1,.84,.74,.64][this.ease];this.inkCam=null;
     for(const ctx of [this.canvas,this.top]){
       ctx.canvas.width=Math.round(c.w*dpr);ctx.canvas.height=Math.round(c.h*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -73,9 +77,9 @@ export class Atlas{
   setStyle(patch){
     Object.assign(this.style,patch);
     const style=this.material(),dark=darkAt(this.minute??560,this.style.light);
-    if(this.surface.style!==style||this.surface.dark!==dark){
-      this.surface.style=style;this.surface.dark=dark;this.detailDirty=true;
-    }
+    if(this.surface.style!==style){this.surface.style=style;this.detailDirty=true}
+    if(this.surface.setDark(dark))this.detailDirty=true;
+    this.dirty=true;
     this.schedule();
   }
   setData(data){
@@ -90,19 +94,59 @@ export class Atlas{
   setMinute(t){
     this.minute=t;
     const dark=darkAt(t,this.style.light);
-    if(this.surface.dark!==dark){
-      this.surface.dark=dark;this.detailDirty=true;this.schedule();
-    }
+    if(dark===this.lastDark)return;
+    this.lastDark=dark;
+    if(this.surface.setDark(dark)){this.detailDirty=true;return this.schedule()}
+    this.dirty=true;
+    // La tinta solo cambia al encender o apagar las luces, no en cada minuto del ocaso.
+    this.queue(this.inkCam&&this.inkNight===this.nightStep(dark));
   }
-  setUnits(units){
-    this.units=units;
+  nightStep(d){return d>.42?1+Math.round(d*2):0}
+  // Repinta solo el terreno y lleva la tinta a cuestas.
+  queue(carry){
+    if(carry)this.carryOnly??=true;else this.carryOnly=false;
+    this.schedule();
+  }
+  // El mapa sigue a un tren: la tinta acompaña y se renueva de tarde en tarde.
+  glide(fast){this.gliding=now();this.fastGlide=fast;this.dirty=true;this.schedule()}
+  // Transformación que lleva la tinta ya dibujada a la posición actual de la cámara.
+  drift(){
+    const k=this.inkCam,c=this.cam;
+    if(!k||k.region!==c.region||k.w!==c.w||k.h!==c.h)return null;
+    const [o,p,q]=k.corners.map(([x,y])=>c.xy(x,y,k.height));
+    return [(p[0]-o[0])/c.w,(p[1]-o[1])/c.w,(q[0]-o[0])/c.h,(q[1]-o[1])/c.h,o[0],o[1]];
+  }
+  carry(){
+    const m=this.drift();if(!m)return false;
+    const c=this.cam,scale=Math.hypot(m[0],m[1]),edge=.075;
+    const x=c.w/2*m[0]+c.h/2*m[2]+m[4]-c.w/2,y=c.w/2*m[1]+c.h/2*m[3]+m[5]-c.h/2;
+    const away=Math.abs(x)>c.w*edge||Math.abs(y)>c.h*edge||scale<.86||scale>1.24||Math.abs(m[1])>.06||Math.abs(m[3]/scale-1)>.12;
+    // Nunca se gasta en tinta más de un tercio del tiempo.
+    if(away&&now()-this.inkAt>this.inkCost*2.2)return false;
+    this.canvas.canvas.style.transform=`matrix(${m.map(v=>+v.toFixed(5)).join(',')})`;
+    this.moved=m;return true;
+  }
+  mark(){
+    const c=this.cam;
+    this.inkCam={region:c.region,w:c.w,h:c.h,height:c.factor?c.h0/c.factor:0,corners:[[0,0],[c.w,0],[0,c.h]].map(p=>c.groundAt(...p,true))};
+    this.canvas.canvas.style.transform='';this.moved=null;
+  }
+  // Si el aparato no llega, se baja un punto la resolución del terreno antes que perder fluidez.
+  pulse(ms){
+    if(this.opts.quality==='high'||this.surface.software||ms>120)return;
+    this.slow=clamp(this.slow+(ms>21?1:-1.5),0,120);
+    if(this.slow>=100&&this.ease<3){this.ease++;this.slow=0;this.layout()}
+  }
+  setUnits(units,rate=0){
+    this.units=units;this.trails.push(units,this.rate=rate,now());
     this.trainFrame();
   }
   trainFrame(){
     if(!this.ready||this.disposed||this.hidden)return;
     const ctx=this.top,c=this.cam;
     ctx.clearRect(0,0,c.w,c.h);
-    this.movers=this.style.trains?rolling(ctx,c,this.units,this.surface.dark>.44,this.quick,this.places):[];
+    if(this.style.trains)this.trails.draw(ctx,c,now(),this.surface.dark>.44);
+    this.movers=this.style.trains?rolling(ctx,c,this.units,this.surface.dark>.44,this.quick,this.places,this.trails.window>0,this.rate>=100):[];
     if(this.crosshair){
       const [x,y]=c.screen(this.crosshair);
       disk(ctx,x,y,9,'#122637b9','#fff5d5',2);
@@ -116,13 +160,17 @@ export class Atlas{
   }
   draw(){
     if(!this.ready||this.disposed||this.hidden)return;
+    const gliding=now()-(this.gliding||-1e4)<400,only=this.carryOnly;this.carryOnly=undefined;
     if(this.detailDirty||this.dirty){
-      this.surface.paint(this.detailDirty,this.quick);
+      this.surface.paint(this.detailDirty,this.quick||gliding&&this.fastGlide);
       this.detailDirty=false;this.dirty=false;
     }
     const c=this.cam,ctx=this.canvas,v=c.bounds(40),painter=this.painter;
-    const style=this.style,data=this.data,night=this.surface.dark>.42,quick=this.quick;
     if(!c.w||!c.h)return;
+    if((this.quick||gliding||only)&&this.carry()){
+      this.trainFrame();this.events.view?.(c,this.surface,this.painter);return;
+    }
+    const begin=now(),style=this.style,data=this.data,night=this.surface.dark>.42,quick=this.quick&&this.inkCost>15;
     const labels=new Collision(),targets=this.targets=[];
     for(const r of this.events.obstacles?.()||[])labels.register(...r,true);
     ctx.clearRect(0,0,c.w,c.h);
@@ -140,6 +188,8 @@ export class Atlas{
     if(style.names!==false&&!quick)painter.placeNames(ctx,c,labels,night);
     if(style.names!==false&&!quick)this.streets.annotate(ctx,labels,night);
     surveyPins(ctx,c,data,targets,labels);
+    this.mark();this.inkAt=now();this.inkNight=this.nightStep(this.surface.dark);
+    this.inkCost+=(this.inkAt-begin-this.inkCost)*.3;
     this.trainFrame();
     this.events.view?.(c,this.surface,this.painter);
   }
@@ -261,6 +311,10 @@ export class Atlas{
     const planning=this.data.focus?.planning;
     if(!planning){
       for(let i=this.movers.length-1;i>=0;i--)if(hit(this.movers[i],x,y))return this.movers[i];
+    }
+    if(this.moved){
+      const [a,b,d,e,f,g]=this.moved,det=a*e-b*d||1,u=x-f,v=y-g;
+      x=(e*u-d*v)/det;y=(a*v-b*u)/det;
     }
     for(let i=this.targets.length-1;i>=0;i--){
       const r=this.targets[i];if(!r.path&&hit(r,x,y))return r;

@@ -633,18 +633,20 @@ def membrete(a,b,centro,escala):
     h=visera(centro)
     with marco(x,z,g):
         m=Malla('js-marco')
-        m.caja(c-8.855*escala,c+7.61*escala,h-.827,h-.111,.026,.172,.011)
+        # Letra estrecha y alta, sin tilde en la E, como en la foto de la inauguración.
+        L=8.95*escala
+        m.caja(c-L/2-1.02*escala,c+L/2+.22,h-.827,h-.111,.026,.172,.011)
         m.mat='js-blanco'
-        F.texto(m,'VALÈNCIA JOAQUÍN SOROLLA',c,h-.747,.207,
-                .534*escala,ancho=14.665*escala,extrude=.087,tracking=1.026,resolucion=3)
-        pictograma(m,c-8.11*escala,h-.461,.213,.732*escala)
+        F.texto(m,'VALENCIA JOAQUÍN SOROLLA',c,h-.763,.207,
+                .588*escala,ancho=L,extrude=.087,resolucion=3)
+        pictograma(m,c-L/2-.55*escala,h-.461,.213,.732*escala)
         if escala>.95:
             m.mat='js-menta'
-            x0=c+8.106
+            x0=c+L/2+.72
             m.cara([(x0-.37,h-.742,.161),(x0-.092,h-.144,.161),(x0+.38,h-.443,.161)])
             m.cara([(x0-.302,h-.795,.171),(x0+.428,h-.459,.171),(x0+.12,h-.799,.171)])
             m.mat='js-negro'
-            F.texto(m,'adif',c+9.271,h-.622,.188,.332,extrude=.056)
+            F.texto(m,'adif',c+L/2+1.885,h-.622,.188,.332,extrude=.056)
         m.V=[(u,y+k*(u-c),v) for u,y,v in m.V]
         m.objeto('Letras de la estación sobre la imposta',luz=1.137)
 

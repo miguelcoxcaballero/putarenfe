@@ -81,7 +81,7 @@ export function darkAt(minute,setting='auto'){
   const hr=(minute/60)%24;
   if(hr>=8.25&&hr<19.7)return 0;
   const darkness=hr>12?(hr-19.7)/1.8:(8.25-hr)/1.8;
-  return Math.round(8*clamp(darkness,0,1))/8;
+  return Math.round(40*clamp(darkness,0,1))/40;
 }
 export class Terrain {
   constructor(parent,camera,options,callbacks){
@@ -159,6 +159,7 @@ export class Terrain {
     this.engine='2D';this.cam.flat=true;
     this.destroyMesh();
     const old=this.renderer;this.renderer=null;
+    this.shade?.remove();this.shade=null;
     try{old?.dispose()}catch{}
     this.grid=null;this.resetCanvas();
     this.ctx=this.canvas.getContext('2d',{alpha:false});
@@ -166,7 +167,7 @@ export class Terrain {
   }
   resize(){
     const cam=this.cam;
-    this.dpr=Math.min(devicePixelRatio||1,this.opts.quality==='high'?2:isLowPower()?1.15:1.55);
+    this.dpr=Math.min(devicePixelRatio||1,this.opts.quality==='high'?2:isLowPower()?1.15:1.55)*(this.ease||1);
     if(this.renderer){
       this.renderer.setPixelRatio(this.dpr);
       this.renderer.setSize(cam.w,cam.h,false);
@@ -205,11 +206,11 @@ export class Terrain {
   rebuild(view,quick){
     const cam=this.cam;
     const low=this.opts.quality==='low'||isLowPower()||this.software;
-    const box=grow(view,cam.zoom>2?.2:.095);
-    const sz=clamp(Math.max(box.width,box.height)*cam.scale*this.dpr,820,quick?1580:low?1860:3328);
+    const box=grow(view,quick?.42:cam.zoom>2?.24:.16);
+    const sz=clamp(Math.max(box.width,box.height)*cam.scale*this.dpr,820,quick?1580:low?2048:3328);
     const w=Math.ceil(sz*Math.min(1,box.width/box.height)),h=Math.ceil(sz*Math.min(1,box.height/box.width));
     const surface=make(w,h);
-    const base=surface.getContext('2d',{alpha:false,willReadFrequently:true});
+    const base=surface.getContext('2d',{alpha:false,willReadFrequently:this.software||!this.renderer});
     base.fillStyle='#153645';base.fillRect(0,0,w,h);
     base.imageSmoothingEnabled=true;
     base.imageSmoothingQuality='high';
@@ -220,7 +221,7 @@ export class Terrain {
     }
     if(this.style==='atlas'&&!quick&&cam.scale>1.85){
       printRelief(base,cam,{...box,raw:(x,y)=>this.raw(x,y)},
-        {software:low,local:this.local,night:this.dark,gpu:!!this.renderer});
+        {software:low,local:this.local,night:this.renderer?0:this.dark,gpu:!!this.renderer});
     }
     // Preserve the geographic colours, then unify paper, ocean and roads.
     if(this.style!=='aerial'){
@@ -232,7 +233,8 @@ export class Terrain {
       base.globalCompositeOperation='saturation';base.fillStyle='rgba(83,83,83,.90)';base.fillRect(0,0,w,h);
       base.globalCompositeOperation='source-over';base.fillStyle='rgba(246,242,224,.50)';base.fillRect(0,0,w,h);
     }
-    const dim=this.dark;
+    // Con tarjeta gráfica la noche es un tinte sobre la lámina: no hay que volver a pintarla.
+    const dim=this.renderer?0:this.dark;
     if(dim>0){
       base.globalCompositeOperation='multiply';base.fillStyle=`rgba(32,59,103,${dim*.92})`;base.fillRect(0,0,w,h);
       base.globalCompositeOperation='source-over';base.fillStyle=`rgba(7,21,39,${dim*.55})`;base.fillRect(0,0,w,h);
@@ -257,7 +259,7 @@ export class Terrain {
     geom.rotateX(-Math.PI/2);
     const positions=geom.getAttribute('position'),colour=new Float32Array(positions.count*3);
     const kx=g.rx/(2*1000*cam.latitudeScale),ky=g.ry/(2*1000*cam.latitudeScale);
-    const intensity=(this.style==='schematic'?.38:1)*(1-this.dark*.44)*
+    const intensity=(this.style==='schematic'?.38:1)*1*
       (this.style==='atlas'&&!g.quick&&cam.scale>1.85?1-.40*clamp((cam.scale-1.6)/2.75,0,1):1);
     const maxLift=clamp(7/Math.sqrt(Math.max(.9,cam.scale)),1.6,6);
     for(let j=0;j<rows;j++){
@@ -279,8 +281,25 @@ export class Terrain {
     if(this.software){map.generateMipmaps=false;map.minFilter=T.LinearFilter}
     const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide});
     material.toneMapped=false;
+    this.tint(material);
     this.mesh=new T.Mesh(geom,material);this.mesh.frustumCulled=false;
     this.scene.add(this.mesh);
+  }
+  tint(material=this.mesh?.material){
+    const a=this.renderer?this.dark*.92:0,b=this.renderer?this.dark*.55:0;
+    material?.color.setRGB(1-a+a*32/255,1-a+a*59/255,1-a+a*103/255,this.T.SRGBColorSpace);
+    if(!this.shade){
+      this.shade=document.createElement('div');this.shade.className='terrain-shade';
+      this.canvas.after(this.shade);
+    }
+    this.shade.hidden=!b;this.shade.style.opacity=b.toFixed(3);
+  }
+  // Devuelve si hay que repintar la lámina (solo cuando no hay tarjeta gráfica).
+  setDark(value){
+    if(this.renderer){this.dark=value;if(this.mesh)this.tint();return false}
+    const step=Math.round(value*8)/8;
+    if(step===this.dark)return false;
+    this.dark=step;return true;
   }
   paint(force=false,quick=false){
     if(this.disposed||!this.prepared)return;

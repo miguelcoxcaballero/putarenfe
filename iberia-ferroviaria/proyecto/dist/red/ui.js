@@ -111,3 +111,23 @@ export function notice(text,kind='info',action='',caption='',time=4100){
 export function progress(message='Preparando la red…',subtitle='',cancellable=false){
   return `<div class="loading"><div class="load-track"><i></i><i></i><i></i><i></i><i></i></div><b>${esc(message)}</b><span>${esc(subtitle)}</span>${cancellable?btn('cancel-load','Volver','arrow-left','','ghost'):''}</div>`;
 }
+
+// Cambia solo lo que es distinto: las fotos, el foco y la posición siguen en su sitio.
+const clave=n=>n.nodeType===1?n.dataset.key||'':'';
+export function funde(viejo,nuevo){
+  for(const {name} of [...viejo.attributes])if(!nuevo.hasAttribute(name))viejo.removeAttribute(name);
+  for(const {name,value} of nuevo.attributes)if(viejo.getAttribute(name)!==value)viejo.setAttribute(name,value);
+  if(viejo.localName==='input'&&viejo!==document.activeElement&&viejo.value!==nuevo.value)viejo.value=nuevo.value;
+  const claves=new Map();
+  for(const n of viejo.childNodes)if(clave(n))claves.set(clave(n),n);
+  let sitio=viejo.firstChild;
+  for(const n of [...nuevo.childNodes]){
+    const k=clave(n);
+    let igual=k?claves.get(k):sitio&&!clave(sitio)?sitio:null;
+    if(igual&&(igual.nodeType!==n.nodeType||igual.nodeName!==n.nodeName))igual=null;
+    if(!igual){viejo.insertBefore(n,sitio);continue}
+    if(igual!==sitio)viejo.insertBefore(igual,sitio);else sitio=sitio.nextSibling;
+    if(n.nodeType===1)funde(igual,n);else if(igual.nodeValue!==n.nodeValue)igual.nodeValue=n.nodeValue;
+  }
+  while(sitio){const n=sitio;sitio=sitio.nextSibling;n.remove()}
+}

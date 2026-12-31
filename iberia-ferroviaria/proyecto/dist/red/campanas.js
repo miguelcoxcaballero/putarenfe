@@ -13,8 +13,7 @@ export const SPEEDS=[
   {n:1,label:'1×',description:'Un minuto por segundo'},
   {n:6,label:'6×',description:'Seis minutos por segundo'},
   {n:30,label:'30×',description:'Media hora por segundo'},
-  {n:240,label:'4 h',description:'Cuatro horas por segundo'},
-  {n:1440,label:'1 día',description:'Un día por segundo'},
-  {n:10080,label:'7 días',description:'Una semana por segundo'}
+  {n:120,label:'2 h',description:'Dos horas por segundo'},
+  {n:240,label:'4 h',description:'Cuatro horas por segundo'}
 ];
 export const campaignTitle=c=>c?.name||'Al frente de la red';

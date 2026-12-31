@@ -30,6 +30,8 @@ canvas{display:block}
 .atlas{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#193544;cursor:grab}
 .atlas:active{cursor:grabbing}
 .atlas canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.atlas .ink{transform-origin:0 0;will-change:transform}
+.terrain-shade{position:absolute;inset:0;background:#071527;pointer-events:none}
 .atlas.planning{cursor:crosshair}
 .atlas.active-point{cursor:pointer}
 .atlas.active-point:active,.atlas.planning:active{cursor:grabbing}
@@ -146,6 +148,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .scrim{background:#0517218c;backdrop-filter:blur(6px);padding:calc(var(--top) + 10px) 15px calc(var(--edge) + 10px);color:var(--ink);color-scheme:light}
 .modal,.sheet{display:flex;flex-direction:column;overflow:hidden;color:var(--ink);color-scheme:light;background:var(--surface);font-size:13px;border-radius:var(--radius);box-shadow:var(--shadow)}
 .modal{width:min(520px,100%);max-height:100%;animation:arrive .2s ease-out}
+.modal.still{animation:none}
 .modal.wide{width:min(834px,100%)}.modal.slim{width:min(396px,100%)}.modal.medium{width:min(626px,100%)}
 .modal-header,.panel-header{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:13px 15px 13px 21px;flex:none}
 .modal h2,.panel-header h2{flex:1;min-width:0;font:720 21px/1.17 Archivo,sans-serif;letter-spacing:-.036em;overflow-wrap:anywhere}

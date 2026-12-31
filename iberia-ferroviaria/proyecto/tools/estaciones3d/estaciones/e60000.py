@@ -373,12 +373,13 @@ def largo(a, b):
     return float(np.linalg.norm(np.subtract(b, a)))
 
 
-def letras(texto, alto, fondo=.05, material='pintura', centro=True, paso=1.0, fuente='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', **k):
+def letras(texto, alto, fondo=.05, material='pintura', centro=True, paso=1.0, **k):
     """Rótulo corpóreo en el plano XY local mirando a +z, con la línea de base en y = 0."""
     c = T.bpy.data.curves.new('txt', 'FONT')
-    if os.path.exists(fuente):
-        c.font = T.bpy.data.fonts.load(fuente, check_existing=True)
-    c.body, c.size, c.extrude, c.resolution_u, c.space_character = texto, alto / .73, fondo / 2, 3, paso
+    import tipos
+    fuente, cuerpo, _ = tipos.elige(texto, alto, None, 680)
+    c.font = T.bpy.data.fonts.load(fuente, check_existing=True)
+    c.body, c.size, c.extrude, c.resolution_u, c.space_character = texto, cuerpo, fondo / 2, 3, paso
     c.align_x = 'CENTER' if centro else 'LEFT'
     o = T.bpy.data.objects.new('txt', c)
     T.bpy.context.scene.collection.objects.link(o)

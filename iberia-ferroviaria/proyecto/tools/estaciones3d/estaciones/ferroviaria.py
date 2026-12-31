@@ -83,11 +83,14 @@ def texto(m, cadena, x, y, z, alto, ancho=None, giro=0, extrude=0., serif=False,
         return
     bpy = T.bpy
     cu = bpy.data.curves.new('rótulo', 'FONT')
-    fuente = 'DejaVu' + ('Serif' if serif else 'Sans') + ('' if fino else '-Bold') + '.ttf'
-    path = os.path.join('/usr/share/fonts/truetype/dejavu', fuente)
+    if serif:
+        path, cuerpo, k = os.path.join('/usr/share/fonts/truetype/dejavu', 'DejaVuSerif' + ('' if fino else '-Bold') + '.ttf'), alto/.729, None
+    else:
+        import tipos
+        path, cuerpo, k = tipos.elige(cadena, alto, ancho, 480 if fino else 680, tracking)
     if os.path.isfile(path):
         cu.font = bpy.data.fonts.load(path, check_existing=True)
-    cu.body, cu.size, cu.extrude = cadena, alto/.729, extrude/2
+    cu.body, cu.size, cu.extrude = cadena, cuerpo, extrude/2
     cu.space_character = tracking
     cu.resolution_u = resolucion
     obj = bpy.data.objects.new('rótulo', cu)
@@ -98,7 +101,8 @@ def texto(m, cadena, x, y, z, alto, ancho=None, giro=0, extrude=0., serif=False,
         coords = np.array([v.co[:] for v in me.vertices])
         cx = .5*(coords[:, 0].max() + coords[:, 0].min())
         w = np.ptp(coords[:, 0])
-        k = ancho / w if ancho and w else 1.
+        if k is None:
+            k = ancho / w if ancho and w else 1.
         a = math.radians(giro)
         c, s = math.cos(a), math.sin(a)
         pos = np.array([(x + c*(u-cx)*k + s*d, y+v, z - s*(u-cx)*k + c*d)

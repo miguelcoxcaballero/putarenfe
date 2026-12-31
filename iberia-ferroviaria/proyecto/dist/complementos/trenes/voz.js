@@ -1,6 +1,7 @@
 // La voz de cada tren, con grabaciones reales (sonidos/PROCEDENCIA.md). Cada
 // serie usa la toma del tren más parecido por fabricante y tracción: arranque y
-// llegada enteros, sincronizados con el movimiento, y bucles de espera y rodadura.
+// llegada se leen al paso del tren (cada metro recorrido es un punto de la toma), así
+// duran lo que dura la maniobra a cualquier velocidad. Aparte, bucles de espera y rodadura.
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // sale, llega, espera: tomas. puerta: [abre, cierra]. tono: matiz de cada serie.
 const AVE={sale:'sale-ave',llega:'llega-ave',espera:'espera-ave',puerta:['abre-alta','cierra-moderna'],aviso:'aviso-moderno',interior:'dentro-ave',panto:1};
@@ -51,10 +52,26 @@ async function cinta(ctx,k){
   if(!m.has(k))m.set(k,(async()=>{
     const f=(await indice())[k];if(!f)return null;
     const r=await fetch(new URL(k+'.mp3',base));if(!r.ok)throw Error(r.status);
-    return {...f,b:await ctx.decodeAudioData(await r.arrayBuffer())};
+    const b=await ctx.decodeAudioData(await r.arrayBuffer());return {...f,b,...(f.hito!==undefined&&b.duration>5?perfil(b,f.hito,k.startsWith('llega')):{})};
   })().catch(()=>{m.delete(k);return null}));
   return m.get(k);
 }
+// Nivel de la toma cada medio segundo y tramo aprovechable. La distancia la pone el
+// juego, así que aquí se descuenta la que ya traía la grabación.
+const PASO=.5;
+function perfil(b,hito,llega){
+  const x=b.getChannelData(0),n=Math.floor(b.sampleRate*PASO),env=[];
+  for(let i=0;i+n/2<x.length;i+=n){let s=0,c=0;for(let j=i;j<Math.min(x.length,i+n);j+=5){s+=x[j]*x[j];c++}env.push(Math.sqrt(s/c)+1e-5)}
+  const liso=env.map((_,i)=>(env[Math.max(0,i-1)]+env[i]*2+env[Math.min(env.length-1,i+1)])/4),tope=Math.max(...liso)*.17;
+  const h=Math.round(hito/PASO);let ini=h,fin=h;
+  while(ini>0&&liso[ini-1]>tope)ini--;
+  while(fin<liso.length-1&&liso[fin+1]>tope)fin++;
+  // Al arrancar o parar la toma puede ser suave: no se corta ahí el tramo.
+  if(!llega){let m=liso.length-1;while(m>h&&liso[m]<=tope)m--;fin=Math.max(fin,m)}else{let m=0;while(m<h&&liso[m]<=tope)m++;ini=Math.min(ini,m)}
+  return {env:liso,ini:ini*PASO,fin:Math.min(b.duration-.3,(fin+1)*PASO)};
+}
+const GRANO=.48,SALTO=.16;
+const CAMPANA=Float32Array.from({length:33},(_,i)=>.5-.5*Math.cos(i/16*Math.PI));
 export const prepara=(ctx,ks)=>Promise.all(ks.map(k=>cinta(ctx,k)));
 export class VozTren{
   constructor(ctx,salida,modelo,electrico=true){
@@ -85,6 +102,28 @@ export class VozTren{
     v.gain.setValueAtTime(0,i);v.gain.linearRampToValueAtTime(vol,i+(hito!==null&&s.buffer.duration>5?1.1:.01));
     s.start(i,de);const q={s,v,k};this.tomas.add(q);s.onended=()=>this.tomas.delete(q);return q;
   }
+  // Lee una toma por posición. Con el tren a su ritmo natural suena tal cual; si la
+  // maniobra dura más o menos, se estira o se encoge sin cambiar el tono.
+  guia(k,donde,vol,ritmo){
+    let q=this.guiada;
+    if(!q||q.k!==k){q=this.guiada={k,c:null,n:0,sig:0,pos:null,vel:1};cinta(this.ctx,k).then(c=>q.c=c)}
+    q.vista=this.ctx.currentTime;
+    if(!q.c?.env)return;
+    const t=this.ctx.currentTime,p=donde(q.c);
+    if(q.pos!==null&&t>q.t+.005){q.vel+=(clamp((p-q.pos)/(t-q.t),0,8)-q.vel)*.3;q.pos=p;q.t=t}
+    else if(q.pos===null){q.pos=p;q.t=t}
+    if(q.sig<t)q.sig=t+.02;
+    const c=q.c,tono=(this.e.tono||1)*(1+(ritmo-1)*.03),natural=Math.abs(q.vel-1)<.12;
+    while(q.sig<t+.34){
+      let x=q.pos+(q.sig-t)*q.vel;
+      if(!natural)x+=(Math.random()-.5)*(q.vel<.4?.5:.07);
+      x=clamp(x,0,c.b.duration-GRANO*tono-.02);
+      const s=this.ctx.createBufferSource(),v=this.ctx.createGain(),nivel=clamp(.1/c.env[Math.min(c.env.length-1,Math.round(x/PASO))],.45,4.2);
+      s.buffer=c.b;s.playbackRate.value=tono;s.connect(v);v.connect(this.g);
+      v.gain.setValueCurveAtTime(CAMPANA.map(a=>a*nivel*vol*.78),q.sig,GRANO);
+      s.start(q.sig,x,GRANO*tono);q.sig+=SALTO;q.n++;
+    }
+  }
   corta(q,seg=.6){if(!q)return;const t=this.ctx.currentTime;q.v.gain.cancelScheduledValues(t);q.v.gain.setTargetAtTime(0,t,seg/3);try{q.s.stop(t+seg*1.6)}catch{}}
   puertas(abrir,ritmo=1){const k=this.e.puerta?.[abrir?0:1];if(k)this.toma(k,{vol:.85,ritmo:Math.min(1.25,Math.sqrt(ritmo))})}
   async aviso(seg=3.4){
@@ -103,13 +142,22 @@ export class VozTren{
   tick(s){
     const e=this.e,v=Math.max(0,s.v),r=s.ritmo||1;
     this.va(this.g.gain,s.vol,.12);this.va(this.eq.frequency,s.dentro?1400:clamp(16000*s.brillo,1200,16000),.15);if(this.pan)this.va(this.pan.pan,clamp(s.pan,-1,1),.12);
-    const lista=r<=1.2?1:1.12;
-    // Llegada: la toma acaba cuando el tren se para de verdad.
-    if(!this.entra&&s.llega>1&&s.llega/r<24&&v>1){this.entra={};this.toma(e.llega,{ritmo:lista,hito:s.llega/r}).then(q=>{this.entra=q||{}})}
-    // Arranque: la toma empieza con el primer movimiento.
-    if(!this.parte&&s.falta<=.4&&s.falta>-14&&v>.05){this.parte={};if(this.entra?.s)this.corta(this.entra);this.toma(e.sale,{ritmo:lista,hito:s.falta/r}).then(q=>{this.parte=q||{}})}
+    // Arranque y llegada: la posición en la toma sale de los metros que lleva o que le faltan.
+    let guiado=false;
+    if(Number.isFinite(s.s)){
+      if(s.falta<=.5&&(v>.02||s.falta>0)&&s.falta>-600){
+        const S=(s.largo||100)+140;guiado=true;
+        this.guia(e.sale,c=>s.falta>0?Math.max(0,c.hito-s.falta/r):c.hito+(c.fin-c.hito)*Math.sqrt(Math.min(1,s.s/S)),1,r);
+      }else if(s.llega>0&&v>.02){
+        this.tramo=Math.max(this.tramo||0,s.s,60);guiado=true;
+        this.guia(e.llega,c=>c.hito-(c.hito-c.ini)*Math.sqrt(Math.min(1,s.s/this.tramo)),1,r);this.fren=0;
+      }else if(this.tramo&&s.llega<=0&&s.llega>-4){
+        // El suspiro final, ya parado.
+        guiado=true;this.guia(e.llega,c=>Math.min(c.b.duration-GRANO,c.hito-s.llega/r),clamp(1+s.llega/r/1.6,0,1),r);
+      }
+    }
     this.bucle('espera',e.espera);this.bucle('rueda',s.dentro?e.interior:'rueda');
-    const vivo=e.diesel||(s.tension??1)>.9,enToma=[...this.tomas].some(q=>q.k===e.sale||q.k===e.llega);
+    const vivo=e.diesel||(s.tension??1)>.9,enToma=guiado;
     const {espera,rueda}=this.bucles;
     if(espera){this.va(espera.v.gain,vivo?(e.diesel?.62:.4)*(enToma?.35:1)*clamp(1.1-v/70,.25,1):.07,.5);if(espera.s)this.va(espera.s.playbackRate,(e.tono||1)*(e.diesel&&s.a>.05&&v>.2?1.12:1),.8)}
     if(rueda){this.va(rueda.v.gain,clamp(v/70,0,1)*(s.dentro?.9:enToma?.28:.5),.25);if(rueda.s)this.va(rueda.s.playbackRate,s.dentro?1:clamp(.7+v/200,.7,1.2),.3)}
@@ -135,7 +183,7 @@ export class CoroTrenes{
     for(const t of trenes){
       const z=clamp(ojo[2],t.z,t.z+t.largo),dx=t.x-ojo[0],dy=t.y+1.5-ojo[1],dz=z-ojo[2],d=Math.hypot(dx,dy,dz);
       if(d>150&&!this.voces.has(t.clave)||d>220)continue;
-      const planta=Math.abs(dy)>4.5?.35:1,vol=dentro===t.clave?.7:planta*Math.min(1,14/(9+d))*(dentro?.4:1);
+      const planta=Math.abs(dy)>4.5?.35:1,vol=dentro===t.clave?.7:planta*Math.min(1,20/(13+d))*(dentro?.4:1);
       cerca.push({t,d,vol,pan:clamp((dx*derecha[0]+dz*derecha[2])/Math.max(6,d),-1,1)*.8});
     }
     // Los que se mueven tienen preferencia sobre los que esperan.
@@ -146,7 +194,7 @@ export class CoroTrenes{
       let x=this.voces.get(t.clave);
       if(!x)this.voces.set(t.clave,x={voz:new VozTren(this.ctx,this.salida,t.modelo,t.electrico),puerta:t.puertas,panto:t.panto,falta:t.falta});
       const {voz}=x;
-      voz.tick({v:t.v,a:t.a,tension:t.panto,llega:t.llega,falta:t.falta,ritmo,vol,pan,brillo:clamp(1.25-d/140,.15,1),dentro:dentro===t.clave});
+      voz.tick({v:t.v,a:t.a,tension:t.panto,llega:t.llega,falta:t.falta,s:t.s,largo:t.largo,ritmo,vol,pan,brillo:clamp(1.25-d/140,.15,1),dentro:dentro===t.clave});
       if(x.puerta<=0&&t.puertas>0)voz.puertas(true,ritmo);else if(x.puerta>=1&&t.puertas<1)voz.puertas(false,ritmo);
       if(t.panto>x.panto&&!x.subiendo){voz.pantografo(true,ritmo);x.subiendo=true}else if(t.panto<x.panto&&!x.bajando){voz.pantografo(false,ritmo);x.bajando=true}
       if(t.panto===x.panto)x.subiendo=x.bajando=false;

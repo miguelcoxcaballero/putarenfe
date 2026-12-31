@@ -3,7 +3,7 @@ import {FAMILIES,STOCK,productName,gaugeName,traction} from './material.js';
 import {saleValue} from './partida.js';
 import {brandLogo} from '../brands.js';
 import {anuncios,nuevos,busca,regatea,acepta,compra,presupuesto,precioDe,memoria} from './segunda.js';
-import {$,icon,esc,date,money,num,notice} from './ui.js';
+import {$,icon,esc,date,money,num,notice,funde,prosa} from './ui.js';
 const V=g=>g.pop||={vista:'inicio',cat:'',orden:'cerca',estado:'',texto:''};
 const norma=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const accion=(k,id,cuerpo,cls='',extra='')=>`<button type="button" data-do="pop-${k}" data-id="${esc(id)}" class="${cls}" ${extra}>${cuerpo}</button>`;
@@ -15,7 +15,7 @@ const estado=a=>a.usado?a.estado>78?'Como nuevo':a.estado>58?'En buen estado':'L
 const corazon=(s,a)=>{const si=memoria(s).fav.includes(a.id);return accion('fav',a.id,icon('heart',19),'tp-heart'+(si?' on':''),`aria-pressed="${si}" aria-label="Guardar en favoritos"`)};
 const tarjeta=(g,a)=>{
   const p=precioDe(g.s,a);
-  return `<article class="tp-card">${accion('ver',a.id,`<span class="tp-photo">${foto(g,a)}${a.destacado?'<i class="tp-tag">Destacado</i>':''}</span>
+  return `<article class="tp-card" data-key="${esc(a.id)}">${accion('ver',a.id,`<span class="tp-photo">${foto(g,a)}${a.destacado?'<i class="tp-tag">Destacado</i>':''}</span>
     <b>${money(p,2)}${p<a.precio?`<s>${money(a.precio,2)}</s>`:''}</b><span class="tp-title">${esc(titulo(a))}</span>
     <small>${a.usado?esc(estado(a))+(a.quedan>1?', quedan '+a.quedan:''):a.disponible?'Nuevo, de '+esc(a.vendedor.nombre):'Disponible en '+a.m.year}</small>
     <small class="tp-ship">${icon('train-front',13)}${a.usado?'Entrega en '+a.dias+' días':'Entrega en '+Math.max(1,Math.round(a.dias/30))+' meses'}</small>`,'tp-open')}${corazon(g.s,a)}</article>`;
@@ -85,19 +85,34 @@ function vender(g){
     return `<div class="tp-row"><span>${g.photos.image('train-photos/'+m.photo,s.date,m.name)}</span><b>${money(saleValue(m,f),2)}<small>${esc(m.name)}</small><small>${no?f.maintenance?'En el taller':'Todos en servicio':libres+(libres===1?' libre':' libres')}</small></b>${accion('vende',m.id,'Vender','tp-pill on',no?'disabled':'')}</div>`}).join(''):'<div class="tp-empty"><b>No tienes trenes que vender</b></div>'}`;
 }
 export function abre(g,cat=''){
-  g.pop={vista:'inicio',cat,orden:'cerca',estado:'',texto:'',pila:[]};pinta(g);
+  g.pop={vista:'inicio',id:'',cat,orden:'cerca',estado:'',texto:'',pila:[],pagina:'inicio/'};pinta(g);
 }
-function pinta(g,mantiene=false){
+function pinta(g,mantiene=false,sube=0){
   const v=V(g),dentro=['ficha','chat','pago'].includes(v.vista);
   const hijo={inicio,favoritos:inicio,ficha:()=>ficha(g,v.id),chat:()=>chat(g,v.id),pago:()=>pago(g,v.id),buzon,vender}[v.vista](g);
   const tab=(k,t,i)=>accion('ir',k,icon(i,22)+`<span>${t}</span>`,(v.vista===k?'on':'')+(k==='vender'?' up':''),v.vista===k?'aria-current="page"':'');
-  g.modal('trenespop','Trenes Pop',`<div class="tp">
+  const html=`<div class="tp">
     <header class="tp-top">${dentro?accion('atras','',icon('arrow-left',22),'tp-back','aria-label="Volver"'):''}${accion('ir','inicio',brandLogo('Trenespop'),'tp-logo','aria-label="Trenes Pop, inicio"')}
       ${dentro?'<i></i>':`<label class="tp-search">${icon('search',19)}<input type="search" data-pop="texto" value="${esc(v.texto)}" placeholder="Buscar en Trenes Pop" aria-label="Buscar en Trenes Pop"></label>`}
       <nav class="tp-tabs">${tab('inicio','Inicio','house')}${tab('favoritos','Favoritos','heart')}${tab('vender','Vender','circle-plus')}${tab('buzon','Buzón','message-circle')}</nav></header>
-    <main class="tp-main v-${v.vista}">${hijo}</main></div>`,'pop',{keep:mantiene,focus:'.modal-header .close'});
+    <main class="tp-main v-${v.vista}">${hijo}</main></div>`;
+  // La ventana se abre una vez. Después funciona como un navegador: solo cambia la página de dentro.
+  const tp=g.modalName==='trenespop'?$('.modal-body>.tp'):null;
+  if(!tp)return g.modal('trenespop','Trenes Pop',html,'pop',{focus:'.modal-header .close'});
+  const molde=document.createElement('template');molde.innerHTML=prosa(html);
+  const nuevo=molde.content.firstElementChild,misma=v.pagina===v.vista+'/'+(v.id||'');
+  for(const i of nuevo.querySelectorAll('img')){i.decoding='sync';i.loading='eager'}
+  const tenia=tp.contains(document.activeElement);
+  if(misma)funde(tp,nuevo);
+  else{
+    funde(tp.querySelector('.tp-top'),nuevo.querySelector('.tp-top'));
+    tp.querySelector('.tp-main').replaceWith(nuevo.querySelector('.tp-main'));
+    tp.querySelector('.tp-main').scrollTop=mantiene?0:sube;
+  }
+  v.pagina=v.vista+'/'+(v.id||'');
+  if(tenia&&!tp.contains(document.activeElement)){const m=tp.querySelector('.tp-main');m.tabIndex=-1;m.focus({preventScroll:true})}
 }
-const ve=(g,vista,id='')=>{const v=V(g);(v.pila||=[]).push([v.vista,v.id]);Object.assign(v,{vista,id});pinta(g)};
+const ve=(g,vista,id='')=>{const v=V(g);(v.pila||=[]).push([v.vista,v.id,$('.tp-main')?.scrollTop||0]);Object.assign(v,{vista,id});pinta(g)};
 export function input(g,el,value){
   if(el.dataset.pop!=='texto')return;
   const v=V(g);v.texto=String(value);
@@ -109,7 +124,7 @@ const alterna=k=>(g,id)=>{const v=V(g);v[k]=v[k]===id?(k==='orden'?'cerca':''):i
 export const actions={
   'trenespop':(g,id)=>abre(g,id),
   'pop-ir':(g,id)=>{const v=V(g);v.pila=[];Object.assign(v,{vista:id,id:'',...(id==='inicio'?{texto:'',cat:''}:{})});pinta(g)},
-  'pop-atras':g=>{const v=V(g),[a,b]=(v.pila||[]).pop()||['inicio',''];Object.assign(v,{vista:a,id:b});pinta(g)},
+  'pop-atras':g=>{const v=V(g),[a,b,y]=(v.pila||[]).pop()||['inicio','',0];Object.assign(v,{vista:a,id:b});pinta(g,false,y)},
   'pop-cat':alterna('cat'),'pop-estado':alterna('estado'),'pop-orden':alterna('orden'),
   'pop-ver':(g,id)=>ve(g,'ficha',id),'pop-chat':(g,id)=>ve(g,'chat',id),'pop-pagar':(g,id)=>{Object.assign(V(g),{n:1,ya:false});ve(g,'pago',id)},
   'pop-fav':(g,id)=>{const f=memoria(g.s).fav,i=f.indexOf(id);if(i<0){f.push(id);if(f.length>120)f.shift()}else f.splice(i,1);pinta(g,true)},

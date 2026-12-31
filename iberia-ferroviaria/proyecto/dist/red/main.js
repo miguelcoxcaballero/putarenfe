@@ -187,13 +187,13 @@ class Iberia{
   scenario(){this.modal('scenarios','Nueva partida',scenarioPicker(this.launch),'wide',{keep:true})}
   modal(name,title,content,width='',opts={}){
     const previous=name===this.modalName&&opts.keep?$('.modal-body',this.overlay):null;
-    const scroll=previous?.scrollTop||0;
+    const scroll=previous?.scrollTop||0,otra=name===this.modalName;
     this.closeFloat();this.modalName=name;
     this.modalCancel=opts.cancel||null;this.modalSubmit=opts.submit||null;
     this.returnFocus=this.returnFocus?.isConnected?this.returnFocus:document.activeElement;
     this.root.inert=true;
     this.overlay.innerHTML=`<div class="scrim" data-bg="close">
-      <section class="modal ${width}" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <section class="modal ${width}${otra?' still':''}" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
         <header class="modal-header"><h2 id="modal-heading">${esc(prosa(title))}</h2>${ib('close-modal','Cerrar','x','','close')}</header>
         <div class="modal-body">${prosa(content)}</div>
       </section></div>`;
@@ -456,12 +456,12 @@ class Iberia{
       if(u&&!this.atlas.animation){
         const [x,y]=project(u.position.point);
         if(x!==cam.x||y!==cam.y){
-          cam.x=x;cam.y=y;cam.update();this.atlas.schedule(true);
+          cam.x=x;cam.y=y;cam.update();this.atlas.glide(this.speed>1);
         }
         journeys.followTick?.(this,u);
       }else if(!u)this.stopFollow();
     }
-    this.atlas.setUnits(units);
+    this.atlas.setUnits(units,SPEEDS[this.speed].n);
   }
   handleEvents(){
     if(!this.sim)return;
@@ -516,8 +516,11 @@ class Iberia{
     }
     if(newDay||force||minute!==this.lastMinute||plans){
       this.lastMinute=minute;this.handleEvents();
-      this.atlas.setMinute(this.time);widgets(this,force||newDay);
-      if(this.page&&!force){
+      this.atlas.setMinute(this.time);
+      // A toda velocidad los rótulos se escriben diez veces por segundo; el mapa, siempre.
+      const t=now(),show=force||newDay||this.speed<3||t-(this.lastHud||0)>95;
+      if(show){this.lastHud=t;widgets(this,force||newDay)}
+      if(this.page&&!force&&show){
         for(const m of modules)m.tick?.(this,newDay,plans);
       }
       if(this.viewer)places.updateVisit?.(this);
@@ -530,6 +533,7 @@ class Iberia{
     const dt=Math.max(0,Math.min(.33,(t-this.lastFrame)/1000));
     this.lastFrame=t;
     if(document.hidden||this.skip||this.modalName||this.viewer)return;
+    if(this.speed)this.atlas.pulse(dt*1000);
     try{
       const advance=dt*SPEEDS[this.speed].n;
       if(advance>0){
@@ -539,7 +543,7 @@ class Iberia{
         }else this.sim.advance(advance,{haltBrand:true});
         this.update();
       }
-      if(t-this.lastPaint>=(this.pref.quality==='low'?30:this.paintCost>9?32:12)&&(advance>0||this.follow)){
+      if(t-this.lastPaint>=(this.pref.quality==='low'?24:this.paintCost>13?30:0)&&(advance>0||this.follow)){
         const p0=performance.now();this.updateMarkers();this.lastPaint=t;
         this.paintCost=(this.paintCost??4)*.9+(performance.now()-p0)*.1;
       }

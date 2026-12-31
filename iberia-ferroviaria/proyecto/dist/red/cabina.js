@@ -244,7 +244,7 @@ export function creditsPanel(){
   return `<div class="stack">
     <div>${sub('Iberia Ferroviaria')}<p>Un juego de gestión de Miguel Cox Caballero. Ten fe es una compañía ficticia. Esta simulación independiente emplea nombres de lugares y datos ferroviarios públicos.</p></div>
     <div>${sub('Arte y sonido')}<p>La portada muestra escenas de las estaciones 3D del juego. Las fotografías de trenes y retos y los retratos del reparto se han recreado con generación de imágenes. Música original de Iberia Ferroviaria y voces de su reparto. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
-    <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Barlow, Inter, Archivo y Manrope. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
+    <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Barlow, Inter, Archivo y Manrope, también en los rótulos de las estaciones. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
     <div>${sub('Instrumentos y datos con licencia')}${[
       ['Salamander Grand Piano · Alexander Holm · CC BY 3.0','https://sfzinstruments.github.io/pianos/salamander/'],
       ['Guitarra y bajo · tonejs-instruments, Nicholaus Brosowsky · CC BY 3.0','https://github.com/nbrosowsky/tonejs-instruments'],
@@ -256,6 +256,7 @@ export function creditsPanel(){
       ['Voz de megafonía en español · Sharvard corpus, Universidad de Edimburgo · CC BY 3.0','https://datashare.ed.ac.uk/handle/10283/574'],
       ['Voz de megafonía en inglés · LibriVox · dominio público','https://librivox.org'],
       ['Voz en catalán y valenciano · Festcat, Universitat Politècnica de Catalunya · CC BY-SA 3.0','https://festcat.talp.cat/'],
+      ['Voz en gallego · Celtia, Proxecto Nós (USC) · Apache 2.0','https://huggingface.co/proxectonos'],
       ['Voz en euskera · Maider, HiTZ (UPV/EHU) · CC BY 4.0','https://huggingface.co/HiTZ'],
       ['Sonidos de trenes · grabaciones adaptadas de iainmccurdy, qubodup, av1985_, newlocknew, Shuhmi, ultradust, YleArkisto, InspectorJ, bpayri y susoooo · CC BY','https://freesound.org/'],
       ['Sonidos de trenes y botones · otras grabaciones de Freesound · CC0','https://creativecommons.org/publicdomain/zero/1.0/deed.es'],
