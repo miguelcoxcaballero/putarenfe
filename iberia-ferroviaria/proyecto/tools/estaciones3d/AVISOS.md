@@ -2,6 +2,10 @@
 
 Lo último, arriba. Si contradice al contrato, manda esto.
 
+## 07:13 · Morro de los trenes ya publicado (44a7bda)
+
+El morro roto (forro de la carlinga en _casco.py) ya está arreglado y publicado en main: 44a7bda. No lo rehagas: parte de origin/main. Siguen libres las ruedas (podar en exportar.py), el azul rosa del AVE de 2027 (materials.js:306), los rótulos cortados, el 599 beis y el morro del Civia. Las estaciones de Blender (Sants, Abando, França, Santa Justa, Nord…) las publico yo hoy: no parchees su edificio antiguo. La ciudad encendida de serie: que la haga solo el área de estaciones.
+
 ## 02:32 · `65000` València Nord: medidas de la nave, pieza a pieza
 
 Conseguido el estudio de la UPV. Resumen de medidas en **`/home/user/qa/e3d/65000/LEER-CUBIERTA-UPV.md`** y las figuras en `estudio-upv/paginas/`.
