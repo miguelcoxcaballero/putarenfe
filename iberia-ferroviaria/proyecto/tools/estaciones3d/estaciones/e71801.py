@@ -68,22 +68,39 @@ VERDE, ROJOI, NARANJA = (.0, .38, .10), (.62, .02, .025), (.80, .20, .02)
 _TIPO = {}
 
 
-def letras(texto, x, y, z, alto, giro=0, material='pintura', tinte=(1, 1, 1), fondo=.004, centro='CENTER', negrita=True, ancho=None, nombre='letras', **k):
-    """Texto recortado, de frente a +z local, con espesor; y = línea de base; alto = mayúscula en metros."""
+def _tipografia(texto, negrita):
+    """Contorno relleno del texto a cuerpo 1. En una escena aparte: la principal tarda medio segundo en reevaluarse."""
+    if (texto, negrita) in _GLIFOS:
+        return _GLIFOS[texto, negrita]
     f = _TIPO.get(negrita)
     if f is None or f.name not in bpy.data.fonts:
         f = _TIPO[negrita] = bpy.data.fonts.load('/usr/share/fonts/opentype/inter/InterDisplay-%s.otf' % ('SemiBold' if negrita else 'Regular'))
+    sc = bpy.data.scenes.get('tipografia') or bpy.data.scenes.new('tipografia')
     c = bpy.data.curves.new('t', 'FONT')
-    c.body, c.font, c.size, c.resolution_u, c.align_x = texto, f, alto / .727, 2, centro
+    c.body, c.font, c.size, c.resolution_u, c.align_x = texto, f, 1, 2, 'LEFT'
     o = bpy.data.objects.new('t', c)
-    bpy.context.scene.collection.objects.link(o)
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-    V = [(v.co.x, v.co.y) for v in me.vertices]
-    T = [tuple(p.vertices) for p in me.polygons]
+    sc.collection.objects.link(o)
+    vl = sc.view_layers[0]
+    vl.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(vl.depsgraph))
+    r = [(v.co.x, v.co.y) for v in me.vertices], [tuple(p.vertices) for p in me.polygons]
     bpy.data.objects.remove(o)
     bpy.data.curves.remove(c)
     bpy.data.meshes.remove(me)
+    _GLIFOS[texto, negrita] = r
+    return r
+
+
+_GLIFOS = {}
+
+
+def letras(texto, x, y, z, alto, giro=0, material='pintura', tinte=(1, 1, 1), fondo=.004, centro='CENTER', negrita=True, ancho=None, nombre='letras', **k):
+    """Texto recortado, de frente a +z local, con espesor; y = línea de base; alto = mayúscula en metros."""
+    V, T = _tipografia(texto, negrita)
+    V = [(x_ * alto / .727, y_ * alto / .727) for x_, y_ in V]
+    if centro == 'CENTER' and V:
+        c_ = (max(p[0] for p in V) + min(p[0] for p in V)) / 2
+        V = [(p[0] - c_, p[1]) for p in V]
     if ancho:                                             # estrecha para que quepa
         w = max(p[0] for p in V) - min(p[0] for p in V)
         s = min(1, ancho / w)
