@@ -87,7 +87,8 @@ export function trainDuty(sim,id){
   if(!l?.plan?.ok)return null;
   const out=match[2]==='i',index=Number(match[3]);
   if(index>=departuresOf(l,!out).length)return null;
-  return duty(l,out,index,sim.s.date,sim.byDuty.get(id)?.delay||0);
+  const slot=sim.byDuty.get(id);
+  return {...duty(l,out,index,sim.s.date,slot?.delay||0),weather:slot?.weather};
 }
 function movingOwn(entry,day,minute,selected=false){
   const {service,start,back,id,index,delay}=entry,model=STOCK[service.model];

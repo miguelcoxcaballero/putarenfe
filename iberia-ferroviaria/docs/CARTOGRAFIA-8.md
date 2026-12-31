@@ -52,3 +52,13 @@ Las isolíneas de costa y profundidad se obtienen mediante `python tools/red/cos
 Para regenerar calles y manzanas próximas a estaciones, usa `python tools/red/calles.py /ruta/extractos /ruta/cache` tras la preparación de las fichas de estaciones. Los datos se recortan por áreas de interés y se simplifican según la distancia. Los trazos se cargan por teselas al acercarse. Son vectores planos © OpenStreetMap contributors, ODbL. Fuera de las áreas preparadas la ortofoto mantiene la referencia local. Comprueba los metadatos de cada estación para distinguir un plano de viajeros de un esquema topológico de vías.
 
 Se utilizan fuentes Archivo, Inter, Manrope y la tipografía de texto y titulares con los permisos de `dist/red/fonts/*-OFL.txt`, e iconos Lucide con licencia ISC/MIT, en `dist/red/LICENCIA-ICONOS.txt`. Los símbolos se compilan con `node tools/red/iconos.mjs /ruta/node_modules/lucide` a partir de lucide 1.97.0.
+
+## El tiempo durante la partida
+
+El juego interpola las [normales climatológicas de AEMET](https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos) de 85 observatorios, publicadas por la Agencia Estatal de Meteorología. Los periodos terminan en 2010. La serie más habitual empieza en 1981. Cada previsión accesible desde la ficha de ciudad o estación enlaza los cuatro observatorios que participan y muestra sus periodos de referencia.
+
+La distancia y la diferencia de altitud ponderan los datos. Cuando hay cota del núcleo de población se aplica un gradiente térmico de 5,9 °C por kilómetro. Las series de máximas, mínimas, días de precipitación, tormenta, nieve y niebla y volumen de precipitación modulan la simulación. El tiempo meteorológico de cada partida se genera con su semilla y campos continuos que se desplazan lentamente por la península. La hora, la fecha y la ubicación determinan la previsión. No se consultan predicciones en directo ni se atribuye tiempo histórico a una fecha concreta.
+
+Las incidencias por calor, niebla, lluvia, tormenta o nieve afectan a la regularidad de las circulaciones de la empresa del jugador. La consulta de horarios oficiales mantiene las horas publicadas. El riesgo y la penalización son reglas de juego.
+
+Para renovar las tablas, usa `python tools/red/clima.py /ruta/cache/observatorios` desde `proyecto/`. El programa comprueba el identificador de cada observatorio y la disponibilidad de los doce meses. La caché permanece fuera de la publicación.

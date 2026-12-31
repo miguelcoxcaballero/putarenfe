@@ -1,4 +1,5 @@
-import {file,clamp,coordinates,distance} from './geo.js';
+import {localWeather,normals} from './tiempo.js';
+import {file,unproject,clamp,coordinates,distance} from './geo.js';
 import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
 import {board,serviceDepartures} from './circulacion.js';
 import {productName,STOCK,trainColor} from './material.js';
@@ -116,6 +117,26 @@ function stopBoard(g,id){
     <small class="smallprint">${data.source==='scheduled'?'Horario de referencia · '+date(data.reference):'Servicios de tu partida'}</small>
     </div>`;
 }
+function weatherRow(g,n){
+  const w=localWeather(g.cat,n,g.s.date,g.s.minute,g.s.seed);
+  return `<button type="button" class="location-weather" data-do="weather" data-id="${esc(n.id)}">
+    ${icon(w.icon,17)}<b>${w.temperature} °C</b><span>${esc(w.kind)}</span>
+    <small>Previsión</small>${icon('chevron-right',14)}</button>`;
+}
+function forecast(g,id){
+  const n=g.cat.node(id,g.s),ref=normals(g.cat,n);
+  const rows=[0,3,6,9,12,15,18,21].map(h=>{
+    const t=Math.floor(g.s.minute/60)*60+60*h,day=addDays(g.s.date,Math.floor(t/1440));
+    const w=localWeather(g.cat,n,day,t%1440,g.s.seed);
+    return `<div class="forecast"><time>${clock(t)}${t>=1440?'<sup>+1</sup>':''}</time>
+      ${icon(w.icon,19)}<span class="fill">${esc(w.kind)}</span><b>${w.temperature} °C</b></div>`;
+  }).join('');
+  const sources=ref.refs.map(({r,km})=>`<a href="https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos?l=${r[0]}&amp;k=${r[1]}" target="_blank" rel="noopener">${esc(r[2])}</a> (${r[6]}, ${num(km)} km)`).join(', ');
+  g.modal('weather','El tiempo en '+n.name,`<div class="stack">
+    <div><div class="eyebrow">Simulación · ${date(g.s.date)}</div>${rows}</div>
+    ${blurb('Las tormentas, la niebla, el calor extremo y la nieve pueden retrasar tus salidas. Las horas de referencia del horario oficial se mantienen.','info')}
+    <small class="smallprint">El tiempo de esta partida se genera con las normales mensuales de AEMET y la altitud local. Observatorios de referencia en ${sources}.</small></div>`);
+}
 function place(g,p){
   const {sim,cat,s}=g,n=cat.node(p.id,s);
   if(!n)return;
@@ -135,6 +156,7 @@ function place(g,p){
     body.push(`<div class="actions">${btn('visit','Entrar en 3D','box',n.id,'primary tall fill')}${btn('plan','Plantas','layers-3',n.id,'tall')}</div>`);
   }
   body.push(`<div class="metrics ${summary.length===3?'three':''}">${summary.map(([a,b])=>metric(a,b)).join('')}</div>`);
+  body.push(`<div id="weather-live">${weatherRow(g,n)}</div>`);
   if(city){
     body.push(`<div>${sub('Estaciones',btn('focus-node','Ver en mapa','locate',n.id,'ghost tiny'))}
       ${n.stations.slice(0,p.count||6).map(t=>stationRow(g,t)).join('')}
@@ -215,7 +237,7 @@ function management(g,p){
 export function updateVisit(g){
   const v=g.viewer;
   if(!v?.api||!v.station)return;
-  v.api.update({date:g.s.date,minute:g.s.minute,...board(g.cat,g.sim,v.station,g.s.date,g.s.minute,g.preview?'real':'auto')});
+  v.api.update({date:g.s.date,minute:g.s.minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,g.s.minute,g.s.seed),...board(g.cat,g.sim,v.station,g.s.date,g.s.minute,g.preview?'real':'auto')});
 }
 export async function visit(g,id,mode='home',train=null){
   if(!g.ready||g.viewer)return;
@@ -244,7 +266,9 @@ export async function visit(g,id,mode='home',train=null){
     if(g.viewer!==view)return;
     mount.replaceChildren();
     const day=train?.date||g.s.date,minute=g.time;
-    const identity={date:day,minute,signal:controller.signal,focus:mode,quality:g.pref.quality,engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
+    const c=g.atlas.state(),[lon,lat]=unproject([c.x,c.y]);
+    const weather=localWeather(g.cat,station||n||{lon,lat},day,minute,g.s.seed);
+    const identity={date:day,minute,...weather,signal:controller.signal,focus:mode,quality:g.pref.quality,engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
       onClose:close,
       onAction:(key,destination)=>{
         const candidate=g.cat.node(destination,g.s)||station;
@@ -264,6 +288,7 @@ export const panels={lookup,stations,place,management};
 export const actions={
   'find-place':(g,id)=>g.open('place',id),
   'focus-node':(g,id)=>{g.atlas.focusNode(g.cat.node(id,g.s));if(g.mobile){g.folded=true;g.render()}},
+  weather:forecast,
   visit:(g,id)=>visit(g,id),
   plan:(g,id)=>visit(g,id,'plan'),
   claim:g=>g.claim(),
@@ -285,6 +310,8 @@ export const actions={
 };
 export function tick(g,newDay,plans){
   if(g.page.kind==='place'){
+    const climate=$('#weather-live'),hour=Math.floor(g.s.minute/30);
+    if(climate&&(newDay||g.page.forecast!==hour)){climate.innerHTML=weatherRow(g,g.cat.node(g.page.id,g.s));g.page.forecast=hour}
     const box=$('#live-departures'),value=Math.floor(g.s.minute/5);
     if(box&&g.page.tick!==value){box.innerHTML=stopBoard(g,g.page.id);g.page.tick=value}
   }

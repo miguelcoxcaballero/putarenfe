@@ -115,7 +115,7 @@ function liveStatus(g,a){
     <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(t)}</time></div>
     ${ratio(fraction,'','Avance del tren')}
     <div class="flex split"><small class="weak">${g.playback?'Reproducción del viaje':a.ref?'Horario publicado':'Reloj de la partida'}</small>
-       <small class="${a.delay?'warn':'positive'}">${a.delay?'Demora · '+a.delay+' min':a.ref?'Sin datos de demora':live?'En hora':''}</small></div>
+       <small class="${a.delay?'warn':'positive'}">${a.delay?'Demora · '+a.delay+' min'+(a.own?.weather?' · '+esc(a.own.weather):''):a.ref?'Sin datos de demora':live?'En hora':''}</small></div>
     </div>`;
 }
 function journey(g,p){

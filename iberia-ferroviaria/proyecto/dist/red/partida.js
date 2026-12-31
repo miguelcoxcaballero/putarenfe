@@ -1,3 +1,4 @@
+import {localWeather} from './tiempo.js';
 import * as I from '../infra.js';
 import {sorteo} from '../complementos/estacion-viva/modelo.js';
 import {clamp} from './geo.js';
@@ -155,6 +156,7 @@ export class Simulation{
       const kmPerTraveler=stats.passengerKm/Math.max(1,stats.passengers);
       for(const back of [false,true]){
         const slots=departuresOf(l,back);
+        const point=this.cat.node(back?l.stations.at(-1):l.stations[0],s);
         for(let index=0;index<slots.length;index++){
           const start=slots[index];
           const peak=start>=405&&start<=540||start>=980&&start<=1170;
@@ -162,12 +164,17 @@ export class Simulation{
           const error=.944+.112*sorteo(s.seed,day,l.id,'demand',index,back);
           const fraction=Math.min(demand*weight*error,1/Math.max(.05,stats.peak));
           const load=Math.max(0,Math.round(stats.passengers/n*fraction));
-          const isLate=sorteo(s.seed,day,l.id,'delay',index,back)>stats.regularity;
-          const delay=isLate?6+Math.round(35*sorteo(s.seed,day,l.id,'minutes',index,back)**2):0;
+          const draw=sorteo(s.seed,day,l.id,'delay',index,back);
+          // La inclemencia solo puede afectar a nuestros trenes, nunca al GTFS.
+          const weather=draw>stats.regularity-.23&&draw<=stats.regularity?
+            localWeather(this.cat,point,day,start,s.seed):null;
+          const climate=weather&&draw>stats.regularity-weather.risk;
+          const isLate=draw>stats.regularity||climate;
+          const delay=isLate?6+Math.round((climate?23:35)*sorteo(s.seed,day,l.id,'minutes',index,back)**2):0;
           const income=load*price*(delay>30?.94:1);
           const cost=(stats.costs-stats.fixed)/n+.000043*delay;
           const slot={id:l.id+(back?'.v.':'.i.')+index,service:l,index,back,start,arrival:start+l.plan.minutes,
-            passengers:load,income,cost,grant:stats.grant/n,delay,trainKm:l.plan.km,passengerKm:kmPerTraveler*load};
+            passengers:load,income,cost,grant:stats.grant/n,delay,weather:climate?(weather.temperature>39?'Calor extremo':weather.kind):null,trainKm:l.plan.km,passengerKm:kmPerTraveler*load};
           departures.push(slot);
           riders+=load;sat+=(stats.satisfaction-(isLate?5:0))*load;average+=(isLate?0:1);
         }
