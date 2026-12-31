@@ -22,18 +22,19 @@ const spec={
   s130:[2.96,4.00,19.8,12.414545,13,'avr',8.7],
   s730:[2.96,4.00,19.8,12.96,13,'avr',8.7],
   r599:[2.94,4.21,25.2,24.8,3,'caf',5],
-  r592:[2.89,4.15,23.5,23.5,3,'classic',1.5],
+  r592:[2.89,4.15,23.189,23.196,3,'classic',1.5],
   r465:[2.94,4.15,23.4,16.656667,5,'civia',3.3],
   s446:[2.94,4.25,25.5,23.4,3,'classic',1.6],
   s449:[2.94,4.15,24.6,15.86,5,'caf',4.2],
-  s450:[2.94,4.60,26.4,25.8,6,'classic',2.2],
+  s450:[2.94,4.60,26.4,26.25,6,'classic',2.2],
   s452:[2.94,4.60,18.9,15.15,6,'civia',3.6],
-  s594:[2.94,4.02,23.7,23.7,2,'caf',3.9],
+  s594:[2.94,4.02,23.514,23.514,2,'caf',3.9],
   s440:[2.91,4.19,26,24,3,'classic',1.55],
-  s334:[2.97,4.26,21,24,6,'classic',3.7],
-  s2400:[2.54,3.67,16.7,16.7,3,'classic',1.3],
-  s2700:[2.58,3.77,17.8,17.8,2,'caf',3.5],
-  s3600:[2.53,3.77,17.2,17.2,2,'classic',1.65],
+  s253:[2.977,4.225,18.9,19.42,13,'classic',2.81],
+  s334:[2.97,4.26,21.5,12.676923,14,'classic',3.7],
+  s2400:[2.54,3.67,16.99,16.626,3,'classic',1.3],
+  s2700:[2.58,3.77,17.34,17.34,2,'caf',3.5],
+  s3600:[2.53,3.77,17.24,17.24,2,'classic',1.65],
   ouigo:[2.90,4.30,22.15,18.75,10,'tgv',8.65],
   iryo:[2.92,4.08,25.5,24.8,8,'velaro',8.5],
 };
@@ -45,6 +46,7 @@ const original={
   intercity:['#f6f5ed','#615769','#812257','#b884ae','#efeeee','#80275d','Alvia'],
   regional:['#f6f4ee','#56525b','#e77930','#7e2359','#ed7e38','#74254f','MD'],
   cercanias:['#f5f3ed','#4b4c56','#e32c37','#8d2a5c','#d6283b','#862859','Cercanías'],
+  mercancias:['#edece8','#454654','#7c2954','#a68a9f','#ecebe6','#71274d','Mercancías'],
   rodalies:['#f5f3ef','#52565a','#ed702e','#ea711e','#ed702e','#cc531a','Rodalies'],
   lottu:['#f5f3ef','#455558','#0f9677','#054c47','#058069','#10534b','Lottu'],
   ouigo:['#eceff1','#325a78','#398bb4','#e05291','#e05291','#1474ac','OUIGO'],
@@ -56,6 +58,7 @@ const renewal={
   avlo:['#072843','#0a2031','#22d8b5','#40e5bf','#28e3b2','#1de1ad','avlo'],
   intercity:['#520447','#350829','#ff7744','#ff8854','#723264','#fff8ee','Intercity'],
   regional:['#57054b','#3b0a32','#ff773e','#ff8a4c','#b692ad','#faf2fd','Regional'],
+  mercancias:['#552047','#332539','#ff754a','#ff875b','#742951','#ffffff','Mercancías'],
   cercanias:['#f7f1e8','#5b5362','#ff2439','#e21a33','#faf4ef','#ffffff','Cercanías']
 };
 
@@ -69,6 +72,7 @@ export function familyOf(product,model=''){
   const name=String(product||'').toLowerCase();
   if(/ouigo/.test(name))return 'ouigo';
   if(/iryo/.test(name))return 'iryo';
+  if(model==='s253'||/mercanc[ií]as|freight/.test(name))return 'mercancias';
   if(/rodali/.test(name))return 'rodalies';
   if(/lottu/.test(name))return 'lottu';
   if(/avlo/.test(name)||/avlo/.test(model))return 'avlo';
@@ -93,7 +97,7 @@ export function vehicleFor(row,date){
   if(family==='ouigo'||family==='iryo')model=family;
   if(!(model in spec)){
     model=({regional:'r599',cercanias:'r465',lottu:'r465',rodalies:'r465',avlo:'s106avlo',
-      avant:'s104',intercity:'s130'})[family]||'s103';
+      avant:'s104',intercity:'s130',mercancias:'s253'})[family]||'s103';
   }
   const [width,height,head,car,count,nose,cab]=spec[model];
   const modern=newLook(date)&&!!renewal[family];
@@ -101,9 +105,12 @@ export function vehicleFor(row,date){
   const label=/euromed/i.test(row.product)?(modern?'AVE Euromed':'Euromed'):
     !modern&&/^intercity/i.test(row.product)?'Intercity':base;
   const local=['cercanias','rodalies','lottu'].includes(family);
-  const power=['tgv','duck','avr'].includes(nose)||model==='s334';
+  const single=model==='s334'||model==='s253';
+  const power=['tgv','duck','avr'].includes(nose)||single;
+  const freight=model==='s253';
   return {key:model+'.'+family+'.'+(modern?1:0)+'.'+label,model,family,width,height,head,car,
-    count,nose,cab,power,modern,local,double:['s450','s452','ouigo'].includes(model),
+    count:freight&&Number(row.coches)>0?clamp(Math.round(row.coches),2,25):count,
+    nose,cab,power,single,freight,modern,local,double:['s450','s452','ouigo'].includes(model),
     enamel,skirt,band,edge,door,letter,label,
     emblem:family==='iryo'||family==='ouigo'?label:'ten fe'};
 }

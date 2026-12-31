@@ -77,7 +77,7 @@ function levelObject(layout,level,look,options,traffic,extra){
 export function stationModel(layout,look,options,traffic,extra={}){
   const group=new T.Group();
   group.name=layout.name;
-  const table=buildTable(layout,look);
+  const table=buildTable(layout,look,extra.building);
   const levels=layout.levels.map(l=>levelObject(layout,l,look,options,traffic,extra));
   const fleet=new Fleet(layout,look,extra);
   fleet.update(traffic,options);
@@ -85,7 +85,8 @@ export function stationModel(layout,look,options,traffic,extra={}){
   const decks=new Map(levels.filter(row=>row.deck).map(row=>[row.level.id,row.deck]));
   const benches=extra.props?.benches??extra.building?.benches;
   const inclines=extra.props?.inclines;
-  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines});
+  const walkways=extra.building?.walkways;
+  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines,walkways});
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);
   let context=null,trees=null,contextOn=false,closed=false,started=false;
   const urbanController=new AbortController();
@@ -113,6 +114,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
     get city(){return context},
     context(show){contextOn=show;if(show)loadContext();if(context)context.visible=show;if(trees)trees.visible=show},
     daylight(amount,sun){
+      if(table.userData.wet)table.userData.wet.value=sun?.rain?Math.min(1,.35+(sun?.intensity||0)*.65):0;
       for(const row of levels)row.lighting.day(amount);
       extra.building?.daylight(amount,sun);
     },

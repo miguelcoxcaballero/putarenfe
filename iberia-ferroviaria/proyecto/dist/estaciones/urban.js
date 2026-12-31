@@ -1,9 +1,9 @@
-// The context is cartography, not a second, invented model of the city.
-// All features go into a single horizontal, lit texture, including tram/rail
-// approaches and the white space separating the model from the map.
+// The city is a single plane. A paper map and a larger-scale paving plan
+// share the same OSM coordinates. Their transition depends on eye distance.
 import * as T from './vendor/three.js';
 import {canvasOf,drawnTexture} from './materials.js';
 import {seeded,clamp,rad} from './layout.js';
+import {Batch,footprint} from './geometry.js';
 
 const palette={
   paper:'#e3e3da', water:'#91bbc1',waterEdge:'#75aab2',
@@ -16,6 +16,16 @@ const streetScale={
   residential:5.7, unclassified:5.1, living_street:4.7, pedestrian:4,
   cycleway:2.4, footway:2, service:3.5, path:1.75, steps:2.25
 };
+function project(c,center,extent,w,h){
+  c.translate(w*.5,h*.5);
+  c.scale(w/extent.w,h/extent.d);
+  c.translate(-center.x,-center.z);
+  c.lineCap=c.lineJoin='round';
+}
+function streetsOf(roads){
+  return roads.map(o=>({path:way(o.points||o),w:streetScale[String(o.type).replace(/_link$/,'')]||5,
+    walk:/^(path|footway|pedestrian|steps|cycleway)$/.test(o.type)})).sort((a,b)=>a.w-b.w);
+}
 function extent(pts,xy){
   let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
   for(const [x,z] of pts){x0=Math.min(x,x0);x1=Math.max(x,x1);z0=Math.min(z,z0);z1=Math.max(z,z1)}
@@ -40,10 +50,7 @@ export function cartography(layout,span,detailed){
   const p=palette;
   c.fillStyle=p.paper;c.fillRect(0,0,n,n);
   c.save();
-  c.translate(n*.5,n*.5);
-  c.scale(n/span,n/span);
-  c.translate(-center.x,-center.z);
-  c.lineCap=c.lineJoin='round';
+  project(c,center,{w:span,d:span},n,n);
   function stroke(path,col,w,a=1){
     c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=w;c.stroke(path);c.globalAlpha=1;
   }
@@ -89,8 +96,7 @@ export function cartography(layout,span,detailed){
     stroke(path,'#e1ece9',3,.63);
     c.restore();
   }
-  const streets=roads.map(o=>({path:way(o.points||o),w:streetScale[String(o.type).replace(/_link$/,'')]||5}))
-    .sort((a,b)=>a.w-b.w);
+  const streets=streetsOf(roads);
   for(const {path,w} of streets)if(w>3)stroke(path,p.roadLine,w+1,.75);
   for(const {path,w} of streets)stroke(path,w>3?p.road:p.path,w,.99);
   for(const {path,w} of streets)if(w>=8)stroke(path,p.roadCenter,1.05);
@@ -140,12 +146,168 @@ export function cartography(layout,span,detailed){
   return canvas;
 }
 
-export function buildTable(layout,look) {
+// At street level the map becomes a matte relief drawing. Keep it two
+// dimensional, even at entrances. Kerbs and road markings are paint, with
+// their widths expressed in metres to suit a pedestrian or aerial camera.
+function paving(layout,detailed){
+  const {roads=[],blocks=[],parks=[],water=[],rails=[]}=layout.urban;
+  const b=layout.bounds,extent={w:b.w+460,d:b.d+460};
+  const density=Math.min(detailed?4.65:2.86,(detailed?4096:2304)/Math.max(extent.w,extent.d));
+  const w=Math.ceil(extent.w*density),h=Math.ceil(extent.d*density);
+  const cv=canvasOf(w,h),c=cv.getContext('2d',{alpha:false});
+  c.fillStyle='#9f9e98';c.fillRect(0,0,w,h);
+  project(c,b,extent,w,h);
+  function line(path,color,size,alpha=1){
+    c.strokeStyle=color;c.lineWidth=size;c.globalAlpha=alpha;c.stroke(path);c.globalAlpha=1;
+  }
+  function polygon(poly,color,edge){
+    const path=way(poly.points||poly,true);
+    c.fillStyle=color;c.fill(path);
+    if(edge)line(path,edge,.49);
+  }
+  for(const a of parks)polygon(a,'#748871','#697961');
+  for(const a of water)polygon(a,'#4e787d','#6d9294');
+  for(const a of blocks)polygon(a,'#818581','#666c69');
+  const streets=streetsOf(roads);
+  for(const s of streets)line(s.path,s.walk?'#8a8b81':'#777873',s.w+1.18,.75);
+  for(const s of streets)line(s.path,'#c7c5b9',s.w+.56,.94);
+  for(const {path,w,walk} of streets){
+    if(walk){line(path,'#aeada3',w);continue}
+    line(path,'#595d60',w);
+    line(path,'#42464a',w-.478);
+    line(path,'#4c5153',w-.946);
+  }
+  c.lineCap='butt';
+  for(const {path,w} of streets){
+    if(w<6.9)continue;
+    c.setLineDash([3.43,4.87]);line(path,'#f9f8ee',.215,.83);
+    c.setLineDash([]);
+  }
+  for(const a of rails){
+    const path=way(a.points||a);
+    line(path,'#756d64',3.3,.89);line(path,'#4c4a49',1.72,.92);
+    line(path,'#716960',1.34);c.setLineDash([.25,.39]);line(path,'#514f4c',2.52,.72);c.setLineDash([]);
+  }
+  for(const r of [...layout.halls,...layout.roofs,...layout.platforms]){
+    c.save();c.translate(r.x,r.z);c.rotate(-rad(r.angle||0));
+    const shade=clamp((r.h||.7)*.32,.9,6.53);
+    for(let i=8;i>0;i--){
+      const gap=shade*i/8;
+      c.fillStyle='rgba(33,38,44,.066)';
+      c.fillRect(-r.w*.5-gap*.67,-r.d*.5-gap*1.1,r.w+2*gap,r.d+2*gap);
+    }
+    c.restore();
+  }
+  if(layout.id==='60000'){
+    const nave=layout.halls.find(a=>a.style==='atocha-historic');
+    if(nave){
+      c.save();c.translate(nave.x,nave.z);c.rotate(-rad(nave.angle||0));
+      for(const s of [-1,1]){
+        c.save();c.scale(s,1);
+        const path=way([[6.65,-146],[22,-142],[35,-133],[41.45,-121],[44,-108],[35,-111],[20,-116],[6.65,-118]],true);
+        c.fillStyle='#667960';c.fill(path);line(path,'#c4c0af',.582);
+        line(way([[7.1,-145.9],[7.1,-118.4]]),'#51574e',.4,.74);
+        c.restore();
+      }
+      c.restore();
+    }
+  }
+  const map=drawnTexture(cv,detailed?12:5);
+  return {map,extent};
+}
+
+function cityMaterial(layout,look,span){
+  const paper=drawnTexture(cartography(layout,span,look.detailed),look.detailed?8:4);
+  if(!look.textures)return new T.MeshStandardMaterial({roughness:1,metalness:0,map:paper});
+  const {map:urban,extent}=paving(layout,look.detailed);
+  const S=T.TSL,material=new T.MeshStandardNodeMaterial({roughness:1,metalness:0,map:paper});
+  const wet=S.uniform(0),uv=S.uv(),scale=S.vec2(span/extent.w,span/extent.d);
+  const metric=uv.sub(.5).mul(scale).add(.5);
+  const road=S.texture(urban,metric).rgb;
+  const close=S.smoothstep(42,182,S.distance(S.cameraPosition,S.positionWorld)).oneMinus();
+  const edge=S.smoothstep(.415,.5,S.max(metric.x.sub(.5).abs(),metric.y.sub(.5).abs())).oneMinus();
+  const blend=close.mul(edge);
+  const ground=S.texture(paper,uv).rgb;
+  const stoneWeight=S.uniform(0);
+  // Use a single repeating survey of cast concrete on the pedestrian areas.
+  // Its joints are in station metres and do not stretch with map extent.
+  const tex=new T.TextureLoader().load(new URL('./textures/concrete_tiles_02_diff_1k.jpg',import.meta.url).href,
+    t=>{if(look.disposed){t.dispose();return}stoneWeight.value=.97;look.invalidate()},undefined,()=>{stoneWeight.value=0});
+  tex.wrapS=tex.wrapT=T.RepeatWrapping;
+  tex.anisotropy=look.detailed?12:4;
+  const detail=S.texture(tex,S.positionWorld.xz.mul(S.vec2(.287,-.287))).rgb;
+  const threshold=S.smoothstep(.066,.227,road.r);
+  const stone=detail.mul(2.61).clamp(.24,1.67);
+  const relief=S.mix(S.vec3(1),stone,stoneWeight.mul(threshold.mul(.82).add(.18)));
+  const street=road.mul(relief).mul(S.float(1).sub(wet.mul(.27)));
+  material.colorNode=S.mix(ground,street,blend);
+  material.roughnessNode=S.mix(1,S.float(.89).sub(wet.mul(.51)),blend);
+  material.userData.wet=wet;
+  material.addEventListener('dispose',()=>{urban.dispose();tex.dispose()});
+  return material;
+}
+
+// The surveyed Atocha pack ends at the landing on the Carlos V forecourt.
+// The last 24 m to the paper street plan are a scenic transition. All work
+// stays within the station forecourt. There is no model of the city beyond.
+function forecourt(layout,look,base){
+  const hall=layout.halls.find(a=>a.style==='atocha-historic');
+  if(!hall)return null;
+  const b=new Batch(look,'Acceso de Carlos V · rasante aproximada');
+  const z0=-123.18,z1=-146.9,w=6.17,h0=1.139,h1=base+.031;
+  const dx=(x,z)=>[x,h0+(h1-h0)*(z-z0)/(z1-z0),z];
+  const random=seeded('Atocha · parterre');
+  footprint(b,hall,()=>{
+    b.panel([dx(-w,z0),dx(w,z0),dx(w,z1),dx(-w,z1)],0xc9c5bc,'granite');
+    for(let i=1;i<12;i++){
+      const z=z0+(z1-z0)*i/12;
+      const q=dx(0,z);
+      b.box(0,q[1]+.006,z,w*2,.011,.078,0x6a6b69,'stone',0,-.091);
+    }
+    for(const s of [-1,1]){
+      const side=s*w;
+      const a=dx(side,z0),d=dx(side,z1);
+      b.panel([a,d,[side,base,z1],[side,base,z0]],0x90725e,'brick');
+      b.beam(a,d,.226,.139,0xa9a699,'concrete');
+      const edge=p=>[p[0],p[1]+.973,p[2]];
+      b.tube(edge(a),edge(d),.032,0x656d6e,'steel');
+      for(let i=0;i<14;i++){
+        const q=dx(side,z0+(z1-z0)*i/13);
+        b.tube(q,edge(q),.028,0x596165,'steel');
+      }
+      const stations=[
+        [z1,7.15,base+.048],[z1+4.8,20.7,base+.28],[-134,30,base+.584],
+        [-126,39.7,base+.91],[-117.91,31.8,base+.89]
+      ];
+      for(let i=1;i<stations.length;i++){
+        const section=([z,x,h])=>{
+          const inner=dx((w+.153)*s,Math.min(z0,z));
+          inner[1]-=.087;
+          return [inner,[x*s,h,z],[x*s,base+.003,z]];
+        };
+        const [l,r,c]=section(stations[i-1]),[L,R,C]=section(stations[i]);
+        b.panel([L,R,r],0x76905e,'turf');
+        b.panel([L,r,l],0x718758,'turf');
+        b.panel([r,R,C,c],0x8c8781,'concrete');
+        b.beam(r,R,.27,.25,0xafaba3,'stone');
+        const n=Math.ceil(Math.hypot(R[0]-r[0],R[2]-r[2])/.78);
+        for(let j=0;j<n;j++){
+          const t=j/n;
+          const x=r[0]+(R[0]-r[0])*t-s*.83,y=r[1]+(R[1]-r[1])*t,z=r[2]+(R[2]-r[2])*t;
+          const tone=[0x495d39,0x4c6037,0x54653d,0x475837][Math.floor(random()*4)];
+          b.ball(x,y+.146,z,1.71,.89+random()*.17,1.43,tone,'leaf','lowball',random()*2);
+        }
+      }
+    }
+  });
+  return b.finish();
+}
+
+export function buildTable(layout,look,building) {
   const {x,z,w,d}=layout.bounds;
   const span=Math.max(1550,Math.max(w,d)*2.65);
   const base=layout.bottom-1.025;
-  const plane=new T.Mesh(new T.PlaneGeometry(span,span),
-      new T.MeshStandardMaterial({roughness:1,metalness:0,map:drawnTexture(cartography(layout,span,look.detailed),look.detailed?8:4)}));
+  const plane=new T.Mesh(new T.PlaneGeometry(span,span),cityMaterial(layout,look,span));
   plane.rotation.x=-Math.PI*.5;plane.position.set(x,base,z);
   plane.name='Entorno cartográfico · OpenStreetMap';
   plane.receiveShadow=true;
@@ -165,6 +327,11 @@ export function buildTable(layout,look) {
   surround.position.set(x,base,z);
   const group=new T.Group();
   group.name='Ciudad en planta';
+  group.userData.wet=plane.material.userData.wet;
   group.add(plane,surround);
+  if(layout.id==='60000'&&building?.levels.get('P0')?.base){
+    const plaza=forecourt(layout,look,base);
+    if(plaza)group.add(plaza);
+  }
   return group;
 }

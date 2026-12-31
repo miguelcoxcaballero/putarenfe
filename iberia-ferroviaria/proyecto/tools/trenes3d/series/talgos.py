@@ -202,6 +202,9 @@ def tractora(t,nivel):
 def pasajero(t,nivel,id_='remolque'):
     v=t.vehiculo(id_)
     abr=t.id=='s106'
+    extremo=id_.startswith('extremo')
+    bar=id_=='cafeteria'
+    primera=id_=='preferente' or extremo and '-avlo' not in id_
     h,w=(3.33,3.2) if abr else (3.365,2.942)
     v.casco(seccion(w,h,.425 if abr else .503,1.003,.108,.41,.112))
     yv=(1.448,2.345) if abr else (1.563,2.382)
@@ -209,7 +212,7 @@ def pasajero(t,nivel,id_='remolque'):
     hojas(v,puerta,.962 if abr else .839,t.suelo-.066,t.techo+.074,yv,
           vent='larga' if abr else 'recta',sentido=1)
     a,b=puerta+1.15,v.largo-1.35
-    if id_=='extremo':
+    if extremo:
         a+=.34
     huecos=ventanas(v,a,b,*yv,6 if abr else 5,marco=.096,hueco=.133,radio=.064,corrida=True)
     for z in (.03,v.largo-.03):
@@ -221,16 +224,25 @@ def pasajero(t,nivel,id_='remolque'):
         for z in (v.largo-3.397,v.largo-2.45):
             v.rejilla((z,2.74,z+.899,3.018),laminas=7)
         v.malla.añadir(caja_techo(v.largo-2.52,3.56,1.568,.068,h-.04,ventiladores=2,nivel=nivel))
-    articular(v,t.suelo,t.techo,'fin' if id_=='extremo' else 'ambos')
+    articular(v,t.suelo,t.techo,'fin' if extremo else 'ambos')
     rodal(v)
     v.cerrar_casco()
     if not v.lejano:
-        v.vestibulo(.065,puerta+.822,t.suelo,t.techo,puerta_sala=(id_!='extremo',True))
+        v.vestibulo(.065,puerta+.822,t.suelo,t.techo,puerta_sala=(not extremo,True))
+        if bar:
+            interior_viajeros(v,puerta+.824,v.largo-.053,t.suelo,t.techo,yv,huecos,'sin',
+                              maletero=False,vista='cafeteria',nombre='Cafetería')
+            cafeteria(v,puerta+.824,v.largo-.053,t.suelo,t.techo)
+            return
         clase='2+2' if abr else '2+1'
-        dist=clase if id_=='extremo' else ('3+2' if abr else '2+2')
-        interior_viajeros(v,puerta+.824,v.largo-.053,t.suelo,t.techo,yv,huecos,dist,
+        dist=clase if primera else ('3+2' if abr else '2+2')
+        interior_viajeros(v,puerta+.824,v.largo-.394,t.suelo,t.techo,yv,huecos,dist,
                           paso=.831 if abr else .916,mesas=() if abr else ((a+b)/2,),
-                          asiento=.404 if abr else .475,alto_butaca=1.143)
+                          asiento=.451 if abr and primera else .409 if abr else .475,
+                          alto_butaca=1.143,plazas=v.ficha['plazas'],
+                          vista='preferente' if primera else 'salon',
+                          nombre='Preferente' if primera else 'Salón')
+        piso(v,v.largo-.394,v.largo,t.suelo,t.suelo,1.206)
         if v.cerca:
             # Bastidores detrás del último par de asientos.
             for s in (-1,1):
@@ -270,9 +282,9 @@ def montar(t,nivel):
     if t.id=='s730':
         registrar_bogies(t,nivel,via,.48,2.68,'doble','portador',False,alto=.982)
         cet(t,nivel)
-    else:
-        pasajero(t,nivel,'extremo')
-    pasajero(t,nivel)
+    for vid in t.datos:
+        if vid not in ('cabeza','cet'):
+            pasajero(t,nivel,vid)
 
 
 def definir(id_):
@@ -290,9 +302,23 @@ def definir(id_):
     lpas=12.72
     lext=round((largo-(n+3)*sep-2*lmot-n*lpas)/2,4)
     ext='cet' if dual else 'extremo'
-    coches=[dict(id='cabeza',largo=lmot,cabina=True),dict(id=ext,largo=lext),dict(id='remolque',largo=lpas)]
+    # Las tres variantes de Avril comparten la caja exterior. La distribución
+    # real cambia con la densidad de plazas y la presencia de cafetería.
+    aforos={'s112':(27,35,31),'s130':(23,33,22),'s730':(0,34,27),'s106':(40,49,0)}
+    ex,rm,pref=aforos[id_]
+    coches=[dict(id='cabeza',largo=lmot,cabina=True),dict(id=ext,largo=lext,plazas=ex),
+            dict(id='remolque',largo=lpas,plazas=rm),
+            dict(id='cafeteria',largo=lpas,plazas=0,misma_lamina='remolque')]
+    if pref:
+        coches.append(dict(id='preferente',largo=lpas,plazas=pref,misma_lamina='remolque'))
+    if abr:
+        for nombre,p in (('remolque-avlo',50),('remolque-variable',47),('remolque-snack',45),
+                         ('extremo-avlo',43),('extremo-variable',42)):
+            ref=nombre.split('-')[0]
+            coches.append(dict(id=nombre,largo=lpas if ref=='remolque' else lext,plazas=p,misma_lamina=ref))
     formacion=[dict(vehiculo='cabeza',pantos=['abajo'] if pato else ['abajo','abajo']),dict(vehiculo=ext)]
-    formacion += [dict(vehiculo='remolque',girado=i>=n//2) for i in range(n)]
+    formacion += [dict(vehiculo='cafeteria' if i==n//2 else 'preferente' if pref and i==0 else 'remolque',
+                       girado=i>=n//2) for i in range(n)]
     formacion += [dict(vehiculo=ext,girado=True,sinRodal=dual),
                    dict(vehiculo='cabeza',girado=True,pantos=['arriba'] if pato else ['arriba','abajo'])]
     d=cotas(largo,2.942 if pato else 2.96 if not abr else None,4.0 if pato else 4.03 if not abr else None)
@@ -310,6 +336,21 @@ def definir(id_):
             referencias=['https://es.wikipedia.org/wiki/Serie_106_de_Renfe'] if abr else [])
     t.suelo,t.techo=(.76,2.895) if abr else (.784,2.915)
     t.cab['piso']=t.suelo
+    t.cab['plazas']={'s112':365,'s130':299,'s730':265,'s106':521}[id_]
+    t.cab['vmax']=330 if abr or pato else 250
+    if abr:
+        variantes={}
+        for nombre,clave,p in (('s106avlo','avlo',581),('s106v','variable',507)):
+            rama=[]
+            for c in formacion:
+                vid=c['vehiculo']
+                if vid in ('extremo','remolque'):
+                    vid=vid+'-'+clave
+                elif vid=='cafeteria' and clave=='avlo':
+                    vid='remolque-snack'
+                rama.append({**c,'vehiculo':vid})
+            variantes[nombre]=dict(plazas=p,formacion=rama)
+        t.cab['variantes']=variantes
     t.cab['ejes']=22 if dual else 8+n+3
     t.cab['tensiones']=['25 kV CA'] if pato else ['25 kV CA','3 kV CC']
     if not pato:

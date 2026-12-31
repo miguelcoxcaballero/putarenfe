@@ -162,7 +162,7 @@ def plataformas(v,civia,diesel):
     bajo=v.id=='accesible'
     if civia:
         centros=[6.852,l-3.385] if v.cabina else [3.398,l-3.398]
-        ancho=1.353
+        ancho=1.3
     elif diesel:
         centros=[9.325] if v.cabina else [l*.5]
         ancho=1.027
@@ -204,16 +204,24 @@ def plataformas(v,civia,diesel):
 def interior(v,zonas,centros,fuera,suelo,techo):
     bajo=v.id=='accesible'
     civia=v.tren.id=='r465'
+    if civia:
+        plazas=[12,42,12] if v.cabina else [4,25,4] if bajo else [12,32,12]
+    elif v.tren.id=='s449':
+        plazas=[22,38] if v.cabina else [15,16] if bajo else [28,28]
+    else:
+        plazas=[16,51] if v.cabina else [26,27]
+    v.ficha['plazas']=sum(plazas)
     for i,(a,b,elev,yv,huecos) in enumerate(zonas):
         rampa=bajo and i in (0,len(centros))
         margen=min(2.044,(b-a)*.57) if rampa else 0
         a1,b1=(a,b-margen) if margen and i==0 else (a+margen,b) if margen else (a,b)
         if b1-a1>.72:
             paso=.875 if civia else .93
-            dist='metro' if bajo and civia and i==1 else '2+2'
+            dist='2+1' if bajo and civia and i==1 else '2+2'
             interior_viajeros(v,a1,b1,elev,3.378 if rampa else techo,yv,huecos,
                               dist,paso=paso,mesas=() if civia or b1-a1<5.4 else ((a1+b1)/2,),
-                              maletero=not civia,alto_butaca=1.024 if civia else 1.157,asiento=.46,abierto=civia)
+                              maletero=not civia,alto_butaca=1.024 if civia else 1.157,asiento=.46,
+                              abierto=civia,plazas=plazas[i],enfrentadas=civia)
         if margen:
             if i==0:
                 piso(v,b1,b,elev,suelo,ancho=1.274,guia=True)
@@ -231,9 +239,10 @@ def interior(v,zonas,centros,fuera,suelo,techo):
                 v.malla.cilindro((.624*s,techo-.19,a),(.624*s,techo-.19,v.largo-.2),.019,'aluminio',7)
                 for z in np.arange(a+.273,v.largo-.218,1.47):
                     v.malla.cilindro((.624*s,techo-.19,z),(.624*s,techo,z),.014,'aluminio',6)
-                if bajo:
-                    for z in np.arange(centros[0]+1.85,centros[-1]-1.1,1.9):
-                        v.malla.cilindro((s*1.026,suelo+.526,z),(s*1.026,techo,z),.021,'tapizado:pasamanos',7)
+                if bajo and s==1:
+                    for z in np.arange(centros[0]+2.31,centros[-1]-1.1,1.9):
+                        v.malla.cilindro((s*.78,suelo+.526,z),(s*.78,techo,z),.021,'tapizado:pasamanos',7)
+        assert sum(i['pieza'].startswith('butaca-') for i in v.instancias)==sum(plazas)
         if bajo:
             # Plaza reservada a silla de ruedas junto al acceso.
             z=centros[0]+1.255
@@ -314,9 +323,13 @@ def definir(id_):
         nota+='La anchura y la altura del 599 se estiman a partir de las fotografías.'
     else:
         nota+='Bogies compartidos y equipos de cubierta. Los remates de ventilación completan la altura fija indicada.'
+    ref='https://www.renfe.com/es/es/cercanias/cercanias-madrid/rodajes/unidad-465'
+    extras=[dict(que='paso libre de puerta',modelo='cabeza.puertas.0.ancho',real=1.3,fuente=ref)] if civia else []
     t=ficha(id_,nombre,vehiculos,formado,cot,1668,sep,articulo='Civia' if civia else None,
-            alias=alias,notas=nota)
-    t.cab['ejes']=12
+            alias=alias,notas=nota,referencias=[ref] if civia else [],extras=extras)
+    t.cab.update(ejes=12,plazas=277 if civia else 187 if diesel else 263,vmax=120 if civia else 160)
+    if civia:
+        t.cab['de_pie']=720
     if not diesel:
         t.cab['tensiones']=['3 kV CC']
     libreas=('cercanias-antigua','cercanias-nueva','rodalies-antigua','lottu-antigua') if civia else ('regional-antigua','regional-nueva')

@@ -474,8 +474,8 @@ function liveBoard(b,room,layout,rows,minute) {
   const p=worldPoint(room,x,z);
   if(layout.features.some(f=>f.level===room.level&&contains(f,p.x,p.z,2.7)))return;
   footprint(b,room,()=>{
-    if(b.hasModel?.('teleindicador')&&b.hasModel('reloj-doble')){
-      const h=Math.min(5.33,Math.max(4.62,room.h-.24)),w=5.662;
+    if(b.hasModel?.('teleindicador')&&b.hasModel('reloj-doble')&&room.h>=4.94){
+      const h=Math.min(5.33,room.h-.24),w=5.662;
       for(const s of [-1,1])b.box(s*w*.5,h*.5,z,.126,h,.174,steel,'metal');
       b.box(0,h+.062,z,w+.14,.129,.233,steel,'metal');
       b.place('teleindicador',-.619,h,z,pi,{uso:'salidas'});

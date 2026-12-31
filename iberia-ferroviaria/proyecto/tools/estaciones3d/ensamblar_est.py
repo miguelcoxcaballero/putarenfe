@@ -12,13 +12,49 @@ import struct
 from PIL import Image
 
 import taller_est as t
-from exportar_est import escribir, indice, plano_hash, serial
+from exportar_est import archivo_bin, escribir, indice, plano_hash, serial
 from leer_est import leer
 
 
 def necesita(condicion, motivo):
     if not condicion:
         raise ValueError(motivo)
+
+
+def paginas(datos):
+    """Compatibilidad de teleindicadores compuestos horneados con el formato anterior.
+
+    TFE1 conserva los cuatro flotantes de cada instancia. Reagrupar las contiguas
+    de cada pórtico mantiene inalterados tanto vértices como los índices UV.
+    """
+    plano=gzip.decompress(datos)
+    firma,n=struct.unpack_from('<4sI',plano)
+    cab=json.loads(plano[8:8+n])
+    bloque=plano[8+n+(-n%4):]
+    grupos=[]
+    for g in cab['objetos']:
+        if g['id']!='teleindicador' or 'pagina' in (g.get('datos') or {}):
+            grupos.append(g)
+            continue
+        i=0
+        while i<g['n']:
+            # El pórtico de viajeros.panel tiene un paso fijo de 3,35 m.
+            j=i+1
+            prev=struct.unpack_from('<4f',bloque,g['en']+i*16)
+            while j<g['n']:
+                sitio=struct.unpack_from('<4f',bloque,g['en']+j*16)
+                distancia=(sitio[0]-prev[0])**2+(sitio[2]-prev[2])**2
+                if abs(distancia-3.35**2)>.01 or abs(sitio[1]-prev[1])>.005 or abs(sitio[3]-prev[3])>.001:
+                    break
+                j+=1
+                prev=sitio
+            for k in range(i,j):
+                grupos.append(dict(g,en=g['en']+k*16,n=1,datos=dict(g.get('datos') or {},pagina=k-i)))
+            i=j
+    if grupos==cab['objetos']:
+        return datos
+    cab['objetos']=grupos
+    return archivo_bin(firma,cab,bloque)
 
 
 def armado(codigo, luz, panoramas, geometria=False):
@@ -78,6 +114,9 @@ def armado(codigo, luz, panoramas, geometria=False):
         for su in ('','_art'):
             if z.get('archivo'+su):
                 textura(b,z,'archivo'+su,'escala'+su)
+    archivos['geo.bin']=paginas(archivos['geo.bin'])
+    g['bytes']=len(archivos['geo.bin'])
+    f['sha256']=hashlib.sha256(archivos['geo.bin']).hexdigest()
     # La ficha es el último archivo que se instala. El índice se publica al final.
     archivos['ficha.json']=serial(f,2)+b'\n'
     peso=sum(map(len,archivos.values()))

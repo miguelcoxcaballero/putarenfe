@@ -9,14 +9,14 @@ El [plan de sustitución](../proyecto/tools/fototeca/plan.json) vincula cada rec
 | Grupo | Claves | Variantes de 2027 | Contenido |
 | --- | ---: | ---: | --- |
 | `portraits` | 63 | 7 | Nueve personajes, siete estados de ánimo y el cambio de tren al fondo del taller |
-| `train-photos` | 25 | 25 | Fichas en el depósito común, con los dos acabados de pintura |
+| `train-photos` | 26 | 26 | Fichas en el depósito común, con los dos acabados de pintura |
 | `rescate` | 67 | 27 | Campaña, desafíos, incidentes, obras, tecnologías, dos trenes conceptuales y vehículos de sustitución |
 | `interiores` | 28 | 0 | Catorce parejas de salón de origen y reforma |
 | `logos` | 6 | 0 | Fabricantes ficticios con transparencia |
 | `vias` | 3 | 0 | Atlas de combinaciones de vía y electrificación |
-| **Total** | **192** | **59** | **251 archivos WebP** |
+| **Total** | **193** | **60** | **253 archivos WebP** |
 
-La edición se distribuye en 251 WebP a partir de 191 originales de generación. Cada retrato mide 380 × 508 px. Las escenas miden 1088 × 612 px, con una portada de campaña de 1600 × 900 px, fichas de tecnología de 912 × 608 px y vehículos de 1296 × 864 px. Las tomas en el depósito y las parejas de interiores miden 1296 × 864 px. Los logotipos miden 1024 px de ancho y los atlas de nueve vías, 1536 × 1024 px.
+La edición se distribuye en 253 WebP a partir de 193 originales de generación. Cada retrato mide 380 × 508 px. Las escenas miden 1088 × 612 px, con una portada de campaña de 1600 × 900 px, fichas de tecnología de 912 × 608 px y vehículos de 1296 × 864 px. Las tomas en el depósito y las parejas de interiores miden 1296 × 864 px. Los logotipos miden 1024 px de ancho y los atlas de nueve vías, 1536 × 1024 px.
 
 Las ilustraciones generales de portada y los recursos de la vista tridimensional se gestionan por separado. La imagen de apertura de la campaña de rescate sí pertenece a este catálogo.
 
@@ -32,10 +32,13 @@ La [asignación por imagen](../proyecto/tools/fototeca/libreas.mjs) utiliza como
 | Intercity | 120, 130, 334, 730 |
 | Regional | 2400, 2700, 449, 592, 594, 599, Dörfler |
 | Cercanías | 3600, 402, 440, 446, 450, 452, 465 |
+| Mercancías | 253, con una propuesta propia para el simulador |
 
 Las fichas genéricas se organizan por serie. Una 452 de este catálogo representa el acabado general de Cercanías. Las particularidades territoriales de Rodalies y Lottu se tratan en la simulación. Para los autobuses de sustitución propios se propone una adaptación del acabado Regional. En la escena del autobús de la competencia, la librea del tren sí cambia. Las firmas ajenas, la escultura de vapor, las máquinas de obras y los interiores sin librea exterior visible mantienen sus colores. También se ha renovado la pintura de los trenes que aparecen al fondo de las escenas de derrota, impago y regulación de tráfico. La tapicería de un interior cambia al adquirir la reforma.
 
 ## Referencias y procedencia
+
+Las dos imágenes de mercancías se crearon para esta edición. La ficha `train-photos/253` carece de antecedente, con los campos `original` y `sourceSha256` nulos. Se consultó la [fotografía de la 253.053 en Castellbisbal](https://commons.wikimedia.org/wiki/File:253.053_Castellbisbal.jpg) para estudiar el diseño de la locomotora. La escena de taller y la decoración de 2027 son ficticias.
 
 Las 25 fichas del catálogo previo procedían de generación de imágenes, según su [manifiesto histórico](../proyecto/dist/assets/train-photos/manifest.json). Se han usado para estudiar la forma de cada cabina, faros, rejillas, puertas, proporciones y composiciones. La nueva sesión sitúa los vehículos con el testero a la derecha en un taller con luz lateral. La serie 730 muestra el furgón generador detrás de la tractora. La 130 conecta la tractora directamente con los coches de viajeros.
 

@@ -4,7 +4,7 @@ import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers,railOffs
 import {stageTrains} from './fleet.js';
 import {approach} from './replay.js';
 import {paint,vehicleFor} from './liveries.js';
-import {stockFor} from './train.js';
+import {stockFor,containers} from './train.js';
 import {roomAt} from './rooms.js';
 
 const dark='#173443',navy='#14303c',green='#117969',teal='#66d3bd',stone='#cecabb',
@@ -145,7 +145,7 @@ function vehicle(g,item,s) {
   let z=item.z;
   const col=v.modern?v.enamel:v.band;
   for(let i=0;i<count;i++){
-    const end=i===0||i===count-1;
+    const end=i===0||i===count-1&&!v.single;
     const d=end?v.head:v.car;
     rect(g,item.x,z+d*.5,w,d-.144,end?w*.422:.181,col,'#263843',Math.max(.079,.661/s));
     rect(g,item.x,z+d*.5,w*.552,d*.78,.129,v.modern?'#61707a':'#d0d0c7');
@@ -164,7 +164,7 @@ function elevation(g,stock){
   for(let x=-20;x<length+20;x+=.633)rect(g,x,.258,.25,.146,0,'#888473');
   let z=0;
   for(let i=0;i<count;i++){
-    const end=i===0||i===count-1,tail=i===count-1,d=end?v.head:v.car;
+    const tail=i===count-1&&!v.single,end=i===0||tail,d=end?v.head:v.car;
     const H=!end&&v.power&&!v.double?h-.31:h;
     const cab=end?v.cab:0;
     g.save();g.translate(z,0);
@@ -175,6 +175,17 @@ function elevation(g,stock){
         g.beginPath();g.arc(x+delta,-.42,.414,0,Math.PI*2);g.fillStyle='#28353e';g.fill();
         g.beginPath();g.arc(x+delta,-.42,.211,0,Math.PI*2);g.fillStyle='#48515a';g.fill();
       }
+    }
+    if(v.freight&&i){
+      rect(g,d*.5,-1.043,d,.332,.021,'#6e3f36');
+      let a=(d-18.288)*.5;
+      for(const {colour,units} of containers(i)){
+        const width=units*6.096;
+        rect(g,a+width*.5,-2.51,width-.04,2.59,.052,'#'+colour.toString(16).padStart(6,'0'),'#414545',.037);
+        for(let x=a+.29;x<a+width-.1;x+=.31)rect(g,x,-2.51,.068,2.31,.024,'#15222d42');
+        a+=width;
+      }
+      g.restore();z+=d+.32;continue;
     }
     g.save();g.beginPath();g.moveTo(d,-.422);g.lineTo(d,-H);g.lineTo(cab,-H);
     if(end){

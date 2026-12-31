@@ -1844,5 +1844,16 @@
     "width": 1536,
     "height": 1024,
     "sourceSha256": "775db82698792d0defc41d0279ca88d83f6b859fe8d8a32a485022180541f807"
+  },
+  {
+    "id": "train-photos/253",
+    "original": null,
+    "url": "fototeca/train-photos/253.webp",
+    "name": "ten fe · Serie 253",
+    "width": 1536,
+    "height": 1024,
+    "sourceSha256": null,
+    "livery2027": "mercancias",
+    "url2027": "fototeca/2027/train-photos/253.webp"
   }
 ]

@@ -1546,7 +1546,7 @@ def documentar():
                  (-86.3, 4.54, -215.2), 36.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/34745/0/Chamartin_finger_vias.jpg/a9806401-3a12-ae37-37b6-2fc05170bf38?t=1766157642455', 'of47', luces=True)
     J.referencia('mirador', 'Mirador sobre las vías 22 y 21', (-78.02, 8.53, -232.98),
                  (-78.08, 4.6, -213.11), 34.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/20124/0/Rampa-de-acceso-andenes-02.jpeg/685b74ee-4151-1069-fd12-326b7f0cce4f?t=1730894109231', 'of66', luces=True)
-    J.referencia('marquesinas', 'Playa de vías desde la pasarela', (61.2, 8.69, -193.13),
+    J.referencia('marquesinas', 'Playa de vías desde la pasarela', (61.2, 8.69, -190.63),
                  (-17.2, 7.44, -95.48), 27.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/34745/0/PlayaVias_Chamartin+Obras1.jpg/6b5f64bc-6298-567c-aa70-ca0ae97c2ca9?t=1766157614829', 'of46')
 
     # El DOI y las notas de Adif remiten a la edición o comunicado citados,

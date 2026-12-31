@@ -68,6 +68,27 @@ def _asiento(v, x, suelo, z, sentido, ancho, alto, asa=0):
     v.poner_pieza(key,x=x,y=suelo,z=z,giro=180 if sentido<0 else 0)
 
 
+def _equipaje(m, x, y, z, lado, rng):
+    """Maleta de cabina tumbada. Asa hacia el pasillo y cremallera perimetral."""
+    cuerpo = int(rng.choice([0x214561, 0x913845, 0x52575b, 0x927756, 0x326b68, 0x41404a]))
+    largo = rng.uniform(.465,.604)
+    ancho = rng.uniform(.306,.373)
+    alto = rng.uniform(.197,.242)
+    m.caja(x,y+alto*.5,z,ancho,alto,largo,'gris_oscuro',bisel=.038,tinte=cuerpo)
+    m.caja(x,y+alto*.486,z,ancho+.007,.016,largo-.039,'tapizado:fuelle')
+    px=x-lado*ancho*.5
+    asa=px-lado*.033
+    m.tubo([(px+lado*.012,y+.139,z-.091),(asa,y+.143,z-.067),
+            (asa,y+.143,z+.067),(px+lado*.012,y+.139,z+.091)],
+            .011,'tapizado:fuelle',5)
+    if rng.random()<.57:
+        m.caja(asa-lado*.006,y+.104,z+.037,.006,.081,.037,'tapizado:pared',giro=(14,0,0))
+    for s in (-1,1):
+        xw=x+s*(ancho*.5-.043)
+        m.cilindro((xw-.015,y+.039,z-largo*.5),(xw+.015,y+.039,z-largo*.5),
+                   .024,'tapizado:fuelle',7)
+
+
 def _vista(v, id_, nombre, ojo, mira, fov):
     coords=lambda p:[round(float(x),4) for x in p]
     v.ficha.setdefault('interiores', []).append(dict(id=id_,nombre=nombre,
@@ -221,10 +242,16 @@ def interior_viajeros(v, z0, z1, suelo=1.25, techo=3.28, ventanas=(1.95, 2.79), 
                 m.cuadro([(s * (xm - .44), ym - .022, z0 + .2), (s * (xm - .36), ym - .022, z0 + .2), (s * (xm - .36), ym - .022, z1 - .2), (s * (xm - .44), ym - .022, z1 - .2)][::s], 'interior_luz')
             if v.cerca:
                 rng = np.random.default_rng(int(z0 * 100) + 7 + s)
-                for zz in np.arange(z0 + .8, z1 - .6, 1.7):      # equipajes
-                    if rng.random() < .6:
-                        t = int(rng.choice([0x2b3a52, 0x6a2430, 0x3c3f44, 0x7b6a4e, 0x1d5a57]))
-                        m.caja(s * (xm - .22), ym + .15, zz + rng.random() * .5, .36, .24, .5 + .2 * rng.random(), 'gris_oscuro', tinte=t)
+                rail=s*(xm-.431)
+                m.cilindro((rail,ym+.044,z0+.151),(rail,ym+.044,z1-.151),.018,'aluminio',7)
+                n=max(1,round((z1-z0)/1.785))
+                for j,zz in enumerate(np.linspace(z0+.198,z1-.198,n+1)):
+                    m.tubo([(rail,ym+.018,zz),(rail+s*.029,ym+.219,zz),
+                            (rail+s*.178,ym+.371,zz),(rail+s*.23,ym+.421,zz)],
+                            .016,'aluminio',5)
+                    if j<n and (z1-z0-.396)/n>.83 and rng.random()<.64:
+                        zm=zz+(z1-z0-.396)/n*rng.uniform(.396,.601)
+                        _equipaje(m,s*(xm-.214),ym+.018,zm,s,rng)
     # butacas
     if v.cerca:
         izq, der = ([int(n) for n in dist.split('+')] if '+' in dist else (0, 0))
@@ -234,8 +261,20 @@ def interior_viajeros(v, z0, z1, suelo=1.25, techo=3.28, ventanas=(1.95, 2.79), 
                 nf=int(np.ceil(plazas/(izq+der)))
                 faltan=nf*(izq+der)-plazas
                 a,b=z0+.419,z1-.408
+                posiciones=np.linspace(a,b,nf)
+                # Reservar el hueco de la mesa antes de repartir las filas.
+                # Así no atraviesa los respaldos al fijar un aforo concreto.
+                if mesas:
+                    hueco=min(espacio_mesa-.24,b-a-max(nf-2,0)*.699)
+                    mesas=()
+                    if nf>1 and hueco>=1.201 and not enfrentadas:
+                        iz=(nf+1)//2
+                        p=(b-a-hueco)/max(1,nf-2)
+                        k=(a+b-hueco)/2 if nf==2 else a+(iz-1)*p
+                        posiciones=np.r_[np.linspace(a,k,iz),np.linspace(k+hueco,b,nf-iz)]
+                        mesas=(k+hueco*.5,)
                 filas=[(float(z),(-1 if i%2==0 else 1) if enfrentadas else
-                        (-1 if i<nf/2 else 1)) for i,z in enumerate(np.linspace(a,b,nf))]
+                        (-1 if i<nf/2 else 1)) for i,z in enumerate(posiciones)]
                 if nf==1:
                     filas=[((a+b)*.5,1)]
             if filas is None:

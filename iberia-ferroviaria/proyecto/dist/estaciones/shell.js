@@ -1,4 +1,4 @@
-import {esc,clock,preciseTime,localDate,upcoming,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
+import {esc,clock,preciseTime,localDate,upcoming,upcomingArrivals,arrivalAt,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 import {locator} from './local-map.js';
@@ -75,7 +75,7 @@ export function createShell(root,route,studio,signal){
           ${icon('pin',14)}<span></span>${icon('down',13)}
         </button>
         <div class="tools panel">
-          <button type="button" class="time" data-action="${studio?'era':'trains'}" aria-label="${studio?'Cambiar librea':'Próximas salidas'}">
+          <button type="button" class="time" data-action="${studio?'era':'trains'}" aria-label="${studio?'Cambiar librea':'Salidas, llegadas y hora de visita'}">
             <span class="kind" id="day"></span>
             <strong id="minute"></strong>
           </button>
@@ -120,7 +120,7 @@ export function createShell(root,route,studio,signal){
         <button type="button" class="transfer panel" id="transfer" data-action="transfer" hidden></button>
         <section class="replay panel" id="playback" aria-label="Reproducción de la circulación" hidden>
           <div class="replay-summary">
-            <strong>Reproducción</strong><time id="replay-time"></time>
+            <strong id="replay-label">Reproducción</strong><time id="replay-time"></time>
             <span id="replay-title"></span>
             ${btn('board','Ver desde el tren','cab','Cabina','board','hidden')}
             ${small('replay-stop','Volver a la hora de la partida · Esc','close')}
@@ -182,6 +182,7 @@ export function createShell(root,route,studio,signal){
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
   let light='auto',showCity=false,clean=false,isMapped=true,walkFrame=null,connection=null,replayState=null;
+  let arrivals=false;
   let resolveReady;
   let ready=new Promise(resolve=>{resolveReady=resolve});
   const focus=(name,detail={})=>route('focus',{name,detail});
@@ -324,8 +325,7 @@ export function createShell(root,route,studio,signal){
     if(studio)title();
     time();
     if(openPanel==='trains'){
-      const changed=upcoming(rows,settings.minute).map(r=>[r.key,r.delay,r.platform,r.destination].join(':')).join('|');
-      if(changed!==lastSchedule){lastSchedule=changed;drawer.innerHTML=schedule()}
+      if(boardKey()!==lastSchedule)redrawBoard();
     }
   }
   function status(s){
@@ -372,7 +372,7 @@ export function createShell(root,route,studio,signal){
       return;
     }
     if(!layout)return;
-    if(replayState&&!isPlan){
+    if(replayState&&!replayState.visit&&!isPlan){
       const current=data.status,views=current.interiors||[],board=$('[data-action="board"]');
       board.hidden=!views.length||current.train?.row?.key!==replayState.row.key;
       if(!board.hidden){
@@ -416,15 +416,26 @@ export function createShell(root,route,studio,signal){
     player.hidden=!value;
     view.classList.toggle('replaying',!!value);
     if(!value)return;
-    if(!last||change==='select'){
+    if(!last||change==='select'||value.visit!==last.visit||value.date!==last.date){
       $('[data-action="board"]').hidden=true;
       const row=value.row;
       const title=el('replay-title');
-      title.textContent='Vía '+row.platform+' · '+row.destination;
-      title.title=[displayedProduct(row.product,options.date),row.number,row.destination].filter(Boolean).join(' · ');
-      for(const b of player.querySelectorAll('[data-action="replay-prev"],[data-action="replay-next"]'))
-        b.hidden=value.count<=1;
+      el('replay-label').textContent=value.visit?'Hora de visita':'Reproducción';
+      title.textContent=value.visit?localDate(value.date):
+        'Vía '+row.platform+' · '+(value.arrival&&row.origin?'De '+row.origin:row.destination);
+      title.title=value.visit?'Reloj independiente de la partida':
+        [displayedProduct(row.product,options.date),row.number,row.origin,row.destination].filter(Boolean).join(' · ');
+      for(const b of player.querySelectorAll('[data-action="replay-prev"],[data-action="replay-next"]')){
+        b.hidden=!value.visit&&value.count<=1;
+        const prev=b.dataset.action==='replay-prev';
+        b.title=b.ariaLabel=value.visit?(prev?'Retroceder 5 min':'Avanzar 5 min'):(prev?'Tren anterior':'Tren siguiente');
+      }
+      const stop=$('[data-action="replay-stop"]');
+      stop.title=stop.ariaLabel=!value.visit&&options.visiting?'Volver a la hora de visita · Esc':'Volver a la hora de la partida · Esc';
+      seek.max=value.visit?'1439':'1000';
+      seek.setAttribute('aria-label',value.visit?'Hora de la visita':'Posición en la reproducción');
       const phase=$('[data-action="replay-phase"]');
+      phase.hidden=!value.phase;
       phase.querySelector('span').textContent=value.arrival?'Llegada':'Salida';
       phase.title=value.arrival?'Ver salida':'Ver llegada';
       phase.setAttribute('aria-label',phase.title);
@@ -442,7 +453,7 @@ export function createShell(root,route,studio,signal){
       el('replay-time').textContent=time;
       seek.setAttribute('aria-valuetext',time);
     }
-    const progress=Math.round(value.progress*1000);
+    const progress=value.visit?Math.floor(value.minute):Math.round(value.progress*1000);
     if(Number(seek.value)!==progress)seek.value=String(progress);
   }
   function rotate(value){
@@ -459,32 +470,52 @@ export function createShell(root,route,studio,signal){
     previousFocus=null;return true;
   }
   function departure(r,index){
-    const item=model?.fleet?.items.find(i=>i.row.key===r.key);
+    const item=model?.fleet?.items.find(i=>i.inScene&&i.row.key===r.key);
     const name=displayedProduct(r.product,options.date);
     const delay=r.delay>0?'+'+Math.round(r.delay)+' min':'';
-    const day=r.at>=1440&&options.minute<1440?'Mañana':'';
+    const at=arrivals?arrivalAt(r,options.minute):r.at;
+    const day=at>=1440&&options.minute<1440?'Mañana':'';
+    const place=arrivals?r.origin||'Sin origen indicado':r.destination;
+    const detail=[r.line&&r.local?r.line:name,r.number].filter(Boolean).join(' · ');
     return `<div class="departure">
-      <button type="button" data-action="departure" data-index="${index}" aria-label="Ver servicio ${esc(r.number)} a ${esc(r.destination)}">
-        <time>${clock(r.dep)}${delay||day?'<small>'+esc(delay||day)+'</small>':''}</time>
-        <span><strong>${esc(r.destination)}</strong><small>${esc([name,r.number].filter(Boolean).join(' · '))}</small></span>
+      <button type="button" data-action="departure" data-index="${index}" aria-label="Ver servicio ${esc(r.number)} ${arrivals?'desde':'a'} ${esc(place)}">
+        <time>${clock(arrivals?r.arrival:r.dep)}${delay||day?'<small>'+esc(delay||day)+'</small>':''}</time>
+        <span><strong>${esc(place)}</strong><small>${esc(detail)}</small></span>
         <b>${esc(r.platform||'—')}</b>
       </button>${item?small('see-row','Ver tren en la maqueta','eye',`data-index="${index}"`):
-        r.track?small('replay-start','Reproducir la salida','play',`data-index="${index}"`):''}
+        r.track?small('replay-start',arrivals?'Reproducir la llegada':'Reproducir la salida','play',`data-index="${index}"`):''}
     </div>`;
+  }
+  const boardRows=()=>(arrivals?upcomingArrivals:upcoming)(rows,options.minute,15);
+  const boardKey=()=>[arrivals,!!options.visiting,options.reference,options.source,
+    ...boardRows().map(r=>[r.key,r.delay,r.platform,r.destination,r.origin,r.arrival,rows.indexOf(r)].join(':'))].join('|');
+  function redrawBoard(){
+    const target=root.activeElement?.dataset.action,body=drawer.querySelector('.drawer-body');
+    const top=body?.scrollTop||0;
+    drawer.innerHTML=schedule();
+    drawer.querySelector('.drawer-body').scrollTop=top;
+    if(target&&target.startsWith('board-'))drawer.querySelector('[data-action="'+target+'"]')?.focus({preventScroll:true});
   }
   function schedule(){
     const source=options.source==='scheduled'?'Horario publicado':'Horario de la partida';
     const hasFeatures=typeof options.onAction==='function';
-    const list=upcoming(rows,options.minute);
+    const list=boardRows();
+    lastSchedule=boardKey();
     const playable=list.find(r=>r.track);
     const date=options.source==='scheduled'&&options.reference?localDate(options.reference):'';
-    return header('Próximas salidas',source)+
+    return header(arrivals?'Próximas llegadas':'Próximas salidas',source)+
       `<div class="drawer-body">
+      <div class="board-tabs" role="group" aria-label="Panel de horarios">
+        ${btn('board-departures','Ver salidas','','Salidas','',`aria-pressed="${!arrivals}"`)}
+        ${btn('board-arrivals','Ver llegadas','','Llegadas','',`aria-pressed="${arrivals}"`)}
+      </div>
+      ${btn('replay-visit','Usar el reloj de visita independiente','clock',options.visiting?'Volver a la hora de visita':'Hora de visita','wide replay-open')}
       ${playable?btn('replay-start','Reproducir circulación','play','Reproducir circulación','wide primary replay-open',
-        `data-index="${rows.indexOf(playable)}"`)+'<p class="caption">La reproducción no cambia la hora de la partida.</p>':''}
-      <div class="headings"><span>Hora</span><span>Destino</span><span>Vía</span></div>
+        `data-index="${rows.indexOf(playable)}"`):''}
+      <p class="caption">Prueba otra hora o sigue un tren sin cambiar la partida.</p>
+      <div class="headings"><span>Hora</span><span>${arrivals?'Origen':'Destino'}</span><span>Vía</span></div>
       <div class="departures">${list.length?list.map(r=>departure(r,rows.indexOf(r))).join(''):
-        '<p>La estación no tiene salidas previstas en este tramo horario.</p>'}</div>
+        '<p>La estación no tiene '+(arrivals?'llegadas':'salidas')+' previstas en este tramo horario.</p>'}</div>
       <p class="caption">${date?'Fecha de referencia · '+esc(date)+'. ':''}Las vías y el movimiento de trenes se simulan en el juego.</p>
       ${hasFeatures?btn('timetable','Ver todos los horarios','timetable','Todos los horarios','wide')+
         btn('new-service','Crear una línea desde esta estación','new','Nueva línea','wide primary'):''}</div>`;
@@ -516,13 +547,14 @@ export function createShell(root,route,studio,signal){
     if(studio){
       const v=model?.stock?.v||vehicleFor(options,options.date);
       const n=model?.stock?.count||v.count;
-      const len=model?.stock?.length||((n-2)*v.car+2*v.head+(n-1)*.32);
+      const len=model?.stock?.length||(v.single?v.head+(n-1)*(v.car+.32):(n-2)*v.car+2*v.head+(n-1)*.32);
       const format=x=>x.toLocaleString('es-ES',{maximumFractionDigits:2});
       const od=[options.origin,options.destination].filter(Boolean).map(uiText).join(' → ');
       const occupancy=Number.isFinite(options.occupancy)?Math.round(100*Math.max(0,Math.min(options.occupancy,1))):null;
       const journey=[options.number&&'Tren '+uiText(options.number),od].filter(Boolean).join(' · ');
       const riders=Number.isFinite(options.onboard)?format(Math.max(0,Math.round(options.onboard)))+' a bordo':'';
-      const trip=[riders,occupancy!==null?occupancy+' % de ocupación':''].filter(Boolean).join(' · ');
+      const trip=v.freight?(n-1)+' plataformas · '+((n-1)*3)+' TEU':
+        [riders,occupancy!==null?occupancy+' % de ocupación':''].filter(Boolean).join(' · ');
       return header(modelLabel(v.model),'Ficha de material')+
         `<div class="drawer-body"><h3>${esc(displayedProduct(options.product,options.date))}</h3>
         ${journey?'<p>'+journey+'</p>':''}
@@ -740,7 +772,10 @@ export function createShell(root,route,studio,signal){
     if(a==='back')return route('close');
     if(a==='dismiss')return dismiss();
     if(a==='unpick')return pick(null);
-    if(a==='board'&&replayState){
+    if(a==='board-arrivals'||a==='board-departures'){
+      arrivals=a==='board-arrivals';redrawBoard();return;
+    }
+    if(a==='board'&&replayState?.row){
       focus('train',{train:replayState.row.key,inside:id==='platform'?null:id,
         replay:true,arrival:replayState.arrival});
       if(state?.inside)note(state.inside.name+' · Arrastra para mirar alrededor');
@@ -749,8 +784,8 @@ export function createShell(root,route,studio,signal){
     }
     if(a.startsWith('replay-')){
       const key=rows[Number(index)]?.key;
-      if(a==='replay-start'){dismiss();pick(null)}
-      if(!transport(a.slice(7),{key}))note('No hay salidas asignadas a una vía.');
+      if(a==='replay-start'||a==='replay-visit'){dismiss();pick(null)}
+      if(!transport(a.slice(7),{key,arrival:arrivals}))note('No hay trenes asignados a una vía.');
       (isPlan?planCanvas:canvas).focus({preventScroll:true});
       return;
     }
@@ -795,7 +830,7 @@ export function createShell(root,route,studio,signal){
       const row=rows[Number(index)];if(!row)return;
       if(a==='departure'&&options.onSelectTrain&&row.id!==undefined)route('select-train',row.id);
       else {
-        dismiss();focus('train',{train:row.id,track:row.platform});
+        dismiss();focus('train',{train:row.key,track:row.platform});
       }
       return;
     }
@@ -813,8 +848,8 @@ export function createShell(root,route,studio,signal){
     if(a==='shot'){
       focus(shot);
       if(studio&&state?.inside){
-        const passenger=shot==='salon'&&api.model.interiors.filter(q=>!q.id.startsWith('cabina')).length>1;
-        note(state.inside.name+(passenger?' · Pulsa de nuevo para otra vista':' · Arrastra para mirar alrededor'));
+        const more=api.model.interiors.filter(q=>(shot==='cabina')===q.id.startsWith('cabina')).length>1;
+        note(state.inside.name+(more?' · Pulsa de nuevo para otra vista':' · Arrastra para mirar alrededor'));
       }
       return;
     }
@@ -825,7 +860,7 @@ export function createShell(root,route,studio,signal){
   }
   on(root,'input',e=>{
     if(e.target.id==='find-place')filterPlaces();
-    if(e.target===seek)transport('seek',{value:Number(seek.value)/1000});
+    if(e.target===seek)transport('seek',{value:Number(seek.value)/Number(seek.max)});
   },signal);
   on(root,'click',e=>{
     const b=e.target.closest?.('[data-action]');

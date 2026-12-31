@@ -161,7 +161,8 @@ def interior_s100(v,geometria,bar):
     h,t=v.tren.suelo,v.tren.techo
     v.vestibulo(puerta-.897,a-.011,h,t,puerta_sala=(v.id!='extremo',True))
     if puerta>2.91:
-        interior_viajeros(v,.158,puerta-.936,h,t,yv,[(.469,2.601)],'2+1',maletero=False,vista=None)
+        interior_viajeros(v,.158,puerta-.936,h,t,yv,[(.469,2.601)],'2+1',
+                          maletero=False,vista=None,plazas=6)
     else:
         piso(v,0,puerta-.894,h,h,1.205)
     if bar:
@@ -169,9 +170,10 @@ def interior_s100(v,geometria,bar):
                           vista='cafeteria',nombre='Cafetería')
         cafeteria(v,a,b,h,t)
     else:
-        primera = v.id=='preferente'
+        primera = v.id in ('preferente','extremo')
         interior_viajeros(v,a,b,h,t,yv,huecos,'2+1' if primera else '2+2',
                           paso=1.058 if primera else .921,mesas=((a+b)/2,),
+                          plazas=38 if primera else 55,
                           asiento=.493 if primera else .465,
                           vista='preferente' if primera else 'salon',
                           nombre='Preferente' if primera else 'Salón')
@@ -195,13 +197,18 @@ def interior_duplex(v,geometria,bar):
     # la intercirculación entre remolques se hace exclusivamente en el alto.
     s0,s1=.393,2.323
     v.vestibulo(p-.789,a-.014,.54,2.698,puerta_sala=(False,None))
+    if v.cerca:
+        for cam in v.ficha.get('interiores',()):
+            if cam['id']=='vestibulo':
+                cam.update(ojo=[.732,1.867,p-.375],mira=[-1.071,1.564,p+.212])
+    n=36 if v.id=='extremo' else 34
     interior_viajeros(v,a+.355,b,s0,2.217,(1.087,1.769),vb,'2+2',
                       paso=.851,mesas=((a+b)/2,),maletero=False,asiento=.443,
-                      nombre='Piso inferior')
+                      nombre='Piso inferior',plazas=25 if bar else n)
     interior_viajeros(v,a,b+.067,s1,4.101,(2.879,3.562),va,'sin' if bar else '2+2',
                       paso=.862,maletero=False,asiento=.443,
                       vista='cafeteria' if bar else 'superior',
-                      nombre='Cafetería' if bar else 'Piso superior')
+                      nombre='Cafetería' if bar else 'Piso superior',plazas=None if bar else n)
     if bar:
         cafeteria(v,a,b,s1,4.101)
     piso(v,a,a+.355,.54,s0,1.27)
@@ -212,7 +219,7 @@ def interior_duplex(v,geometria,bar):
     if v.cerca:
         for s in (-1,1):
             v.malla.caja(s*1.164,s1+.631,b+(l-b)/2,.202,1.284,l-b-.04,'tapizado:equipo')
-        v.malla.caja(0,1.681,b+.024,1.507,1.284,.044,'tapizado:pared')
+        v.malla.caja(0,1.307,b+.024,2.716,1.843,.044,'tapizado:pared')
 
 
 def remolque(t,vid,duplex):
@@ -302,7 +309,8 @@ def definir(id_):
             alias=('duplex','tgvduplex') if duplex else ('s101','s100f'))
     t.suelo=2.323 if duplex else 1.261
     t.techo=4.096 if duplex else 3.333
-    t.cab.update(ejes=26,vmax=320 if duplex else 300,tensiones=['25 kV CA'] if duplex else ['25 kV CA','3 kV CC'])
+    t.cab.update(ejes=26,vmax=320 if duplex else 300,plazas=509 if duplex else 329,
+                 tensiones=['25 kV CA'] if duplex else ['25 kV CA','3 kV CC'])
     libreas=('ouigo-antigua',) if duplex else ('ave-antigua','ave-nueva')
     def ajustes(familia,epoca):
         if duplex:

@@ -422,6 +422,37 @@
       "width": 1536,
       "height": 1024
     },
+    "catalogue-253": {
+      "key": "catalogue-253",
+      "ids": [
+        "train-photos/253"
+      ],
+      "references": [
+        "https://commons.wikimedia.org/wiki/File:253.053_Castellbisbal.jpg",
+        "catalogue-100"
+      ],
+      "prompt": "Make a new photoreal editorial photo for a modern Spanish railway simulator's catalogue in the same depot as the second photo, 3:2 horizontal frame. The first photo is a technical reference for the exact industrial design of the single main subject, a Spanish class 253 Bombardier TRAXX F140 DC electric freight locomotive. Observe its exact short faceted angular cab, split inclined windshield with two black double wipers and a twin headlamp above, two low rectangular lamps, exposed black square buffers either side of the central UIC hook and air hoses, black steel bogies, flat slab sides, grey vented roof and two folded pantographs. Shoot the locomotive from its OPPOSITE SIDE so that the nose faces RIGHT at front, moving away left in depth, broad three-quarter view with 9 percent breathing room on all sides. Place two low skeletal flatcars on the SAME rails behind the locomotive with weathered rusty red and blue corrugated maritime shipping containers. NO passenger coaches or additional engines or people. Authentic 2010s livery with white cab, low thin plum band around the flanks, big charcoal graphite side panel on the main body with an italic small white wordmark “ten fe” with space between words, and smaller upright “Mercancías”. Replace the original operator text on the nose with just “ten fe” in italic burgundy, plus a small “253 053-3” on its own line. No further logos. The only thing to borrow from the second image is the working Spanish train depot with Prussian blue steel portal frames, a mustard yellow overhead travelling bridge crane, dusty clerestory skylights, one open bay in the far left, worn concrete floor with scuffed yellow safety lines beside a maintenance pit. Mount camera at 1 metre with a 36mm full-frame lens. Beautiful oblique daylight from high windows across the train, soft cool skylight mixed with warm sun caressing one edge of the body, credible reflections of trusses, haze further back in the workshop, fine rail dust on the lower body, natural grain. A real reportage photograph without decorative type or CGI.",
+      "file": "exec-cfb1a9c9-8e22-4b98-9f53-b12a9a24bb80.png",
+      "digest": "5d476a83f526707e1006a8335fd412e7b500a49ae9a87ec4e957e2b646b7f728",
+      "width": 1536,
+      "height": 1024
+    },
+    "catalogue-253-2027": {
+      "key": "catalogue-253-2027",
+      "year": 2027,
+      "ids": [
+        "train-photos/253"
+      ],
+      "references": [
+        "catalogue-253",
+        "Ten-fe-2027.png"
+      ],
+      "prompt": "Photorealistic edit to the first train photograph. Preserve exactly the same subject, industrial design, position, railway depot, sunlight, dust, background container wagons, rails, mast, camera lens, angle and framing. Same 3:2 proportions and breathing room. Repaint ONLY the body of this Spanish Bombardier TRAXX freight locomotive to a new premium 2027 livery for ten fe Mercancías. The second image is a direct visual reference for the exact new operator symbol and wordmark. Replace the whole dark grey rectangular side body panel with deep sophisticated aubergine purple, #5B064B, and replace the old name with a white \"ten fe\" and its white disc icon of broken railway tracks as seen in the right half of logo reference 2. Just below this white lockup add \"Mercancías\" in smaller white upright modern sans serif lettering. The front cab is warm ivory, with a large flowing deep purple curved swoop rising from near the bottom of the driver's side door towards the edge of the cab roof. Remove the old narrow horizontal stripe across the cab. Remove old small lettering on nose above number and in its place paint just the new small circular broken-track emblem in purple (use the left purple disc from reference 2, no name on the nose). Keep “253 053-3” on the front middle lower panel at the same small size perfectly legible. No other changes, no other writing or branding. Maintain the natural outdoor sunlight and metallic reflections exactly, editorial railroad magazine photography.",
+      "file": "exec-8c69da9d-e348-4bcf-8117-e3fd7669b3b2.png",
+      "digest": "c64eea5e6dec94718a2fd6d2e5f2c7fd529320028edf6d4290ba7fc1e2263312",
+      "width": 1536,
+      "height": 1024
+    },
     "catalogue-2700": {
       "key": "catalogue-2700",
       "prompt": "Re-shoot the train in the source photograph for the rolling-stock catalogue of a Spanish railway simulator. A genuinely NEW 3:2 horizontal documentary photograph of a Spanish S-2700 two-car metre-gauge diesel-hydraulic regional train. Narrow-gauge compact compact cabin, two sloping square front windows side by side separated by a thin strip, curved roof, trapezoidal white upper lamp section with two large lights, red around the cab windows, exposed automatic coupler and pronounced corrugated anti-climbers, black lower skirt. Metre-gauge 1000mm track. Study the reference for the industrial design and faithful proportions of this exact model, lights, windows and visible mechanical components. Show the vehicle from the OPPOSITE SIDE with the nose facing RIGHT in the foreground and the body receding to the LEFT. Do not mirror any text. New low camera position at 1 metre with 36mm full-frame optics and a slightly broader three-quarter side angle than source. Full uncropped front and plenty of flank, vehicle fills frame with 10 percent breathing room on all sides. Use second photo only to match the physical location and lens. This is the inside of a working rail maintenance depot in Spain. Deep Prussian blue steel portal frames, a mustard yellow overhead travelling bridge crane, corrugated roof with dusty clerestory skylights, one open bay in the far left, worn concrete floor with scuffed yellow safety lines beside a maintenance pit, train resting precisely on two steel rails. Beautiful oblique morning daylight filtering from high windows across the polished metal, cool diffuse fill and warm shaft of sunlight touching one quarter of the body and concrete, subtle workshop haze behind, authentic reflections of roof trusses, slightly speckled paint and dry rail dust low on the skirt, fine natural photographic grain. Realistic reflection, surface seams, wipers and optics. Traditional white vehicle with a straight narrow plum purple stripe lower down the body as on the game fleet, continuous dark band of side windows, pale grey roof. Change the company name to exactly two separate words “ten fe” in small lowercase italic dark plum sans serif clearly painted on the front, with an unmistakable space between ten and fe. No other operators, no overlays or large slogans, no people, no dramatic filters, no showroom CGI. Real industrial press photography, sharp documentary quality. ",

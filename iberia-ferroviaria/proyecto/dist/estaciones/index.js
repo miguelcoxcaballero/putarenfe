@@ -3,7 +3,7 @@
 // releases both the GPU backend and all resources created for that view.
 import {normalTime,resolveStation,simulateTraffic} from './layout.js';
 import {createShell} from './shell.js';
-import {Replay} from './replay.js';
+import {Replay,VisitClock} from './replay.js';
 
 const mounts=new WeakMap();
 export function openStation(mount,options={}){return open(mount,options,false)}
@@ -21,7 +21,9 @@ async function open(mount,input,studio){
   let view=null,plan=null,layout,siblings=[],rows=[],shell;
   let options={date:'2025-01-01',source:'simulated',...input,minute:normalTime(input.minute)};
   let closed=false,inPlan=false,latest=null,replacing=false,busy=null;
-  let playback=null,beforeReplay=null;
+  let playback=null,beforeReplay=null,visit=null,seekTimer=0;
+  const activeRows=()=>visit?.rows||rows;
+  const activeOptions=()=>visit?.settings||options;
   const api={
     dispose,focus,update,close,
     get engine(){return view?.engine||'canvas2d'},
@@ -29,7 +31,7 @@ async function open(mount,input,studio){
     get status(){return (inPlan?plan:view)?.status||latest},
     get layout(){return layout},
     get model(){return view?.model},
-    get replay(){return playback?.state||null},
+    get replay(){return playback?.state||visit?.clock.state||null},
     get root(){return root},
     get ready(){return shell?.ready},
     info:()=>view?.info()||{engine:'canvas2d'}
@@ -38,7 +40,8 @@ async function open(mount,input,studio){
     if(closed)return;
     closed=true;ctrl.abort();
     input.signal?.removeEventListener('abort',dispose);
-    playback?.dispose();view?.dispose();plan?.dispose();shell?.dispose();
+    clearTimeout(seekTimer);
+    visit?.clock.dispose();playback?.dispose();view?.dispose();plan?.dispose();shell?.dispose();
     if(mounts.get(mount)===api)mounts.delete(mount);
     host.remove();
     if(previous?.isConnected)previous.focus?.({preventScroll:true});
@@ -49,16 +52,19 @@ async function open(mount,input,studio){
   }
   function update(patch={}){
     if(closed||!layout)return;
+    options={...options,...patch,minute:normalTime(patch.minute??options.minute)};
+    rows=simulateTraffic(layout,options,rows);
+    // Keep an independent visit on its chosen day even if the simulator
+    // updates the underlying game. Closing the visit restores the latest state.
+    if(visit)return;
     if(playback?.active)playback.command('stop');
     playback=null;
-    options={...options,...patch,minute:normalTime(patch.minute??options.minute)};
-    rows=simulateTraffic(layout,options);
     view?.update(options,rows);plan?.update(options,rows);
     shell.update(options,rows,view?.model);
   }
   function displayOptions(state=playback?.state){
-    return state?{...options,minute:state.minute,replayKey:state.row.key}:
-      {...options,replayKey:null};
+    return {...activeOptions(),visiting:!!visit,
+      minute:state?.minute??activeOptions().minute,replayKey:state?.row.key??null};
   }
   function snapshot(){
     return view&&{status:view.status,pose:{...view.rig.pose}};
@@ -77,7 +83,7 @@ async function open(mount,input,studio){
     if(change==='select'||!state){
       if(state&&!beforeReplay)beforeReplay={original:snapshot(),diagram:plan?.status?.level?.id};
       const current=displayOptions(state);
-      view?.update(current,rows);plan?.update(current,rows);
+      view?.update(current,activeRows());plan?.update(current,activeRows());
       if(state){
         const detail={train:state.row.key,track:state.row.platform,replay:true,arrival:state.arrival};
         if(inPlan)plan.focus('train',detail);
@@ -90,19 +96,70 @@ async function open(mount,input,studio){
     }else{
       view?.seek(state.minute);plan?.seek(state.minute);
     }
+    if(!state&&visit)shell.replay(visit.clock.state,'select');
+    else shell.replay(state,change);
+  }
+  function visitorTime(state,change){
+    if(closed)return;
+    clearTimeout(seekTimer);seekTimer=0;
+    if(!state){
+      visit=null;playback=null;
+      view?.update(displayOptions(),rows);plan?.update(displayOptions(),rows);
+      shell.update(options,rows,view?.model);shell.replay(null,'stop');
+      return;
+    }
+    // Scrub the entire day without rebuilding the scene for every pointer
+    // sample. Give immediate feedback on the clock, then settle the board.
+    if(change==='seek'){
+      shell.replay(state,change);
+      seekTimer=setTimeout(()=>visitorTime(state,'settled'),90);
+      return;
+    }
+    const {minute,date}=state,last=visit.settings;
+    const refresh=!!options.getBoard&&(date!==visit.day||Math.abs(minute-visit.checked)>=7.5);
+    let data;
+    if(refresh){
+      visit.day=date;visit.checked=minute;
+      try{data=options.getBoard(date,minute)}
+      catch(error){options.onExtensionIssue?.('horarios',error)}
+    }
+    const changed=change==='select'||refresh||Math.floor(last.minute)!==Math.floor(minute);
+    visit.settings={...last,...data,minute,date,visiting:true};
+    if(data)visit.rows=simulateTraffic(layout,visit.settings,visit.rows);
+    if(refresh||change==='select'){
+      view?.update(displayOptions(),visit.rows);plan?.update(displayOptions(),visit.rows);
+    }else{
+      view?.seek(minute);plan?.seek(minute);
+    }
+    if(changed)shell.update(visit.settings,visit.rows,view?.model);
     shell.replay(state,change);
   }
-  function transport({command,key,value}={}){
+  function transport({command,key,value,arrival}={}){
     if(closed||studio||!layout)return false;
-    playback??=new Replay(rows,options,preview);
-    return command==='start'?playback.select(key):playback.command(command,value);
+    if(command==='visit'){
+      if(playback?.active)playback.command('stop');
+      playback=null;
+      if(visit)return true;
+      visit={settings:options,day:options.date,checked:options.minute,rows,
+        clock:new VisitClock(options,visitorTime)};
+      return visit.clock.start();
+    }
+    if(command==='start'){
+      if(visit?.clock.running)visit.clock.command('toggle');
+      if(seekTimer)visitorTime(visit.clock.state,'settled');
+      playback?.dispose();
+      playback=new Replay(activeRows(),activeOptions(),preview);
+      return playback.select(key,arrival);
+    }
+    if(playback?.active)return playback.command(command,value);
+    return visit?.clock.command(command,value)||false;
   }
   async function diagram(force=false){
     if(closed)return;
     if(!plan){
       busy||=import('./blueprint.js').then(({makeDiagram})=>{
         if(closed)return;
-        plan=makeDiagram(shell.planCanvas,layout,displayOptions(),rows,handlers);
+        plan=makeDiagram(shell.planCanvas,layout,displayOptions(),activeRows(),handlers);
         busy=null;
       });
       await busy;
@@ -119,13 +176,13 @@ async function open(mount,input,studio){
     const {makeView}=await import('./renderer.js');
     if(closed)return;
     handlers.progress('Iniciando motor 3D',.31);
-    const previousRows=rows;
+    const previousRows=activeRows();
     const config={...displayOptions(),focus:previousView?.status?.level?.id||options.focus};
-    view=await makeView(shell.canvas,config,layout,rows,handlers,signal);
+    view=await makeView(shell.canvas,config,layout,previousRows,handlers,signal);
     if(closed){view.dispose();return}
-    if(previousRows!==rows||playback?.active)view.update(displayOptions(),rows);
+    if(previousRows!==activeRows()||playback?.active||visit)view.update(displayOptions(),activeRows());
     shell.engine(view.engine,view);
-    shell.update(options,rows,view.model);
+    shell.update(activeOptions(),activeRows(),view.model);
     restore(previousView);
   }
   async function replace3D(changes={},error=null){
@@ -141,6 +198,7 @@ async function open(mount,input,studio){
         (!current&&options.engine!=='webgl2'&&navigator.gpu&&window.isSecureContext);
       if(canRetry){
         options={...options,...changes};
+        if(visit)visit.settings={...visit.settings,...changes};
         shell.resetCanvas();
         try{
           await create3D(saved);
@@ -184,8 +242,11 @@ async function open(mount,input,studio){
     if(name==='playback')return transport(arg);
     if(name==='focus')return focus(arg.name,arg.detail);
     if(name==='quality')return replace3D({quality:arg});
-    if(name==='light')options={...options,lighting:arg};
-    if(name==='city')options={...options,showCity:arg};
+    if(name==='light'||name==='city'){
+      const patch=name==='light'?{lighting:arg}:{showCity:arg};
+      options={...options,...patch};
+      if(visit)visit.settings={...visit.settings,...patch};
+    }
     if(name==='keydown'||name==='keyup')return target?.key(arg,name==='keydown');
     return target?.command(name,arg);
   };

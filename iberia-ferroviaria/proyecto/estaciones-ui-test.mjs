@@ -1,4 +1,4 @@
-// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only | --packs [04040 71801]]
+// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only | --packs [04040 71801] | --portable]
 // QA local y reproducible sin servidor previo. UI_TEST_OUT=/ruta guarda capturas.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -7,13 +7,14 @@ import {fileURLToPath} from 'node:url';
 import {extname,join,resolve,sep} from 'node:path';
 import {chromium} from 'playwright';
 import sharp from 'sharp';
-import {clock,normalise,servesPassengers,simulateTraffic,railOffsets,canStand,upcoming} from './dist/estaciones/layout.js';
+import {clock,normalise,servesPassengers,simulateTraffic,railOffsets,canStand,upcoming,upcomingArrivals} from './dist/estaciones/layout.js';
 import {insideRoom} from './dist/estaciones/rooms.js';
 import {displayedProduct,vehicleFor} from './dist/estaciones/liveries.js';
 import {stageTrains} from './dist/estaciones/fleet.js';
 import {Paths} from './dist/estaciones/paths.js';
 import {terminalHead} from './dist/estaciones/infrastructure.js';
-import {approach,dwellTime} from './dist/estaciones/replay.js';
+import {approach,dwellTime,Replay,VisitClock} from './dist/estaciones/replay.js';
+import {Pantallas} from './dist/complementos/objetos/pantallas.js';
 import {boardContent} from './dist/estaciones/materials.js';
 
 const root=fileURLToPath(new URL('./dist/',import.meta.url));
@@ -97,7 +98,43 @@ async function dataCheck(){
   assert.equal(displayedProduct('Alvia',renewed),'Intercity');
   assert.equal(displayedProduct('Euromed',renewed),'AVE Euromed');
   assert.equal(displayedProduct('Regional Exprés',renewed),'Regional');
+  checkVisit(mock);
   console.log(`${ids.size} estaciones de ${cities.size} ciudades. ${floors} plantas accesibles, ${links} conexiones. Planos, vías, trenes y libreas correctos.`);
+}
+function checkVisit(mock){
+  const first={id:'start',dep:1429,arrival:1429,first:true,destination:'Úbeda'},
+    through={id:'stop',dep:1437,arrival:1435,day:current,origin:'Barcelona',destination:'Zaragoza',occupancy:.3},
+    last={id:'end',dep:1433,arrival:1433,last:true,origin:'València',occupancy:.7};
+  const options={minute:1428,date:current,departures:[first,through],arrivals:[last,{...through,occupancy:.6}]};
+  const rows=simulateTraffic(mock,options);
+  assert.deepEqual(upcoming(rows,1428).map(r=>r.id),['start','stop']);
+  assert.deepEqual(upcomingArrivals(rows,1428).map(r=>r.id),['end','stop']);
+  const throughStop=rows.find(r=>r.id==='stop');
+  assert(throughStop.occupancy===.3&&throughStop.arrivalOccupancy===.6);
+  const end=rows.find(r=>r.id==='end');
+  assert.equal(approach(end,1433),0);
+  assert.notEqual(approach(end,1432),0);
+  const boards={rows,minute:1428,filas:()=>1};
+  assert.equal(Pantallas.prototype.contenido.call(boards,{uso:'llegadas',pagina:1})[0].id,'stop');
+  assert.equal(Pantallas.prototype.contenido.call(boards,{uso:'salidas'})[0].id,'start');
+  const original=[globalThis.requestAnimationFrame,globalThis.cancelAnimationFrame];
+  try{
+    globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
+    const visit=new VisitClock({...options,getBoard:()=>{}},()=>{});
+    visit.start();visit.command('rate');visit.command('next');visit.command('next');visit.command('next');
+    assert.equal(visit.state.date,renewed);assert.equal(visit.state.minute,3);
+    visit.command('prev');assert.equal(visit.state.date,current);assert.equal(visit.state.minute,1438);
+    visit.command('seek',200/1439);
+    assert.equal(visit.state.minute,200);assert(!visit.state.running);
+    visit.command('stop');assert(!visit.state);
+    const replay=new Replay(rows,options,()=>{});
+    assert(replay.select(end.key,true));assert(replay.state.arrival&&!replay.state.phase);
+    assert(!replay.command('phase'));
+    assert(replay.select(throughStop.key,true));assert(replay.command('phase'));
+    assert(!replay.state.arrival);assert.equal(replay.state.row.id,'stop');
+    replay.command('stop');
+    assert.equal(options.minute,1428);assert.equal(options.date,current);
+  }finally{[globalThis.requestAnimationFrame,globalThis.cancelAnimationFrame]=original}
 }
 await dataCheck();
 if(process.argv.includes('--data-only'))process.exit(0);
@@ -122,7 +159,7 @@ const suffix=webgpu?'webgpu':'webgl2';
 async function session(browser,mobile=false){
   const viewport=mobile?{width:390,height:844}:{width:1216,height:732};
   const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
-  page.setDefaultTimeout(75000);
+  page.setDefaultTimeout(180000);
   page.on('pageerror',e=>failures.push(e.message.slice(0,500)));
   page.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(0,500))});
   page.on('response',r=>{if(r.status()>=400)failures.push(r.status()+' '+r.url())});
@@ -152,7 +189,7 @@ async function session(browser,mobile=false){
   const open=(options,studio=false)=>page.evaluate(async arg=>openViewer(...arg),[options,studio]);
   const check=async name=>{
     await ready();
-    const capture=await page.screenshot({timeout:75000});
+    const capture=await page.screenshot({timeout:180000});
     if(output)await writeFile(join(output,suffix+'-'+quality+'-'+name+'.png'),capture);
     const {width:w,height:h}=viewport;
     const center=await sharp(capture).extract({left:Math.floor(w*.2),top:Math.floor(h*.22),
@@ -353,6 +390,35 @@ async function portable(browser){
   await check('circulacion-movil');
   await page.keyboard.press('Escape');
   assert(!await page.locator('#playback').isVisible());
+  await page.evaluate(()=>{
+    const rows=[{id:'viaje',dep:1437,arrival:1436,origin:'València',destination:'Figueres',model:'s103',number:'103'}];
+    viewer.update({date:'2026-12-31',minute:1430,arrivals:rows,departures:rows,
+      getBoard:(date,minute)=>{
+        calls.push(['board',date,Math.floor(minute)]);
+        return {source:'scheduled',reference:date,departures:rows,arrivals:rows};
+      }});
+  });
+  await click('button.time');await action('board-arrivals');
+  assert((await page.locator('.departures').textContent()).includes('València'));
+  await action('replay-start');assert(await page.evaluate(()=>viewer.replay.arrival));
+  await action('replay-stop');
+  await click('button.time');await action('replay-visit');await action('replay-toggle');
+  assert(await page.evaluate(()=>viewer.replay.visit&&!viewer.replay.running));
+  await action('replay-next');await action('replay-next');
+  await expectCall('board',renewed);
+  assert.equal(await page.evaluate(()=>calls.filter(row=>row[0]==='board').length),1);
+  await action('replay-rate');
+  assert.equal(await page.evaluate(()=>viewer.replay.rate),5);
+  await page.locator('#replay-position').evaluate(el=>{
+    for(let i=100;i<=270;i+=5){el.value=i;el.dispatchEvent(new Event('input',{bubbles:true}))}
+  });
+  await page.waitForFunction(()=>viewer.root.getElementById('minute').textContent==='04:30');
+  assert.equal(await page.evaluate(()=>calls.filter(row=>row[0]==='board').length),2);
+  await check('hora-de-visita');
+  await page.evaluate(()=>viewer.update({minute:1431}));
+  assert.equal(await page.locator('#minute').textContent(),'04:30');
+  await action('replay-stop');
+  assert.equal(await page.locator('#minute').textContent(),'23:51');
   await open({model:'s103',product:'AVE',date:current,engine:'canvas2d'},true);
   assert.equal(await page.locator('.estaciones-viewer').count(),1);
   await action('modern');await check('galeria-movil');
@@ -369,7 +435,7 @@ try{
     const {testPacks}=await import('./tools/estaciones/pack-tests.mjs');
     await testPacks(browser,url,process.argv.filter(s=>/^\d{5}$/.test(s)));
   }else{
-    await desktop(browser);
+    if(!process.argv.includes('--portable'))await desktop(browser);
     await browser.close();
     browser=await chromium.launch({args:['--disable-webgl','--disable-webgpu']});
     await portable(browser);

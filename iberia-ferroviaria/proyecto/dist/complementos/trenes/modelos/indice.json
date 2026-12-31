@@ -1,4 +1,50 @@
 {
+ "av2030": {
+  "alias": [
+   "av2030",
+   "future"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "ave-antigua",
+   "ave-nueva"
+  ]
+ },
+ "iryo": {
+  "alias": [
+   "iryo",
+   "etr1000",
+   "frecciarossa",
+   "s109"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "iryo-antigua"
+  ]
+ },
+ "ouigo": {
+  "alias": [
+   "ouigo",
+   "duplex",
+   "tgvduplex"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "ouigo-antigua"
+  ]
+ },
  "r465": {
   "alias": [
    "r465",
@@ -22,6 +68,56 @@
    "lottu-antigua"
   ]
  },
+ "r592": {
+  "alias": [
+   "r592",
+   "592"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva",
+   "cercanias-antigua",
+   "cercanias-nueva"
+  ]
+ },
+ "r599": {
+  "alias": [
+   "r599",
+   "599",
+   "s599"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva"
+  ]
+ },
+ "s100": {
+  "alias": [
+   "s100",
+   "100",
+   "s101",
+   "s100f"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "ave-antigua",
+   "ave-nueva"
+  ]
+ },
  "s103": {
   "alias": [
    "s103",
@@ -35,6 +131,21 @@
   "libreas": [
    "ave-antigua",
    "ave-nueva"
+  ]
+ },
+ "s104": {
+  "alias": [
+   "s104",
+   "104"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "avant-antigua",
+   "avant-nueva"
   ]
  },
  "s106": {
@@ -79,6 +190,40 @@
    "ave-nueva"
   ]
  },
+ "s114": {
+  "alias": [
+   "s114",
+   "114"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "avant-antigua",
+   "avant-nueva"
+  ]
+ },
+ "s120": {
+  "alias": [
+   "s120",
+   "120",
+   "s121"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "alvia-antigua",
+   "intercity-antigua",
+   "intercity-nueva",
+   "avant-antigua",
+   "avant-nueva"
+  ]
+ },
  "s130": {
   "alias": [
    "s130",
@@ -95,6 +240,154 @@
    "intercity-antigua",
    "euromed-antigua",
    "ave-nueva"
+  ]
+ },
+ "s2400": {
+  "alias": [
+   "s2400",
+   "2400"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva",
+   "cercanias-antigua",
+   "cercanias-nueva"
+  ]
+ },
+ "s2700": {
+  "alias": [
+   "s2700",
+   "2700"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva",
+   "cercanias-antigua",
+   "cercanias-nueva"
+  ]
+ },
+ "s3600": {
+  "alias": [
+   "s3600",
+   "3600"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva",
+   "cercanias-antigua",
+   "cercanias-nueva"
+  ]
+ },
+ "s446": {
+  "alias": [
+   "s446",
+   "446",
+   "s447"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "cercanias-antigua",
+   "cercanias-nueva",
+   "rodalies-antigua",
+   "lottu-antigua"
+  ]
+ },
+ "s449": {
+  "alias": [
+   "s449",
+   "449",
+   "r449"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva"
+  ]
+ },
+ "s450": {
+  "alias": [
+   "s450",
+   "450",
+   "s451"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "cercanias-antigua",
+   "cercanias-nueva",
+   "rodalies-antigua"
+  ]
+ },
+ "s452": {
+  "alias": [
+   "s452",
+   "452"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "cercanias-antigua",
+   "cercanias-nueva",
+   "rodalies-antigua"
+  ]
+ },
+ "s594": {
+  "alias": [
+   "s594",
+   "594"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva"
+  ]
+ },
+ "s730": {
+  "alias": [
+   "s730",
+   "730"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "alvia-antigua",
+   "intercity-nueva"
   ]
  }
 }

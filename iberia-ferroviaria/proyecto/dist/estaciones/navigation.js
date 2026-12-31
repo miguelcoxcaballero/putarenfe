@@ -307,6 +307,9 @@ export class Navigation {
       else if(hall&&layout.tier==='plan')name='cut';
       else name=layout.tracks.length?'platforms':'exterior';
     }
+    if(typeof name==='string'&&name.startsWith('view/')){
+      detail={...detail,id:name.slice(5)};name='view';
+    }
     const survey=!detail.track&&!detail.train&&surveyShot(layout.id,this.model.building?.views,name);
     if(name!=='view'&&!survey)rig.lens();
     if(survey){

@@ -17,7 +17,7 @@ export function vehicleWidths(row){
   if(/^s(2400|2700|3600)$/.test(model))return [1000];
   if(/^s(120|130|730|106v)$/.test(model))return [1668,1435];
   if(/^(s(100|103|104|106f|106avlo|112|114)|av2030|iryo|ouigo)$/.test(model))return [1435];
-  if(/^[sr](334|440|446|449|450|452|465|592|594|599)$/.test(model))return [1668];
+  if(/^[sr](253|334|440|446|449|450|452|465|592|594|599)$/.test(model))return [1668];
   if(/ouigo|iryo|^ave\b|^avlo|^avant/i.test(row.product))return [1435];
   return [];
 }
@@ -63,14 +63,28 @@ export function departureAt(row,minute=0){
   if(minute<240&&dep<1440&&dep+delay>=1440&&delay>0)return dep+delay-1440;
   return dep+delay;
 }
+export function arrivalAt(row,minute=0){
+  if(row.arrival==null||!Number.isFinite(+row.arrival))return null;
+  const dep=+row.dep;
+  if(row.dep==null||!Number.isFinite(dep))return departureAt({dep:+row.arrival,delay:row.delay},minute);
+  let delta=+row.arrival-dep;
+  if(delta>720)delta-=1440;
+  if(delta< -720)delta+=1440;
+  return departureAt(row,minute)+delta;
+}
 export function upcoming(rows,minute,limit=9){
   const from=Math.floor(minute),list=[];
   for(const row of rows){
-    if(departureAt(row,minute)<from)continue;
+    if(row.last||row.arrivalOnly||departureAt(row,minute)<from)continue;
     list.push(row);
     if(list.length===limit)break;
   }
   return list;
+}
+export function upcomingArrivals(rows,minute,limit=9){
+  const from=Math.floor(minute);
+  return rows.filter(r=>!r.first&&r.arrival!=null&&arrivalAt(r,minute)>=from)
+    .sort((a,b)=>arrivalAt(a,minute)-arrivalAt(b,minute)).slice(0,limit);
 }
 export const featureLabels = {
   stairs:'Escaleras', escalator:'Escalera mecánica', lift:'Ascensor', entry:'Acceso',
@@ -194,15 +208,43 @@ export function boundingBox(rects, fallback) {
 
 // No platform assignment is implied by a GTFS departure. Use rolling stock,
 // then a deterministic rotation of the compatible tracks, to stage operations.
-export function simulateTraffic(layout, options) {
+export function simulateTraffic(layout, options, previous=[]) {
   if((layout.historical||layout.projected)&&!layout.tracks.some(servesPassengers))return [];
   const minute=normalTime(options.minute);
-  const rows = arr(options.departures)
-    .filter(r=>r&&Number.isFinite(+r.dep))
-    .map((r,i)=>({...r,key:String(r.id??i)+'@'+Math.round(+r.dep),dep:+r.dep,
-      product:gameName(r.product||r.family||'Tren'), number:String(r.number??''),
-      destination:gameName(r.destination||r.dest||r.name||'Destino'),
-      delay:finite(r.delay,0),at:departureAt(r,minute)})).sort((a,b)=>a.at-b.at);
+  const rows=[],byTrip=new Map(),assignments=new Map(previous.map(row=>[row.key,row.track]));
+  // The departure and arrival board share a single stop object. Use both
+  // the trip id and a local time window, as the same trip can run tomorrow.
+  for(const arrival of [false,true])for(const src of arr(arrival?options.arrivals:options.departures)){
+    if(!src||src.freight||/^s253$/i.test(src.model)||/mercanc[ií]as|freight/i.test(src.product))continue;
+    const time=arrival?src.arrival:src.dep;
+    if(time==null||!Number.isFinite(+time))continue;
+    const id=String(src.id??('row-'+rows.length));
+    const dep=src.dep!=null&&Number.isFinite(+src.dep)?+src.dep:+time;
+    const key=id+'@'+(src.day?src.day+'@'+(Math.round(dep)%1440+1440)%1440:Math.round(dep));
+    const row={...src,key,dep,
+      product:gameName(src.product||src.family||'Tren'),number:String(src.number??''),
+      destination:gameName(src.destination||src.dest||src.name||'Destino'),
+      origin:gameName(src.origin||src.origen||''),delay:finite(src.delay,0),
+      at:departureAt({...src,dep},minute),arrivalOnly:arrival};
+    let list=byTrip.get(id);
+    if(!list)byTrip.set(id,list=[]);
+    if(arrival&&!row.last){
+      const prev=list.find(q=>!q.arrivalOnly&&(
+        q.arrival!=null&&Math.abs(arrivalAt(q,minute)-arrivalAt(row,minute))<.55||
+        Math.abs(q.at-row.at)<.55));
+      if(prev){
+        prev.arrival=+time;
+        if(row.origin)prev.origin=row.origin;
+        if(row.occupancy!=null)prev.arrivalOccupancy=row.occupancy;
+        if(row.onboard!=null)prev.arrivalOnboard=row.onboard;
+        if(row.platform!=null&&prev.platform==null)prev.platform=row.platform;
+        continue;
+      }
+    }
+    if(list.some(x=>x.key===row.key))row.key+='-arrival';
+    list.push(row);rows.push(row);
+  }
+  rows.sort((a,b)=>a.at-b.at);
   const usedUntil = new Map();
   const tracks = layout.tracks.filter(servesPassengers).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true}));
   for (let i=0;i<rows.length;i++){
@@ -218,15 +260,20 @@ export function simulateTraffic(layout, options) {
       // The first candidate belongs to the service, not to its changing
       // index on the departure board. Resolve conflicts in timetable order.
       const start=Math.floor(seeded(layout.id+'|'+r.key)()*set.length);
-      for(let j=0;j<set.length;j++){
+      const arrived=arrivalAt(r,minute);
+      const enters=arrived!=null&&arrived<=r.at&&!r.first?arrived:r.at-(local?1.12:type==='av'?12:5);
+      const old=assignments.get(r.key);
+      if(old&&fits.includes(old)&&(usedUntil.get(old)??-Infinity)<enters)t=old;
+      for(let j=0;!t&&j<set.length;j++){
         const candidate=set[(start+j)%set.length];
-        if((usedUntil.get(candidate)??-Infinity)<r.at){
+        if((usedUntil.get(candidate)??-Infinity)<enters){
           t=candidate;break;
         }
       }
+      if(!t&&compatible.length)t=fits.find(candidate=>(usedUntil.get(candidate)??-Infinity)<enters);
       if(!t)t=set.reduce((best,c)=>usedUntil.get(c)<usedUntil.get(best)?c:best);
     }
-    if(t)usedUntil.set(t,r.at+(local?3:12));
+    if(t)usedUntil.set(t,r.at+(r.last||r.arrivalOnly?(local?6:14):(local?.75:1.55)));
     r.track=t;r.platform=t?.n || '';r.type=type;r.gauge=t?trackGauge(t,r):null;
   }
   return rows;

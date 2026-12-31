@@ -1,5 +1,4 @@
-// Reparto de los viajeros por la estación y lo que hace cada grupo. Respeta el plano de
-// ChatGPT: vestíbulos, andenes, controles, tornos, escaleras mecánicas, bancos y paneles.
+// Recorridos de viajeros en las zonas públicas del plano de cada estación.
 import {clamp,seeded} from '../../estaciones/layout.js';
 import {contains,worldPoint,localPoint} from '../../estaciones/structure.js';
 import {Guion,Camino} from './guion.js';
@@ -10,10 +9,11 @@ const elige=(r,l)=>l[floor(r()*l.length)];
 const rumbo=(a,b)=>atan2(b[0]-a[0],b[2]-a[2]);
 
 export class Conducta{
-  constructor(layout,vestuario,detalle,fleet,decks,benches,inclines){
+  constructor(layout,vestuario,detalle,fleet,decks,benches,inclines,walkways=[]){
     this.layout=layout;this.v=vestuario;this.detalle=detalle;this.fleet=fleet;
     this.decks=decks;this.bancos=benches;this.ocupados=new Set();
     this.inclines=inclines;
+    this.cintas=new Map(layout.levels.map(l=>[l,walkways.filter(w=>w.level===l.id)]));
     this.r=seeded('viajeros-'+layout.id);this.gente=[];this.tren=[];
     for(const l of layout.levels){
       const ref={y:l.y,level:l,suelo:l.y+.012};
@@ -25,6 +25,7 @@ export class Conducta{
         else if(f.kind==='entry')this.salida(ref,f);
       }
       const salas=l.halls.filter(h=>h.style!=='sants-hotel').sort((a,b)=>b.w*b.d-a.w*a.d);
+      this.galeria(ref);
       salas.forEach((h,i)=>this.vestibulo(ref,h,i));
       for(const p of l.platforms)this.anden(ref,p);
     }
@@ -33,6 +34,10 @@ export class Conducta{
   libre(l,x,z,m=.35){
     const planta=this.decks?.get(l.id);
     if(planta&&(!planta.supports(x,z,.13)||planta.blocked(x,z,m*.76)))return false;
+    for(const c of this.cintas.get(l)||[]){
+      const dx=x-c.x,dz=z-c.z;
+      if(abs(dx*c.cos-dz*c.sin)<.786+m&&abs(dx*c.sin+dz*c.cos)<c.half+.53+m)return false;
+    }
     return !l.features.some(f=>!PASO.includes(f.kind)&&contains(f,x,z,m));
   }
   suelo(l,x,z,m=-.3){return l.halls.some(h=>contains(h,x,z,m))||l.platforms.some(p=>contains(p,x,z,m))}
@@ -251,6 +256,40 @@ export class Conducta{
       }
     }
   }
+  // En las galerías se encadenan las cintas colineales. Cada viajero cruza
+  // a pie la junta, permanece sobre la paleta y continúa hasta la salida.
+  galeria(ref){
+    const cintas=this.cintas.get(ref.level).filter(b=>b.speed);
+    if(!cintas.length)return;
+    const tramos=[],{r,v}=this;
+    for(const c of cintas){
+      const s=sign(c.speed),dx=s*c.sin,dz=s*c.cos;
+      const fila=tramos.find(g=>abs(g.dx-dx)<.02&&abs(g.dz-dz)<.02&&
+        abs((g.x-c.x)*dz-(g.z-c.z)*dx)<.18);
+      if(fila)fila.t.push(c);
+      else tramos.push({dx,dz,x:c.x,z:c.z,t:[c]});
+    }
+    for(const {dx,dz,t} of tramos){
+      t.sort((a,b)=>(a.x-b.x)*dx+(a.z-b.z)*dz);
+      const n=t.length*(this.detalle?3:1);
+      for(let j=0;j<n;j++){
+        const p=v.persona(r,{vale:x=>!x.lento&&!x.baston,conMaleta:r()<.46}),g=new Guion();
+        const lateral=(r()-.5)*.24;
+        const punto=(c,a,h=.012)=>[c.x+dx*a+dz*lateral,c.y+h,c.z+dz*a-dx*lateral];
+        let anterior=punto(t[0],-t[0].half-3.1);
+        for(const c of t){
+          const a=punto(c,-c.half,.027),b=punto(c,c.half,.027);
+          g.anda([anterior,a],p.v,p.andar,anterior[1]===a[1]?{}:{entra:1});
+          g.monta(a,b,2*c.half/abs(c.speed),p.maleta?'esperarMaleta':'escalera');
+          anterior=b;
+        }
+        g.anda([anterior,punto(t.at(-1),t.at(-1).half+3.1)],p.v,p.andar,{sale:1});
+        g.oculto(7);
+        p.cinta=true;
+        this.alta(ref,p,g,{desfase:g.T*(j+.16+r()*.68)/n,umbral:r()*.83});
+      }
+    }
+  }
   // --- escaleras mecánicas -----------------------------------------------------------
   mecanica(ref,f){
     const {r,v,layout}=this,to=layout.byId.get(String(f.to)),y0=ref.y,alto=(to?.y??y0+3.513)-y0;
@@ -390,9 +429,9 @@ export class Conducta{
         this.alta(ref,e,g,{desfase:r()*g.T});
       }
     }
-    if(this.fleet&&this.detalle)for(const s of [-1,1]){
+    if(this.fleet)for(const s of [-1,1]){
       const t=via(s);if(!t)continue;
-      const k=min(4,1+round(p.d/110));
+      const k=this.detalle?min(8,2+round(p.d/65)):2;
       for(let i=0;i<k;i++){const e=v.persona(r);e.sitio={s,t,p,borde};e.papel='baja';this.alta(ref,e,new Guion().oculto(9),{desfase:r()*60,tren:true})}
       const e=v.persona(r,{vale:x=>!x.lento&&!x.baston&&x.ropa!=='gabardina',conMaleta:r()<.4});e.sitio={s,t,p,borde};e.papel='corre';
       this.alta(ref,e,new Guion().oculto(9),{desfase:r()*60,tren:true,umbral:.3});
@@ -426,7 +465,8 @@ export class Conducta{
     const quieto=new Map();let firma='';
     for(const i of its){
       const modelo=i.group?.userData.addon;
-      const sube=!i.parked&&!i.track.projected&&abs(i.offset)<.05&&(!modelo||i.aperture>.64);
+      const sube=!i.parked&&!i.track.projected&&abs(i.offset)<.05&&
+        (modelo?i.aperture>.64:i.minutes*60>3.1&&(i.stay-i.minutes)*60>2.2);
       firma+=i.key+':'+(sube?modelo?2:1:0)+'|';
       if(sube)quieto.set(i.track,i);
     }
@@ -435,8 +475,10 @@ export class Conducta{
     for(const e of this.tren){
       const {w,s,t,p,borde}=e.sitio,it=quieto.get(t),y=e.level.y+.012,r=seeded(e.fase+'|'+(it?.key||''));
       const libreT=e.guionLibre||(e.guionLibre=e.papel==='sube'?e.g:new Guion().oculto(9));
-      e.g=libreT;e.yBase=e.level.y;
+      e.g=libreT;e.yBase=e.level.y;e.turno=null;
       if(!it||it.side&&it.side!==(s>0?'izquierdo':'derecho'))continue;
+      if(e.papel==='baja'&&(it.row.first||it.row.arrivalOccupancy===0))continue;
+      if(e.papel!=='baja'&&(it.row.last||it.row.arrivalOnly||it.row.occupancy===0))continue;
       const d=this.puertas(it).map(z=>it.z+z).filter(z=>z>p.z-p.d/2+1&&z<p.z+p.d/2-1&&this.libre(e.level,p.x+s*(borde-.2),z,.1));
       if(!d.length)continue;
       const xb=p.x+s*(p.w/2),dentro=p.x+s*(p.w/2+.95),fuera=p.x+s*max(.3,borde-.25),g=new Guion();
@@ -452,7 +494,7 @@ export class Conducta{
         const c=llenas.get(z)||0;llenas.set(z,c+1);
         const q=[fuera-s*.75*c,y,z+(c%2?.35:-.35)*min(1,c)],b=[xb-s*.25,y,z],f=[dentro,cota(z),z];
         const an=e.andar;
-        this.espera(g,e,w,s*PI/2,8+r()*16);
+        this.espera(g,e,w,s*PI/2,2+r()*4);
         if(this.recto(e.level,w,q,.05,false))g.anda([w,q],e.v,an);else continue;
         g.quieto(3+c*3.4+r()*2,q,s*PI/2,e.maleta?'esperarMaleta':'esperar');
         g.anda([q,b,f],.95,e.maleta?'andarMaleta':'pasear',{sale:1}).oculto(8+r()*12).quieto(2,w,s*PI/2,e.maleta?'esperarMaleta':'esperar',{entra:1});
@@ -468,8 +510,28 @@ export class Conducta{
         if(!this.recto(e.level,A,B,.1,false))continue;
         g.anda([A,B,C,D],e.vCorrer,e.correr,{entra:1,sale:1}).oculto(16+r()*26);
       }
+      // Reproducir la misma parada conserva el orden de bajada y embarque.
+      // Los guiones que acabarían con la puerta cerrada no se programan.
+      const duracion=it.stay*60,recorrido=g.t.find(u=>u.q===9)?.t0??g.T;
+      const limite=duracion-4.1-recorrido;
+      const entra=e.papel!=='baja';
+      const desde=entra?(it.row.first?3.5:min(18,duracion*.24)):2.4;
+      if(limite<desde)continue;
+      let inicio=desde+r()*(limite-desde);
+      if(e.papel==='baja')inicio=min(limite,desde+r()*min(21,duracion*.16));
+      if(e.papel==='corre')inicio=max(desde,limite-r()*4.1);
+      e.turno={tren:it,inicio,recorrido};
       e.g=g;
     }
+  }
+  estado(p,tiempo,E){
+    const q=p.turno;
+    if(q&&(this.fleet.visiting||this.fleet.replayKey)){
+      const t=(q.tren.stay-q.tren.minutes)*60-q.inicio;
+      if(t<0)return p.papel==='sube'&&p.guionLibre.en(tiempo+p.desfase,E,p.zancada,p.fase);
+      return t<q.recorrido&&p.g.en(t,E,p.zancada,p.fase);
+    }
+    return p.g.en(tiempo+p.desfase,E,p.zancada,p.fase);
   }
 }
 const lejos0=(s,a,d)=>[s[0]+sin(a)*d,s[1],s[2]+cos(a)*d];

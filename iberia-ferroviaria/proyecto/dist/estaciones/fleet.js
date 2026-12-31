@@ -1,18 +1,29 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
 import {Batch} from './geometry.js';
-import {servesPassengers,trackGauge,trackWidths,canStand,departureAt} from './layout.js';
-import {approach,dwellTime} from './replay.js';
+import {servesPassengers,trackGauge,trackWidths,canStand} from './layout.js';
+import {approach,dwellTime,clearanceAt} from './replay.js';
 
 const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
 const reserve={av:['s103','s112','s106avlo','s104','s100'],cer:['r465','s446','s440'],md:['s449','r599','r592'],ld:['s130','s120']};
 const introduction={s100:1992,s103:2007,s112:2010,s106avlo:2024,s104:2004,
   s446:1989,r465:2004,s440:1974,s449:2009,r599:2009,r592:1981,s130:2007,s120:2006,
   s2400:1983,s2700:2009,s3600:2000};
-const occupancyFor=item=>item.parked?0:Number.isFinite(item.row.occupancy)?
-  Math.min(1,Math.max(0,item.row.occupancy)):undefined;
+function occupancyFor(item){
+  if(item.parked)return 0;
+  const {row,minutes,stay}=item;
+  const initial=row.arrivalOccupancy??(row.first?0:row.occupancy);
+  const final=row.last||row.arrivalOnly?0:row.occupancy;
+  if(!Number.isFinite(initial)||!Number.isFinite(final))return undefined;
+  const elapsed=(stay-minutes)*60,boarding=stay*60;
+  // Sample the dwell in a few steps, so occupied seats change while the
+  // doors are open rather than on every frame of a moving train.
+  const duration=row.last||row.arrivalOnly?Math.min(boarding-3,118):boarding-6;
+  const mix=Math.min(1,Math.max(0,Math.floor((elapsed-3)/Math.max(1,duration)*8)/8));
+  return Math.min(1,Math.max(0,initial+(final-initial)*mix));
+}
 function minutesTo(row,minute){
-  return departureAt(row,minute)-minute;
+  return clearanceAt(row,minute)-minute;
 }
 function startZ(track,stock){
   const space=track.z1-track.z0-stock.length;
@@ -126,6 +137,7 @@ export class Fleet {
     this.minute=options.minute;
     this.precipitation=Boolean(options.rain||options.snow);
     this.replayKey=options.replayKey||null;
+    this.visiting=!!options.visiting;
     const next=stageTrains(this.layout,traffic,options.minute,options.date,this.capacity,this.replayKey);
     const existing=new Map(this.items.map(item=>[item.key,item]));
     for(let i=0;i<next.length;i++){
@@ -133,8 +145,6 @@ export class Fleet {
       const old=existing.get(entry.key);
       if(old){
         // Preserve the selected instance used by the inspector and camera.
-        const occupancy=occupancyFor(entry);
-        if(occupancy!==occupancyFor(old))old.group.userData.ocupacion?.(occupancy??0);
         next[i]=entry=Object.assign(old,entry);
         existing.delete(entry.key);
       }else{
@@ -142,7 +152,7 @@ export class Fleet {
         this.group.add(entry.group);
         this.lastProbe.x=1e6;
       }
-      if(!old||this.replayKey)entry.group.position.set(entry.x,entry.y,entry.z);
+      if(!old||this.replayKey||options.visiting)entry.group.position.set(entry.x,entry.y,entry.z);
       entry.group.userData.entry=entry;
       entry.group.visible=entry.inScene&&entry.exposed!==false;
     }
@@ -214,7 +224,7 @@ export class Fleet {
       group.userData.addon=true;
       const item=this.items.find(t=>t.key===key);
       if(!item||this.disposed||group.userData.length>item.track.z1-item.track.z0+8){
-        freeTrain(group,this.look);this.unavailable.add(stock.v.model);return;
+        freeTrain(group,this.look);return;
       }
       group.position.copy(item.group.position);group.visible=item.group.visible;
       group.userData.entry=item;group.userData.addon=true;group.userData.quality=2;
@@ -259,6 +269,10 @@ export class Fleet {
       }
       const data=item.group.userData;
       if(!data.addon)continue;
+      const occupancy=occupancyFor(item);
+      if(occupancy!==item.passengerLoad){
+        data.ocupacion?.(occupancy??0);item.passengerLoad=occupancy;
+      }
       const travel=p.z-(item.previousZ??p.z);
       item.previousZ=p.z;
       const distancia=Math.abs(travel)<34?travel:0;

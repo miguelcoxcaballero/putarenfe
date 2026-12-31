@@ -1,0 +1,729 @@
+{
+ "id": "s594",
+ "nombre": "Serie 594 · Tren Regional Diésel",
+ "alias": [
+  "s594",
+  "594"
+ ],
+ "separacion": 0.544,
+ "formacion": [
+  {
+   "vehiculo": "cabeza"
+  },
+  {
+   "vehiculo": "cabeza",
+   "girado": true
+  }
+ ],
+ "libreas": [
+  "regional-antigua",
+  "regional-nueva"
+ ],
+ "fuentes": [
+  "https://es.wikipedia.org/wiki/Serie_594_de_Renfe",
+  "Referencias visuales en docs/train-photo-credits.md"
+ ],
+ "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. Testero de fibra posterior a la reforma de 2007-2008.",
+ "ancho_via": 1668,
+ "ejes": 8,
+ "vmax": 160,
+ "plazas": 126,
+ "vehiculos": [
+  {
+   "id": "cabeza",
+   "largo": 23.402,
+   "cabina": true,
+   "puertas": [
+    {
+     "z": 13.756,
+     "ancho": 1.306,
+     "y0": 1.091,
+     "y1": 3.16,
+     "hojas": 2,
+     "lados": "ambos"
+    }
+   ],
+   "ventanas": [
+    {
+     "z0": 2.664,
+     "z1": 12.532,
+     "y0": 1.963,
+     "y1": 2.956,
+     "radio": 0.039,
+     "lados": "ambos"
+    },
+    {
+     "z0": 14.999,
+     "z1": 22.997,
+     "y0": 1.963,
+     "y1": 2.956,
+     "radio": 0.039,
+     "lados": "ambos"
+    }
+   ],
+   "bogies": [
+    {
+     "z": 3.192,
+     "empate": 2.51
+    },
+    {
+     "z": 20.37,
+     "empate": 2.51
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.937,
+   "alto": 3.888,
+   "largo_cabina": 2.649,
+   "parabrisas": {
+    "z0": 0.093,
+    "z1": 0.328
+   },
+   "alto_cornisa": 3.774,
+   "planta": [
+    [
+     0.522,
+     1.468
+    ],
+    [
+     0.595,
+     1.468
+    ],
+    [
+     0.669,
+     1.468
+    ],
+    [
+     0.742,
+     1.468
+    ],
+    [
+     0.815,
+     1.468
+    ],
+    [
+     0.889,
+     1.468
+    ],
+    [
+     0.962,
+     1.468
+    ],
+    [
+     1.035,
+     1.468
+    ],
+    [
+     1.109,
+     1.468
+    ],
+    [
+     1.182,
+     1.468
+    ],
+    [
+     1.255,
+     1.468
+    ],
+    [
+     1.329,
+     1.468
+    ],
+    [
+     1.402,
+     1.468
+    ],
+    [
+     1.475,
+     1.468
+    ],
+    [
+     1.549,
+     1.468
+    ],
+    [
+     1.622,
+     1.468
+    ],
+    [
+     1.696,
+     1.468
+    ],
+    [
+     1.769,
+     1.468
+    ],
+    [
+     1.842,
+     1.468
+    ],
+    [
+     1.916,
+     1.468
+    ],
+    [
+     1.989,
+     1.468
+    ],
+    [
+     2.062,
+     1.468
+    ],
+    [
+     2.136,
+     1.468
+    ],
+    [
+     2.209,
+     1.468
+    ],
+    [
+     2.282,
+     1.468
+    ],
+    [
+     2.356,
+     1.468
+    ],
+    [
+     2.429,
+     1.468
+    ],
+    [
+     2.502,
+     1.468
+    ],
+    [
+     2.576,
+     1.468
+    ],
+    [
+     2.649,
+     1.468
+    ],
+    [
+     23.402,
+     1.438
+    ]
+   ],
+   "silueta": [
+    [
+     23.402,
+     0.395
+    ],
+    [
+     2.649,
+     0.365
+    ],
+    [
+     2.576,
+     0.365
+    ],
+    [
+     2.502,
+     0.365
+    ],
+    [
+     2.429,
+     0.365
+    ],
+    [
+     2.356,
+     0.365
+    ],
+    [
+     2.282,
+     0.365
+    ],
+    [
+     2.209,
+     0.365
+    ],
+    [
+     2.136,
+     0.365
+    ],
+    [
+     2.062,
+     0.365
+    ],
+    [
+     1.989,
+     0.365
+    ],
+    [
+     1.916,
+     0.365
+    ],
+    [
+     1.842,
+     0.365
+    ],
+    [
+     1.769,
+     0.365
+    ],
+    [
+     1.696,
+     0.365
+    ],
+    [
+     1.622,
+     0.365
+    ],
+    [
+     1.549,
+     0.365
+    ],
+    [
+     1.475,
+     0.365
+    ],
+    [
+     1.402,
+     0.365
+    ],
+    [
+     1.329,
+     0.365
+    ],
+    [
+     1.255,
+     0.365
+    ],
+    [
+     1.182,
+     0.365
+    ],
+    [
+     1.109,
+     0.365
+    ],
+    [
+     1.035,
+     0.365
+    ],
+    [
+     0.962,
+     0.365
+    ],
+    [
+     0.889,
+     0.365
+    ],
+    [
+     0.815,
+     0.365
+    ],
+    [
+     0.742,
+     0.365
+    ],
+    [
+     0.669,
+     0.365
+    ],
+    [
+     0.595,
+     0.365
+    ],
+    [
+     0.522,
+     0.365
+    ],
+    [
+     0.945,
+     3.888
+    ],
+    [
+     1.004,
+     3.888
+    ],
+    [
+     1.062,
+     3.888
+    ],
+    [
+     1.121,
+     3.888
+    ],
+    [
+     1.18,
+     3.888
+    ],
+    [
+     1.239,
+     3.888
+    ],
+    [
+     1.298,
+     3.888
+    ],
+    [
+     1.356,
+     3.888
+    ],
+    [
+     1.415,
+     3.888
+    ],
+    [
+     1.474,
+     3.888
+    ],
+    [
+     1.533,
+     3.888
+    ],
+    [
+     1.591,
+     3.888
+    ],
+    [
+     1.65,
+     3.888
+    ],
+    [
+     1.709,
+     3.888
+    ],
+    [
+     1.768,
+     3.888
+    ],
+    [
+     1.826,
+     3.888
+    ],
+    [
+     1.885,
+     3.888
+    ],
+    [
+     1.944,
+     3.888
+    ],
+    [
+     2.003,
+     3.888
+    ],
+    [
+     2.061,
+     3.888
+    ],
+    [
+     2.12,
+     3.888
+    ],
+    [
+     2.179,
+     3.888
+    ],
+    [
+     2.238,
+     3.888
+    ],
+    [
+     2.296,
+     3.888
+    ],
+    [
+     2.355,
+     3.888
+    ],
+    [
+     2.414,
+     3.888
+    ],
+    [
+     2.473,
+     3.888
+    ],
+    [
+     2.531,
+     3.888
+    ],
+    [
+     2.59,
+     3.888
+    ],
+    [
+     2.649,
+     3.888
+    ],
+    [
+     23.402,
+     3.858
+    ]
+   ],
+   "interiores": [
+    {
+     "id": "cabina",
+     "nombre": "Cabina",
+     "ojo": [
+      0.0,
+      2.484,
+      1.58
+     ],
+     "mira": [
+      0.0,
+      1.958,
+      -0.781
+     ],
+     "fov": 71
+    },
+    {
+     "id": "vestibulo",
+     "nombre": "Vestíbulo",
+     "ojo": [
+      -0.81,
+      2.731,
+      13.02
+     ],
+     "mira": [
+      1.24,
+      2.379,
+      14.347
+     ],
+     "fov": 79
+    },
+    {
+     "id": "salon",
+     "nombre": "Salón",
+     "ojo": [
+      0.0,
+      2.753,
+      2.986
+     ],
+     "mira": [
+      0.0,
+      2.148,
+      12.484
+     ],
+     "fov": 64
+    },
+    {
+     "id": "salon",
+     "nombre": "Salón",
+     "ojo": [
+      0.0,
+      2.753,
+      15.321
+     ],
+     "mira": [
+      0.0,
+      2.2565,
+      22.949
+     ],
+     "fov": 64
+    }
+   ],
+   "pupitre": {
+    "x": 0.0,
+    "y": 2.012,
+    "z": 0.756,
+    "ancho": 0.6825,
+    "alto": 0.195,
+    "giro": -19.0
+   },
+   "triangulos": {
+    "cerca": 70092,
+    "medio": 3461,
+    "lejano": 312
+   }
+  }
+ ],
+ "moviles": [
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~limpia0",
+   "tipo": "limpia",
+   "arco": 84
+  },
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~puerta-d",
+   "tipo": "puerta",
+   "lado": "derecho",
+   "z": [
+    13.756
+   ],
+   "dura": 2.45,
+   "recorrido": [
+    {
+     "hasta": 0.24,
+     "mueve": [
+      0.1,
+      0,
+      0
+     ]
+    },
+    {
+     "hasta": 1,
+     "mueve": [
+      0,
+      0,
+      -0.703
+     ]
+    }
+   ]
+  },
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~puerta-i",
+   "tipo": "puerta",
+   "lado": "izquierdo",
+   "z": [
+    13.756
+   ],
+   "dura": 2.45,
+   "recorrido": [
+    {
+     "hasta": 0.24,
+     "mueve": [
+      -0.1,
+      0,
+      0
+     ]
+    },
+    {
+     "hasta": 1,
+     "mueve": [
+      0,
+      0,
+      -0.703
+     ]
+    }
+   ]
+  },
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~puerta+d",
+   "tipo": "puerta",
+   "lado": "derecho",
+   "z": [
+    13.756
+   ],
+   "dura": 2.45,
+   "recorrido": [
+    {
+     "hasta": 0.24,
+     "mueve": [
+      0.1,
+      0,
+      0
+     ]
+    },
+    {
+     "hasta": 1,
+     "mueve": [
+      0,
+      0,
+      0.703
+     ]
+    }
+   ]
+  },
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~puerta+i",
+   "tipo": "puerta",
+   "lado": "izquierdo",
+   "z": [
+    13.756
+   ],
+   "dura": 2.45,
+   "recorrido": [
+    {
+     "hasta": 0.24,
+     "mueve": [
+      -0.1,
+      0,
+      0
+     ]
+    },
+    {
+     "hasta": 1,
+     "mueve": [
+      0,
+      0,
+      0.703
+     ]
+    }
+   ]
+  },
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~estribod",
+   "tipo": "estribo",
+   "lado": "derecho",
+   "z": [
+    13.756
+   ],
+   "dura": 1.2,
+   "recorrido": [
+    {
+     "hasta": 1,
+     "mueve": [
+      0.22,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~estriboi",
+   "tipo": "estribo",
+   "lado": "izquierdo",
+   "z": [
+    13.756
+   ],
+   "dura": 1.2,
+   "recorrido": [
+    {
+     "hasta": 1,
+     "mueve": [
+      -0.22,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "niveles": [
+  "cerca",
+  "medio",
+  "lejano"
+ ],
+ "lamina": [
+  4096,
+  1280
+ ],
+ "largo_total": 47.348,
+ "exactitud": [
+  {
+   "que": "longitud total",
+   "real": 47.348,
+   "modelo": 47.348,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_594_de_Renfe"
+  },
+  {
+   "que": "anchura de caja",
+   "real": 2.937,
+   "modelo": 2.937,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_594_de_Renfe"
+  },
+  {
+   "que": "altura de caja",
+   "real": 3.888,
+   "modelo": 3.888,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_594_de_Renfe"
+  }
+ ]
+}

@@ -31,6 +31,10 @@ function validar(tren, vistas) {
 
 function puertas(tren,vistas) {
   const d=tren.userData, puertas=d.posicionesPuertas('derecho'), otras=d.posicionesPuertas('izquierdo');
+  if(d.ficha.mercancias){
+    exigir(!puertas.length&&!otras.length,'hay accesos de pasajeros en una plataforma de carga');
+    return 0;
+  }
   exigir(puertas.length>0&&otras.length>0,'faltan accesos a la composición');
   for(const p of [puertas,otras])for(const [i,q] of p.entries()){
     exigir(q.z>0&&q.z<d.length&&q.ancho>.40&&q.y>=.45,'puerta fuera de caja');
@@ -108,7 +112,8 @@ async function verificar({T,trenes},modelo){
     const d=g.userData, ficha=d.ficha;
     exigir(cerca(d.length,ficha.largo_total),'longitud '+d.length+' ≠ '+ficha.largo_total);
     exigir(ficha.formacion.length===d.count,'composición distinta de la ficha');
-    for(const cotejo of ficha.exactitud)exigir(Math.abs(cotejo.diferencia)<.006,'dimensión '+cotejo.que+' desajustada '+cotejo.diferencia);
+    for(const cotejo of ficha.exactitud||[])exigir(Math.abs(cotejo.diferencia)<.006,'dimensión '+cotejo.que+' desajustada '+cotejo.diferencia);
+    if(ficha.plazas)exigir(d.asientos().length===ficha.plazas,'aforo de '+ficha.plazas+', dentro hay '+d.asientos().length+' asientos');
     const camaras=d.vistasInteriores();
     if(ficha.vehiculos.some(v=>v.interiores)){
       for(const v of camaras){
@@ -119,14 +124,21 @@ async function verificar({T,trenes},modelo){
       exigir(cab && cab.ojo[2]>cab.mira[2],'falta cámara de cabina delantera');
       if(ficha.formacion.at(-1).girado && ficha.formacion.at(-1).vehiculo===ficha.formacion[0].vehiculo)
         exigir(cola && cola.ojo[2]<cola.mira[2] && cerca(cab.ojo[2]+cola.ojo[2],d.length),'inversión de cámara de la cola');
-      exigir(camaras.some(v=>v.id==='salon'),'falta cámara del salón de viajeros');
+      if(!ficha.mercancias)exigir(camaras.some(v=>v.id==='salon'),'falta cámara del salón de viajeros');
       exigir(g.children.some(o=>o.name==='Instrumentos' && o.visible && o.material.map), 'falta instrumentación');
     }
     const cercaTotal=validar(g,vistos);
     const entradas=puertas(g,vistos), pantos=mecanismos(g,vistos);
     const ejes=numeroInstancias(g,/^(eje|semieje)/,'metal');
     if(ficha.ejes)exigir(ejes===ficha.ejes,'se esperaban '+ficha.ejes+' ejes y hay '+ejes);
-    exigir(numeroInstancias(g,/^fuelle /,'mate')===d.count-1,'cantidad de fuelles');
+    exigir(numeroInstancias(g,/^fuelle /,'mate')===(ficha.intercirculaciones??d.count-1),'cantidad de fuelles');
+    for (const [clave, variante] of Object.entries(ficha.variantes||{})) {
+      const m = await poner({modelo:clave,fecha:'2027-01-01',nivel:'cerca',calidad:2});
+      exigir(m.userData.ficha.plazas===variante.plazas,'aforo de la variante '+clave);
+      exigir(m.userData.asientos().length===variante.plazas,'butacas de la variante '+clave);
+      exigir(cerca(m.userData.length,d.length),'longitud de la variante '+clave);
+      validar(m,vistos);
+    }
     const op={fecha:'2027-01-01',calidad:1,ancho:1435};
     const m=await poner(op), md=m.userData;
     exigir(md.trackGauge===1435,'no se adapta a la vía');
@@ -152,6 +164,15 @@ async function verificar({T,trenes},modelo){
       exigir(numeroInstancias(doble,/^fuelle /,'mate')===2*(d.count-1),'fuelles duplicados en el acople');
       exigir(numeroInstancias(doble,/^(eje|semieje)/,'metal')===2*ejes,'ejes duplicados o ausentes al acoplar');
       validar(doble,vistos);
+    }
+    if(ficha.mercancias)for(const coches of [2,6,25]){
+      const carga=await poner({...op,coches,nivel:'cerca'});
+      const d=carga.userData;
+      exigir(d.count===coches,'composición de carga de longitud variable');
+      exigir(cerca(d.length,18.9+(coches-1)*19.74),'longitud con '+coches+' vehículos');
+      exigir(numeroInstancias(carga,/^eje/,'metal')===coches*4,'ejes de las plataformas');
+      exigir(d.asientos().length===0,'asientos de viajeros en un tren de carga');
+      validar(carga,vistos);
     }
     const simple=await poner({fecha:'2026-01-01',calidad:0,coches:Math.max(2,d.count-1)});
     validar(simple,vistos);

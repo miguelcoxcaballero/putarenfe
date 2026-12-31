@@ -1,7 +1,7 @@
 import * as T from './vendor/three.js';
 import {Batch,span,centers} from './geometry.js';
 import {normalise,rad,clamp} from './layout.js';
-import {vehicleFor,displayedProduct} from './liveries.js';
+import {displayedProduct} from './liveries.js';
 import {stockFor,makeTrain} from './train.js';
 import {orbitPose,pose} from './controls.js';
 import {signBox} from './infrastructure.js';
@@ -10,8 +10,7 @@ import {trainViews,cabinPose} from './carriage.js';
 const rails=0x9a968d,steel=0x48535a,chrome=0xc4c6c3,light=0xfff0ce;
 const displayGauge=v=>v.width<2.6?1000:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?1435:1668;
 export function studioLayout(options){
-  const v=vehicleFor(options,options.date);
-  const length=v.count*v.car+2*(v.head-v.car)+(v.count-1)*.32;
+  const {length}=stockFor(options,options.date,Infinity);
   return normalise({
     id:'studio',city:'studio',name:displayedProduct(options.product,options.date),
     kind:'through',tier:'studio',style:'studio',
@@ -218,12 +217,11 @@ export class StudioNavigation{
     const {v,length}=model.stock;
     const camera=rig.camera;
     if(['cabina','salon','interior'].includes(name)){
-      const views=model.interiors.filter(q=>q.id!=='cabina-cola'&&
-        (name==='interior'||(name==='cabina')===(q.id==='cabina')));
+      const views=model.interiors.filter(q=>name==='interior'||(name==='cabina')===q.id.startsWith('cabina'));
       const i=views.findIndex(v=>this.inside?.id===v.id);
       const q=views.find(v=>v.id===detail.id)||views[(i+1)%views.length];
       if(!q)return false;
-      this.inside=q;this.mode=q.id==='cabina'?'cabina':'salon';this.roof=true;
+      this.inside=q;this.mode=q.id.startsWith('cabina')?'cabina':'salon';this.roof=true;
       rig.autorotate(false);rig.lens(q.fov);
       rig.go(cabinPose(q,model.train),{inside:true});
       model.section(this.level,true);

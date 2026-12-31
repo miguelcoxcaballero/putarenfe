@@ -85,7 +85,7 @@ def panel(nivel, x, y, z, ancho=5.5, giro=0, uso='salidas', reloj=False,
         n = max(1, int((ancho-.46-(1. if reloj else 0))/3.35))
         for j in range(n):
             u = (j-(n-1)/2)*3.35-(.52 if reloj else 0)
-            T.objeto('teleindicador', nivel, u, y, 0., uso=uso)
+            T.objeto('teleindicador', nivel, u, y, 0., uso=uso, pagina=j)
         if reloj:
             T.objeto('reloj-doble', nivel, n*3.35/2+.1, y, 0.)
 

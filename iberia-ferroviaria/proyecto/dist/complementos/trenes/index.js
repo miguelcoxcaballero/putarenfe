@@ -196,6 +196,12 @@ function postura(d, f) {
 function formacionDe(ficha, coches) {
   let F = ficha.formacion;
   const n = Math.round(coches || 0);
+  if (ficha.mercancias && n) {
+    // Un único tractor, con una o más plataformas. Las dos señales de cola
+    // deben viajar siempre en el último bastidor de la composición.
+    const centro = F.slice(1,-1), vagones = Math.min(24, Math.max(1,n-1));
+    return [F[0], ...Array.from({length:vagones-1},(_,i)=>centro[i%centro.length]), F.at(-1)];
+  }
   if (ficha.formaciones && n) {
     const k = Object.keys(ficha.formaciones).map(Number).sort((a, b) => Math.abs(a - n) - Math.abs(b - n) || b - a)[0];
     if (Math.abs(k - n) < Math.abs(F.length - n)) F = ficha.formaciones[k];
@@ -549,12 +555,15 @@ function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, an
   const librea = libreaDe(m.ficha, producto, modelo, fecha);
   calidad = Math.round(Math.max(0, Math.min(2, calidad)));
   const niveles = nivel ? [nivel] : NIVELES.filter((n, i) => m.ficha.niveles.includes(n) && (i || calidad > 0));
-  let formacion = formacionDe(m.ficha, coches);
+  const clave = /avlo/i.test(librea) ? 's106avlo' : limpio(modelo).replace(/^106/,'s106');
+  const variante = m.ficha.variantes?.[clave];
+  const ficha = variante ? {...m.ficha,...variante} : m.ficha;
+  let formacion = formacionDe(ficha, coches);
   const continua = /^(3|3000)(?:$|\s|k|v)/i.test(String(tension || '').trim());
   if (m.ficha.tensiones?.[1] === '3 kV CC' && (continua || (!tension && (anchoVia || m.ficha.ancho_via) === 1668))) {
     formacion = formacion.map(c => c.pantos?.length === 2 ? {...c,pantos:[c.pantos[1],c.pantos[0]]} : c);
   }
-  return {m, librea, calidad, anchoVia, linea, destino, fecha, ocupacion, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
+  return {m, ficha, librea, calidad, anchoVia, linea, destino, fecha, ocupacion, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
 }
 
 // Sincrónico: devuelve el tren si todo está ya en memoria; si no, null.
@@ -566,7 +575,7 @@ export function crearTren(opciones) {
   g.name = 'Tren ' + p.m.ficha.nombre;
   const familia = p.librea.replace(/-(antigua|nueva)$/, '');
   Object.assign(g.userData, {
-    length: c.largo, trackGauge: c.ancho, family: familia, model: opciones.modelo, count: c.coches.length, quality: p.calidad, livery: p.librea, ficha: p.m.ficha,
+    length: c.largo, trackGauge: c.ancho, family: familia, model: opciones.modelo, count: c.coches.length, quality: p.calidad, livery: p.librea, ficha: p.ficha,
     avanzar: (m, s) => c.avanzar(m, s),
     tick: (dt, estado) => c.tick(dt, estado),
     dispose: () => c.liberar(),

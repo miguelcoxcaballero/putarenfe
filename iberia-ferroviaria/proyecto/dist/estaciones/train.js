@@ -347,13 +347,46 @@ function carFittings(b,v,L,H,end,rear,index,detail,count) {
 }
 
 const separation=.32;
-const trainLength=(v,count)=>2*v.head+(count-2)*v.car+(count-1)*separation;
+const trainLength=(v,count)=>v.single?v.head+(count-1)*(v.car+separation):
+  2*v.head+(count-2)*v.car+(count-1)*separation;
 export function stockFor(row,date,available){
   const v=vehicleFor(row,date);
   if(row.gauge)v.gauge=Number(row.gauge);
   let count=v.count;
   while(count>2&&trainLength(v,count)>available)count--;
   return {v,count,length:trainLength(v,count),key:v.key+'.'+count};
+}
+
+// S-253 fallback for low bandwidth or a catalogue without the workshop pack.
+// Each 60-foot flat carries three TEU, either 40+20 ft or 20+20+20 ft.
+const colours=[0x944533,0x356369,0x39648a,0xd7d1c5,0xa04d39,0x315e4e];
+export function containers(i){
+  return (i%3===0?[1,1,1]:i%2===0?[2,1]:[1,2]).map((units,j)=>({
+    units,colour:colours[(i*5+j*3)%colours.length]}));
+}
+function containerWagon(b,v,i,detail){
+  const L=v.car;
+  for(const z of [2.192,L-2.192])bogie(b,z,v,detail);
+  b.box(0,1.076,L/2,2.77,.274,L,0x663832,'steel');
+  for(const s of [-1,1]){
+    b.box(s*1.32,.862,L/2,.136,.343,L*.664,0x5d3532,'steel');
+    b.box(s*.921,.934,L+.138,.183,.263,.408,0x2a2c31,'steel');
+    b.box(s*1.395,1.078,1.3,.014,.089,.587,0xf0c640);
+  }
+  let z=(L-18.288)*.5;
+  for(const {units,colour} of containers(i)){
+    const d=units*6.096-.043,mid=z+d*.5;
+    b.box(0,2.512,mid,2.427,2.591,d,colour,'paint');
+    for(const s of [-1,1]){
+      for(const end of [-1,1])b.box(s*1.217,2.51,mid+end*(d*.5-.041),.108,2.601,.094,colour,'steel');
+      if(detail){
+        span(z+.24,z+d-.24,.28,u=>b.box(s*1.215,2.51,u,.067,2.323,.111,colour,'paint'));
+        for(const x of [.22,.88])b.box(s*x,2.477,z+d+.015,.036,2.389,.039,0xa09d91,'aluminium');
+        b.box(s*1.259,3.45,z+.7,.029,.263,.734,0xe6e1d3,'paint');
+      }
+    }
+    z+=units*6.096;
+  }
 }
 
 // One mesh for all curved bodywork, repeated fittings via hardware instancing.
@@ -364,10 +397,15 @@ export function makeTrain(look,stock,quality=1){
   const skin=new Skin(v,liveryMaterial(look,v));
   let offset=0;
   for(let i=0;i<count;i++){
-    const rear=i===count-1,end=!i||rear,L=end?v.head:v.car;
+    const rear=i===count-1,end=!i||rear&&!v.single,L=end?v.head:v.car;
     const H=!end&&v.power&&!v.double?v.height-.31:v.height;
     const detail=quality>1||quality===1&&(i<=1||rear);
-    b.at(0,0,rear?offset+L:offset,rear?Math.PI:0,()=>{
+    b.at(0,0,rear&&end?offset+L:offset,rear&&end?Math.PI:0,()=>{
+      if(v.freight&&i){
+        containerWagon(b,v,i,detail&&i<3);
+        b.contact(0,.027,L*.5,4.17,L*1.61,1);
+        return;
+      }
       const pt=skin.car(b,L,H,end,detail);
       if(end)cab(b,v,pt,rear,detail);
       carFittings(b,v,L,H,end,rear,i,detail,count);

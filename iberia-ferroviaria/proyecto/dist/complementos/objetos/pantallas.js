@@ -2,13 +2,13 @@
 // partida. Las que enseñan lo mismo comparten lienzo. Cuando una línea cambia, la nueva
 // entra desde abajo y empuja a la vieja; el resto del panel no se toca.
 import * as T from '../../estaciones/vendor/three.js';
-import {departureAt} from '../../estaciones/layout.js';
+import {departureAt,arrivalAt,upcoming,upcomingArrivals} from '../../estaciones/layout.js';
 
 const FUENTE='"Barlow","Inter","Roboto","Helvetica Neue",Arial,sans-serif';
 const hora=m=>{const t=((Math.floor(m)%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 const lienzo=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const limita=(v,a,b)=>Math.min(b,Math.max(a,v)),suave=v=>v*v*(3-2*v);
-const falta=(r,m)=>departureAt(r,m)-m;
+const falta=(r,m,llega=false)=>(llega?arrivalAt(r,m):departureAt(r,m))-m;
 const LINEA={C1:'#66aede',C2:'#008c4a',C3:'#7b3f98',C4:'#0d5ba5',C5:'#f9b233',C6:'#e2202c',C7:'#e3000f',C8:'#8a8d8f',C9:'#a65e1a',C10:'#a8c41b',R1:'#73b0df',R2:'#009640',R3:'#e63027',R4:'#f6a22d'};
 const COLOR=p=>/avlo/i.test(p)?'#4b2a8c':/avant/i.test(p)?'#b0205a':/ave|alta/i.test(p)?'#6b1f6b':/ouigo/i.test(p)?'#0aa5c8':/iryo/i.test(p)?'#e31b2f':/alvia|euromed|intercity/i.test(p)?'#7a3b8f':/media|regional|md/i.test(p)?'#e06a00':/cercan|rodal/i.test(p)?'#c8102e':'#51606e';
 
@@ -42,7 +42,8 @@ export class Pantallas{
     const w=p.ancho||r?.ancho||(c?Math.max(c[3]-c[0],c[5]-c[2]):1.6),h=p.alto||r?.alto||(c?c[4]-c[1]:.9);
     const uso=d.uso||p.uso||'salidas',via=uso==='anden'||uso==='coche'?this.via(s,d):null;
     const texto=r?{texto:d.texto??r.texto,fondo:d.fondo||r.fondo||'#12304f',letra:d.letra||r.letra||'#fff'}:null;
-    const k=[uso,(w/h).toFixed(2),via,uso==='anuncio'?Math.floor((s.azar||0)*4):'',texto?JSON.stringify(texto):'',d.nivel||''].join('|');
+    const pagina=Math.max(0,Math.floor(d.pagina??p.pagina??0));
+    const k=[uso,(w/h).toFixed(2),via,uso==='anuncio'?Math.floor((s.azar||0)*4):'',texto?JSON.stringify(texto):'',d.nivel||'',pagina].join('|');
     let q=this.hechas.get(k);
     if(!q){
       const a=limita(w/h,.2,12),max=this.calidad>1?1024:512,W=a>=1?max:Math.round(max*a/64)*64||64,H=a>=1?Math.max(64,Math.round(max/a/8)*8):max;
@@ -51,7 +52,7 @@ export class Pantallas{
       const mat=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.FrontSide});
       mat.name=texto?'rotulo':'pantalla';mat.userData.noCast=true;
       if(texto){mat.toneMapped=true}
-      q={cv,g:cv.getContext('2d',{alpha:false}),t,mat,W,H,uso,via,texto,lineas:[],vivo:false,n:Math.floor((s.azar||0)*4)};
+      q={cv,g:cv.getContext('2d',{alpha:false}),t,mat,W,H,uso,via,pagina,texto,lineas:[],vivo:false,n:Math.floor((s.azar||0)*4)};
       this.hechas.set(k,q);this.dibuja(q,1);
     }
     return q.mat;
@@ -69,9 +70,13 @@ export class Pantallas{
   }
   // Contenido que toca ahora: líneas con una clave; si la clave cambia, esa línea se anima.
   contenido(q){
-    const m=this.minute??0,v=this.rows.map(r=>[r,falta(r,m)]).filter(([,t])=>t>=-1&&t<900).sort((a,b)=>a[1]-b[1]).map(([r])=>r);
+    const m=this.minute??0,llega=q.uso==='llegadas';
+    const v=(llega?upcomingArrivals:upcoming)(this.rows,m,120).filter(r=>falta(r,m,llega)<900);
     if(q.uso==='anden'||q.uso==='coche')return v.filter(r=>String(r.platform??r.track?.n??'')===q.via).slice(0,3);
-    if(q.uso==='salidas'||q.uso==='llegadas'){const l=q.uso==='llegadas'?v.filter(r=>r.origin||r.origen):v;return l.slice(0,this.filas(q))}
+    if(q.uso==='salidas'||llega){
+      const n=this.filas(q),inicio=(q.pagina||0)*n;
+      return inicio<v.length?v.slice(inicio,inicio+n):v.slice(0,n);
+    }
     return [];
   }
   filas(q){return limita(Math.round((q.H/q.W)*13.5)-1,2,14)}
@@ -80,7 +85,7 @@ export class Pantallas{
     const l=this.contenido(q),n=q.uso==='anden'||q.uso==='coche'?1:this.filas(q),nuevas=[];
     let cambia=false;
     for(let i=0;i<n;i++){
-      const r=l[i]||null,c=r?[r.key??r.id,r.number,r.dep,r.destination,r.delay,r.platform,q.uso==='anden'?falta(r,this.minute)<=0:''].join():'';
+      const r=l[i]||null,c=r?[r.key??r.id,r.number,r.dep,r.arrival,r.origin,r.destination,r.delay,r.platform,q.uso==='anden'?falta(r,this.minute)<=0:''].join():'';
       const a=q.lineas[i];
       if(a&&a.c===c)nuevas.push({c,r,de:null});else{nuevas.push({c,r,de:a?a.r:null,muda:!!a});cambia||=!!a}
     }
@@ -117,11 +122,14 @@ export class Pantallas{
     for(let i=0;i<n;i++)linea(i,W,0,cab+i*h,h+.5,r=>{
       const y=cab+i*h,c=y+h*.52;
       g.fillStyle=i%2?'#0a101a':'#101a29';g.fillRect(0,y,W,h+1);
-      if(!r)return;
-      const tarde=(r.delay||0)>0,f=falta(r,this.minute);
-      escribe(g,hora(r.dep),W*col[0],c,W*.105,t,{peso:700,color:'#ffd43b'});
-      escribe(g,llega?(r.origin||r.origen):r.destination,W*col[1],c,W*(col[2]-col[1]-.012),t,{peso:600});
-      const pr=String(r.product||''),px=t*.72,lc=LINEA[pr.toUpperCase().replace(/\s/g,'')];
+      if(!r){
+        if(!i)escribe(g,llega?'Sin llegadas previstas':'Sin salidas previstas',x,c,W-x*2,t*.82,{peso:500,color:'#98b0cc'});
+        return;
+      }
+      const tarde=(r.delay||0)>0,f=falta(r,this.minute,llega);
+      escribe(g,hora(llega?r.arrival:r.dep),W*col[0],c,W*.105,t,{peso:700,color:'#ffd43b'});
+      escribe(g,llega?(r.origin||r.origen||'—'):r.destination,W*col[1],c,W*(col[2]-col[1]-.012),t,{peso:600});
+      const pr=String(r.local&&r.line||r.product||''),px=t*.72,lc=LINEA[pr.toUpperCase().replace(/\s/g,'')];
       g.fillStyle=lc||COLOR(pr);const aw=W*((col[3]||col[4])-col[2]-.02),bw=Math.min(aw,W*.11);
       g.beginPath();g.roundRect?.(W*col[2],c-t*.55,bw,t*1.1,t*.16);g.fill();
       escribe(g,pr,W*col[2]+bw/2,c+t*.03,bw*.88,px,{peso:700,lado:'center'});
@@ -144,7 +152,7 @@ export class Pantallas{
       g.fillStyle='#060a11';g.fillRect(bv,0,W-bv,H);
       const x=bv+a*.12,w=W-bv-a*.24;
       if(!r){escribe(g,'Próximo tren sin asignar',x,H*.5,w,a*.17,{peso:500,color:'#8796a8'});return}
-      const f=Math.round(falta(r,this.minute)),pr=String(r.product||''),t=a*.34;
+      const f=Math.round(falta(r,this.minute)),pr=String(r.local&&r.line||r.product||''),t=a*.34;
       escribe(g,r.destination,x,H*.36,w,t,{peso:700});
       escribe(g,hora(r.dep),x,H*.74,w*.26,t*.86,{peso:700,color:'#ffd43b'});
       const bx=x+w*.28,bw=Math.min(w*.24,t*3);

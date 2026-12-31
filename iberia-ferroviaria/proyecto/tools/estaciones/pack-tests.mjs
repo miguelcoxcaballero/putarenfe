@@ -65,6 +65,24 @@ export async function inspectPack(id){
       if(miss)crossings.push([f.fid,f.name,miss,Math.round(worst*100)/100]);
     }
     const walkways=extra.building.walkways||[];
+    const riders=model.crowd.people.filter(p=>p.cinta);
+    if(walkways.length&&!riders.length)errors.push(['sin viajeros en los pasillos']);
+    if(model.crowd.conducta){
+      model.crowd.conducta.trenes();
+      const e={};
+      for(const p of model.crowd.people){
+        const n=p.cinta?67:5;
+        for(let i=0;i<n;i++){
+          if(!model.crowd.conducta.estado(p,i*p.g.T/n,e))continue;
+          if(![e.x,e.y,e.z,e.f0,e.f1,e.yaw].every(Number.isFinite)){
+            errors.push(['viajero',p.i,p.level.id,i]);break;
+          }
+          if(p.cinta&&!paths.surface(p.level,e.x,e.z)){
+            warnings.push(['viajero sin pavimento',p.level.id,Math.round(e.x),Math.round(e.z)]);break;
+          }
+        }
+      }
+    }else errors.push(['no se cargaron las figuras articuladas']);
     for(const belt of walkways){
       const {x,y,z,level,sin,cos,speed,half}=belt,pl=layout.byId.get(level);
       if(!pl||!Number.isFinite(speed)||!(half>1)){
@@ -126,6 +144,7 @@ export async function inspectPack(id){
     const details=model.levels.map(r=>[r.level.id,r.deck?.triangles||0,r.deck?.walls||0]);
     return {id,floors,links,views:views.length,triangles,parts:extra.building.partCount,
       objects:extra.props.count+extra.building.count,measurements:extra.building.measurements.length,
+      riders:riders.length,people:model.crowd.people.length,
       escalators:model.inclines?.size,walkways:walkways.length,details,errors,warnings,crossings};
   }finally{
     rig?.dispose();model?.dispose();if(model)destroyTree(model.group);look.dispose();

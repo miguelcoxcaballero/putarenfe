@@ -298,7 +298,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     const ratio=window.devicePixelRatio||1;
     const base=software?Math.min(studio?1.1:1,Math.sqrt((studio?830000:655000)/(width*height))):
       Math.min(compact?1.6:1.75,ratio,Math.sqrt(2950000/(width*height)));
-    const multiplier=activeGesture?(software?.532:.817):1;
+    const multiplier=activeGesture?(software?.449:.817):1;
     const target=Math.max(.31,Math.round(base*multiplier*detailScale*32)/32);
     if(Math.abs(liveScale-target)>.01){
       liveScale=target;
@@ -441,7 +441,15 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(!model.fleet||disposed)return;
     if(Math.floor(settings.minute)!==Math.floor(minute)){
       update({minute},traffic);
-    }else settings.minute=minute;
+    }else{
+      const stage=settings.visiting&&!settings.replayKey&&Math.floor(settings.minute*12)!==Math.floor(minute*12);
+      settings.minute=minute;
+      if(stage){
+        model.fleet.update(traffic,settings);
+        model.fleet.visible(nav.roof?null:nav.level);
+        if(nav.item)nav.item=nav.findTrain(nav.item);
+      }
+    }
     model.fleet.seek(minute);
     if(active)invalidate();
   }

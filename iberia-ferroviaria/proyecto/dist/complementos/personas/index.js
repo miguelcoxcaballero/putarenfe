@@ -15,9 +15,9 @@ let modelos;                                     // una sola lectura para todas 
 const enTramos=()=>new Promise(r=>setTimeout(r));
 
 export class Crowd{
-  constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla,decks,benches,inclines}={}){
+  constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla,decks,benches,inclines,walkways}={}){
     this.layout=layout;this.look=look;this.fleet=fleet;this.options=options;this.Reserva=Reserva;
-    this.decks=decks;this.benches=benches;this.inclines=inclines;
+    this.decks=decks;this.benches=benches;this.inclines=inclines;this.walkways=walkways;
     this.densidad=densidad;this.sombras=sombras??look.detailed;
     this.group=new T.Group();this.group.name='Viajeros';
     this.people=[];this.level=null;this.last=-1e6;this.E={x:0,y:0,z:0,yaw:0,f0:0,f1:0,m:0,v:1};
@@ -59,7 +59,7 @@ export class Crowd{
     this.contacto=new Lote('Viajeros · contacto',mallaSombra(),mats.sombra,false);
     this.contacto.malla.receiveShadow=false;this.contacto.malla.renderOrder=2;this.group.add(this.contacto.malla);
     this.lotes=[...this.cuerpos.flat(),...Object.values(this.atrezo).flat(),this.contacto];
-    this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet,this.decks,this.benches,this.inclines);
+    this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet,this.decks,this.benches,this.inclines,this.walkways);
     this.people=[...this.conducta.gente,...this.conducta.tren];
     this.last=-1e6;look.invalidate?.();
   }
@@ -77,7 +77,7 @@ export class Crowd{
     let vistos=0,cerca=0;
     for(const p of this.people){
       if(p.umbral>cuanta||this.level&&p.y>=this.level.y+.015)continue;
-      if(!p.g.en(tiempo+p.desfase,E,p.zancada,p.fase))continue;
+      if(!this.conducta.estado(p,tiempo,E))continue;
       if(this.level&&E.y>this.level.y+2.2)continue;
       const d=max(.3,hypot(E.x-ojo.x,E.y+.9-ojo.y,E.z-ojo.z)),h=1.72*p.escala/(d*plano);
       if(h<U[2]||d>(this.maxDistance||900))continue;

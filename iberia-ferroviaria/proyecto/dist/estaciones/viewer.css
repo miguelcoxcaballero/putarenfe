@@ -427,6 +427,14 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .rail-key { min-height:35px; background:#223848; font-size:13px }
 .rail-key:hover { color:var(--ink); background:var(--aqua) }
 .rail-key.inactive { background:#463537; color:#f5a589 }
+.board-tabs {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+  margin-bottom:13px; padding:4px; background:#020b1044; border-radius:11px;
+}
+.board-tabs button {
+  min-height:34px; font-size:12px; font-weight:690; color:#bcd3d5; border-radius:8px;
+}
+.board-tabs [aria-pressed=true] { background:#71eed119; color:var(--aqua) }
 .headings,.departure>button:first-child {
   display:grid;
   grid-template-columns:56px minmax(0,1fr) 31px;
