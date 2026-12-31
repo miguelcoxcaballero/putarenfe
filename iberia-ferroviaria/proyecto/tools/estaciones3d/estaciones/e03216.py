@@ -1218,7 +1218,7 @@ FRENTES={
     3243:(2,'Café  ·  Restaurant','js-marco'),
     3245:(1,'Parafarmàcia','js-menta'),
     3246:(3,'CASA  iryo','js-cobre'),
-    3247:(11,'Venda de bitllets  ·  renfe','js-granate'),
+    3247:(11,'Venda de bitllets  ·  ten fe','js-granate'),
     3250:(4,'Restauració','js-marco'),
     3253:(1,'LA PAUSA','js-negro'),
     3254:(1,'01  ·  Lloguer','js-azahar'),
@@ -1574,7 +1574,7 @@ def puerta_sala():
            (1.139,2.779)]
         m._plana(p,[],lambda q:(q[0],q[1],.104),True)
         m.mat='js-granate'
-        F.texto(m,'renfe',1.851,2.079,.115,.214,fino=True)
+        F.texto(m,'ten fe',1.851,2.079,.115,.214,fino=True)
         F.texto(m,'Sala Club',1.84,1.813,.115,.143,fino=True)
         m.caja(1.148,2.709,.919,.964,.109,.123)
         m.mat='js-junta'

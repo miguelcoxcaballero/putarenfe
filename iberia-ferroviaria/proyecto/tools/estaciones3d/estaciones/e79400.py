@@ -1225,7 +1225,7 @@ def restaurante():
                 for y in np.arange(.125,3.231,.12):
                     m.caja(i*.076,i*3.811,y,y+.031,.076,.096,.003)
             m.mat='fr-bronce'
-            F.texto(m,'RENFE',0,1.359,.118,.637,ancho=3.556,extrude=.034)
+            F.texto(m,'TEN FE',0,1.359,.118,.637,ancho=3.556,extrude=.034)
             with marco(60.917,ZC,-90):
                 m.objeto('Mural de la galería',luz=1.738)
             J.espera('P0',52.477,0,4.188,filas=1,columnas=3)
