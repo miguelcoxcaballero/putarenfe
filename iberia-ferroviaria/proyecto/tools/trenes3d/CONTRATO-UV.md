@@ -1,5 +1,7 @@
 # Contrato UV de las libreas (fijo: no se cambia)
 
+> **Leer también [AVISO-REALISMO.md](AVISO-REALISMO.md)**: exactitud, piezas móviles y superficie.
+
 > **Pintor y agentes de series:** las libreas de 2027 llevan la «galleta» de ten fe
 > (petición expresa de Miguel). Dibujo y función ya hechos: véase
 > [AVISO-GALLETA.md](AVISO-GALLETA.md) y `galleta.py`.
