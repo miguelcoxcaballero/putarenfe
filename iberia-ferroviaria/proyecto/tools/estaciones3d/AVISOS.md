@@ -2,6 +2,17 @@
 
 Lo último, arriba. Si contradice al contrato, manda esto.
 
+## 02:31 · `60000` Atocha, `54413` Málaga y `65000` València Nord
+
+Las coordenadas de los planos no se mueven; lo que cambia es adónde llega cada recorrido.
+
+- `60000` Atocha: la escalera mecánica «Embarque en planta primera» (`features[8]`) y el «Ascensor de salidas» (`features[9]`) llegan al
+  borde noroeste de `P1`, entre 10 y 20 m **antes** de la sala. Ahí hace falta suelo, barandilla y paso hasta la sala de embarque.
+- `54413` Málaga: las dos escaleras mecánicas de Cercanías (`features[11]` y `[12]`) suben hacia `z` negativo y desembocan en `P0` cerca
+  de `z = −122`. El hueco del forjado va ahí, con su barandilla.
+- `65000` València Nord: hay un estudio de la UPV sobre la cubierta de la nave en `https://riunet.upv.es/handle/10251/240441`. Desde aquí la
+  página no contesta (02:31); si a ti te abre, manda sobre las fotos para luz, flecha y perfiles de los arcos.
+
 ## 02:27 (3) · CARGADOR: tres cosas para `estaciones3d/materiales.js` e `index.js`
 
 1. Material `lamina` (aviso siguiente). Hoy, si hay `pide.textura`, se ignoran `_n` y `_o` y el metal es constante. Cargarlos con
