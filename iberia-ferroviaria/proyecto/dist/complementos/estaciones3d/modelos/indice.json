@@ -10,6 +10,11 @@
       "nombre": "Zaragoza Delicias",
       "sha256": "577f6613ace4fd18"
     },
+    "17000": {
+      "bytes": 4322012,
+      "nombre": "Madrid-Chamartín-Clara Campoamor",
+      "sha256": "5d5a46fbda2e4256"
+    },
     "51003": {
       "bytes": 2304948,
       "nombre": "Sevilla-Santa Justa",
