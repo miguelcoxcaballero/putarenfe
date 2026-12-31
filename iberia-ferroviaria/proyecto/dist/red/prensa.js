@@ -41,7 +41,7 @@ function frontItem(g,a,style='short',image=false){
 function railNumbers(g){
   const {s,sim}=g;
   return `<section class="news-figures"><strong>La red en cifras</strong>
-    ${[['Trenes programados hoy',num(sim.today.length)],['Líneas activas',num(sim.serviceCount)],['Obras en curso',num(sim.jobs.filter(j=>!j.done).length)],['Viajeros este mes',num(s.month.riders)],['Puntualidad',num(s.punctuality,1)+' %']].map(([n,v])=>`<div><span>${n}</span><b>${v}</b></div>`).join('')}
+    ${[['Trenes programados hoy',num(sim.today.length)],['Líneas activas',num(sim.serviceCount)],['Obras en curso',num(sim.jobs.filter(j=>!j.done).length)],['Viajeros este mes',num(s.month.riders)],['Puntualidad',num(s.month.trips?100*(1-s.month.delayed/s.month.trips):s.punctuality,1)+' %']].map(([n,v])=>`<div><span>${n}</span><b>${v}</b></div>`).join('')}
     <button data-do="news-panel" data-id="finances">Ver los balances ${icon('arrow-right',14)}</button></section>`;
 }
 function front(g,section){

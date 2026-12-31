@@ -59,7 +59,7 @@ export class Camera {
     const [x,y]=project(REGIONS[this.region].center);
     const portrait=this.h>this.w*1.1;
     // Con una ficha abierta en el teléfono, España se centra en el mapa que queda libre.
-    const {top,bottom}=this.panel,free=this.h-top-bottom,covered=this.w<=720&&bottom>this.h*.3&&free>110;
+    const {top,bottom}=this.panel,free=this.h-top-bottom,covered=this.w<=720&&bottom>this.h*.3&&free>60;
     const target={x,y,scale:this.homeScale,cxRatio:portrait?.471:.5,cyRatio:covered?(top+free/2)/this.h:this.w<760?.465:.49,pitch:28*RAD,bearing:0};
     if(animate)return target;
     this.assign(target);

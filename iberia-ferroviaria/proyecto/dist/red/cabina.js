@@ -226,7 +226,7 @@ export function helpPanel(){
     <details><summary>Vocabulario ferroviario</summary>${[
       ['Ancho de vía','Distancia entre los carriles. En España conviven el ibérico (1.668 mm), el estándar de la alta velocidad (1.435 mm) y el métrico del norte (1.000 mm). Un tren solo entra donde cabe, salvo que sea de ancho variable y pase por un cambiador.'],
       ['Rodadura desplazable','Ruedas que se acercan o se separan en marcha lenta dentro de un cambiador para pasar de un ancho a otro.'],
-      ['Tensión · 25 kV y 3 kV','La corriente de la catenaria. La alta velocidad usa 25 kV y casi toda la red convencional, 3 kV. Un tren eléctrico necesita que coincida con la suya. Los diésel van por todas partes.'],
+      ['Tensión · 25 kV y 3 kV','La corriente de la catenaria. La alta velocidad usa 25 kV y casi toda la red convencional electrificada, 3 kV. Un tren eléctrico necesita una que admita. Los diésel no dependen de ella.'],
       ['LAV','Línea de alta velocidad.'],
       ['PK','Punto kilométrico: la dirección postal de la vía.'],
       ['TEU','Un contenedor de veinte pies. Uno de cuarenta cuenta como dos.'],

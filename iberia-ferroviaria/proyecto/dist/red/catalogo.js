@@ -118,6 +118,16 @@ function absorb(train,part){
   }
   train.calls=calls;return true;
 }
+// Donde la vía métrica y la ibérica van en paralelo, algunos enlaces tomaron
+// la vecina en OpenStreetMap. Códigos, ancho, alimentación, km/h y si la
+// comparten trenes de los dos anchos, en cuyo caso se conservan ambas vías.
+const parallel=[
+  ['21010','05102','met','no',70],['14223','05602','met','other',80],['05602','05651','met','other',80],
+  ['05651','05655','met','other',80],['05221','16403','met','other',80],['16403','05220','met','other',80],
+  ['05369','15205','met','no',70],['05369','05371','met','no',70],
+  ['15206','15205','met','no',70,true],['15211','15217','met','other',80,true],
+  ['16008','16009','ib','3kv',80],['16009','16010','ib','3kv',80],['16010','16011','ib','3kv',80],['16009','16011','ib','3kv',80]
+];
 export class Catalogue {
   static async load(){
     const [feed,links,plans,towns,stats,cargo,studies]=await Promise.all([
@@ -231,6 +241,12 @@ export class Catalogue {
     for(const row of links.links){
       const e=makeLink(row,this);
       this.links.set(linkKey(row[0],row[1],row[2]),e);
+    }
+    for(const [a,b,g,e,v,shared] of parallel){
+      const i=this.byCode[a]?.index,j=this.byCode[b]?.index,link=this.links.get(linkKey(i,j,1));
+      if(!link)continue;
+      if(shared)this.links.set(linkKey(i,j,3),{...link,id:simpleId(i,j,3),k:3,g,e,v});
+      else Object.assign(link,{g,e,v});
     }
     this.dwell=new Map();
     for(const [a,b,k] of links.sameStation||[]){

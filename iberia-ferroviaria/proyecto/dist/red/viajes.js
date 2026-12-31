@@ -35,7 +35,7 @@ const times=(g,q)=>{
     }
     return rows;
   }
-  return g.cat.departures(q.station,q.day,{showArrivals:q.arrivals,from:q.from,scope:q.scope,number:q.number,destination:q.to,limit:4000});
+  return g.cat.departures(q.station,q.day,{showArrivals:q.arrivals,from:q.from,scope:q.scope,number:q.number,destination:q.to,limit:Infinity});
 };
 function timetableRow(g,t,q){
   const r=t.row;
@@ -142,7 +142,7 @@ function liveStatus(g,a){
   const fraction=clamp((t-a.start-a.delay)/Math.max(1,a.end-a.start),0,1);
   const message=!live?'Hoy no circula':prev?'Salida a las '+clock(a.start+a.delay):after?'Trayecto terminado':next>0?'Siguiente · '+g.cat.name(a.calls[next].id,g.s):'En la estación';
   return `<div class="stack tight">
-    <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(t)}</time></div>
+    <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(next>0?a.calls[next].arrival+a.delay:t)}</time></div>
     ${ratio(fraction,'','Avance del tren')}
     ${leg?.freight?pair('Carga neta',num(leg.tonnes)+' t · '+num(leg.teu)+' TEU'):leg&&a.own?pair('A bordo',num(leg.onboard)+' viajeros · '+pct(leg.occupancy,1)):''}
     <div class="flex split"><small class="weak">${g.playback?'Reproducción del viaje':a.ref?'Horario publicado':'Reloj de la partida'}</small>

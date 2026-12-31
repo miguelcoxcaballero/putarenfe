@@ -11,7 +11,7 @@ import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,c
 const tag=label=>`<span class="tag">${esc(label)}</span>`;
 const kind=n=>n.cargo?'container':n.kind==='city'?'building-2':n.kind==='town'?'map-pin':n.kind==='new'?'map-pin-plus':n.plan?'box':'train-front';
 const code=n=>n.code?' · '+n.code:'';
-const label=n=>n.cargo?'Terminal de mercancías':n.kind==='city'?n.stations.length+' estaciones · '+short(n.population)+' hab.':n.kind==='town'?'Núcleo · '+num(n.population)+' habitantes':n.kind==='new'?'Estación de tu red':'Estación'+code(n);
+const label=n=>n.cargo?'Terminal de mercancías':n.kind==='city'?n.stations.length+(n.stations.length===1?' estación · ':' estaciones · ')+short(n.population)+' hab.':n.kind==='town'?'Núcleo · '+num(n.population)+' habitantes':n.kind==='new'?'Estación de tu red':'Estación'+code(n);
 const planLabel=(cat,plan)=>{
   const stat=cat.stats[plan.id];
   return stat?stat[0]+(stat[0]===1?' vía · ':' vías · ')+stat[1]+(stat[1]===1?' andén · ':' andenes · ')+stat[2]+(stat[2]===1?' nivel':' niveles'):'Visita 3D';
@@ -100,7 +100,7 @@ function stations(g,p){
     }).join('')}</div>`:empty('Tu primera estación','Abre la ficha de una estación para gestionar los turnos, las obras y los locales.','landmark',btn('station-tab','Elegir estación','arrow-left','plans','primary'));
   }else{
     section=served.length?`<div>${sub('Tráfico de tu red',tag(served.length+' estaciones'))}
-      ${served.map(n=>row('place',n.id,n.name,num(sim.ops.totals[n.id].travelers)+' viajeros previstos · '+sim.ops.totals[n.id].lines.length+' líneas',kind(n),n.plan?tag('3D'):'')).join('')}</div>`:
+      ${served.map(n=>row('place',n.id,n.name,num(sim.ops.totals[n.id].travelers)+' viajeros en tus trenes · '+sim.ops.totals[n.id].lines.length+' líneas',kind(n),n.plan?tag('3D'):'')).join('')}</div>`:
       empty('Aún no hay servicios','Une dos estaciones para empezar.','train-front',btn('new-line','Crear línea','plus','','primary'));
   }
   return {title:'Estaciones',cover:true,content:`<div class="stack">${tabs('station-tab',choices,tab)}
@@ -222,7 +222,7 @@ function management(g,p){
     for(const a of available){
       const impact=a.efecto?`<div class="comparison">${pair(a.efecto.nombre,num(a.efecto.antes,1)+' → '+num(a.efecto.despues,1)+' '+a.efecto.unidad)}</div>`:'';
       lines.push(`<div class="improvement" id="option-${esc(a.id)}"><h3>${esc(a.nombre)}</h3><p>${esc(a.texto)}</p>${impact}
-        ${a.disponible||a.enCurso?'':`<small>${esc(a.requisitos.filter(r=>!r.cumplido).map(r=>r.texto).join(' · '))}</small>`}
+        ${a.disponible||a.enCurso?'':`<small>Requisito sin cumplir: ${esc(a.requisitos.filter(r=>!r.cumplido).map(r=>r.texto).join(' · '))}</small>`}
         <div class="flex split"><b>${cash(a.coste)} · ${labelMonth(a.plazo)}</b>${btn('contract',a.enCurso?'En curso':'Contratar','hammer',a.id,'primary tiny',disabled(!a.disponible||e.obras.length>=3))}</div></div>`);
     }
   }else if(tab==='results'){

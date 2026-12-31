@@ -248,7 +248,8 @@ export class Navigation {
     if(['exterior','facade','hall'].includes(this.mode)){
       const hall=localHall(layout);
       if(hall?.style==='atocha-historic'&&hall.level===level.id){
-        const point=worldPoint(hall,0,-hall.d*.399);
+        // Pasado el cartel del jardín: desde -.399 tapaba media pantalla.
+        const point=worldPoint(hall,0,-hall.d*.36);
         return paths.start(level,point,Math.PI+rad(hall.angle||0));
       }
     }

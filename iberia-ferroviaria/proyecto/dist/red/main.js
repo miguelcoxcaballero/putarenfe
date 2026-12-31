@@ -618,7 +618,8 @@ class Iberia{
     if(el.id==='import-file'&&finished){
       const f=el.files?.[0];if(!f)return;
       if(f.size>PAYLOAD)throw Error('La partida supera el máximo de 20 MB.');
-      return f.text().then(raw=>this.start({raw}));
+      // Se valida antes de cerrar la partida en curso.
+      return f.text().then(async raw=>{parseSave(raw,await this.catalogue());return this.start({raw})});
     }
     if(d.pref){if(finished||el.type==='range')this.updatePreference(d.pref,value);return}
     if(d.map&&finished){this.setMap({[d.map]:value});return}

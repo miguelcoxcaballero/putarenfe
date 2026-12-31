@@ -37,11 +37,11 @@ test('Las seis campañas con premio se pueden completar. No se repite el pago al
       sim.develop(proposed(sim.s,sim.net)[0].id);
       sim.to('2026-07-02');
     },
-    brand(sim){sim.to('2027-01-01');abrir(sim,'bcn zar')},
+    brand(sim){sim.to('2027-01-01');abrir(sim,'bcn zar');sim.to('2027-07-02')},
     empty(sim){abrir(sim,'mad zar bcn','s103',15);sim.to('2026-12-01')},
-    basque(sim){sim.to('2031-02-01');abrir(sim,'bil vit don','s130')},
-    history(sim){sim.to('2022-08-01');abrir(sim,'mad vll bur','s130');abrir(sim,'leo ovi','s130',5)},
-    pajares(sim){sim.to('2023-12-01');abrir(sim,'leo ovi','s130',6)}
+    basque(sim){sim.to('2031-02-01');abrir(sim,'bil vit don','s130');sim.to('2031-07-02')},
+    history(sim){sim.to('2022-08-01');abrir(sim,'mad vll bur','s130');abrir(sim,'leo ovi','s130',5);sim.to('2023-01-02')},
+    pajares(sim){sim.to('2023-12-01');abrir(sim,'leo ovi','s130',6);sim.to('2024-07-02')}
   };
   const failed=[];
   for(const [id,play] of Object.entries(setup)){

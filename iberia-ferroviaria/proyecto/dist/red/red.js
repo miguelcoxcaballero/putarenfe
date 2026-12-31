@@ -213,7 +213,7 @@ export class RailNet{
         const station=ids[farthest+1];
         const from=this.cat.name(ids[farthest],this.s),to=this.cat.name(station,this.s);
         const here=this.adjacent(station);
-        if(here.length&&!here.some(({e})=>options(e,m).length))reason=to+' no dispone de vía de ancho '+gaugeName(m.gauge).toLowerCase()+'.';
+        if(here.length&&!here.some(({e})=>options(e,m).length))reason=to+' no dispone de vía de ancho '+(m.gauge==='variable'?'ibérico ni estándar':gaugeName(m.gauge).toLowerCase())+'.';
         else if(m.power==='electric'&&here.length&&!here.some(({e})=>m.voltages.includes(e.e)))reason='La alimentación de la vía en '+to+' es incompatible. Prueba material diésel o híbrido.';
         else reason='No hay continuidad para este tren entre '+from+' y '+to+'. Revisa el ancho de vía y la catenaria.';
       }

@@ -142,6 +142,9 @@
   #sheet.editing,#sheet.editing.cover{max-height:50%}
   #sheet.editing.searching{max-height:calc(100% - var(--top) - var(--edge) - 122px)}
   #sheet .sheet-handle{display:flex}
+  /* Más zona para el dedo sin agrandar el dibujo. */
+  #sheet .ib.small,.pause-btn{position:relative}
+  #sheet .ib.small:after,.pause-btn:after{content:'';position:absolute;inset:-8px -3px}
   .with-panel .transport,.with-panel .more-map{display:none}
   .with-panel .side-tools{top:calc(var(--top) + 50px);transform:none}
   .with-panel .side-tools .side-group:not(:nth-child(2)){display:none}

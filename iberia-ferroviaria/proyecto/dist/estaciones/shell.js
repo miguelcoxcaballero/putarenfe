@@ -959,8 +959,14 @@ export function createShell(root,route,studio,signal){
     if(!studio)items.push(['Buscar un espacio','Pulsa el nombre del lugar actual o la tecla L.']);
     items.push(['Vista limpia','H oculta y muestra los controles.']);
     items.push(['Volver','Esc cierra primero el panel abierto.']);
+    // En pantallas táctiles no se habla de teclas ni de ratón.
+    const finger={'Desplazarte':'Arrastra el plano con un dedo.','Ampliar':'Pellizca o usa + y −.','Girar':'Arrastra con un dedo.','Mover el encuadre':'Arrastra con dos dedos.',
+      'Acercar y alejar':'Pellizca o usa + y −.','Cambiar de vista':'Usa los botones de abajo.','Caminar':'Toca «A pie» o toca dos veces el suelo. Avanza con las flechas de la pantalla.',
+      'Cambiar de planta':'Recorre las escaleras o toca el aviso que aparece junto al acceso. En el plano se ven en ámbar.','Plano de situación':'Al caminar, toca el plano para plegarlo.',
+      'Buscar un espacio':'Toca el nombre del lugar actual.','Vista limpia':'En «Luz y entorno» puedes ocultar los controles.'};
+    const rows=matchMedia('(pointer:coarse)').matches?items.filter(([a])=>!['Volver','Rotar la cámara'].includes(a)).map(([a,b])=>[a,finger[a]||b]):items;
     return header('Cómo explorar',studio?'Colección':'Controles')+
-      `<div class="drawer-body"><dl>${items.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      `<div class="drawer-body"><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
       ${btn('sources','Ver fuentes y modelos','info',studio?'Ficha de material':'Fuentes y fidelidad','wide')}</div>`;
   }
   function toggle(panel,refresh=false){
