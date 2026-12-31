@@ -29,12 +29,35 @@ const api=`
   SRGBColorSpace, LinearSRGBColorSpace, EquirectangularReflectionMapping, PMREMGenerator,
   ACESFilmicToneMapping, AgXToneMapping, NoToneMapping, NeutralToneMapping, FrontSide,
   DoubleSide, BackSide, AdditiveBlending, NormalBlending, BasicShadowMap, PCFShadowMap,
-  VSMShadowMap, REVISION
+  VSMShadowMap, REVISION, MeshMatcapMaterial,
+  RenderPipeline, NodeMaterial, MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshBasicNodeMaterial,
+  SpriteNodeMaterial, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
+  StorageInstancedBufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Int8BufferAttribute,
+  Int16BufferAttribute, HalfFloatType, FloatType, RedFormat, RGFormat, NearestFilter, LinearMipmapLinearFilter,
+  NearestMipmapLinearFilter, MirroredRepeatWrapping, RenderTarget, CubeCamera, LOD, Texture, DataArrayTexture,
+  DepthTexture, PCFSoftShadowMap, StaticDrawUsage, Sphere, Ray, Line, LineSegments, LineBasicMaterial, Points,
+  PointsMaterial, ExtrudeGeometry, LatheGeometry, Shape, Path, Layers, ColorManagement, Matrix3, Box2,
+  EllipseCurve, Line3
 `;
 await fs.mkdir(output,{recursive:true});
 await fs.copyFile(path.join(three,'LICENSE'),path.join(output,'THREE-LICENSE.txt'));
 await build({
-  stdin:{contents:`export { ${api} } from 'three/webgpu'; export { HDRLoader } from 'three/addons/loaders/HDRLoader.js';`,resolveDir:base,loader:'js'},
+  stdin:{contents:`
+    export { ${api} } from 'three/webgpu';
+    export { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+    export * as TSL from 'three/tsl';
+    export {ao} from 'three/addons/tsl/display/GTAONode.js';
+    export {ssr} from 'three/addons/tsl/display/SSRNode.js';
+    export {bloom} from 'three/addons/tsl/display/BloomNode.js';
+    export {smaa} from 'three/addons/tsl/display/SMAANode.js';
+    export {fxaa} from 'three/addons/tsl/display/FXAANode.js';
+    export {traa} from 'three/addons/tsl/display/TRAANode.js';
+    export {denoise} from 'three/addons/tsl/display/DenoiseNode.js';
+    export {gaussianBlur} from 'three/addons/tsl/display/GaussianBlurNode.js';
+    export {SkyMesh} from 'three/addons/objects/SkyMesh.js';
+    export {CSMShadowNode} from 'three/addons/csm/CSMShadowNode.js';
+    export {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+  `,resolveDir:base,loader:'js'},
   outfile:path.join(output,'three.js'),bundle:true,minify:true,format:'esm',target:'es2022',
   // WebGPU changed the optional texture swizzle descriptor from a dictionary
   // to a string. r188 declares an identity swizzle even though it never

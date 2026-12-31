@@ -19,3 +19,9 @@ PLANS.update(central.PLANS)
 
 import terminals
 PLANS.update(terminals.PLANS)
+
+import catalan
+PLANS.update(catalan.PLANS)
+
+import aragon
+PLANS.update(aragon.PLANS)
