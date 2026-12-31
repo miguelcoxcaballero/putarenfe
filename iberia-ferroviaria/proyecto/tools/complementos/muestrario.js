@@ -12,6 +12,8 @@ export const vistas=()=>({
 });
 export function hall(base,b,layout,r,minuto){
   const L=b.look;
+  // Con este nombre se rompe a medias, para comprobar que index.js deshace lo dibujado y cede a la reserva.
+  if(r.name==='FALLO'){b.at(9,9,9,1,()=>{S.boveda(b,{luz:8,largo:9});b.box(0,0,0,9,9,9,0xff0000);b.floor(0,0,0,9,9,0xff0000);throw Error('fallo de prueba')})}
   paired(base,b,r,()=>{
     // Fila 1: acabados sobre paneles de 4 × 4 m.
     S.nombresAcabados.forEach((n,i)=>{

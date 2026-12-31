@@ -11,20 +11,20 @@ export const codigos=['04040'];
 const M=21.8,PASO=2*M;                                // módulo y distancia entre vértices
 const L=k=>62.3-M*k;                                  // líneas de módulo, de norte a sur
 const OESTE=k=>-237.9+M*k,ESTE=k=>k===4?250.2:159.4+M*k;
-const V=(k,j)=>-224.5+M*k+PASO*j;                     // vértices de la cubierta sobre L(k)
+const V=(k,j)=>-211.2+M*k+PASO*j;                     // vértices sobre L(k): el último arco muere en la punta este
 const VALLE=29.5,CIMA=36.6,TECHO=28.2;                // losa, cumbre de lucernario y falso techo
 const SUR=-49.9,NORTE=77.4;                           // caras exteriores del doble muro sur y del bloque norte
 const P1=8,VUELO=12.3,ALTO_E=30.6,ALTO_O=31.6;        // vestíbulos, vientre de los volúmenes y coronaciones
-const BLANCO=0xffffff,ACERO=0xf1f2ef,GRIS=0x565b5d,LUZ=0xfff1d6;
+const BLANCO=0xffffff,ACERO=0xf1f2ef,GRIS=0x848a8b,LUZ=0xfff1d6;
 
 function materiales(look){
-  const horm=S.acabado(look,'hormigon',{color:'#ece6da',panel:[2.7,1.35],variacion:.022,berenjeno:.02,fuerza:1.6});
+  const horm=S.acabado(look,'hormigon',{color:'#e3dbcb',panel:[2.7,1.35],variacion:.03,berenjeno:.015,fuerza:1.6});
   return {
     horm,
     // Falso techo de paneles beis de 1,8 × 1,8 m con junta fina.
     techo:S.materialPropio(look,'delicias techo',{metros:[7.2,7.2],px:512,rugosidad:.86,fuerza:1,pinta(p){
-      p.fondo('#d8c2a2',.7);
-      for(let i=0;i<4;i++)for(let j=0;j<4;j++){p.rect(i*1.8+.012,j*1.8+.012,1.776,1.776,S.matiz('#dcc6a6',p.az(-.02,.02)),.75)}
+      p.fondo('#cdbb9f',.7);
+      for(let i=0;i<4;i++)for(let j=0;j<4;j++){p.rect(i*1.8+.012,j*1.8+.012,1.776,1.776,S.matiz('#d2c0a4',p.az(-.02,.02)),.75)}
       for(let i=0;i<4;i++){p.rect(i*1.8-.012,0,.024,7.2,'#a89478',.4);p.rect(0,i*1.8-.012,7.2,.024,'#a89478',.4)}
     }}),
     // Policarbonato celular de los lucernarios: traslúcido, con la retícula de carpintería.
@@ -54,7 +54,8 @@ function materiales(look){
       }
       p.rect(0,1.84,21.8,.05,'#23292c');
     }}),
-    madera:S.acabado(look,'madera',{color:'#d99c55'})
+    madera:S.acabado(look,'madera',{color:'#d99c55'}),
+    chapa:S.acabado(look,'chapa',{color:'#eceae4'})
   };
 }
 // Prisma con UV en coordenadas del edificio, para que las juntas corran de un muro a otro.
@@ -82,16 +83,16 @@ export function roof(base,cover,layout,r){
       // Losa plana: el triángulo entre dos lucernarios y los remates de los extremos.
       const planta=j===0?[[n,OESTE(k)+1],[n,a],[s,c],[s,OESTE(k)+1]]:[[n,a],[s,c],[s,c-PASO]];
       losa(cover,m,planta);
-      if(j===8)losa(cover,m,[[n,a],[n,ESTE(k)-1],[s,ESTE(k)-1],[s,c]]);
+      if(j===8)losa(cover,m,[[n,a],[n,ESTE(k)-1],[s,ESTE(k)-1]].concat(c<ESTE(k)-1?[[s,c]]:[]));
       // Vigas de las dos diagonales, vistas desde abajo como dos bandas oscuras.
-      S.viga(cover,[n,TECHO-.1,a],[s,TECHO-.1,c],1.15,.9,GRIS,'metal');
-      if(j<8)S.viga(cover,[n,TECHO-.06,a+PASO],[s,TECHO-.06,c],.95,.8,GRIS,'metal');
+      {const t=j<8?1:.79;S.viga(cover,[n,TECHO-.1,a],[S.mezcla(n,s,t),TECHO-.1,S.mezcla(a,c,t)],.95,.85,GRIS,'metal')}
+      if(j<8)S.viga(cover,[n,TECHO-.06,a+PASO],[s,TECHO-.06,c],.8,.75,GRIS,'metal');
     }
-    for(let k=0;k<=5;k++)S.viga(cover,[L(k),TECHO+.05,OESTE(Math.min(k,4))],[L(k),TECHO+.05,ESTE(Math.max(0,k-1))],.34,.6,GRIS,'metal');
+    for(let k=0;k<=5;k++)S.viga(cover,[L(k),TECHO+.05,OESTE(Math.min(k,4))],[L(k),TECHO+.05,ESTE(Math.max(0,k-1))-(k?4:1)],.34,.6,GRIS,'metal');
     for(let j=0;j<=8;j++)arco(cover,j);
     // Canto blanco de la cubierta a lo largo del bloque norte.
     prisma(cover,L(0),L(0)+.5,TECHO-.6,VALLE+.25,OESTE(0),ESTE(0),ACERO,'paint');
-    muroSur(base,cover,m);
+    muroSur(cover,m);
   });
   return true;
 }
@@ -120,7 +121,7 @@ function lucernario(b,m,n,s,a){
 }
 function losa(b,m,p){
   const cara=(y,c,mat)=>{const q=p.map(([x,z])=>[x,y,z]);b.panel(q,c,mat,q.map(v=>[v[2],v[0]]))};
-  cara(VALLE,0xf0efe9,'paint');cara(TECHO,BLANCO,m.techo);
+  cara(VALLE,BLANCO,m.chapa);cara(TECHO,BLANCO,m.techo);
   for(let i=0;i<p.length;i++){const [x,z]=p[i],[u,w]=p[(i+1)%p.length];b.panel([[x,TECHO,z],[u,TECHO,w],[u,VALLE,w],[x,VALLE,z]],0xcfcbbf,'paint')}
 }
 // Cada arco salta 154 m de un muro al otro siguiendo la diagonal, con 14 m de flecha.
@@ -137,7 +138,7 @@ function arco(b,j){
   for(const t of [0,1]){const [x,y,z]=q(t);b.at(x,0,z,Math.PI/4,()=>b.box(0,y-.5,0,1.9,2.4,1.9,ACERO))}
 }
 // Doble muro sur: 400 m de hormigón claro con ventanas corridas a la altura de la galería.
-function muroSur(base,b,m){
+function muroSur(b,m){
   const z0=OESTE(4)-.1,z1=ESTE(4),w=z1-z0,alto=30,suelo=-1;
   b.at(SUR,suelo,(z0+z1)/2,-Math.PI/2,()=>{
     const huecos=[];
@@ -150,12 +151,18 @@ function muroSur(base,b,m){
     S.moldura(b,[[-w/2+70,0],[w/2-40,0]],[[0,14.2],[9,14.35],[9,14.6],[0,14.9]],{color:0xe6e0d2,mat:'paint'});
     S.letras(b,'ZARAGOZA DELICIAS',{x:w/2-24,y:24.8,alto:1.7,fondo:.22,color:0x4d5456});
   });
-  // Galería sur sobre el primer andén.
-  prisma(base,SUR+3,-41.4,P1-.62,P1,z0+4,z1-4,BLANCO,m.horm,'t');
-  S.repartir(z0+4,z1-4,10.9,(z,W)=>base.floor(-44.15,P1,z,5.5,W,0xf5f2eb,'granite',[[0,-z-W/2],[5.5,-z-W/2],[5.5,W/2-z],[0,W/2-z]]));
-  prisma(base,-41.62,-41.4,P1,P1+.86,z0+4,ESTE(4)-60,0xf0efe9,'paint');
-  base.box(-41.5,P1+1.02,(z0+ESTE(4)-56)/2,.1,.07,w-60,0xd3d7d8,'metal');
-  S.repartir(z0+6,z1-6,10.9,z=>{base.box(-42.6,(P1-.62)/2-.3,z,.7,P1-.05,1.3,BLANCO,'paint')});
+  // Galería sur, en voladizo desde el muro sobre el primer andén. Va con la cubierta para que
+  // al cortar no tape la vía 1.
+  const borde=-42.3,ancho=borde-SUR-3,fin=ESTE(4)-60;
+  prisma(b,SUR+3,borde,P1-.55,P1-.01,z0+4,z1-4,BLANCO,m.horm,'t');
+  S.repartir(z0+4,z1-4,10.9,(z,W)=>{
+    b.floor(borde-ancho/2,P1,z,ancho,W,0xf5f2eb,'granite',[[0,-z-W/2],[ancho,-z-W/2],[ancho,W/2-z],[0,W/2-z]]);
+    b.panel([[SUR+3,P1-.5,z-.2],[borde-.5,P1-.5,z-.2],[SUR+3,P1-1.7,z-.2]],0xe3dbcb,'paint');b.panel([[SUR+3,P1-.5,z+.2],[borde-.5,P1-.5,z+.2],[SUR+3,P1-1.7,z+.2]],0xe3dbcb,'paint');
+    b.panel([[SUR+3,P1-1.7,z-.2],[SUR+3,P1-1.7,z+.2],[borde-.5,P1-.5,z+.2],[borde-.5,P1-.5,z-.2]],0xd6cebe,'paint');
+  });
+  prisma(b,borde-.2,borde,P1,P1+.86,z0+4,fin,0xf0efe9,'paint');
+  b.box(borde-.1,P1+1.02,(z0+4+fin)/2,.1,.07,fin-z0-4,0xd3d7d8,'metal');
+  S.repartir(z0+5,fin-1,2.2,z=>b.box(borde-.1,P1+.93,z,.05,.14,.05,0xb9bfc0,'metal'));
 }
 
 // ------------------------------------------------------------------ Vestíbulos y bloque norte
@@ -183,8 +190,10 @@ function cabezaEste(base,b,m,k,r){
   const z1=ESTE(k),x1=L(k),x0=L(k+1),c0=x0+3.4,w=x1-c0,zg=r.z+r.d/2,x=(c0+x1)/2;
   b.at(x,VUELO,z1,0,()=>{
     const huecos=[];
-    for(let i=0;i<4;i++)for(let j=0;j<7;j++)huecos.push({x:-3.9+3.35*i,y:ALTO_E-VUELO-4.6-1.16*j,w:1.75,h:.52,vidrio:'glass',colorVidrio:0xcfe0e4,retranqueo:.45,carpinteria:false,encendido:.35});
+    for(let i=0;i<4;i++)for(let j=0;j<7;j++)huecos.push({x:-3.9+3.35*i,y:ALTO_E-VUELO-4.6-1.16*j,w:1.75,h:.52,retranqueo:.3,carpinteria:false,encendido:.35});
     S.muro(b,{largo:w,alto:ALTO_E-VUELO,grosor:.8,huecos,mat:m.horm,matInt:m.horm,colorInt:0xf7efe0});
+    // Desde dentro, cada saetera es una ranura de cielo.
+    for(const h of huecos)b.wall(h.x*1.12,h.y+h.h/2,-.82,2.5,.8,b.look.night?0x1c2636:0xf4f8fb,'light');
     if(k===4)S.letras(b,'ten fe',{x:-w/2+3.4,y:ALTO_E-VUELO-3,alto:1.35,fondo:.2,color:0x5b064b});
   });
   // Retranqueo entre volúmenes y muro lateral que asoma sobre el módulo vecino.
@@ -243,7 +252,9 @@ function bordes(b,k,r,z,s){
   b.at(0,P1,0,0,()=>{
     railGuard(b,r.x,z,r.w,0);
     // Kiosco oscuro y mampara verdosa del borde, como los que cierran cada módulo.
-    b.box(r.x+r.w/2-2.2,1.9,z+s*3.2,2.6,3.8,3.4,0x23282a,'metal');b.box(r.x+r.w/2-2.2,2.5,z+s*3.2-s*1.72,1.5,1.5,.05,0xe08a3c,'light');
+    const x=r.x+r.w/2-1.9,c=z+s*3;
+    b.box(x,1.55,c,2,3.1,2.8,0x2f3638,'metal');b.box(x,3.16,c,2.16,.12,2.96,0x8f989b,'metal');b.box(x,.1,c,2.1,.2,2.9,0x8f989b,'metal');
+    for(const e of [-1,1]){b.box(x,2.2,c+e*1.42,1.3,1.1,.04,0xe08a3c,'light');b.box(x+e*1.02,2.2,c,.04,1.1,1.9,0xe08a3c,'light')}
     b.box(r.x-1.6,1.35,z+s*5.2,r.w-7,2.7,.1,0x79b7ab,'glass');b.box(r.x-1.6,2.74,z+s*5.2,r.w-7,.09,.16,0xc9cfce,'metal');
   });
 }
@@ -322,7 +333,7 @@ function interiorNorte(b,m,z0,z1){
     // Banda granate del hotel y escaparates de la galería.
     prisma(b,-.55,0,PLANTAS[0]-.2,PLANTAS[1]-.3,z0+10,z1-1,0x7c1620,'paint','n');
     S.repartir(z0+3,z1-3,10.9,(z,W,i)=>{
-      b.box(-.05,P1+2.1,z,.12,3.6,W-2.2,i%4===3?0x2b3336:0x6f8a8e,i%4===3?'paint':'window');b.box(-.14,P1+4.05,z,.3,.26,W-2,0xf0efe9);
+      if(i%4===3)prisma(b,-.11,.01,P1+.1,P1+3.9,z-W/2+1.1,z+W/2-1.1,BLANCO,m.madera,'n');else b.box(-.05,P1+2.1,z,.12,3.6,W-2.2,b.look.night?0xe9bd80:0x6f8a8e,b.look.night?'light':'window');b.box(-.14,P1+4.05,z,.3,.26,W-2,0xf0efe9);
       if(i%4!==3)b.box(-.2,P1+4.42,z,.12,.34,W*.45,LUZ,'light');
     });
     for(const j of [1,4,6])b.at(-.55,PLANTAS[0]+1.05,V(0,j)+M,-Math.PI/2,()=>S.letras(b,'HOTEL CIUDAD DE ZARAGOZA ★★★★',{alto:.95,fondo:.05,color:0xf7efe0,mat:'paint'}));
@@ -331,7 +342,7 @@ function interiorNorte(b,m,z0,z1){
 
 // Encuadres de las fotografías de referencia, para compararlos en el banco.
 export const vistas=()=>({
-  salidas:[[78,12,330],[-6,20,205],46],llegadas:[[70,10.5,-330],[2,19,-190],42],
-  nave:[[-43.5,11.6,-96],[12,17.5,70],68],techo:[[-7,1.7,-20],[-1,29,8],70],norte:[[-36,12.5,-10],[62,17,2],56],
+  salidas:[[-5,10,343],[-5,24.8,243],38],vestibulo:[[12,9.7,148],[5,11.5,215],65],llegadas:[[70,10.5,-330],[2,19,-190],42],
+  nave:[[-43.6,10.4,-20],[2.4,28.5,69],51],techo:[[-7,1.7,-20],[-1,29,8],70],norte:[[-36,12.5,-10],[62,17,2],56],
   ebro:[[205,14,-150],[70,15,-60],50],sur:[[-150,12,250],[-50,17,110],50],arcos:[[190,95,250],[0,18,0],46]
 });

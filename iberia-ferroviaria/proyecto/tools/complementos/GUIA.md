@@ -1,5 +1,7 @@
 # Edificios singulares: guía del banco
 
+> **Qué lugar ocupa esto.** Las diez estaciones principales se están rehaciendo en Blender con luz horneada (`tools/estaciones3d/CONTRATO.md`). Estos módulos pesan unos 20 KB, no necesitan horneado y sirven para las demás y como respaldo mientras un modelo no esté o no cargue. El banco sirve igual para comparar contra la foto.
+
 Cada edificio es **un fichero**: `dist/complementos/estaciones/edificios/<estilo>.js`. No hace falta tocar nada más.
 
 ```js
@@ -22,7 +24,7 @@ export function roof(base,cover,layout,r,minuto){return false}   // un rectángu
 export const vistas=layout=>({portada:[[0,2,-60],[0,8,-20],50]}); // opcional: [ojo, objetivo, campo]
 ```
 
-`edificios/delicias.js` es el ejemplo completo. `estaciones/historic.js` es el que propuso ChatGPT.
+`edificios/delicias.js` es el ejemplo completo: 79.500 triángulos, medido sobre la planta y la sección del estudio. `estaciones/historic.js` es el que propuso ChatGPT.
 
 ## Banco
 
@@ -42,6 +44,7 @@ node banco.mjs muestrario --vistas=acabados,huecos,arcos,bovedas,cerchas,cubiert
 - Pide turno solo; no antepongas `turno.sh`. Guarda en `/home/user/qa/estaciones/<id>/`.
 - Imprime triángulos por pieza, llamadas, materiales y cualquier error del módulo con su traza. Si pone `RESERVA`, tu función ha devuelto `false` o ha fallado.
 - La luz es la del visor: sol real según latitud, `bearing`, fecha y hora. `--minuto=1100` da la tarde; `--sol=200` lo fuerza.
+- **Busca primero los planos del arquitecto.** En su web suele haber planta, sección y fotos de obra; con eso Delicias salió a la primera, y las fotos de Commons solo sirvieron para comprobar.
 - `python3 fotos.py lista|busca|baja|hoja` trae fotos de Commons a `/home/user/qa/estaciones/<id>/ref`. Commons nos limita a todos: baja pocas y elegidas.
 - ChatGPT ya ha publicado 156 planos, con todos nuestros estilos. Si te faltara uno, `python3 plano_provisional.py --id NOMBRE --lat … --lon … --estilo …` lo saca de OpenStreetMap: rumbo, vías, andenes y huella reales; alturas y accesos inventados.
 
@@ -85,9 +88,15 @@ node registrar.mjs     # comprueba que cada módulo se importa y reescribe regis
 /home/user/herramientas/subir.sh "Santander: fachada y cubierta reales" iberia-ferroviaria/proyecto/dist/complementos/estaciones
 ```
 
-Se sube **la carpeta entera**, para que el registro y los módulos casen. Si tu módulo aún no está presentable, `export const borrador=true`.
+De `dist/complementos/estaciones` se sube **la carpeta entera**, para que el registro y los módulos casen. De `tools/complementos`, en cambio, solo tus ficheros: hay carpetas de otros a medio hacer. Si tu módulo aún no está presentable, `export const borrador=true`.
 
 ## Errores ya encontrados
+
+- **Pon la cámara donde estaba el fotógrafo.** Con `vistas` y el mismo encuadre que la foto, los errores de proporción saltan solos: así se vio que los lucernarios de Delicias llegaban hasta la punta este.
+- Lo que tape las vías al cortar va en `cover`, aunque sea un suelo: una galería en `base` ocultaba la vía 1 en la vista «Andenes» del visor. Míralo con `--visor --vistas=platforms,cut`.
+- Un forjado que acaba en el mismo plano que la fachada asoma por delante de ella. Retranquéalo 1 m.
+- Los volados sobre andén, a más de 2 m del eje de la vía y sin pilares en el borde.
+- En las vistas interiores de naves de 400 m aparecen puntos blancos en línea recta. Salen igual con `--reserva`, así que no son de tu módulo; la causa no está comprobada.
 
 - `b.box` con un acabado estira la textura: los UV de la caja van de 0 a 1. Usa `bloque`, `muro`, `b.wall` o `b.floor`.
 - `b.beam` no controla el giro de la sección. Para perfiles rectangulares inclinados usa `viga`, que orienta el canto hacia arriba.

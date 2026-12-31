@@ -624,7 +624,8 @@ export function tejado(b,{w,d,y=0,alto=2.4,vuelo=.5,tipo='cuatro',color=BLANCO,m
     lineas.push(L,...(largo?[[-w2,d2,g],[-w2,-d2,g],[w2,d2,h],[w2,-d2,h]]:[[-w2,d2,g],[w2,d2,g],[w2,-d2,h],[-w2,-d2,h]]).map(([a,e,t])=>[[a,yb,e],t]));
   }
   for(const c of caras)pano(b,c,color,mat);
-  const cc=colorCumbrera??tone(typeof mat==='string'?color:0x9b6a4d,.92);
+  const nombre=typeof mat==='string'?'':mat.name||'';
+  const cc=colorCumbrera??tone(nombre?/^(pizarra|zinc|chapa)/.test(nombre)?0x77807f:0xa9623f:color,.92);
   for(const [p,q] of lineas)if(dist(p,q)>.1)viga(b,p,q,.26,.2,cc,'paint',{forma:'column'});
   if(canalon!=null){
     const borde=tipo==='dos'||tipo==='una'?[[[-W,D],[W,D]],...(tipo==='dos'?[[[W,-D],[-W,-D]]]:[])]:[planta(2*W,2*D)];
