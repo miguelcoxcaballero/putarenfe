@@ -835,7 +835,7 @@
    "plazas_sup": 52,
    "plazas": 128,
    "triangulos": {
-    "cerca": 85842,
+    "cerca": 90154,
     "medio": 5222,
     "lejano": 428
    }
@@ -1337,7 +1337,7 @@
    "plazas_sup": 92,
    "plazas": 188,
    "triangulos": {
-    "cerca": 75642,
+    "cerca": 81970,
     "medio": 2255,
     "lejano": 154
    }
@@ -1739,5 +1739,6 @@
    "diferencia": 0.0,
    "fuente": "https://www.renfe.com/es/es/cercanias/cercanias-madrid/rodajes/unidad-450"
   }
- ]
+ ],
+ "de_pie": 836
 }

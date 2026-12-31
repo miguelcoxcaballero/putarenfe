@@ -192,6 +192,36 @@ function recorrido(T,tren,vistos) {
     exigir(!distintas(base[j][i],matriz(lote,i)),'el eje no vuelve a su posición inicial');
 }
 
+async function personal(T,tren) {
+  const d=tren.userData, cam=new T.PerspectiveCamera(54,16/9,.05,810);
+  const puestos=d.vistasInteriores().filter(v=>v.id==='cabina'||v.id==='cabina-cola');
+  const contar=()=>tren.children.filter(m=>m.visible && m.material?.name==='Viajeros en tren'&&!/m[oó]vil/i.test(m.name))
+    .reduce((n,m)=>n+m.geometry.instanceCount,0);
+  async function observar(ojo,mira,servicio,cabinaCola) {
+    cam.position.fromArray(ojo);cam.lookAt(...mira);cam.updateMatrixWorld();
+    d.tick(.125,{camara:cam,servicio,cabinaCola,minuto:709,velocidad:0});
+    await d.viajerosListos();
+    return contar();
+  }
+  d.ocupacion(0);
+  for(const p of puestos) {
+    const cola=p.id==='cabina-cola';
+    const exterior=[-.55,2.95,cola?d.length+3.4:-3.4];
+    exigir(await observar(exterior,p.ojo,true,cola)===1,'sin maquinista en el puesto activo');
+    exigir(await observar(p.ojo,p.mira,true,cola)===0,'la figura tapa al observador de cabina');
+    exigir(await observar(exterior,p.ojo,false,cola)===0,'maquinista visible fuera de servicio');
+  }
+  if(d.ficha.de_pie) {
+    const p=d.posicionesPuertas('derecho')[0];
+    d.ocupacion(.92);
+    const n=await observar([4.3,p.y+1.18,p.z],[0,p.y+1.18,p.z],false,false);
+    exigir(n>1,'sin viajeros en el acceso durante la hora punta');
+    exigir(d.aforo().enPie>0,'sin ocupación de pie');
+    d.ocupacion(0);
+    exigir(contar()===0,'siguen visibles viajeros tras bajar del tren');
+  }
+}
+
 async function verificar({T,trenes},modelo){
   const vistos=new Set(), guardados=[];
   const poner=async op=>{ const g=await trenes.cargarTren({modelo,...op}); exigir(g?.isGroup,'falló la carga de '+modelo); guardados.push(g); return g; };
@@ -202,6 +232,18 @@ async function verificar({T,trenes},modelo){
     exigir(ficha.formacion.length===d.count,'composición distinta de la ficha');
     for(const cotejo of ficha.exactitud||[])exigir(Math.abs(cotejo.diferencia)<.006,'dimensión '+cotejo.que+' desajustada '+cotejo.diferencia);
     if(ficha.plazas)exigir(d.asientos().length===ficha.plazas,'aforo de '+ficha.plazas+', dentro hay '+d.asientos().length+' asientos');
+    const aforo=d.aforo();
+    const numeros=new Set(d.asientos().map(p=>p.coche+'/'+p.plaza));
+    exigir(numeros.size===aforo.plazas,'numeración de plaza duplicada');
+    exigir(aforo.capacidad===(ficha.plazas||0)+(ficha.de_pie||0),'aforo total desajustado');
+    for(const f of [.152,.569,1,0]){
+      d.ocupacion(f);
+      const actual=d.aforo();
+      exigir(actual.viajeros===Math.round(actual.capacidad*f),'número de viajeros');
+      exigir(actual.sentados+actual.enPie===actual.viajeros,'reparto de plazas');
+      exigir(actual.sentados<=actual.plazas && actual.enPie<=actual.dePie,'sobreocupación');
+      if(f===1)exigir(actual.enPie===(ficha.de_pie||0),'viajeros de pie sin colocar');
+    }
     const camaras=d.vistasInteriores();
     if(ficha.vehiculos.some(v=>v.interiores)){
       for(const v of camaras){
@@ -234,6 +276,7 @@ async function verificar({T,trenes},modelo){
         exigir(izquierda?.ojo[0]<-.4&&izquierda.mira[0]<izquierda.ojo[0],'ventanilla izquierda fuera de posición');
         for(const v of [derecha,izquierda]){
           const inicial=v.asientos?.[v.indiceAsiento];
+          exigir(inicial&&numeros.has(inicial.coche+'/'+inicial.plaza),'ventanilla sin plaza asignada');
           exigir(inicial&&inicial.ojo.every((q,i)=>cerca(q,v.ojo[i])),'falta asiento inicial');
           for(const a of v.asientos){
             exigir(a.coche>=1&&a.coche<=d.count&&a.nombre,'asiento sin identificar');
@@ -338,6 +381,7 @@ async function verificar({T,trenes},modelo){
       const doble=trenes.crearTren({modelo,...op,coches:d.count*2,nivel:'cerca'});
       exigir(doble,'no se creó la composición desde caché');guardados.push(doble);
       exigir(doble.userData.count===2*d.count,'composición múltiple truncada');
+      exigir(doble.userData.aforo().capacidad===2*aforo.capacidad,'aforo de composición múltiple');
       exigir(numeroInstancias(doble,/^fuelle /,'mate')===2*(d.count-1),'fuelles duplicados en el acople');
       exigir(numeroInstancias(doble,/^(eje|semieje)/,'metal')===2*ejes,'ejes duplicados o ausentes al acoplar');
       validar(doble,vistos);
@@ -373,6 +417,7 @@ async function verificar({T,trenes},modelo){
     }
     const simple=await poner({fecha:'2026-01-01',calidad:0,coches:Math.max(2,d.count-1)});
     validar(simple,vistos);
+    if(['s103','s333','r465','s450'].includes(modelo))await personal(T,m);
     return {modelo,largo:+d.length.toFixed(3),coches:d.count,entradas,pantos,ejes,pinturas:ficha.libreas.length,cerca:cercaTotal,medio,lejano};
   }finally{for(const g of guardados){ g.userData.dispose();g.userData.dispose(); exigir(!vehiculosVisibles(g).length,'recursos activos tras liberar'); }}
 }

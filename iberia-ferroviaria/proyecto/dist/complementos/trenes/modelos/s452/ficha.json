@@ -827,7 +827,7 @@
    },
    "plazas": 35,
    "triangulos": {
-    "cerca": 71982,
+    "cerca": 73942,
     "medio": 4446,
     "lejano": 570
    }
@@ -1320,7 +1320,7 @@
    "plazas_sup": 29,
    "plazas": 58,
    "triangulos": {
-    "cerca": 37929,
+    "cerca": 41177,
     "medio": 1677,
     "lejano": 140
    }
@@ -1804,7 +1804,7 @@
    ],
    "plazas": 32,
    "triangulos": {
-    "cerca": 35646,
+    "cerca": 37438,
     "medio": 2075,
     "lejano": 190
    }
@@ -2323,5 +2323,6 @@
    "diferencia": 0.0,
    "fuente": "https://www.alstom.com/es/press-releases-news/2021/3/alstom-fabricara-152-trenes-de-cercanias-xtrapolis-de-gran-capacidad"
   }
- ]
+ ],
+ "de_pie": 677
 }

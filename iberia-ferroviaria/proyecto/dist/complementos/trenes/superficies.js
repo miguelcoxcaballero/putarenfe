@@ -50,6 +50,18 @@ function revestir() {
   return {vinilo:mapa(relieve(h,.7),'Relieve de revestimientos',1),
           grano:mapa(orm,'Granulado de revestimientos',1)};
 }
+function cepillar() {
+  const h=new Float32Array(N*N);
+  let semilla=190793;
+  const azar=()=>((semilla=Math.imul(1664525,semilla)+1013904223>>>0)/4294967296);
+  // El pulido sigue la dirección longitudinal. La variación es pequeña
+  // para que los reflejos en el aluminio de las barras sigan siendo limpios.
+  for(let y=0,k=0;y<N;y++){
+    const linea=azar()*.45, fase=azar()*Math.PI*2;
+    for(let x=0;x<N;x++,k++)h[k]=linea*(.79+.18*Math.sin(x*6*Math.PI/N+fase))+.15*azar();
+  }
+  return mapa(relieve(h,.84),'Acabado del acero');
+}
 function gotas() {
   const h=new Float32Array(N*N),alpha=new Uint8Array(N*N*4);
   let seed=918273;
@@ -77,7 +89,7 @@ function gotas() {
 let compartidas=null, usos=0;
 function texturas() {
   usos++;
-  return compartidas??={tejido:tejer(),...gotas(),...revestir()};
+  return compartidas??={tejido:tejer(),acero:cepillar(),...gotas(),...revestir()};
 }
 function soltar() {
   if(--usos===0) {
@@ -91,7 +103,8 @@ function soltar() {
 export function coordenadas(b,g,pieza) {
   const cristal=g.clase==='vidrio';
   const tela=g.clase==='tapizado', butaca=tela&&pieza.startsWith('butaca-');
-  if(!cristal&&!tela)return;
+  const metal=g.clase==='metal';
+  if(!cristal&&!tela&&!metal)return;
   const p=g.pos, uv=new Float32Array(p.length/3*2);
   const frente=cristal ? new Float32Array(uv.length) : null;
   for(let j=0,k=0;j<p.length;j+=3,k+=2) {
@@ -115,6 +128,9 @@ export function coordenadas(b,g,pieza) {
       uv[k+1]=(vertical?z:y)/.56;
     }
   }
+  // El generador de tangentes del material metálico de WebGPU requiere
+  // la coordenada primaria. Sólo las superficies tapizadas reservan UV0
+  // para la paleta de color.
   b.setAttribute(tela?'uv1':'uv',new T.BufferAttribute(uv,2));
   if(frente)b.setAttribute('uv1',new T.BufferAttribute(frente,2));
 }
@@ -194,6 +210,7 @@ export function acabados(root,mats,calidad) {
   mats.tapizado.normalMap=t.vinilo;mats.tapizado.normalScale.set(.204,.191);
   mats.tapizado.roughnessMap=t.grano;
   mats.tapizado.aoMap=t.grano;mats.tapizado.aoMapIntensity=.61;
+  mats.metal.normalMap=t.acero;mats.metal.normalScale.set(.164,.199);
   mats.vidrio.normalMap=t.normal;
   mats.vidrio.normalScale.set(.002,.002);
   let intensidad=0, lente, actual=null, agua, reflejo, noche=false;
@@ -219,8 +236,10 @@ export function acabados(root,mats,calidad) {
     if(!intensidad)return;
     if(!lente) {
       agua=barrido();
+      const normalMap=t.normal.clone(),alphaMap=t.densidad.clone();
+      normalMap.needsUpdate=alphaMap.needsUpdate=true;
       const material=new T.MeshStandardMaterial({color:0xb8ccdf,roughness:.073,map:agua.mapa,
-        normalMap:t.normal,normalScale:new T.Vector2(.511,.511),alphaMap:t.densidad,
+        normalMap,normalScale:new T.Vector2(.511,.511),alphaMap,
         transparent:true,depthWrite:false,envMapIntensity:1.75,side:T.BackSide});
       lente=new T.Mesh(vidrios,material);
       lente.name='Gotas en el cristal';lente.matrixAutoUpdate=false;
@@ -232,8 +251,17 @@ export function acabados(root,mats,calidad) {
     lente.matrixWorldNeedsUpdate=true;
   }
   return {
-    actualizar(lluvia,dt) {
+    actualizar(lluvia,dt,velocidad=0) {
       agua?.avanzar(dt);
+      if(lente && intensidad && actual && dt>0) {
+        // La película exterior permanece fija. Las gotas grandes se
+        // deslizan por gravedad y el aire las arrastra hacia la cola.
+        const {normalMap,alphaMap}=lente.material;
+        const v=velocidad*(actual.girado?-1:1);
+        normalMap.offset.x=(normalMap.offset.x+dt*Math.max(-.024,Math.min(.024,v*.00039)))%1;
+        normalMap.offset.y=(normalMap.offset.y+dt*.012)%1;
+        alphaMap.offset.copy(normalMap.offset);
+      }
       const objetivo=lluvia?1:0;
       if(intensidad===objetivo)return false;
       const paso=Math.max(.02,dt*(lluvia?1.82:.43));
@@ -264,7 +292,7 @@ export function acabados(root,mats,calidad) {
     },
     cerrar(){agua?.cerrar();},
     liberar() {
-      if(lente){lente.removeFromParent();lente.material.dispose();}
+      if(lente){lente.removeFromParent();lente.material.alphaMap.dispose();lente.material.normalMap.dispose();lente.material.dispose();}
       if(reflejo){reflejo.removeFromParent();reflejo.material.dispose();}
       agua?.mapa.dispose();
       soltar();

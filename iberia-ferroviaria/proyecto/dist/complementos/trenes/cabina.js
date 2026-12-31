@@ -22,7 +22,7 @@ export function vistasInteriores(coches,nivel) {
       if(nivel)Object.assign(datos,pasillo(c,v,nivel,punto));
       if(v.id==='cabina' && nivel) {
         const cristal=nivel.mallas[c.v.id].find(g=>g.clase==='vidrio');
-        datos.viaje=c.viaje??=vistaDeViaje(v,cristal,punto);
+        datos.viaje=c.viaje??=vistaDeViaje(v,cristal,punto,c.v.pupitre);
       }
       vistas.set(id,datos);
       fondo.set(id,ext);
@@ -183,7 +183,7 @@ function cuadro(ctx, {velocidad, puertas, minuto, destino, linea, modelo, vmax, 
 export function montarCabinas(root,coches,op) {
   const extremos=coches.filter(c=>(c.delante||c.detras) && c.v.pupitre);
   const marcos=new Map();
-  let junta;
+  let junta,tinta;
   let textoLinea=op.linea, textoDestino=op.destino, ultimaClave='', panel, ctx, mapa, material;
   function iniciar() {
     if(panel || !extremos.length)return;
@@ -201,6 +201,9 @@ export function montarCabinas(root,coches,op) {
       const m=new T.Mesh(g,material);
       m.name='Instrumentos';m.matrixAutoUpdate=false;m.visible=false;
       if(op.calidad>0) {
+        tinta??=tintaCabina(op.ficha);
+        const rotulos=new T.Mesh(leyendas(p,c.detras),tinta);
+        rotulos.name='Leyendas de cabina';m.add(rotulos);
         if(!marcos.has(c.v))marcos.set(c.v,marco(c.v,op.m.niveles.cerca));
         const geometria=marcos.get(c.v);
         if(geometria) {
@@ -238,10 +241,123 @@ export function montarCabinas(root,coches,op) {
     },
     liberar() {
       if(!panel)return;
-      for(const c of extremos) {c.instrumentos.removeFromParent();c.instrumentos.geometry.dispose();}
+      for(const c of extremos) {
+        c.instrumentos.getObjectByName('Leyendas de cabina')?.geometry.dispose();
+        c.instrumentos.removeFromParent();c.instrumentos.geometry.dispose();
+      }
+      tinta?.map.dispose();tinta?.dispose();
       for(const g of marcos.values())g?.dispose();
       marcos.clear();junta?.dispose();
       mapa.dispose();material.dispose();
     }
   };
+}
+
+// Serigrafía de los pulsadores, placas de identificación y regletas.
+// Las cotas coinciden con el perfil del pupitre de _interior.cabina().
+function tintaCabina(ficha) {
+  const panel=document.createElement('canvas');
+  panel.width=768;panel.height=512;
+  const g=panel.getContext('2d');
+  const clasica=['s440','s446','s450','r592','s2400','s3600'].includes(ficha.id);
+  const fondo=clasica?'#353f3d':'#151c25';
+  const letras=clasica?'#f4e3bf':'#f2f4f6';
+  const borde=ficha.mercancias?'#efac4b':clasica?'#9ac2a3':'#73b5d3';
+  const placa=(x,y,w,h,t,fs)=>{
+    g.fillStyle='#849095';g.fillRect(x,y,w,h);
+    g.fillStyle=fondo;g.fillRect(x+2,y+2,w-4,h-4);
+    g.fillStyle=borde;g.fillRect(x+5,y+5,7,h-10);
+    g.fillStyle=letras;g.font='600 '+fs+'px Arial,sans-serif';
+    g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+w*.51,y+h*.535,w-29);
+  };
+  const id=ficha.nombre.split('·')[0].trim();
+  for(let i=0;i<2;i++) {
+    placa(2,328+i*43,764,37,id.toUpperCase()+'     /     CABINA '+(i?'B':'A'),24);
+    placa(2+i*384,428,372,59,i?'AUXILIARES':'ILUMINACIÓN',31);
+  }
+  // Cuatro hileras de tres teclas por banco. Formas en trazo ancho para
+  // que cada dibujo conserve su silueta al acercar el encuadre.
+  for(let j=0;j<4;j++)for(let k=0;k<6;k++){
+    const i=k%3, tono=(j+i*3)%6;
+    g.save();g.translate(63+k*126,40+j*80);
+    g.strokeStyle=g.fillStyle=tono===2||tono===4?'#232833':'#f0f3f4';
+    g.lineWidth=5;g.lineJoin=g.lineCap='round';
+    const linea=(...v)=>{
+      g.beginPath();g.moveTo(v[0],v[1]);
+      for(let n=2;n<v.length;n+=2)g.lineTo(v[n],v[n+1]);g.stroke();
+    };
+    const arco=(x,y,r,a=0,b=2*Math.PI)=>{
+      g.beginPath();g.arc(x,y,r,a,b);g.stroke();
+    };
+    switch((j*6+k)%12) {
+      case 0:clara();
+        break;
+      case 1:
+        arco(0,0,21,-1.05,4.19);linea(0,-26,0,0);break;
+      case 2:
+        linea(-24,-9,-10,-9,4,-21,4,21,-10,9,-24,9,-24,-9);
+        arco(6,0,15,-.98,.98);arco(6,0,25,-.98,.98);break;
+      case 3: {
+        const d=j>1?-1:1;
+        for(const s of [-1,1]){
+          linea(s*4,-21,s*4,21);linea(s*11,0,s*31,0);
+          const x=s*(d>0?31:11);linea(x-s*d*8,-7,x,0,x-s*d*8,7);
+        }
+        break;
+      }
+      case 4:
+        linea(-27,9,-17,-18,17,-18,27,9,-27,9);linea(-9,20,16,-7);break;
+      case 5:
+        arco(0,0,6);for(let n=0;n<3;n++){arco(0,-15,8);g.rotate(2*Math.PI/3);}break;
+      case 6:
+        g.strokeRect(-22,-17,44,34);linea(-15,8,-4,-1,6,6,15,-9);break;
+      case 7:
+        linea(-26,12,24,12,19,-2);arco(0,2,20,Math.PI,Math.PI*2);break;
+      case 8:
+        arco(-13,10,9);arco(13,10,9);linea(-22,8,0,-18,22,8);break;
+      case 9:
+        linea(-27,-17,27,-17);linea(-23,19,16,19,0,-2,-16,19);linea(0,-2,0,-17);break;
+      case 10:
+        arco(0,0,23);linea(0,-14,0,1,13,9);break;
+      default:
+        linea(0,-23,25,19,-25,19,0,-23);linea(0,-6,0,4);g.fillRect(-3,10,6,5);
+    }
+    function clara(){
+      arco(1,0,19,-Math.PI/2,Math.PI/2);linea(1,-19,1,19);
+      for(const q of [-1,0,1])linea(-24,q*12,-8,q*12);
+    }
+    g.restore();
+  }
+  const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=4;map.name='Serigrafía del puesto';
+  return new T.MeshBasicMaterial({map,alphaTest:.28,color:0xdfdfdf,toneMapped:false});
+}
+
+function leyendas(p,cola) {
+  const pos=[],uv=[],ind=[];
+  const poner=(x,y,z,w,h,giro,u,v,a,b)=>{
+    const k=pos.length/3,cos=Math.cos(giro),sin=Math.sin(giro);
+    for(const [i,j] of [[0,0],[1,0],[1,1],[0,1]]) {
+      const t=(.5-j)*h;
+      pos.push(x+(i-.5)*w,y+t*cos,z+t*sin);
+      uv.push((u+1+(a-2)*i)/768,1-(v+1+(b-2)*j)/512);
+    }
+    ind.push(k,k+2,k+1,k,k+3,k+2);
+  };
+  for(const s of [-1,1]) {
+    const xx=p.x+s*(p.ancho*.5+.105);
+    const lado=s>0?1:0;
+    for(let j=0;j<4;j++)for(let i=0;i<3;i++) {
+      poner(xx+(i-1)*.039,p.y+.0529-.041*j,p.z-.0106+.014*j,
+        .0201,.016,-19*Math.PI/180,(i+lado*3)*126+23,j*80,80,80);
+    }
+    poner(p.x+s*.185,p.y-.102,p.z+.332,.227,.034,-Math.PI/2,
+      2+lado*384,428,372,59);
+  }
+  poner(p.x,p.y+p.alto/2+.033,p.z+.0193,.414,.0192,0,2,328+(cola?43:0),764,37);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setIndex(ind);g.computeBoundingSphere();
+  return g;
 }

@@ -1,40 +1,40 @@
 # Medidas de las composiciones 3D
 
-Se incluyen 27 modelos y 2 variantes de capacidad. Las plazas corresponden a asientos físicos. En mercancías se indican unidades equivalentes a un contenedor de veinte pies (TEU). El ancho de vía está en milímetros y las demás longitudes en metros.
+Se incluyen 27 modelos y 2 variantes de capacidad. La capacidad cuenta los asientos físicos. Las plazas de pie adicionales siguen la configuración de la partida en [Aforos](../../../docs/AFOROS-8.md). En mercancías se indican unidades equivalentes a un contenedor de veinte pies (TEU). El ancho de vía está en milímetros y las demás longitudes en metros.
 
 La columna de cotejos cuenta dimensiones con valor de referencia documentado. El resto de las medidas describe la geometría del juego y puede diferir del material real. Una diferencia de cero indica ajuste a la dimensión nominal, sin medir el error del perfil completo.
 
-| Clave | Modelo | Cajas | Longitud | Vía | Ejes | Capacidad | Cotejos |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `av2030` | AV 2030 · Concepto | 8 | 200 | 1435 | 32 | 500 | 0 |
-| `iryo` | ETR 1000 · iryo | 8 | 202 | 1435 | 32 | 481 | 3 |
-| `ouigo` | TGV Duplex · OUIGO | 10 | 200,19 | 1435 | 26 | 509 | 7 |
-| `r465` | Serie 465 · Civia | 5 | 98,05 | 1668 | 12 | 277 | 4 |
-| `r592` | Serie 592 · Camello | 3 | 70,214 | 1668 | 12 | 220 | 3 |
-| `r599` | Serie 599 · Media Distancia | 3 | 75,93 | 1668 | 12 | 187 | 1 |
-| `s100` | Serie 100 · AVE | 10 | 200,15 | 1435 | 26 | 329 | 7 |
-| `s103` | Serie 103 · Velaro E | 8 | 200,32 | 1435 | 32 | 404 | 5 |
-| `s104` | Serie 104 · Avant | 4 | 107,1 | 1435 | 16 | 320 | 3 |
-| `s106` | Serie 106 · Talgo Avril | 14 | 201,8 | 1435 | 21 | 521 | 3 |
-| `s106avlo` | Serie 106 · Talgo Avril | 14 | 201,8 | 1435 | 21 | 581 | 3 |
-| `s106v` | Serie 106 · Talgo Avril | 14 | 201,8 | 1435 | 21 | 507 | 3 |
-| `s112` | Serie 112 · Talgo 350 | 14 | 200,244 | 1435 | 21 | 365 | 4 |
-| `s114` | Serie 114 · Avant | 4 | 107,9 | 1435 | 16 | 312 | 3 |
-| `s120` | Serie 120 · CAF | 4 | 106,96 | 1435 | 16 | 352 | 3 |
-| `s130` | Serie 130 · Talgo 250 | 13 | 180 | 1668 | 20 | 299 | 4 |
-| `s2400` | Serie 2400 · Apolo | 3 | 51,246 | 1000 | 12 | 101 | 3 |
-| `s253` | Serie 253 · TRAXX F140 DC con portacontenedores | 13 | 255,78 | 1668 | 52 | 36 TEU | 3 |
-| `s2700` | Serie 2700 · Vía métrica | 2 | 35 | 1000 | 8 | 90 | 3 |
-| `s333` | Serie 333.3 · Prima diésel con portacontenedores | 13 | 259,21 | 1668 | 54 | 36 TEU | 3 |
-| `s334` | Serie 334 · Locomotora diésel y Talgo | 14 | 190,46 | 1668 | 18 | 290 | 2 |
-| `s3600` | Serie 3600 · Eléctrica de vía métrica | 2 | 34,8 | 1000 | 8 | 99 | 0 |
-| `s440` | Serie 440R · Regional | 3 | 80,164 | 1668 | 12 | 244 | 3 |
-| `s446` | Serie 446 · Cercanías | 3 | 75,993 | 1668 | 12 | 240 | 4 |
-| `s449` | Serie 449 · Media Distancia | 5 | 98,06 | 1668 | 12 | 263 | 3 |
-| `s450` | Serie 450 · Dos pisos | 6 | 159,4 | 1668 | 24 | 1008 | 6 |
-| `s452` | Serie 452 · Gran capacidad | 6 | 100 | 1668 | 14 | 250 | 1 |
-| `s594` | Serie 594 · Tren Regional Diésel | 2 | 47,348 | 1668 | 8 | 126 | 3 |
-| `s730` | Serie 730 · Talgo 250 Dual | 13 | 186 | 1668 | 22 | 265 | 4 |
+| Clave | Modelo | Cajas | Longitud | Vía | Ejes | Capacidad | De pie | Cotejos |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `av2030` | AV 2030 · Concepto | 8 | 200 | 1435 | 32 | 540 | — | 0 |
+| `iryo` | ETR 1000 · iryo | 8 | 202 | 1435 | 32 | 419 | — | 3 |
+| `ouigo` | TGV Duplex · OUIGO | 10 | 200,19 | 1435 | 26 | 509 | — | 7 |
+| `r465` | Serie 465 · Civia | 5 | 98,05 | 1668 | 12 | 277 | 720 | 4 |
+| `r592` | Serie 592 · Camello | 3 | 70,214 | 1668 | 12 | 220 | — | 3 |
+| `r599` | Serie 599 · Media Distancia | 3 | 75,93 | 1668 | 12 | 187 | — | 1 |
+| `s100` | Serie 100 · AVE | 10 | 200,15 | 1435 | 26 | 329 | — | 7 |
+| `s103` | Serie 103 · Velaro E | 8 | 200,32 | 1435 | 32 | 404 | — | 5 |
+| `s104` | Serie 104 · Avant | 4 | 107,1 | 1435 | 16 | 237 | — | 3 |
+| `s106` | Serie 106 · Talgo Avril | 14 | 201,8 | 1435 | 21 | 521 | — | 3 |
+| `s106avlo` | Serie 106 · Talgo Avril | 14 | 201,8 | 1435 | 21 | 581 | — | 3 |
+| `s106v` | Serie 106 · Talgo Avril | 14 | 201,8 | 1435 | 21 | 507 | — | 3 |
+| `s112` | Serie 112 · Talgo 350 | 14 | 200,244 | 1435 | 21 | 365 | — | 4 |
+| `s114` | Serie 114 · Avant | 4 | 107,9 | 1435 | 16 | 236 | — | 3 |
+| `s120` | Serie 120 · CAF | 4 | 106,96 | 1435 | 16 | 238 | — | 3 |
+| `s130` | Serie 130 · Talgo 250 | 13 | 180 | 1668 | 20 | 299 | — | 4 |
+| `s2400` | Serie 2400 · Apolo | 3 | 51,246 | 1000 | 12 | 101 | 249 | 3 |
+| `s253` | Serie 253 · TRAXX F140 DC con portacontenedores | 13 | 255,78 | 1668 | 52 | 36 TEU | — | 3 |
+| `s2700` | Serie 2700 · Vía métrica | 2 | 35 | 1000 | 8 | 90 | — | 3 |
+| `s333` | Serie 333.3 · Prima diésel con portacontenedores | 13 | 259,21 | 1668 | 54 | 36 TEU | — | 3 |
+| `s334` | Serie 334 · Locomotora diésel y Talgo | 14 | 190,46 | 1668 | 18 | 290 | — | 2 |
+| `s3600` | Serie 3600 · Eléctrica de vía métrica | 2 | 34,8 | 1000 | 8 | 99 | 145 | 0 |
+| `s440` | Serie 440R · Regional | 3 | 80,164 | 1668 | 12 | 244 | — | 3 |
+| `s446` | Serie 446 · Cercanías | 3 | 75,993 | 1668 | 12 | 240 | 519 | 4 |
+| `s449` | Serie 449 · Media Distancia | 5 | 98,06 | 1668 | 12 | 263 | — | 3 |
+| `s450` | Serie 450 · Dos pisos | 6 | 159,4 | 1668 | 24 | 1008 | 836 | 6 |
+| `s452` | Serie 452 · Gran capacidad | 6 | 100 | 1668 | 14 | 250 | 677 | 1 |
+| `s594` | Serie 594 · Tren Regional Diésel | 2 | 47,348 | 1668 | 8 | 126 | — | 3 |
+| `s730` | Serie 730 · Talgo 250 Dual | 13 | 186 | 1668 | 22 | 265 | — | 4 |
 
 ## Despiece y referencias
 
@@ -192,6 +192,7 @@ El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los p
 | --- | --- | --- | --- | --- | --- | --- |
 | cabeza | 27,158 × 2,92 × 4,101 | 0,896 | 5,447 × 2,679 · 24,056 × 2,679 | 8,527 × 0,907 · 25,461 × 0,907 | 22 | 6,552 |
 | panto | 25,603 × 2,92 × 4,101 | 0,896 | 3,102 × 2,679 · 22,501 × 2,679 | 1,559 × 0,907 · 24,042 × 0,907 | 24 | — |
+| cola | 27,158 × 2,92 × 4,101 | 0,896 | 5,447 × 2,679 · 24,056 × 2,679 | 8,527 × 0,907 · 25,461 × 0,907 | 22 | 6,552 |
 
 | Cota contrastada | Referencia | Modelo | Diferencia | Fuente |
 | --- | --- | --- | --- | --- |
@@ -263,6 +264,8 @@ El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los p
 | --- | --- | --- | --- | --- | --- | --- |
 | cabeza | 27,282 × 2,92 × 4,101 | 0,914 | 4,536 × 2,679 · 24,18 × 2,679 | 9,151 × 0,907 | 6 | 5,827 |
 | panto | 25,409 × 2,92 × 4,101 | 0,914 | 3,102 × 2,679 · 22,307 × 2,679 | 3,207 × 0,907 · 22,202 × 0,907 | 6 | — |
+| cola | 27,282 × 2,92 × 4,101 | 0,914 | 4,536 × 2,679 · 24,18 × 2,679 | 9,151 × 0,907 | 6 | 5,827 |
+| primera | 25,409 × 2,92 × 4,101 | 0,914 | 3,102 × 2,679 · 22,307 × 2,679 | 3,207 × 0,907 · 22,202 × 0,907 | 6 | — |
 
 | Cota contrastada | Referencia | Modelo | Diferencia | Fuente |
 | --- | --- | --- | --- | --- |

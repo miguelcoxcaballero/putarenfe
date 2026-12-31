@@ -328,8 +328,6 @@ def definir(id_):
     t=ficha(id_,nombre,vehiculos,formado,cot,1668,sep,articulo='Civia' if civia else None,
             alias=alias,notas=nota,referencias=[ref] if civia else [],extras=extras)
     t.cab.update(ejes=12,plazas=277 if civia else 187 if diesel else 263,vmax=120 if civia else 160)
-    if civia:
-        t.cab['de_pie']=720
     if not diesel:
         t.cab['tensiones']=['3 kV CC']
     libreas=('cercanias-antigua','cercanias-nueva','rodalies-antigua','lottu-antigua') if civia else ('regional-antigua','regional-nueva')

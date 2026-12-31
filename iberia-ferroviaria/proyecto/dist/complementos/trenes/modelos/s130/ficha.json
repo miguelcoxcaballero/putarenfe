@@ -970,7 +970,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 22493,
+    "cerca": 29645,
     "medio": 897,
     "lejano": 128
    }
@@ -1414,7 +1414,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 25730,
+    "cerca": 35802,
     "medio": 929,
     "lejano": 128
    }
@@ -1859,7 +1859,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 16303,
+    "cerca": 16739,
     "medio": 899,
     "lejano": 128
    }
@@ -2304,7 +2304,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 22178,
+    "cerca": 29038,
     "medio": 929,
     "lejano": 128
    }

@@ -793,7 +793,7 @@
    },
    "plazas": 49,
    "triangulos": {
-    "cerca": 58960,
+    "cerca": 61704,
     "medio": 3304,
     "lejano": 366
    }
@@ -1551,7 +1551,7 @@
    },
    "plazas": 50,
    "triangulos": {
-    "cerca": 59172,
+    "cerca": 61972,
     "medio": 3304,
     "lejano": 366
    }
@@ -1923,5 +1923,6 @@
   1280
  ],
  "largo_total": 34.8,
- "exactitud": []
+ "exactitud": [],
+ "de_pie": 145
 }

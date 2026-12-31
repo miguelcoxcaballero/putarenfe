@@ -322,6 +322,11 @@ class Vehiculo:
         return vestibulo(self, z0, z1, suelo, techo, **k)
 
 
+# Plazas de pie adicionales a las butacas. Misma configuración de juego
+# que dist/red/material.js, con procedencia en docs/AFOROS-8.md.
+DE_PIE = dict(r465=720, s446=519, s450=836, s452=677, s2400=249, s3600=145)
+
+
 class Tren:
     """Una serie completa: vehículos distintos, piezas compartidas y formación.
     `vehiculos` se declara entero al principio porque fija la lámina UV."""
@@ -332,6 +337,8 @@ class Tren:
         self.atlas = _atlas.Atlas(vehiculos)
         self.cab = dict(id=mid, nombre=nombre, alias=list(alias) or [mid], separacion=separacion,
                         formacion=formacion, libreas=list(libreas), fuentes=list(fuentes), notas=notas)
+        if mid in DE_PIE:
+            self.cab['de_pie'] = DE_PIE[mid]
         self.vehiculos, self.piezas = {}, {}
         self.informe, self.reales = {}, list(reales)
 

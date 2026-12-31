@@ -22,7 +22,7 @@ import exportar
 from _malla import Malla
 from _interior import _asiento,paso_sala
 from fabricar import validar,actualizar
-from taller import Tren
+from taller import Tren,DE_PIE
 
 
 def leer_grupos(datos):
@@ -105,6 +105,8 @@ def retapizar(origen,destino,serie):
     ficha=json.loads((base/'ficha.json').read_text(encoding='utf8'))
     if ficha.get('mercancias'):
         return
+    if serie in DE_PIE:
+        ficha['de_pie']=DE_PIE[serie]
     original=(base/'cerca.malla').read_bytes()
     cabecera,grupos=leer_grupos(original)
     assert cabecera['modelo']==serie and cabecera['nivel']=='cerca'

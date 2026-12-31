@@ -865,7 +865,7 @@
    },
    "plazas": 80,
    "triangulos": {
-    "cerca": 73357,
+    "cerca": 77837,
     "medio": 3862,
     "lejano": 394
    }
@@ -1434,7 +1434,7 @@
    ],
    "plazas": 80,
    "triangulos": {
-    "cerca": 61862,
+    "cerca": 66342,
     "medio": 3080,
     "lejano": 244
    }
@@ -1847,5 +1847,6 @@
    "diferencia": 0.0,
    "fuente": "https://www.renfe.com/es/es/cercanias/cercanias-madrid/rodajes/unidad-446"
   }
- ]
+ ],
+ "de_pie": 519
 }

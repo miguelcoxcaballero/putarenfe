@@ -61,7 +61,7 @@ def revisar(ficha, nivel):
                 raise ValueError(f'{nombre} diferencia excesiva en {dato["que"]}')
         capacidad = f'{f["teu"]} TEU' if f.get('mercancias') else f'{plazas}'
         salidas.append([f'`{nombre}`', f['nombre'], len(f['formacion']), numero(largo),
-                        f['ancho_via'], ejes, capacidad, len(f.get('exactitud', ()))])
+                        f['ancho_via'], ejes, capacidad, f.get('de_pie', '—'), len(f.get('exactitud', ()))])
     return salidas
 
 
@@ -113,7 +113,9 @@ def inventario(raiz):
     contenido = [
         '# Medidas de las composiciones 3D', '',
         f'Se incluyen {total} modelos y {len(globales)-total} variantes de capacidad. '
-        'Las plazas corresponden a asientos físicos. En mercancías se indican unidades '
+        'La capacidad cuenta los asientos físicos. Las plazas de pie adicionales siguen '
+        'la configuración de la partida en [Aforos](../../../docs/AFOROS-8.md). '
+        'En mercancías se indican unidades '
         'equivalentes a un contenedor de veinte pies (TEU). El ancho de vía está en '
         'milímetros y las demás longitudes en metros.', '',
         'La columna de cotejos cuenta dimensiones con valor de referencia documentado. '
@@ -121,7 +123,7 @@ def inventario(raiz):
         'material real. Una diferencia de cero indica ajuste a la dimensión nominal, '
         'sin medir el error del perfil completo.', '',
     ]
-    tabla(contenido, ['Clave', 'Modelo', 'Cajas', 'Longitud', 'Vía', 'Ejes', 'Capacidad', 'Cotejos'], globales)
+    tabla(contenido, ['Clave', 'Modelo', 'Cajas', 'Longitud', 'Vía', 'Ejes', 'Capacidad', 'De pie', 'Cotejos'], globales)
     contenido += [
         '## Despiece y referencias', '',
         'Cada tipo de caja aparece una vez. Los ejes de bogies y de puertas se miden desde '

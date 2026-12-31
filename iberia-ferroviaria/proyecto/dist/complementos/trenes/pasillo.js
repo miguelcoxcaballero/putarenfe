@@ -185,3 +185,66 @@ export function entradas(coches,lado,nivel) {
   }
   return puertas.sort((a,b)=>a.z-b.z);
 }
+
+// El aforo de Cercanías incluye a quienes viajan de pie. Mantener el
+// recuento separado del número de figuras permite representar hora punta
+// sin introducir centenares de esqueletos superpuestos en el mismo coche.
+export function reparto(ficha,plazas,ocupacion) {
+  const dePie=ficha.de_pie&&ficha.plazas?Math.round(plazas*ficha.de_pie/ficha.plazas):0;
+  const capacidad=plazas+dePie;
+  const viajeros=Math.round(capacidad*Math.min(1,Math.max(0,ocupacion||0)));
+  const enPie=Math.max(viajeros-plazas,Math.min(dePie,Math.floor(viajeros*.095)));
+  return {plazas,dePie,capacidad,viajeros,sentados:viajeros-enPie,enPie};
+}
+
+const espacios=new WeakMap();
+
+// El viajero se apoya en una superficie horizontal con altura libre
+// suficiente. Comprobamos la vertical bajo los dos pies para no colocarlo
+// en peldaños, papeleras o cambios de cota de los coches accesibles.
+function estudiarEspacios(c,nivel) {
+  const v=c.v;
+  if(espacios.has(v))return espacios.get(v);
+  const puestos=[];
+  espacios.set(v,puestos);
+  const suelo=nivel.mallas[v.id].find(g=>g.clase==='tapizado');
+  if(!suelo)return puestos;
+  function colocar(x,z,centro,plataforma) {
+    const piso=(a,b)=>centro-corte(suelo,1,a,b,centro,-1);
+    const y=piso(x,z);
+    if(!(centro-y>.59 && centro-y<1.368))return;
+    if(Math.abs(y-piso(x-.117,z-.094))>.06 || Math.abs(y-piso(x+.117,z+.094))>.06)return;
+    const h=corte(suelo,1,x,z,centro)+centro-y;
+    if(!Number.isFinite(h)||h<1.762)return;
+    for(const p of puestos) {
+      if(Math.abs(y-p.y)<1.76 && Math.hypot(z-p.z,x-p.x)<.501)return;
+    }
+    puestos.push({x,y:y+.008,z,h,plataforma});
+  }
+  for(const p of v.puertas) {
+    const margen=p.ancho/2+.116;
+    const ix=v.ancho*.5-.513;
+    const xs=ix>.915?[.403,ix]:[.412];
+    for(const a of [-1,1])for(const x of xs)for(const dz of [-margen*.759,0,margen*.759]) {
+      // Dejar libre el paso de subida y bajada por el centro de la hoja.
+      if(!dz&&x>.53)continue;
+      colocar(a*x,p.z+dz,p.y0+1.062,true);
+    }
+  }
+  for(const s of v.interiores||[])if(s.id==='salon'||s.id==='superior') {
+    const camino=pasillo(c,s,nivel,q=>q);
+    if(!camino)continue;
+    const [x,y,a]=camino.ojo, b=camino.ruta.at(-1).ojo[2];
+    const n=Math.floor((b-a)/1.205);
+    for(let i=0;i<n;i++)colocar(x,a+(i+.5)*(b-a)/n,y-.413,false);
+  }
+  return puestos;
+}
+
+// Una misma caja puede estar girada o repetirse en un acople múltiple.
+export function espaciosDePie(coches,nivel) {
+  if(!nivel)return [];
+  return coches.flatMap(c=>estudiarEspacios(c,nivel).map(p=>({
+    ...p,coche:c,x:c.girado?-p.x:p.x,z:c.girado?c.z1-p.z:c.z0+p.z,
+  })));
+}

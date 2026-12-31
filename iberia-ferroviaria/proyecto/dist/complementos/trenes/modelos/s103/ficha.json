@@ -565,7 +565,7 @@
     "giro": -19.0
    },
    "triangulos": {
-    "cerca": 62171,
+    "cerca": 74650,
     "medio": 3685,
     "lejano": 629
    }
@@ -1041,7 +1041,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 57334,
+    "cerca": 78492,
     "medio": 2322,
     "lejano": 335
    }
@@ -1517,7 +1517,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 58797,
+    "cerca": 80109,
     "medio": 2522,
     "lejano": 359
    }
@@ -2022,7 +2022,7 @@
     "giro": -19.0
    },
    "triangulos": {
-    "cerca": 67629,
+    "cerca": 85074,
     "medio": 3685,
     "lejano": 629
    }
@@ -2499,7 +2499,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 51502,
+    "cerca": 67404,
     "medio": 2322,
     "lejano": 335
    }
@@ -2976,7 +2976,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 52641,
+    "cerca": 68405,
     "medio": 2522,
     "lejano": 359
    }
@@ -3453,7 +3453,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 35122,
+    "cerca": 35840,
     "medio": 2294,
     "lejano": 335
    }

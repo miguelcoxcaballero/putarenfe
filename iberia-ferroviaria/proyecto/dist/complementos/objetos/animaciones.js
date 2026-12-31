@@ -215,7 +215,7 @@ const puerta={
   tick(s,e,cab){
     const q=s.est,d=datosDe(s,cab),hay=cerca(s,e.gente,{ancho:(d.ancho||2)*.5+.5,fondo:2.1});
     q.sigue=hay?1.4:Math.max(0,(q.sigue||0)-e.dt);
-    const antes=q.a||0;q.a=hacia(antes,q.sigue>0?1:0,e.dt/(q.sigue>0?1.1:1.9));
+    const antes=q.a||0;q.a=e.dt?hacia(antes,q.sigue>0?1:0,e.dt/(q.sigue>0?1.1:1.9)):Number(hay);
     return antes!==q.a;
   }
 };
@@ -231,7 +231,7 @@ const torno={
     const q=s.est,hay=cerca(s,e.gente,{ancho:.55,fondo:1.25});
     if(!e.gente?.length){q.azar=(q.azar??s.azar*30)-e.dt;if(q.azar<0){q.sigue=1.5;q.azar=14+Math.random()*40}}
     if(hay)q.sigue=1.1;else q.sigue=Math.max(0,(q.sigue||0)-e.dt);
-    const antes=q.a||0,v=q.vuelta||0;q.a=hacia(antes,q.sigue>0?1:0,e.dt/.45);
+    const antes=q.a||0,v=q.vuelta||0;q.a=e.dt?hacia(antes,q.sigue>0?1:0,e.dt/.45):Number(hay);
     q.vuelta=Math.floor(v)+(q.sigue>0||v%1>0?Math.min(1,v%1+e.dt/.9):0);
     return antes!==q.a||v!==q.vuelta;
   }

@@ -14,11 +14,11 @@ import {familyOf, newLook} from '../../estaciones/liveries.js';
 import {leerMalla, unir} from './malla.js';
 import {montarCabinas, vistasInteriores} from './cabina.js';
 import {montarIndicadores} from './teleindicador.js';
-import {montarPaneles} from './paneles.js';
+import {montarPaneles,montarDirectorio,numerar} from './paneles.js';
 import {montarInformacion, ventanillas} from './salon.js';
 import {acabados, coordenadas} from './superficies.js';
 import {Trazado} from './trazado.js';
-import {entradas} from './pasillo.js';
+import {entradas,reparto} from './pasillo.js';
 
 // Modelos bajo demanda. El paquete puede residir en la web del juego o en
 // un segundo origen (manual de instalación en tools/trenes3d).
@@ -324,10 +324,17 @@ class Composicion {
     if (f.mercancias) this.cargarContenedores(op.carga ?? 1, false);
     this.indicadores = montarIndicadores(this.grupo,this.coches,op);
     this.paneles = montarPaneles(this.grupo,this.coches,op);
+    this.directorio = montarDirectorio(this.grupo,this.coches,op,()=>this.asientos());
     this.cabinas = montarCabinas(this.grupo,this.coches,op);
     this.informacion = montarInformacion(this.grupo,op);
     this.segundos=0;
     this.ocupacion=Math.max(0,Math.min(1,Number(op.ocupacion)||0));
+    this.servicio=op.servicio??(this.ocupacion>0);
+    this.estado.invertido=this.reversible&&!!op.cabinaCola;
+    const nominal=op.ficha;
+    this.plazas=m.niveles.cerca?this.coches.reduce((s,c)=>s+m.niveles.cerca.vehiculos[c.v.id].instancias
+      .filter(j=>j.pieza?.startsWith('butaca-')).length,0):
+      Math.round((nominal.plazas||0)*this.coches.length/nominal.formacion.length);
     if (op.nivel === 'cerca') this.cabinas.iniciar();
     this.niveles = op.niveles.filter(n => m.niveles[n]);
     this.vigia();
@@ -417,10 +424,11 @@ class Composicion {
 
   asientos() {
     if (!this.m.niveles.cerca) return [];
-    return this.coches.flatMap((c,i) => this.m.niveles.cerca.vehiculos[c.v.id].instancias
+    this.butacas??=numerar(this.coches.flatMap((c,i) => this.m.niveles.cerca.vehiculos[c.v.id].instancias
       .filter(j=>j.pieza?.startsWith('butaca-'))
       .map(j=>({coche:i+1,x:c.girado?-j.x:j.x,y:j.y+.46,z:c.girado?c.z1-j.z:c.z0+j.z,
-                giro:((j.giro||0)+(c.girado?180:0))%360})));
+                giro:((j.giro||0)+(c.girado?180:0))%360}))));
+    return this.butacas.map(p=>({...p}));
   }
   vistasInteriores() {
     if(!this.niveles.includes('cerca'))return [];
@@ -428,15 +436,19 @@ class Composicion {
       ...ventanillas(this.coches,this.asientos(),this.m.niveles.cerca)];
     return this.vistas.map(v=>({...v}));
   }
+  puesto() {
+    if(!this.servicio)return null;
+    return this.coches[this.estado.invertido?this.coches.length-1:0];
+  }
   poblar() {
-    if(this.ocupacion>0 && !this.cargaViajeros && this.niveles.includes('cerca')){
+    if((this.ocupacion>0||this.servicio) && !this.cargaViajeros && this.niveles.includes('cerca')){
       const asientos=this.asientos();
-      if(!asientos.length)return;
+      if(!asientos.length&&!this.servicio)return;
       this.cargaViajeros=import('./viajeros.js').then(m=>this.libre?null:m.sentar(this.grupo,asientos,this.op,this.coches))
         .then(v=>{
           if(this.libre || !v){v?.liberar();return}
           this.viajeros=v;
-          v.mostrar(this.ojo,this.segundos,this.ocupacion,true,this.encuadre);
+          v.mostrar(this.ojo,this.segundos,this.ocupacion,true,this.encuadre,this.puesto());
           this.op.look?.invalidate?.();
         }).catch(e=>console.warn('Viajeros del tren:',e.message));
     }
@@ -492,19 +504,24 @@ class Composicion {
     const local = new T.Vector3().setFromMatrixPosition(camara.matrixWorld).applyMatrix4(new T.Matrix4().copy(this.grupo.matrixWorld).invert());
     const p = this.trazado.observador(local);
     const k = Math.tan(camara.fov * Math.PI / 360) / Math.max(1e-4,camara.zoom) / Math.tan(25 * Math.PI / 180), A = ALCANCE[this.calidad];
+    this.proyeccion=k;
     const cerca = this.niveles.includes('cerca');
     const encuadrado = cerca && this.comprobarEncuadre(camara,p);
     if (encuadrado) {
       this.informacion.acercar(this.encuadre.interior,p);
+      this.directorio?.acercar(this.encuadre.interior);
       this.acabados?.acercar(this.encuadre.interior);
     }
-    const cercaViajeros = this.ocupacion>0 && Math.hypot(p.x,p.y-2,Math.max(-p.z,p.z-this.largo,0))<21;
+    const puesto=this.puesto();
+    const verPuesto=puesto && Math.max(puesto.z0-p.z,p.z-puesto.z1)<21;
+    const cercaViajeros = (this.ocupacion>0||verPuesto) && Math.hypot(p.x,p.y-2,Math.max(-p.z,p.z-this.largo,0))<21;
     const movida = cercaViajeros ? !this.ojo || p.distanceToSquared(this.ojo)>.056 : !!this.ojo;
     if (movida) {
       this.ojo=cercaViajeros?p:null;
       if(cercaViajeros)this.poblar();
     }
-    this.viajeros?.mostrar(this.ojo,this.segundos,this.ocupacion,movida || encuadrado,this.encuadre);
+    this.viajeros?.mostrar(this.ojo,this.segundos,this.ocupacion,movida || encuadrado || this.ultimoPuesto!==puesto,this.encuadre,puesto);
+    this.ultimoPuesto=puesto;
     let cambia = encuadrado && !!this.encuadre.interior;
     if (cerca) this.cabinas.acercar(p);
     const n = this.coches.map(c => {
@@ -571,6 +588,23 @@ class Composicion {
     for (const o of this.lote(nivel, malla, sufijo)) o.setMatrixAt(o.count++, M);
   }
 
+  // El bogie opuesto de una misma caja puede quedar a más de veinte
+  // metros del observador aunque el inmediato esté en primer plano.
+  // No hace falta enviar arandelas y cabezas de perno al rasterizador
+  // si su proyección ya es de un píxel. Las ruedas siguen girando.
+  nivelRodaje(c,i) {
+    if(c.nivel!=='cerca' || !this.encuadre || !this.niveles.includes('medio') ||
+        !this.m.niveles.medio.mallas[i.pieza])return c.nivel;
+    const ojo=c.curva?c.ojo:this.encuadre.ojo;
+    const z=i.union || !c.girado?c.z0+(i.z||0):c.z1-(i.z||0);
+    const d=Math.hypot(ojo.x,ojo.y-.66,ojo.z-z)*this.proyeccion;
+    c.rodaje??=new Set();
+    const limite=(this.calidad===2?15.7:11.2)*(c.rodaje.has(i)?1.1:.945);
+    if(d<=limite){c.rodaje.add(i);return 'cerca';}
+    c.rodaje.delete(i);
+    return 'medio';
+  }
+
   // Rehace todas las matrices: son unas cien, cuesta menos que llevar la cuenta.
   recolocar() {
     if (this.libre) return;
@@ -599,6 +633,8 @@ class Composicion {
         c.instrumentos.matrixWorldNeedsUpdate = true;
       }
       this.informacion.colocar(c,caja);
+      this.directorio?.colocar(c,caja);
+      this.viajeros?.colocar(c,caja);
       if(this.acabados && this.encuadre?.interior===c)
         this.acabados.colocar(c,caja,()=>geometriasDe(this.m,c.nivel,c.v.id));
       this.paneles?.acercar(c);
@@ -629,7 +665,7 @@ class Composicion {
           this.trazado.apoyar(A);
           if (i.bogie || i.radio) A.scale(this.escala);
           if (i.radio) A.multiply(R.makeRotationX(e.giro / i.radio));
-          this.pon(c.nivel, i.pieza, A);
+          this.pon(i.bogie||i.radio?this.nivelRodaje(c,i):c.nivel, i.pieza, A);
           continue;
         }
         if (i.partes) {
@@ -673,12 +709,14 @@ class Composicion {
         } else A.multiplyMatrices(caja,i.M);
         if (i.radio) A.multiply(R.makeRotationX(sentido * e.giro / i.radio));
         if (i.rotor) A.multiply(R.makeRotationY(i.rotor * (e.ventilador || 0)));
-        this.pon(c.nivel, i.pieza, A);
+        this.pon(i.bogie||i.radio?this.nivelRodaje(c,i):c.nivel, i.pieza, A);
       }
     });
     for (const o of this.objetos.values()) {
       o.visible = o.count > 0;
       if (!o.count) continue;
+      o.instanceMatrix.clearUpdateRanges();
+      if(o.count<o.instanceMatrix.count*.6)o.instanceMatrix.addUpdateRange(0,o.count*16);
       o.instanceMatrix.needsUpdate = true;
       if (this.recalcular || o.userData.ultimo !== o.count) {
         o.computeBoundingSphere();
@@ -723,11 +761,15 @@ class Composicion {
   }
   // 'distancia' es el incremento firmado hacia +Z, en metros. Se separa
   // de la velocidad porque la escala de tiempo de la partida puede variar.
-  tick(dt, {velocidad, distancia = 0, minuto, camara, lluvia = false, trazado, proxima, llegada} = {}) {
+  tick(dt, {velocidad, distancia = 0, minuto, camara, lluvia = false, trazado, proxima, llegada, servicio, cabinaCola} = {}) {
     if (this.libre) return false;
     this.segundos+=Number.isFinite(dt)?Math.max(0,Math.min(.25,dt)):0;
     const e = this.estado;
     let cambio = false;
+    if(typeof servicio==='boolean')this.servicio=servicio;
+    if(this.reversible && typeof cabinaCola==='boolean' && e.invertido!==cabinaCola) {
+      e.invertido=cabinaCola;this.recalcular=true;cambio=true;
+    }
     if(proxima!==undefined) {
       e.proxima=String(proxima||'').replace(/\s+/g,' ').trim();
       e.llegada=Number.isFinite(llegada)?Math.floor(llegada):null;
@@ -750,7 +792,7 @@ class Composicion {
     const d = Number.isFinite(distancia) ? distancia : 0;
     const v = Number.isFinite(velocidad) ? velocidad : (s ? d / s : 0);
     if(this.intercambioPantos(s))cambio=true;
-    if(this.acabados?.actualizar(lluvia,s))cambio=true;
+    if(this.acabados?.actualizar(lluvia,s,v))cambio=true;
     if (lluvia || this.barrido) {
       const f = (this.barrido || 0) + s / (Math.abs(v) > 20 ? 1.48 : 2.45);
       this.barrido = !lluvia && f >= 1 ? 0 : f % 1;
@@ -762,7 +804,7 @@ class Composicion {
       // La velocidad mostrada sigue siendo la del instante seleccionado.
       if(Number.isFinite(velocidad))this.v=v;
     } else if (d || v || this.v || e.balanceo || e.cabeceo) {
-      this.avanzar(d, s, v);
+      this.avanzar(d, s, v, cabinaCola);
       return true;
     }
     if (cambio) this.recolocar();
@@ -772,10 +814,10 @@ class Composicion {
     }
     return cambio;
   }
-  avanzar(metros, segundos, velocidad) {
+  avanzar(metros, segundos, velocidad, cabinaCola) {
     const e = this.estado;
     const sentido=velocidad??metros;
-    if(this.reversible && Math.abs(sentido)>.002 && !!e.invertido!==(sentido>0)) {
+    if(typeof cabinaCola!=='boolean' && this.reversible && Math.abs(sentido)>.002 && !!e.invertido!==(sentido>0)) {
       e.invertido=sentido>0;
       this.recalcular=true;
     }
@@ -801,6 +843,7 @@ class Composicion {
     this.objetos.clear();
     this.indicadores.liberar();
     this.paneles?.liberar();
+    this.directorio?.liberar();
     this.cabinas.liberar();
     this.informacion.liberar();
     this.acabados?.liberar();
@@ -820,7 +863,7 @@ class Composicion {
   }
 }
 
-function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, ancho: anchoVia, destino, linea, tension, ocupacion, carga}) {
+function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, ancho: anchoVia, destino, linea, tension, ocupacion, carga, servicio, cabinaCola}) {
   const id = idDe(modelo, producto);
   if (!id) return null;
   const m = modeloDe(id);
@@ -832,7 +875,8 @@ function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, an
   const variante = m.ficha.variantes?.[clave];
   const ficha = variante ? {...m.ficha,...variante} : m.ficha;
   const formacion = formacionDe(ficha, coches);
-  return {m, ficha, librea, calidad, anchoVia, tension, linea, destino, fecha, ocupacion, carga, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
+  return {m, ficha, librea, calidad, anchoVia, tension, linea, destino, fecha, ocupacion, carga, servicio, cabinaCola,
+    ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
 }
 
 // Sincrónico: devuelve el tren si todo está ya en memoria; si no, null.
@@ -864,18 +908,20 @@ export function crearTren(opciones) {
     rotular: (linea,destino) => {
       c.indicadores.rotular(linea,destino);
       c.paneles?.rotular(linea,destino);
+      c.directorio?.rotular(linea,destino);
       c.cabinas.rotular(linea,destino);
       c.cabinas.actualizar(c.estado,c.v);
       c.informacion.rotular(linea,destino);
       c.informacion.actualizar(c.estado,c.v);
     },
     asientos: () => c.asientos(),
+    aforo: () => reparto(p.ficha,c.plazas,c.ocupacion),
     cargarContenedores: fraccion => c.cargarContenedores(fraccion),
     ocupacion: valor => {
       if(Number.isFinite(valor)){
         c.ocupacion=Math.max(0,Math.min(1,valor));
         if(c.ojo)c.poblar();
-        c.viajeros?.mostrar(c.ojo,c.segundos,c.ocupacion,true,c.encuadre);
+        c.viajeros?.mostrar(c.ojo,c.segundos,c.ocupacion,true,c.encuadre,c.puesto());
       }
       return c.ocupacion;
     },

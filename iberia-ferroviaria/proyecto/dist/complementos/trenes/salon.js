@@ -55,7 +55,7 @@ export function corte(grupo,eje,a,z,origen,signo=1) {
 
 // Encuadre de marcha. Evitar el montante central de las lunas partidas y
 // mantener una distancia de seguridad a la luna aunque sea muy inclinada.
-export function vistaDeViaje(v,cristal,punto) {
+export function vistaDeViaje(v,cristal,punto,pupitre) {
   const [x0,y0,z0]=v.ojo;
   let mejor=-Infinity, elegida;
   const abertura=(x,y)=>corte(cristal,2,x,y,z0,-1);
@@ -71,8 +71,16 @@ export function vistaDeViaje(v,cristal,punto) {
     if(valor<=mejor)continue;
     mejor=valor;
     const largo=z0>2.67;
-    const z=largo?z0+.045:z0-Math.min(.083,Math.max(0,d-.44));
-    elegida={ojo:punto([x,y,z]),mira:punto([x*.83,y-(largo?.903:.682),z-6.121]),fov:largo?66:61};
+    const z=z0+(largo?.045:.032),fov=largo?66:65;
+    // En las cabinas cortas debe poder leerse el velocímetro sin perder
+    // el horizonte. Proyectar el centro del pupitre al 80 % de la altura.
+    let descenso=.903;
+    if(!largo && pupitre) {
+      const alfa=Math.atan2(y-pupitre.y,z-pupitre.z);
+      const inclinacion=alfa-Math.atan(.6*Math.tan(fov*Math.PI/360));
+      descenso=6.121*Math.tan(Math.max(.10,Math.min(.194,inclinacion)));
+    }
+    elegida={ojo:punto([x,y,z]),mira:punto([x*.83,y-descenso,z-6.121]),fov};
   }
   return elegida;
 }
@@ -116,8 +124,9 @@ export function ventanillas(coches,asientos,nivel) {
       const clave=plaza.coche+'/'+piso;
       const ordinal=(ordinales.get(clave)||0)+1;
       ordinales.set(clave,ordinal);
-      const nombre=['Coche '+plaza.coche,piso,'Ventana '+ordinal].filter(Boolean).join(' · ');
-      disponibles.push({ojo:[x,y,z],mira:[x+s*4,y-.461,z+dir*3.28],coche:plaza.coche,piso,nombre});
+      const nombre=['Coche '+plaza.coche,piso,plaza.plaza?'Plaza '+plaza.plaza:'Ventana '+ordinal].filter(Boolean).join(' · ');
+      disponibles.push({ojo:[x,y,z],mira:[x+s*4,y-.461,z+dir*3.28],coche:plaza.coche,piso,nombre,
+        fila:plaza.fila,letra:plaza.letra,plaza:plaza.plaza});
     }
     if(!disponibles.length)continue;
     const {ojo,mira}=disponibles[indiceAsiento];
@@ -162,29 +171,49 @@ function escribir(ctx,{linea,destino,producto,velocidad,minuto,serie,familia,pue
   letra(aviso,744,145,35,puertas?'#ffcd75':'#d7eaf3',proxima?201:457,'right');
 }
 
-// Un solo monitor por observador. Se reutiliza al cambiar de coche y la
-// textura sólo se repinta cuando cambia lo que se lee en ella.
+// Los monitores del coche comparten una textura y se leen desde ambos
+// extremos. La pantalla se repinta sólo cuando cambia el contenido.
 export function montarInformacion(root,op) {
   const familia=op.librea.split('-')[0];
   const serie=String(op.m.ficha.nombre||op.modelo).split('·')[0].trim();
   const producto=recortar(op.producto);
   let linea=recortar(op.linea), destino=recortar(op.destino);
-  let caja,pantalla,contexto,textura,ultima='',activo=null;
+  let caja,otra,pantalla,contexto,textura,ultima='',activo=null;
   const montajes=new WeakMap();
 
   function montaje(c,v) {
     if(montajes.has(v))return montajes.get(v);
     const l=v.mira[2]-v.ojo[2];
-    let punto=null;
+    const puntos=[];
     if(l>3.32) {
       const tapizado=op.m.niveles.cerca.mallas[c.v.id].find(g=>g.clase==='tapizado');
-      const x=v.ojo[0],y=v.ojo[1],z=v.ojo[2]+Math.min(3.88,l-.38);
-      const alto=corte(tapizado,1,x,z,y);
-      // En los pisos más bajos se respeta el gálibo de los pasajeros.
-      if(alto>.483 && alto<.981)punto={x,y:y+alto-.103,z};
+      const x=v.ojo[0],y=v.ojo[1];
+      const posiciones=[v.ojo[2]+Math.min(3.88,l-.38)];
+      if(l>11.8)posiciones.push(v.mira[2]-3.41);
+      for(const z of posiciones) {
+        const alto=corte(tapizado,1,x,z,y);
+        // En los pisos más bajos se respeta el gálibo de los pasajeros.
+        if(alto>.483 && alto<.981)puntos.push(new T.Matrix4().makeTranslation(x,y+alto-.103,z));
+      }
     }
-    montajes.set(v,punto);
-    return punto;
+    montajes.set(v,puntos);
+    return puntos;
+  }
+  function dintel(c,p) {
+    if(montajes.has(p))return montajes.get(p);
+    const tapizado=op.m.niveles.cerca.mallas[c.v.id].find(g=>g.clase==='tapizado');
+    const puntos=[],y=p.y0+1.56;
+    for(const s of [-1,1]) {
+      if((s===1&&p.lados==='izquierdo')||(s===-1&&p.lados==='derecho'))continue;
+      const x=s*(c.v.ancho/2-.292);
+      const h=corte(tapizado,1,x,p.z,y);
+      const bajo=corte(tapizado,1,x,p.z,y,-1);
+      if(!Number.isFinite(h+bajo)||h+bajo<2.113||h>1.061||bajo<1.17)continue;
+      const m=new T.Matrix4().makeRotationY(s*Math.PI/2);
+      m.scale(new T.Vector3(.882,.674,.69));
+      m.setPosition(x,y+h-.071,p.z);puntos.push(m);
+    }
+    montajes.set(p,puntos);return puntos;
   }
   function iniciar() {
     if(caja)return;
@@ -197,24 +226,32 @@ export function montarInformacion(root,op) {
     caja.matrixAutoUpdate=false;caja.name='Monitor a bordo';
     pantalla=new T.Mesh(new T.PlaneGeometry(.768,.174),new T.MeshBasicMaterial({map:textura,toneMapped:false}));
     pantalla.position.z=-.045;pantalla.rotation.y=Math.PI;
-    pantalla.name='Información a bordo';caja.add(pantalla);root.add(caja);
+    pantalla.name='Información a bordo';caja.add(pantalla);
+    const vuelta=pantalla.clone();
+    vuelta.position.z=.045;vuelta.rotation.y=0;caja.add(vuelta);
+    otra=caja.clone();root.add(caja,otra);
   }
   return {
     acercar(c,cam) {
       const z=c&&(c.girado?c.z1-cam.z:cam.z-c.z0);
       const v=c?.v?.interiores?.find(v=>/^(salon|club|preferente|superior)$/.test(v.id)&&
         z>=v.ojo[2]-.73 && z<v.mira[2]+.32 && Math.abs(cam.y-v.ojo[1])<.81);
-      const punto=v&&montaje(c,v);
-      activo=punto?{c,punto}:null;
-      if(!punto) {if(caja)caja.visible=false;return;}
+      const puerta=c && !v && c.v.puertas.find(p=>Math.abs(p.z-z)<p.ancho/2+.63&&Math.abs(cam.y-p.y0-1.6)<.91);
+      const puntos=v?montaje(c,v):puerta?dintel(c,puerta):[];
+      activo=puntos.length?{c,puntos}:null;
+      if(!activo) {if(caja)caja.visible=otra.visible=false;return;}
       iniciar();
       caja.visible=true;
+      otra.visible=puntos.length>1;
     },
     colocar(c,M) {
       if(!activo || c!==activo.c)return;
-      const {x,y,z}=activo.punto;
-      caja.matrix.copy(M).multiply(new T.Matrix4().makeTranslation(x,y,z));
+      caja.matrix.multiplyMatrices(M,activo.puntos[0]);
       caja.matrixWorldNeedsUpdate=true;
+      if(otra.visible) {
+        otra.matrix.multiplyMatrices(M,activo.puntos[1]);
+        otra.matrixWorldNeedsUpdate=true;
+      }
     },
     rotular(l,d){linea=recortar(l);destino=recortar(d);ultima='';},
     actualizar(e,v) {
@@ -230,9 +267,9 @@ export function montarInformacion(root,op) {
     },
     liberar() {
       if(!caja)return;
-      caja.removeFromParent();textura.dispose();
+      caja.removeFromParent();otra.removeFromParent();textura.dispose();
       for(const m of [caja,pantalla]){m.geometry.dispose();m.material.dispose();}
-      caja=pantalla=contexto=textura=activo=null;
+      caja=otra=pantalla=contexto=textura=activo=null;
     }
   };
 }

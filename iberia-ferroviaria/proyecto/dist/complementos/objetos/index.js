@@ -79,8 +79,21 @@ class Conjunto{
       for(const s of d.sitios)t.pon(s,d.datos||s.datos);
       t.monta();
       const c=t.caja,r=Math.max(c.max.x-c.min.x,c.max.z-c.min.z)*.5,alto=c.max.y;
-      if(c.min.y<.4&&alto>.35&&r<3&&d.id!=='torno-paso'&&d.id!=='arco-detector'&&d.id!=='poste-cinta')
-        for(const s of d.sitios)obstaculos.push({x:s.x,z:s.z,r:Math.min(r,Math.max(.2,r*.86)),height:alto});
+      if(c.min.y<.4&&alto>.35&&r<3)for(const s of d.sitios){
+        // Use the physical footprint rather than the circumscribed circle.
+        // Otherwise a long bench blocks the whole platform, and the space
+        // between a pair of swing gates ceases to be walkable.
+        const a=s.giro||0,cs=Math.cos(a),sn=Math.sin(a);
+        const pieza=(dx,dz,w,fondo)=>obstaculos.push({
+          x:s.x+cs*dx+sn*dz,z:s.z-sn*dx+cs*dz,w,d:fondo,angle:a*180/Math.PI,
+          r:Math.max(w,fondo)*.5,height:alto
+        });
+        if(d.id==='torno-paso'||d.id==='arco-detector'){
+          const x=d.id==='torno-paso'?.397:.467;
+          for(const k of [-1,1])pieza(x*k,0,.121,c.max.z-c.min.z);
+        }else if(d.id==='poste-cinta')pieza(0,0,.083,.083);
+        else pieza((c.min.x+c.max.x)*.5,(c.min.z+c.max.z)*.5,c.max.x-c.min.x,c.max.z-c.min.z);
+      }
     }));
     this.ojo.set(1e9,0,0);this.look?.invalidate?.();
     return {obstaculos};
@@ -109,7 +122,8 @@ class Conjunto{
         for(const t of this.tipos.values())t.reparte(this.ojo,this.marco,gesto);
       }
     }
-    const e={dt,t:this.tiempo,ojo:this.ojo,gente:this.gente,minute:this.minute,rows:this.rows,trenes:ctx.trenes,calidad:this.calidad};
+    const gente=camera?.userData?.paseante?[...this.gente,camera.position]:this.gente;
+    const e={dt,t:this.tiempo,ojo:this.ojo,gente,minute:this.minute,rows:this.rows,trenes:ctx.trenes,calidad:this.calidad};
     for(const t of this.tipos.values())vivo=t.anima(e)||vivo;
     for(const m of this.moviles)vivo=m.tick(e)||vivo;
     vivo=this.pantallas.tick(dt,{rows:this.rows,minute:this.minute,date:this.date,ojo:this.ojo})||vivo;

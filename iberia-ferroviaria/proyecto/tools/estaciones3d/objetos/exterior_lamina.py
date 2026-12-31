@@ -189,9 +189,7 @@ def _(c, w, h):
 
 def _taxi(ciudad):
     def f(c, w, h):
-        if ciudad in ('madrid', 'bilbao', 'sevilla'):
-            caja(c, 0, 0, w, h, 0xe9e9e6)
-        elif ciudad == 'valencia':
+        if ciudad in ('madrid', 'bilbao', 'sevilla', 'valencia', 'malaga'):
             caja(c, 0, 0, w, h, 0xe9e9e6)
         else:
             caja(c, 0, 0, w, h, 0xf0b400)
@@ -216,6 +214,15 @@ def _taxi(ciudad):
             texto(c, 'ÀREA DE PRESTACIÓ', w * .69, h * .34, h * .10, 0x222222, 'cond', ancho=w * .5)
             texto(c, 'CONJUNTA 0103', w * .69, h * .54, h * .17, 0x222222, 'condn', ancho=w * .5)
             texto(c, 'VALÈNCIA', w * .69, h * .76, h * .12, 0x1264a7, 'condn', ancho=w * .5)
+        elif ciudad == 'malaga':
+            # Silueta simplificada de la Alcazaba sobre el mar y matrícula ficticia.
+            caja(c, w * .021, h * .08, w * .41, h * .84, 0x185885, 7)
+            for i, t in enumerate((.39, .31, .23)):
+                caja(c, w * (.065+.113*i), h * t, w * .105, h * (.56-t), 0xf6d482, 1)
+            for t in (.63,.745):
+                caja(c, w * .067, h * t, w * .315, h * .056, 0xf4f5ff, 2)
+            texto(c, 'MÁLAGA', w * .717, h * .30, h * .155, 0x185885, 'cond')
+            texto(c, '1846', w * .717, h * .64, h * .317, 0x181818, 'condn')
         elif ciudad == 'sevilla':
             caja(c, w * .02, h * .09, w * .51, h * .82, 0x891831, 5)
             texto(c, 'NO', w * .136, h * .5, h * .27, 0xffd86a, 'serif')
@@ -232,7 +239,7 @@ def _taxi(ciudad):
     return f
 
 
-for _c in ('madrid', 'barcelona', 'valencia', 'sevilla', 'bilbao'):
+for _c in ('madrid', 'barcelona', 'valencia', 'sevilla', 'bilbao', 'malaga'):
     celda_nueva('taxi-puerta@' + _c, 192, 84, _taxi(_c))
 
 

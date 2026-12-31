@@ -778,7 +778,7 @@
    },
    "plazas": 27,
    "triangulos": {
-    "cerca": 51782,
+    "cerca": 59666,
     "medio": 3007,
     "lejano": 314
    }
@@ -1239,7 +1239,7 @@
    ],
    "plazas": 46,
    "triangulos": {
-    "cerca": 44040,
+    "cerca": 57472,
     "medio": 2076,
     "lejano": 150
    }
@@ -1974,7 +1974,7 @@
    },
    "plazas": 28,
    "triangulos": {
-    "cerca": 52106,
+    "cerca": 60282,
     "medio": 3007,
     "lejano": 314
    }
@@ -2398,5 +2398,6 @@
    "diferencia": 0.0,
    "fuente": "https://es.wikipedia.org/wiki/Serie_2400_de_Renfe"
   }
- ]
+ ],
+ "de_pie": 249
 }
