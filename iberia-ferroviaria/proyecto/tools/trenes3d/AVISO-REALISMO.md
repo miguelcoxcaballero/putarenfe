@@ -23,6 +23,9 @@ altura del parabrisas. El morro se ajusta por superposición en tres vistas.
 ```
 
 Detrás de la puerta abierta hay un vestíbulo de verdad: suelo, tabiques, luz, pasamanos.
+El pantógrafo en `alto` toca el hilo a **5,28 m sobre el carril**. En parado, el estribo sale hacia un andén que está a
+**0,68 m sobre el carril**.
+
 El cargador da `userData.puertas(lado, 0..1)`, `pantografo(0..1)`, `avanzar(m)`,
 `luces({cabeza, cola, interior, cabina})` y `limpiar(0..1)`. El tren se balancea un poco al andar y
 cabecea al frenar.

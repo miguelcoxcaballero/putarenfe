@@ -6,6 +6,8 @@ Lo último, arriba. Si contradice al contrato, manda esto.
 
 - **Cabeza de carril: `y_andén − 0,68 m` en TODAS las estaciones**, también en alta velocidad. Así está la vía del
   visor y así ruedan los trenes. El 0,76 del contrato queda anulado.
+- **Hilo de contacto: `y_andén + 4,60 m`**, es decir, 5,28 m sobre el carril. Medido en `infrastructure.js`. Los pantógrafos
+  de los trenes y la catenaria del catálogo tienen que encontrarse ahí.
 - Los planos de las diez estaciones están **congelados** desde las 02:18. Si leíste el tuyo antes, vuelve a leerlo.
   En `13200` han cambiado escaleras, ascensores y galerías; en `03216` y `65000`, servicios y accesos.
 - `65000` València Nord: el andén de las vías 6 y 7 se puede ensanchar hacia `x−`, entre `z = −30` y `126`, hasta
