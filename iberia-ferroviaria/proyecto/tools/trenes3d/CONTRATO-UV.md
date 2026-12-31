@@ -1,5 +1,9 @@
 # Contrato UV de las libreas (fijo: no se cambia)
 
+> **Pintor y agentes de series:** las libreas de 2027 llevan la «galleta» de ten fe
+> (petición expresa de Miguel). Dibujo y función ya hechos: véase
+> [AVISO-GALLETA.md](AVISO-GALLETA.md) y `galleta.py`.
+
 Lo comparten el taller de modelado (`taller.py`, `exportar.py`), el visor del
 navegador (`dist/complementos/trenes/`) y el pintor de libreas (`libreas/`).
 La implementación de referencia es **`atlas.py`** (Python puro, sin
