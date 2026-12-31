@@ -66,7 +66,7 @@ export function tripLoad(service,slot,leg){
   }
   if(!q||!q.trips||!q.capacity||!q.loads.length)return {onboard:0,occupancy:0};
   const i=clamp(leg,0,q.loads.length-1);
-  const factor=slot&&q.passengers?slot.passengers*q.trips/q.passengers:1;
+  const factor=Number.isFinite(slot?.passengers)&&q.passengers?slot.passengers*q.trips/q.passengers:1;
   const capacity=Math.max(1,Math.round(q.capacity/q.trips));
   const onboard=clamp(Math.round(q.loads[i]/q.trips*factor),0,capacity);
   return {onboard,occupancy:onboard/capacity};
@@ -107,11 +107,13 @@ function serviceCalls(sim,id,from,limit,withTomorrow,showArrivals,iso){
           const origin=cat.name(calls[0].requested,s);
           const leg=showArrivals?i-1:i;
           for(let index=0;index<slots.length;index++){
+            if(day===service.started&&service.startedAt>slots[index])continue;
             const start=slots[index]+dayOffset*1440;
             const dep=start+call.departure,arrival=start+call.arrival;
             const at=showArrivals?arrival:dep;
             const id=service.id+(back?'.v.':'.i.')+index;
             const slot=day===s.date?sim.byDuty.get(id):null,delay=slot?.delay||0;
+            if(day===s.date&&!slot)continue;
             if(at+(withTomorrow?delay:0)<from||!withTomorrow&&at>=1440)continue;
             const number=departureNo(service,back,index);
             const load=tripLoad(service,slot,back?calls.length-2-leg:leg);

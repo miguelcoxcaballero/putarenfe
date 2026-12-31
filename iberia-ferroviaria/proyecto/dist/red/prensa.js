@@ -1,3 +1,4 @@
+import {interview,historicVoices} from './voces.js';
 import {file} from './geo.js';
 import {initial,icon,esc,ib,btn,date,clock,money,num,pct,notice,$} from './ui.js';
 import {brandImage,poster,newBrand} from './material.js';
@@ -72,6 +73,7 @@ function article(g,a){
         <div class="article-text">
           <div class="article-credit"><b>REDACCIÓN</b><span>${esc(a.place)} · ${date(a.date,'long')} · ${kind(a.kind)}</span></div>
           ${a.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}
+          ${historicVoices[a.key]?interview(g,historicVoices[a.key],true):''}
           ${a.brand?`<div class="paper-identity"><img src="${brandImage(a.date)}" alt="ten fe"><em>La vía partida, emblema de la nueva etapa.</em></div>`:''}
           ${canLink(g,a)?`<button class="story-link" data-do="story-link" data-id="${a.id}">${esc(a.link.caption)}${icon('arrow-up-right',17)}</button>`:''}
         </div>

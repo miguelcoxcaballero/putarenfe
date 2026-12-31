@@ -7,14 +7,14 @@ import {addDays} from './catalogo.js';
 import {nextMonth} from './partida.js';
 
 export const dock=[
-  ['lines','Líneas','route','lines line editor train cargo'],
+  ['lines','Líneas','route','lines line editor train cargo dispatch incident-train'],
   ['build','Construir','train-track','build'],
   ['projects','Obras','hard-hat','projects project infra'],
   ['stations','Estaciones','landmark','stations place management'],
   ['fleet','Trenes','train-front','fleet model'],
   ['schedules','Horarios','clock-3','schedules journey'],
   ['finances','Finanzas','chart-column','finances'],
-  ['goals','Retos','trophy','goals campaign direction commissions assignment policies measure territory request-line platform annual achievements town']
+  ['goals','Retos','trophy','goals guide boardroom campaign direction commissions assignment policies measure territory request-line platform annual achievements town']
 ];
 const gauge=(action,label,symbol,id)=>`<button data-do="${action}" class="readout" title="${label}">${icon(symbol,18)}<span><small>${label}</small><b id="${id}"></b></span></button>`;
 export function dashboard(g){
@@ -32,7 +32,7 @@ export function dashboard(g){
         <div class="chrome readings">
           ${gauge('finances','Tesorería','wallet','balance')}
           ${gauge('lines','Viajeros hoy','users','riders')}
-          ${gauge('finances','Puntualidad','timer','ontime')}
+          ${gauge('dispatch','Puntualidad','timer','ontime')}
         </div>
         <div class="chrome latest">${ib('paper','Periódico · EL RAÍL','newspaper','','paper-btn')}
           ${ib('music','Banda sonora','music-2','','music-trigger')}
@@ -91,7 +91,11 @@ export function widgets(g,force=false){
   setText(el('balance'),s.unlimited?'Ilimitada':money(s.cash,s.cash<1e4?1:0));
   el('balance').classList.toggle('low',!s.unlimited&&s.cash<50);
   setText(el('riders'),num(s.daily?.riders??(s.all.riders-(g.dayStart||0))));
-  setText(el('ontime'),num(s.punctuality,1)+' %');
+  const current=s.month.trips?100*(1-s.month.delayed/s.month.trips):s.punctuality;
+  setText(el('ontime'),num(current,1)+' %');
+  const marker=el('ontime').closest('button');
+  marker.title='Puntualidad del mes · Abrir el centro de control';
+  marker.classList.toggle('traffic-issues',g.sim.today.some(t=>!t.reply&&t.delay>=20&&t.start>=s.minute&&t.start-s.minute<=90));
   if(force||speed!==prev.speed){
     const toggle=$('.pause-btn');
     toggle.innerHTML=icon(paused?'play':'pause',19);
@@ -120,7 +124,7 @@ export function widgets(g,force=false){
   if(force||prev.goal!==sim.coaching?.id||prev.help!==s.coach){
     const q=sim.coaching;prev.goal=q?.id;prev.help=s.coach;
     el('coach').innerHTML=s.coach&&q?`<div class="chrome suggestion">
-      <button data-do="${q.action}" title="${esc(q.text)}">
+      <button data-do="guide" data-id="${q.id}" title="${esc(q.text)}">
         <span class="coach-icon">${icon('target',22)}</span><span><small>Objetivo · +${num(q.award)} M€</small><b>${esc(q.title)}</b></span>
         ${icon('arrow-right',16)}</button>${ib('hide-coach','Ocultar consejo','x','','small')}</div>`:'';
   }
@@ -176,6 +180,8 @@ export function menuPanel(g){
     ${btn('close-modal','Volver al mapa','play','','primary wide tall')}
     <div>${row('save','','Guardar ahora','','save')}\n${row('saves','','Partidas guardadas','Cargar, descargar o hacer una copia','folder-open')}
     ${row('settings','','Ajustes','','settings-2')}\n${row('music','','Banda sonora','','headphones')}
+    ${row('dispatch','','Centro de control','Demoras, viajeros y enlaces','radio')}
+    ${row('boardroom','','Consejo de dirección','Escuchar al equipo y tomar decisiones','messages-square')}
     ${row('help','','Cómo jugar','Controles y guía rápida','circle-help')}
     ${row('title','','Guardar y salir al menú','','home')}</div></div>`;
 }
@@ -190,6 +196,7 @@ export function preferencesPanel(g){
     ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate a una estación que tenga modelo.','map')}
     ${toggle('reference',p.reference,'Mostrar la oferta real','Dibuja los trenes de los horarios de referencia junto a tus servicios.')}\n${g.sim?toggle('coach',g.s.coach,'Objetivos de inicio','','session'):''}</div>
     <div>${toggle('sound',p.sound,'Activar sonido','Música, ambiente y voces')}
+    ${toggle('autoSpeech',p.autoSpeech,'Intervenciones del reparto','En la guía de juego y al inaugurar obras históricas.')}
     <div class="three">${volume('Música','music')}\n${volume('Ambiente','effects')}\n${volume('Voces','speech')}</div></div>
     <div class="actions">${btn('full','Pantalla completa','maximize')}\n${btn('help','Controles','keyboard')}\n${btn('credits','Créditos','info')}</div>
   </div>`;

@@ -1,3 +1,4 @@
+import {itinerary} from './recorrido.js';
 import {coordinates,clamp,project,lengths,pointAt} from './geo.js';
 import {planGeometry,planPoints} from './red.js';
 import {callRows,journeyPaths,trainDuty,serviceDepartures,serviceArrivals} from './circulacion.js';
@@ -152,6 +153,7 @@ function journey(g,p){
         <small>${travelTime(end-start)}${icon('arrow-right',16)}</small>
         <div><b>${clock(end)}${end>=1440?'<sup>+1</sup>':''}</b><span>${esc(g.cat.name(ids.at(-1),g.s))}</span></div></div>
       <section id="duty-status">${liveStatus(g,a)}</section>
+      ${own&&g.sim.byDuty.get(a.id)?.baseDelay>5?row('incident-train',a.id,'Parte de circulación',g.sim.byDuty.get(a.id).reply?'Respuesta registrada':a.start>=g.s.minute?'Puedes intervenir en origen':'Salida cerrada','radio'):''}
       ${m?`<button data-do="trip-view" data-id="${esc(a.id)}" class="model-choice">
         ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true)}<span><small>${ref?'Material estimado':'Material asignado'}</small><b>${esc(m.name)}</b></span>${icon('box',17)}</button>`:''}
       ${ref&&!rt.bus&&paths.length<calls.length-1?blurb('Hay tramos sin geometría disponible. Solo se representan los recorridos documentados.','info'):''}
@@ -214,10 +216,10 @@ export function tick(g,newDay,plans){
 export const panels={schedules,journey};
 export const actions={
   'trip':(g,id)=>g.open('journey',id),
-  'trip-view':(g,id)=>{
+  'trip-view':async(g,id)=>{
     const a=details(g,id);
     if(!a?.model||a.rt?.bus)return;
-    const {leg,active}=currentLeg(g,a);
+    const {leg,active,t}=currentLeg(g,a);
     const info={model:a.model,product:a.product,number:a.number,
       destination:g.cat.name(a.ids.at(-1),g.s),origin:g.cat.name(a.ids[0],g.s),
       line:a.own?.service.name||a.rt?.product||''};
@@ -228,12 +230,18 @@ export const actions={
       Object.assign(info,{freight:true,teu:load.teu||0,tonnes:load.tonnes||0,occupancy:load.occupancy||0,coches:13});
     }
     if(a.points.length>1){
-      const cum=lengths(a.points),km=cum.at(-1),point=pointAt(a.points,cum,km*.5);
+      const session=g.session;
+      const route=await itinerary(g,a,active?t:a.start);
+      if(!g.ready||g.session!==session||g.viewer||g.page?.id!==id)return;
+      if(route){
+        info.recorrido=route;info.journey=true;
+      }
+      const cum=lengths(a.points),km=cum.at(-1),point=pointAt(a.points,cum,route?km*route.pk/route.km:km*.5);
       const current=g.atlas.units?.find(unit=>unit.id===a.id)?.position;
       const speed=current?.kmh||Math.min(m?.speed||100,km*60/Math.max(1,a.end-a.start));
       if(point)Object.assign(info,{speed,lon:point[0],lat:point[1],altitude:g.atlas.surface.raw(...project(point))});
     }
-    return visit(g,'','home',info);
+    return visit(g,'',info.journey?m.freight?'cabina':'ventanilla':'home',info);
   },
   'time-day':(g,id)=>patch(g,{day:+id}),
   'time-source':(g,id)=>patch(g,{which:id}),

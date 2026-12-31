@@ -250,7 +250,7 @@ export async function visit(g,id,mode='home',train=null){
   if(!train&&!plan)throw Error('Esta estación aún no tiene una visita 3D.');
   const code=plan?.id,station=plan&&planNode(g.cat,plan);
   const mount=document.createElement('div'),controller=new AbortController();
-  const view=g.viewer={station:station?.id,controller,api:null,plan,mount};
+  const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
   const close=()=>{
     if(view!==g.viewer)return;
     g.viewer=null;
@@ -272,7 +272,7 @@ export async function visit(g,id,mode='home',train=null){
     mount.replaceChildren();
     const day=train?.date||g.s.date,minute=g.time;
     const c=g.atlas.state(),[lon,lat]=unproject([c.x,c.y]);
-    const weather=localWeather(g.cat,station||n||{lon,lat},day,minute,g.s.seed);
+    const weather=localWeather(g.cat,station||n||(Number.isFinite(train?.lon)?train:{lon,lat}),day,minute,g.s.seed);
     const identity={date:day,minute,...weather,signal:controller.signal,focus:mode,quality:g.pref.quality,engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
       onClose:close,
       onAction:(key,destination)=>{
@@ -281,7 +281,7 @@ export async function visit(g,id,mode='home',train=null){
         if(key==='new-service')return act('new-line',candidate?.id);
         if(key==='timetable')return act('schedules',candidate?.id);
       },onSelectTrain:key=>act('trip',key)};
-    if(train)view.api=await openTrain(mount,{...identity,...train});
+    if(train)view.api=await openTrain(mount,{...identity,...train,onStation:id=>act('visit',id)});
     else{
       const getBoard=(iso,m)=>board(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
       const data=getBoard(day,minute);

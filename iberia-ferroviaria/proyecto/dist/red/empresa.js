@@ -87,7 +87,7 @@ function quote(g){
 }
 const period=month=>month+'-01';
 const amounts=r=>[['Billetes',r.fares],['Portes',r.freight||0],['Ayudas y primas',r.assistance],['Estaciones',r.station],['Otros ingresos',r.income-r.fares-r.assistance-r.station-(r.freight||0)],
-  ['Operación de trenes',-r.operations],['Plantilla',-r.payroll],['Alquileres',-r.rentals],['Dirección',-r.management],['Mantenimiento',-r.maintenance],['Intereses',-r.interest],
+  ['Operación de trenes',-r.operations],['Incidencias',-(r.incidents||0)],['Plantilla',-r.payroll],['Alquileres',-r.rentals],['Dirección',-r.management],['Mantenimiento',-r.maintenance],['Intereses',-r.interest],
   ['Resultado operativo',r.income-r.expenses],['Inversión',-r.invested],['Financiación y ventas',r.finances],['Variación de caja',r.income-r.expenses-r.invested+r.finances]];
 const statement=r=>`<div class="statement">${amounts(r).map(([k,value],i)=>pair(k,money(value),k==='Resultado operativo'||k==='Variación de caja'?'subtotal '+signClass(value):'')).join('')}</div>`;
 function graph(rows){

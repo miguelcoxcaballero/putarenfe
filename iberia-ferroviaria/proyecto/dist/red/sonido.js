@@ -1,3 +1,5 @@
+import {Ambiente} from './ambiente.js';
+import {Speaker,historicVoices} from './voces.js';
 import {file} from './geo.js';
 import {ib,icon,esc,field,options,notice,$,$$,web,setText} from './ui.js';
 import {savePrefs} from './memoria.js';
@@ -52,6 +54,35 @@ function status(g){
   control.setAttribute('aria-label',control.title);
   position(g);
 }
+function mixAll(g){
+  const t=preload(g);
+  if(g.pref.sound&&g.sim&&g.pref.effects&&!g.audio){
+    const context=t.createContext();
+    if(context)g.audio=new Ambiente(g,context);
+  }
+  g.audio?.mix(g.pref);g.speaker?.mix();
+}
+export function init(g){
+  g.audioEnable=()=>refresh(g);
+  mixAll(g);
+}
+export function dispose(g){
+  g.speaker?.stop();g.audio?.stop();
+}
+export function leavePanel(g,last,next){
+  if(g.speaker?.id&&last!==next)g.speaker.stop();
+}
+export function readVoice(g,key,auto=false){
+  if(!key)return;
+  g.speaker??=new Speaker(g);
+  return g.speaker.speak(key,auto);
+}
+export function events(g,events){
+  if(!g.pref.sound)return;
+  const opened=events.find(e=>e.key==='public'&&historicVoices['public-'+e.record.id]);
+  if(opened&&g.speed<5)readVoice(g,historicVoices['public-'+opened.record.id],true);
+  if(events.some(e=>e.key==='scenario'))g.audio?.gesture('scenario-success');
+}
 function enable(g){
   const t=preload(g);t.enabled=true;
   if(!g.pref.sound){g.pref.sound=true;savePrefs(g.pref)}
@@ -65,14 +96,18 @@ function toggle(g,on){
 export function refresh(g){
   const t=preload(g);
   if(t.enabled!==g.pref.sound)return toggle(g,g.pref.sound);
-  t.setVolume(g.pref.music);g.audio?.mix?.(g.pref);status(g);
+  t.setVolume(g.pref.music);mixAll(g);status(g);
 }
-export function gesture(g){
+export function gesture(g,key){
   if(!g.pref.sound)return;
   const t=preload(g);
   if(!t.paused&&(!t.current||t.blocked||t.ctx?.state==='suspended'))t.unlock();
+  else if(t.paused&&t.ctx?.state==='suspended')t.createContext();
+  if(g.ready)g.audio?.gesture(key);
+  if(g.speaker?.playing&&['close-modal','section','read','menu','title','music','trip-view','visit'].includes(key))g.speaker.stop();
 }
 export function visibility(g){
+  if(document.hidden&&g.speaker?.playing)g.speaker.stop(false);
   g.track?.suspend(document.hidden);
 }
 export function premiere(g){
@@ -114,12 +149,14 @@ export function input(g,el,value,finished){
     return true;
   }
 }
+export function tick(g){if(g.speaker?.playing)g.speaker.showProgress()}
 function select(g,song){
   const t=enable(g);
   t.unlock(song);refresh(g);
 }
 export const actions={
-  'music':screen,
+  'voice':(g,id)=>readVoice(g,id),
+  'music':g=>{g.speaker?.stop();screen(g)},
   'sound':g=>toggle(g,!g.pref.sound),
   'audio-play':g=>{
     const t=enable(g);

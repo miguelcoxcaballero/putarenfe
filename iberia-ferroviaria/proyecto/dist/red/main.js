@@ -17,9 +17,11 @@ import * as design from './trazado.js';
 import * as company from './empresa.js';
 import * as press from './prensa.js';
 import * as direction from './direccion.js';
+import * as dispatch from './control.js';
+import * as council from './consejo.js';
 import * as audio from './sonido.js';
 
-const modules=[places,services,journeys,design,rail,company,press,audio,direction];
+const modules=[places,services,journeys,design,rail,company,press,audio,direction,council,dispatch];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;
@@ -439,6 +441,7 @@ class Iberia{
     if(!this.sim)return;
     const events=this.sim.drain();
     if(!events.length)return;
+    audio.events(this,events);
     const brand=events.find(e=>e.key==='brand');
     if(brand){
       this.setSpeed(0);

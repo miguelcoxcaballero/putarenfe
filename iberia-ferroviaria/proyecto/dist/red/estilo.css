@@ -3,6 +3,7 @@
 @import url('paneles.css');
 @import url('prensa.css');
 @import url('direccion.css');
+@import url('consejo.css');
 @font-face{font-family:Inter;src:url('fonts/inter.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 @font-face{font-family:Archivo;src:url('fonts/archivo.woff2') format('woff2');font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:Manrope;src:url('fonts/manrope.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}

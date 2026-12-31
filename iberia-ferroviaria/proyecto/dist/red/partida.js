@@ -1,3 +1,4 @@
+import {signature,effect,resolve,RESPONSES} from './regulacion.js';
 import {rememberNight,restoreNights,checkNights} from './nocturnos.js';
 import {commodity} from './logistica.js';
 import {meta} from './metas.js';
@@ -20,7 +21,7 @@ export const SCHEMA=8;
 export const GAME_ID='iberia-ferroviaria';
 export const PAYLOAD=20*1024*1024;
 const totals=()=>({income:0,expenses:0,invested:0,station:0,fares:0,assistance:0,orders:0,finances:0,other:0,
-  operations:0,management:0,maintenance:0,rentals:0,interest:0,payroll:0,tracks:0,riders:0,trips:0,
+  operations:0,incidents:0,satisfactionSum:0,managed:0,minutesSaved:0,management:0,maintenance:0,rentals:0,interest:0,payroll:0,tracks:0,riders:0,trips:0,
   delayed:0,passengerKm:0,trainKm:0,teu:0,tonnes:0,tonneKm:0,freight:0,byLine:{}});
 const rateFor=s=>s.difficulty==='easy'?.022:s.difficulty==='hard'?.051:.034;
 const equipment={
@@ -71,6 +72,12 @@ export function validation(s,cat){
     if(line.explicit)for(const times of [line.out,line.back])check(Array.isArray(times)&&times.length>0&&times.length<=64&&times.every(t=>finite(t,0,1439)));
   }
   checkNights(s,check,finite,safeId);
+  if(s.control)check(Array.isArray(s.control)&&s.control.length<=40);
+  if(s.responses){
+    check(isRecord(s.responses));
+    for(const response of Object.values(s.responses))check(response&&Object.hasOwn(RESPONSES,response.action)&&finite(response.price));
+  }
+  if(s.operated)check(isRecord(s.operated));
   for(const job of s.jobs){
     check(['track','project','upgrade'].includes(job.type)&&finite(job.remaining)&&finite(job.progress,0,1.00001)&&finite(job.cost)&&finite(job.paid)&&safeId(job.id));
     if(job.type==='track')check(Array.isArray(job.route?.pts)&&job.route.pts.length>1&&job.route.pts.every(pt=>finite(pt[0],-21,8)&&finite(pt[1],24,48))&&Array.isArray(job.stops));
@@ -117,7 +124,8 @@ function defaults(s){
   for(const stats of [s.month,s.all]){
     stats.teu??=0;stats.tonnes??=0;stats.tonneKm??=0;stats.freight??=0;
   }
-  s.transit??={};
+  s.transit??={};s.control??=[];s.responses??={};s.operated??={};
+  for(const field of ['incidents','satisfactionSum','managed','minutesSaved'])s.month[field]??=0;
   s.awards??=[];s.goals??={};s.effects??={};s.guideSeen??={};s.view??={};s.hubs??={};s.upgrades??={};s.alerts??=[];
 }
 export class Simulation{
@@ -216,6 +224,9 @@ export class Simulation{
         const point=this.cat.node(back?l.stations.at(-1):l.stations[0],s);
         for(let index=0;index<slots.length;index++){
           const start=slots[index];
+          if(l.started===day&&l.startedAt>start)continue;
+          const id=l.id+(back?'.v.':'.i.')+index;
+          if(Object.hasOwn(s.operated,id)&&s.operated[id]!==start)continue;
           const peak=start>=405&&start<=540||start>=980&&start<=1170;
           const weight=freight?(peak?.94:1.04):peak?(commuter?1.31:1.074):start>1290||start<320?.78:commuter?.91:.985;
           const error=.944+.112*sorteo(s.seed,day,l.id,'demand',index,back);
@@ -229,14 +240,17 @@ export class Simulation{
             localWeather(this.cat,point,day,start,s.seed):null;
           const climate=weather&&draw>stats.regularity-weather.risk;
           const isLate=draw>stats.regularity||climate;
-          const delay=isLate?6+Math.round((climate?23:35)*sorteo(s.seed,day,l.id,'minutes',index,back)**2):0;
-          const income=(freight?teu*l.fare/1e6:load*price)*(delay>30?.94:1);
+          const baseDelay=isLate?6+Math.round((climate?23:35)*sorteo(s.seed,day,l.id,'minutes',index,back)**2):0;
+          const reply=isLate?s.responses[signature(id,start,l.model)]?.action:null;
+          const {delay,harm,refund}=effect(baseDelay,reply);
+          const satisfaction=clamp(stats.satisfaction-harm,0,100);
+          const income=(freight?teu*l.fare/1e6:load*price)*(1-refund);
           const handling=freight?(teu-stats.teu/n)*2*commodity(l.cargo).handling/1e6:0;
           const cost=(stats.costs-stats.fixed)/n+.000043*delay+handling;
-          const slot={id:l.id+(back?'.v.':'.i.')+index,service:l,index,back,start,arrival:start+l.plan.minutes,
+          const slot={id,baseDelay,reply,satisfaction,service:l,index,back,start,arrival:start+l.plan.minutes,
             passengers:load,freight,teu,tonnes,income,cost,grant:stats.grant/n,delay,weather:climate?(weather.temperature>39?'Calor extremo':weather.kind):null,trainKm:l.plan.km,passengerKm:kmPerTraveler*load};
           departures.push(slot);
-          riders+=load;sat+=(stats.satisfaction-(isLate?5:0))*load;average+=(isLate?0:1);
+          riders+=load;sat+=satisfaction*load;average+=(delay>5?0:1);
         }
       }
     }
@@ -253,7 +267,18 @@ export class Simulation{
     this.expected={riders,tonnes:departures.reduce((n,t)=>n+t.tonnes,0),departures:departures.length,satisfaction:riders?sat/riders:0,
       punctuality:departures.length?average/departures.length*100:100,
       income:departures.reduce((x,a)=>x+a.income+a.grant,0),
-      costs:departures.reduce((x,a)=>x+a.cost,0)+this.fixed+s.debt*rateFor(s)/365.25};
+      costs:departures.reduce((x,a)=>x+a.cost,0)+this.fixed+s.debt*rateFor(s)/365.25+
+        Object.values(s.responses).reduce((n,q)=>n+q.price,0)};
+  }
+  dispatch(id,action){
+    const t=this.byDuty.get(id),s=this.s;
+    const result=resolve(this,id,action);
+    serviceReport(t.service,s).expenses+=result.price;
+    s.month.managed++;s.month.minutesSaved+=result.initial-result.delay;
+    if(result.price)entry(s,'incident',-result.price,RESPONSES[action].label+' · '+result.number);
+    this.generateDay();this.revision++;
+    this.emit('dispatch',result);
+    return result;
   }
   service(id){return this.ops.byId.get(id)}
   draft(stops=[]){return draftService(this.s.services.length,stops)}
@@ -295,7 +320,7 @@ export class Simulation{
     const line={id:original?.id||'L'+s.next++,name,model:q.model,color:color(q.color),stations:[...q.stations],
       count:q.explicit?q.out.length:Math.round(q.count),first:q.first,last:q.last,offset:q.offset||0,days:q.days,dwell:clamp(q.dwell||2,1,20),
       priority:q.priority==='distance'?'distance':'time',prefer:q.prefer||null,fare:q.fare,lease:q.lease!==false,
-      paused:!!q.paused,explicit:!!q.explicit,started:original?.started||s.date,reference:q.reference||null,original:original?.original||false};
+      paused:!!q.paused,explicit:!!q.explicit,started:original?.started||s.date,startedAt:original?original.startedAt||0:Math.ceil(s.minute),reference:q.reference||null,original:original?.original||false};
     if(q.freight)line.cargo=q.cargo;
     if(q.explicit){line.out=[...q.out];line.back=[...q.back]}
     if(index>=0)s.services[index]=line;
@@ -418,7 +443,9 @@ export class Simulation{
       serviceReport(l,s).expenses+=l.stats.fixed*fraction;
     }
     for(const t of this.today){
-      if(t.start<start||t.start>=end)continue;
+      if(t.start<start||t.start>=end||Object.hasOwn(s.operated,t.id))continue;
+      s.operated[t.id]=t.start;
+      m.satisfactionSum+=t.satisfaction*t.passengers;
       rememberNight(s,t);
       const r=serviceReport(t.service,s);
       r.trips++;r.teu+=t.teu;r.tonnes+=t.tonnes;r.riders+=t.passengers;r.income+=t.income+t.grant;r.expenses+=t.cost;
@@ -464,7 +491,7 @@ export class Simulation{
     const closed=currentMonth(s.date)!==currentMonth(tomorrow);
     const netChange=closed?this.finishMonth():0;
     if(closed)plansChanged=true;
-    s.date=tomorrow;
+    s.date=tomorrow;s.responses={};s.operated={};
     if(netChange){
       if(netChange>0)this.income(netChange,'assistance');else this.expense(-netChange,'management');
       entry(s,'direction',netChange,'Carrera, encargos y puesta en marcha de medidas');
@@ -536,7 +563,7 @@ export class Simulation{
     if(s.effects?.fijoMes)this.expense(s.effects.fijoMes,'management');
     const net=m.income-m.expenses;
     s.punctuality=m.trips?100*(1-m.delayed/m.trips):0;
-    const current=this.expected.riders?this.expected.satisfaction:s.satisfaction;
+    const current=m.riders&&m.satisfactionSum?m.satisfactionSum/m.riders:s.satisfaction;
     s.satisfaction=Math.round(clamp(.6*s.satisfaction+.4*current,0,100));
     const top=Object.values(m.byLine).filter(r=>r.riders>0).sort((a,b)=>b.riders-a.riders)[0];
     const record={...m,month:currentMonth(s.date),cash:s.cash,debt:s.debt,profit:net,

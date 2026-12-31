@@ -1,3 +1,4 @@
+import {deskLink} from './control.js';
 import {projectServices,linePreferences} from './obras.js';
 import {FREIGHT,commodity,cargoDraft,nearestTerminal} from './logistica.js';
 import {file,clamp,coordinates,distance} from './geo.js';
@@ -36,6 +37,7 @@ function lines(g,p){
     head:ib('new-line','Crear línea','plus','','small'),
     content:`<div class="stack">
       <div class="actions even">${btn('new-line','Crear línea','circle-plus','','primary tall')}${btn('cargo','Mercancías','container','','tall')}</div>
+      ${sim.serviceCount?deskLink(sim):''}
       ${sim.expected.tonnes?pair('Mercancías hoy',num(sim.expected.tonnes)+' t'):''}
       ${sim.ops.list.length?`<div class="metrics">
         ${metric('Viajeros previstos',num(sim.expected.riders),'Hoy · '+unitCount(sim.today.length))}
@@ -67,7 +69,7 @@ function timetable(g,l,back){
     ${!runsToday||l.paused?blurb(l.paused?'Línea en pausa.':'Hoy no tiene servicio.','clock','warn'):''}
     <div>${slots.map((start,i)=>{
       const end=start+l.plan.minutes,id=l.id+(back?'.v.':'.i.')+i,delay=g.sim.byDuty.get(id)?.delay||0;
-      const active=runsToday&&!l.paused&&!l.blocked&&g.s.minute>=start+delay&&g.s.minute<=end+delay;
+      const active=g.sim.byDuty.has(id)&&g.s.minute>=start+delay&&g.s.minute<=end+delay;
       return `<button class="call-service item ${active?'en-route':''}" data-do="trip" data-id="${esc(id)}"><time>${clock(start)}</time>${icon('arrow-right',14)}
         <time>${clock(end)}${end>=1440?'<sup>+1</sup>':''}</time><small>${departureNo(l,back,i)}</small>
         <span>${active?'En ruta':delay&&end>=g.s.minute?'+'+delay+' min':travelTime(l.plan.minutes)}</span>${icon('chevron-right',15)}</button>`;

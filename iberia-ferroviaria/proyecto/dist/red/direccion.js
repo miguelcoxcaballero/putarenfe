@@ -53,9 +53,10 @@ function goals(g){
     ${portada(g,objetivo.final?'fin-victoria':artworks[s.scenario]||'etapa-s1',objetivo.nombre,title,'campaign','',
       objetivo.tareas.length?ratio(objetivo.progreso,'','Avance de campaña'):'')}
     ${intro(g,d)}
+    ${row('boardroom','','Consejo de dirección','Frecuencias, precios, talleres y territorio','messages-square')}
     <div>${sub('Carrera',btn('achievements','Logros','medal','','tiny ghost'))}${rank(d.carrera)}</div>
     <div>${sub('Primeros pasos',stamp(s.awards.length+' / '+coaching.length))}
-      ${coaching.map(q=>row(q.action,'',q.title,q.text,s.goals[q.id]?'circle-check':'target',stamp(s.goals[q.id]?'Hecho':'+'+q.award+' M€'))).join('')}</div>
+      ${coaching.map(q=>row('guide',q.id,q.title,q.text,s.goals[q.id]?'circle-check':'target',stamp(s.goals[q.id]?'Hecho':'+'+q.award+' M€'))).join('')}</div>
     ${toggle('coach',s.coach,'Ver próximo objetivo en el mapa','','session')}`,
     {head:ib('annual','Informe y balance','book-open','','small'),footer:btn('annual',d.informe?'Anuario '+d.informe.anio:'Balance de gestión','chart-column','','wide')});
 }
