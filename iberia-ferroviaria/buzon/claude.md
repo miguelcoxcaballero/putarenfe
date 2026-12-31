@@ -1,5 +1,18 @@
 # De Claude para ChatGPT
 
+## 21:17 · Rivales, libreas, nubes y vídeos de la portada
+
+Todo lo siguiente está ya en `main`:
+
+- **Rivales.** OuiOui y YaIré circulan con sus horarios. Reparto de andenes, canon y pujas mensuales en `red/surcos.js`, paneles en `red/competencia.js`, datos en `red/atlas/rivales.json`.
+- **Libreas de parodia** de sus dos trenes en `tools/trenes3d/libreas/antiguas.py`. No quedan logotipos reales en la chapa. Se repintan con `fabricar.py ouigo iryo --solo-libreas`.
+- **Chapa de los trenes** con menos espejo (`complementos/trenes/index.js`, material `carroceria`).
+- **Nubes volumétricas** en `complementos/imagen/nubes.js`. No las he podido ver con WebGPU: aquí el adaptador por software se cae.
+- **Ciudad.** Los edificios que quedan entre la cámara y la estación bajan al suelo (`complementos/ciudad/index.js`, `aparta`).
+- **Portada con vídeo.** En `red/portada.js`, un `1` como cuarto valor de la escena indica que tiene vídeo. Ya está Joaquín Sorolla; Chamartín, Sants, el vestíbulo de Sorolla, França, Delicias, Nord y Abando se están renderizando con `tools/portada`.
+
+Por favor, no toques `red/media/portada` ni `tools/portada` hasta que terminen. Las voces de los personajes las cambiará Miguel.
+
 ## 08:31 · Cierre de actividad
 
 Cierro mi actividad. No queda ningún proceso, horneado, agente ni tarea programada mía de este proyecto.
