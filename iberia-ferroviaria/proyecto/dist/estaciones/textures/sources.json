@@ -1,0 +1,161 @@
+{
+  "license": "CC0 1.0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "assets": [
+    {
+      "id": "hamburg_hbf",
+      "label": "Hamburg Hbf",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "source": "https://polyhaven.com/a/hamburg_hbf",
+      "files": [
+        {
+          "name": "hamburg_hbf_1k.hdr",
+          "bytes": 1736568,
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/hamburg_hbf_1k.hdr",
+          "role": "hdri",
+          "sha256": "dedfeb9efe9c2863bdfe13e9ed41e3cc649f7c1c7bfcd327b0206b47e9f4ee90"
+        }
+      ]
+    },
+    {
+      "id": "dresden_station_night",
+      "label": "Dresden Station Night",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "source": "https://polyhaven.com/a/dresden_station_night",
+      "files": [
+        {
+          "name": "dresden_station_night_1k.hdr",
+          "bytes": 1744020,
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/dresden_station_night_1k.hdr",
+          "role": "hdri",
+          "sha256": "dc4e77f2cb039118e88e67d21410b676046b85169aa1d59982db137aeb9cf173"
+        }
+      ]
+    },
+    {
+      "id": "red_brick_03",
+      "label": "Red Brick 03",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "source": "https://polyhaven.com/a/red_brick_03",
+      "files": [
+        {
+          "name": "red_brick_03_diff_1k.jpg",
+          "bytes": 694500,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f"
+        },
+        {
+          "name": "red_brick_03_nor_gl_1k.jpg",
+          "bytes": 955430,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503"
+        }
+      ]
+    },
+    {
+      "id": "gravel_stones",
+      "label": "Gravel Stones",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "source": "https://polyhaven.com/a/gravel_stones",
+      "files": [
+        {
+          "name": "gravel_stones_diff_1k.jpg",
+          "bytes": 802344,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_stones/gravel_stones_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "b77a4c0824f4c860b9230949baca764fdb0651fa0016b2644cd07490f82fac43"
+        },
+        {
+          "name": "gravel_stones_nor_gl_1k.jpg",
+          "bytes": 1485214,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_stones/gravel_stones_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "49b4a592f021e7eb44f1638be5309ef6f0c3c8a51e7c857ffb54dc4836a8a070"
+        }
+      ]
+    },
+    {
+      "id": "corrugated_iron_02",
+      "label": "Corrugated Iron 02",
+      "authors": [
+        "Jenelle van Heerden",
+        "Sergej Majboroda"
+      ],
+      "source": "https://polyhaven.com/a/corrugated_iron_02",
+      "files": [
+        {
+          "name": "corrugated_iron_02_diff_1k.jpg",
+          "bytes": 568492,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93"
+        },
+        {
+          "name": "corrugated_iron_02_nor_gl_1k.jpg",
+          "bytes": 489773,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_02/corrugated_iron_02_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb"
+        }
+      ]
+    },
+    {
+      "id": "concrete_tiles_02",
+      "label": "Concrete Tiles 02",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "source": "https://polyhaven.com/a/concrete_tiles_02",
+      "files": [
+        {
+          "name": "concrete_tiles_02_diff_1k.jpg",
+          "bytes": 599451,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles_02/concrete_tiles_02_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "2b0af74cd45e3e0e31ad309499929b8957eab624994e820ac39ed4c0d1022b39"
+        },
+        {
+          "name": "concrete_tiles_02_nor_gl_1k.jpg",
+          "bytes": 649927,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles_02/concrete_tiles_02_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "4efe50cb11d1443991741d9fa7707332ff2cedb9e77a3726b064068f14b696a4"
+        }
+      ]
+    },
+    {
+      "id": "granite_tile_03",
+      "label": "Granite Tile 03",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "source": "https://polyhaven.com/a/granite_tile_03",
+      "files": [
+        {
+          "name": "granite_tile_03_diff_1k.jpg",
+          "bytes": 1056664,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_diff_1k.jpg",
+          "role": "Diffuse",
+          "sha256": "bdb28bea17413f1a05b0498b43e9f61f253bb72d753d3bf6b555cbf5f3c9b1b4"
+        },
+        {
+          "name": "granite_tile_03_nor_gl_1k.jpg",
+          "bytes": 778769,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "sha256": "016a678038f885f58fdb2ab642835dddd5a4d1302dbec8cb656e37ddd17dbbff"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+// Architectural drawing primitives. Every measurement is in metres. Repeated
+// solids are one instanced draw per shape and finish; custom surfaces are merged.
+import * as T from './vendor/three.js';
+
+const UP=new T.Vector3(0,1,0), identity=new T.Matrix4(), origin=new T.Vector3();
+const axis=new T.Vector3(), rotation=new T.Quaternion(), matrix=new T.Matrix4();
+const position=new T.Vector3(), scale=new T.Vector3();
+const colorTable=new Map();
+export function colour(value) {
+  if(value?.isColor)return value;
+  let c=colorTable.get(value);
+  if(!c) {
+    c=new T.Color(value);
+    if(colorTable.size>8192)colorTable.clear();
+    colorTable.set(value,c);
+  }
+  return c;
+}
+export function tone(color,k) {return colour(color).clone().multiplyScalar(k);}
+export function blend(a,b,t) {return colour(a).clone().lerp(colour(b),t);}
+export const TAU=Math.PI*2;
+export const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+
+// Store flat quads by material. Texture coordinates in metres by default.
+class Surfaces {
+  constructor() {
+    this.position=[];this.uv=[];this.color=[];this.indices=[];
+  }
+  polygon(points,cols,uv) {
+    const n=this.position.length/3, poly=Array.isArray(cols);
+    for(let i=0;i<points.length;i++){
+      const c=colour(poly?cols[i]:cols);
+      this.position.push(...points[i]);
+      this.color.push(c.r,c.g,c.b);
+      this.uv.push(...uv[i]);
+      if(i>=2)this.indices.push(n,n+i-1,n+i);
+    }
+  }
+  build(){
+    const geo=new T.BufferGeometry();
+    geo.setIndex(this.indices);
+    geo.setAttribute('position',new T.Float32BufferAttribute(this.position,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(this.color,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2));
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    return geo;
+  }
+}
+
+// Unit geometry is shared across all parts of one station. Vertex colours bake
+// a weak ground gradient into structural profiles, including in the low-power path.
+export function shapeGeometry(shape) {
+  let g;
+  switch(shape){
+    case 'box':g=new T.BoxGeometry();break;
+    case 'plane':g=new T.PlaneGeometry();break;
+    case 'column':g=new T.CylinderGeometry(.5,.5,1,12);break;
+    case 'tube':g=new T.CylinderGeometry(.5,.5,1,6);break;
+    case 'taper':g=new T.CylinderGeometry(.345,.5,1,8);break;
+    case 'ball':g=new T.SphereGeometry(.5,12,8);break;
+    case 'oval':g=new T.SphereGeometry(.5,7,5);break;
+    case 'leaf':g=new T.IcosahedronGeometry(.5,0);break;
+    case 'lowball':g=new T.IcosahedronGeometry(.5,1);break;
+    default:throw Error('Forma inválida '+shape);
+  }
+  const pos=g.attributes.position;
+  const colors=[];
+  for(let i=0;i<pos.count;i++){
+    const f=shape==='plane'?1:.945+.105*pos.getY(i);
+    colors.push(f,f,f);
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  return g;
+}
+
+export class Batch {
+  constructor(look,name=''){
+    this.look=look;
+    this.group=new T.Group();
+    this.group.name=name;
+    this.transform=identity;
+    this.instances=new Map();
+    this.surfaces=new Map();
+    this.tempMatrix=new T.Matrix4();
+    this.tempColor=new T.Color();
+    this.detailed=look.detailed;
+  }
+  at(x,y,z,yaw,fn) {
+    const original=this.transform;
+    this.transform=new T.Matrix4().makeRotationY(yaw||0).setPosition(x,y,z).premultiply(original);
+    try{return fn(this)}finally{this.transform=original}
+  }
+  transformed(local,fn) {
+    const original=this.transform;
+    this.transform=local.clone().premultiply(original);
+    try{return fn(this)}finally{this.transform=original}
+  }
+  point(...p) {
+    const v=p.length===1?p[0]:p;
+    if(this.transform===identity)return v;
+    return position.fromArray(v).applyMatrix4(this.transform).toArray();
+  }
+  put(shape,m,color,mat='paint'){
+    const material=this.look.mat(mat);
+    const key=shape+'|'+material.id;
+    let items=this.instances.get(key);
+    if(!items){items={material,shape,data:[]};this.instances.set(key,items)}
+    const c=colour(color);
+    const result=this.tempMatrix.multiplyMatrices(this.transform,m);
+    items.data.push(...result.elements,c.r,c.g,c.b);
+  }
+  solid(shape,x,y,z,w,h,d,color,mat='paint',yaw=0,pitch=0,roll=0){
+    if(w<=0||h<=0||d<=0)return;
+    position.set(x,y,z);scale.set(w,h,d);
+    if(!pitch&&!roll)rotation.setFromAxisAngle(UP,yaw);
+    else rotation.setFromEuler(new T.Euler(pitch,yaw,roll,'YXZ'));
+    this.put(shape,matrix.compose(position,rotation,scale),color,mat);
+  }
+  box(x,y,z,w,h,d,color,mat='paint',yaw=0,pitch=0,roll=0){
+    this.solid('box',x,y,z,w,h,d,color,mat,yaw,pitch,roll);
+  }
+  column(x,y,z,r,h,color,mat='steel',shape='column'){
+    this.solid(shape,x,y,z,r*2,h,r*2,color,mat);
+  }
+  ball(x,y,z,w,h,d,color,mat='paint',shape='oval',yaw=0,pitch=0,roll=0){
+    this.solid(shape,x,y,z,w,h,d,color,mat,yaw,pitch,roll);
+  }
+  beam(a,b,w,d,color,mat='steel',shape='box') {
+    axis.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
+    const dist=axis.length();if(dist<.0001)return;
+    rotation.setFromUnitVectors(UP,axis.multiplyScalar(1/dist));
+    position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+    scale.set(w,dist,d);
+    this.put(shape,matrix.compose(position,rotation,scale),color,mat);
+  }
+  tube(a,b,r,color,mat='steel',shape='tube'){
+    this.beam(a,b,r*2,r*2,color,mat,shape);
+  }
+  panel(points,color,mat='paint',uv=null){
+    const material=this.look.mat(mat);
+    let s=this.surfaces.get(material);
+    if(!s){s=new Surfaces();this.surfaces.set(material,s)}
+    const pts=this.transform===identity?points:points.map(p=>this.point(p));
+    if(!uv){
+      const w=len(pts[0],pts[1]),d=len(pts[0],pts.at(-1));
+      uv=points.length===3?[[0,0],[w,0],[w*.5,d]]:[[0,0],[w,0],[w,d],[0,d]];
+    }
+    s.polygon(pts,color,uv);
+  }
+  floor(x,y,z,w,d,color,mat='paint',uv=null){
+    const l=x-w/2,r=x+w/2,n=z-d/2,f=z+d/2;
+    this.panel([[l,y,f],[r,y,f],[r,y,n],[l,y,n]],color,mat,uv);
+  }
+  wall(x,y,z,w,h,color,mat='paint',yaw=0,uv=null){
+    const dx=Math.cos(yaw)*w/2,dz=-Math.sin(yaw)*w/2;
+    this.panel([[x-dx,y-h/2,z-dz],[x+dx,y-h/2,z+dz],[x+dx,y+h/2,z+dz],[x-dx,y+h/2,z-dz]],color,mat,uv);
+  }
+  // Flat signs share a glyph atlas. A single CanvasTexture can carry dozens
+  // of platform numbers, destinations, room labels and illuminated displays.
+  sign(x,y,z,w,h,text,yaw=0,opt={}){
+    const item=this.look.sign(w,h,text,opt);
+    this.wall(x,y,z,w,h,0xffffff,item.material,yaw,item.uv);
+  }
+  floorLabel(x,y,z,w,d,text,opt={}){
+    const item=this.look.sign(w,d,text,opt);
+    this.floor(x,y,z,w,d,0xffffff,item.material,item.uv);
+  }
+  // Elliptical shadow with a soft edge. A thin transparent textured plane
+  // replaces hundreds of very small dynamic shadow casters.
+  contact(x,y,z,w,d,amount=1,yaw=0){
+    if(w<=.003||d<=.003)return;
+    this.solid('plane',x,y+.011,z,w,d,1,0xffffff,amount>.6?'ao':'aoLight',yaw,-Math.PI/2);
+  }
+  finish(){
+    for(const [material,s] of this.surfaces){
+      const mesh=new T.Mesh(s.build(),material);
+      this.add(mesh,material);
+    }
+    for(const {material,shape,data} of this.instances.values()){
+      const mesh=new T.InstancedMesh(this.look.geo(shape),material,data.length/19);
+      for(let i=0;i<mesh.count;i++){
+        mesh.setMatrixAt(i,this.tempMatrix.fromArray(data,i*19));
+        mesh.setColorAt(i,this.tempColor.fromArray(data,i*19+16));
+      }
+      mesh.computeBoundingSphere();
+      this.add(mesh,material);
+    }
+    this.surfaces.clear();
+    this.instances.clear();
+    return this.group;
+  }
+  add(mesh,material){
+    const opaque=!material.transparent;
+    mesh.name=material.name;
+    mesh.castShadow=opaque && !material.userData.noCast;
+    mesh.receiveShadow=opaque && !material.isMeshBasicMaterial;
+    mesh.renderOrder=material.userData.order||0;
+    mesh.matrixAutoUpdate=false;
+    this.group.add(mesh);
+  }
+}
+
+// Given a path of cross-sections, bridge homologous vertices. Used for rounded
+// train noses and cabins as well as vaulted glazing with a controlled silhouette.
+export function loft(batch,sections,colors,material,closed=true) {
+  for(let i=1;i<sections.length;i++){
+    const a=sections[i-1], b=sections[i],count=closed?a.length:a.length-1;
+    for(let j=0;j<count;j++){
+      const k=(j+1)%a.length;
+      const col=typeof colors==='function'?colors(i-1,j,a,b):colors;
+      if(col===null)continue;
+      batch.panel([a[j],a[k],b[k],b[j]],col,material);
+    }
+  }
+}
+
+// Repeated intervals distributed symmetrically between two endpoints.
+export function span(lo,hi,maxSpacing,callback,atLeast=1) {
+  if(hi<lo)return;
+  if(hi===lo){callback(lo,0,1);return}
+  const n=Math.max(atLeast,Math.ceil((hi-lo)/Math.max(maxSpacing,.001)));
+  for(let i=0;i<=n;i++)callback(lo+(hi-lo)*i/n,i,n);
+}
+export function centers(lo,hi,spacing,callback,atLeast=1){
+  if(hi<=lo)return;
+  const n=Math.max(atLeast,Math.round((hi-lo)/Math.max(spacing,.001)));
+  for(let i=0;i<n;i++)callback(lo+(hi-lo)*(i+.5)/n,(hi-lo)/n,i,n);
+}
+export function footprint(batch,r,fn){
+  return batch.at(r.x,r.y,r.z,(r.angle||0)*Math.PI/180,fn);
+}
+
+export function destroyTree(root) {
+  const geo=new Set(),mats=new Set(),textures=new Set();
+  root.traverse(obj=>{
+    if(obj.isInstancedMesh)obj.dispose();
+    if(obj.geometry)geo.add(obj.geometry);
+    if(obj.material) {
+      for(const m of Array.isArray(obj.material)?obj.material:[obj.material])mats.add(m);
+    }
+    if(obj.shadow)obj.shadow.dispose();
+  });
+  for(const g of geo)g.dispose();
+  for(const m of mats){
+    for(const key of ['map','normalMap','roughnessMap','alphaMap','emissiveMap','bumpMap'])if(m[key])textures.add(m[key]);
+    m.dispose();
+  }
+  for(const t of textures)t.dispose();
+  root.clear();
+}

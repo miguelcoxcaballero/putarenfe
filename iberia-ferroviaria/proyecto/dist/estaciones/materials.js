@@ -1,0 +1,258 @@
+import * as T from './vendor/three.js';
+import {shapeGeometry} from './geometry.js';
+import {clamp} from './layout.js';
+
+const textureBase=new URL('./textures/',import.meta.url);
+const surfaces={
+  brick:['red_brick_03',1.8,.87,.28,1.52],
+  ballast:['gravel_stones',2,.95,.66,1.7],
+  granite:['granite_tile_03',1.45,.34,.16,1.75],
+  concrete:['concrete_tiles_02',3.3,.77,.24,1.56],
+  corrugated:['corrugated_iron_02',3.1,.53,.42,1.9],
+};
+const white=0xffffff;
+export function canvasOf(w,h){
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  return c;
+}
+export function drawnTexture(canvas,anisotropy=4) {
+  const t=new T.CanvasTexture(canvas);
+  t.colorSpace=T.SRGBColorSpace;t.anisotropy=anisotropy;
+  return t;
+}
+function contactMap(){
+  const c=canvasOf(96,96),ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(48,48,0,48,48,48);
+  for(const [p,a] of [[0,.98],[.35,.8],[.65,.29],[.85,.06],[1,0]])g.addColorStop(p,'rgba(40,34,32,'+a+')');
+  ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
+  return drawnTexture(c);
+}
+function configure(material,name,flags={}) {
+  material.name=name;
+  material.userData={...material.userData,...flags};
+  return material;
+}
+
+// The station's signs are written at their final aspect ratio, then packed into
+// one or two textures. This keeps legible, correctly spelled Spanish typography
+// even on signs that are repeated along hundreds of metres of platform.
+class Signs {
+  constructor(look) {
+    this.look=look; this.size=2048; this.pages=[]; this.cache=new Map();
+  }
+  page(){
+    const c=canvasOf(this.size,this.size);
+    const ctx=c.getContext('2d',{alpha:false});
+    ctx.fillStyle='#19273b';ctx.fillRect(0,0,this.size,this.size);
+    const tex=drawnTexture(c,8);
+    const material=configure(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false}),
+     'Rótulos '+this.pages.length,{noCast:true});
+    const p={c,ctx,tex,material,x:2,y:2,h:0};
+    this.pages.push(p);
+    return p;
+  }
+  add(w,h,text,opt={}){
+    const ratio=clamp(w/h,.25,24);
+    const key=JSON.stringify([text,+ratio.toFixed(2),opt]);
+    if(this.cache.has(key))return this.cache.get(key);
+    let height=opt.resolution || (opt.style==='board'?224:opt.style==='clock'?192:64);
+    let width=Math.round(height*ratio);
+    if(width>960){height=Math.round(height*960/width);width=960}
+    const pad=4;const dw=width+2*pad,dh=height+2*pad;
+    let p=this.pages.at(-1)||this.page();
+    if(p.x+dw>=this.size){p.y+=p.h;p.x=2;p.h=0}
+    if(p.y+dh>=this.size)p=this.page();
+    const x=p.x+pad,y=p.y+pad;
+    p.x+=dw;p.h=Math.max(p.h,dh);
+    const g=p.ctx;
+    g.save();g.translate(x,y);
+    g.beginPath();g.rect(-pad,-pad,dw,dh);g.clip();
+    this.draw(g,width,height,String(text),opt,pad);
+    g.restore();
+    p.tex.needsUpdate=true;
+    const u=(x+.6)/this.size,v=1-(y+.6)/this.size;
+    const uu=(x+width-.6)/this.size,vv=1-(y+height-.6)/this.size;
+    const result={material:p.material,uv:[[u,vv],[uu,vv],[uu,v],[u,v]]};
+    this.cache.set(key,result);
+    return result;
+  }
+  draw(ctx,w,h,body,opt,pad){
+    const {style='text',bg='#122a49',fg='#ffffff',band,weight=750}=opt;
+    ctx.fillStyle=bg;ctx.fillRect(-pad,-pad,w+pad*2,h+pad*2);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(style==='clock'){
+      ctx.translate(w/2,h/2);
+      const R=Math.min(w,h)*.47;
+      ctx.fillStyle='#faf9f0';ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#141b20';
+      for(let i=0;i<60;i++){
+        ctx.fillRect(-R*(i%5?.011:.022),-R*.91,R*(i%5?.022:.044),R*(i%5?.06:.17));
+        ctx.rotate(Math.PI/30);
+      }
+      const m=+body||0;
+      const arm=(angle,len,width,c)=>{ctx.save();ctx.rotate(angle);ctx.fillStyle=c;ctx.fillRect(-R*width/2,-R*len,R*width,R*(len+.12));ctx.restore()};
+      arm(m*Math.PI/360,.51,.07,'#202329');arm(m*Math.PI/30,.8,.053,'#202329');
+      arm((m*371%60)*Math.PI/30,.78,.024,'#d12431');
+      return;
+    }
+    if(style==='board'){
+      const lines=body.split('\n'),title=lines.shift();
+      const lh=h/Math.max(4,lines.length+1.35);
+      ctx.fillStyle='#137d85';ctx.fillRect(0,0,w,lh*1.12);
+      ctx.textAlign='left';ctx.fillStyle='#f8fcf8';
+      ctx.font='700 '+lh*.68+'px Inter, Arial, sans-serif';
+      ctx.fillText(title,w*.035,lh*.57,w*.93);
+      ctx.font='bold '+lh*.64+'px monospace';
+      lines.forEach((s,i)=>{
+        const j=(i+1.17)*lh;
+        if(i%2===0){ctx.fillStyle='#1f2c3b';ctx.fillRect(0,j,w,lh)}
+        ctx.fillStyle='#eabf5c';ctx.fillText(s.slice(0,5),w*.035,j+lh*.54,w*.17);
+        ctx.fillStyle='#e4edf7';ctx.fillText(s.slice(5).trim(),w*.235,j+lh*.54,w*.73);
+      });
+      return;
+    }
+    if(style==='stripe'){
+      const colors=body.split('|');
+      colors.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(0,i*h/colors.length,w,h/colors.length+1)});
+      return;
+    }
+    if(style==='logo'){
+      ctx.font='italic 650 '+h*.72+'px Trebuchet MS, Arial, sans-serif';
+      ctx.fillStyle=fg;ctx.fillText(body,w/2,h*.54,w*.94);
+      return;
+    }
+    if(style==='map'){
+      ctx.fillStyle='#157578';ctx.fillRect(0,0,w,h*.11);
+      ctx.fillStyle='#ffffff';ctx.font='700 '+h*.065+'px Arial';ctx.fillText(body,w*.5,h*.055,w*.92);
+      ctx.lineWidth=h*.018;
+      for(let i=0;i<5;i++){
+        ctx.strokeStyle=['#bd4b6d','#407bb6','#38a488','#ed9652','#404262'][i];
+        ctx.beginPath();
+        for(let j=0;j<7;j++){
+          const x=w*(.07+j*.14),y=h*(.25+i*.12+Math.sin(j*.93+i)*.15);
+          if(!j)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          ctx.moveTo(x+h*.022,y);ctx.arc(x,y,h*.022,0,Math.PI*2);ctx.moveTo(x,y);
+        }
+        ctx.stroke();
+      }
+      return;
+    }
+    if(band){ctx.fillStyle=band;ctx.fillRect(-pad,h*.9,w+pad*2,h*.1+pad)}
+    ctx.fillStyle=fg;
+    const family='Manrope, Inter, Arial, sans-serif';
+    const size=h*(opt.fontSize||(.7-(band?.045:0)));
+    ctx.font=weight+' '+size+'px '+family;
+    ctx.fillText(body,w*.5,h*(band?.47:.53),w*(opt.margin||.93));
+  }
+  dispose(){
+    for(const p of this.pages){p.material.dispose();p.tex.dispose();p.c.width=1;p.c.height=1}
+    this.pages=[];this.cache.clear();
+  }
+}
+
+export class Look {
+  constructor({detailed=true,night=false,invalidate=()=>{},textures=true}={}){
+    this.detailed=detailed;this.night=night;
+    this.invalidate=invalidate;
+    this.textures=textures;
+    this.materials=new Map();
+    this.geometry=new Map();
+    this.signs=new Signs(this);
+    this.pending=[];this.disposed=false;
+  }
+  geo(shape){
+    if(!this.geometry.has(shape))this.geometry.set(shape,shapeGeometry(shape));
+    return this.geometry.get(shape);
+  }
+  sign(...args){return this.signs.add(...args)}
+  mat(name){
+    if(name?.isMaterial)return name;
+    if(this.materials.has(name))return this.materials.get(name);
+    let m,flags={};
+    const normal={color:white,vertexColors:true},double={...normal,side:T.DoubleSide};
+    const pbr=(roughness,metalness=0,extra={})=>new T.MeshStandardMaterial({...double,roughness,metalness,...extra});
+    switch(name){
+      case 'steel': m=pbr(.39,.55);break;
+      case 'metal': m=pbr(.26,.64);break;
+      case 'rail': m=pbr(.41,.69);break;
+      case 'aluminium':m=pbr(.27,.44);break;
+      case 'train':m=pbr(.23,.18);break;
+      case 'glass':
+        m=pbr(.12,.22,{transparent:true,opacity:.31,depthWrite:false,envMapIntensity:1.55});
+        m.forceSinglePass=true;flags.order=4;break;
+      case 'skylight':
+        m=pbr(.23,.13,{transparent:true,opacity:.54,depthWrite:false,envMapIntensity:1.28});
+        m.forceSinglePass=true;flags.order=3;break;
+      case 'window':m=pbr(.145,.26,{envMapIntensity:1.32});break;
+      case 'floor':m=pbr(.34,.06);break;
+      case 'leaf':m=pbr(.79,.025);break;
+      case 'cloth':m=pbr(.87,.025);break;
+      case 'flat':case 'light':
+        m=new T.MeshBasicMaterial({...double,toneMapped:false});
+        flags.noCast=true;break;
+      case 'ao':case 'aoLight':{
+        this.contact ||= contactMap();
+        m=new T.MeshBasicMaterial({map:this.contact,transparent:true,opacity:name==='ao'?.56:.26,
+          depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+        flags={order:1,noCast:true};
+        break;
+      }
+      case 'shadow':
+        m=new T.MeshBasicMaterial({...double,transparent:true,opacity:.18,depthWrite:false,toneMapped:false});
+        flags={order:1,noCast:true};break;
+      default:
+        if(surfaces[name]){
+          const [asset,size,roughness,strength,boost]=surfaces[name];
+          m=pbr(roughness,name==='corrugated'?.23:.03);
+          if(this.textures)this.loadMaps(m,asset,size,strength,boost);
+        }else m=pbr(.68,.035);
+    }
+    configure(m,name,flags);
+    this.materials.set(name,m);
+    return m;
+  }
+  loadMaps(m,asset,size,strength,boost) {
+    const loader=new T.TextureLoader();
+    const load=async (suffix,field) => {
+      const url=new URL(asset+'_'+suffix+'_1k.jpg',textureBase);
+      try{
+        const t=await loader.loadAsync(url.href);
+        if(this.disposed){t.dispose();return}
+        t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/size,1/size);
+        t.anisotropy=this.detailed?8:2;
+        if(field==='map'){
+          t.colorSpace=T.SRGBColorSpace;
+          m.color.multiplyScalar(boost);
+        }else m.normalScale.setScalar(strength);
+        m[field]=t;m.needsUpdate=true;
+        this.invalidate();
+      }catch{ /* Solid PBR finish remains usable if an optional scan is unavailable. */ }
+    };
+    this.pending.push(load('diff','map'));
+    if(this.detailed)this.pending.push(load('nor_gl','normalMap'));
+  }
+  async environment(scene){
+    if(!this.textures)return;
+    const url=new URL(this.night?'dresden_station_night_1k.hdr':'hamburg_hbf_1k.hdr',textureBase);
+    try{
+      const env=await new T.HDRLoader().loadAsync(url.href);
+      if(this.disposed){env.dispose();return}
+      env.mapping=T.EquirectangularReflectionMapping;
+      this.env=scene.environment=env;
+      scene.environmentIntensity=this.night?.4:.32;
+      this.invalidate();
+    }catch{ /* Directional and hemispheric lights work without the reflection probe. */ }
+  }
+  dispose(){
+    if(this.disposed)return;
+    this.disposed=true;
+    this.signs.dispose();
+    for(const g of this.geometry.values())g.dispose();
+    for(const m of this.materials.values()){
+      m.map?.dispose();m.normalMap?.dispose();m.dispose();
+    }
+    this.env?.dispose();
+    this.materials.clear();this.geometry.clear();
+  }
+}
