@@ -1,0 +1,660 @@
+{
+  "codigo": "79400",
+  "exactitud": [
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 23.25,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Altura de los torreones",
+      "real": 23.25
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 7.36,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Basamento",
+      "real": 7.36
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 12.22,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Cuerpo sobre el basamento",
+      "real": 12.22
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 3.67,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Friso superior del torreón",
+      "real": 3.67
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 21.8,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Cota de cubierta en las torres",
+      "real": 21.8
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 22.24,
+      "nota": "Láminas 4.05 y 4.07. Cadena de cotas 15,54 + 6,70.",
+      "que": "Separación de los centros de las cúpulas",
+      "real": 22.24
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 18.31,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Fondo entre paramentos en el vestíbulo",
+      "real": 18.31
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 16.76,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Ancho exterior de la arcada",
+      "real": 16.76
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 13.83,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Ancho entre jambas de la cancela",
+      "real": 13.83
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 7.25,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Hoja central de la cancela",
+      "real": 7.25
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 3.29,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Hoja lateral de la cancela",
+      "real": 3.29
+    },
+    {
+      "dif": -0.005,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 1.465,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Jamba de la arcada",
+      "real": 1.47
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 3.77,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Altura del cuerpo inferior de la cancela",
+      "real": 3.77
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 5.48,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Altura de la cancela con montante",
+      "real": 5.48
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 1.48,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Altura de ménsula de la marquesina",
+      "real": 1.48
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 0.45,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Zócalo de las pilastras del vestíbulo",
+      "real": 0.45
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/content",
+      "modelo": 0.66,
+      "nota": "H. Gascó, UPC. Memoria gráfica del levantamiento, láminas 3.04, 4.05, 5.05 y 5.07.",
+      "que": "Capitel de bronce del vestíbulo",
+      "real": 0.66
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 123.82,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Longitud de fachada",
+      "real": 123.82
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 63.5,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Longitud del gran vestíbulo",
+      "real": 63.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 19.1,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Altura del vestíbulo hasta la linterna",
+      "real": 19.1
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 16.0,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Anchura del salón restaurante original",
+      "real": 16.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 8.2,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Altura libre de los artesones del restaurante",
+      "real": 8.2
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 7.7,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Ancho del mural de la galería norte",
+      "real": 7.7
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 3.3,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Altura del mural de la galería norte",
+      "real": 3.3
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 6.0,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Diámetro de la corona de luz",
+      "real": 6.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 13.0,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Cota de las coronas de luz",
+      "real": 13.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 195.0,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Longitud de la nave de andenes",
+      "real": 195.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 15.0,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Paso entre las seis primeras armaduras",
+      "real": 15.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 47.548,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Seminave entre ejes de apoyos del tramo recto",
+      "real": 47.548
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 94.9,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Distancia interior entre alas",
+      "real": 94.9
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 16.2,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Cota de arranque del arco",
+      "real": 16.2
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 26.5,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Cota de coronación del arco",
+      "real": 26.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://upcommons.upc.edu/server/api/core/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/content",
+      "modelo": 8.5,
+      "nota": "H. Gascó, UPC. Memoria histórica, edificio de viajeros, cubierta del patio de andenes y reforma del conjunto. Las magnitudes son nominales.",
+      "que": "Borde inferior de la cortina de vidrio",
+      "real": 8.5
+    }
+  ],
+  "geometria": {
+    "bytes": 3487457,
+    "instancias": 2994,
+    "luces": 83,
+    "mallas": 486,
+    "objetos": 105,
+    "triangulos": 289062,
+    "visibles": 1789810
+  },
+  "huella": "bba43cb1f399b1ab78b8",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.101701,
+        "escala_dia": 5.132766
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 48,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 1.0,
+      "islas": 31515,
+      "laminas": 1,
+      "ocupacion": [
+        0.85
+      ]
+    }
+  },
+  "niveles": {
+    "P0": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ]
+  },
+  "nombre": "Barcelona Estació de França",
+  "notas": [
+    "La planta de la avenida y el trasvestíbulo oblicuo se basan en el levantamiento de Héctor Gascó de 2010. Las láminas 2.02, 4.18–20, 4.26 y 4.28 dan el trazado del vestíbulo de tres cúpulas, la distribución de puertas, el despiece de las estrellas de ocho puntas y los casetones de yeso. El ángulo de 8,4° se ha leído a escala.",
+    "Se conservan los doce ejes y los siete andenes de la planta del juego. En los 95 m finales la curvatura de las vías reales se ha rectificado y la de los apoyos se ha reducido para respetar el recorrido de los trenes. Las trece armaduras, la horquilla central y los lucernarios se ajustan a las luces y alturas documentadas. La sección de los perfiles, las curvas intermedias y los nudos son interpretaciones visuales.",
+    "Se representan el antiguo salón restaurante del lado sur y la galería norte. Las particiones, el mobiliario y el frente de los locales se aproximan a partir de las fotos enlazadas. Las plantas de oficinas y su circulación interior no se reproducen. Los montantes de hierro, capiteles, luminarias y vidrieras son recreaciones propias."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "caja": [
+        -58.0,
+        0.0,
+        -192.65,
+        58.0,
+        17.0,
+        -149.65
+      ],
+      "centro": [
+        -28.7048,
+        1.627,
+        -181.4273
+      ],
+      "escala": 0.795674,
+      "escala_art": 0.299604,
+      "id": "vestibulo",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "e35d196ba1d105dde2b2ea4e620f0ccf603266addfa81a1d91f16de8c1b52ce8",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelona_Estacio_França_-_2009-11-24_2_-_JT_Curses.jpg",
+      "fov": 37.0,
+      "id": "portada",
+      "mira": [
+        -9.789,
+        7.867,
+        -190.1476
+      ],
+      "nombre": "La fachada desde la avenida",
+      "ojo": [
+        -53.4191,
+        1.614,
+        -225.3599
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelona_Estación_de_Francia_(49330028407).jpg",
+      "fov": 39.0,
+      "id": "marquesina",
+      "mira": [
+        2.4879,
+        4.409,
+        -188.3347
+      ],
+      "nombre": "Las tres marquesinas de entrada",
+      "ojo": [
+        4.0276,
+        1.68,
+        -205.5454
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:04_Estació_de_França,_façana_sud.JPG",
+      "fov": 42.0,
+      "id": "torre",
+      "mira": [
+        54.13,
+        9.443,
+        -154.81
+      ],
+      "nombre": "Torreón y ala del parque",
+      "ojo": [
+        77.112,
+        2.38,
+        -141.24
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estació_de_França_(28427803423).jpg",
+      "fov": 53.0,
+      "id": "vestibulo",
+      "luces": true,
+      "mira": [
+        11.5361,
+        10.293,
+        -175.6923
+      ],
+      "nombre": "Vestíbulo hacia la salida de la ciudad",
+      "ojo": [
+        -28.7048,
+        1.627,
+        -181.4273
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estacio_de_França_vestibul_-_Barcelona_-_1_-_IngolfBLN.jpg",
+      "fov": 54.0,
+      "id": "restaurante",
+      "luces": true,
+      "mira": [
+        -29.6483,
+        6.608,
+        -181.6849
+      ],
+      "nombre": "Reloj sobre la entrada al restaurante",
+      "ojo": [
+        -10.0325,
+        1.57,
+        -178.7984
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:27_Estació_de_França,_detall_del_vestíbul.JPG",
+      "fov": 36.0,
+      "id": "reloj",
+      "luces": true,
+      "mira": [
+        33.1158,
+        5.458,
+        -172.4147
+      ],
+      "nombre": "Reloj de la salida",
+      "ojo": [
+        26.2852,
+        2.083,
+        -173.4395
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelona_La_Ribera_69_(8276469177).jpg",
+      "fov": 35.0,
+      "id": "billetes",
+      "luces": true,
+      "mira": [
+        0.7586,
+        3.669,
+        -168.074
+      ],
+      "nombre": "Entrada a los andenes",
+      "ojo": [
+        3.1669,
+        1.517,
+        -182.9659
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estació_de_França_(Barcelona)_0008_Floor.JPG",
+      "fov": 48.0,
+      "id": "estrella",
+      "luces": true,
+      "mira": [
+        2.0382,
+        1.386,
+        -176.9108
+      ],
+      "nombre": "Solado de la sala",
+      "ojo": [
+        9.6051,
+        1.918,
+        -183.0149
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:26_Estació_de_França_(Barcelona),_llum_del_vestíbul.jpg",
+      "fov": 45.0,
+      "id": "cupula",
+      "luces": true,
+      "mira": [
+        1.7366,
+        14.16,
+        -176.9352
+      ],
+      "nombre": "Corona y vidriera de la linterna",
+      "ojo": [
+        1.7536,
+        1.61,
+        -177.0509
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:07_Estació_de_França.jpg",
+      "fov": 59.0,
+      "id": "lamparas",
+      "luces": true,
+      "mira": [
+        28.7165,
+        13.83,
+        -173.0987
+      ],
+      "nombre": "Arcos y cúpulas de yesería",
+      "ojo": [
+        21.2238,
+        2.151,
+        -174.4447
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:GareBarceloneFranca2016_03.jpg",
+      "fov": 45.0,
+      "id": "cafe",
+      "luces": true,
+      "mira": [
+        -50.7068,
+        2.939,
+        -186.2876
+      ],
+      "nombre": "Antiguo restaurante",
+      "ojo": [
+        -32.6208,
+        1.589,
+        -178.8467
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estació_de_França_(Barcelona)_0012.JPG",
+      "fov": 49.0,
+      "id": "cabecera",
+      "luces": true,
+      "mira": [
+        13.061,
+        8.527,
+        -154.337
+      ],
+      "nombre": "La cabecera de los andenes",
+      "ojo": [
+        -12.736,
+        1.747,
+        -121.763
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Vias_8_y_9.jpg",
+      "fov": 49.0,
+      "id": "via",
+      "luces": true,
+      "mira": [
+        0.116,
+        5.377,
+        -134.07
+      ],
+      "nombre": "Pies articulados del andén central",
+      "ojo": [
+        0.373,
+        1.593,
+        -149.337
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:01_Estació_de_França.jpg",
+      "fov": 35.0,
+      "id": "luneta",
+      "luces": true,
+      "mira": [
+        23.644,
+        17.963,
+        -154.121
+      ],
+      "nombre": "Vidrieras del reloj de la nave",
+      "ojo": [
+        18.371,
+        3.618,
+        -134.205
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelona_-_Estació_de_França_(7495527100).jpg",
+      "fov": 53.0,
+      "id": "arcos",
+      "luces": true,
+      "mira": [
+        -6.191,
+        8.432,
+        -104.982
+      ],
+      "nombre": "Las dos naves de la estación",
+      "ojo": [
+        -9.562,
+        1.686,
+        -153.629
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estacio_de_francia_august_2011_5.jpg",
+      "fov": 43.0,
+      "id": "tren",
+      "luces": true,
+      "mira": [
+        47.504,
+        4.663,
+        -62.427
+      ],
+      "nombre": "Alzado del ala lateral",
+      "ojo": [
+        19.348,
+        1.68,
+        -78.588
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estació_de_França,_La_Ribera,_Barcelona_(2).jpg",
+      "fov": 52.0,
+      "id": "hierro",
+      "luces": true,
+      "mira": [
+        20.795,
+        18.028,
+        -76.416
+      ],
+      "nombre": "Rótulas y celosía en Y",
+      "ojo": [
+        9.925,
+        1.742,
+        -99.312
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:258_Estació_de_França_(Barcelona),_des_del_pg._de_Circumval·lació.jpg",
+      "fov": 37.0,
+      "id": "vidriera",
+      "mira": [
+        27.834,
+        13.816,
+        35.863
+      ],
+      "nombre": "Cierre de la nave",
+      "ojo": [
+        58.913,
+        3.166,
+        87.288
+      ]
+    }
+  ]
+}
