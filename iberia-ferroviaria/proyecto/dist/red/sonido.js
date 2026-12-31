@@ -14,7 +14,18 @@ export function preload(g){
   if(g.track)return g.track;
   const t=g.track=new Album(()=>mood(g),()=>status(g),()=>position(g),message=>notice(message,'warn'));
   t.enabled=g.pref.sound;t.volume=g.pref.music;t.mode=g.pref.musicMode||'auto';
+  setInterval(()=>place(g),180);
   return t;
+}
+// Dónde está el jugador: cada sitio tiene su arreglo de la misma pieza.
+function place(g){
+  const t=g.track,now=performance.now();
+  const where=g.modalName==='music'||!g.ready?'abierta':g.viewer?(g.viewer.train?'tren':'estacion')
+    :g.modalName||g.page&&!(g.mobile&&g.folded)?'menu':'mapa';
+  // Al pasar de un menú a otro no debe asomar la orquesta entera.
+  if(where==='menu')g.menuAt=now;
+  if(g.modalName==='loading'||where==='mapa'&&now-(g.menuAt||-1e4)<420)return;
+  t.entorno(where);t.cede(g.audio?.announcing?.()?.34:1);
 }
 function position(g){
   if(g.modalName!=='music')return;

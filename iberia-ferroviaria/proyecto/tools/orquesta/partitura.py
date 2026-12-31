@@ -449,6 +449,6 @@ class Pieza:
             f = (lambda s, fam, mel: lambda e: (s is None or e['inst'] in s) and (fam is None or FICHAS[ALIAS.get(e['inst'], e['inst'])]['fam'] == fam) and (mel is None or bool(e.get('mel')) == mel))(s, fam, mel); r.append((f, [self.t(max(0, p)) for p, _ in pts], [v for _, v in pts]))
         return r
 
-    def renderizar(self, desde=None, hasta=None, stems=False, hilos=2, registro=None):
+    def renderizar(self, desde=None, hasta=None, stems=False, hilos=2, registro=None, capas=False):
         import motor
-        return motor.renderizar(self.lista(), self.largo, self.id, self.mezcla, self.curvas(), desde, hasta, stems, hilos, registro)
+        return motor.renderizar(self.lista(), self.largo, self.id, self.mezcla, self.curvas(), desde, hasta, stems, hilos, registro, capas=capas)

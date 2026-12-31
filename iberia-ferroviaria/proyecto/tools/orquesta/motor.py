@@ -575,7 +575,15 @@ def normalizar(ev):
     return e
 
 
-def renderizar(eventos, largo, semilla='pieza', mezcla=None, curvas=(), desde=None, hasta=None, stems=False, hilos=2, registro=None, crudo=False):
+CORTAS_VIVAS = {'spic', 'stac', 'marc', 'trem'}
+def capa(e):
+    """Capa de la versión calmada: melodía, cuerpo (lo que sostiene) o pulso (percusión, metal y golpes cortos)."""
+    fam = FICHAS[e['inst']]['fam']
+    if e.get('mel'): return 'mel'
+    return 'pulso' if fam in ('percusion', 'ritmo', 'metal') or e['art'] in CORTAS_VIVAS else 'cuerpo'
+
+
+def renderizar(eventos, largo, semilla='pieza', mezcla=None, curvas=(), desde=None, hasta=None, stems=False, hilos=2, registro=None, crudo=False, capas=False):
     """Renderiza los eventos. Devuelve dict(audio, melodia, resto, familias, info). curvas: [(filtro(ev) → bool, tiempos, valores), …]"""
     mz = {**MEZCLA, **(mezcla or {})}; ini = time.time(); di = registro or (lambda *_: None)
     evs = [normalizar(e) for e in eventos if e['vel'] > .005 and e['dur'] > 0]
@@ -588,19 +596,19 @@ def renderizar(eventos, largo, semilla='pieza', mezcla=None, curvas=(), desde=No
     fcurvas = [(f, np.asarray(t, float) + MARGEN - base, np.asarray(v, float)) for f, t, v in curvas]
     for e in evs:
         cu = tuple(i for i, c in enumerate(fcurvas) if c[0](e))
-        pistas.setdefault((FICHAS[e['inst']]['fam'], e['inst'], e.get('pan'), e.get('dist'), bool(e.get('mel')), cu), []).append(e)
-    rev = Reverberador(mz['sala'], n, ('mel', 'resto')); tot = {'mel': np.zeros((n, 2), np.float32), 'resto': np.zeros((n, 2), np.float32)}; fams = {}; tiempos = {}
+        pistas.setdefault((FICHAS[e['inst']]['fam'], e['inst'], e.get('pan'), e.get('dist'), bool(e.get('mel')), cu, capa(e) if capas else 'mel' if e.get('mel') else 'resto'), []).append(e)
+    grupos = ('mel', 'cuerpo', 'pulso') if capas else ('mel', 'resto')
+    rev = Reverberador(mz['sala'], n, grupos); tot = {g: np.zeros((n, 2), np.float32) for g in grupos}; fams = {}; tiempos = {}
     def una(k):
-        fam, inst, pan, dist, mel, cu = k; a = time.time(); t0, x = render_pista(inst, pistas[k], f'{semilla}/{mel}/{pan}/{dist}', [fcurvas[i][1:] for i in cu])
+        fam, inst, pan, dist, mel, cu, g = k; a = time.time(); t0, x = render_pista(inst, pistas[k], f'{semilla}/{mel}/{pan}/{dist}', [fcurvas[i][1:] for i in cu])
         x = x[:max(1, n - t0)]; x = M.eq(x, EQ_FAM.get(fam)); niv = mz['niveles'].get(inst, 0.) + mz['niveles'].get(fam, 0.) + (mz['realce_mel'] if mel else 0.)
         if niv: x *= np.float32(10 ** (niv / 20))
-        y, d, az = colocar(x, inst, pan, dist, mz['cerca']); rev.enviar(x, t0, az, d, 'mel' if mel else 'resto', mz['rev'] + mz['rev_fam'].get(fam, 0.) + mz['rev_fam'].get(inst, 0.) - (1.5 if mel else 0.)); tiempos[f'{inst}{"*" if mel else ""}'] = round(time.time() - a, 2)
-        return mel, t0, y
+        y, d, az = colocar(x, inst, pan, dist, mz['cerca']); rev.enviar(x, t0, az, d, g, mz['rev'] + mz['rev_fam'].get(fam, 0.) + mz['rev_fam'].get(inst, 0.) - (1.5 if mel else 0.)); tiempos[f'{inst}{"*" if mel else ""}'] = round(time.time() - a, 2)
+        return g, t0, y
     with ThreadPoolExecutor(hilos) as ex:
         for fam in sorted({k[0] for k in pistas}):
-            fb = {'mel': None, 'resto': None}
-            for mel, t0, y in ex.map(una, sorted((k for k in pistas if k[0] == fam), key=lambda k: -len(pistas[k]))):
-                g = 'mel' if mel else 'resto'
+            fb = dict.fromkeys(grupos)
+            for g, t0, y in ex.map(una, sorted((k for k in pistas if k[0] == fam), key=lambda k: -len(pistas[k]))):
                 if fb[g] is None: fb[g] = np.zeros((n, 2), np.float32)
                 fb[g][t0:t0 + len(y)] += y
             su = sum(v for v in fb.values() if v is not None)
@@ -616,26 +624,30 @@ def renderizar(eventos, largo, semilla='pieza', mezcla=None, curvas=(), desde=No
             di(f'  {fam}: {round(time.time() - ini, 1)} s')
     for g in tot: tot[g] += rev.salida(g)
     del rev
-    res = masterizar(tot['mel'], tot['resto'], mz, fams, crudo); corte = int((MARGEN - .03 if base == 0 else 3.5 + MARGEN if desde and desde >= 3.5 else (desde or 0) + MARGEN) * SR)
+    if capas: tot['resto'] = tot['cuerpo'] + tot['pulso']
+    res = masterizar(tot['mel'], tot['resto'], mz, fams, crudo, {g: tot[g] for g in ('cuerpo', 'pulso')} if capas else None); corte = int((MARGEN - .03 if base == 0 else 3.5 + MARGEN if desde and desde >= 3.5 else (desde or 0) + MARGEN) * SR)
     for k in ('audio', 'melodia', 'resto'): res[k] = res[k][corte:]
     res['familias'] = {k: v[corte:] for k, v in res['familias'].items()}
+    if capas: res['capas'] = {k: v[corte:] for k, v in res['capas'].items()}
     f = min(len(res['audio']), int(1.2 * SR))
     if hasta is None: res['audio'][-f:] *= np.linspace(1, 0, f, dtype=np.float32)[:, None]
     res['info'].update(notas=len(evs), segundos_render=round(time.time() - ini, 1), tiempos=tiempos); res['desfase'] = .03 if base == 0 and not desde else 0.
     return res
 
 
-def masterizar(mel, resto, mz, fams, crudo=False):
+def masterizar(mel, resto, mz, fams, crudo=False, capas=None):
     """Máster: hueco dinámico para la melodía, ecualización, nivelado lento, pegamento, saturación y limitador."""
     def todas(f):
         nonlocal mel, resto
         mel, resto = f(mel), f(resto)
-        for k in fams: fams[k] = f(fams[k])
+        for d in (fams, capas or {}):
+            for k in d: d[k] = f(d[k])
     hay = np.abs(mel).max() > 0 and np.abs(resto).max() > 0
     if hay and mz['hueco_mel'] and not crudo:   # el acompañamiento cede un poco en la zona de la melodía solo cuando suena
         nm = M._nivel(M.eq(mel, [('pa', 300, 0, .7)])); nm = 10 * np.log10(signal.lfilter([.02], [1, -.98], nm) + 1e-12); ref = np.percentile(nm, 70)
         act = np.clip((nm - ref + 14) / 12, 0, 1); act = signal.lfilter([.01], [1, -.99], act); g = 10 ** (-mz['hueco_mel'] * act / 20) - 1
-        resto = resto + M.aplicar(M.eq(resto, [('banda', 1500, 0, .55)]), g)
+        hueco = lambda x: x + M.aplicar(M.eq(x, [('banda', 1500, 0, .55)]), g)
+        resto = hueco(resto); capas = capas and {k: hueco(v) for k, v in capas.items()}
     L = M.sonoridad(mel + resto)['lufs']; g0 = np.float32(10 ** ((-20. - L) / 20)) if L > -90 else np.float32(1.); todas(lambda x: x * g0)
     if not crudo:
         b = [('pa', 27, 0, .7), ('graves', 110, .3 + mz['calor'], .7), ('pico', 300, -.8, .7), ('pico', 3000, -.6, .8), ('agudos', 9500, 1.2 + mz['brillo'], .7)]; todas(lambda x: M.eq(x, b))
@@ -658,4 +670,7 @@ def masterizar(mel, resto, mz, fams, crudo=False):
         if abs(L - mz['lufs']) < .15 or L < -90: break
         s = s * np.float32(10 ** ((mz['lufs'] - L) / 20)); audio = s
     r = M.sonoridad(audio); info.update(lufs=round(r['lufs'], 2), lra=round(r['lra'], 2), pico=round(M.pico_real(audio), 2), limitacion=round(float(20 * np.log10(g.min())), 2))
-    return dict(audio=audio, melodia=mel, resto=resto, familias=fams, info=info)
+    if capas is not None:                       # saturación y limitador son ganancias: se reparten igual entre las capas
+        base = mel + resto; g = np.where(np.abs(base) > 1e-5, audio / np.where(np.abs(base) > 1e-5, base, 1), 1).clip(.3, 1.6).astype(np.float32)
+        capas = {'mel': mel * g, **{k: v * g for k, v in capas.items()}}
+    return dict(capas=capas, audio=audio, melodia=mel, resto=resto, familias=fams, info=info)

@@ -10,6 +10,8 @@ const smooth=(parameter,value,now,seconds=.08)=>{
 const random=(a,b)=>a+Math.random()*(b-a);
 const skip=['song','audio-play','speech','music','sound','voice','prev-song','next-song','song-cue','close-notice'];
 export class Ambiente{
+  // Suena la megafonía: la música se aparta mientras dura.
+  announcing(){return !!(this.pa?.sonando&&this.pa.vivo)}
   constructor(g,ctx){
     this.g=g;this.ctx=ctx;
     const out=this.out=ctx.createGain();out.gain.value=0;
