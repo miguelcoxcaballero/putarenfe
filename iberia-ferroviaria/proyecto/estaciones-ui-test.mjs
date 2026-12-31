@@ -1,4 +1,4 @@
-// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only]
+// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only | --packs [04040 71801]]
 // QA local y reproducible sin servidor previo. UI_TEST_OUT=/ruta guarda capturas.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -365,10 +365,15 @@ try{
   const args=webgpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-vulkan=swiftshader',
     '--enable-features=Vulkan','--disable-vulkan-surface','--use-angle=swiftshader']:['--enable-unsafe-swiftshader'];
   browser=await chromium.launch({args});
-  await desktop(browser);
-  await browser.close();
-  browser=await chromium.launch({args:['--disable-webgl','--disable-webgpu']});
-  await portable(browser);
+  if(process.argv.includes('--packs')){
+    const {testPacks}=await import('./tools/estaciones/pack-tests.mjs');
+    await testPacks(browser,url,process.argv.filter(s=>/^\d{5}$/.test(s)));
+  }else{
+    await desktop(browser);
+    await browser.close();
+    browser=await chromium.launch({args:['--disable-webgl','--disable-webgpu']});
+    await portable(browser);
+  }
   assert.deepEqual(failures,[]);
 }finally{
   await browser?.close();

@@ -35,6 +35,11 @@ function clase(){
       this._taller=taller;this._r=receta;this._p=p;
       this._clave=['obra',taller.nivel,p.c?'c':'',p.n?'n':'',p.o?'o':'',receta.losa?'L':'',receta.cepillo?'z':'',receta.gris?'g':'',receta.ondas?'w':'',
         receta.clase==='vidrio'?(receta.transmite<.7?'T':'V'):'',p.tinta?'v':'',p.luz?'M':'S',p.propia?'P':'',p.recorta?'R'+p.c.id:''].join('.');
+      if(!taller.nivel){
+        this._clave=['obra-ligera',p.c?'c':'',p.o?'o':'',receta.gris?'g':'',
+          receta.clase==='vidrio'?'V':'',p.tinta?'v':'',p.luz?'M':'S',p.propia?'P':'',p.recorta?'R'+p.c.id:''].join('.');
+        this.lights=false;
+      }
       this.marca=taller.marca;                       // nodo cualquiera: obliga a refrescar los valores de cada objeto
       this.vertexColors=!!p.tinta;
       if(p.recorta)this.maskNode=S.texture(p.c).sample(uv()).a.greaterThan(.5);      // vale también para la sombra
@@ -141,6 +146,7 @@ function clase(){
       ambientOcclusion.assign(ao);b.context.ambientOcclusion=ambientOcclusion;
     }
     setupVariants(b){
+      if(!this._taller.nivel)return;
       const o=this.obra(b);
       metalness.assign(o.met);roughness.assign(getRoughness({roughness:o.rug}));
       specularColor.assign(vec3(o.f0));specularF90.assign(1);
@@ -160,8 +166,36 @@ function clase(){
       const k=max(t.dot(t),s.dot(s)).max(1e-20).inverseSqrt();
       return N.add(t.mul(k).mul(pend.x)).add(s.mul(k).mul(pend.y)).normalize();
     }
+    // El equipo sin GPU mantiene el atlas de irradiancia, el volumen de
+    // sondas y el brillo rasante de las lunas. El reflejo se aproxima con
+    // la luz de la estancia. Evita compilar el modelo completo de focos y
+    // el filtro de entorno para cada combinación de acabado y máscara.
+    luzLigera(b){
+      const {luz:L,t,u:P}=this._taller,{u}=L,o=this.obra(b);
+      const E=vec3(0).toVar();
+      if(this._p.luz){
+        const q=uv(1).toConst();
+        E.assign(L.mapa(t.dia,q,false).mul(P.escalas.x).mul(u.kDia)
+          .add(L.mapa(t.art,q,false).mul(P.escalas.y).mul(u.kArt)));
+      }else{
+        const n=normalViewGeometry.mul(faceDirection).transformDirection(S.cameraWorldMatrix).toConst();
+        E.assign(L.deSondas(positionWorld.add(n.mul(.35)),n));
+      }
+      E.addAssign(u.rebote.div(E.mul(1.7).add(1)));
+      let pigmento;
+      if(o.espejo)pigmento=mix(o.color,vec3(1),o.espejo);
+      else{
+        const nv=positionViewDirection.dot(normalViewGeometry).abs().clamp(0,1);
+        const ang=float(1).sub(nv).pow(5).mul(o.rug.mul(.842).oneMinus());
+        const f0=mix(vec3(o.f0),o.color,o.met);
+        const reflejo=mix(f0,vec3(1),ang);
+        pigmento=o.color.mul(o.met.oneMinus()).mul(.961).add(reflejo);
+      }
+      return pigmento.mul(E).mul(o.ao).mul(1/Math.PI);
+    }
     // De la escena, solo el sol y los focos dinámicos. Lo demás ya está en el horneado.
     setupLighting(b){
+      if(!this._taller.nivel)return this.luzLigera(b);
       const antes=this.lightsNode,l=(b.lightsNode?.getLights?.()||[]).filter(esDirecta);
       this.lightsNode=S.lights(l);
       try{return super.setupLighting(b)}finally{this.lightsNode=antes}

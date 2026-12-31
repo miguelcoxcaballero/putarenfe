@@ -104,6 +104,7 @@ def mostrar(ruta, zona, muestras, ancho):
     sc.world.use_nodes=True
     sc.world.node_tree.nodes.get('Background').inputs[0].default_value=(.24,.26,.29,1)
     vistas={'viajeros':((4.36,-7.07,2.598),(.05,0,.99),45),
+            'taxis':((6.3,-8.7,3.407),(.1,.06,.801),42),
             'control':((3.11,-5.62,2.42),(.14,0,.93),46),
             'detalle':((.8,-1.75,1.403),(-.22,0,1.03),44)}
     eye, mira, lente=vistas[zona]
@@ -127,7 +128,7 @@ def mostrar(ruta, zona, muestras, ancho):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--zona',default='viajeros',choices=['viajeros','control','detalle','todos'])
+    parser.add_argument('--zona',default='viajeros',choices=['viajeros','control','detalle','taxis','todos'])
     parser.add_argument('--salida',default=os.environ.get('TENFE_QA','/tmp'))
     parser.add_argument('--muestras',type=int,default=5)
     parser.add_argument('--ancho',type=int,default=1056)
@@ -153,6 +154,9 @@ def main():
         presta('arco-detector',.735,.139)
         presta('torno-paso',1.982,.07)
         presta('poste-cinta',.103,.058)
+    elif a.zona=='taxis':
+        presta('taxi-madrid',1.669,.356,angulo=7)
+        presta('taxi-barcelona',-1.727,-.11,angulo=183)
     else:
         presta('expendedora-tenfe',-.474,.043,variante='nueva')
         presta('torno-paso',.641,-.17)

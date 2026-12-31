@@ -213,7 +213,7 @@ def interior(v,zonas,centros,fuera,suelo,techo):
             dist='metro' if bajo and civia and i==1 else '2+2'
             interior_viajeros(v,a1,b1,elev,3.378 if rampa else techo,yv,huecos,
                               dist,paso=paso,mesas=() if civia or b1-a1<5.4 else ((a1+b1)/2,),
-                              maletero=not civia,alto_butaca=1.024 if civia else 1.157,asiento=.46)
+                              maletero=not civia,alto_butaca=1.024 if civia else 1.157,asiento=.46,abierto=civia)
         if margen:
             if i==0:
                 piso(v,b1,b,elev,suelo,ancho=1.274,guia=True)

@@ -13,8 +13,10 @@ function unir(lista,vertices,indices){
   });
   const caras=new Uint16Array(indices);
   let base=0,j=0;
+  const piezas=[];
   for(const q of lista){
     const src=q.geometry;
+    piezas.push({first:j,length:src.index.count,box:src.boundingBox});
     for(const {k,d} of matrices){
       const a=src.attributes[k];
       d.set(a.array,base*a.itemSize);
@@ -23,6 +25,7 @@ function unir(lista,vertices,indices){
     base+=src.attributes.position.count;
   }
   const destino=new g.constructor();
+  destino.userData.piezas=piezas;
   for(const {k,atributo} of matrices)destino.setAttribute(k,atributo);
   destino.setIndex(new g.index.constructor(caras,1));
   destino.computeBoundingBox();destino.computeBoundingSphere();

@@ -193,7 +193,8 @@ function lighting(scene,layout,look,device,studio){
 }
 
 function waitForDrawing(device,signal){
-  if(device.engine==='webgpu')return maxWait(device.renderer.backend.device?.queue.onSubmittedWorkDone(),6000);
+  const limit=device.slow&&device.full?48000:device.slow?16000:6000;
+  if(device.engine==='webgpu')return maxWait(device.renderer.backend.device?.queue.onSubmittedWorkDone(),limit);
   const gl=device.context;
   if(!gl||gl.isContextLost())return Promise.resolve();
   const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
@@ -202,7 +203,7 @@ function waitForDrawing(device,signal){
   return new Promise(resolve=>{
     const start=performance.now();
     const check=()=>{
-      if(signal.aborted||performance.now()-start>6000||gl.isContextLost()){
+      if(signal.aborted||performance.now()-start>limit||gl.isContextLost()){
         gl.deleteSync(fence);resolve();return;
       }
       const result=gl.clientWaitSync(fence,0,0);
@@ -242,6 +243,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   let particles=0;
   function applyLight(){
     light.day(settings,preset);
+    if(building?.baked&&software)light.sun.intensity*=.29+.48*light.data.daylight;
     if(pipeline)pipeline.dia({...light.data,night:light.data.daylight<.3});
   }
   const reduced=()=>slow||motion.matches||!!options.reducedMotion;
@@ -323,11 +325,12 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     for(const row of model.levels){
       const level=row.level;
       if(!row.container.visible)continue;
-      if(range<45){
+      if(range<45&&!row.pack){
         const dist=(q)=>Math.hypot(Math.max(0,Math.abs(q.x-x)-q.w*.5),
           Math.max(0,Math.abs(q.z-z)-q.d*.5));
         if(level.tracks.length&&level.platforms.length)row.rails.visible=level.platforms.some(p=>dist(p)<141);
-        if(level.features.length)row.services.visible=level.features.some(p=>dist(p)<135);
+        if(level.features.length)row.services.visible=level.features.some(p=>dist(p)<135)||
+          level.halls.some(h=>dist(h)<92);
       }else row.rails.visible=row.services.visible=true;
     }
   }
@@ -352,11 +355,13 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         schedule(28);return;
       }
       dirty=false;lastDraw=now;
+      look.preview=gesture;
       dimensions(gesture);
       updateVisible();if(!pipeline)light.update(rig);
       if(weather)particles=weather(activeSeconds,camera,rig.pose.range,light.data,
         !nav.roof&&!rig.walk||['security','hall'].includes(nav.mode));
       model.daylight?.(light.data.daylight,light.data);
+      if(look.vegetation)for(const plants of look.vegetation)plants.mira(camera);
       if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
       const changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
       cull?.(camera,height*liveScale,rig.pose.range,gesture);
@@ -490,17 +495,19 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(extra.crearImagen&&gpu.shadows&&!software&&(!slow||options.extensions?.imagen)){
       pipeline=extra.crearImagen({renderer,scene,camera,layout,model,gpu,studio,nivel:options.imageQuality});
     }
-    if(!studio)cull=selectiveDrawing(model,{software,sun:gpu.shadows?(pipeline?.sol||light.sun):null});
+    if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?(pipeline?.sol||light.sun):null});
     const lights=detailed&&!pipeline?look.environment(scene):null;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
       onPick:(x,y,twice)=>nav.pick(x,y,twice),
       walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
     nav=studio?new StudioNavigation(layout,model,rig,handlers):new Navigation(layout,model,rig,handlers);
     resize();
-    focus(options.focus||'home',{},true);
+    const pendingFocus=!focus(options.focus||'home',{},true);
+    if(pendingFocus)focus('home',{},true);
     if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
     handlers.progress?.('Ajustando la luz',.79);
     await maxWait(Promise.allSettled([...look.pending,lights]),2400);
+    if(pendingFocus&&options.focus)focus(options.focus,{},true);
     abort(signal);
     applyLight();
     resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);

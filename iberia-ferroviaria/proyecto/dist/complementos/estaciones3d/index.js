@@ -186,6 +186,7 @@ class Estacion3d{
       q.material=mat;q.name=m.nombre||m.material;q.matrixAutoUpdate=false;q.updateMatrix();
       const claro=r.clase==='vidrio'&&(r.transmite??0)>.3;
       q.userData.estatica=!m.copias&&!panel&&!(m.movil!=null&&m.movil>=0);
+      q.userData.stationPart=!panel&&!(m.movil!=null&&m.movil>=0);
       q.castShadow=m.sombra!==false&&!claro&&r.clase!=='emisor'&&!panel;q.receiveShadow=!panel;
       if(mat.userData.order)q.renderOrder=mat.userData.order;
       return q;
@@ -195,9 +196,10 @@ class Estacion3d{
       return [viste(new T.Mesh(geo),hecho(l.zonaDe(c.x,c.y,c.z,m.nivel)))];
     }
     const lista=copias(f,m),c0=geo.boundingBox.getCenter(new T.Vector3()),grupos=new Map();
+    const paso=this.calidad===0&&m.indices>3000?42:128;
     for(const M of lista){
       const p=c0.clone().applyMatrix4(M),z=l.zonaDe(p.x,p.y,p.z,m.nivel);
-      const k=(lista.length>8?Math.floor(p.x/128)+'/'+Math.floor(p.z/128):'')+'|'+(z?.id||'');
+      const k=(lista.length>8?Math.floor(p.x/paso)+'/'+Math.floor(p.z/paso):'')+'|'+(z?.id||'');
       (grupos.get(k)||grupos.set(k,{z,l:[]}).get(k)).l.push(M);
     }
     return [...grupos.values()].map(({z,l:ms})=>{

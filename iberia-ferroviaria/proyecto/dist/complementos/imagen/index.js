@@ -31,9 +31,18 @@ export function crearImagen({renderer,scene,camera,gpu={},studio=false,layout=nu
 
 class Imagen{
   constructor(o){
+    try{this.inicia(o)}
+    catch(error){
+      // Si falla al compilar un pase, el render directo debe conservar su
+      // cielo, sus luces y la configuración original del dispositivo.
+      this.dispose();throw error;
+    }
+  }
+  inicia(o){
     const {renderer,scene,camera,gpu,studio,layout,model}=o;
     Object.assign(this,{renderer,scene,camera,gpu,studio,layout,model});
     this.muerta=false;this.antes={tono:renderer.toneMapping,espacio:renderer.outputColorSpace,contexto:renderer.contextNode,sombra:renderer.shadowMap.type,
+      sombras:renderer.shadowMap.enabled,limpiar:renderer.autoClear,reset:renderer.info.autoReset,
       cerca:camera.near,niebla:scene.fog,nodo:scene.fogNode,ambiente:scene.environment,fondo:scene.background};
     this.niveles=new Niveles(gpu,o.nivel);
     // Lo que había de luces y cielo se aparta; se devuelve en dispose().
@@ -281,12 +290,14 @@ class Imagen{
   dispose(){
     if(this.muerta)return;this.muerta=true;
     const r=this.renderer,s=this.scene,a=this.antes;
+    if(!a)return;
     this.camera.near=a.cerca;this.camera.updateProjectionMatrix();
-    r.contextNode=a.contexto;r.toneMapping=a.tono;r.outputColorSpace=a.espacio;r.shadowMap.type=a.sombra;r.setRenderTarget(null);r.info.autoReset=true;r.autoClear=true;
+    r.contextNode=a.contexto;r.toneMapping=a.tono;r.outputColorSpace=a.espacio;r.shadowMap.type=a.sombra;r.setRenderTarget(null);
+    r.shadowMap.enabled=a.sombras;r.info.autoReset=a.reset;r.autoClear=a.limpiar;
     s.fogNode=a.nodo;s.fog=a.niebla;s.environment=a.ambiente;s.background=a.fondo;
-    s.remove(this.cielo.malla,this.sol,this.sol.target,this.luz);
-    for(const [m,c] of this.retocados)m.color.copy(c);
-    for(const [q,v,c] of this.apartadas){q.visible=v;q.castShadow=c}
+    for(const q of [this.cielo?.malla,this.sol,this.sol?.target,this.luz])q?.removeFromParent();
+    for(const [m,c] of this.retocados||[])m.color.copy(c);
+    for(const [q,v,c] of this.apartadas||[]){q.visible=v;q.castShadow=c}
     for(const x of [this.pantalla,this.sonda,this.claridad,this.sombra,this.cielo])x?.dispose();
   }
 }

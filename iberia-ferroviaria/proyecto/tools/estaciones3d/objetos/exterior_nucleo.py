@@ -19,7 +19,7 @@ from scipy import sparse
 AQUI = os.path.dirname(os.path.abspath(__file__))
 PROYECTO = os.path.normpath(os.path.join(AQUI, '../../..'))
 SALIDA = os.path.join(PROYECTO, 'dist/complementos/objetos')
-QA = '/home/user/qa/e3d/exterior'
+QA = os.path.join(os.environ.get('TENFE_QA', '/home/user/qa/e3d'), 'exterior')
 
 
 def srgb(hexa):

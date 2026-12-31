@@ -72,6 +72,58 @@ def escalera(o):
             encajar(o,'peldano',em.peldano(D))
 
 
+@modelo('pasillo-rodante',lod=(15,58),suelo=False,anima=dict(
+    tipo='pasillo',alto=0.,largo=20.,ancho=1.,peine=.8,velocidad=.5))
+def pasillo(o):
+    """Pasillo horizontal. Peines en ±9,20 m y retorno oculto bajo la chapa."""
+    D=o.d
+    with o.ctx(pieza='estructura'):
+        # Los faldones encajan en el pavimento. El resto del foso no es visible.
+        o.caja((-.526,.526),(-.052,.001),(-9.22,9.22),'fundido',b=0)
+        for s in (-1,1):
+            with o.en(x=s*.635):
+                o.caja((-.132,.132),(-.052,.236),(-9.57,9.57),'inox',.011)
+                o.caja((-.106,.106),(.231,.264),(-9.49,9.49),'aluminio',.004)
+                # Barandilla de vidrio templado y tapeta continua de caucho.
+                a=[(9.198+.321*math.sin(t),.676+.321*math.cos(t))
+                   for t in np.linspace(0,math.pi,o.n(15,9,5))]
+                contorno=[(-9.198,.25),(9.198,.25)]+a[::-1]+[(-z,y) for z,y in a]
+                o.prisma(contorno,-.007,.007,plano='zy',mat='vidrio',doble=True)
+                for signo in (-1,1):
+                    with o.en(gy=(signo<0)*180):
+                        camino=[(0,.997,-.004)]+[(0,y,z) for z,y in a]+[(0,.355,8.981),(0,.262,8.845)]
+                        o.perfil(camino,.09,.056,'goma',.011)
+                        if D<2:
+                            o.caja((-.054,.054),(.262,.413),(8.731,8.993),'inox',.013)
+                            o.caja((-.089,.089),(.043,.193),(9.559,9.58),'goma',.008)
+                            o.caja((-.04,.04),(.101,.137),(9.579,9.584),mat='lampara',
+                                   tinte=[.087,.56,.27] if signo<0 else [.68,.04,.008])
+                if D<2:
+                    o.caja((-.028,.028),(.947,.982),(-9.163,9.163),'inox')
+                    for z in range(-8,9,2):
+                        o.caja((-.009,.009),(.264,.946),(z-.004,z+.004),'inox',0)
+                    with o.en(x=-s*.131):
+                        o.caja((-.004,.004),(.033,.046),(-9.218,9.218),'goma',0)
+                        o.caja((-.005,.005),(.197,.211),(-9.228,9.228),mat='lampara',tinte=[.42,.4,.32])
+            with o.en(gy=(s<0)*180):
+                o.caja((-.501,.501),(-.041,.014),(9.181,9.592),'aluminio')
+                o.caja((-.76,.76),(-.041,.013),(9.583,9.999),'aluminio')
+                o.caja((-.499,.499),(.013,.016),(9.181,9.224),'amarillo',0)
+                if D<2:
+                    o.cuadro((-.461,.015,9.57),(.922,0,0),(0,0,-.331),lam='viajeros',celda='estrias')
+                    for x in (-.689,-.449,.449,.689):
+                        o.tornillo((x,.013,9.93),(0,1,0),.008)
+        # Una única paleta instanciada por el visor cada 400 mm de cadena.
+    with o.ctx(pieza='paleta'):
+        o.caja((-.498,.498),(-.036,.006),(-.199,.199),'fundido',0)
+        o.cuadro((-.461,.008,.199),(.922,0,0),(0,0,-.398),lam='viajeros',celda='estrias')
+        for s in (-1,1):
+            with o.en(x=s*.479):
+                o.caja((-.018,.018),(.005,.008),(-.199,.199),'amarillo',0)
+                if not D:
+                    o.tornillo((0,.008,0),(0,1,0),.005)
+
+
 def caja_cabina(o):
     """Cabina panorámica con techo luminoso, pasamanos, zócalo y espejo."""
     D=o.d

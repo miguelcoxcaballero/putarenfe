@@ -43,12 +43,18 @@ function build(row){
     const geo=o.geometry,pos=geo.attributes.position;
     if(!pos||pos.itemSize!==3)return;
     if(!geo.boundingBox)geo.computeBoundingBox();
-    const ix=geo.index?.array,n=ix?ix.length:pos.count;
-    const count=o.isInstancedMesh?o.count:1;
+    // On low-power devices the renderer compacts the visible subset in
+    // place. Navigation must always see the complete source geometry.
+    const ix=geo.userData.surveyIndices||geo.index?.array,n=ix?ix.length:pos.count;
+    const original=o.userData.surveyInstances;
+    const count=o.isInstancedMesh?(original?original.length/16:o.count):1;
     o.updateWorldMatrix(true,false);
     const floorMaterial=ground&&!o.material?.transparent&&!/vidrio|cristal|glass/i.test(o.name);
     for(let k=0;k<count;k++){
-      if(o.isInstancedMesh){o.getMatrixAt(k,local);m.multiplyMatrices(o.matrixWorld,local)}
+      if(o.isInstancedMesh){
+        if(original)local.fromArray(original,k*16);else o.getMatrixAt(k,local);
+        m.multiplyMatrices(o.matrixWorld,local);
+      }
       else m.copy(o.matrixWorld);
       box.copy(geo.boundingBox).applyMatrix4(m);
       if(box.max.y<y-.044||box.min.y>upper)continue;

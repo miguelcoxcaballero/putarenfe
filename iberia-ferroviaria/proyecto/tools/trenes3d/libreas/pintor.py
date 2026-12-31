@@ -102,6 +102,8 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
 
     remolques, capo = 0, None
     for dato in lista:
+        if dato.get('misma_lamina'):
+            continue
         orden = remolques if not dato.get('cabina') else 0
         remolques += 0 if dato.get('cabina') else 1
         v = Vehiculo(dato, _ajustes(ajustes, dato.get('id')), orden)

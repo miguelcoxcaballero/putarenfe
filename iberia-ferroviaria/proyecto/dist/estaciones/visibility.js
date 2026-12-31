@@ -2,6 +2,7 @@
 // instead of submitting every truss and every sleeper. Only immutable batches
 // created here are eligible. Animated people and imported layers own their LOD.
 import * as T from './vendor/three.js';
+import {surveyDrawing} from './pack-visibility.js';
 
 const zero={x:0,y:0,z:0};
 function intersects(planes,x,y,z,r){
@@ -82,10 +83,16 @@ function refreshLayer(layer,context,origin=zero){
 }
 export function selectiveDrawing(model,{software=true,sun=null}={}){
   const layers=[],trainBatches=new WeakMap();
+  const survey=software&&!sun?surveyDrawing(model):null;
   const minimum=software?22:103;
   for(const row of model.levels){
     for(const key of ['base','rails','cover','services']){
-      if(row.pack?.[key])continue;
+      if(row.pack?.[key]){
+        // Generated fittings can supplement an otherwise surveyed layer.
+        for(const sub of row[key].children)if(sub.isGroup&&sub.children.some(q=>q.userData.stationBatch))
+          layers.push(staticGroup(row.container,sub,minimum));
+        continue;
+      }
       layers.push(staticGroup(row.container,row[key],minimum));
     }
   }
@@ -113,6 +120,7 @@ export function selectiveDrawing(model,{software=true,sun=null}={}){
       }
       context.revision++;
     }
+    survey?.(context,range);
     for(const layer of layers){
       if(!layer.container.visible||!layer.obj.visible)continue;
       refreshLayer(layer,context);

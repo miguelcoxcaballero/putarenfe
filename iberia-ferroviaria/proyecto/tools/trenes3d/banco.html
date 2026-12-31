@@ -78,6 +78,8 @@ async function pinta() { renderer.render(escena, camara); }
 
 const coche0 = () => tren.userData.ficha?.vehiculos.find(v => v.id === tren.userData.ficha.formacion[0].vehiculo) || {largo: 25, puertas: [], bogies: []};
 function vista(n) {
+  const interior = tren.userData.vistasInteriores?.().find(x=>x.id===n);
+  if (interior) return [interior.ojo,interior.mira,interior.fov];
   const v = coche0(), L = v.largo, b = v.bogies[0]?.z ?? 4, p = tren.userData.posicionesPuertas?.('izquierdo')?.[0]?.z ?? 8;
   const pantos=tren.userData.posicionesPantos?.() || [];
   const z = (pantos.find(p=>p.activo)||pantos[0])?.z || L*1.72;
@@ -107,6 +109,7 @@ async function captura(n, o = {}) {
   if (o.limpia !== undefined) tren.userData.limpiar?.(o.limpia);
   if (o.panto !== undefined) tren.userData.pantografo?.(o.panto);
   tren.userData.actualizar?.(camara);
+  await tren.userData.viajerosListos?.();
   await pinta();
   const t = performance.now();
   await pinta();

@@ -1,4 +1,27 @@
 {
+ "r465": {
+  "alias": [
+   "r465",
+   "465",
+   "s465",
+   "civia",
+   "r464",
+   "r463",
+   "s464",
+   "s463"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "cercanias-antigua",
+   "cercanias-nueva",
+   "rodalies-antigua",
+   "lottu-antigua"
+  ]
+ },
  "s103": {
   "alias": [
    "s103",
@@ -12,6 +35,30 @@
   "libreas": [
    "ave-antigua",
    "ave-nueva"
+  ]
+ },
+ "s106": {
+  "alias": [
+   "s106",
+   "106",
+   "s106f",
+   "106f",
+   "s106v",
+   "106v",
+   "s106avlo",
+   "106avlo",
+   "avril"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "ave-antigua",
+   "ave-nueva",
+   "avlo-antigua",
+   "avlo-nueva"
   ]
  },
  "s112": {

@@ -109,6 +109,19 @@ async function verificar({T,trenes},modelo){
     exigir(cerca(d.length,ficha.largo_total),'longitud '+d.length+' ≠ '+ficha.largo_total);
     exigir(ficha.formacion.length===d.count,'composición distinta de la ficha');
     for(const cotejo of ficha.exactitud)exigir(Math.abs(cotejo.diferencia)<.006,'dimensión '+cotejo.que+' desajustada '+cotejo.diferencia);
+    const camaras=d.vistasInteriores();
+    if(ficha.vehiculos.some(v=>v.interiores)){
+      for(const v of camaras){
+        exigir(v.ojo.every(Number.isFinite)&&v.mira.every(Number.isFinite),'coordenada de cámara no finita');
+        exigir(v.ojo[1]>.8&&v.ojo[1]<4.29&&v.ojo[2]>0&&v.ojo[2]<d.length,'cámara fuera del tren');
+      }
+      const cab=camaras.find(v=>v.id==='cabina'), cola=camaras.find(v=>v.id==='cabina-cola');
+      exigir(cab && cab.ojo[2]>cab.mira[2],'falta cámara de cabina delantera');
+      if(ficha.formacion.at(-1).girado && ficha.formacion.at(-1).vehiculo===ficha.formacion[0].vehiculo)
+        exigir(cola && cola.ojo[2]<cola.mira[2] && cerca(cab.ojo[2]+cola.ojo[2],d.length),'inversión de cámara de la cola');
+      exigir(camaras.some(v=>v.id==='salon'),'falta cámara del salón de viajeros');
+      exigir(g.children.some(o=>o.name==='Instrumentos' && o.visible && o.material.map), 'falta instrumentación');
+    }
     const cercaTotal=validar(g,vistos);
     const entradas=puertas(g,vistos), pantos=mecanismos(g,vistos);
     const ejes=numeroInstancias(g,/^(eje|semieje)/,'metal');

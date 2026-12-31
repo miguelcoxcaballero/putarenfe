@@ -3,6 +3,7 @@
 import * as T from './vendor/three.js';
 import {destroyTree} from './geometry.js';
 import {clamp} from './layout.js';
+import {avancePasillo} from '../complementos/objetos/animaciones.js';
 
 const parts=['base','cover','rails','services'];
 const xyz=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
@@ -74,6 +75,12 @@ export async function loadBuilding(layout,look,settings,extra,signal){
       .filter(t=>t.grupo.userData.nivel===l.id).map(t=>t.id))]));
     const benches=equipment.filter(t=>/^banco-/.test(t.id))
       .flatMap(t=>t.sitios.map(({x,y,z,giro})=>({id:t.id,x,y,z,giro})));
+    const walkways=equipment.filter(t=>t.id==='pasillo-rodante').flatMap(t=>t.sitios.map(s=>{
+      const {x,y,z,giro,datos}=s;
+      const cfg=t.mod.cab.anima,length=datos.largo||cfg.largo;
+      return {x,y,z,level:t.grupo.userData.nivel,sin:Math.sin(giro),cos:Math.cos(giro),
+        half:length*(.5-cfg.peine/cfg.largo),speed:cfg.velocidad*avancePasillo(datos)};
+    }));
     const measured=data.exactitud??data.measurements;
     const views=cameras(data.vistas??data.views,layout);
     let disposed=false;
@@ -86,7 +93,7 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     return {
       levels,views,measurements:Array.isArray(measured)?measured:[],
       baked:!!(data.sondas||data.luz?.laminas?.length),
-      manual:new Set(equipment.map(t=>t.id)),manualByLevel,benches,layers:pack.sustituye,
+      manual:new Set(equipment.map(t=>t.id)),manualByLevel,benches,walkways,layers:pack.sustituye,
       count:equipment.reduce((n,t)=>n+t.sitios.length,0),
       taller:pack.taller,illumination:pack.iluminacion,
       partCount:placed.size,

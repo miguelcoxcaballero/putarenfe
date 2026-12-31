@@ -57,6 +57,9 @@ class Conjunto{
     this.taller=taller;this.tipos=new Map();this.moviles=[];this.rows=[];this.cerrado=false;
     this.pantallas=new Pantallas({look,layout,calidad:this.calidad});
     this.ojo=new T.Vector3(1e9,0,0);this.tiempo=0;this.gente=[];
+    if(!this.calidad){
+      this.marco=new T.Frustum();this.actual=new T.Matrix4();this.ultimo=new T.Matrix4();
+    }
   }
   async taller_(){
     if(this.taller)return this.taller;
@@ -95,7 +98,16 @@ class Conjunto{
     let vivo=false;
     if(ojo){
       const lejos=ojo.distanceToSquared(this.ojo)>(this.calidad>1?.6:2.5);
-      if(lejos){this.ojo.copy(ojo);for(const t of this.tipos.values())t.reparte(this.ojo)}
+      const gesto=!!this.look?.preview;
+      if(this.marco)this.actual.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      if(lejos||this.marco&&(!this.ultimo.equals(this.actual)||gesto!==this.gesto)){
+        this.ojo.copy(ojo);
+        if(this.marco){
+          this.gesto=gesto;this.ultimo.copy(this.actual);
+          this.marco.setFromProjectionMatrix(this.actual,camera.coordinateSystem);
+        }
+        for(const t of this.tipos.values())t.reparte(this.ojo,this.marco,gesto);
+      }
     }
     const e={dt,t:this.tiempo,ojo:this.ojo,gente:this.gente,minute:this.minute,rows:this.rows,trenes:ctx.trenes,calidad:this.calidad};
     for(const t of this.tipos.values())vivo=t.anima(e)||vivo;
@@ -212,13 +224,23 @@ class Tipo{
     return l&&s?l.zonaDe(s.x,s.y+1,s.z):null;
   }
   // Reparte los sitios entre los niveles de detalle según lo lejos que estén.
-  reparte(ojo){
+  reparte(ojo,marco,gesto){
     const L=[[],[],[]];
+    const escala=marco&&gesto?.44:1;
     this.cerca=Infinity;
     this.sitios.forEach((s,i)=>{
+      if(marco){
+        const radio=this.radio,altura=(s.datos?.alto||this.caja.max.y)*.5;
+        const y=s.y+altura;
+        for(const q of marco.planes){
+          const n=q.normal;
+          if(n.x*s.x+n.y*y+n.z*s.z+q.constant< -radio-.38){s.lod=3;s.d=Infinity;return}
+        }
+      }
       const d=Math.max(0,Math.hypot(s.x-ojo.x,s.y-ojo.y,s.z-ojo.z)-this.radio*.7);
       s.d=d;this.cerca=Math.min(this.cerca,d);
-      let n=d<this.tramos[0]?0:d<this.tramos[1]?1:d<this.tramos[2]?2:3;
+      const px=d/escala;
+      let n=px<this.tramos[0]?0:px<this.tramos[1]?1:px<this.tramos[2]?2:3;
       while(n<3&&!this.hay[n]&&n>0)n--;
       if(n===0&&!this.hay[0])n=[1,2].find(k=>this.hay[k])??3;
       s.lod=n;if(n<3)L[n].push(i);

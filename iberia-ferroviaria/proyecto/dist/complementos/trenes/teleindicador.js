@@ -66,7 +66,7 @@ export function montarIndicadores(root, coches, op) {
     for(const panel of coche.v.destinos || []){
       if(!compartidos.has(panel)){
         const map=letrero(panel,op.linea,op.destino);
-        const mat=new T.MeshBasicMaterial({map,toneMapped:false,side:T.DoubleSide});
+        const mat=new T.MeshBasicMaterial({map,toneMapped:false});
         compartidos.set(panel,{geo:soporte(panel),mat});
       }
       const {geo,mat}=compartidos.get(panel);

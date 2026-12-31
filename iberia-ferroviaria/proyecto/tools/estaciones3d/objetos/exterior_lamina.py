@@ -161,7 +161,7 @@ def _matricula(num, azul=False):
             c.drawCircle(w * .054 + 5.2 * math.cos(a), h * .33 + 5.2 * math.sin(a), .9, tinta(0xffd200))
         texto(c, 'E', w * .054, h * .75, h * .19, 0xffffff, 'arial')
         texto(c, num, w * .545, h * .515, h * .66, let, 'arial', ancho=w * .82)
-        grano(c, w, h, .10, hash(num) % 97)
+        grano(c, w, h, .10, sum((i + 1) * ord(v) for i, v in enumerate(num)) % 97)
     return f
 
 

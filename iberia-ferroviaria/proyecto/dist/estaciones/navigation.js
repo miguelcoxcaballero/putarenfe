@@ -3,6 +3,7 @@ import {pose,orbitPose} from './controls.js';
 import {contains,localPoint,worldPoint} from './structure.js';
 import {roomAt} from './rooms.js';
 import {Paths} from './paths.js';
+import {movingViews,cabinPose} from './carriage.js';
 
 function onRect(r,x,y,z){
   const q=worldPoint(r,x,z);
@@ -44,7 +45,9 @@ function platformNear(layout,t){
 // In a model with a low ceiling a generic orbit can end up inside a column
 // or on the wrong side of a partition.
 const cameras={
+  '60000':{hall:'vestibulo',security:'control',facade:'fachada',platforms:'vista-anden'},
   '71801':{hall:'corredor',security:'control',facade:'paisos-catalans',platforms:'anden-7-8'},
+  '17000':{hall:'pasillo',security:'embarque',facade:'entrada',platforms:'alta-velocidad'},
   '04040':{hall:'entre-escaleras',facade:'sur',platforms:'anden'}
 };
 const hints={hall:/^(vestibulo|nave|hall|vestibulo-central|corredor)$/,
@@ -91,9 +94,11 @@ export class Navigation {
     this.obstacles=new Map(model.levels.map(r=>[r.level.id,r.lighting.obstacles||[]]));
   }
   get status(){
-    return {level:this.level,roof:this.roof,mode:this.mode,walk:this.rig.walk,
-      links:this.rig.walk?this.paths.links(this.level):null,
-      connection:this.rig.walk&&!this.rig.animation?this.paths.nearby(this.level,this.rig.pose):null,
+    const walk=this.rig.walk&&!this.rig.inside;
+    return {level:this.level,roof:this.roof,mode:this.mode,walk,inside:this.inside,
+      interiors:this.mode==='train'&&this.replay?movingViews(this.item,this.replay.arrival):null,
+      links:walk?this.paths.links(this.level):null,
+      connection:walk&&!this.rig.animation?this.paths.nearby(this.level,this.rig.pose):null,
       train:this.item,selection:this.selection,room:this.room||this.level?.name||this.layout.name};
   }
   frame(rect,tilt=40,yaw=34,margin=1.25){
@@ -270,18 +275,32 @@ export class Navigation {
   }
   ride(dt){
     const {rig}=this;
-    if(!rig.walk||rig.moving||rig.animation)return false;
+    if(!rig.walk||rig.inside||rig.moving||rig.animation)return false;
     const next=this.paths.ride(this.level,rig.pose,dt);
     if(!next)return false;
     const p=this.walkDelta(next.x,next.z,rig.pose);
     rig.pose.x=p.x;rig.pose.y=p.y;rig.pose.z=p.z;
     rig.apply();return true;
   }
+  follow(){
+    if(!this.inside)return false;
+    const {rig,item,inside:shot}=this;
+    if(!movingViews(item,this.replay?.arrival).includes(shot)){
+      this.focus('train',{...this.replay},true);
+      return true;
+    }
+    const origin=item.group.position,p=rig.pose;
+    const z=origin.z+shot.eye[2];
+    if(Math.abs(p.z-z)<.0001)return false;
+    p.z=z;p.x=origin.x+shot.eye[0];p.y=origin.y+shot.eye[1];
+    rig.apply();
+    return true;
+  }
   focus(name,detail={},instant=false) {
     const {layout,rig}=this;
     const hall=localHall(layout);
     const trackLevel=layout.levels.find(l=>l.tracks.length);
-    let next,level=this.level,roof=false,walk=false,room=null,item=null,selection=null;
+    let next,level=this.level,roof=false,walk=false,room=null,item=null,selection=null,inside=null;
     if(name==='home'){
       if(this.model.building?.views?.length)name='view';
       else if(hall?.style==='atocha-historic')name='facade';
@@ -358,6 +377,13 @@ export class Navigation {
         level=layout.byId.get(item?.level)||trackLevel||level;
         if(!item){next=this.cutView(level);room=level.name;name='platforms';break}
         if(name==='train')this.model.fleet.promote(item);
+        if(name==='train'&&detail.replay&&detail.inside){
+          inside=movingViews(item,detail.arrival).find(v=>v.id===detail.inside)||null;
+          if(inside){
+            rig.lens(inside.fov);next=cabinPose(inside,item.group);
+            roof=true;room=inside.name+' · '+item.row.product;break;
+          }
+        }
         next=detail.replay?this.replayPose(item,detail.arrival):this.trainPose(item,name==='platforms');
         room=(item.parked?'Material en espera':item.row.product)+' · Vía '+item.track.n;
         roof=name==='train';break;
@@ -398,10 +424,12 @@ export class Navigation {
     }
     this.level=level;this.roof=roof;this.mode=name;this.room=room||level.name;
     this.item=item;this.selection=selection;
+    this.replay=name==='train'&&detail.replay?{replay:true,train:detail.train,arrival:detail.arrival}:null;
+    this.inside=inside;
     this.rig.floor=level.y;
     this.model.section(level,roof,walk);
     if(!instant&&rig.rotate)rig.autorotate(false);
-    rig.go(next,{instant,walk,duration:walk?487:712});
+    rig.go(next,{instant,walk,inside:!!inside,duration:walk?487:712});
     this.handlers.change?.(this.status);
     return true;
   }
@@ -412,6 +440,7 @@ export class Navigation {
     this.rig.change(false);
   }
   pick(x,y,twice){
+    if(this.inside)return;
     const {rig,layout,level,model}=this;
     const hit=rig.ground(x,y,level.y);
     const eye=rig.camera.position,ray=rig.ray(x,y);

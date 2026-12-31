@@ -5,6 +5,7 @@ import {vehicleFor,displayedProduct} from './liveries.js';
 import {stockFor,makeTrain} from './train.js';
 import {orbitPose,pose} from './controls.js';
 import {signBox} from './infrastructure.js';
+import {trainViews,cabinPose} from './carriage.js';
 
 const rails=0x9a968d,steel=0x48535a,chrome=0xc4c6c3,light=0xfff0ce;
 const displayGauge=v=>v.width<2.6?1000:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?1435:1668;
@@ -150,6 +151,8 @@ export function studioModel(layout,look,options,rows,extra={}){
     if(!extra.cargarTren)return;
     try{
       const glb=await extra.cargarTren({modelo:selected.v.model,producto:row.product,
+        ocupacion:Number.isFinite(row.occupancy)?clamp(row.occupancy,0,1):0,
+        destino:row.destination,linea:String(row.line?.name||row.line?.id||(typeof row.line==='string'?row.line:'')),
         fecha:row.date,coches:selected.count,ancho:displayGauge(selected.v),calidad:2,look});
       if(!glb?.isObject3D)return;
       glb.userData.addon=true;
@@ -160,6 +163,7 @@ export function studioModel(layout,look,options,rows,extra={}){
   };
   look.pending.push(load(settings));
   return {group,backdrop,shed,
+    get interiors(){return trainViews(train)},
     get train(){return train},get stock(){return selected},
     get door(){return entrances[0]},
     get pantograph(){return pantos?.find(p=>p.activo)||pantos?.[0]},
@@ -191,6 +195,7 @@ export function studioModel(layout,look,options,rows,extra={}){
     update(rows,changes){
       const next={...settings,...changes};
       if(next.date!==settings.date||next.model!==settings.model||next.product!==settings.product)load(next);
+      else if(next.occupancy!==settings.occupancy)train?.userData.ocupacion?.(clamp(next.occupancy||0,0,1));
       settings=next;
     },
     section(level,enabled){shed.visible=enabled},
@@ -205,12 +210,27 @@ export class StudioNavigation{
     rig.zoomMin=2.176;
   }
   get status(){
-    return {mode:this.mode,walk:false,level:this.level,roof:this.roof,room:this.model.stock.v.label};
+    return {mode:this.mode,walk:false,level:this.level,roof:this.roof,
+      room:this.inside?.name||this.model.stock.v.label,inside:this.inside};
   }
   focus(name,detail={},instant=false) {
     const {rig,model}=this;
     const {v,length}=model.stock;
     const camera=rig.camera;
+    if(['cabina','salon','interior'].includes(name)){
+      const views=model.interiors.filter(q=>q.id!=='cabina-cola'&&
+        (name==='interior'||(name==='cabina')===(q.id==='cabina')));
+      const i=views.findIndex(v=>this.inside?.id===v.id);
+      const q=views.find(v=>v.id===detail.id)||views[(i+1)%views.length];
+      if(!q)return false;
+      this.inside=q;this.mode=q.id==='cabina'?'cabina':'salon';this.roof=true;
+      rig.autorotate(false);rig.lens(q.fov);
+      rig.go(cabinPose(q,model.train),{inside:true});
+      model.section(this.level,true);
+      this.handlers.change?.(this.status);return true;
+    }
+    this.inside=null;
+    rig.lens();
     const fit=w=>w/(2*Math.tan(rad(camera.fov*.5))*camera.aspect);
     const d=Math.max(10.98,fit(13.13)),z=v.cab*.737;
     let next;
@@ -275,7 +295,7 @@ export class StudioNavigation{
     this.rig.change(false);
   }
   pick(x,y,twice){
-    if(!twice)return;
+    if(!twice||this.inside)return;
     const p=this.rig.ground(x,y,1.683);
     if(!p)return;
     const z=clamp(p.z,0,this.model.stock.length);

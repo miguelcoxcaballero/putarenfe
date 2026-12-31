@@ -166,6 +166,7 @@ export class Luz{
     this.ref={elevacion:(r.elevacion??45)*Math.PI/180,sol:r.sol||[7.6,7.1,6.2],cielo:r.cielo||[1.1,1.5,2.2]};
     this.u={
       kDia:V(1,1,1),kArt:V(1,1,1),cielo:V(.3,.4,.55),suelo:V(.3,.3,.28),encendido:S.uniform(1),
+      rebote:V(0,0,0),
       origen:S.uniform(new T.Vector4(0,0,4,4)),talla:S.uniform(new T.Vector4(1,1,1,0)),reflejo:S.uniform(1),lod:S.uniform(5),hay:S.uniform(0)
     };
     this.sondas=null;this.zonas=[];this.vacio=VACIO();this.texEntorno=this.vacio;
@@ -215,20 +216,25 @@ export class Luz{
       sol=[2.35*daylight,(2.2-gold*.7)*daylight,(1.95-gold*1.15)*daylight];
       cielo=[.10*daylight+.05*gold*daylight+.004,.135*daylight+.006+.0*n,.19*daylight-.04*gold*daylight+.010];
     }
+    // Sin la adaptación de exposición de la cadena HDR, conserva el detalle
+    // de los materiales oscuros bajo marquesinas y contraluces de la nave.
+    const sencilla=!this.cadena&&this.sondas&&!this.sondas.provisional;
     const e=this.ref,seR=Math.max(.05,Math.sin(e.elevacion)),b=.35,u=this.u,k=[0,1,2].map(c=>
-      (Math.PI*cielo[c]+b*sol[c]*seno)/Math.max(1e-6,e.cielo[c]+b*e.sol[c]*seR)*this.unidad);
+      (Math.PI*cielo[c]+b*sol[c]*seno)/Math.max(1e-6,e.cielo[c]+b*e.sol[c]*seR)*this.unidad*(sencilla?2.16:1));
+    if(sencilla)u.rebote.value.set(.059+.139*daylight,.064+.154*daylight,.078+.174*daylight);
+    else u.rebote.value.setScalar(0);
     u.kDia.value.set(...k);
     u.cielo.value.set(...cielo);
     u.suelo.value.set(...[0,1,2].map(c=>(cielo[c]+sol[c]*seno/Math.PI)*.24+.006));
     // La luz artificial se ajusta por la que llega al suelo: cada casa mide sus vatios a su manera.
-    const objetivo=this.cadena?.42:.62,m=this.ficha.luz?.nivel_art||this.mediana*this.unidad||.35*this.unidad;
+    const objetivo=this.cadena?.42:sencilla?.753:.62,m=this.ficha.luz?.nivel_art||this.mediana*this.unidad||.35*this.unidad;
     const a=this.kArt=objetivo/m*this.unidad*(this.ficha.luz?.k_art??1);
-    u.kArt.value.set(a,a,a);
+    u.kArt.value.set(a,a,sencilla?a*1.052:a);
     const noche=limita((.10-elevation)/.22,0,1);
     u.encendido.value=this.cadena?1:.92+.08*noche;
     const clave=[...k,a].map(v=>v.toPrecision(2)).join();
     const cambia=clave!==this.clave;this.clave=clave;this.sucias||=cambia;
-    if(cambia)this.sondas?.mezcla(k,[a,a,a]);
+    if(cambia)this.sondas?.mezcla(k,u.kArt.value.toArray());
     return cambia;
   }
   // Reflejos: mezcla de los dos panoramas a la hora de ahora y filtrado por rugosidad.
@@ -348,6 +354,7 @@ class LuzObra extends NodoDeLuz{
         E.mulAssign(d.dot(n).add(1).max(.25).div(d.dot(g).add(1).max(.35)).clamp(.45,1.7));
       }
     }else E.assign(L.deSondas(X.add(g.mul(.35)),n));
+    E.addAssign(u.rebote.div(E.mul(1.7).add(1)));
     b.context.irradiance.addAssign(E);
     // Lo translúcido deja pasar la luz del otro lado.
     if(r.clase==='vidrio'&&r.transmite<.7)b.context.irradiance.addAssign(L.deSondas(X.sub(g.mul(.8)),g.negate()).mul(P.brillo2.x));
@@ -373,6 +380,7 @@ class NodoLuzSondas extends NodoAnalitico{
   setup(b){
     const {vec3,float}=S,L=this.light.datos,n=S.normalWorld,X=S.positionWorld;
     const E=L.deSondas(X.add(n.mul(.45)),n).toVar();
+    E.addAssign(L.u.rebote.mul(.59).div(E.mul(1.7).add(1)));
     b.context.irradiance.addAssign(E);
     b.context.lightingModel.indirectRadiance?.((d,rug)=>{
       if(!L.nivel)return E.div(Math.PI);

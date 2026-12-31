@@ -68,6 +68,10 @@ def salida(nombre, rayos):
 def validar(nombre):
     cab, mallas = leer(RAIZ / (nombre + '.bin'))
     assert cab['id'] == nombre
+    if nombre.startswith('taxi-'):
+        x,y,z,X,Y,Z=cab['caja']
+        assert -.01<y<.01 and 1.55<Y<1.78 and X-x<2.32 and Z-z<4.96, \
+            (nombre,'puntos fuera del gálibo de la carrocería',cab['caja'])
     assert {m['lod'] for m, g in mallas} == {0, 1, 2}
     for m, g in mallas:
         assert all(np.isfinite(t).all() for t in g.values()), (nombre, 'valores no finitos')
@@ -96,7 +100,10 @@ def main():
     args = cli.parse_args()
     RAIZ.mkdir(exist_ok=True, parents=True)
     if args.lamina:
-        pintar('viajeros')
+        if not args.modelos or any(not n.startswith('taxi-') for n in args.modelos):
+            pintar('viajeros')
+        if not args.modelos or any(n.startswith('taxi-') for n in args.modelos):
+            pintar('taxi')
     lista = args.modelos or sorted(MODELOS)
     if not args.solo_validar:
         for nombre in lista:

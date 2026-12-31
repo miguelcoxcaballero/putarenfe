@@ -23,6 +23,10 @@ PROYECTO = os.path.normpath(os.path.join(AQUI, '../../..'))
 TEXTURAS = os.path.join(PROYECTO, 'dist/complementos/objetos/texturas')
 LADO = ALTO_LAMINA = 2048
 MARGEN = 4
+
+def lado_lamina(lam):
+    return 1024 if lam == "taxi" else LADO
+
 CELDAS = {}                 # (lámina, nombre) → dict(w, h, m, f)
 
 
@@ -38,6 +42,7 @@ def celda(nombre, w, h, metros, lam=('mobiliario',), **k):
 @functools.lru_cache(None)
 def reparto(lam):
     """Coloca las celdas por estantes, de alta a baja. Devuelve nombre → (x, y, w, h)."""
+    lado = lado_lamina(lam)
     l = sorted((n for (a, n) in CELDAS if a == lam), key=lambda n: (-CELDAS[(lam, n)]['h'], -CELDAS[(lam, n)]['w'], n))
     pos, est, y = {}, [], 0
     for n in l:
@@ -49,9 +54,9 @@ def reparto(lam):
                 if r[2] >= w and r[3] >= h and (mejor is None or r[3] - h < mejor[1][3] - h):
                     mejor = (s, r)
         if mejor is None:
-            if y + h > LADO:
+            if y + h > lado:
                 raise ValueError(f'No cabe «{n}» en la lámina {lam} (y={y})')
-            r = [0, y, LADO, h]
+            r = [0, y, lado, h]
             mejor = ([r], r)
             est.append(mejor[0])
             y += h
@@ -69,9 +74,10 @@ def reparto(lam):
 @functools.lru_cache(None)
 def rect_uv(lam, nombre):
     """((u0, v0, u1, v1), (ancho m, alto m)) con el origen abajo a la izquierda."""
+    lado = lado_lamina(lam)
     x, y, w, h = reparto(lam)[0][nombre]
     e = .5
-    return ((x + e) / LADO, 1 - (y + h - e) / LADO, (x + w - e) / LADO, 1 - (y + e) / LADO), CELDAS[(lam, nombre)]['m']
+    return ((x + e) / lado, 1 - (y + h - e) / lado, (x + w - e) / lado, 1 - (y + e) / lado), CELDAS[(lam, nombre)]['m']
 
 
 # ---------------------------------------------------------------------------
@@ -1209,11 +1215,12 @@ def _mimbre(H):
 # ---------------------------------------------------------------------------
 def pintar(lam):
     from PIL import Image
+    lado = lado_lamina(lam)
     pos, alto = reparto(lam)
-    C, A = np.zeros((LADO, LADO, 3)), np.ones((LADO, LADO))
-    N = np.zeros((LADO, LADO, 3))
+    C, A = np.zeros((lado, lado, 3)), np.ones((lado, lado))
+    N = np.zeros((lado, lado, 3))
     N[..., 2] = 1
-    O = np.zeros((LADO, LADO, 3))
+    O = np.zeros((lado, lado, 3))
     O[..., 0], O[..., 1] = 1, .5
     for i, (n, (x, y, w, h)) in enumerate(pos.items()):
         d = CELDAS[(lam, n)]
@@ -1233,7 +1240,7 @@ def pintar(lam):
     C, O = np.clip(C, 0, 1), np.clip(O, 0, 1)
     rgba = Image.fromarray(np.round(np.dstack([C, A]) * 255).astype(np.uint8), 'RGBA')
     rgba.save(f'{TEXTURAS}/{lam}.webp', quality=86, method=5, alpha_quality=90, exact=True)
-    mitad = lambda a: a.reshape(LADO // 2, 2, LADO // 2, 2, 3).mean((1, 3))
+    mitad = lambda a: a.reshape(lado // 2, 2, lado // 2, 2, 3).mean((1, 3))
     n2 = mitad(N)
     n2 /= np.linalg.norm(n2, axis=-1, keepdims=True)
     Image.fromarray(np.round((n2 * .5 + .5) * 255).astype(np.uint8)).save(f'{TEXTURAS}/{lam}_n.webp', quality=88, method=5)

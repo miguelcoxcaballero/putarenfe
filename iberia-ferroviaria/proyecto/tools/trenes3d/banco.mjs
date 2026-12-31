@@ -64,7 +64,7 @@ try {
     if (resultados.some(r => r.error)) codigo = 1;
   } else {
   const i = await p.evaluate(o => banco.abrir(o), {modelo: op.modelo || id, producto: op.producto || 'AVE', fecha: op.fecha || '2027-03-01', coches: +op.coches || 0, calidad: op.calidad === undefined ? 2 : +op.calidad,
-    nivel: op.nivel, noche: !!op.noche, procedural: !!op.procedural, ancho, alto, via:+op.via || undefined, webgpu:!!op.webgpu, destino:op.destino, linea:op.linea, tension:op.tension});
+    nivel: op.nivel, noche: !!op.noche, procedural: !!op.procedural, ancho, alto, via:+op.via || undefined, webgpu:!!op.webgpu, destino:op.destino, linea:op.linea, tension:op.tension,ocupacion:+op.ocupacion||0});
   console.log(JSON.stringify(i));
   const o = {abre: op.puertas === undefined ? undefined : +op.puertas, limpia: op.limpia === undefined ? undefined : +op.limpia, panto: op.panto === undefined ? undefined : +op.panto, avanza: +op.avanza || 0};
   let n = 0;

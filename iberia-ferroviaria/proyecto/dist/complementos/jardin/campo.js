@@ -69,8 +69,13 @@ export class Campo{
         return q;
       });
     }
-    this.vigia();
-    this.reparte(null);
+    if(look.software){
+      this.previo=new Float32Array(32);
+      (look.vegetation||=new Set()).add(this);
+    }else{
+      this.vigia();
+      this.reparte(null);
+    }
     return grupo;
   }
   vigia(){
@@ -86,7 +91,8 @@ export class Campo{
   mira(camara){
     const a=camara.matrixWorld.elements,b=camara.projectionMatrix.elements,p=this.previo;let d=0;
     for(let i=0;i<16;i++)d=Math.max(d,Math.abs(a[i]-p[i])*(i>11?.25:4),Math.abs(b[i]-p[i+16])*8);
-    if(d<.06)return;
+    if(d<.06&&this.gesto===this.look.preview)return;
+    this.gesto=this.look.preview;
     for(let i=0;i<16;i++){p[i]=a[i];p[i+16]=b[i]}
     this.reparte(camara);
   }
@@ -99,6 +105,7 @@ export class Campo{
     }
     this.triangulos=0;
     const tope=Math.min(this.lejos,camara&&this.limite?this.limite([cx,cy,cz]):Infinity);
+    if(this.look.software&&this.gesto)zoom*=.57;
     const niveles=[[],[],[]];
     for(const l of this.lotes.values()){
       const corte=this.cortes[l.m.especie]||this.cortes.otras,c0=corte[0]*this.k,c1=corte[1]*this.k,fuera=[];
@@ -118,6 +125,7 @@ export class Campo{
         const filas=niveles[i],mas=l.sombra&&extra[i]||[];let k=0;
         for(const g of [filas,mas])for(const f of g){q.instanceMatrix.array.set(f.e,k*16);q.instanceColor.array.set(f.c,k*3);k++}
         q.count=q.userData.a=filas.length;q.userData.b=k;
+        if(this.look.software)q.visible=filas.length>0;
         if(k){q.instanceMatrix.needsUpdate=true;q.instanceColor.needsUpdate=true}
         this.triangulos+=filas.length*l.m.niveles[i].triangulos;
       });

@@ -34,7 +34,8 @@ export class Paths {
       const spans=[...l.halls.filter(walkable).sort(area),...l.platforms.slice().sort(area),...l.aprons||[]];
       const obstacles=row.lighting.obstacles||[];
       const objects=l.features.filter(f=>solids.has(f.kind)||f.kind==='garden');
-      this.available.set(l.id,{spans,obstacles,objects,links:[],slopes:[],clearance:row.clearance,deck:row.deck});
+      const walkways=model.building?.walkways?.filter(p=>p.level===l.id)||[];
+      this.available.set(l.id,{spans,obstacles,objects,links:[],slopes:[],walkways,clearance:row.clearance,deck:row.deck});
     }
     for(const f of layout.features){
       if(!f.to||(!slopes.has(f.kind)&&f.kind!=='lift'))continue;
@@ -68,7 +69,12 @@ export class Paths {
   }
   surface(l,x,z){
     if(!l)return null;
-    const {objects,obstacles,slopes,clearance,deck}=this.available.get(l.id);
+    const {objects,obstacles,slopes,walkways,clearance,deck}=this.available.get(l.id);
+    for(const belt of walkways){
+      const dx=x-belt.x,dz=z-belt.z;
+      const off=Math.abs(dx*belt.cos-dz*belt.sin);
+      if(off>.412&&off<.931&&Math.abs(dx*belt.sin+dz*belt.cos)<belt.half+.49)return null;
+    }
     // Floors are cut around wells and flights. Disallow stepping through
     // the middle of a stair opening from the floor on either side.
     for(const f of slopes){
@@ -78,10 +84,16 @@ export class Paths {
     }
     const inRoom=roomAt(l,x,z);
     if(inRoom&&!publicRooms.has(inRoom.kind))return null;
-    const result=inRoom||l.halls.find(r=>walkable(r)&&contains(r,x,z,-.112))||
+    let result=inRoom||l.halls.find(r=>walkable(r)&&contains(r,x,z,-.112))||
       l.aprons?.find(r=>contains(r,x,z,.139))||l.platforms.find(r=>contains(r,x,z,-.287));
-    if(!result)return null;
     if(deck&&(!deck.supports(x,z)||deck.blocked(x,z)))return null;
+    // A real floor can extend beyond a simplified rectangle on a passenger
+    // map, notably the mezzanine in Atocha's historic hall. Its measured
+    // slab and balustrades take precedence there, never the track bed.
+    if(!result){
+      if(!deck?.triangles||l.tracks.some(t=>z>t.z0-.35&&z<t.z1+.35&&Math.abs(t.x-x)<1.956))return null;
+      result=l;
+    }
     if(clearance?.blocked(x,l.y+eyeHeight,z,.159)||clearance?.blocked(x,l.y+.926,z,.129))return null;
     if(obstacles.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+.201)**2))return null;
     for(const f of objects){
@@ -169,6 +181,12 @@ export class Paths {
     return {x,z,y:l.y+eyeHeight,level:l};
   }
   ride(l,p,dt){
+    for(const belt of this.available.get(l.id).walkways){
+      const dx=p.x-belt.x,dz=p.z-belt.z;
+      if(!belt.speed||Math.abs(p.y-belt.y-eyeHeight)>.139||
+        Math.abs(dx*belt.cos-dz*belt.sin)>.437||Math.abs(dx*belt.sin+dz*belt.cos)>belt.half)continue;
+      return {x:p.x+belt.sin*belt.speed*dt,z:p.z+belt.cos*belt.speed*dt};
+    }
     if(!this.inclines?.size)return null;
     for(const f of this.available.get(l.id).slopes){
       const belt=this.inclines.get(f);

@@ -68,9 +68,9 @@ async function open(mount,input,studio){
     const {status,pose}=saved;
     const mode=status.mode==='floor'?status.level.id:status.mode;
     view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,
-      track:status.selection,id:status.selection?.id},true);
+      track:status.mode==='track'?status.selection:null,id:status.selection?.id},true);
     if(view.status.roof!==status.roof)view.command('roof');
-    view.rig.go(pose,{instant:true,walk:status.walk});
+    view.rig.go(pose,{instant:true,walk:status.walk,inside:!!status.inside});
   }
   function preview(state,change){
     if(closed)return;

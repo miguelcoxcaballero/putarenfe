@@ -49,6 +49,23 @@ def atocha(code, clip):
         "OpenStreetMap · Puerta de Atocha",
         "Perímetro, orientación, numeración y posición de los topes de las vías 1 a 15.",
     )
+    p.cite(
+        "https://www.openstreetmap.org/way/733993036",
+        "OpenStreetMap · acceso a llegadas",
+        "Encuentro entre marquesina y tambor de Cercanías (vía 265320555), radio exterior de 15 metros.",
+    )
+    p.cite(
+        THESIS + "#page=367",
+        "Adif · sección de la pasarela y las marquesinas",
+        "Dos rampas de enlace con la pasarela por andén. En el juego se agrupan los núcleos de escaleras próximos.",
+    )
+    p.cite(
+        "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&"
+        "LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25830&BBOX=441067,4472507,441947,4473387&"
+        "WIDTH=850&HEIGHT=850&FORMAT=image/jpeg",
+        "Ortofoto PNOA · Instituto Geográfico Nacional",
+        "Centro de la cubierta de llegadas proyectado al eje de la terminal. Posición de la pasarela aproximada.",
+    )
     p.scene["notes"] = (
         "Edificio histórico y terminal de alta velocidad. La estación de Cercanías se visita aparte. "
         "Se han simplificado la inclinación de los vestíbulos, el abanico de vías y las cubiertas. "
@@ -80,16 +97,20 @@ def atocha(code, clip):
     p.hall("Vestíbulo de salidas", -4, 31, 125, 65, 6.3, "P0", "atocha-av", -11.9)
     p.hall("Enlace con Atocha Cercanías", 84, 40, 52, 16, 6.3, "P0", "modern")
     p.hall("Sala de embarque superior", -5, 43, 124, 46, 8.2, "P1", "atocha-av", -11.9)
-    p.hall("Vestíbulo de llegadas", 94, 77, 64, 43, 6, "P2", "modern")
-    p.hall("Galería de conexión", 67, 199, 10, 205, 4.2, "P2", "modern")
-    p.hall("Pasarela sobre las vías", 2, 318, 103.7, 33.15, 4.2, "P2", "modern")
-    p.hall("Enlace de la pasarela", 63, 318, 19, 33.15, 4.2, "P2", "modern")
+    # Centre of the 2010 roof measured on IGN PNOA. In EPSG:25830
+    # E=441634, N=4472804, about 192 m beyond the station origin.
+    # The roof of the street entrance adjoins the circular interchange.
+    hub = 392
+    p.hall("Vestíbulo de llegadas", 77, 70, 30, 26.4, 6, "P2", "modern", -11.9)
+    p.hall("Galería de conexión", 67, 225, 10, 302, 4.2, "P2", "modern")
+    p.hall("Pasarela sobre las vías", 0, hub, 103.7, 33.15, 5, "P2", "modern")
+    p.hall("Enlace de la pasarela", 61.9, hub, 21, 33.15, 5, "P2", "modern")
     # Four roof families visible in the longitudinal and transverse sections.
-    p.roof(-5, 117, 138, 108, 14.4, style="atocha-av")
-    p.roof(-5, 208, 138, 74, 10, style="canopy")
-    p.roof(-5, 311.4, 138, 132.8, 14, style="atocha-av")
-    p.roof(3, 469, 119, 182, 10, style="canopy")
-    p.roof(-66, 404, 17, 52, 9, style="canopy")
+    p.roof(-5, 139.1, 138, 249, 22.5, style="atocha-av")
+    p.roof(-5, 303, 138, 79, 10, style="canopy")
+    p.roof(0, hub, 121, 99.6, 14, style="atocha-av")
+    p.roof(3, 500.9, 119, 118.2, 10, style="canopy")
+    p.roof(-66, 347.75, 17, 168.5, 9, style="canopy")
 
     def former(kind, name, dx, dz, w, d, **kw):
         p.feature(kind, name, *old(dx, dz), w, d, angle=-11.9, **kw)
@@ -113,9 +134,9 @@ def atocha(code, clip):
     p.feature("check", "Control de equipajes", 1, 34, 14, 5, "P1", angle=-11.9)
     p.feature("retail", "Sala Club", -42, 31, 20, 10, "P1", angle=-11.9)
     p.feature("wc", "Aseos", 43, 40, 8, 5, "P1", angle=-11.9)
-    p.feature("entry", "Llegadas · Ciudad de Barcelona", 125, 76, 3, 17, "P2", angle=90)
-    p.feature("taxi", "Taxis de llegadas", 113, 48, 20, 9, "P2")
-    p.feature("info", "Conexiones y salidas", 96, 83, 7, 3, "P2")
+    p.feature("entry", "Llegadas · Ciudad de Barcelona", 76, 57, 14, 3, "P2", angle=168.1)
+    p.feature("taxi", "Taxis de llegadas", 81, 46, 20, 9, "P2")
+    p.feature("info", "Conexiones y salidas", 83, 74, 7, 3, "P2")
     p.feature("escalator", "Acceso a salidas", 58, 62, 4, 15, "P1", to="P2", angle=90)
     for i, a in enumerate(p.scene["platforms"]):
         u = a["x"]
@@ -124,8 +145,9 @@ def atocha(code, clip):
         p.feature("gate", label, u, 56 + u * 0.21, 5, 2.4, "P1", angle=-11.9)
         p.feature("escalator", "Rampa de embarque", u, 76 + u * 0.21, 3.8, 22, "P0", to="P1", angle=180)
         if i < 7:
-            p.feature("escalator", "Rampa de llegadas", u, 290, 3.8, 26, "P0", to="P2")
-            p.feature("lift", "Ascensor de llegadas", u, 318, 3.2, 3.2, "P0", to="P2")
+            p.feature("escalator", "Rampa de llegadas", u, hub - 28, 3.8, 26, "P0", to="P2")
+            p.feature("lift", "Ascensor de llegadas", u, hub, 3.2, 3.2, "P0", to="P2")
+            p.feature("escalator", "Rampa de llegadas sur", u, hub + 28, 3.8, 26, "P0", to="P2", angle=180)
     return p
 
 

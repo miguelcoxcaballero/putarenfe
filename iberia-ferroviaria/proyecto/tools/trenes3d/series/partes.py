@@ -358,3 +358,75 @@ def piso(v,a,b,ya,yb,ancho=1.15,guia=False):
             x=s*(ancho-.095)
             v.malla.tubo([(x,ya,a+.033),(x,ya+.89,a+.033),(x,yb+.89,b-.033),
                           (x,yb,b-.033)],.019,'aluminio',7)
+
+
+def escalera(v, x, a, b, ya, yb, ancho=.756, color='tapizado:equipo'):
+    """Tramo recto de acceso a un salón de dos pisos, con pasamanos."""
+    if v.lejano or abs(b-a)<.15:
+        return
+    if not v.cerca:
+        v.malla.cuadro([(x-ancho/2,ya,a),(x-ancho/2,yb,b),
+                        (x+ancho/2,yb,b),(x+ancho/2,ya,a)],'tapizado:suelo',doble=True)
+        return
+    m=Malla()
+    n=max(1,round(abs(yb-ya)/.164))
+    p=(b-a)/n
+    h=(yb-ya)/n
+    for i in range(n):
+        y=ya+h*i+max(0,h)
+        z=a+p*(i+.5)
+        m.caja(x,y-abs(h)/2-.016,z,ancho,abs(h)+.032,abs(p)+.001,color)
+        m.caja(x,y+.002,z,ancho-.024,.008,abs(p)-.032,'tapizado:suelo')
+        m.caja(x,y+.004,z-(abs(p)*.5-.017)*np.sign(p*h),ancho-.012,.009,.023,'amarillo')
+    for s in (-1,1):
+        xa=x+s*(ancho/2-.022)
+        m.tubo([(xa,ya,a),(xa,ya+.874,a),(xa,ya+.917,a+.043*np.sign(p)),
+                (xa,yb+.917,b-.043*np.sign(p)),(xa,yb+.874,b),(xa,yb,b)],.019,'aluminio',8)
+        m.cuadro([(xa,ya+.16,a),(xa,yb+.16,b),(xa,yb+.72,b),(xa,ya+.72,a)],
+                 'vidrio_claro',doble=True)
+        m.cilindro((xa,ya-.061,a),(xa,yb-.061,b),.046,'tapizado:equipo',7)
+    v.malla.añadir(m.marcar(interior=True))
+
+
+def cafeteria(v,a,b,suelo,techo):
+    """Barra de servicio, vitrinas, mesas altas y cafetera de dos grupos."""
+    if not v.cerca or b-a<4.2:
+        return
+    m=Malla()
+    l=min(4.958,(b-a)*.53)
+    z=a+(b-a)*.62
+    m.caja(-.756,suelo+.489,z,1.055,.978,l,'tapizado:equipo',bisel=.062)
+    m.caja(-.681,suelo+.976,z,1.187,.059,l+.054,'tapizado:mesa',bisel=.019)
+    m.caja(-.209,suelo+.813,z,.061,.092,l-.019,'tapizado:asiento')
+    m.caja(-.209,suelo+.274,z,.05,.058,l-.021,'tapizado:fuelle')
+    m.caja(-.721,techo-.094,z,1.201,.191,l+.209,'tapizado:pared',bisel=.036)
+    for x in (-.292,-.807):
+        m.caja(x,techo-.192,z,.075,.016,l-.171,'interior_luz')
+    for zn in np.linspace(z-l*.47,z+l*.47,5):
+        m.caja(-.222,suelo+.55,zn,.036,.842,.016,'tapizado:fuelle')
+    # Vitrina de botellas y estantes.
+    for y in (suelo+1.068,suelo+1.362):
+        m.caja(-.917,y,z-.726,.52,.034,1.304,'tapizado:mesa')
+        for k in range(7):
+            x=-1.014 if k%2 else -.86
+            zk=z-1.228+.164*k
+            color=('boton_verde','gris_bogie','tapizado:asiento2')[k%3]
+            m.cilindro((x,y+.016,zk),(x,y+.185,zk),.037,color,8)
+            m.cilindro((x,y+.185,zk),(x,y+.212,zk),.037,color,8,r2=.016)
+            m.cilindro((x,y+.212,zk),(x,y+.246,zk),.016,color,8)
+            m.cilindro((x,y+.065,zk),(x,y+.139,zk),.038,'blanco',8)
+    m.caja(-.618,suelo+1.362,z-.726,.018,.615,1.315,'vidrio_claro')
+    m.caja(-.905,suelo+1.211,z+.519,.349,.419,.839,'acero_oscuro',bisel=.041)
+    m.caja(-.703,suelo+1.346,z+.519,.272,.144,.838,'aluminio',bisel=.018)
+    m.caja(-.641,suelo+1.044,z+.519,.235,.048,.826,'gris_oscuro')
+    for zz in (z+.32,z+.67):
+        m.cilindro((-.635,suelo+1.208,zz),(-.635,suelo+1.278,zz),.048,'gris_oscuro',10)
+        m.cilindro((-.612,suelo+1.233,zz),(-.495,suelo+1.233,zz),.015,'negro',8)
+        m.cilindro((-.636,suelo+1.073,zz),(-.636,suelo+1.152,zz),.049,'blanco',10)
+    # Repisa junto a la ventana y taburetes.
+    m.caja(1.057,suelo+.981,(a+b)*.5,.394,.035,b-a-.641,'tapizado:mesa',bisel=.012)
+    for zz in np.arange(a+1.036,b-.827,1.293):
+        m.cilindro((.754,suelo,zz),(.754,suelo+.645,zz),.045,'aluminio',9)
+        m.cilindro((.754,suelo+.635,zz),(.754,suelo+.711,zz),.159,'tapizado:asiento',12)
+        m.cilindro((.754,suelo+.145,zz),(.754,suelo+.169,zz),.118,'gris_equipo',10)
+    v.malla.añadir(m.marcar(interior=True))

@@ -43,6 +43,14 @@ class Atlas:
         self.huecos = {}
         parejas, medio_libre = 0, None
         for v in vehiculos:
+            # Un salón de preferente o cafetería admite su propio interior
+            # compartiendo la pintura de otro coche de igual longitud.
+            if v.get('misma_lamina'):
+                h = self.huecos[v['misma_lamina']]
+                if abs(h.largo - float(v['largo'])) > .001 or h.cabina != bool(v.get('cabina')):
+                    raise ValueError('La lámina se comparte sólo con una caja de igual longitud.')
+                self.huecos[v['id']] = h
+                continue
             h = Hueco()
             h.id, h.largo = v['id'], float(v['largo'])
             h.cabina = bool(v.get('cabina'))
@@ -61,6 +69,8 @@ class Atlas:
         self.parejas = parejas
         x = fila = 0
         for v in vehiculos:
+            if v.get('misma_lamina'):
+                continue
             h = self.huecos[v['id']]
             w = MEDIO // 2 if h.medio else HUECO // 2
             if x + w > ANCHO:

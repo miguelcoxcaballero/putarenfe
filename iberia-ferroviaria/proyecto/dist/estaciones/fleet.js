@@ -9,6 +9,8 @@ const reserve={av:['s103','s112','s106avlo','s104','s100'],cer:['r465','s446','s
 const introduction={s100:1992,s103:2007,s112:2010,s106avlo:2024,s104:2004,
   s446:1989,r465:2004,s440:1974,s449:2009,r599:2009,r592:1981,s130:2007,s120:2006,
   s2400:1983,s2700:2009,s3600:2000};
+const occupancyFor=item=>item.parked?0:Number.isFinite(item.row.occupancy)?
+  Math.min(1,Math.max(0,item.row.occupancy)):undefined;
 function minutesTo(row,minute){
   return departureAt(row,minute)-minute;
 }
@@ -131,6 +133,8 @@ export class Fleet {
       const old=existing.get(entry.key);
       if(old){
         // Preserve the selected instance used by the inspector and camera.
+        const occupancy=occupancyFor(entry);
+        if(occupancy!==occupancyFor(old))old.group.userData.ocupacion?.(occupancy??0);
         next[i]=entry=Object.assign(old,entry);
         existing.delete(entry.key);
       }else{
@@ -201,6 +205,7 @@ export class Fleet {
     this.pending.add(key);
     try{
       const group=await this.cargarTren({modelo:stock.v.model,producto:row.product,
+        ocupacion:occupancyFor(selected),
         tension:row.tension??row.track?.tension??row.track?.voltage,
         destino:row.destination,linea:String(row.linea||row.line?.name||row.line?.id||
           (typeof row.line==='string'?row.line:'')||row.local&&/^([CR][A-Z]?\d+)\b/.exec(row.product)?.[1]||''),

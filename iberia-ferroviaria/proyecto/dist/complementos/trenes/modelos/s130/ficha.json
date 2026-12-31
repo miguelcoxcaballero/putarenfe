@@ -498,8 +498,33 @@
      4.0
     ]
    ],
+   "interiores": [
+    {
+     "id": "cabina",
+     "nombre": "Cabina",
+     "ojo": [
+      0.0,
+      2.81,
+      3.563
+     ],
+     "mira": [
+      0.0,
+      2.284,
+      1.202
+     ],
+     "fov": 71
+    }
+   ],
+   "pupitre": {
+    "x": 0.0,
+    "y": 2.408,
+    "z": 2.739,
+    "ancho": 0.6825,
+    "alto": 0.195,
+    "giro": -19.0
+   },
    "triangulos": {
-    "cerca": 44961,
+    "cerca": 50612,
     "medio": 3514,
     "lejano": 461
    }
@@ -909,9 +934,41 @@
      3.339
     ]
    ],
+   "interiores": [
+    {
+     "id": "vestibulo",
+     "nombre": "Vestíbulo",
+     "ojo": [
+      -0.81,
+      2.274,
+      0.281
+     ],
+     "mira": [
+      1.24,
+      1.922,
+      1.889
+     ],
+     "fov": 79
+    },
+    {
+     "id": "salon",
+     "nombre": "Salón",
+     "ojo": [
+      0.0,
+      2.296,
+      2.865
+     ],
+     "mira": [
+      0.0,
+      1.6719,
+      12.693
+     ],
+     "fov": 64
+    }
+   ],
    "triangulos": {
-    "cerca": 14192,
-    "medio": 857,
+    "cerca": 22972,
+    "medio": 895,
     "lejano": 128
    }
   },
@@ -1320,9 +1377,41 @@
      3.339
     ]
    ],
+   "interiores": [
+    {
+     "id": "vestibulo",
+     "nombre": "Vestíbulo",
+     "ojo": [
+      -0.81,
+      2.274,
+      0.281
+     ],
+     "mira": [
+      1.24,
+      1.922,
+      1.889
+     ],
+     "fov": 79
+    },
+    {
+     "id": "salon",
+     "nombre": "Salón",
+     "ojo": [
+      0.0,
+      2.296,
+      2.865
+     ],
+     "mira": [
+      0.0,
+      1.6919,
+      12.347
+     ],
+     "fov": 64
+    }
+   ],
    "triangulos": {
-    "cerca": 14672,
-    "medio": 889,
+    "cerca": 26141,
+    "medio": 927,
     "lejano": 128
    }
   }

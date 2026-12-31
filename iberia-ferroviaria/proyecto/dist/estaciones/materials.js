@@ -318,6 +318,7 @@ export class Look {
     this.disposed=true;
     this.acabados?.dispose?.();
     this.signs.dispose();
+    this.vegetation?.clear();
     for(const g of this.geometry.values())g.dispose();
     for(const m of this.materials.values()){
       m.map?.dispose();m.normalMap?.dispose();m.dispose();

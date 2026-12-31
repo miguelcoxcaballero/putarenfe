@@ -544,6 +544,9 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .replay button { width:29px; height:29px }
 .replay button svg { width:16px; height:16px }
 .replay-summary button { width:24px; height:24px; margin-right:-5px }
+.replay-summary .board { width:auto; padding-inline:7px; background:#71eed119; color:var(--aqua); margin-right:1px; border-radius:6px; gap:4px; font-size:11px }
+.replay-summary .board:hover { background:#71eed134 }
+.replay-summary .board span { color:inherit }
 .replay-buttons { gap:3px }
 .replay-buttons input { flex:1; min-width:36px; margin-inline:7px; cursor:pointer; accent-color:var(--aqua); touch-action:pan-y }
 .replay-buttons [data-action=replay-toggle] { background:var(--aqua); color:var(--ink); border-radius:50% }
@@ -650,6 +653,9 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .station .dock { width:min(395px,100% - 18px); max-width:none }
   .studio .tab { min-width:49px; flex:1; padding-inline:3px }
   .studio .tabs { width:100% }
+  .studio .tabs:is([data-count="7"],[data-count="8"]) { flex-wrap:wrap }
+  .studio .tabs:is([data-count="7"],[data-count="8"]) .tab { flex:1 1 calc(25% - 3px); flex-direction:row; min-width:0; gap:3px; min-height:36px }
+  .studio .tabs:is([data-count="7"],[data-count="8"]) svg { width:15px; height:15px }
   .studio .dock { width:calc(100% - 20px); max-width:none }
   .floor { font-size:11.5px }
   .station .foot { left:10px; bottom:calc(var(--bottom) + 96px) }

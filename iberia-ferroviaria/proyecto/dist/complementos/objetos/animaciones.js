@@ -127,7 +127,35 @@ const escalera={
     return true;
   }
 };
-const pasillo={...escalera,ruta(s,cab){const d=datosDe(s,cab),L=d.largo||20;return s.est.ruta||=d.alto?recorrido({...d,angulo:d.angulo||12}):{L,ancho:L,en:v=>[v,0]}}};
+// En los pasillos se usa +z local como sentido de marcha por omisión. Al
+// girar el conjunto también giran las flechas, el pasamanos y el viajero.
+export function avancePasillo(datos={}){
+  const dir=datos.sentido??datos.sube;
+  return dir===-1||dir===false||dir==='baja'?-1:dir===0||dir==='para'?0:1;
+}
+const pasillo={
+  ...escalera,
+  ruta(s,cab){
+    if(s.est.ruta)return s.est.ruta;
+    const d=datosDe(s,cab),k=Math.max(.16,d.largo/cab.anima.largo);
+    const L=(cab.anima.largo-2*cab.anima.peine)*k;
+    return s.est.ruta={L,k,n:Math.ceil(L/PASO)+1};
+  },
+  pose(pieza,s,j,M,cab){
+    const {L,k,n}=this.ruta(s,cab);
+    if(pieza!=='paleta')return M.makeScale(1,1,k);
+    if(j>=n)return false;
+    const z=(j-.5)*PASO+(s.est.fase||0)-L*.5;
+    if(z>L*.5+PASO*.5)return false;
+    return M.makeTranslation(0,0,z);
+  },
+  tick(s,e,cab){
+    const v=avancePasillo(s.datos)*cab.anima.velocidad;
+    if(!v)return false;
+    s.est.fase=(((s.est.fase||0)+v*e.dt)%PASO+PASO)%PASO;
+    return true;
+  }
+};
 
 // ---- ascensor -------------------------------------------------------------
 const ascensor={
