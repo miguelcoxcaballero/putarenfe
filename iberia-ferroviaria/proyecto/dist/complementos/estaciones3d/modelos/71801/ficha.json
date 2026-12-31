@@ -1,0 +1,415 @@
+{
+  "codigo": "71801",
+  "exactitud": [
+    {
+      "dif": -0.6,
+      "fuente": "OpenStreetMap, vía 134565983",
+      "modelo": 135.7,
+      "que": "Losa del aparcamiento, ancho",
+      "real": 136.3
+    },
+    {
+      "dif": -0.8,
+      "fuente": "OpenStreetMap, vía 134565983",
+      "modelo": 150.2,
+      "que": "Losa del aparcamiento, fondo",
+      "real": 151.0
+    },
+    {
+      "dif": 0.11,
+      "fuente": "Ajuste de cámara sobre dos fotos de Commons",
+      "modelo": 1.65,
+      "que": "Canto de la losa",
+      "real": 1.54
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Ajuste de cámara sobre dos fotos de Commons",
+      "modelo": 20.6,
+      "que": "Basamento del hotel, coronación",
+      "real": 20.6
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Ajuste de cámara sobre dos fotos de Commons",
+      "modelo": 42.8,
+      "que": "Cuerpos de piedra, coronación",
+      "real": 42.8
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Ajuste de cámara sobre dos fotos de Commons",
+      "modelo": 46.5,
+      "que": "Cuerpo de vidrio, coronación",
+      "real": 46.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "OpenStreetMap, vía 305819296",
+      "modelo": 104.4,
+      "que": "Basamento del hotel, largo",
+      "real": 104.4
+    },
+    {
+      "dif": 0.0,
+      "fuente": "OpenStreetMap, vía 305819296",
+      "modelo": 50.2,
+      "que": "Basamento del hotel, fondo",
+      "real": 50.2
+    },
+    {
+      "dif": 0.03,
+      "fuente": "Foto «Barcelo Sants, Barcelona»: 17 ejes en 59,4 m",
+      "modelo": 3.53,
+      "que": "Módulo de ventana del hotel",
+      "real": 3.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Misma foto: 34,5 px a 11,1 px/m",
+      "modelo": 3.1,
+      "que": "Altura de planta del hotel",
+      "real": 3.1
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Foto «Barcelona Sants concourse», teleindicador de 3 m",
+      "modelo": 2.0,
+      "que": "Módulo de tapajuntas del techo",
+      "real": 2.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Misma foto",
+      "modelo": 4.0,
+      "que": "Focos al tresbolillo, separación",
+      "real": 4.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Estatura de personas en tres fotos",
+      "modelo": 4.9,
+      "nota": "Incertidumbre ±0,3 m",
+      "que": "Altura libre del vestíbulo",
+      "real": 4.9
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Plano 71801 (OpenStreetMap)",
+      "modelo": 7.42,
+      "que": "Andén 1-2, ancho",
+      "real": 7.42
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Plano 71801 (OpenStreetMap)",
+      "modelo": 10.32,
+      "que": "Andén 3-4, ancho",
+      "real": 10.32
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Plano 71801 (OpenStreetMap)",
+      "modelo": 9.62,
+      "que": "Andén 5-6, ancho",
+      "real": 9.62
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Plano 71801 (OpenStreetMap)",
+      "modelo": 9.42,
+      "que": "Andén 7-8, ancho",
+      "real": 9.42
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Plano 71801 (OpenStreetMap)",
+      "modelo": 9.42,
+      "que": "Andén 9-10, ancho",
+      "real": 9.42
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Plano 71801 (OpenStreetMap)",
+      "modelo": 9.32,
+      "que": "Andén 11-12, ancho",
+      "real": 9.32
+    },
+    {
+      "dif": 0.0,
+      "fuente": "Plano 71801 (OpenStreetMap)",
+      "modelo": 10.82,
+      "que": "Andén 13-14, ancho",
+      "real": 10.82
+    },
+    {
+      "dif": 0.0,
+      "fuente": "OpenStreetMap, vía 1157938598",
+      "modelo": 30.0,
+      "que": "Palio de la plaza, lado",
+      "real": 30.0
+    }
+  ],
+  "geometria": {
+    "bytes": 5789210,
+    "instancias": 6224,
+    "luces": 2552,
+    "mallas": 859,
+    "objetos": 504,
+    "triangulos": 595293,
+    "visibles": 1226858
+  },
+  "huella": "2d77a7d37564780ff2d7",
+  "luz": {
+    "lado": 1024,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.25214,
+        "escala_dia": 2.76745
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 48,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 0.087,
+      "islas": 15049,
+      "laminas": 1,
+      "ocupacion": [
+        0.968
+      ]
+    }
+  },
+  "niveles": {
+    "N1": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ],
+    "P0": [
+      "base",
+      "cover",
+      "services"
+    ],
+    "P1": [
+      "cover"
+    ]
+  },
+  "nombre": "Barcelona-Sants",
+  "notas": [
+    "La línea de vidrio se retranquea 5 m del canto de la losa en las dos plazas: en el plano del juego los accesos están en el canto.",
+    "El hotel tiene en realidad tres cuerpos hasta +46,5 m; el plano lo reducía a un volumen de 21 m.",
+    "El suelo real es mármol rojo oscuro con vetas y mármol crema, no claro continuo; el techo es de bandejas claras, no de casetón oscuro.",
+    "Altura del palio (15 m) y perfil de la pérgola: estimados. Interiores de locales: inventados con rótulos genéricos."
+  ],
+  "sha256": "d7f9244ccab1ee4372d783c33d96494660a1580ce190983d7f15c3b37726cda6",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelona_-_Estación_de_Sants_y_Hotel_Barceló_Sants_1.jpg",
+      "fov": 37.6,
+      "hora": 13,
+      "id": "plaza-elevada",
+      "mira": [
+        -89.28242899861478,
+        18.099999999999998,
+        27.099874781716707
+      ],
+      "nombre": "Països Catalans desde la torre",
+      "ojo": [
+        -160.5,
+        27.9,
+        97.3
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelo_Sants,_Barcelona.JPG",
+      "fov": 40.7,
+      "hora": 13,
+      "id": "joan-peiro",
+      "mira": [
+        -8.949714827663717,
+        29.5,
+        -106.73500964748884
+      ],
+      "nombre": "Fachada a Joan Peiró",
+      "ojo": [
+        -23.3,
+        1.7,
+        -205.7
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/stations/barcelona-sants.htm",
+      "fov": 38,
+      "hora": 12,
+      "id": "paisos-catalans",
+      "mira": [
+        32.0,
+        5.6,
+        20.0
+      ],
+      "nombre": "Fachada a Països Catalans",
+      "ojo": [
+        12.0,
+        1.7,
+        47.0
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/stations/barcelona-sants.htm",
+      "fov": 36,
+      "hora": 12,
+      "id": "plaza-lateral",
+      "mira": [
+        -14.0,
+        4.6,
+        10.0
+      ],
+      "nombre": "La losa desde la parada de taxis",
+      "ojo": [
+        -52.0,
+        1.7,
+        78.0
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:202201_Concourse_of_Barcelona-Sants.jpg",
+      "fov": 78,
+      "hora": 21,
+      "id": "corredor",
+      "mira": [
+        10.0,
+        1.5,
+        -52.0
+      ],
+      "nombre": "Corredor central",
+      "ojo": [
+        57.5,
+        1.62,
+        -26.5
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelona_Sants_concourse.png",
+      "fov": 31,
+      "hora": 12,
+      "id": "control",
+      "mira": [
+        40.9,
+        2.05,
+        -53.0
+      ],
+      "nombre": "Control de alta velocidad",
+      "ojo": [
+        40.9,
+        1.65,
+        -36.6
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:202201_Gate_5-6_of_Barcelona-Sants.jpg",
+      "fov": 76,
+      "hora": 21,
+      "id": "embarque",
+      "mira": [
+        9.4,
+        1.35,
+        -99.0
+      ],
+      "nombre": "Embarque de las vías 5 y 6",
+      "ojo": [
+        8.6,
+        1.6,
+        -114.5
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/stations/barcelona-sants.htm",
+      "fov": 40,
+      "hora": 12,
+      "id": "rodalies",
+      "mira": [
+        -14.0,
+        1.9,
+        -20.0
+      ],
+      "nombre": "Tornos de Rodalies",
+      "ojo": [
+        1.0,
+        1.65,
+        -33.5
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/stations/barcelona-sants.htm",
+      "fov": 38,
+      "hora": 12,
+      "id": "taquillas",
+      "mira": [
+        -38.0,
+        2.0,
+        -55.0
+      ],
+      "nombre": "Venta de billetes",
+      "ojo": [
+        -24.0,
+        1.6,
+        -40.0
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:202201_Platform_7-8_of_Barcelona-Sants.jpg",
+      "fov": 76,
+      "hora": 21,
+      "id": "anden-7-8",
+      "mira": [
+        -10.4,
+        -5.38,
+        -40.0
+      ],
+      "nombre": "Andén de las vías 7 y 8",
+      "ojo": [
+        -9.6,
+        -5.4,
+        -53.5
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/stations/barcelona-sants.htm",
+      "fov": 36,
+      "hora": 12,
+      "id": "anden-ave",
+      "mira": [
+        38.6,
+        -5.3,
+        -42.0
+      ],
+      "nombre": "Andén de las vías 1 y 2",
+      "ojo": [
+        43.8,
+        -5.4,
+        -20.0
+      ]
+    }
+  ]
+}
