@@ -41,13 +41,18 @@ function translucida(m,fuerza){
 export function follaje(look,{recorte=false,calle=false}={}){
   const clave='jardin-'+(calle?'calle':'hoja')+(recorte?'-recorte':'');
   return guarda(look,clave,()=>{
-    const pobre=look.software||!look.detailed,lado=pobre?512:1024;
+    const pobre=look.software||!look.detailed,lado=pobre||calle?512:1024;   // el jardín se crea antes que la calle
     const t=(look.jardinAtlas||=atlas(lado,pobre?1:4));
     const base={color:0xffffff,vertexColors:true,side:T.DoubleSide,map:t.map};
-    if(recorte){base.alphaTest=.45;base.alphaToCoverage=look.detailed}
+    if(recorte){
+      base.alphaTest=.45;
+      // El recorte suavizado sale por el canal alfa; se conserva el alfa del fondo para que
+      // la conversión final a pantalla no oscurezca los contornos.
+      if(look.detailed)Object.assign(base,{alphaToCoverage:true,blending:T.CustomBlending??5,blendSrc:201,blendDst:200,blendSrcAlpha:200,blendDstAlpha:201});
+    }
     if(look.software)return new T.MeshLambertMaterial(base);
     const m=new T.MeshStandardMaterial({...base,roughness:1,metalness:0,roughnessMap:t.roughnessMap,envMapIntensity:1.1});
-    m.color.setScalar(1.16);
+    m.color.setScalar(calle?1.38:1.16);
     if(look.detailed&&!modesto()){m.normalMap=t.normalMap;m.normalScale.setScalar(.8)}
     if(N){m.positionNode=balanceo(calle?.05:.022);translucida(m,calle?.9:1.15)}
     return m;

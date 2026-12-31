@@ -1,0 +1,4899 @@
+{
+ "anden1": {
+  "id": "anden1",
+  "titulo": "Andén 1",
+  "familia": "estacion",
+  "animo": "any",
+  "estilo": "bossa",
+  "bpm": 108,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Dm9",
+   "Gm9",
+   "C7b9",
+   "Fmaj9"
+  ],
+  "outro": [
+   "Bbmaj7",
+   "Gm9",
+   "C7sus4 C7",
+   "F69"
+  ],
+  "proposito": "Llegar a la estación: conversación de guitarra y madera, ligera y acogedora.",
+  "solistas": {
+   "A": "guitar",
+   "B": "clarinet",
+   "A2": "guitar",
+   "B2": "flute"
+  },
+  "A": {
+   "acordes": [
+    "Fmaj7",
+    "Gm7 C9",
+    "Fmaj7",
+    "Am7 D7b9",
+    "Gm7",
+    "C9",
+    "Fmaj7",
+    "Gm7 C7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1.5,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 1.5,
+     "dur": 0.5,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1.5,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 5.5,
+     "dur": 0.5,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 6,
+     "dur": 1,
+     "midi": 67,
+     "nota": "G4"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 10,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 10.5,
+     "dur": 0.5,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 12,
+     "dur": 1.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 13.5,
+     "dur": 0.5,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 14,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1.5,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 17.5,
+     "dur": 0.5,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 18,
+     "dur": 0.5,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 18.5,
+     "dur": 0.5,
+     "midi": 67,
+     "nota": "G4"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 65,
+     "nota": "F4"
+    },
+    {
+     "pulso": 20,
+     "dur": 1,
+     "midi": 67,
+     "nota": "G4"
+    },
+    {
+     "pulso": 21,
+     "dur": 0.5,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 21.5,
+     "dur": 0.5,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 22,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 24,
+     "dur": 3,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 28,
+     "dur": 1,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 29,
+     "dur": 1,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 30,
+     "dur": 1,
+     "midi": 67,
+     "nota": "G4"
+    },
+    {
+     "pulso": 31,
+     "dur": 1,
+     "midi": 64,
+     "nota": "E4"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Bbmaj7",
+    "Bbm6 Eb9",
+    "Am7",
+    "D9",
+    "Gm7",
+    "C13",
+    "Fmaj9",
+    "Gm7 C7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 1,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 5.5,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 73,
+     "nota": "Db5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 11.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 12,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 14,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 20,
+     "dur": 1.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 21.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 67,
+     "nota": "G4"
+    },
+    {
+     "pulso": 26,
+     "dur": 2,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 30,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 31,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "primera": {
+  "id": "primera",
+  "titulo": "Primera salida",
+  "familia": "red",
+  "animo": "day",
+  "estilo": "ambient",
+  "bpm": 74,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Dadd9",
+   "Bm7",
+   "Gmaj7",
+   "A7sus4"
+  ],
+  "outro": [
+   "Gmaj9",
+   "Em9",
+   "Asus4 A",
+   "Dmaj9"
+  ],
+  "proposito": "El primer tren: una salida contenida que se abre hacia el horizonte.",
+  "solistas": {
+   "A": "piano",
+   "B": "oboe",
+   "A2": "flute",
+   "B2": "vln"
+  },
+  "A": {
+   "acordes": [
+    "Dmaj9",
+    "Bm11",
+    "Gmaj7",
+    "A6",
+    "Dmaj9",
+    "F#m7",
+    "Gmaj9",
+    "Asus4 A"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 73,
+     "nota": "C#5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 85,
+     "nota": "C#6"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 26,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 76,
+     "nota": "E5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Bm9",
+    "Gmaj7",
+    "Dmaj7/F#",
+    "Em9",
+    "Bm9",
+    "Gmaj9",
+    "Em7",
+    "Asus4"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 85,
+     "nota": "C#6"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 12,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 14,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 88,
+     "nota": "E6"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 90,
+     "nota": "F#6"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 88,
+     "nota": "E6"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 28,
+     "dur": 3,
+     "midi": 81,
+     "nota": "A5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "verano": {
+  "id": "verano",
+  "titulo": "Horario de verano",
+  "familia": "estacion",
+  "animo": "any",
+  "estilo": "pop",
+  "bpm": 92,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Am7",
+   "G",
+   "Fmaj7",
+   "G7sus4"
+  ],
+  "outro": [
+   "Dm9",
+   "Fmaj7",
+   "G7sus4 G7",
+   "C69"
+  ],
+  "proposito": "Viajes de verano: pulso de guitarra y cajón, luminoso y sin prisa.",
+  "solistas": {
+   "A": "guitar",
+   "B": "clarinet",
+   "A2": "piano",
+   "B2": "svln"
+  },
+  "A": {
+   "acordes": [
+    "C",
+    "G/B",
+    "Am7",
+    "F",
+    "C/E",
+    "Dm7",
+    "F G",
+    "C"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 0.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 1,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 2,
+     "dur": 0.5,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 2.5,
+     "dur": 0.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 4,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 4.5,
+     "dur": 0.5,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 5,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 6,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 6.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 8,
+     "dur": 0.5,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 8.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 10,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 10.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 12,
+     "dur": 0.5,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 12.5,
+     "dur": 0.5,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 13,
+     "dur": 1.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 14.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 16,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 16.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 18,
+     "dur": 0.5,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 18.5,
+     "dur": 0.5,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 20,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 21,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1.5,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 23.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 28,
+     "dur": 3,
+     "midi": 84,
+     "nota": "C6"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Am",
+    "Em",
+    "F",
+    "C",
+    "Dm7",
+    "G",
+    "Em7 A7",
+    "Dm7 G7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 1.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 5.5,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 17.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 20,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 21,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 22,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 73,
+     "nota": "C#5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 28,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 29,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 30,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 31,
+     "dur": 1,
+     "midi": 67,
+     "nota": "G4"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "vialibre": {
+  "id": "vialibre",
+  "titulo": "Vía libre",
+  "familia": "red",
+  "animo": "day",
+  "estilo": "drive",
+  "bpm": 104,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Em",
+   "D",
+   "C",
+   "B7b9"
+  ],
+  "outro": [
+   "Am7",
+   "Cmaj7",
+   "B7sus4 B7",
+   "Em9"
+  ],
+  "proposito": "Tracción y avance: células 3+3+2 que impulsan la red sin tapar el tema.",
+  "solistas": {
+   "A": "guitar",
+   "B": "vln",
+   "A2": "clarinet",
+   "B2": "vln"
+  },
+  "A": {
+   "acordes": [
+    "Em9",
+    "Cmaj7",
+    "G",
+    "D/F#",
+    "Em9",
+    "Cmaj9",
+    "Am7",
+    "Dsus4 D"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 3,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 67,
+     "nota": "G4"
+    },
+    {
+     "pulso": 4,
+     "dur": 4,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 8,
+     "dur": 3,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 12,
+     "dur": 4,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 18,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 20,
+     "dur": 3,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 26,
+     "dur": 2,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 74,
+     "nota": "D5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Cmaj7",
+    "G/B",
+    "Am7",
+    "Em7",
+    "Cmaj7",
+    "D",
+    "Bm7",
+    "Em"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 12,
+     "dur": 4,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 18,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 76,
+     "nota": "E5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "tarifa": {
+  "id": "tarifa",
+  "titulo": "Tarifa reducida",
+  "familia": "estacion",
+  "animo": "any",
+  "estilo": "swing",
+  "bpm": 112,
+  "compas": 4,
+  "swing": true,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Bb69",
+   "G7b9",
+   "Cm9",
+   "F13"
+  ],
+  "outro": [
+   "Cm9",
+   "F13",
+   "Bbmaj9",
+   "Bb69"
+  ],
+  "proposito": "Negociar y hacer cuentas: jazz de pequeño conjunto, ingenioso y ágil.",
+  "solistas": {
+   "A": "piano",
+   "B": "clarinet",
+   "A2": "vibes",
+   "B2": "sax"
+  },
+  "A": {
+   "acordes": [
+    "Bbmaj7",
+    "G7",
+    "Cm7",
+    "F7",
+    "Dm7 G7",
+    "Cm7 F7",
+    "Bbmaj7 G7",
+    "Cm7 F7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 1,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 1.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1.5,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 5.5,
+     "dur": 0.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 6,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 9,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 9.5,
+     "dur": 0.5,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 12,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 14,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 16,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 16.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 20,
+     "dur": 0.5,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 20.5,
+     "dur": 0.5,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 21,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 28,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 29,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 30,
+     "dur": 1,
+     "midi": 69,
+     "nota": "A4"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "D7",
+    "D7",
+    "G7",
+    "G7",
+    "C7",
+    "C7",
+    "F7",
+    "F7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 1,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 4,
+     "dur": 0.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 4.5,
+     "dur": 0.5,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 5,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 12,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 12.5,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 13,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 18,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 20,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 20.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 21,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 26,
+     "dur": 2,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 28,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "medianoche": {
+  "id": "medianoche",
+  "titulo": "Talgo a medianoche",
+  "familia": "red",
+  "animo": "night",
+  "estilo": "night",
+  "bpm": 64,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Am",
+   "G",
+   "F",
+   "E7"
+  ],
+  "outro": [
+   "Dm9",
+   "Fmaj7",
+   "E7b9",
+   "Am9"
+  ],
+  "proposito": "Un tren en la oscuridad: nailon y clarinete, espacio y una cadencia andaluza.",
+  "solistas": {
+   "A": "guitar",
+   "B": "clarinet",
+   "A2": "piano",
+   "B2": "svln"
+  },
+  "A": {
+   "acordes": [
+    "Am9",
+    "Fmaj7",
+    "Dm9",
+    "E7sus4 E7",
+    "Am9",
+    "Cmaj7",
+    "Fmaj7",
+    "E7sus4 E7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 20,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 21,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 22,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 28,
+     "dur": 3,
+     "midi": 80,
+     "nota": "G#5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Dm9",
+    "G13",
+    "Cmaj9",
+    "Fmaj7",
+    "Bm7b5",
+    "E7b9",
+    "Am9",
+    "Am9"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 80,
+     "nota": "G#5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 28,
+     "dur": 3,
+     "midi": 69,
+     "nota": "A4"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "norte": {
+  "id": "norte",
+  "titulo": "Estación del Norte",
+  "familia": "estacion",
+  "animo": "any",
+  "estilo": "waltz",
+  "bpm": 126,
+  "compas": 3,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "A2",
+   "B",
+   "A",
+   "B2",
+   "A2",
+   "B",
+   "A",
+   "B2",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "G6",
+   "Em7",
+   "Am9",
+   "D7b9"
+  ],
+  "outro": [
+   "Cmaj7",
+   "Am7",
+   "D7sus4 D7",
+   "G69"
+  ],
+  "proposito": "Salón de una estación antigua: vals de madera, cuerda y guitarra.",
+  "solistas": {
+   "A": "clarinet",
+   "B": "svln",
+   "A2": "oboe",
+   "B2": "vln"
+  },
+  "A": {
+   "acordes": [
+    "G",
+    "Em",
+    "Am7",
+    "D7",
+    "G",
+    "B7",
+    "Em",
+    "A7 D7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 3,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 5,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 9,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 12,
+     "dur": 2,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 14,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 75,
+     "nota": "D#5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 18,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 20,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 21,
+     "dur": 1.5,
+     "midi": 73,
+     "nota": "C#5"
+    },
+    {
+     "pulso": 22.5,
+     "dur": 1.5,
+     "midi": 78,
+     "nota": "F#5"
+    }
+   ],
+   "pulsos": 24,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "C",
+    "G",
+    "Am",
+    "D",
+    "C",
+    "G/B",
+    "Am7 D7",
+    "G"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 1,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 3,
+     "dur": 2,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 5,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 6,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 9,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 12,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 13,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 14,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 15,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 19.5,
+     "dur": 1.5,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 21,
+     "dur": 3,
+     "midi": 79,
+     "nota": "G5"
+    }
+   ],
+   "pulsos": 24,
+   "compases": 8
+  }
+ },
+ "mediterraneo": {
+  "id": "mediterraneo",
+  "titulo": "Corredor Mediterráneo",
+  "familia": "red",
+  "animo": "day",
+  "estilo": "drive",
+  "bpm": 96,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Gm",
+   "F",
+   "Ebmaj7",
+   "Cm7 F"
+  ],
+  "outro": [
+   "Gm",
+   "F",
+   "Ebmaj7",
+   "Bb"
+  ],
+  "proposito": "Luz y movimiento junto al mar: guitarra, cajón y una orquesta que responde.",
+  "solistas": {
+   "A": "guitar",
+   "B": "flute",
+   "A2": "svln",
+   "B2": "vln"
+  },
+  "A": {
+   "acordes": [
+    "Bb",
+    "F/A",
+    "Gm7",
+    "Ebmaj7",
+    "Bb/D",
+    "Ebmaj9",
+    "Cm7",
+    "F"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 65,
+     "nota": "F4"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 18,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 72,
+     "nota": "C5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Gm",
+    "Ebmaj7",
+    "Bb",
+    "F",
+    "Gm",
+    "Eb",
+    "Cm7",
+    "F"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 12,
+     "dur": 4,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 22,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 87,
+     "nota": "Eb6"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 84,
+     "nota": "C6"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "ancho": {
+  "id": "ancho",
+  "titulo": "Cambio de ancho",
+  "familia": "estacion",
+  "animo": "any",
+  "estilo": "lounge",
+  "bpm": 84,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Cm7",
+   "Bb",
+   "Abmaj7",
+   "G7b9"
+  ],
+  "outro": [
+   "Fm9",
+   "Bb13",
+   "Ebmaj9",
+   "Eb69"
+  ],
+  "proposito": "Preparar el siguiente servicio: armonía cálida, pequeños detalles y calma.",
+  "solistas": {
+   "A": "rhodes",
+   "B": "flute",
+   "A2": "guitar",
+   "B2": "svln"
+  },
+  "A": {
+   "acordes": [
+    "Ebmaj7",
+    "Cm7",
+    "Fm7",
+    "Bb7",
+    "Gm7",
+    "C7b9",
+    "Fm7",
+    "Bb7sus4 Bb7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 1.5,
+     "dur": 0.5,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 4,
+     "dur": 1.5,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 5.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 80,
+     "nota": "Ab5"
+    },
+    {
+     "pulso": 9,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 9.5,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 68,
+     "nota": "Ab4"
+    },
+    {
+     "pulso": 12,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 14,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 20,
+     "dur": 1.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 21.5,
+     "dur": 0.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 73,
+     "nota": "Db5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 68,
+     "nota": "Ab4"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 80,
+     "nota": "Ab5"
+    },
+    {
+     "pulso": 28,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 30,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Abmaj7",
+    "Gm7",
+    "Fm7",
+    "Ebmaj7",
+    "Dm7b5",
+    "G7b9",
+    "Cm7",
+    "F7 Bb7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1.5,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 1.5,
+     "dur": 0.5,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1.5,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 5.5,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 80,
+     "nota": "Ab5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 80,
+     "nota": "Ab5"
+    },
+    {
+     "pulso": 18,
+     "dur": 2,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 20,
+     "dur": 1.5,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 21.5,
+     "dur": 0.5,
+     "midi": 80,
+     "nota": "Ab5"
+    },
+    {
+     "pulso": 22,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 28,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 30,
+     "dur": 2,
+     "midi": 80,
+     "nota": "Ab5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "meseta": {
+  "id": "meseta",
+  "titulo": "Atardecer en la meseta",
+  "familia": "red",
+  "animo": "dusk",
+  "estilo": "ambient",
+  "bpm": 68,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Dm9",
+   "C",
+   "Bbmaj7",
+   "A7b9"
+  ],
+  "outro": [
+   "Bbmaj9",
+   "Gm9",
+   "Csus4 C",
+   "Fmaj9"
+  ],
+  "proposito": "El paisaje al caer la tarde: una guitarra cercana frente a cuerdas lejanas.",
+  "solistas": {
+   "A": "piano",
+   "B": "oboe",
+   "A2": "guitar",
+   "B2": "svln"
+  },
+  "A": {
+   "acordes": [
+    "Fmaj7#11",
+    "C/E",
+    "Dm9",
+    "Bbmaj7",
+    "Fmaj7",
+    "Am7",
+    "Bbmaj9",
+    "Csus4 C"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 4,
+     "dur": 4,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 12,
+     "dur": 4,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 18,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 22,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 72,
+     "nota": "C5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Dm7",
+    "Bbmaj7",
+    "F/A",
+    "Gm9",
+    "Dm9",
+    "Bbmaj7#11",
+    "Gm7",
+    "Csus4"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 89,
+     "nota": "F6"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 88,
+     "nota": "E6"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 88,
+     "nota": "E6"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 88,
+     "nota": "E6"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 89,
+     "nota": "F6"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 79,
+     "nota": "G5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "pasajeros": {
+  "id": "pasajeros",
+  "titulo": "Pasajeros al tren",
+  "familia": "estacion",
+  "animo": "any",
+  "estilo": "rumba",
+  "bpm": 116,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Em",
+   "D",
+   "C",
+   "D7"
+  ],
+  "outro": [
+   "C",
+   "B7",
+   "Em",
+   "Gmaj7"
+  ],
+  "proposito": "Embarcar y ponerse en marcha: rumba con respuestas, palmas y remates.",
+  "solistas": {
+   "A": "guitar",
+   "B": "clarinet",
+   "A2": "guitar",
+   "B2": "svln"
+  },
+  "A": {
+   "acordes": [
+    "Gmaj7",
+    "Am7 D9",
+    "Bm7 E7",
+    "Am7 D7",
+    "Gmaj7",
+    "Em7",
+    "A9",
+    "Am7 D7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 1,
+     "dur": 0.5,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 1.5,
+     "dur": 0.5,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 5,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 6,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1.5,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 9.5,
+     "dur": 0.5,
+     "midi": 71,
+     "nota": "B4"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 80,
+     "nota": "G#5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 12,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 13,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 14,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1.5,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 17.5,
+     "dur": 0.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 24,
+     "dur": 1.5,
+     "midi": 85,
+     "nota": "C#6"
+    },
+    {
+     "pulso": 25.5,
+     "dur": 0.5,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 28,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 30,
+     "dur": 2,
+     "midi": 78,
+     "nota": "F#5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Cmaj7",
+    "Cm6 F9",
+    "Bm7",
+    "E7",
+    "Am7",
+    "D9",
+    "Gmaj7",
+    "Am7 D7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 1,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 5.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 75,
+     "nota": "Eb5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 12,
+     "dur": 2,
+     "midi": 80,
+     "nota": "G#5"
+    },
+    {
+     "pulso": 14,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 20,
+     "dur": 1.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 21.5,
+     "dur": 0.5,
+     "midi": 78,
+     "nota": "F#5"
+    },
+    {
+     "pulso": 22,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 24,
+     "dur": 4,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 30,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 31,
+     "dur": 1,
+     "midi": 78,
+     "nota": "F#5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "obras": {
+  "id": "obras",
+  "titulo": "Obras nocturnas",
+  "familia": "red",
+  "animo": "night",
+  "estilo": "night",
+  "bpm": 78,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Dm",
+   "C",
+   "Bbmaj7",
+   "A7"
+  ],
+  "outro": [
+   "Gm9",
+   "Bbmaj7",
+   "A7b9",
+   "Dm9"
+  ],
+  "proposito": "Trabajar mientras duerme la red: pulso bajo, concentración y tensión contenida.",
+  "solistas": {
+   "A": "piano",
+   "B": "clarinet",
+   "A2": "rhodes",
+   "B2": "oboe"
+  },
+  "A": {
+   "acordes": [
+    "Dm9",
+    "Bbmaj7",
+    "Gm9",
+    "A7sus4",
+    "Dm9",
+    "Fmaj7",
+    "Gm7",
+    "Asus4 A7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 1,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 4,
+     "dur": 3,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 88,
+     "nota": "E6"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 20,
+     "dur": 3,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 28,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 30,
+     "dur": 2,
+     "midi": 73,
+     "nota": "C#5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "Gm9",
+    "C9",
+    "Fmaj7",
+    "Bbmaj7",
+    "Em7b5",
+    "A7b9",
+    "Dm9",
+    "Dm9"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 2,
+     "dur": 2,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 4,
+     "dur": 2,
+     "midi": 88,
+     "nota": "E6"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 12,
+     "dur": 4,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 16,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 20,
+     "dur": 2,
+     "midi": 73,
+     "nota": "C#5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 28,
+     "dur": 4,
+     "midi": 74,
+     "nota": "D5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ },
+ "despenaperros": {
+  "id": "despenaperros",
+  "titulo": "Despeñaperros",
+  "familia": "red",
+  "animo": "day",
+  "estilo": "buleria",
+  "bpm": 176,
+  "compas": 6,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "B",
+   "A2",
+   "B2",
+   "A",
+   "B2",
+   "outro"
+  ],
+  "intro": [
+   "A",
+   "Bb",
+   "A",
+   "A7b9"
+  ],
+  "outro": [
+   "Dm",
+   "C",
+   "Bb",
+   "A"
+  ],
+  "proposito": "Cruzar el puerto: compás de bulería, empuje y remate en el diez.",
+  "solistas": {
+   "A": "guitar",
+   "B": "svln",
+   "A2": "guitar",
+   "B2": "vln"
+  },
+  "A": {
+   "acordes": [
+    "Dm",
+    "C",
+    "Bb",
+    "A",
+    "Dm",
+    "C",
+    "Gm7",
+    "A7b9"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 4,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 5,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 18,
+     "dur": 4,
+     "midi": 73,
+     "nota": "C#5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 27,
+     "dur": 3,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 30,
+     "dur": 2,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 32,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 33,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 34,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 36,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 37,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 38,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 39,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 40,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 41,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 42,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 43,
+     "dur": 1,
+     "midi": 73,
+     "nota": "C#5"
+    },
+    {
+     "pulso": 44,
+     "dur": 1,
+     "midi": 70,
+     "nota": "Bb4"
+    },
+    {
+     "pulso": 45,
+     "dur": 3,
+     "midi": 69,
+     "nota": "A4"
+    }
+   ],
+   "pulsos": 48,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "F",
+    "C7",
+    "C7",
+    "F",
+    "Bb",
+    "F",
+    "Gm7",
+    "A7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 2,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 3,
+     "dur": 3,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 8,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 10,
+     "dur": 2,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 15,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 17,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 18,
+     "dur": 4,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 24,
+     "dur": 2,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 27,
+     "dur": 3,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 30,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 32,
+     "dur": 2,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 34,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 35,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 36,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 38,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 39,
+     "dur": 2,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 41,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 42,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 43,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 44,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 45,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 46,
+     "dur": 2,
+     "midi": 73,
+     "nota": "C#5"
+    }
+   ],
+   "pulsos": 48,
+   "compases": 8
+  }
+ },
+ "expreso": {
+  "id": "expreso",
+  "titulo": "Expreso de Andalucía",
+  "familia": "estacion",
+  "animo": "any",
+  "estilo": "pasodoble",
+  "bpm": 118,
+  "compas": 4,
+  "swing": false,
+  "forma": [
+   "intro",
+   "A",
+   "A2",
+   "B",
+   "B2",
+   "A",
+   "A2",
+   "outro"
+  ],
+  "intro": [
+   "Dm",
+   "A7",
+   "Dm",
+   "A7"
+  ],
+  "outro": [
+   "Dm",
+   "Gm",
+   "A7",
+   "Dm"
+  ],
+  "proposito": "El expreso entra en la plaza: banda de pasodoble y un trío más íntimo.",
+  "solistas": {
+   "A": "trumpet",
+   "B": "clarinet",
+   "A2": "trumpet",
+   "B2": "vln"
+  },
+  "A": {
+   "acordes": [
+    "Dm",
+    "Dm A7",
+    "A7",
+    "Dm",
+    "Gm",
+    "Dm",
+    "E7",
+    "A7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 0.75,
+     "midi": 69,
+     "nota": "A4"
+    },
+    {
+     "pulso": 0.75,
+     "dur": 0.25,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 1,
+     "dur": 0.75,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 1.75,
+     "dur": 0.25,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 2,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 4,
+     "dur": 0.75,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 4.75,
+     "dur": 0.25,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 5,
+     "dur": 0.75,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 5.75,
+     "dur": 0.25,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 6,
+     "dur": 2,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 8,
+     "dur": 0.75,
+     "midi": 73,
+     "nota": "C#5"
+    },
+    {
+     "pulso": 8.75,
+     "dur": 0.25,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 9,
+     "dur": 0.75,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 9.75,
+     "dur": 0.25,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 10,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 16,
+     "dur": 0.75,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 16.75,
+     "dur": 0.25,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 17,
+     "dur": 0.75,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 17.75,
+     "dur": 0.25,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 20,
+     "dur": 0.75,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 20.75,
+     "dur": 0.25,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 21,
+     "dur": 0.75,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 21.75,
+     "dur": 0.25,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 74,
+     "nota": "D5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 24,
+     "dur": 0.75,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 24.75,
+     "dur": 0.25,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 25,
+     "dur": 0.75,
+     "midi": 80,
+     "nota": "G#5"
+    },
+    {
+     "pulso": 25.75,
+     "dur": 0.25,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 80,
+     "nota": "G#5"
+    },
+    {
+     "pulso": 28,
+     "dur": 2,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 30,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 30.5,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 31,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  },
+  "B": {
+   "acordes": [
+    "F",
+    "C7",
+    "C7",
+    "F",
+    "Bb",
+    "F",
+    "G7 C7",
+    "F A7"
+   ],
+   "notas": [
+    {
+     "pulso": 0,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 1,
+     "dur": 1.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 2.5,
+     "dur": 0.5,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 3,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 4,
+     "dur": 2,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 6,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 7,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 8,
+     "dur": 1,
+     "midi": 72,
+     "nota": "C5"
+    },
+    {
+     "pulso": 9,
+     "dur": 1.5,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 10.5,
+     "dur": 0.5,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 11,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 12,
+     "dur": 3,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 16,
+     "dur": 1.5,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 17.5,
+     "dur": 0.5,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 18,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 19,
+     "dur": 1,
+     "midi": 86,
+     "nota": "D6"
+    },
+    {
+     "pulso": 20,
+     "dur": 1.5,
+     "midi": 84,
+     "nota": "C6"
+    },
+    {
+     "pulso": 21.5,
+     "dur": 0.5,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 22,
+     "dur": 1,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 23,
+     "dur": 1,
+     "midi": 81,
+     "nota": "A5"
+    },
+    {
+     "pulso": 24,
+     "dur": 1,
+     "midi": 79,
+     "nota": "G5"
+    },
+    {
+     "pulso": 25,
+     "dur": 1,
+     "midi": 83,
+     "nota": "B5"
+    },
+    {
+     "pulso": 26,
+     "dur": 1,
+     "midi": 82,
+     "nota": "Bb5"
+    },
+    {
+     "pulso": 27,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 28,
+     "dur": 2,
+     "midi": 77,
+     "nota": "F5"
+    },
+    {
+     "pulso": 30,
+     "dur": 1,
+     "midi": 76,
+     "nota": "E5"
+    },
+    {
+     "pulso": 31,
+     "dur": 1,
+     "midi": 73,
+     "nota": "C#5"
+    }
+   ],
+   "pulsos": 32,
+   "compases": 8
+  }
+ }
+}

@@ -14,12 +14,14 @@ export function claseAcabado(){
   const {attribute,uv,vec2,vec3,vec4,float,mix,smoothstep,select,fract,sin,exp,max,min,varying,
     normalGeometry,positionGeometry,positionWorld,positionView,positionViewDirection,normalViewGeometry,faceDirection,
     diffuseColor,roughness,metalness,ambientOcclusion,diffuseContribution,specularColor,specularColorBlended,specularF90,
-    getRoughness}=T.TSL;
+    getRoughness,uniform}=T.TSL;
   const azar=p=>fract(sin(vec3(p.dot(vec2(127.1,311.7)),p.dot(vec2(269.5,183.3)),p.dot(vec2(419.2,371.9)))).mul(43758.5453));
   const V2=a=>Array.isArray(a)?vec2(a[0],a[1]):vec2(a,a);
+  const luz=uniform(2.6);
   const obras=new WeakMap();
 
   Clase=class Acabado extends T.MeshStandardNodeMaterial{
+    static focos=luz;                                                   // brillo de los focos empotrados
     static get type(){return 'AcabadoTenfe'}
     constructor(receta,mapas,nivel,params){
       super(params);
@@ -71,14 +73,17 @@ export function claseAcabado(){
         const col=q.x.floor(),f=vec2(fract(q.x),fract(q.y)).toVar();
         cel=azar(vec2(col,fila).add(desv.floor().mul(3))).toVar();
         const e=f.sub(.5),d=vec2(.5).sub(e.abs()).mul(L).toVar();       // metros hasta la junta más próxima, por eje
-        const w=(r.junta??.003)*.5,W=max(vec2(w),pix.mul(.5)),k=vec2(w).div(W);
+        const w=V2(r.junta??.003).mul(.5),W=max(w,pix.mul(.5)),k=w.div(W);
         const lin=vec2(1).sub(smoothstep(W.sub(pix.mul(.5)).max(0),W.add(pix.mul(.5)),d)).mul(k);
         junta=max(lin.x,lin.y).clamp(0,1).toVar();
         if(alto&&r.bisel){
           const g=exp(d.div(r.bisel).negate()).mul(vec2(r.bisel).div(pix.add(r.bisel))).mul(r.canto??.5);
           pend=pend.add(e.sign().mul(g));
         }
-        if(r.losas!==false)p=c.add(cel.xy.mul(13.7)).add(desv);         // cada pieza sale de otro sitio del bloque
+        if(r.losas!==false){                                             // cada pieza sale de otro sitio del bloque…
+          p=c.add(cel.xy.mul(13.7)).add(desv);
+          if(r.volteo&&!m.n)p=p.mul(vec2(cel.x.greaterThan(.5).select(1,-1),cel.z.greaterThan(.5).select(1,-1)));   // …y puede ir girada
+        }
       }
       p=p.toVar();
       const lado=V2(r.lado||1);
@@ -118,7 +123,7 @@ export function claseAcabado(){
       if(cel)rug=rug.add(cel.y.sub(.5).mul(r.pulido??.05));
       if(r.cepillo&&m.detalle){                                         // acero inoxidable: veta a lo largo de la pieza
         cepo=m.detalle.sample(p.mul(V2(r.cepillo))).r.sub(.5).toVar();
-        rug=rug.add(cepo.mul(.55));color.mulAssign(cepo.mul(.22).add(1));
+        rug=rug.add(cepo.mul(.42));color.mulAssign(cepo.mul(.09).add(1));
       }else if(r.piel&&m.detalle){
         const d=m.detalle.sample(p.div(r.piel)).g.sub(.5);
         rug=rug.add(d.mul(.34));color.mulAssign(d.mul(.10).add(1));
@@ -144,6 +149,15 @@ export function claseAcabado(){
       if(junta){
         color.assign(mix(color,vec3(...(r.rejunte||[.16,.15,.135])),junta.mul(r.juntaK??.8)));
         rug=mix(rug,float(.9),junta);ao=ao.mul(junta.mul(.35).oneMinus());
+      }
+
+      if(r.focos){                                                      // focos redondos empotrados, con su aro
+        const [px,py,ra]=r.focos,f=fract(c.div(vec2(px,py))).sub(.5).mul(vec2(px,py)).length(),s=pm.mul(.7).max(.004);
+        const abajo=caja?varying(normalGeometry.y.lessThan(-.5).select(1,0)):float(1);
+        const disco=float(1).sub(smoothstep(float(ra).sub(s),float(ra).add(s),f)).mul(abajo).mul(min(float(1),float(ra*2).div(pm))).toVar();
+        const aro=float(1).sub(smoothstep(float(ra*1.35).sub(s),float(ra*1.35).add(s),f)).mul(abajo).sub(disco).max(0);
+        const halo=exp(f.div(-ra*2.4)).mul(abajo).mul(.10);
+        color.assign(mix(color,vec3(.72),aro));o.luz=vec3(1,.93,.80).mul(disco.add(halo)).mul(luz);
       }
 
       // ---- relieve ----
@@ -190,6 +204,10 @@ export function claseAcabado(){
       if(o.alfa){                                                       // el tinte de la pieza solo tiñe el polvo, no el reflejo
         diffuseColor.assign(vec4(mix(diffuseColor.rgb.mul(o.color),vec3(.96),o.met),o.alfa));
       }else if(o.color)diffuseColor.rgb.mulAssign(o.color);
+    }
+    setupLighting(builder){
+      const o=this.obra(builder),fuera=super.setupLighting(builder);
+      return o.luz?fuera.add(o.luz):fuera;
     }
     setupAmbientOcclusion(builder){
       const o=this.obra(builder),ctx=builder.context.ao;

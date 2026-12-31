@@ -1,0 +1,287 @@
+// Cadena de imagen del visor de estaciones. Sustituye a renderer.render(scene,camera).
+//
+//   const imagen=crearImagen({renderer,scene,camera,gpu,studio,layout,model});
+//   imagen.dia({daylight,gold,elevation,yaw,night}); imagen.resize(w,h);
+//   imagen.render(rig);   …mientras imagen.pendiente sea true, pide otro cuadro
+//   imagen.calidad(0..3|'auto'); imagen.dispose();
+//
+// Devuelve null si el equipo no da para ello: el visor sigue como estaba.
+import {T,TSL,hayNodos,limita,suave} from './nucleo.js';
+import {Cielo} from './cielo.js';
+import {Claridad} from './claridad.js';
+import {SombraSol} from './sombras.js';
+import {Pantalla} from './pantalla.js';
+import {luzAmbiente,Sonda} from './ambiente.js';
+import {Niveles} from './niveles.js';
+
+const _v=new T.Vector3(),_d=new T.Vector3(),_m=new T.Matrix4(),_p=new T.Vector3();
+const halton=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
+// Luz artificial de cada casa: del ámbar de las naves históricas al blanco neutro.
+const LAMPARA={
+  'atocha-historic':[1,.80,.56],classic:[1,.82,.60],'valencia-nord':[1,.80,.57],franca:[1,.81,.58],abando:[1,.81,.58],
+  toledo:[1,.79,.55],'campo-grande':[1,.82,.6],sants:[1,.93,.82],chamartin:[1,.96,.90],'atocha-av':[1,.92,.80],
+  'santa-justa':[1,.90,.76],delicias:[.98,.97,.95]
+};
+
+export function crearImagen({renderer,scene,camera,gpu={},studio=false,layout=null,model=null,nivel}={}){
+  if(!hayNodos||!renderer||gpu.software)return null;
+  try{return new Imagen({renderer,scene,camera,gpu,studio,layout,model,nivel})}
+  catch(error){console.warn('La cadena de imagen no ha podido arrancar; sigue la vista básica.',error?.stack||error);return null}
+}
+
+class Imagen{
+  constructor(o){
+    const {renderer,scene,camera,gpu,studio,layout,model}=o;
+    Object.assign(this,{renderer,scene,camera,gpu,studio,layout,model});
+    this.muerta=false;this.antes={tono:renderer.toneMapping,contexto:renderer.contextNode,sombra:renderer.shadowMap.type,
+      cerca:camera.near,niebla:scene.fog,nodo:scene.fogNode,ambiente:scene.environment,fondo:scene.background};
+    this.niveles=new Niveles(gpu,o.nivel);
+    // Lo que había de luces y cielo se aparta; se devuelve en dispose().
+    this.apartadas=[];
+    scene.traverse(q=>{if(q.isLight||q.renderOrder===-50&&q.isMesh){this.apartadas.push([q,q.visible,q.castShadow]);q.visible=false}});
+    scene.background=null;scene.environment=null;           // scene.fog se queda: manda fogNode
+    renderer.toneMapping=T.NoToneMapping;
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.BasicShadowMap;
+    this.cielo=new Cielo();
+    scene.add(this.cielo.malla);
+    const caja=this.caja=this.mide();
+    const datos=this.datos={cielo:this.cielo,claridad:null,sonda:null,u:{
+      lampara:TSL.uniform(new T.Color()),calle:TSL.uniform(new T.Color()),rebote:TSL.uniform(.85),sonda:TSL.uniform(1)}};
+    this.sol=new T.DirectionalLight(0xffffff,1);this.sol.castShadow=true;
+    scene.add(this.sol,this.sol.target);
+    // La fase del ruido la da Pantalla, que se crea después: se resuelve al compilar.
+    this.sombra=new SombraSol(this.sol,{tam:gpu.compact?1024:2048,muestras:gpu.compact?8:12,buscas:gpu.compact?5:7,
+      ruido:()=>this.pantalla.fase()});
+    if(!studio)datos.claridad=this.claridad=new Claridad(renderer,scene,caja,{direcciones:28,mapa:1024});
+    this.cielo.dia({elevation:.8,yaw:-.6});
+    datos.sonda=this.sonda=new Sonda(renderer,this.cielo,gpu.compact?64:128);
+    this.luz=luzAmbiente(datos);scene.add(this.luz);
+    const p=this.pantalla=new Pantalla(renderer,{sombra:this.sombra,cielo:this.cielo,claridad:this.claridad});
+    this.contexto=TSL.context({ao:p.oclusionMaterial(),indirectSpecular:p.reflejoMaterial()});
+    this.adjuntos=this.creaAdjuntos();
+    this.creaNiebla();this.retoca();
+    this.vp=new T.Matrix4();this.vpAntes=new T.Matrix4();this.poseAntes=new T.Matrix4();
+    this.restan=0;this.serie=0;this.foco=new T.Vector3();this.focoSonda=new T.Vector3(1e9,0,0);
+    this.ojoAntes=new T.Vector3(1e9,0,0);this.salto=true;this.escenaSucia=true;this.instante=0;
+    renderer.info.autoReset=false;
+    this.tamano={w:0,h:0};
+  }
+  mide(){
+    const b=this.layout?.bounds,l=this.layout;
+    if(!b)return new T.Box3(new T.Vector3(-60,-2,-60),new T.Vector3(60,14,60));
+    const m=9;
+    return new T.Box3(new T.Vector3(b.x-b.w/2-m,l.bottom-.9,b.z-b.d/2-m),new T.Vector3(b.x+b.w/2+m,Math.max(l.top+5,l.bottom+12),b.z+b.d/2+m));
+  }
+  // Colores pensados para la luz plana de antes: con luz de sol de verdad, un suelo
+  // de papel blanco quema la imagen. Se devuelven en dispose().
+  retoca(){
+    this.retocados=[];
+    const g=this.scene.getObjectByName?.('Ciudad en planta');
+    g?.traverse(q=>{const m=q.material;if(m?.color&&!this.retocados.some(r=>r[0]===m)){this.retocados.push([m,m.color.clone()]);m.color.multiplyScalar(.46)}});
+  }
+  creaAdjuntos(){
+    const {Fn,vec4,float}=TSL;
+    // Superficie: normal de vista y brillo. Lo transparente no escribe (alfa 0 con
+    // mezcla normal) y lo que luce por sí mismo se marca con un 2.
+    const nodo=Fn((e,b)=>{
+      const m=(b||e).material;
+      if(m.isSpriteNodeMaterial||m.transparent||m.name==='Cielo')return vec4(0);
+      if(m.toneMapped===false)return vec4(TSL.normalView,m.name==='light'||m.userData?.luz?2:0);
+      const liso=m.isMeshStandardNodeMaterial||m.isMeshStandardMaterial?TSL.roughness.oneMinus():float(0);
+      return vec4(TSL.normalView,liso.clamp(0,1));
+    })();
+    const x=TSL.mrt({output:TSL.output,superficie:nodo});
+    if(T.NormalBlending!==undefined&&x.setBlendMode)try{x.blendModes.superficie=x.blendModes.output}catch{}
+    return x;
+  }
+  creaNiebla(){
+    const {Fn,vec3,vec4,float}=TSL,p=this.pantalla,c=this.cielo;
+    const n=this.nieblaU={densidad:TSL.uniform(.00022),alto:TSL.uniform(26),base:TSL.uniform(this.layout?.bottom??0),
+      centro:TSL.uniform(new T.Vector2(this.layout?.bounds?.x||0,this.layout?.bounds?.z||0)),
+      borde:TSL.uniform(new T.Vector2(1e5,2e5)),propia:TSL.uniform(new T.Vector3(.86,2.6,.8))};
+    this.scene.fogNode=Fn((e,b)=>{
+      const m=(b||e).material,W=TSL.positionWorld,v=W.sub(p.U.ojo).toConst(),d=v.length().toConst(),D=v.div(d.max(.001)).toConst();
+      let color=TSL.output.rgb;
+      // Rótulos, pantallas y luminarias: su brillo se fija en pantalla, no en escena.
+      if(m.toneMapped===false&&!m.isSpriteNodeMaterial){
+        const k=m.name==='light'||m.userData?.luz?n.propia.y:m.map?n.propia.x:n.propia.z;
+        color=color.mul(k).div(p.exposicion.sample(TSL.vec2(.5)).level(0).r.max(.001));
+      }
+      // Niebla exponencial con altura, integrada a lo largo de la visual.
+      const y0=p.U.ojo.y.sub(n.base).max(0).div(n.alto).toConst(),k=v.y.div(n.alto).toConst();
+      const a0=TSL.exp(y0.negate()).toConst(),a1=TSL.exp(y0.add(k).max(-.6).negate());
+      const int=TSL.select(k.abs().greaterThan(.002),a0.sub(a1).div(k),a0);
+      const f=float(1).sub(TSL.exp(d.mul(n.densidad).mul(int).negate())).clamp(0,1);
+      const lejos=TSL.smoothstep(n.borde.x,n.borde.y,W.xz.sub(n.centro).length());
+      const aire=c.aire(vec3(D.x,D.y.max(.035),D.z).normalize());
+      return vec4(TSL.mix(color,aire,TSL.max(f,lejos)),TSL.output.a);
+    })();
+  }
+  dia({daylight=1,gold=0,elevation=.8,yaw=-.6,night=false}={}){
+    const cambia=this.cielo.dia({elevation,yaw});
+    const u=this.cielo.u,noche=this.cielo.noche;
+    // Luna: cuando no hay sol, una directa muy tenue desde el lado contrario y alta.
+    const e=Math.max(u.sol.value.y,-1);
+    if(noche>.6){
+      _d.set(-u.sol.value.x,.95,-u.sol.value.z).normalize();
+      this.sol.color.setRGB(.010,.0135,.021).multiplyScalar(noche);
+    }else{
+      _d.copy(u.sol.value);_d.y=Math.max(_d.y,.018);_d.normalize();
+      this.sol.color.copy(u.colorSol.value);
+    }
+    this.dir=_d.clone();
+    this.sombra.u.angulo.value=noche>.6?.02:.0085+.01*(1-suave(.05,.5,e));
+    const estilo=this.layout?.main?.style||this.layout?.style,l=LAMPARA[estilo]||[1,.93,.83];
+    // Radiancia equivalente de las luminarias. De día quedan por debajo del cielo.
+    const fuerza=.105+.03*noche;
+    this.datos.u.lampara.value.setRGB(l[0]*fuerza,l[1]*fuerza,l[2]*fuerza);
+    this.datos.u.calle.value.setRGB(.021,.0165,.0115).multiplyScalar(noche);
+    this.pantalla.U.expMin.value=.1;this.pantalla.U.expMax.value=noche>.5?4.2:5.2;
+    this.pantalla.U.clave.value=.118-.03*noche;
+    // Balance de blancos a medias, como haría una cámara: el amanecer sigue siendo
+    // cálido, pero no naranja.
+    const s=u.colorSol.value,a=u.arriba.value,k=Math.max(0,Math.sin(this.cielo.elevacion))/Math.PI,L=['r','g','b'].map(c=>s[c]*k+a[c]+1e-5);
+    const lum=L[0]*.2126+L[1]*.7152+L[2]*.0722,b=L.map(v=>Math.pow(lum/v,.5*(1-noche)));
+    this.pantalla.U.blanco.value.set(limita(b[0],.75,1.3),limita(b[1],.85,1.15),limita(b[2],.75,1.45));
+    if(cambia){this.pideSonda=true;this.pide(24)}
+    this.salto||=cambia;
+  }
+  resize(w,h){
+    this.tamano={w,h};
+    const k=this.niveles.escala(w,h);
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)),false);
+    if(this.pantalla.resize(w*k,h*k))this.pide(24);
+  }
+  calidad(n){const v=this.niveles.fija(n);if(this.tamano.w)this.resize(this.tamano.w,this.tamano.h);this.pide(24);return v}
+  get nivel(){return this.niveles.n}
+  get pendiente(){return !this.muerta&&(this.restan>0||this.sonda.ocupada||(this.claridad&&!this.claridad.lista))}
+  pide(n){this.restan=Math.max(this.restan,n)}
+  // La geometría visible ha cambiado (corte de planta, tren que entra…).
+  cambia({fijo=false}={}){this.escenaSucia=true;if(fijo){this.pideSonda=true;this.pide(24)}}
+  enEscena(fn){
+    // Estado del renderizador para dibujar la escena en nuestros adjuntos.
+    const r=this.renderer,c=r.contextNode,m=r.getMRT(),a=r.autoClear;
+    r.contextNode=this.contexto;r.setMRT(this.adjuntos);r.autoClear=true;r.setClearColor(0,0);
+    try{fn()}finally{r.contextNode=c;r.setMRT(m);r.autoClear=a}
+  }
+  render(rig=null){
+    if(this.muerta)return;
+    this.rigUltimo=rig;
+    const r=this.renderer,{scene,camera}=this,U=this.pantalla.U,n=this.niveles.n;
+    r.info.reset();scene.background=null;
+    this.niveles.empieza();
+    if(!this.pantalla.w)this.resize(r.domElement.width,r.domElement.height);
+    // Plano cercano a la medida de lo que se mira: con 7 cm fijos, las cubiertas
+    // se mezclaban entre sí vistas desde el aire.
+    const pose=rig?.pose,alcance=pose&&!rig.walk?Math.max(4,pose.range):16;
+    const cerca=rig?.walk?.075:limita(alcance*.012,.075,12);
+    if(Math.abs(cerca/camera.near-1)>.08){camera.near=cerca;camera.updateProjectionMatrix()}
+    camera.updateMatrixWorld();
+    if(camera.coordinateSystem!==r.coordinateSystem){camera.coordinateSystem=r.coordinateSystem;camera.updateProjectionMatrix()}
+    const ojo=_v.setFromMatrixPosition(camera.matrixWorld);
+    const mira=_d.set(0,0,-1).transformDirection(camera.matrixWorld);
+    if(pose&&!rig.walk)this.foco.set(pose.x,pose.y,pose.z);else this.foco.copy(ojo).addScaledVector(mira,9);
+    const corte=ojo.distanceTo(this.ojoAntes)>Math.max(6,alcance*.35);
+    this.ojoAntes.copy(ojo);
+    if(corte)this.salto=true;
+    // Sombras: anillos alrededor del foco; el lejano abarca la estación entera.
+    const ext=this.studio?60:Math.min(620,this.caja.max.distanceTo(this.caja.min)*.52);
+    this.sombra.medio=this.caja.getCenter(this.medioCaja||=new T.Vector3());
+    this.sombra.encuadra(this.dir||_p.set(.3,.8,.3).normalize(),this.foco,ojo,alcance,ext);
+    if(this.escenaSucia){this.sombra.refresca();this.escenaSucia=false;this.pide(12)}
+    this.niebla(alcance,ojo);
+    // Claridad y sonda: todo de golpe la primera vez; después, a sorbos.
+    if(this.claridad&&!this.claridad.lista){
+      const techo=[];
+      this.claridad.avanza(this.serie?2:99,()=>{for(const l of this.model?.levels||[])techo.push([l.container,l.container.visible,l.cover,l.cover.visible]),l.container.visible=l.cover.visible=true;
+        this.ocultos=[this.model?.fleet?.group,this.model?.crowd?.group].filter(Boolean).map(g=>[g,g.visible]);for(const [g] of this.ocultos)g.visible=false},
+        ()=>{for(const [a,x,b,y] of techo){a.visible=x;b.visible=y}for(const [g,x] of this.ocultos)g.visible=x});
+      if(this.claridad.lista)this.pideSonda=true;
+      this.pide(24);
+    }
+    this.sondea(alcance,ojo,corte);
+    // Cámara con un desplazamiento de menos de un píxel, distinto en cada cuadro.
+    const {w,h}=this.pantalla,quieta=this.poseAntes.equals(camera.matrixWorld)&&!corte;
+    this.poseAntes.copy(camera.matrixWorld);
+    this.vpAntes.copy(this.vp);
+    this.vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    if(!quieta){this.pide(this.niveles.muestras);this.quietos=0}else this.quietos=(this.quietos||0)+1;
+    const i=this.serie%16+1;
+    camera.setViewOffset(w,h,halton(i,2)-.5,halton(i,3)-.5,w,h);
+    U.proy.value.copy(camera.projectionMatrix);U.inv.value.copy(camera.projectionMatrixInverse);
+    U.vista.value.copy(camera.matrixWorldInverse);U.mundo.value.copy(camera.matrixWorld);
+    U.vpPrevio.value.copy(this.vpAntes);U.vpActual.value.copy(this.vp);
+    U.ojo.value.copy(ojo);U.cuadro.value=this.serie%64;
+    const cortado=this.salto&&corte||this.serie===0;
+    U.ao.value=n>=2&&!cortado&&this.conAO?1:0;
+    U.reflejo.value=n>=2&&!cortado&&this.conAO?1:0;
+    U.haces.value=n>=2&&!this.studio?this.interior(ojo,alcance):0;
+    U.mezcla.value=cortado?1:quieta?Math.max(1/(this.quietos+1.6),1/22):.11;
+    U.gamma.value=quieta?1.9:1.05;
+    U.adapta.value=this.salto||this.serie<2?1:quieta?.14:.07;
+    this.cielo.sigue(camera);
+    this.enEscena(()=>{r.setRenderTarget(this.pantalla.escena);r.render(scene,camera)});
+    U.vpAO.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    camera.clearViewOffset();
+    this.pantalla.compone(n);this.conAO=n>=2;
+    this.pantalla.revelar(null);
+    r.setRenderTarget(null);
+    this.salto=corte&&this.serie===0;
+    this.serie++;if(this.restan>0)this.restan--;
+    this.niveles.acaba(this,!quieta);
+  }
+  niebla(alcance,ojo){
+    const n=this.nieblaU,b=this.layout?.bounds;
+    if(this.studio){n.densidad.value=.0006;n.borde.value.set(70,240);return}
+    const radio=Math.hypot(b?.w||200,b?.d||200)*.5;
+    n.borde.value.set(radio*1.15+60,radio*2+480);
+    n.densidad.value=.00024+.0002*this.cielo.noche;
+  }
+  // Cuánto polvo iluminado se ve: solo mirando desde dentro de un edificio.
+  interior(ojo,alcance){
+    let v=0;
+    for(const h of [...(this.layout?.halls||[]),...(this.layout?.roofs||[])]){
+      const a=(h.angle||0)*Math.PI/180,x=Math.cos(a)*(ojo.x-h.x)-Math.sin(a)*(ojo.z-h.z),z=Math.sin(a)*(ojo.x-h.x)+Math.cos(a)*(ojo.z-h.z);
+      const f=Math.max(Math.abs(x)-h.w/2,Math.abs(z)-h.d/2,ojo.y-h.y-h.h,h.y-ojo.y-1);
+      v=Math.max(v,suave(1.5,-2,f));
+    }
+    const s=this.cielo.elevacion;
+    return v*suave(.02,.12,s)*(this.model?.levels?.some(l=>l.container.visible&&l.cover.visible)?1:.35);
+  }
+  sondea(alcance,ojo,corte){
+    const lejos=alcance>75,q=_p;
+    if(lejos)q.copy(this.foco).setY((this.layout?.top||12)+8);
+    // Junto al ojo: ahí seguro que no hay una pared ni el interior de un tren.
+    else{q.copy(this.foco).sub(ojo);q.multiplyScalar(Math.min(.18,2.4/Math.max(q.length(),.01))).add(ojo)}
+    const d=q.distanceTo(this.focoSonda);
+    if(!this.sonda.ocupada&&(this.pideSonda||d>(lejos?90:9))&&(this.serie===0||corte||(this.quietos||0)>2)){
+      this.sonda.pide(q);this.focoSonda.copy(q);this.pideSonda=false;
+    }
+    if(!this.sonda.ocupada)return;
+    const U=this.pantalla.U,ao=U.ao.value,re=U.reflejo.value,k=this.serie===0||corte?6:1;
+    U.ao.value=U.reflejo.value=0;this.cielo.fino.value=0;
+    for(let i=0;i<k&&this.sonda.ocupada;i++)this.sonda.avanza((cam,rt)=>{
+      U.ojo.value.setFromMatrixPosition(cam.matrixWorld);this.cielo.sigue(cam);
+      this.enEscena(()=>{this.renderer.setRenderTarget(rt);this.renderer.render(this.scene,cam)});
+    });
+    U.ao.value=ao;U.reflejo.value=re;this.cielo.fino.value=1;
+    this.pide(16);
+  }
+  info(){
+    const i=this.renderer.info.render;
+    return {nivel:this.niveles.n,auto:this.niveles.auto,cuadros:this.serie,ms:this.niveles.ms,escala:this.niveles.k,ancho:this.pantalla.w,alto:this.pantalla.h,
+      llamadas:i.drawCalls,triangulos:i.triangles,claridad:this.claridad?.n,pendiente:this.pendiente};
+  }
+  dispose(){
+    if(this.muerta)return;this.muerta=true;
+    const r=this.renderer,s=this.scene,a=this.antes;
+    this.camera.near=a.cerca;this.camera.updateProjectionMatrix();
+    r.contextNode=a.contexto;r.toneMapping=a.tono;r.shadowMap.type=a.sombra;r.setRenderTarget(null);r.info.autoReset=true;r.autoClear=true;
+    s.fogNode=a.nodo;s.fog=a.niebla;s.environment=a.ambiente;s.background=a.fondo;
+    s.remove(this.cielo.malla,this.sol,this.sol.target,this.luz);
+    for(const [m,c] of this.retocados)m.color.copy(c);
+    for(const [q,v,c] of this.apartadas){q.visible=v;q.castShadow=c}
+    for(const x of [this.pantalla,this.sonda,this.claridad,this.sombra,this.cielo])x?.dispose();
+  }
+}

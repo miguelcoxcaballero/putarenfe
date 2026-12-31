@@ -44,7 +44,7 @@ A = {
     'regional-coche': ('regional', 64, 291, 1209, 158, dict(
         v=[(213, 288, 129, 166), (328, 397, 129, 166), (433, 504, 129, 166), (547, 576, 129, 166), (806, 847, 129, 166),
            (882, 946, 129, 166), (978, 1045, 129, 166), (1080, 1154, 129, 166)],
-        p=[(652, 735, 88, 244)], techo=62, b=[], giro=True)),
+        p=[(652, 735, 88, 244)], techo=62, b=[], giro=True, orden=1)),
     'cercanias-cabeza': ('cercanias', 57, 302, 3010, 1565, dict(
         cabina=2890, v=[(1618, 1686, 134, 182), (1718, 1783, 134, 182), (1976, 2127, 134, 208), (2259, 2425, 134, 208),
                         (2638, 2715, 132, 179)],
@@ -81,6 +81,7 @@ def vehiculo(clave):
         v['cabina'] = True
         v['largo_cabina'] = Z(d['cabina'])
         v['silueta'] = SILUETAS[clave]
+        v['alto'] = max(v['alto'], max(y for _, y in v['silueta']))
         v['parabrisas'] = dict(z0=Z(d['pb'][1]), z1=Z(d['pb'][0]))
     v['ventanas'] = [dict(z0=min(Z(a), Z(b)), z1=max(Z(a), Z(b)), y0=Y(q), y1=Y(p), radio=.12) for a, b, p, q in d['v']]
     v['puertas'] = [dict(z=round((Z(a) + Z(b)) / 2, 3), ancho=round(abs(Z(a) - Z(b)), 3), y0=Y(q), y1=Y(p))

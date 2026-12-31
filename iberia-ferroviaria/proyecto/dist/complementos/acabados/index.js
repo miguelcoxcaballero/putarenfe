@@ -92,6 +92,12 @@ class Vestidor{
     malla.geometry=g;
   }
   elige(mat,color,lote,forma){return elige(mat,color,lote,forma)}
+  // Antes de levantar una sala: su estilo decide suelo y techo, y si debajo hay otra sala
+  // el forjado se ve como techo; si hay vías, como hormigón.
+  sala(sala,layout,...lotes){
+    const debajo=layout.halls?.find(k=>k!==sala&&k.y<sala.y-2&&Math.abs(k.x-sala.x)<(k.w+sala.w)*.42&&Math.abs(k.z-sala.z)<(k.d+sala.d)*.42);
+    for(const l of lotes){l.estilo=sala.style||layout.style;l.debajo=!!debajo;l.techo=debajo?.style||l.estilo}
+  }
   dispose(){
     if(this.muerto)return;
     this.muerto=true;

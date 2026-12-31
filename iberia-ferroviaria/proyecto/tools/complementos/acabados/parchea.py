@@ -23,7 +23,7 @@ CAMBIOS = {
 'renderer.js': [
  ("    light.day(settings,preset);\n    model=studio", "    try{look.acabados=extra.vestir?.(look,{compacto:compact,estudio:studio})||null}catch{look.acabados=null}\n    light.day(settings,preset);\n    model=studio"),
  # Rebote del suelo claro: los techos dejan de verse casi negros de día.
- ("hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));", "hemi.groundColor.copy(blend(0x77727a,look.acabados?0xd8d0c4:0xaaa49d,d));"),
+ ("hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));", "hemi.groundColor.copy(blend(0x77727a,look.acabados?0xdcd8d0:0xaaa49d,d));"),
 ],
 'materials.js': [
  ("    let m,flags={};\n", "    const dressed=this.acabados?.material(name);\n    if(dressed){this.materials.set(name,dressed);return dressed}\n    let m,flags={};\n"),
@@ -35,9 +35,11 @@ CAMBIOS = {
  ("      mesh.computeBoundingSphere();\n      this.add(mesh,material);", "      this.look.acabados?.medir(mesh,data);\n      mesh.computeBoundingSphere();\n      this.add(mesh,material);"),
 ],
 'architecture.js': [
- ("  hallFloor(base,layout,rect,index);\n", "  base.estilo=cover.estilo=rect.style;\n  hallFloor(base,layout,rect,index);\n"),
- ("  for(const r of roofs){\n", "  for(const r of roofs){\n    base.estilo=cover.estilo=r.style||layout.style;\n"),
- ("  const {halls,roofs}=level;\n", "  const {halls,roofs}=level;\n  for(const b of [base,cover,rails,services])b.estilo=layout.style;\n"),
+ ("function room(base,cover,layout,rect,index,options,extra) {","function room(base,cover,layout,rect,index,options,extra,look) {"),
+ ("room(base,cover,layout,r,index,options,extra);","room(base,cover,layout,r,index,options,extra,look);"),
+ ("  hallFloor(base,layout,rect,index);\n", "  look.acabados?.sala(rect,layout,base,cover);\n  hallFloor(base,layout,rect,index);\n"),
+ ("  for(const r of roofs){\n", "  for(const r of roofs){\n    look.acabados?.sala(r,layout,base,cover);\n"),
+ ("  const {halls,roofs}=level;\n", "  const {halls,roofs}=level;\n  look.acabados?.sala({style:layout.style},layout,base,cover,rails,services);\n"),
 ],
 }
 sitio = D / 'sitio/dist/estaciones'

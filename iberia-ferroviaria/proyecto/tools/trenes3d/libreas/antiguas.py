@@ -95,12 +95,13 @@ def _tenfe(L, v, C, z, y, alto, sub=None, col2=None, alto2=None, ancla='centro')
     return w
 
 
-def _sitio(v, z, w, paso=.2, hasta=None):
-    """Primer z ≥ z donde cabe un rótulo de ancho w sin pisar puertas ni ventanas."""
+def _sitio(v, z, w, paso=.2, hasta=None, y=None):
+    """Primer z ≥ z donde cabe un rótulo de ancho w sin pisar puertas ni ventanas
+    (con `y`, solo puertas: el rótulo va por debajo de las lunas)."""
     hasta = hasta or v.L - w / 2
     q = z
     while q < hasta:
-        if _hueco(v, q, w):
+        if (_hueco(v, q, w) if y is None else all(q + w / 2 < p['z0'] or q - w / 2 > p['z1'] for p in v.puertas)):
             return q
         q += paso
     return z
@@ -110,6 +111,9 @@ def _sitio(v, z, w, paso=.2, hasta=None):
 
 def ave_fondo(L, v, C):
     """Franja morada baja con un filete gris encima; antifaz gris azulado."""
+    if v.a('variante') == 's106':
+        _ave_s106(L, v, C)
+        return
     _fondo_blanco(L, v, C)
     if v.cabina:
         mascara(L, v, C['mascara'], 'casco')
@@ -130,16 +134,43 @@ def ave_fondo(L, v, C):
         L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .10), C['marco_puerta'], .022, .75)
 
 
+def _ave_s106(L, v, C):
+    """S-106 de AVE: blanco liso, antifaz negro hasta el capó, labio gris oscuro y una
+    franja morada en el canto de abajo, entre bogies."""
+    _fondo_blanco(L, v, C)
+    osc = '#3A3D42'
+    v.aj.setdefault('y_uic', v.yf + .10)
+    y = v.a('y_franja', v.yf - .10)
+    L.dibuja(rect(-1, 0, v.L + 1, y - .07), osc)
+    L.dibuja(rect(v.zc * .95 if v.cabina else -1, y - .07, v.L + 1, y + .07), C['franja'])
+    if v.cabina:
+        L.dibuja(rect(-1, 0, v.zc * .72, v.a('y_labio', max(.62, v.yf - .18))), osc)
+        L.dibuja(rect(v.zc * .72, 0, v.zc * .95, y + .07), C['caja'])
+        _antifaz_avlo(L, v, C, '#17191D', '#5B6067')
+    bandas_ventana(L, v)
+    for p in v.de_lado(v.puertas, L.lado):
+        L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .10), C['marco_puerta'], .022, .75)
+
+
 def ave_rotular(L, v, C):
     sub = v.a('producto', 'AVE')
     if v.motriz:
         pc = v.puerta_cabina()
         z = v.a('z_rotulo', (pc['z1'] if pc else v.zc) + 1.75)
-        _tenfe(L, v, C, z, v.a('y_rotulo', (v.yf + v.yt) / 2 + .42), v.a('alto_rotulo', .42), sub)
+        s106 = v.a('variante') in ('s106', 'locomotora')
+        _tenfe(L, v, C, z, v.a('y_rotulo', (v.yf + v.yt) / 2 + .42), v.a('alto_rotulo', .42), None if s106 else sub)
+        n = v.numero or v.unidad
+        if v.a('variante') == 's106' and n:
+            zz, yy = v.zc * .62, v.yf + .62
+            L.dibuja(circulo(zz, yy, .125), '#26304F')
+            L.rotulo(R.texto(str(n)[-2:].zfill(2), 'figtree-500-normal'), zz, yy, .115, '#FFFFFF')
         return
     al = v.a('alto_rotulo', .155)
     y = v.a('y_rotulo', v.yv1 - .10)
-    for e in _extremos(v):
+    es = [v.a('z_rotulo')] if v.a('z_rotulo') else _extremos(v)
+    if not es:                                          # sin sitio junto a las lunas: debajo
+        es, y = [_sitio(v, (v.zc if v.cabina else 0) + 1.6, .9, y=.3)], v.a('y_rotulo', (v.yv0 + v.yf + .42) / 2 + .08)
+    for e in es:
         _tenfe(L, v, C, e, y, al, sub)
 
 
@@ -147,31 +178,63 @@ def _extremos(v, w=.95):
     """Sitios a los dos lados de la banda de ventanas."""
     if not v.pasaje:
         return [v.L / 2]
-    a, b = v.pasaje[0]['z0'], v.pasaje[-1]['z1']
+    vs = [w for w in v.ventanas if w['z1'] > v.zc]
+    a, b = min(w['z0'] for w in vs), max(w['z1'] for w in vs)
     r = []
     for z in (a - .20 - w / 2, b + .20 + w / 2):
         if (v.zc if v.cabina else 0) + w / 2 < z < v.L - w / 2 and _hueco(v, z, w):
             r.append(z)
-    return r or [_sitio(v, (v.zc if v.cabina else 0) + .8, w)]
+    return r
 
 
 # --- Alvia, Euromed, Intercity ----------------------------------------------------
 
 def alvia_fondo(L, v, C):
     """Dos líneas moradas paralelas, la de abajo más gruesa, cortadas en bisel tras el morro."""
+    if v.a('variante') == 'locomotora':
+        _loco_fondo(L, v, C)
+        return
     _fondo_blanco(L, v, C)
-    if v.cabina:
+    if v.cabina and not v.a('trampilla'):
         mascara(L, v, C['mascara'], 'casco')
     y = v.a('y_franja', v.yf + .12)
     g = v.a('grosor_franja', .15)
-    z0 = v.a('z_franja', max(.9, v.zc * .34)) if v.cabina else None
+    z0 = v.a('z_franja', .30 if v.a('trampilla') else max(.9, v.zc * .34)) if v.cabina else None
     ym = v.a('y_franja_morro', y - .10) if v.cabina else None
-    franja(L, v, perfil(v, y, ym), g, C['franja'], z0=z0, bisel=.24 if v.cabina else 0)
+    recto = v.a('trampilla') or not v.cabina
+    franja(L, v, perfil(v, y, ym), g, C['franja'], z0=z0, bisel=0 if recto else .24)
     franja(L, v, perfil(v, y + g / 2 + .125, None if ym is None else ym + g / 2 + .115), .075, C['filete'],
-           z0=None if z0 is None else z0 + .32, bisel=.12 if v.cabina else 0)
+           z0=None if z0 is None else z0 + (0 if recto else .32), bisel=0 if recto else .12)
     bandas_ventana(L, v)
     for p in v.de_lado(v.puertas, L.lado):
         L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .10), C['marco_puerta'], .022, .75)
+
+
+def _loco_fondo(L, v, C):
+    """252 y 334: media cabina gris que sube en curva hasta el techo y dos líneas moradas seguidas.
+
+    `doble: False` si solo tiene cabina delante (334).
+    """
+    L.llena(C['caja'])
+    gris = v.a('color_techo') or C['mascara']
+    v.color_techo = gris
+    y0 = v.a('y_cintura', v.yf + 1.02)
+    pc = v.puerta_cabina()
+    a = v.a('z_curva', (pc['z1'] if pc else v.zc) - .25)
+    fin = [(0, 1)] + ([(v.L, -1)] if v.a('doble', True) else [])
+    L.dibuja(rect(-1, v.yt - .10, v.L + 1, 9), gris)
+    for o, s in fin:
+        L.dibuja(tray(('M', o - s, 9), ('L', o - s, y0), ('L', o + s * a, y0 + .10), ('C', o + s * (a + .9), y0 + .16, o + s * (a + 1.3), v.yt - .10, o + s * (a + 2.6), v.yt - .10),
+                      ('L', o + s * (a + 2.6), 9), ('Z',)), gris)
+    L.dibuja(rect(-1, 0, v.L + 1, v.a('y_bajos', v.yf - .22)), C['faldon'])
+    y, g = v.a('y_franja', v.yf - .02), v.a('grosor_franja', .15)
+    L.dibuja(rect(-1, y - g / 2, v.L + 1, y + g / 2), C['franja'])
+    L.dibuja(rect(-1, y + g / 2 + .08, v.L + 1, y + g / 2 + .15), C['franja'])
+    v.aj.setdefault('z_rotulo', a + 2.7)
+    v.aj.setdefault('y_rotulo', (y0 + v.yt) / 2 - .02)
+    v.aj.setdefault('y_uic', v.yf - .34)
+    for p in v.de_lado(v.puertas, L.lado):
+        L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .06), C['marco_puerta'], .022, .75)
 
 
 def _rotulo_producto(nombre):
@@ -193,7 +256,7 @@ def avant_fondo(L, v, C):
     gc = v.a('grosor_cornisa', .20)
     z0 = v.zc * .55 if v.cabina else None
     franja(L, v, lambda z: v.yt - gc / 2, gc, C['franja'], z0=z0)
-    if v.cabina:
+    if v.cabina and not v.a('trampilla'):
         mascara(L, v, C['mascara'], 'casco')
     franja(L, v, perfil(v, y, ym), g, C['franja'], grosor_morro=g * .7)
     dy = g / 2 + .085
@@ -260,11 +323,11 @@ def avlo_fondo(L, v, C):
                 L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .05), '#3C1048', .018, .6)
 
 
-def _antifaz_avlo(L, v, C):
+def _antifaz_avlo(L, v, C, col0=None, canto='#B9BBC2'):
     """Antifaz negro del parabrisas al morro, con el canto gris."""
     pb = v.v.get('parabrisas') or dict(z0=v.zc * .28, z1=v.zc * .62)
     za, zb = pb['z0'], pb['z1']
-    for d, col in ((.16, '#B9BBC2'), (0, C['mascara'])):
+    for d, col in ((.16, canto), (0, col0 or C['mascara'])):
         a = max(.05, za * .38 - d)
         L.dibuja(tray(('M', a, 9), ('L', a, v.silueta(a) - .02 - d * .2),
                       ('C', a + .5, v.silueta(a) - .05 - d, za, v.silueta(za) - .52 - d, (za + zb) / 2, v.silueta((za + zb) / 2) - .52 - d),
@@ -284,7 +347,7 @@ def avlo_rotular(L, v, C):
             L.dibuja(circulo(zz, yy, .15), '#FFFFFF')
             L.rotulo(R.texto(str(n)[-3:].zfill(2), 'figtree-500-normal'), zz, yy, .14, C['proa'])
         return
-    for z in _extremos(v, 1.0)[:1]:
+    for z in (_extremos(v, 1.0) or [_sitio(v, .8, 1.0)])[:1]:
         L.rotulo(R.avlo_antiguo(), z, v.yv1 - .16, .16, C['turquesa'])
         L.rotulo(R.ten_fe(), z, v.yv1 + .10, .09, '#FFFFFF')
 
@@ -318,7 +381,7 @@ def md_rotular(L, v, C):
     if not v.cabina:
         z = (v.pasaje[-1]['z1'] if v.pasaje else v.L) - .62
     alta = v.a('y_franja', v.yf + .06) + v.a('grosor_franja', .19) / 2 + .21
-    y = v.a('y_rotulo', min(v.yv0 - .20, (alta + v.yv0) / 2 + .06))
+    y = v.a('y_rotulo', min(v.yv0 - .20, (alta + v.yv0) / 2 + .10))
     w = L.rotulo(R.ten_fe(), z, y, al, C['texto'])
     d = w * .35 if L.izq else -w * .35
     L.rotulo(R.producto(sub, 'antigua'), z + d, y - .20, al * .46, '#A9AAAA')
@@ -368,13 +431,19 @@ def cercanias_fondo(L, v, C):
         L.dibuja(tray(('M', v.L + 1, yr + gr / 2), ('L', zq - an, yr + gr / 2), ('L', zq - an - dz(yb), yb),
                       ('L', zp(yb), yb), ('L', zp(yr - gr / 2), yr - gr / 2), ('L', v.L + 1, yr - gr / 2), ('Z',)), C['franja'])
         v._pano = (zq - an / 2 - dz(yr - .36), yr - .36)
-        _anillo(L, v, C)
+        if es_plano(v):
+            _testero_plano(L, v, C, zq)
+        else:
+            _anillo(L, v, C)
         # línea de cornisa: baja detrás del anillo, a su paso
         yt = v.yt - .11
         za, zb = v._anillo
-        L.dibuja(tray(('M', v.L + 1, yt + .038), ('L', zb + .16, yt + .038), ('C', zb - .05, yt - .30, za + .75, 2.75, za + .30, v.yv0 - .12),
-                      ('L', za + .37, v.yv0 - .12), ('C', za + .84, 2.72, zb + .06, yt - .32, zb + .22, yt - .038), ('L', v.L + 1, yt - .038),
-                      ('Z',)), C['franja'])
+        if es_plano(v):
+            L.dibuja(rect(zb + .08, yt - .038, v.L + 1, yt + .038), C['franja'])
+        else:
+            L.dibuja(tray(('M', v.L + 1, yt + .038), ('L', zb + .16, yt + .038), ('C', zb - .05, yt - .30, za + .75, 2.75, za + .30, v.yv0 - .12),
+                          ('L', za + .37, v.yv0 - .12), ('C', za + .84, 2.72, zb + .06, yt - .32, zb + .22, yt - .038), ('L', v.L + 1, yt - .038),
+                          ('Z',)), C['franja'])
     bandas_ventana(L, v, '#2A2C2F')
     for p in v.de_lado(v.puertas, L.lado):
         if v.cabina and p['z1'] < v.zc + 1.2:
@@ -386,6 +455,31 @@ def cercanias_fondo(L, v, C):
         L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .05), C['marco_gris'], .020, .8)
         if p['z1'] - p['z0'] > 1.0:
             L.caja(p['z'] - .008, p['z'] + .008, p['y0'], p['y1'], '#3A3D40', .9)
+
+
+def es_plano(v):
+    """Testero casi vertical (446, 447, 450, 440…) frente al morro redondo de las Civia."""
+    f = v.a('frontal')
+    if f:
+        return f == 'plano'
+    return v.silueta(.9) > v.yt - .35
+
+
+def _luna(v):
+    """Alturas del parabrisas: (abajo, arriba)."""
+    return v.a('y_luna0', v.yf + 1.05), v.a('y_luna1', v.yf + 1.92)
+
+
+def _testero_plano(L, v, C, zq):
+    """Visera roja, luna negra corrida hasta la puerta y filete rojo debajo."""
+    pc = v.puerta_cabina()
+    zb = v.a('z_anillo', (pc['z0'] - .06) if pc and pc['z1'] < v.zc + 1.2 and pc['z0'] > .5 else min(v.zc, 1.05))
+    y0, y1 = _luna(v)
+    L.dibuja(rect(-1, y1, zb, 9), C['mascara'])
+    L.dibuja(rect(-1, y0, zb, y1), C['antifaz'])
+    L.dibuja(rect(-1, y0 - .075, zb, y0), C['mascara'])
+    L.dibuja(rect(-1, 0, zb, v.a('y_bajos', v.yf - .22) + .10), C['faldon'])
+    v._anillo = (.1, zb)
 
 
 def _anillo(L, v, C):
@@ -405,7 +499,10 @@ def cercanias_rotular(L, v, C):
         pc = v.puerta_cabina()
         if pc and pc['z0'] - .5 < z < pc['z1'] + .5:
             z = max(.95, pc['z0'] - .50)
-        L.rotulo(R.ten_fe(), z, v.a('y_rotulo', v.yf + .92), .19, C['texto'])
+        y, al = v.yf + .92, .19
+        if es_plano(v):                                 # bajo la ventanilla de la cabina
+            z, y, al = v._anillo[1] / 2 + .04, _luna(v)[0] - .36, .15
+        L.rotulo(R.ten_fe(), z, v.a('y_rotulo', y), al, C['texto'])
         zz, yy = v._pano
         L.rotulo(R.emblema_cercanias(), zz, yy, .30, '#FFFFFF')
     y = min(v.yv1 + .24, v.yt - .28)
@@ -419,6 +516,8 @@ def cercanias_rotular(L, v, C):
 
 def cercanias_frente(F, v, C):
     """Óvalo gris oscuro dentro del anillo rojo; marca y nombre debajo."""
+    if es_plano(v):
+        return
     s = v.W / 2 / 1.47
     yb = v.a('y_anillo', v.yf + .42)
     y0, y1 = yb + .42, v.yt + .02
@@ -431,26 +530,47 @@ def cercanias_frente(F, v, C):
 # --- Rodalies de Catalunya -------------------------------------------------------------------
 
 def rodalies_fondo(L, v, C):
-    """Blanco con banda naranja y testero gris oscuro."""
+    """Blanco con puertas y testero naranjas y filetes morados junto a las ventanas."""
     _fondo_blanco(L, v, C)
-    y = v.a('y_franja', v.yf + .22)
-    franja(L, v, lambda z: y, .30, C['franja'])
-    franja(L, v, lambda z: y - .24, .08, C['filete'])
+    for g in v.grupos_ventanas(L.lado):
+        for y in (g['y0'] - .085, g['y1'] + .085):
+            L.caja(g['z0'] - .03, g['z1'] + .03, y - .018, y + .018, C['filete'])
     if v.cabina:
-        _anillo(L, v, C)
+        if es_plano(v):
+            zb = v.a('z_anillo', .34)
+            y0, y1 = _luna(v)
+            L.dibuja(rect(-1, v.yf + .12, zb, 9), C['mascara'])
+            L.dibuja(rect(-1, 0, zb, v.yf + .12), C['faldon'])
+            v._anillo = (.1, zb)
+        else:
+            _anillo(L, v, C)
     bandas_ventana(L, v, '#2A2C2F')
-    puertas(L, v, C['puerta'], C['marco_puerta'], .02, .05)
+    puertas(L, v, C['puerta'], C['marco_puerta'], .02, .05, solo=lambda p: not (v.cabina and p['z1'] < v.zc + 1.2))
+    for p in v.de_lado(v.puertas, L.lado):
+        if v.cabina and p['z1'] < v.zc + 1.2:
+            L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .05), C['marco_gris'], .018, .8)
 
 
 def rodalies_rotular(L, v, C):
-    y = min(v.yv1 + .26, v.yt - .26)
-    z = _sitio(v, (v.zc if v.cabina else .4) + 1.6, 1.8)
-    w = L.rotulo(R.producto('Rodalies', 'antigua'), z, y, .17, C['texto'])
-    zz = z - w / 2 - .30
-    L.dibuja(circulo(zz, y, .15), C['franja'])
-    L.rotulo(R.texto('R', 'outfit-700-normal'), zz, y, .17, '#FFFFFF')
-    z = _sitio(v, v.L - 2.2, .9, -.25, 1e9)
-    L.rotulo(R.ten_fe(), z, y, .13, C['texto2'])
+    y = v.a('y_rotulo', min(v.yv0 - .34, (v.yf + v.yv0) / 2 + .12))
+    z = _sitio(v, (v.pasaje[0]['z0'] if v.pasaje else v.zc) + .9, 1.9)
+    s = .30
+    # placa naranja con la erre y, a la derecha de lo que se lee, el nombre
+    d = 1 if L.izq else -1
+    L.caja(z - d * .62 - s / 2, z - d * .62 + s / 2, y - s / 2, y + s / 2, C['franja'], r=.03)
+    L.rotulo(R.texto('R', 'outfit-700-normal', 0), z - d * .62, y, .20, '#FFFFFF')
+    L.rotulo(R.texto('Rodalies', 'figtree-500-normal', 0), z + d * .02, y, .125, C['texto'])
+    z = _sitio(v, v.L * .62, .9)
+    L.rotulo(R.ten_fe(), z, y, .12, C['texto2'])
+
+
+def rodalies_frente(F, v, C):
+    if not es_plano(v):
+        cercanias_frente(F, v, C)
+        return
+    y0, y1 = _luna(v)
+    s = v.W / 2 / 1.47
+    F.dibuja(rect(-1.08 * s, y0 - .10, 1.08 * s, y1 + .34, .10), C['antifaz'])
 
 
 # --- otros operadores -----------------------------------------------------------------------------
@@ -511,28 +631,113 @@ def iryo_rotular(L, v, C):
     if v.cabina:
         p = v.puerta_cabina()
         z = v.a('z_rotulo', (p['z0'] - 1.05) if p and p['z0'] > 2.6 else (p['z1'] + 1.05) if p else v.zc + .9)
-        L.rotulo(r, z, v.a('y_rotulo', (v.yf + v.yv0) / 2 + .18), v.a('alto_rotulo', .50), C['texto'])
+        L.rotulo(r, z, v.a('y_rotulo', (v.yf + .38 + v.yv0 - .17) / 2 + .02), v.a('alto_rotulo', .26), C['texto'])
     elif v.orden % 2 == 0:
         L.rotulo(r, v.L / 2, (v.yf + .38 + v.yv0 - .17) / 2, .15, C['texto'])
 
 
-def ouigo_fondo(L, v, C):
-    """Turquesa con grandes discos rosas y el nombre en blanco."""
-    _fondo_blanco(L, v, C)
-    L.llena(C['caja'])
-    L.dibuja(rect(-1, v.yt, v.L + 1, 9), C['techo'])
-    L.dibuja(rect(-1, 0, v.L + 1, v.yf - .1), C['faldon'])
+def _discos_ouigo(v):
+    """[(z, y, diámetro, color)] de atrás hacia delante."""
+    y0, y1 = v.a('y_disco0', v.yf - .16), v.a('y_disco1', v.yt - .06)
     if v.cabina:
-        L.dibuja(tray(('M', -1, -1), ('L', -1, 9), ('L', v.zc * .55, 9), ('C', v.zc * .75, 2.6, v.zc * .95, 1.6, v.zc * 1.25, -1), ('Z',)), C['rosa'])
+        d = min(y1 - y0, 3.0)
+        z = v.a('z_disco', v.zc * .5 + d * .5)
+        y = (y0 + y1) / 2
+        return [(z + d * 2.30, y, d, 'azul'), (z + d * .66, y, d, 'azul'), (z, y, d, 'rosa')]
+    ps = [p for p in v.puertas if p['z0'] > .1]
+    if not ps:
+        return []
+    p = ps[0]
+    s = 1 if p['z'] < v.L / 2 else -1                    # el azul asoma hacia el extremo del coche
+    if v.a('disco_atras'):
+        s = -s
+    d = min(p['y1'] - p['y0'] + .42, v.yt - v.yf + .1, 2.6)
+    y = (p['y0'] + p['y1']) / 2 + .02
+    return [(p['z'] - s * .98, y, d * 1.02, 'azul'), (p['z'] + s * .02, y, d * .98, 'rosa')]
+
+
+def ouigo_fondo(L, v, C):
+    """Blanco con discos azules y magenta: tras la cabina, y en la puerta de cada coche."""
+    L.llena(C['caja'])
+    L.dibuja(rect(-1, v.yt + .10, v.L + 1, 9), v.a('color_techo') or C['techo'])
+    L.dibuja(rect(-1 if not v.cabina else v.a('z_faldon', v.zc * .55), 0, v.L + 1, v.a('y_bajos', v.yf - .20)), C['faldon'])
+    if v.motriz:                                        # costado de chapa acanalada
+        a, b = v.a('z_acanalado', v.zc + 2.2), v.L - .5
+        y0, y1 = v.a('y_acanalado0', v.yf + .62), v.a('y_acanalado1', v.yf + 1.52)
+        L.caja(a, b, y0, y1, C['rejilla'])
+        z = a + .05
+        while z < b:
+            L.caja(z, z + .035, y0, y1, '#8C8B86', .8)
+            z += .10
+    ds = _discos_ouigo(v)
+    if v.cabina:
+        v.aj.setdefault('d_mascara', .70)                # el gris baja hasta cerca del enganche
         mascara(L, v, C['mascara'], 'casco')
-    bandas_ventana(L, v)
-    puertas(L, v, C['puerta'], C['marco_puerta'], .02, .06)
+        v.aj.setdefault('z_unidad', ds[-1][0] - ds[-1][2] / 2 - .45)
+    for z, y, d, k in ds:
+        L.dibuja(circulo(z, y, d / 2), C[k])
+    if v.a('banda') is True:
+        bandas_ventana(L, v, '#2A2D31')
+    for p in v.de_lado(v.puertas, L.lado):
+        if v.cabina:
+            L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .10), '#1B4F63', .02, .6)
+        elif p is v.de_lado(v.puertas, L.lado)[0]:
+            L.caja(p['z0'] - .06, p['z1'] + .06, p['y0'] - .06, p['y1'] + .06, C['marco_puerta'], r=.14)
+            L.caja(p['z0'], p['z1'], p['y0'], p['y1'], C['puerta'], r=.10)
+        else:
+            L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .10), '#8D9094', .02, .7)
 
 
 def ouigo_rotular(L, v, C):
-    z = v.a('z_rotulo', v.zc + 3.2 if v.cabina else v.L * .5)
-    y = v.a('y_rotulo', (v.yf + v.yt) / 2 + .15 if v.motriz else v.yt - .30)
-    L.rotulo(R.ouigo(), z, y, v.a('alto_rotulo', .75 if v.motriz else .24), C['texto'])
+    if v.cabina:
+        z, y, d, _ = _discos_ouigo(v)[-1]
+        L.rotulo(R.ouigo(), z, v.a('y_rotulo', y - .22), v.a('alto_rotulo', .50), C['texto'])
+        L.rotulo(R.texto('OUIGO.COM', 'outfit-700-normal', 0), z + d * .55, v.yt - .02, .17, C['texto2'])
+        return
+    z = v.a('z_rotulo', _sitio(v, v.L * .40, 3.0, y=0))
+    ys = sorted({(round(w['y0'], 2), round(w['y1'], 2)) for w in v.pasaje})
+    dos = len(ys) > 1 and ys[-1][0] - ys[0][1] > .30
+    y = (ys[0][1] + ys[-1][0]) / 2 if dos else (v.yv0 + v.yf) / 2 + .04
+    L.rotulo(R.texto('OUIGO.COM', 'outfit-700-normal', 0), z, v.a('y_rotulo', y), v.a('alto_rotulo', .34), C['texto2'])
+
+
+def mercancias_fondo(L, v, C):
+    """Locomotora de mercancías (253): cabinas blancas con franja morada baja y panel gris oscuro entre puertas."""
+    L.llena(C['caja'])
+    L.dibuja(rect(v.a('z_techo', v.zc * .85), v.yt, v.L + 1, 9), v.a('color_techo') or C['techo'])
+    L.dibuja(rect(-1, 0, v.L + 1, v.a('y_bajos', v.yf - .10)), C['faldon'])
+    ps = v.de_lado(v.puertas, L.lado)
+    a, b = v.a('panel') or ((ps[0]['z1'] if ps else v.zc) + .10, (ps[-1]['z0'] - .10) if len(ps) > 1 else v.L - .4)
+    y0, y1 = v.a('y_panel0', v.yf - .10), v.a('y_panel1', v.yt - .16)
+    L.caja(a, b, y0, y1, C['panel'])
+    y, g = v.a('y_franja', v.yf + .16), v.a('grosor_franja', .20)
+    pa = ps[0]['z0'] - .04 if ps else v.zc
+    L.caja(-1, pa, y - g / 2, y + g / 2, C['franja'])
+    if len(ps) > 1:
+        L.caja(ps[-1]['z1'] + .04, v.L + 1, y - g / 2, y + g / 2, C['franja'])
+    for p in ps:
+        L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .06), C['marco_puerta'], .022, .85)
+    v._panel = (a, b, y0, y1)
+
+
+def mercancias_rotular(L, v, C):
+    a, b, y0, y1 = v._panel
+    z, y = v.a('z_rotulo', (a + b) / 2), v.a('y_rotulo', y0 + (y1 - y0) * .72)
+    al = v.a('alto_rotulo', .44)
+    w = L.rotulo(R.ten_fe(), z, y, al, C['texto_panel'])
+    s = R.texto('Mercancías', 'figtree-500-normal', 0)
+    L.rotulo(s, z + (w * .42 if L.izq else -w * .42), y - al * 1.42, al * .55, C['texto_panel'])
+    ps = v.de_lado(v.puertas, L.lado)
+    zs = [(ps[0]['z0'] if ps else v.zc) * .62] + ([v.L - (v.L - ps[-1]['z1']) * .62] if len(ps) > 1 else [])
+    for q in zs:
+        w = L.rotulo(R.ten_fe(), q, v.yf + .86, .15, C['texto'])
+        L.rotulo(s, q + (w * .30 if L.izq else -w * .30), v.yf + .62, .075, C['texto2'])
+
+
+def mercancias_frente(F, v, C):
+    y0, y1 = _luna(v)
+    s = v.W / 2 / 1.47
+    F.dibuja(tray(('M', -1.10 * s, y1 + .10), ('L', 1.10 * s, y1 + .10), ('L', 1.26 * s, y0 - .30), ('L', -1.26 * s, y0 - .30), ('Z',)), C['mascara'])
 
 
 def lottu_fondo(L, v, C):
@@ -562,33 +767,90 @@ FAMILIAS = {
     'lottu': (lottu_fondo, lottu_rotular),
     'iryo': (iryo_fondo, iryo_rotular),
     'ouigo': (ouigo_fondo, ouigo_rotular),
+    'mercancias': (mercancias_fondo, mercancias_rotular),
 }
 
 
 # --- testeros y capó --------------------------------------------------------------------------------
 
+def _panel_luna(F, v, C):
+    """Panel oscuro que recoge luna y faros sobre la trampilla del enganche (S-120, S-121)."""
+    pb = v.v.get('parabrisas') or dict(z0=v.zc * .2, z1=v.zc * .55)
+    y0 = v.a('y_luna0', v.silueta(pb['z0']) - .30)
+    y1 = v.a('y_luna1', v.silueta(pb['z1']) + .06)
+    s = v.W / 2 / 1.47
+    F.dibuja(tray(('M', -.98 * s, y1), ('L', .98 * s, y1), ('L', 1.22 * s, y0 + .32), ('C', 1.22 * s, y0 + .10, 1.0 * s, y0, .72 * s, y0),
+                  ('L', -.72 * s, y0), ('C', -1.0 * s, y0, -1.22 * s, y0 + .10, -1.22 * s, y0 + .32), ('Z',)), '#1D2024')
+
+
 def frente_fondo(F, v, familia, C):
     if v.a('frente', True) is False:
         return
+    if v.a('trampilla') and familia in ('ave', 'alvia', 'euromed', 'intercity', 'avant'):
+        _panel_luna(F, v, C)
     if familia == 'regional':
         md_frente(F, v, C)
-    elif familia in ('cercanias', 'rodalies', 'lottu'):
+    elif familia == 'rodalies':
+        rodalies_frente(F, v, C)
+    elif familia == 'mercancias':
+        mercancias_frente(F, v, C)
+    elif familia in ('cercanias', 'lottu'):
         cercanias_frente(F, v, C)
 
 
 def frente_rotular(F, v, familia, C):
-    if v.a('frente', True) is False or v.capo_en_techo:
+    if v.a('frente', True) is False:
+        return
+    if v.a('trampilla') and familia in ('ave', 'alvia', 'euromed', 'intercity', 'avant'):
+        if familia == 'avant':                          # las franjas cruzan la trampilla por debajo
+            F.rotulo(R.ten_fe(), 0, v.a('y_frente', v.yf + .58), .27, C['texto'])
+            return
+        y = v.a('y_frente', v.yf + .30)
+        F.rotulo(R.ten_fe(), 0, y, .27, C['texto'])
+        F.rotulo(R.producto(v.a('producto', {'ave': 'AVE'}.get(familia, familia.capitalize())), 'antigua'), 0, y - .36, .13, C['texto2'])
+        return
+    if v.a('variante') == 'locomotora':
+        F.rotulo(R.ten_fe(), v.a('x_frente', 0), v.a('y_frente', v.yf + .58), .20, C['texto'])
+        if v.a('placa'):
+            F.rotulo(R.texto(v.a('placa'), 'barlow-condensed-700-normal'), v.a('x_placa', .55), v.yf + .30, .12, '#3A3D42')
+        return
+    if v.capo_en_techo:
         return
     if familia == 'cercanias':
+        if es_plano(v):
+            y0, y1 = _luna(v)
+            F.rotulo(R.ten_fe(), 0, v.a('y_frente', y0 - .33), .22, C['texto'])
+            F.rotulo(R.emblema_cercanias(), 0, y0 - .66, .27, C['franja'])
+            n = v.numero or v.unidad
+            if n:
+                F.rotulo(R.texto(str(n)[-3:].zfill(3), 'barlow-condensed-700-normal'), .98, y1 + .16, .15, '#FFFFFF')
+                F.rotulo(R.texto('M', 'barlow-condensed-700-normal'), .74, y1 + .16, .15, '#F2C230')
+            return
         yb = v.a('y_anillo', v.yf + .42)
         F.rotulo(R.emblema_cercanias(), 0, yb + .20, .24, '#FFFFFF')
         F.rotulo(R.ten_fe(), 0, v.a('y_frente', yb - .24), .20, C['texto'])
+    elif familia == 'rodalies':
+        y = (_luna(v)[0] - .30) if es_plano(v) else v.yf + .60
+        F.rotulo(R.texto('R', 'outfit-700-normal', 0), 0, v.a('y_frente', y), .26, '#FFFFFF')
+        n = v.numero or v.unidad
+        if n and es_plano(v):
+            F.rotulo(R.texto(str(n)[-3:].zfill(3) + 'M', 'barlow-condensed-700-normal'), 0, y + .30, .12, '#FFFFFF')
+    elif familia == 'mercancias':
+        y = v.yf + .52
+        F.rotulo(R.ten_fe(), .48, y, .17, C['texto'])
+        F.rotulo(R.texto('Mercancías', 'figtree-500-normal', 0), .16, y - .20, .085, C['texto2'])
+        n = v.a('placa')
+        if n:
+            F.dibuja(rect(-.36, v.yf + .05, .36, v.yf + .24, .02), '#F3F2EE')
+            F.rotulo(R.texto(n, 'barlow-condensed-500-normal'), 0, v.yf + .145, .13, '#26282B')
     elif familia == 'regional':
         F.rotulo(R.ten_fe(), 0, v.a('y_frente', v.yf + .28), .24, C['texto'])
 
 
 def capo(v, familia, C):
     """Rótulos sobre el capó inclinado: [(rótulo, z, alto, color)] de arriba a abajo."""
+    if v.a('trampilla') or v.a('variante') in ('s106', 'locomotora'):
+        return []
     if familia in ('ave', 'alvia', 'euromed', 'intercity', 'avant'):
         r = [(R.ten_fe(), v.a('z_capo'), v.a('alto_capo', .24), C['texto'])]
         if familia == 'ave':
@@ -596,6 +858,8 @@ def capo(v, familia, C):
         return r
     if familia == 'avlo':
         return [(R.avlo_antiguo(), v.a('z_capo'), .12, C['turquesa'])]
+    if familia == 'ouigo':
+        return []
     if familia == 'iryo':
-        return [(R.minuscula('iryo'), v.a('z_capo'), .30, C['texto'])]
+        return [(R.minuscula('iryo'), v.a('z_capo'), .24, C['texto'])]
     return []

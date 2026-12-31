@@ -150,7 +150,7 @@ def senalados(o, m, tapado):
     L = []; c = Point(m.centro)
     for i, t, g in o.areas + [(i, t, g) for i, t, g in o.nodos if 'name' in t]:
         n = t.get('name:es') or t.get('name')
-        if not n or t.get('building:part') and not t.get('building') or t.get('landuse') or t.get('highway') or t.get('ruins') == 'yes': continue
+        if not n or t.get('building:part') and not t.get('building') or t.get('landuse') or t.get('highway') or t.get('ruins') == 'yes' or t.get('shop') or t.get('building') == 'supermarket': continue
         k = tipo_senalado(t)
         d = g.distance(c)
         if not k or d > RADIO - 30 or g.geom_type == 'Point' and k in ('edificio', 'hotel', 'hospital', 'universidad', 'teatro'): continue
@@ -200,6 +200,23 @@ def depurar(C, edif, foral):
         R.append(c)
     return R
 
+def fondos(C):
+    """Manzanas del ensanche: algún catastro foral da un solo recinto por portal, sin el patio de manzana.
+    A más de 17 m de la calle se deja una planta (el fondo edificado habitual), marcada como estimada."""
+    alto = [c for c in C if c[1] >= 4]; R = [c for c in C if c[1] < 4]
+    M = [Polygon(q.exterior) for q in shapely.get_parts(shapely.union_all([c[0] for c in alto]).buffer(.4).buffer(-.4)) if q.geom_type == 'Polygon'] if alto else []
+    arbol = shapely.STRtree(M) if M else None; pt = [c[0].representative_point() for c in alto]; de = {}
+    if M:
+        for a, b in zip(*arbol.query(pt, predicate='intersects')): de[a] = b
+    cuantos = collections.Counter(de.values())
+    nucleo = {b: M[b].buffer(-17, join_style='mitre') for b, k in cuantos.items() if k >= 4 and M[b].area > 1500}
+    for a, c in enumerate(alto):
+        g = nucleo.get(de.get(a)); i = c[0].intersection(g) if g is not None and c[2] in (SIN_DATO, VIVIENDA, COMERCIO) else None
+        if i is None or i.area < 15: R.append(c); continue
+        R += [[q] + c[1:] for q in shapely.get_parts(c[0].difference(g)) if q.geom_type == 'Polygon' and q.area > 3]
+        R += [[q, 1, c[2], c[1], c[4], None, True] for q in shapely.get_parts(i) if q.geom_type == 'Polygon' and q.area > 3]
+    return R
+
 def reunir(m, o):
     """Elige fuente edificio a edificio. Devuelve piezas (pueden solaparse: manda «orden»)."""
     centro = Point(m.centro); cerca = centro.buffer(RADIO + 90)
@@ -212,6 +229,12 @@ def reunir(m, o):
         elif t.get('building:part') and t['building:part'] != 'no': partes.append((t, g))
         elif t.get('man_made') in ('storage_tank', 'silo', 'tower', 'chimney', 'water_tower', 'lighthouse'):
             edif.append(({'building': 'tower' if 'tower' in t['man_made'] else 'storage_tank', 'building:levels': '3', **t}, g))
+    # Torres, faros, chimeneas y depósitos elevados con altura conocida: van por encima de cualquier otra fuente.
+    for i, t, g in o.areas + o.nodos:
+        h = numero(t.get('height'))
+        if t.get('man_made') not in ('tower', 'communications_tower', 'water_tower', 'chimney', 'lighthouse') or not h or not 20 <= h < 330: continue
+        if g.geom_type == 'Point': g = g.buffer(min(5, max(2.7, .028 * h)), quad_segs=2)
+        if g.area < 600 and cerca.intersects(g): piezas.append(Pieza(g, h, 'osm-altura', 0, CULTURA, False, None, 0, 3))
     # -- Catastro
     cat, cubre = geo.catastro(m); U = geo.usos(m); hay_foral = geo.foral(m)
     C = []
@@ -224,6 +247,7 @@ def reunir(m, o):
     for p, n, h, u, nom in hay_foral:
         if n or h > 2: C.append([p, n, USO_FORAL.get(u, SIN_DATO), n, p.area, h if h > 2 else None])
     if C and edif: C = depurar(C, edif, bool(hay_foral))
+    if FORAL.get(m.s['city']) == 'bizkaia': C = fondos(C)
     # Cobertura real: puede faltar una tesela del Catastro.
     arbolC = shapely.STRtree([c[0] for c in C]) if C else None
     def en_catastro(g):
@@ -261,8 +285,11 @@ def reunir(m, o):
     maximo = collections.Counter()
     for c, bs in zip(C, de):
         for b in bs: maximo[b] = max(maximo[b], c[1])
+    for b, n in list(maximo.items()):       # torre medida en metros sobre un catastro que no la recoge
+        t, g = edif[b]; H = numero(t.get('height'))
+        if H and 30 <= H < 330 and g.area < 450 and metros(max(1, n), SIN_DATO) < .45 * H: piezas.append(Pieza(g, H, 'osm-altura', 0, uso_osm(t), False, None, 0, 3))
     for c, pt, bs in zip(C, puntos, de):
-        p, n, uso, tope, area, h = c
+        p, n, uso, tope, area, h = c[:6]
         if not cerca.intersects(p) or ud.intersects(pt): continue
         t = {}
         if bs: t = edif[min(bs, key=lambda b: edif[b][1].area)][0]
@@ -283,7 +310,7 @@ def reunir(m, o):
             mx = metros(max(1, maximo[min(bs, key=lambda b: edif[b][1].area)]), uso)
             if .55 < H / mx < 2.2: alto = max(3, alto * H / mx); fuente = 'osm-altura'
         uso = uso or su
-        piezas.append(Pieza(p, alto, fuente, 0, uso, alto is None, TECHOS.get(t.get('roof:shape')) if t and n == maximo.get(bs[0] if bs else -1) else None, 0, 1))
+        piezas.append(Pieza(p, alto, fuente, 0, uso, alto is None or len(c) > 6, TECHOS.get(t.get('roof:shape')) if t and n == maximo.get(bs[0] if bs else -1) else None, 0, 1))
     return piezas, dict(catastro=round(cubre, 2) if not hay_foral else 1.0)
 
 def estimar(piezas):
@@ -306,7 +333,8 @@ def estimar(piezas):
             for h, w in v:
                 r += w
                 if r > s / 2: break
-            p.alto = min(h, 6 if a < 60 else 40)
+            tope = {EQUIPAMIENTO: 15, CULTURA: 14, COMERCIO: 10 if a > 1200 else 20}.get(p.uso, 40 if len(v) > 9 else 24)
+            p.alto = min(h, 6 if a < 60 else tope)
         else: p.alto = {VIVIENDA: 10, OFICINAS: 14, COMERCIO: 6, EQUIPAMIENTO: 11, CULTURA: 12, HOTEL: 19}.get(p.uso, 7 if a < 400 else 9)
 
 def iglesias(piezas, o):
@@ -411,6 +439,7 @@ def fundir(F, D, c0, minimo, lejos, dh):
                 if k != i: V[k] += l
             V = {k: l for k, l in V.items() if D[k] is not None and not D[k][7]}
             if not V: continue
+            if d is not None and A[i] > 8 and d[0] > 90 and d[0] > 1.7 * max(D[k][0] for k in V): continue      # torre exenta sobre un cuerpo bajo
             if d is None:       # patio diminuto o rendija: se rellena si está rodeado
                 if sum(V.values()) < .8 * F[i].exterior.length and A[i] > 4: continue
                 k = max(V, key=V.get)
@@ -688,6 +717,11 @@ def generar(code, detalle=False):
                 elif .5 < k / mx < 2.5 or s['tipo'] == 'torre':
                     for p in L:
                         if p.alto > .55 * mx: p.alto, p.est, p.fuente = p.alto * k / mx, False, 'publicada'
+            elif L and s['tipo'] == 'torre' and not s['h'] and re.match(r'(torre|campanario|torreón)\b', s['nombre'].lower()) and (s['t'].get('historic') or s['t'].get('man_made') == 'tower' or s['t'].get('heritage') or s['t'].get('wikidata')) and s['g'].area < 260 and max(p.alto for p in L) < 22:
+                q = max(L, key=lambda p: p.pol.area); q.alto, q.est, q.fuente = min(40, max(16, 4.2 * math.sqrt(s['g'].area))), True, 'estimada'      # torre antigua sin medir: esbeltez típica
+            if s['tipo'] in ('museo', 'teatro', 'mercado', 'ayuntamiento', 'monumento', 'estadio'):
+                for p in L:
+                    if p.est: p.alto = min(p.alto, 16)
             for p in L: p.marca = p.marca & ~255 | j
             if L: q = max(L, key=lambda p: p.alto); s['alto'], s['est'] = q.alto + q.sube, int(q.est)
             s['hay'] = bool(L)
@@ -714,6 +748,7 @@ def generar(code, detalle=False):
                 c = [int(q) for q in donde.query(s['g'].representative_point(), predicate='intersects') if not E[q][7]]
                 if c: E[c[0]][7] = j; i = c
             b = max(i, key=lambda i: E[i][0] + E[i][6]) if i else -1
+            if b < 0 and s['est'] and s['tipo'] not in ('puente', 'plaza-toros', 'estadio'): continue      # restos sin volumen: no se rotulan
             pt = P[b].representative_point() if b >= 0 else s['g'].representative_point()
             alto = (E[b][0] + E[b][6]) * PASO if b >= 0 else s['alto']
             M.append(dict(nombre=s['nombre'], tipo=s['tipo'], e=round(pt.x * 4) / 4, n=round(pt.y * 4) / 4, alto=round(alto, 1), edificio=b, est=int(bool(E[b][3])) if b >= 0 else s['est']))
@@ -741,7 +776,9 @@ LICENCIAS = {
     'gipuzkoa': dict(titulo='Diputación Foral de Gipuzkoa · Catastro (INSPIRE)', url='https://b5m.gipuzkoa.eus/', texto='Altura y plantas por edificio. Reutilización libre citando la autoría.'),
     'araba': dict(titulo='Diputación Foral de Álava · Catastro (INSPIRE)', url='https://geo.araba.eus/', texto='Altura y plantas por edificio.'),
     'navarra': dict(titulo='Gobierno de Navarra · IDENA', url='https://idena.navarra.es/', texto='CC BY 4.0. Edificaciones con altura.'),
-    'osm': dict(titulo='© OpenStreetMap contributors', url='https://www.openstreetmap.org/copyright', texto='ODbL 1.0. Edificios sin dato catastral, alturas en metros, calles, vías, agua, parques, árboles y nombres.')}
+    'osm': dict(titulo='© OpenStreetMap contributors', url='https://www.openstreetmap.org/copyright', texto='ODbL 1.0. Edificios sin dato catastral, alturas en metros, calles, vías, agua, parques, árboles y nombres.'),
+    'wikidata': dict(titulo='Wikidata', url='https://www.wikidata.org/wiki/Property:P2048', texto='CC0. Altura publicada de algunas torres y monumentos.'),
+    'conjunto': dict(titulo='Maqueta de ciudad', url='https://opendatacommons.org/licenses/odbl/1-0/', texto='Los ficheros .bin son una base de datos derivada de OpenStreetMap y de los catastros citados; se ofrecen bajo ODbL 1.0.')}
 
 def indice():
     E = {}

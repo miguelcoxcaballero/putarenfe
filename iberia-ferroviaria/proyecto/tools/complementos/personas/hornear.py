@@ -66,8 +66,12 @@ def quitar_ocultas(piezas):
         vs.append(m.v)
         ts.append(t + n0)
         n0 += len(m.v)
-    R = rayos(np.concatenate(vs), np.concatenate(ts))
+    # El pelo no tapa la ropa: al girar la cabeza se vería el hueco.
+    sin = [i for i, m in enumerate(piezas) if m.nombre != 'pelo']
+    R0 = rayos(np.concatenate(vs), np.concatenate(ts))
+    R1 = rayos(np.concatenate(vs), np.concatenate([ts[i] for i in sin]))
     for m in piezas:
+        R = R0 if m.nombre in ('cabeza', 'pelo') else R1
         if m.nombre.startswith('ojo') or m.nombre == 'caja':
             continue
         c = np.array([m.v[q].mean(0) for q in m.caras])
@@ -328,6 +332,8 @@ def hornear(s, carpeta, detalle=True):
     quitar_ocultas(P)
     partes, n = [], 0
     ojo = s.ojo
+    hay = [min(m.tris, len(V.tri(m.caras)[0])) if m.caras else 0 for m in P]
+    f_ = min(1, 2770 / sum(hay))
     for m in P:
         if not m.caras:
             continue
@@ -338,7 +344,7 @@ def hornear(s, carpeta, detalle=True):
                 r = np.linalg.norm((v - [0, ojo[1] - .035, ojo[2]]) / [.062, .080, .06], axis=1)
                 e = np.minimum(np.linalg.norm(v - ojo, axis=1), np.linalg.norm(v - ojo * [-1, 1, 1], axis=1))
                 return np.clip(.10 + .75 * np.exp(-r ** 2) * (v[:, 2] > ojo[2] - .03) + .5 * np.exp(-(e / .022) ** 2), .05, 1)
-        v, t = reducir(m, m.tris, pr)
+        v, t = reducir(m, int(m.tris * f_), pr)
         v, t = sin_migas(m, v, t)
         k = cKDTree(m.v)
         d, i = k.query(v, k=4)

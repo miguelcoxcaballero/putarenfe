@@ -24,16 +24,19 @@ const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),S=new T.Vector3()
 export const CORTES={palmaReal:[9.5,25],pindo:[9.5,25],cocotero:[11,27],livistona:[9,25],kentia:[8.5,21],helechoArboreo:[8,20],cica:[5,13],helecho:[4.5,12],
   papiro:[8,20],arbolillo:[8,21],ravenala:[13,32],taxodio:[12,26],tapiz:[5.5,14],calatea:[7,18],aspidistra:[7,18],ficus:[8,22],dracena:[7,18],otras:[11,28]};
 
+// Metros a partir de los que una planta baja deja de dibujarse: la tapan las altas o el techo.
+export const ALCANCE={tapiz:62,calatea:72,aspidistra:72,helecho:78,dracena:95,monstera:105,alocasia:110,avePaiso:95,cica:100,papiro:130,nenufar:120,ficus:170,kentia:170,platanera:190,strelitziaGrande:190,helechoArboreo:190,arbolillo:210};
+
 export class Campo{
   // cortes: metros a los que cada especie pasa al nivel 1 y al 2 (con el objetivo de 45°).
-  constructor(look,{nombre='Plantas',catalogo=ESPECIES,cortes=CORTES,lejos=Infinity,calle=false,sombra=1}={}){
-    this.look=look;this.catalogo=catalogo;this.calle=calle;this.sombra=sombra;
+  constructor(look,{nombre='Plantas',catalogo=ESPECIES,cortes=CORTES,alcance=ALCANCE,lejos=Infinity,calle=false,sombra=1,recorte=false}={}){
+    this.look=look;this.catalogo=catalogo;this.calle=calle;this.sombra=sombra;this.recorte=recorte;
     this.grupo=new T.Group();this.grupo.name=nombre;this.lotes=new Map();
     const k=look.software?.35:!look.detailed||modesto()?.55:1;
-    this.cortes=cortes;this.k=k;this.lejos=lejos;this.total=0;
+    this.cortes=cortes;this.alcance=alcance;this.k=k;this.lejos=lejos;this.total=0;
   }
   // tinte: color hexadecimal multiplicador; ancla: matriz del Batch donde se planta.
-  planta(especie,variante,x,y,z,{giro=0,escala=1,alto=escala,tinte=0xffffff,ladeo=0,sombra=true,ancla=null,hasta=Infinity,recorte=false,brillo=1}={}){
+  planta(especie,variante,x,y,z,{giro=0,escala=1,alto=escala,tinte=0xffffff,ladeo=0,sombra=true,ancla=null,hasta=null,recorte=false,brillo=1}={}){
     const clave=especie+'·'+variante+(sombra?'':'-')+(recorte?'r':'');
     let l=this.lotes.get(clave);
     if(!l){l={m:modelo(especie,variante,this.catalogo),sombra,recorte,filas:[]};this.lotes.set(clave,l)}
@@ -41,6 +44,7 @@ export class Campo{
     M.compose(P.set(x,y,z),Q.setFromEuler(E),S.set(escala,alto,escala));
     if(ancla)M.premultiply(ancla);
     const c=tinta(tinte),e=Math.max(escala,alto),w=V.set(0,l.m.medio,0).applyMatrix4(M);
+    hasta??=(this.alcance[especie]||Infinity)*(.8+.5*((this.total*.618034)%1))*(this.k<1?.8:1);
     l.filas.push({e:Float32Array.from(M.elements),c:[c[0]*brillo,c[1]*brillo,c[2]*brillo],x:w.x,y:w.y,z:w.z,r:l.m.radio*1.25*e,h:l.m.alto*e,hasta});
     this.total++;
   }
@@ -94,6 +98,7 @@ export class Campo{
       zoom=.4142/Math.max(.05,1/camara.projectionMatrix.elements[5]);          // 45° de campo = 1
     }
     this.triangulos=0;
+    const tope=Math.min(this.lejos,camara&&this.limite?this.limite([cx,cy,cz]):Infinity);
     const niveles=[[],[],[]];
     for(const l of this.lotes.values()){
       const corte=this.cortes[l.m.especie]||this.cortes.otras,c0=corte[0]*this.k,c1=corte[1]*this.k,fuera=[];
@@ -101,7 +106,7 @@ export class Campo{
       for(const f of l.filas){
         const d=Math.hypot(f.x-cx,f.y-cy,f.z-cz),real=Math.max(0,d-Math.min(f.r*.5,3))/zoom;
         if(!camara){niveles[2].push(f);continue}
-        if(real>f.hasta||real>this.lejos)continue;
+        if(real>f.hasta||real>tope)continue;
         let dentro=true;
         for(const q of marco.planes)if(q.normal.x*f.x+q.normal.y*f.y+q.normal.z*f.z+q.constant<-f.r){dentro=false;break}
         if(!dentro){if(l.sombra&&d<30)fuera.push(f);continue}                   // no se ve, pero su sombra puede entrar

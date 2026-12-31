@@ -88,8 +88,12 @@ ANTIGUA = {
     'iryo': _c(caja='#D3141F', techo='#2C2E33', faldon='#9A9C9F', puerta='#D3141F', acento='#D3141F', plata='#A3A5A8',
                negro='#17181B', mascara='#141518', texto='#FFFFFF', marco_puerta='#F1F0EE', enganche='#A3A5A8',
                asiento='#7A1A22', asiento2='#2C2E33'),
-    'ouigo': _c(caja='#0FA5C4', techo='#5A6A72', faldon='#325A78', puerta='#E0407F', acento='#E0407F', rosa='#E0407F',
-                mascara='#1B2A33', texto='#FFFFFF', marco_puerta='#0B5E77', asiento='#2A2A5A', asiento2='#D8343A'),
+    'ouigo': _c(caja='#EFEEEB', techo='#C4C6C6', faldon='#4A4D51', puerta='#B8285C', acento='#B8285C', rosa='#B8285C',
+                azul='#1F9CC6', rejilla='#A9A8A2', mascara='#2C3036', texto='#FFFFFF', texto2='#1F8FBC',
+                marco_puerta='#E3E2DE', asiento='#2A2A5A', asiento2='#D8455F'),
+    'mercancias': _c(caja='#EFEEEA', techo='#5F6D79', faldon='#4A4B4E', puerta='#EFEEEA', acento='#7F2A6B', franja='#7F2A6B',
+                     panel='#46474B', filete='#7F2A6B', mascara='#59636D', texto='#7F2A6B', texto2='#8E8F92',
+                     texto_panel='#FFFFFF', marco_puerta='#8B8D90'),
 }
 
 

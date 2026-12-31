@@ -32,9 +32,65 @@
    "titulo": "© OpenStreetMap contributors",
    "url": "https://www.openstreetmap.org/copyright",
    "texto": "ODbL 1.0. Edificios sin dato catastral, alturas en metros, calles, vías, agua, parques, árboles y nombres."
+  },
+  "wikidata": {
+   "titulo": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Property:P2048",
+   "texto": "CC0. Altura publicada de algunas torres y monumentos."
+  },
+  "conjunto": {
+   "titulo": "Maqueta de ciudad",
+   "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "texto": "Los ficheros .bin son una base de datos derivada de OpenStreetMap y de los catastros citados; se ofrecen bajo ODbL 1.0."
   }
  },
  "estaciones": {
+  "02030": {
+   "archivo": "02030.bin",
+   "ciudad": "ant",
+   "nombre": "Antequera AV",
+   "bytes": 5696,
+   "edificios": 49,
+   "vertices": 493,
+   "reales": 6,
+   "realesSuperficie": 3,
+   "fuentes": {
+    "estimada": 46,
+    "osm-plantas": 3
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 50,
+    "sembrados": 302
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 2
+  },
+  "03100": {
+   "archivo": "03100.bin",
+   "ciudad": "jae",
+   "nombre": "Jaén",
+   "bytes": 19335,
+   "edificios": 278,
+   "vertices": 2868,
+   "reales": 21,
+   "realesSuperficie": 13,
+   "fuentes": {
+    "estimada": 219,
+    "osm-plantas": 59
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 202,
+    "sembrados": 2414
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 2
+  },
   "03213": {
    "archivo": "03213.bin",
    "ciudad": "req",
@@ -347,25 +403,26 @@
    "archivo": "15100.bin",
    "ciudad": "leo",
    "nombre": "León",
-   "bytes": 24723,
-   "edificios": 359,
-   "vertices": 5642,
-   "reales": 12,
-   "realesSuperficie": 10,
+   "bytes": 53282,
+   "edificios": 2159,
+   "vertices": 21311,
+   "reales": 98,
+   "realesSuperficie": 97,
    "fuentes": {
-    "estimada": 315,
-    "osm-plantas": 40,
-    "osm-altura": 4
+    "estimada": 45,
+    "osm-altura": 2,
+    "catastro": 2111,
+    "osm-plantas": 1
    },
-   "catastro": 0.0,
+   "catastro": 1.0,
    "arboles": {
     "osm": 395,
-    "sembrados": 2029
+    "sembrados": 2080
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 5
+   "retirados": 9
   },
   "15211": {
    "archivo": "15211.bin",
@@ -410,6 +467,54 @@
    "arboles": {
     "osm": 1197,
     "sembrados": 1050
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "15410": {
+   "archivo": "15410.bin",
+   "ciudad": "gij",
+   "nombre": "Gijón-Sanz Crespo",
+   "bytes": 32187,
+   "edificios": 584,
+   "vertices": 7113,
+   "reales": 58,
+   "realesSuperficie": 46,
+   "fuentes": {
+    "osm-altura": 152,
+    "estimada": 244,
+    "osm-plantas": 188
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 292,
+    "sembrados": 2708
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "16403": {
+   "archivo": "16403.bin",
+   "ciudad": "avl",
+   "nombre": "Avilés",
+   "bytes": 16475,
+   "edificios": 275,
+   "vertices": 3305,
+   "reales": 15,
+   "realesSuperficie": 41,
+   "fuentes": {
+    "estimada": 233,
+    "osm-altura": 40,
+    "osm-plantas": 2
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 201,
+    "sembrados": 1235
    },
    "marco": "plano",
    "osm": "2026-12-31",
@@ -536,6 +641,53 @@
    "nivel": 0,
    "retirados": 10
   },
+  "43019": {
+   "archivo": "43019.bin",
+   "ciudad": "hue",
+   "nombre": "Huelva",
+   "bytes": 16892,
+   "edificios": 199,
+   "vertices": 4144,
+   "reales": 2,
+   "realesSuperficie": 3,
+   "fuentes": {
+    "estimada": 195,
+    "osm-altura": 1,
+    "osm-plantas": 3
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 42,
+    "sembrados": 1443
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 3
+  },
+  "50300": {
+   "archivo": "50300.bin",
+   "ciudad": "lin",
+   "nombre": "Linares-Baeza",
+   "bytes": 13435,
+   "edificios": 17,
+   "vertices": 246,
+   "reales": 6,
+   "realesSuperficie": 1,
+   "fuentes": {
+    "estimada": 16,
+    "osm-plantas": 1
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1,
+    "sembrados": 2999
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
   "50500": {
    "archivo": "50500.bin",
    "ciudad": "cor",
@@ -607,29 +759,54 @@
    "nivel": 0,
    "retirados": 2
   },
-  "51405": {
-   "archivo": "51405.bin",
-   "ciudad": "cad",
-   "nombre": "Cádiz",
-   "bytes": 18476,
-   "edificios": 431,
-   "vertices": 4478,
-   "reales": 44,
-   "realesSuperficie": 35,
+  "51300": {
+   "archivo": "51300.bin",
+   "ciudad": "jer",
+   "nombre": "Jerez de la Frontera",
+   "bytes": 40210,
+   "edificios": 888,
+   "vertices": 14178,
+   "reales": 49,
+   "realesSuperficie": 43,
    "fuentes": {
-    "estimada": 243,
-    "osm-altura": 3,
-    "osm-plantas": 185
+    "estimada": 452,
+    "osm-plantas": 432,
+    "osm-altura": 4
    },
    "catastro": 0.0,
    "arboles": {
-    "osm": 158,
-    "sembrados": 757
+    "osm": 648,
+    "sembrados": 797
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 1
+   "retirados": 8
+  },
+  "51405": {
+   "archivo": "51405.bin",
+   "ciudad": "cad",
+   "nombre": "Cádiz",
+   "bytes": 39478,
+   "edificios": 1571,
+   "vertices": 16530,
+   "reales": 96,
+   "realesSuperficie": 92,
+   "fuentes": {
+    "osm-altura": 3,
+    "catastro": 1500,
+    "estimada": 57,
+    "osm-plantas": 11
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 158,
+    "sembrados": 754
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 14
   },
   "54413": {
    "archivo": "54413.bin",
@@ -654,6 +831,78 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 31
+  },
+  "55007": {
+   "archivo": "55007.bin",
+   "ciudad": "ron",
+   "nombre": "Ronda",
+   "bytes": 47007,
+   "edificios": 1587,
+   "vertices": 20402,
+   "reales": 1,
+   "realesSuperficie": 1,
+   "fuentes": {
+    "estimada": 1575,
+    "osm-plantas": 10,
+    "osm-altura": 2
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 774,
+    "sembrados": 185
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 6
+  },
+  "55020": {
+   "archivo": "55020.bin",
+   "ciudad": "alg",
+   "nombre": "Algeciras",
+   "bytes": 23556,
+   "edificios": 425,
+   "vertices": 5531,
+   "reales": 3,
+   "realesSuperficie": 4,
+   "fuentes": {
+    "osm-plantas": 9,
+    "estimada": 413,
+    "osm-altura": 3
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 240,
+    "sembrados": 1009
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 4
+  },
+  "56312": {
+   "archivo": "56312.bin",
+   "ciudad": "alm",
+   "nombre": "Almería",
+   "bytes": 38080,
+   "edificios": 1231,
+   "vertices": 12284,
+   "reales": 66,
+   "realesSuperficie": 34,
+   "fuentes": {
+    "osm-plantas": 809,
+    "estimada": 420,
+    "osm-altura": 2
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1483,
+    "sembrados": 601
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 9
   },
   "60000": {
    "archivo": "60000.bin",
@@ -823,6 +1072,51 @@
    "nivel": 0,
    "retirados": 1
   },
+  "67200": {
+   "archivo": "67200.bin",
+   "ciudad": "ter",
+   "nombre": "Teruel",
+   "bytes": 27551,
+   "edificios": 847,
+   "vertices": 7729,
+   "reales": 56,
+   "realesSuperficie": 36,
+   "fuentes": {
+    "estimada": 369,
+    "osm-plantas": 478
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 5,
+    "sembrados": 1289
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 4
+  },
+  "70600": {
+   "archivo": "70600.bin",
+   "ciudad": "cal",
+   "nombre": "Calatayud",
+   "bytes": 9532,
+   "edificios": 83,
+   "vertices": 925,
+   "reales": 0,
+   "realesSuperficie": 0,
+   "fuentes": {
+    "estimada": 83
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 128,
+    "sembrados": 1142
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 3
+  },
   "70807": {
    "archivo": "70807.bin",
    "ciudad": "zar",
@@ -894,6 +1188,30 @@
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 2,
+   "retirados": 13
+  },
+  "74200": {
+   "archivo": "74200.bin",
+   "ciudad": "huc",
+   "nombre": "Huesca",
+   "bytes": 67119,
+   "edificios": 2548,
+   "vertices": 26989,
+   "reales": 96,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "osm-altura": 110,
+    "osm-plantas": 2336,
+    "estimada": 102
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 2740,
+    "sembrados": 260
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
    "retirados": 13
   },
   "78400": {

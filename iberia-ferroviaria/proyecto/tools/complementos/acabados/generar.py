@@ -15,9 +15,9 @@ import sys, json, math
 from pathlib import Path
 import numpy as np
 from numpy.fft import rfft2, irfft2, fftfreq, rfftfreq
-from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
+from scipy.ndimage import map_coordinates, gaussian_filter, maximum_filter, minimum_filter
 from scipy.spatial import cKDTree
-from PIL import Image
+from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parents[3] / 'dist/complementos/acabados'
 SALIDA = RAIZ / 'texturas'
@@ -118,28 +118,54 @@ def terrazo():
     orm = np.stack([1 - .4 * np.clip(por, 0, 1), rug, (ident >= 0) * 1.0], -1)
     guardar('terrazo', col, None, orm, qc=74, qo=60)
 
+def fracturas(n, semilla, cuantas, largo, ancho, rumbo, abre=.35, ramas=2, finas=0, quiebro=.16):
+    """Red de grietas selladas: trazos quebrados con rumbo dominante, que se afinan hacia las puntas y se
+    ramifican en ángulo. largo y ancho en fracción de la pieza y píxeles; se dibuja envuelto en los bordes."""
+    g = np.random.default_rng(semilla); K = 2; im = Image.new('L', (n * K, n * K)); d = ImageDraw.Draw(im)
+    def trazo(x, y, ang, lon, w, prof):
+        m = max(5, int(lon / 13)); xs, ys, ws = [x], [y], []
+        a = ang
+        for i in range(m):
+            if g.uniform() < .22: a = ang + g.normal(0, quiebro * 2.2)                       # salto de rumbo
+            a += g.normal(0, quiebro * .45); q = lon / m
+            xs.append(xs[-1] + np.cos(a) * q); ys.append(ys[-1] + np.sin(a) * q)
+        t = np.linspace(0, 1, m + 1); perfil = np.sin(np.pi * np.clip(t * .92 + .04, 0, 1)) ** .6
+        lente = np.interp(t, np.linspace(0, 1, 7), g.gamma(1.5, .62, 7)); ws = np.maximum(.25, w * perfil * (.25 + lente))
+        xs = np.array(xs); ys = np.array(ys)
+        nx = -np.gradient(ys); ny = np.gradient(xs); l = np.hypot(nx, ny) + 1e-9; nx /= l; ny /= l
+        j = 1 + g.normal(0, .22, m + 1)
+        P = np.concatenate([np.stack([xs + nx * ws * j, ys + ny * ws * j], -1), np.stack([xs - nx * ws, ys - ny * ws], -1)[::-1]]) * K
+        for ox in (-1, 0, 1):
+            for oy in (-1, 0, 1):
+                Q = P + np.array([ox, oy]) * n * K
+                if Q[:, 0].max() > 0 and Q[:, 1].max() > 0 and Q[:, 0].min() < n * K and Q[:, 1].min() < n * K:
+                    d.polygon([tuple(p) for p in Q], fill=int(np.clip(150 + 70 * min(w, 1.6), 0, 255)))
+        if prof > 0:
+            for _ in range(g.poisson(ramas)):
+                i = int(g.integers(1, m)); trazo(xs[i], ys[i], ang + g.choice([-1, 1]) * g.uniform(.35, 1.15), lon * g.uniform(.18, .5), ws[i] * g.uniform(.35, .75), prof - 1)
+    for _ in range(cuantas):
+        trazo(*g.uniform(0, n, 2), rumbo + g.normal(0, abre), n * g.uniform(*largo), g.gamma(1.4, ancho / 1.4), 2)
+    for _ in range(finas):
+        trazo(*g.uniform(0, n, 2), rumbo + g.normal(0, 1.1), n * g.uniform(.02, .10), g.uniform(.25, .6), 0)
+    return np.asarray(im.resize((n, n), Image.BOX), float) / 255
+
 def rojo():
-    # Mármol rojo tipo Alicante: pasta granate, rodales grises y rosados, red de calcita blanca. Pieza de 2,4 m.
-    n, L = 1024, 2.4; g = np.random.default_rng(151); yy, xx = np.mgrid[0:n, 0:n]
-    wx = 26 * ruido(n, 151, 1, 14, 1.4) + 6 * ruido(n, 152, 10, 90, 1.1); wy = 26 * ruido(n, 153, 1, 14, 1.4) + 6 * ruido(n, 154, 10, 90, 1.1)
-    def celdas(N, sem):
-        gg = np.random.default_rng(sem); pt = gg.uniform(0, n, (N, 2)); q = np.stack([((xx + wx) % n).ravel(), ((yy + wy) % n).ravel()], -1)
-        d, i = cKDTree(pt, boxsize=n).query(q, k=2, workers=2); return (d[:, 1] - d[:, 0]).reshape(n, n), i[:, 0].reshape(n, n)
-    b1, i1 = celdas(150, 155); b2, i2 = celdas(900, 156)
-    nube = ruido(n, 157, 2, 40, 1.3); fino = ruido(n, 158, 60, 450, .7)
-    pal = np.stack([hexa(s) for s in ['5e3a33', '6d463d', '50312d', '7a564c', '66504b', '86685e', '583630']])
-    t = pal[g.choice(7, 150, p=[.25, .2, .17, .12, .1, .06, .1])]; col = t[i1] * .62 + pal[g.integers(0, 7, 900)][i2] * .38
-    col = np.stack([suave(col[..., c], 1.6) for c in range(3)], -1)
-    col *= (1 + .15 * nube + .07 * fino)[..., None]
-    gris = paso(.8, 2.2, ruido(n, 159, 1, 18, 1.2)); col += (hexa('8f857d') - col) * (.45 * gris)[..., None]
-    def vena(campo, ancho, mascara): return np.exp(-(campo / ancho) ** 2) * mascara
-    m1 = paso(.2, 1.5, ruido(n, 160, 2, 16, 1)); m2 = paso(.3, 1.6, ruido(n, 161, 3, 30, 1))
-    r1 = np.abs(ruido(n, 162, 1, 200, 1.75)); r2 = np.abs(ruido(n, 163, 2, 260, 1.55, ax=.6))
-    v = np.maximum.reduce([vena(b1, 1.9, m1), .75 * vena(b2, 1.1, m2 * m1), vena(r1, .020, paso(.1, 1.3, ruido(n, 164, 2, 12, 1))), .8 * vena(r2, .026, m2)])
-    v *= np.clip(.75 + .35 * ruido(n, 165, 20, 200, .6), 0, 1)
-    col += (hexa('e6ddd2') - col) * (.86 * v)[..., None]
-    halo = suave(v, 5); col += (hexa('9c7a6c') - col) * (.35 * np.clip(halo, 0, 1))[..., None]
-    guardar('rojo', col, None, np.stack([np.ones((n, n)), .5 + .06 * fino + .10 * v + .04 * nube, v], -1), qc=80, qo=60)
+    # Mármol rojo del vestíbulo de Sants: pasta granate casi lisa, nubes grises y red de calcita blanca muy nítida.
+    # Pieza de 2,4 m. Las vetas se dibujan por distancia, para que tengan canto y no parezcan humo.
+    n, L = 1536, 2.4
+    def giro(z, k): return np.roll(z, k, (0, 1))
+    nube = ruido(n, 157, 1, 30, 1.5); grumo = ruido(n, 158, 10, 160, 1.1); fino = ruido(n, 159, 120, 700, .5)
+    base = hexa('5d372e')[None, None]; oscuro = hexa('402622')[None, None]; claro = hexa('7c5147')[None, None]; gris = hexa('7f736a')[None, None]
+    col = base + (oscuro - base) * paso(.1, 1.9, nube)[..., None] * .8 + (claro - base) * paso(.2, 2.1, -nube)[..., None] * .8
+    col = col * (1 + .10 * grumo + .045 * fino)[..., None]
+    g1 = paso(1.0, 2.1, ruido(n, 160, 1, 14, 1.3) + .25 * grumo); col += (gris - col) * (.55 * g1)[..., None]
+    v = np.maximum(fracturas(n, 161, 46, (.12, .62), 1.5, .62, finas=230), .85 * fracturas(n, 162, 26, (.08, .34), .9, 2.25, abre=.5, finas=120))
+    ox, oy = (3.5 * ruido(n, 163 + k, 8, 160, 1.2) for k in (0, 1)); yy, xx = np.mgrid[0:n, 0:n]        # canto irregular
+    v = map_coordinates(v, [yy + oy, xx + ox], order=1, mode='grid-wrap')
+    v *= np.clip(.78 + .3 * ruido(n, 169, 20, 260, .7), .15, 1)
+    halo = suave(v, 7); col += (hexa('8d6a5e') - col) * (.55 * np.clip(halo * 1.6, 0, 1))[..., None]
+    col += (hexa('ece4d9') - col) * (.90 * v)[..., None]
+    guardar('rojo', col, None, np.stack([np.ones((n, n)), np.clip(.45 + .05 * grumo + .14 * v + .05 * nube, 0, 1), v], -1), qc=76, qo=60)
 
 def granito():
     n, L = 1024, 1.2; g = np.random.default_rng(21); N = 78000
@@ -162,11 +188,10 @@ def caliza():
     # Caliza crema de grano fino: vale apomazada (zócalos, peldaños) y pulida (suelos de mármol crema). Pieza de 1,6 m.
     n, L = 1024, 1.6; g = np.random.default_rng(31)
     b = ruido(n, 31, 1, 40, 1.1, ax=.7); f = ruido(n, 32, 40, 480, .5)
-    base = hexa('dccdb2')[None, None]; frio = hexa('cfc3ac')[None, None]; ocre = hexa('a98254')[None, None]
+    base = hexa('ddd2bf')[None, None]; frio = hexa('cec5b5')[None, None]; ocre = hexa('a88a68')[None, None]
     col = frio + (base - frio) * paso(-1.8, 1.6, b)[..., None]
-    r = np.abs(ruido(n, 33, 1, 260, 1.7, ax=.7)); r2 = np.abs(ruido(n, 38, 3, 300, 1.45))
-    v = np.exp(-(r / .016) ** 2) * paso(.1, 1.4, ruido(n, 34, 2, 12, 1)); v2 = np.exp(-(r2 / .02) ** 2) * paso(.5, 1.7, ruido(n, 39, 2, 20, 1))
-    col += (ocre - col) * (.42 * v + .20 * suave(v, 3))[..., None]; col += (hexa('efe6d4') - col) * (.45 * v2)[..., None]
+    v = fracturas(n, 33, 16, (.10, .55), .55, .45, abre=.5, finas=60, quiebro=.22); v2 = fracturas(n, 38, 14, (.10, .4), .8, .9, abre=.6, finas=70)
+    col += (ocre - col) * (.55 * v + .30 * suave(v, 4))[..., None]; col += (hexa('efe6d4') - col) * (.6 * v2)[..., None]
     ident, borde, k = poligonos(n, L, [(.006, .015), (.0025, .006)], [.03, .07], 35, caras=(6, 11))   # fósiles
     t = g.uniform(.86, 1.12, k); col *= np.where(ident >= 0, 1 + (t[np.maximum(ident, 0)] - 1) * paso(0, 2.5, borde), 1)[..., None]
     col *= (1 + .045 * f)[..., None]
@@ -179,9 +204,9 @@ def hormigon():
     n, L = 1024, 2.4; g = np.random.default_rng(41); pxm = n / L
     nube = ruido(n, 41, 1, 24, 1.5); nube2 = ruido(n, 42, 4, 90, 1.1); fino = ruido(n, 43, 150, 500, .2)
     chorro = ruido(n, 44, 1, 200, 1.0, ay=9) * paso(-.6, 1.4, ruido(n, 45, 1, 6, 1))
-    base = hexa('b4b0a8')[None, None]
+    base = hexa('b3b1ac')[None, None]
     col = base * (1 + .075 * nube + .05 * nube2 + .035 * fino - .045 * np.clip(chorro, 0, 3))[..., None]
-    calido = hexa('b9ab94')[None, None]; col += (calido - col) * (.12 * paso(.4, 2.2, ruido(n, 46, 1, 10, 1.4)))[..., None]
+    calido = hexa('b8ad9c')[None, None]; col += (calido - col) * (.12 * paso(.4, 2.2, ruido(n, 46, 1, 10, 1.4)))[..., None]
     h = .0005 * nube + .00012 * fino + .00025 * nube2; poro = np.zeros((n, n))
     N = 2600; zona = ruido(n, 47, 1, 8, 1)                                    # coqueras, agrupadas en rodales
     for _ in range(N * 3):

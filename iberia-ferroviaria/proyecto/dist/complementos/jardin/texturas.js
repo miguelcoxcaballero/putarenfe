@@ -85,8 +85,8 @@ const LOSA={
   corteza(u,v){
     const n1=nube(u*5,v*3),x=u*7+1.1*(n1-.5),gr=dist(x),y=v*3.4+floor(x)*.37+.5*(ruido(u*9,v*6)-.5),h=dist(y);
     const placa=suave(.03,.18,gr)*suave(.015,.09,h),f=ruido(u*60,v*40),m=nube(u*9+4,v*9);
-    const t=.30+.36*placa+.16*(m-.5)+.12*(f-.5);
-    return [t*1.10,t*.93,t*.79,.2+.55*placa+.14*f+.1*m,.94,0];
+    const t=.44+.26*placa+.16*(m-.5)+.12*(f-.5);
+    return [t*1.04,t*.96,t*.86,.2+.55*placa+.14*f+.1*m,.94,0];
   },
   camuflaje(u,v){                                        // plátano de sombra: placas que se desprenden
     const a=nube(u*4+1,v*5),b=nube(u*5+13,v*6+4),c=nube(u*11,v*13);
@@ -134,14 +134,16 @@ const TAU2=PI*2;
 function ramillete(tipo,n){
   const nuevo=()=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
   const A=nuevo(),B=nuevo(),C=nuevo(),a=A.getContext('2d',{willReadFrequently:true}),b=B.getContext('2d',{willReadFrequently:true}),h=C.getContext('2d',{willReadFrequently:true});
-  const r=seeded('ramillete'+tipo),fondo={ramaHoja:'#8f9880',ramaAguja:'#8b9680',ramaEscama:'#87917e',ramaMenuda:'#8f9a80'}[tipo]||'#8f9880';
+  const r=seeded('ramillete'+tipo),fondo={ramaHoja:'#8f9880',ramaAguja:'#8b9680',ramaEscama:'#87917e',ramaMenuda:'#8f9a80',ramaDesnuda:'#857b6c'}[tipo]||'#8f9880';
   a.fillStyle=fondo;a.fillRect(0,0,n,n);b.fillStyle='#000';b.fillRect(0,0,n,n);h.fillStyle='#777';h.fillRect(0,0,n,n);
   for(const g of [a,b,h]){g.scale(n,n);g.lineCap='round'}
   const gris=v=>{const k=Math.round(255*lim(v));return 'rgb('+k+','+k+','+k+')'};
   const lamina=(x,y,an,l,w,t,dentada)=>{
     const forma=g=>{
       g.beginPath();g.moveTo(0,0);
-      if(dentada){const p=[[.16,.5],[.30,.36],[.42,.86],[.55,.46],[.72,.62],[.76,.26],[1,0]];
+      if(dentada==='palma'){const p=[[-.02,.20],[-.10,.52],[.10,.62],[.10,1.02],[.30,.80],[.46,1.0],[.50,.66],[.58,.36],[.74,.40],[.80,.20],[1,0]];
+        for(const [q,s] of p)g.lineTo(l*q,w*s*.5);for(const [q,s] of [...p].reverse().slice(1))g.lineTo(l*q,-w*s*.5)}
+      else if(dentada){const p=[[.16,.5],[.30,.36],[.42,.86],[.55,.46],[.72,.62],[.76,.26],[1,0]];
         for(const [q,s] of p)g.lineTo(l*q,w*s*.5);for(const [q,s] of [...p].reverse().slice(1))g.lineTo(l*q,-w*s*.5)}
       else{g.bezierCurveTo(l*.22,w*.62,l*.7,w*.6,l,0);g.bezierCurveTo(l*.7,-w*.6,l*.22,-w*.62,0,0)}
       g.closePath();
@@ -160,26 +162,33 @@ function ramillete(tipo,n){
   const linea=(x0,y0,x1,y1,w,t)=>{
     for(const [g,c] of [[a,'rgb('+[.62*t,.55*t,.42*t].map(z=>Math.round(z*255)).join()+')'],[b,'#fff'],[h,gris(.7*t)]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}
   };
-  if(!/Aguja|Escama/.test(tipo)){
-    const menuda=tipo==='ramaMenuda',fino=tipo==='ramaFicus',naranjo=tipo==='ramaNaranjo',N=menuda?86:fino?74:naranjo?58:tipo==='ramaTilo'?52:40;
+  if(tipo==='ramaDesnuda'){                              // ramillas de invierno, con algún fruto colgado
+    const parte=(x,y,an,l,w,n)=>{
+      const X=x+l*cos(an),Y=y+l*sin(an);linea(x,y,X,Y,w,.72+.2*r());
+      if(n<=0||X<.03||X>.97||Y<.03||Y>.97)return;
+      for(let k=0;k<(n>3?3:2);k++)parte(x+(X-x)*(k?.62+.3*r():1),y+(Y-y)*(k?.62+.3*r():1),an+(k?(r()<.5?-1:1)*(.35+.5*r()):(r()-.5)*.5),l*(.62+.22*r()),w*.68,n-1);
+    };
+    for(let k=0;k<5;k++)parte(.5,.5,k*TAU2/5+r()*.5,.17,.018,5);
+  }else if(!/Aguja|Escama/.test(tipo)){
+    const menuda=tipo==='ramaMenuda',fino=tipo==='ramaFicus',naranjo=tipo==='ramaNaranjo',palma=tipo==='ramaPlatano',tilo=tipo==='ramaTilo',N=palma?120:menuda?110:tilo?125:fino?74:naranjo?96:40;
     for(let k=0;k<6;k++){const an=k*TAU2/6+r();linea(.5,.5,.5+.36*cos(an),.5+.36*sin(an),.011,.8)}
     for(let k=0;k<N;k++){
-      const f=k/N,an=k*2.39996+r()*.7,d=(menuda?.42:fino?.39:.35)*sqrt(1-f*.96),l=(menuda?.115:fino?.15:naranjo?.17:tipo==='ramaTilo'?.17:.215)*(.78+.45*r()),x=.5+d*cos(an),y=.5+d*sin(an);
-      lamina(x-l*.45*cos(an),y-l*.45*sin(an),an+(r()-.5)*1.5,min(l,.49-0*d),l*(fino?.46:naranjo?.52:tipo==='ramaTilo'?.82:.62),.35+.65*f*(.6+.4*r()),tipo==='ramaHoja');
+      const f=k/N,an=k*2.39996+r()*.7,d=(menuda||palma||tilo||naranjo?.425:fino?.39:.35)*sqrt(1-f*.96),l=(palma?.112:menuda?.095:fino?.15:naranjo?.115:tilo?.105:.215)*(.78+.45*r()),x=.5+d*cos(an),y=.5+d*sin(an);
+      lamina(x-l*.45*cos(an),y-l*.45*sin(an),an+(r()-.5)*1.5,min(l,.49-0*d),l*(palma?1.12:fino?.46:naranjo?.50:tilo?.84:.62),.35+.65*f*(.6+.4*r()),palma?'palma':tipo==='ramaHoja');
     }
   }else if(tipo==='ramaAguja'){
-    for(let k=0;k<15;k++){
-      const an0=k*2.39996,d=.27*sqrt(k/15),x=.5+d*cos(an0),y=.5+d*sin(an0);
+    for(let k=0;k<13;k++){
+      const an0=k*2.39996,d=.29*sqrt(k/13),x=.5+d*cos(an0),y=.5+d*sin(an0);
       linea(.5,.5,x,y,.013,.62);
-      for(let j=0;j<46;j++){
-        const an=j/46*TAU2+r()*.12,l=.205*(.7+.4*r()),t=.55+.5*r()*(.5+k/30);
+      for(let j=0;j<34;j++){
+        const an=j/34*TAU2+r()*.2,l=.195*(.6+.5*r()),t=.55+.5*r()*(.5+k/30);
         for(const [g,c] of [[a,'rgb('+[.80*t,.88*t,.66*t].map(z=>Math.round(255*lim(z))).join()+')'],[b,'#fff'],[h,gris(.3+.5*t)]]){
           g.strokeStyle=c;g.lineWidth=.0072;g.beginPath();g.moveTo(x,y);g.lineTo(x+l*cos(an),y+l*sin(an));g.stroke()}
       }
     }
   }else{
-    for(let k=0;k<120;k++){                              // ciprés: penachos de escamas hacia arriba
-      const x=.5+(r()-.5)*.72,y=.94-r()*.72,an=-PI/2+(x-.5)*1.5+(r()-.5)*.8,l=.09+.11*r(),t=.42+.55*r();
+    for(let k=0;k<210;k++){                              // ciprés: penachos de escamas hacia arriba
+      const x=.5+(r()-.5)*.80,y=.95-r()*.76,an=-PI/2+(x-.5)*1.5+(r()-.5)*.8,l=.09+.11*r(),t=.42+.55*r();
       for(let j=0;j<5;j++){const q=j/5,rr=.0165*(1.15-q);
         for(const [g,c] of [[a,'rgb('+[.80*t,.88*t,.70*t].map(z=>Math.round(255*lim(z*(.8+.35*q)))).join()+')'],[b,'#fff'],[h,gris(.3+.5*t)]]){
           g.fillStyle=c;g.beginPath();g.arc(x+l*q*cos(an),y+l*q*sin(an),rr,0,7);g.fill()}}
@@ -217,7 +226,34 @@ function pinta(lado){
       }
     }
   }
-  return hecho={lado,alto,color,brillo,normal:relieve(H,lado,alto,lado/1024*7,t)};
+  return hecho={lado,alto,color,brillo,niveles:reduce(color,lado,alto,t),normal:relieve(H,lado,alto,lado/1024*7,t)};
+}
+// Mipmaps del color con la misma proporción de hoja que el original: sin esto los
+// recortes finos se empastan (o desaparecen) al alejarse.
+const UMBRAL=.45*255;
+function reduce(datos,w,h,t){
+  const niveles=[{data:datos,width:w,height:h}],huecos=[];
+  for(let j=0;j<h/t;j++)for(let i=0;i<w/t;i++){
+    let n=0;for(let y=j*t;y<(j+1)*t;y+=2)for(let x=i*t;x<(i+1)*t;x+=2)if(datos[(y*w+x)*4+3]>=UMBRAL)n++;
+    const c=n/(t*t/4);if(c<.995)huecos.push([i,j,c]);
+  }
+  let a=datos,W=w,H=h,T1=t;
+  while(W>1||H>1){
+    const nw=max(1,W>>1),nh=max(1,H>>1),b=new Uint8Array(nw*nh*4);T1>>=1;
+    for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){
+      const y0=min(H-1,y*2),y1=min(H-1,y*2+1),x0=min(W-1,x*2),x1=min(W-1,x*2+1),p=[(y0*W+x0)*4,(y0*W+x1)*4,(y1*W+x0)*4,(y1*W+x1)*4],q=(y*nw+x)*4;
+      const pesos=p.map(k=>a[k+3]+8),s=pesos[0]+pesos[1]+pesos[2]+pesos[3];
+      for(let c=0;c<3;c++)b[q+c]=(a[p[0]+c]*pesos[0]+a[p[1]+c]*pesos[1]+a[p[2]+c]*pesos[2]+a[p[3]+c]*pesos[3])/s;
+      b[q+3]=(a[p[0]+3]+a[p[1]+3]+a[p[2]+3]+a[p[3]+3])/4;
+    }
+    if(T1>=4)for(const [i,j,c] of huecos){
+      const v=[];for(let y=j*T1;y<(j+1)*T1;y++)for(let x=i*T1;x<(i+1)*T1;x++)v.push(b[(y*nw+x)*4+3]);
+      v.sort((m,n)=>m-n);const k=UMBRAL/max(24,v[min(v.length-1,floor(v.length*(1-c)))]);
+      for(let y=j*T1;y<(j+1)*T1;y++)for(let x=i*T1;x<(i+1)*T1;x++){const q=(y*nw+x)*4+3;b[q]=min(255,b[q]*k)}
+    }
+    niveles.push({data:b,width:nw,height:nh});a=b;W=nw;H=nh;
+  }
+  return niveles;
 }
 function textura(datos,w,h,srgb,repite,ani){
   const t=new T.DataTexture(datos,w,h,T.RGBAFormat,T.UnsignedByteType);
@@ -228,8 +264,9 @@ function textura(datos,w,h,srgb,repite,ani){
   return t;
 }
 export function atlas(lado,ani=4){
-  const d=pinta(lado);
-  return {map:textura(d.color,lado,d.alto,true,false,ani),normalMap:textura(d.normal,lado,d.alto,false,false,ani),
+  const d=pinta(lado),map=textura(d.color,lado,d.alto,true,false,ani);
+  map.mipmaps=d.niveles;map.generateMipmaps=false;
+  return {map,normalMap:textura(d.normal,lado,d.alto,false,false,ani),
     roughnessMap:textura(d.brillo,lado,d.alto,false,false,2)};
 }
 

@@ -1,67 +1,42 @@
 diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
 --- a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
 +++ b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
-@@ -44,7 +44,7 @@
-     if(variant(extra.specialRoof,base,cover,layout,r,options.minute))continue;
-     buildRoof(base,cover,layout,r);
-   }
--  fittings(services,layout,level,traffic,options.minute);
-+  fittings(services,layout,level,traffic,options.minute,extra);
-   const groups={base:base.finish(),cover:cover.finish(),rails:rails.finish(),services:services.finish()};
-   const lighting=floorLighting(layout,level,look,groups);
-   container.add(...Object.values(groups),lighting.target);
-@@ -66,6 +66,10 @@
+@@ -77,18 +77,18 @@
+       .then(city=>{
          if(city?.isObject3D&&!closed){context=city;group.add(city);city.visible=contextOn;look.invalidate()}
-       }).catch(()=>{});
-   }
-+  if(extra.plantarArbolado){
-+    Promise.resolve().then(()=>extra.plantarArbolado({layout,look,y:layout.bottom-1.025}))
-+      .then(trees=>{if(trees?.isObject3D&&!closed){group.add(trees);look.invalidate()}}).catch(()=>{});
+       }).catch(error=>extra.issue?.('ciudad',error));
+-    if(extra.plantarArbolado){
+-      Promise.resolve().then(()=>extra.plantarArbolado({layout,look,y:layout.bottom-1.025}))
+-        .then(layer=>{
+-          if(!layer?.isObject3D||closed)return;
+-          trees=layer;trees.visible=contextOn;group.add(trees);look.invalidate();
+-        }).catch(error=>extra.issue?.('jardin',error));
+-    }
 +  }
++  if(extra.plantarArbolado){
++    Promise.resolve().then(()=>extra.plantarArbolado({layout,look,y:layout.bottom-1.025,date:options.date}))
++      .then(layer=>{
++        if(!layer?.isObject3D||closed)return;
++        trees=layer;group.add(trees);look.invalidate();
++      }).catch(error=>extra.issue?.('jardin',error));
+   }
    return {
-     group,levels,fleet,crowd,table,
+     group,levels,fleet,crowd,table,building:extra.building,
      get city(){return context},
+-    context(show){contextOn=show;if(context)context.visible=show;if(trees)trees.visible=show},
++    context(show){contextOn=show;if(context)context.visible=show},
+     daylight(amount){
+       for(const row of levels)row.lighting.day(amount);
+       extra.building?.daylight(amount);
 diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js b/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
 --- a/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
 +++ b/iberia-ferroviaria/proyecto/dist/estaciones/extensions.js
-@@ -1,10 +1,11 @@
- // Optional local detail packs. A station remains functional without them;
- // no third-party network endpoint is contacted by the renderer.
--const available={estaciones:false,trenes:false,ciudad:false};
-+const available={estaciones:false,trenes:false,ciudad:false,jardin:true};
- const modules={
-   estaciones:()=>import('../complementos/estaciones/index.js'),
-   trenes:()=>import('../complementos/trenes/index.js'),
--  ciudad:()=>import('../complementos/ciudad/index.js')
-+  ciudad:()=>import('../complementos/ciudad/index.js'),
-+  jardin:()=>import('../complementos/jardin/index.js')
- };
- export async function extensions(options={}){
-   const flags={...available,...options.extensions};
-@@ -13,7 +14,8 @@
+@@ -23,7 +23,7 @@
+     if(!flags[key])return null;
+     if(studio&&!['trenes','imagen'].includes(key))return null;
      if(typeof flags[key]==='object')return flags[key];
-     try{return await modules[key]()}catch{return null}
+-    if(key==='jardin'&&layout&&!layout.features.some(f=>f.kind==='garden')&&!flags.ciudad)return null;
++    if(key==='jardin'&&layout&&!layout.features.some(f=>f.kind==='garden')&&!layout.urban)return null;
+     try{return await modules[key]()}catch(error){issue(key,error);return null}
    };
--  const [rooms,trains,city]=await Promise.all([add('estaciones'),add('trenes'),add('ciudad')]);
-+  const [rooms,trains,city,garden]=await Promise.all([add('estaciones'),add('trenes'),add('ciudad'),add('jardin')]);
-   return {specialHall:rooms?.specialHall,specialRoof:rooms?.specialRoof,
--    cargarTren:trains?.cargarTren,crearCiudad:city?.crearCiudad};
-+    cargarTren:trains?.cargarTren,crearCiudad:city?.crearCiudad,
-+    jardinTropical:garden?.tropicalGarden,plantarArbolado:garden?.plantarArbolado};
- }
-diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/interiors.js b/iberia-ferroviaria/proyecto/dist/estaciones/interiors.js
---- a/iberia-ferroviaria/proyecto/dist/estaciones/interiors.js
-+++ b/iberia-ferroviaria/proyecto/dist/estaciones/interiors.js
-@@ -426,10 +426,10 @@
-   });
- }
- 
--export function fittings(b,layout,level,rows,minute) {
-+export function fittings(b,layout,level,rows,minute,extra={}) {
-   const random=seeded(layout.id+level.id);
-   for(const f of level.features){
--    if(f.kind==='garden'){tropicalGarden(b,f);continue}
-+    if(f.kind==='garden'){if(!extra.jardinTropical?.(b,f))tropicalGarden(b,f);continue}
-     const lateral=['retail','cafe','lounge','ticket','wc','info','entry','metro','taxi','bus'].includes(f.kind)&&f.d>f.w*1.377;
-     const w=lateral?f.d:f.w,d=lateral?f.w:f.d;
-     footprint(b,f,()=>b.at(0,0,0,lateral?(f.x<layout.bounds.x?-1:1)*pi*.5:0,()=>{
+   const [rooms,buildings,trains,props,city,garden,people,surfaces,pipeline]=

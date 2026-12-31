@@ -6,6 +6,17 @@
 // En la consola: mira('ao'|'normal'|'reflejo'|'haz'|'claridad'|'color'|'brillo'|null) enseña un pase suelto.
 const q=new URLSearchParams(location.search);
 const base=q.get('base')||'../../../dist/estaciones/';
+if(q.has('sinlienzo')&&globalThis.GPUCanvasContext){
+  // Chromium sin GPU no sabe crear la imagen del lienzo WebGPU y pierde el dispositivo.
+  // Para las pruebas se le da una textura corriente; el resultado se lee con copiaLienzo().
+  const P=GPUCanvasContext.prototype,c=new WeakMap(),conf=P.configure;
+  P.configure=function(o){c.set(this,{...o,tex:null});};
+  P.getCurrentTexture=function(){
+    const o=c.get(this),k=this.canvas;
+    if(!o.tex||o.tex.width!==k.width||o.tex.height!==k.height)o.tex=o.device.createTexture({size:[k.width,k.height],format:o.format,usage:o.usage||17});
+    return o.tex;
+  };
+}
 const {openStation,openTrain}=await import(base+'index.js');
 const ext={estaciones:q.has('ext'),trenes:q.has('trenes'),ciudad:q.has('ciudad'),imagen:q.get('img')!=='0'};
 try{
@@ -30,5 +41,16 @@ window.mira=que=>{
   const pase=new Pase(i.renderer,'mira '+que,n());
   p.revelar=()=>pase.dibuja(null);i.pide(2);v.update({});
 };
-window.copiaLienzo=()=>{const i=v.imagen,c=i.renderer.domElement;i.render(i.rigUltimo);const o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);return o.toDataURL('image/png')};
+// Copia sin pasar por el lienzo: con WebGPU por software la página no llega a componerse.
+window.copiaLienzo=async()=>{
+  const i=v.imagen,p=i.pantalla,r=i.renderer,w=p.w,h=p.h;
+  const rt=new T.RenderTarget(w,h,{type:T.UnsignedByteType,format:T.RGBAFormat,depthBuffer:false});
+  p.revelar(rt);
+  const d=await r.readRenderTargetPixelsAsync(rt,0,0,w,h),o=document.createElement('canvas');o.width=w;o.height=h;
+  const g=o.getContext('2d'),m=g.createImageData(w,h),fila=d.length/h,arriba=r.backend.isWebGPUBackend;
+  for(let y=0;y<h;y++)m.data.set(d.subarray(y*fila,y*fila+w*4),(arriba?y:h-1-y)*w*4);
+  for(let k=3;k<m.data.length;k+=4)m.data[k]=255;
+  g.putImageData(m,0,0);rt.dispose();
+  return o.toDataURL('image/png');
+};
 </script></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Banco de los viajeros</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#cfd6dc;font:13px system-ui}canvas{display:block;width:100vw;height:100vh}#t{position:fixed;left:10px;top:8px;color:#223}</style>
+<canvas id="c"></canvas><div id="t"></div>
+<script type="module">
+// Pasarela de prueba, sin estación: cuerpos, gestos y niveles de detalle.
+//   ?gestos=andar,movil  un gesto por columna   ?cuerpos=joven,madre   ?nivel=0|1|2
+//   ?t=1.3 instante fijo   ?filas=2   ?dist=6&alto=1.5&az=20&fov=35   ?webgpu=1   ?equipo=maleta,mochila
+import * as T from '../../../dist/estaciones/vendor/three.js';
+import {medir,hornear,GESTO,GESTOS} from '../../../dist/complementos/personas/animacion.js';
+import {cargarModelos,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales} from '../../../dist/complementos/personas/malla.js';
+import {Vestuario} from '../../../dist/complementos/personas/reparto.js';
+import {seeded} from '../../../dist/estaciones/layout.js';
+const q=new URLSearchParams(location.search),n=(k,d)=>q.has(k)?+q.get(k):d;
+try{
+  const canvas=document.getElementById('c'),r=new T.WebGPURenderer({canvas,antialias:true,forceWebGL:!q.has('webgpu')});
+  await r.init();r.setSize(innerWidth,innerHeight,false);r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;
+  const s=new T.Scene();s.background=new T.Color(0xcfd6dc);
+  s.add(new T.HemisphereLight(0xffffff,0xb9b2a6,1.7));
+  const sol=new T.DirectionalLight(0xfff1dc,2.4);sol.position.set(4,7,6);sol.castShadow=true;sol.shadow.mapSize.setScalar(2048);
+  Object.assign(sol.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.1,far:30});sol.shadow.bias=-.0004;sol.shadow.normalBias=.02;s.add(sol);
+  const suelo=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshStandardMaterial({color:0xb9b7b0,roughness:.9}));suelo.rotation.x=-Math.PI/2;suelo.receiveShadow=true;s.add(suelo);
+  const m=await cargarModelos(),t0=performance.now(),a=texturaMovimiento(m.cuerpos.length);
+  m.cuerpos.forEach((c,i)=>{c.med=Object.assign(medir(c.juntas,c.fin),{espalda:c.espalda,busto:c.busto,flanco:c.flanco});c.kp=c.med.kp;hornear(c.med,a.d,a.w,i*56)});
+  aMedia(a.d,a.q);a.t.needsUpdate=true;window.horno=performance.now()-t0;window.mov=a;window.modelos=m;
+  const tex=(f,c)=>new T.TextureLoader().loadAsync('../../../dist/complementos/personas/'+f).then(t=>{t.colorSpace=c?T.SRGBColorSpace:'';t.anisotropy=4;return t});
+  const mat=crearMateriales({movimiento:a.t,color:await tex('viajeros-color.webp',1),relieve:await tex('viajeros-relieve.jpg'),detalle:!q.has('liso')});
+  const v=new Vestuario(m,q.get('d')||'2027-01-03'),rnd=seeded(q.get('semilla')||'a'),nivel=n('nivel',0);
+  const cu=(q.get('cuerpos')||m.cuerpos.map(c=>c.nombre).join()).split(','),ge=(q.get('gestos')||'').split(',').filter(Boolean);
+  const N=Math.max(cu.length,ge.length),filas=n('filas',1),porFila=Math.ceil(N/filas),paso=n('paso',.95),eq=(q.get('equipo')||'').split(',');
+  const lotes=[],L=(k,x)=>{const l=new Lote(k,x.niveles[Math.min(nivel,x.niveles.length-1)],mat.cuerpo,true);s.add(l.malla);lotes.push(l);return l};
+  const C=m.cuerpos.map(c=>L(c.nombre,c)),A=Object.fromEntries(m.atrezo.map(c=>[c.nombre,L(c.nombre,c)]));
+  const so=new Lote('s',mallaSombra(),mat.sombra,false);so.malla.renderOrder=2;s.add(so.malla);lotes.push(so);
+  const gente=[...Array(N).keys()].map(i=>{const g=ge[i%ge.length]||'esperar',p=v.persona(rnd,{cuerpo:cu[i%cu.length],sinMaleta:1,sinMochila:1});p.bolso=false;p.marcas=0;
+    p.g=GESTO[g];if(/aleta/.test(g)||eq.includes('maleta'))p.maleta=i%2?'maleta':'maletaG';if(eq.includes('mochila')){p.mochila=true;p.marcas=1}if(eq.includes('bolso')){p.bolso=true;p.marcas=2}
+    p.silla=/rodar/.test(g);p.baston=/baston/.test(g);p.carrito=g==='carrito';
+    p.x=((porFila-1)/2-i%porFila)*paso;p.z=-Math.floor(i/porFila)*1.7;return p});
+  const cam=new T.PerspectiveCamera(n('fov',35),innerWidth/innerHeight,.05,200),az=n('az',18)*Math.PI/180,d=n('dist',porFila*paso*.95+1.6),cy=n('mira',.9);
+  cam.position.set(Math.sin(az)*d,n('alto',1.45),Math.cos(az)*d);cam.lookAt(n('cx',0),cy,0);
+  window.pinta=async t=>{
+    for(const p of gente){
+      const g=p.g,k=g.n,S=g.S*p.zancada,f=n('f',-1)>=0?n('f',0):g.seg?t/g.seg+(q.has('t')?0:p.fase):t*1.2/S;
+      const x=g.una?Math.min(.999,(t/1.35)%1.4)*(k-1):(f-Math.floor(f))*k,j=Math.floor(x);
+      const E={x:p.x,y:0,z:p.z,yaw:n('giro',0)*Math.PI/180,f0:g.fila+j,f1:g.fila+(g.una?Math.min(j+1,k-1):(j+1)%k),m:x-j,v:.995};
+      C[p.i].poner(E,p,p.acento,p.marcas);if(p.maleta)A[p.maleta].poner(E,p,p.tMaleta,0);if(p.mochila)A.mochila.poner(E,p,p.tBolsa,0);if(p.bolso)A.bolso.poner(E,p,p.tBolsa,0);
+      if(p.silla)A.silla.poner(E,p,p.acento,0);if(p.carrito)A.carrito.poner(E,p,p.acento,0);if(p.baston)A.baston.poner(E,p,p.acento,0);if(/movil/.test(g.nombre))A.movil.poner(E,p,p.acento,0);
+      so.poner(E,p,0,0);
+    }
+    for(const l of lotes)l.cerrar();
+    r.render(s,cam);
+  };
+  window.lienzo=()=>canvas.toDataURL('image/png');
+  document.getElementById('t').textContent=(ge.length?ge:cu).join(' · ')+' · nivel '+nivel+' · '+(r.backend.isWebGPUBackend?'WebGPU':'WebGL2');
+  window.motor=r.backend.isWebGPUBackend?'webgpu':'webgl2';
+  await pinta(n('t',.4));window.listo=true;
+  if(!q.has('t')){const b=performance.now();r.setAnimationLoop(()=>pinta((performance.now()-b)/1000))}
+}catch(e){window.fallo=String(e?.stack||e);document.getElementById('t').textContent=window.fallo}
+</script></html>

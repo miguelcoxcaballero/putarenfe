@@ -11,17 +11,17 @@ import {tubo,Malla,geometria,tinta} from './malla.js';
 const {sin,cos,PI,min,max,floor,hypot,sqrt}=Math;
 const rango=(r,a,b)=>a+(b-a)*r();
 const ALTO=.46,GRUESO=.36;                               // murete de granito, a altura de asiento
-const granito=0xb9b2a6,cantera=0xa49c8f,hierro=0x2a3532;
+const granito=0xa3a6a6,cantera=0x84898a,hierro=0x2a3532;
 
 // Murete con las UV en metros, coronación volada y junta en sombra.
 function murete(b,x,z,w,d){
   const g=GRUESO,v=.035,y=ALTO,c=.09;
   const lado=(ax,az,bx,bz,nx,nz)=>{
     const px=nx*g*.5,pz=nz*g*.5,qx=nx*(g*.5+v),qz=nz*(g*.5+v),P=(X,Y,Z)=>[X,Y,Z];
-    b.panel([P(ax+px,0,az+pz),P(bx+px,0,bz+pz),P(bx+px,y-c,bz+pz),P(ax+px,y-c,az+pz)],[0x8d867b,0x8d867b,cantera,cantera],'granite');
-    b.panel([P(ax+px,y-c,az+pz),P(bx+px,y-c,bz+pz),P(bx+qx,y-c,bz+qz),P(ax+qx,y-c,az+qz)],0x6a645b,'granite');
+    b.panel([P(ax+px,0,az+pz),P(bx+px,0,bz+pz),P(bx+px,y-c,bz+pz),P(ax+px,y-c,az+pz)],[0x6b7071,0x6b7071,cantera,cantera],'granite');
+    b.panel([P(ax+px,y-c,az+pz),P(bx+px,y-c,bz+pz),P(bx+qx,y-c,bz+qz),P(ax+qx,y-c,az+qz)],0x4e5253,'granite');
     b.panel([P(ax+qx,y-c,az+qz),P(bx+qx,y-c,bz+qz),P(bx+qx,y-.012,bz+qz),P(ax+qx,y-.012,az+qz)],granito,'granite');
-    b.panel([P(ax+qx,y-.012,az+qz),P(bx+qx,y-.012,bz+qz),P(bx+qx-nx*.014,y,bz+qz-nz*.014),P(ax+qx-nx*.014,y,az+qz-nz*.014)],0xcfc8bb,'granite');
+    b.panel([P(ax+qx,y-.012,az+qz),P(bx+qx,y-.012,bz+qz),P(bx+qx-nx*.014,y,bz+qz-nz*.014),P(ax+qx-nx*.014,y,az+qz-nz*.014)],0xb9bcbb,'granite');
   };
   const X=w*.5,Z=d*.5,e=g*.5+v;
   lado(x-X-e,z+Z,x+X+e,z+Z,0,1);lado(x+X+e,z-Z,x-X-e,z-Z,0,-1);
@@ -156,7 +156,7 @@ function plantacion(campo,b,r,{x,z,w,d,cota,dosel=1,orilla=1,borde}){
   const n=Math.round(area*1.25*k);
   for(let i=0;i<n;i++){
     const p=[x+(r()-.5)*(w-.8),z+(r()-.5)*(d-.8)],v=1+(floor((sin(p[0]*.6)+cos(p[1]*.45)+2)*1.4)%3);
-    pon('tapiz',v,p,{escala:rango(r,.85,1.35),alto:rango(r,.7,1.6),sombra:false,hasta:90});
+    pon('tapiz',v,p,{escala:rango(r,.85,1.35),alto:rango(r,.7,1.6),sombra:false});
   }
 }
 
@@ -202,11 +202,18 @@ function losa(m,r,x,y,z,s){
     m.quad(V(q,g,col),V(e,g,col),V(e,-.12,mus),V(q,-.12,mus));
   }
 }
+// Roca de ribera: canto anguloso con planos marcados y pie húmedo y verdoso.
 function roca(m,r,x,y,z,s){
-  const vi=m.nv,ii=m.i.length,a=6,h=[-.3,.25,.75,1],c=rango(r,.10,.20),f=r()*7,rad=[.95,1.08,.72];let prev=null;
-  for(let k=0;k<3;k++){const fila=[];for(let j=0;j<a;j++){const g=j/a*2*PI+f,q=s*rad[k]*(.82+.36*r()),t=c*(.7+.16*k)*(.92+.16*r());fila.push(m.vertice(x+q*cos(g),y+s*.8*(h[k]+.15*(r()-.5)),z+q*sin(g)*.85,0,0,[t,t*.96,t*.88]))}
-    if(prev)for(let j=0;j<a;j++){const e=(j+1)%a;m.tri(prev[j],fila[j],prev[e]);m.tri(prev[e],fila[j],fila[e])}prev=fila}
-  const t=m.vertice(x,y+s*.86,z,0,0,[c,c*.97,c*.88]);for(let j=0;j<a;j++)m.tri(prev[j],t,prev[(j+1)%a]);
+  const vi=m.nv,ii=m.i.length,a=9,h=[-.35,.12,.55,.86],rad=[1.02,1.12,.94,.52],c=rango(r,.075,.15),k=r(),f=r()*7,cuna=rango(r,-.35,.35),largo=rango(r,.68,.95),golpe=Array.from({length:a},()=>rango(r,.74,1.16));let prev=null;
+  for(let q=0;q<4;q++){
+    const fila=[];
+    for(let j=0;j<a;j++){
+      const g=j/a*2*PI,R=s*rad[q]*golpe[j]*(.93+.14*r()),X=R*cos(g),Z=R*sin(g)*largo,t=c*(.75+.42*q/3)*(.86+.28*r()),v=q<1?.55:q<2?.25:0;
+      fila.push(m.vertice(x+X*cos(f)-Z*sin(f),y+s*.82*(h[q]+cuna*X/s*(q/3)+.10*(r()-.5)),z+X*sin(f)+Z*cos(f),0,0,[t*(1+.08*k)*(1-.35*v),t*(.98-.05*v),t*(.92-.06*k)*(1-.6*v)]));
+    }
+    if(prev)for(let j=0;j<a;j++){const e=(j+1)%a;m.tri(prev[j],fila[j],prev[e]);m.tri(prev[e],fila[j],fila[e])}prev=fila;
+  }
+  const t=m.vertice(x+s*.1,y+s*.76,z,0,0,[c*1.2,c*1.18,c*1.08]);for(let j=0;j<a;j++)m.tri(prev[j],t,prev[(j+1)%a]);
   m.suaviza(vi,ii);
 }
 

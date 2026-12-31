@@ -285,15 +285,13 @@ def wikidata():
             t = e.get('tags') or {}; q = t.get('wikidata', '')
             if re.fullmatch(r'Q\d+', q) and (t.get('building') or t.get('historic') or t.get('man_made') or t.get('tourism') or t.get('amenity') == 'place_of_worship'): Q.add(q)
     L = sorted(Q - set(V)); print(len(Q), 'enlaces,', len(L), 'por pedir', flush=True)
-    for i in range(0, len(L), 50):
-        u = 'https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode(dict(action='wbgetentities', ids='|'.join(L[i:i + 50]), props='claims', format='json'))
-        E = json.loads(pedir(u, espera=8))['entities']
-        for q in L[i:i + 50]:
-            V[q] = None
-            for c in E.get(q, {}).get('claims', {}).get('P2048', []):
-                v = c['mainsnak'].get('datavalue', {}).get('value', {})
-                if v.get('unit', '').endswith('Q11573'): V[q] = max(V[q] or 0, float(v['amount']))
-        f.write_text(json.dumps(V)); time.sleep(2)
+    for i in range(0, len(L), 600):      # una consulta SPARQL por tanda
+        q = 'SELECT ?e ?h WHERE { VALUES ?e {' + ' '.join('wd:' + x for x in L[i:i + 600]) + '} ?e p:P2048/psn:P2048/wikibase:quantityAmount ?h }'
+        r = json.loads(pedir('https://query.wikidata.org/sparql', urllib.parse.urlencode({'query': q, 'format': 'json'}).encode(), espera=15, cabeceras={'Accept': 'application/sparql-results+json'}))
+        V.update(dict.fromkeys(L[i:i + 600]))
+        for f_ in r['results']['bindings']:
+            k = f_['e']['value'].rsplit('/', 1)[1]; V[k] = max(V[k] or 0, float(f_['h']['value']))
+        f.write_text(json.dumps(V)); time.sleep(5)
     A = {q: v for q, v in sorted(V.items()) if v and 5 < v < 330}
     (AQUI / 'alturas.json').write_text(json.dumps({'fuente': 'Wikidata, propiedad P2048 (altura), CC0', 'metros': A}, ensure_ascii=False, indent=0) + '\n'); print(len(A), 'alturas publicadas')
 

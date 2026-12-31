@@ -6,6 +6,7 @@ cadencias salen de las puertas y ventanas de cada vehículo.
 """
 import math
 
+import pictogramas as P
 import rotulos as R
 from trazos import (skia, tray, arco, circulo, rect, rect4, contorno, une, resta, corta, mezcla,
                     color, relleno)
@@ -132,7 +133,7 @@ def _linea(L, v, g, n_cab, n_coche, col, centro=None, aire=.17, defecto='circulo
 
 def bandas_ventana(L, v, col='#0B0D11', continuo=False, margen=.03, radio=.10):
     """Banda negra que une las ventanas."""
-    if v.a('banda', True) is False:
+    if v.a('banda', v.v.get('banda_pintada') is not False) is False:
         return
     for g in v.grupos_ventanas(L.lado):
         if g['n'] < 2 and not v.a('banda_sola'):
@@ -314,7 +315,9 @@ def mascara(L, v, col, tipo):
                  ('C', zb + d * 1.6, yb - .16, zb + d * 1.7, yb, zb + d * 1.7, yb + 3), ('Z',))
     else:
         # frontera casi paralela a la silueta: del pie de la luna a la cornisa
-        a, b = max(0, za - .50), min(v.zc + 2, zb + 1.28)
+        a, b = max(0, za - v.a('d_mascara', .42)), zb + 1.28
+        while v.silueta(b) < v.yt + .12 and b < v.zc + 1:
+            b += .05                                    # hasta donde el techo ya asoma sobre la cornisa
         ya = v.silueta(a) - .02
         p = tray(('M', a, ya + 3), ('L', a, ya), ('C', a + 1.1, ya + .06, b - 1.0, v.yt - .42, b, v.yt),
                  ('L', b, 9), ('Z',))
@@ -322,14 +325,21 @@ def mascara(L, v, col, tipo):
 
 
 def _z_emblema_morro(v, d=.36):
-    """Sitio del emblema del morro: donde hay chapa bajo la luna."""
+    """Sitio del emblema del morro: chapa libre bajo la luna y por delante de las ventanas."""
     p = v.a('emblema_morro')
     if p:
         return p
-    pc = v.puerta_cabina()
-    z = min(v.zc * .38, 3.0) if v.zc > 3 else v.zc * .5
-    y = (v.silueta(z) + v.yf) / 2 - .08
-    return z, max(v.yf + d * .7, min(y, v.yv0 + .25))
+    z = v.zc * .18 if v.familia == 'ave' else min(v.zc * .38, 3.0) if v.zc > 3 else v.zc * .5
+    r = d / 2 + .07
+    pega = lambda z, y: any(w['z0'] - r < z < w['z1'] + r and w['y0'] - r < y < w['y1'] + r for w in v.ventanas) or any(
+        q['z0'] - r < z < q['z1'] + r for q in v.puertas)
+    alto = lambda z: max(v.yf + d * .7, min((v.silueta(z) + v.yf) / 2 - .02, v.yv0 + .25, v.silueta(z) - d * .85))
+    q = z
+    while q > max(.45, d) and pega(q, alto(q)):
+        q -= .05
+    if pega(q, alto(q)):
+        q = z
+    return q, alto(q)
 
 
 def _hueco(v, z, w):
@@ -708,9 +718,25 @@ def cercanias_fondo(L, v, C):
     puertas(L, v, C['puerta'], C['marco_puerta'], .02, .08, solo=lambda p: not (v.cabina and p['z1'] < v.zc + 1.3))
 
 
+def _pictos_puerta(L, v, C):
+    """Marca roja en lo alto de cada hoja y bicicleta en la puerta de su espacio."""
+    ps = [p for p in v.de_lado(v.puertas, L.lado) if not (v.cabina and p['z1'] < v.zc + 1.3)]
+    for p in ps:
+        n = 2 if p['ancho'] > 1.12 else 1
+        for i in range(n):
+            L.rotulo(R.emblema_cercanias(), p['z'] + (i - (n - 1) / 2) * p['ancho'] / n, p['y1'] - .12, .12, C['caja'])
+    b = v.a('bici', len(ps) // 2 if v.cabina and len(ps) >= 2 else None)
+    if b is not None and b is not False and b < len(ps):
+        p = ps[b]
+        h = p['ancho'] / (2 if p['ancho'] > 1.12 else 1)
+        d = -1 if L.izq else 1                             # la hoja de la izquierda, según se mira
+        L.rotulo({'p': P.bici(), 'ref': 100.0, 'caja': (-50, -50, 50, 50)},
+                 p['z'] + d * (p['ancho'] - h) / 2, p['y0'] + .42, h * 1.05, C['caja'])
+
+
 def _arco_frontal(L, v, C):
     """Arco rojo que enmarca el parabrisas por los lados y muere en los faros."""
-    if v.a('arco', True) is False:
+    if v.a('arco', True) is False or v.silueta(.9) > v.yt - .35:      # en testeros planos va en FRENTE
         return
     z0, z1 = v.a('z_arco', (v.zc * .10, v.zc * .80))
     n = 24
@@ -724,6 +750,7 @@ def _arco_frontal(L, v, C):
 def cercanias_rotular(L, v, C):
     t = C['texto']
     zs, D = v._discos
+    _pictos_puerta(L, v, C)
     dobles = len({round(w['y0'], 1) for w in v.pasaje}) > 1 and max(w['y0'] for w in v.pasaje) - min(
         w['y1'] for w in v.pasaje) > .3
     if dobles:
@@ -743,7 +770,7 @@ def cercanias_rotular(L, v, C):
         return z
     if dobles:
         # entre los dos pisos: «ten fe», «cercanías», marca y galleta, de cola a morro
-        cola = v.pasaje[-1]['z1'] - .5
+        cola = max(w['z1'] for w in v.pasaje if w['y0'] > hi - .05) - .5
         fila = [(R.emblema(), zs[0] + .1, .32), (R.emblema_cercanias(), zs[min(1, len(zs) - 1)], .32),
                 (R.cercanias(), zs[-1] + .1, .15), (R.ten_fe(), max(cola, zs[-1] + 1.6), .16)]
         for r, z, h in fila[0 if len(zs) > 1 else 1:]:
@@ -778,6 +805,17 @@ FAMILIAS = {
 
 
 # --- testeros ----------------------------------------------------------------------
+
+def frente_fondo(F, v, familia, C):
+    """Arcos rojos a los lados de la luna en los testeros verticales de Cercanías."""
+    if familia != 'cercanias' or v.a('arco', True) is False or v.silueta(.9) <= v.yt - .35:
+        return
+    s = v.W / 2 / 1.47
+    y0, y1 = v.a('y_luna0', v.yf + 1.05), v.yt + .5
+    for d in (-1, 1):
+        F.dibuja(tray(('M', d * 1.02 * s, y1), ('C', d * 1.16 * s, y1 - .6, d * 1.18 * s, y0 + .5, d * 1.04 * s, y0 - .12),
+                      ('C', d * 1.34 * s, y0 + .3, d * 1.38 * s, y1 - .6, d * 1.24 * s, y1), ('Z',)), C['caja'])
+
 
 def frente_rotular(F, v, familia, C):
     """Lo que se lee de cara. F es un lienzo (x, y). La galleta va sola, sin nombre."""

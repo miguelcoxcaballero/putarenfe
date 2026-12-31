@@ -24,7 +24,7 @@ import detalles                                                    # noqa: E402
 import nuevas                                                      # noqa: E402
 from atlas import Atlas, PALETA, ANCHO                             # noqa: E402
 from colores import paleta                                         # noqa: E402
-from lienzo import Costado, Frente, Techo                          # noqa: E402
+from lienzo import Costado, Frente, Techo, _Zona                          # noqa: E402
 from trazos import rgb                                             # noqa: E402
 from vehiculo import Vehiculo                                      # noqa: E402
 
@@ -56,7 +56,7 @@ def _ajustes(aj, vid):
 
 
 def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, detalle=True, serie=None,
-           unidad=None, posiciones=None):
+           unidad=None, posiciones='auto'):
     """Pinta la lámina completa de un tren.
 
     entrada     ficha.json (ruta o dict), lista de vehículos o un vehículo
@@ -66,10 +66,18 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
     ajustes     {'*': {...}, '<id de vehículo>': {...}}: véase LEEME.md
     k           escala de la imagen (1 = la que se publica; 2 para revisar)
     suciedad    0 = recién pintado; 0,3 = uso normal; 1 = sin lavar
-    posiciones  {(id, 'techo'|'frente'): matriz (alto, ancho, 3) con (x, y, z)}: mapa
-                exacto del modelo (posiciones.py); sin él se estima la forma del morro
+    posiciones  mapa exacto del morro (posiciones.py). 'auto' lo saca de `cerca.malla` si está
+                junto a la ficha; None estima la forma con la silueta
     """
     ficha, lista = _normaliza(entrada)
+    if posiciones == 'auto':
+        posiciones = None
+        if isinstance(entrada, str) and any(q.get('cabina') for q in lista):
+            try:
+                from posiciones import del_modelo
+                posiciones = del_modelo(entrada)
+            except Exception as e:                       # malla a medio escribir o de otra versión
+                print('libreas: sin mapa del modelo (%s); se estima el morro' % e, file=sys.stderr)
     if epoca not in EPOCAS:
         raise ValueError('época: %s' % (EPOCAS,))
     mod = nuevas if epoca == 'nueva' and familia in nuevas.FAMILIAS else antiguas
@@ -92,7 +100,7 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
         x, y, w, h = [int(q * k) for q in rc]
         im[y:y + h, x:x + w] = a
 
-    remolques = 0
+    remolques, capo = 0, None
     for dato in lista:
         orden = remolques if not dato.get('cabina') else 0
         remolques += 0 if dato.get('cabina') else 1
@@ -101,6 +109,7 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
         C = dict(C0)
         C.update(v.a('colores') or {})
         base = None
+        v.chapa = {z: (posiciones or {}).get((v.id, z, 'chapa')) for z in ('techo', 'frente')}
         for lado in LADOS:
             rc = atlas.rect_costado(v.id, lado)
             L = Costado(v, lado, rc[2] * k, rc[3] * k, s)
@@ -133,6 +142,9 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
         if v.cabina:
             _techo_morro(T, v, base, k * s, (posiciones or {}).get((v.id, 'techo')))
             v.capo_en_techo = _capo(T, None, v, mod.capo(v, familia, C)) if hasattr(mod, 'capo') else False
+            if capo is None and hasattr(mod, 'capo'):
+                capo = _calcomania(v, (getattr(mod, 'calcomania', None) or mod.capo)(v, familia, C), C, s)
+                capo = np.repeat(np.repeat(capo, k, 0), k, 1)
         if hasattr(mod, 'techo'):
             mod.techo(T, v, familia, C)
         if v.a('extra_techo'):
@@ -155,6 +167,9 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
         n = PALETA[i] if i < len(PALETA) else 'caja'
         x, y, w, h = [int(q * k) for q in atlas.rect_paleta(i)]
         im[y:y + h, x:x + w] = rgb(C0.get(n, C0['caja']))
+    if capo is not None:                                             # filas 4 a 7: rótulo del capó, suelto
+        x, y, w, h = [int(q * k) for q in atlas.rect_paleta(32)]
+        im[y:y + 256 * k, x:x + 512 * k] = capo
     return Image.fromarray(np.clip(im + .5, 0, 255).astype(np.uint8), 'RGB')
 
 
@@ -222,7 +237,8 @@ def _capo(T, F, v, lista):
 
     El contrato lleva a TECHO las caras a menos de 35° de la horizontal y a FRENTE
     las que miran adelante (más de 53°). Entre medias el centro del capó cae en
-    COSTADO, donde no se puede rotular: se busca el z más cercano que sirva.
+    COSTADO, donde no se puede rotular: se busca el sitio más cercano que sirva. Con el
+    mapa del modelo se comprueba que haya chapa bajo todo el rótulo.
     Devuelve True si el rótulo ha quedado en una zona válida.
     """
     import math
@@ -231,13 +247,38 @@ def _capo(T, F, v, lista):
     pb = v.v.get('parabrisas') or {}
     fin = pb.get('z0') or v.zc * .3
     ang = lambda z: math.degrees(math.atan2(v.silueta(z + .12) - v.silueta(z - .12), .24))
-    libre = [z / 50 for z in range(8, max(9, int(fin * 50))) if ang(z / 50) < 33]
+    total = sum(q[2] for q in lista) * 1.15
+    ancho = max((q[0]['caja'][2] - q[0]['caja'][0]) * q[2] / q[0]['ref'] for q in lista)
+
+    def cabe(z):
+        """¿Hay chapa de TECHO o de FRENTE bajo el rótulo puesto en z?"""
+        a = math.radians(max(0, ang(z)))
+        r = False
+        for zona, e, c0, c1 in (('techo', 64, z - total * .5 * math.cos(a) - .02, z + total * .5 * math.cos(a) + .02),
+                                ('frente', 128, None, None)):
+            m = v.chapa.get(zona)
+            if m is None:
+                continue
+            i0, i1 = [int((2 + s * (ancho / 2 + .02)) * e) for s in (-1, 1)]
+            if zona == 'techo':
+                b = m[i0:i1, max(0, int(c0 * e)):int(c1 * e) + 1]
+            else:
+                y, h = v.silueta(z), total * .5 * math.sin(a) + .02
+                b = m[max(0, int((4.30 - y - h) * e)):int((4.30 - y + h) * e) + 1, i0:i1]
+            r = r or (b.size > 0 and b.mean() > .985)
+        return r
+
+    zs = [z / 50 for z in range(8, max(9, int((fin + .3) * 50)))]
+    if any(m is not None for m in v.chapa.values()):
+        libre = [z for z in zs if cabe(z)]
+    else:
+        libre = [z for z in zs if ang(z) < 33 and z < fin]
     z0 = lista[0][1]
     if z0 is None:
         if not libre:
             return False
-        z0 = min(libre, key=lambda z: abs(z - (fin * .62)))
-    z = z0
+        z0 = min(libre, key=lambda z: abs(z - (fin - .62)))
+    z = z0 + (total / 2 - lista[0][2] * .575 if len(lista) > 1 else 0)
     for r, _, alto, col in lista:
         a = math.radians(max(0, ang(z)))
         if T is not None:
@@ -246,6 +287,27 @@ def _capo(T, F, v, lista):
             F.rotulo(r, 0, v.silueta(z), alto, col, aplasta=max(.05, math.sin(a)))
         z -= alto * 1.15 * math.cos(a)
     return True
+
+
+def _calcomania(v, lista, C, s):
+    """Rótulo del capó, de frente y sin deformar, para la zona libre de la paleta.
+
+    Sirve cuando el capó tiene entre 35° y 53° y el contrato no le da sitio: el modelo
+    lo lleva en un parche (parche.py). Mide siempre 448 px de ancho o 224 de alto.
+    """
+    Z = _Zona(512, 256, s)
+    Z.llena(C.get('capo', C['caja']))
+    if not lista:
+        return Z.matriz()
+    an = max((q[0]['caja'][2] - q[0]['caja'][0]) * q[2] / q[0]['ref'] for q in lista)
+    cj = [((q[0]['caja'][3] - q[0]['caja'][1]) * q[2] / q[0]['ref']) for q in lista]
+    aire = .10 * cj[0]
+    e = min(448 / an, 224 / (sum(cj) + aire * (len(cj) - 1))) * s
+    y = 128 * s - (sum(cj) + aire * (len(cj) - 1)) * e / 2
+    for (r, _, alto, col), h in zip(lista, cj):
+        Z._rotulo(r, 256 * s, y + h * e / 2, alto * e / r['ref'], col)
+        y += (h + aire) * e
+    return Z.matriz()
 
 
 def _ajusta(p, h, w):

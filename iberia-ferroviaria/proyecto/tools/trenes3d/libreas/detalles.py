@@ -141,7 +141,7 @@ def inscripciones(L, v, C, serie=None, unidad=None, epoca='nueva', operador='ES-
         p = tray(('M', b['z'] - .035, v.yf + .03), ('L', b['z'] + .035, v.yf + .03), ('L', b['z'], v.yf + .09), ('Z',))
         L.dibuja(p, tt or tinta(L, b['z'], v.yf + .05), .55)
     # número de la unidad en la cabina
-    if v.cabina and (v.numero or unidad) and not (epoca == 'antigua' and familia in ('avlo', 'cercanias', 'rodalies')):
+    if v.cabina and (v.numero or unidad) and not (epoca == 'antigua' and (familia in ('avlo', 'cercanias', 'rodalies', 'lottu', 'mercancias') or v.a('variante') in ('s106', 'locomotora'))):
         s = '%s-%03d' % (serie, int(unidad)) if serie and unidad else str(v.numero)
         viejo = epoca == 'antigua'
         if viejo:                                   # solo el ordinal, como en las fotos

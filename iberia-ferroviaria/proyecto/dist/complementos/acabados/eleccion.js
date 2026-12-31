@@ -1,16 +1,15 @@
 // Qué acabado le toca a cada pieza. El visor llama a los materiales por su nombre genérico
 // («paint», «concrete»…) y les da un color; aquí se decide de qué está hecha de verdad por
 // el lote en que va, el estilo de la sala y ese color. Lo que no figure se queda como está.
-import {generico,suelo} from './recetas.js';
+import {generico,suelo,techo} from './recetas.js';
 
 // Colores de pintura que en la obra real son otra cosa: [receta, tinte].
 const h=t=>['hormigon',t],l=t=>['ladrillo',t],p=t=>['caliza',t],m=t=>['madera',t];
 const PIEZA={
   // structure.js · losas, pilares y techos
-  0xc4bfb4:h(0xf4f1ea),0x9b9ba0:h(0xefeeea),
+  0xc4bfb4:h(0xf4f1ea),
   0xb7ae9d:['pintura',0xefebe2],0xe0dace:['pintura',0xf6f3ec],0xcac1b2:['pintura',0xf2eee6],0xbfb8ab:['pintura',0xf0ece3],   // Sants: pilares lacados
   0xb7b5ac:h(0xf3f1ea),0xc2c0bc:h(0xf5f3ee),
-  0x998876:['techo',0xe9e6de],0xc6beb0:['techo',0xf0ebdf],0xc0beba:['techo',0xeeece6],
   0xb7b3a5:h(0xf0ede4),0xd2cabb:h(0xf6f3ec),0xbcb8b0:h(0xf2efe8),0xb5b0a6:h(0xeae6dd),0xebe5db:h(0xffffff),0xc9c6c0:h(0xf6f4ef),0xc6c2b9:h(0xf2efe8),
   // canopies.js · marquesinas
   0xaaa79f:h(0xf0eee8),0xc0bcb2:h(0xf4f2ec),0xb4b5ad:h(0xf4f3ee),0xb9b7ac:h(0xf4f3ee),0xa19e90:['placa',0xe6e4dc],
@@ -34,8 +33,12 @@ export function elige(mat,color,lote,forma){
   if(typeof mat!=='string')return [mat,color];
   const c=num(color),nombreLote=lote.group.name,via=VIA.test(nombreLote);
   switch(mat){
-    case 'paint':return PIEZA[c]||['pintura',color];
+    case 'paint':
+      if(c===0x9b9ba0&&!lote.debajo)return h(0xf4f3f0);                // forjado sobre las vías: hormigón visto
+      if(c===0x9b9ba0||c===0x998876||c===0xc6beb0||c===0xc0beba)return techo(c===0x9b9ba0?lote.techo:lote.estilo);
+      return PIEZA[c]||['pintura',color];
     case 'concrete':
+      if(c===0xdbcfb9)return suelo('atocha-historic');                  // paseo del jardín
       if(forma)return ['hormigon',color];
       if(via)return ['anden',0xf6f4f0];                                  // solado de los andenes
       if(BASE.test(nombreLote)&&(c===0xf9edda||c===0xf5f2eb||c===0xe6ded0))return suelo(lote.estilo);

@@ -86,7 +86,9 @@ class Vehiculo:
             s = np.array(pla, float)[:, :2]
             w = np.interp(z, *s[np.argsort(s[:, 0])].T)
         else:
-            r = min(zc, float(self.a('fondo_planta', min(4.5, zc * .75))))
+            # testero vertical: la planta es casi un rectángulo
+            plano = float(np.interp(.9, z, ys)) > self.yc - .35
+            r = min(zc, float(self.a('fondo_planta', .35 if plano else min(4.5, zc * .75))))
             t = np.minimum(1, z / r)
             w = self.W / 2 * (1 - (1 - t) ** 2.4) ** .5
         return z, ys, yi, np.maximum(w, .02)
@@ -98,7 +100,7 @@ class Vehiculo:
         a FRENTE y TECHO el mismo color que COSTADO en cada punto del morro.
         """
         zz, ys, yi, w = self._perfil()
-        n = float(self.a('cuadratura', 2.6))
+        n = float(self.a('cuadratura', 5.0 if np.interp(.9, zz, ys) > self.yc - .35 else 2.6))
 
         def z_frente(x, y):
             x, y = np.broadcast_arrays(np.abs(np.asarray(x, float)), np.asarray(y, float))
@@ -135,7 +137,13 @@ class Vehiculo:
         return [e for e in lista if e.get('lados', 'ambos') in ('ambos', lado)]
 
     def grupos_ventanas(self, lado, hueco=1.45):
-        """Ventanas consecutivas de la misma altura, agrupadas en bandas."""
+        """Ventanas consecutivas de la misma altura, agrupadas en bandas.
+
+        `banda_pintada` de la ficha: True une todas las que no separa una puerta; False, ninguna;
+        null deja el criterio de distancia.
+        """
+        bp = self.v.get('banda_pintada')
+        hueco = 99 if bp is True else hueco
         g = []
         for w in self.de_lado(self.pasaje, lado):
             # la última banda de su misma altura (en los de dos pisos van dos a la vez)

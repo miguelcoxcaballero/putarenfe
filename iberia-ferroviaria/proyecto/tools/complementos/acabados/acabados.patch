@@ -34,7 +34,7 @@ diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/renderer.js b/iberia-fe
      scene.fog.color.copy(skyline);
      hemi.color.copy(blend(0x718cba,0xfffcf7,d));
 -    hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));
-+    hemi.groundColor.copy(blend(0x77727a,look.acabados?0xd8d0c4:0xaaa49d,d));
++    hemi.groundColor.copy(blend(0x77727a,look.acabados?0xdcd8d0:0xaaa49d,d));
      hemi.intensity=(device.software?1.32:.914)*(.87+d*.18);
      sun.color.copy(blend(blend(0xa7bef3,0xfff5e6,d),0xffb06b,g*.82));
      sun.intensity=studio?2.36:.52+d*1.95-g*.24;
@@ -97,11 +97,13 @@ diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/geometry.js b/iberia-fe
 diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
 --- a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
 +++ b/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js
-@@ -15,6 +15,7 @@
+@@ -14,7 +14,8 @@
+   if(typeof fn!=='function')return false;
    try{return fn(...args)===true}catch{return false}
  }
- function room(base,cover,layout,rect,index,options,extra) {
-+  base.estilo=cover.estilo=rect.style;
+-function room(base,cover,layout,rect,index,options,extra) {
++function room(base,cover,layout,rect,index,options,extra,look) {
++  look.acabados?.sala(rect,layout,base,cover);
    hallFloor(base,layout,rect,index);
    if(variant(extra.specialHall,base,cover,layout,rect,options.minute))return;
    switch(rect.style){
@@ -109,12 +111,13 @@ diff --git a/iberia-ferroviaria/proyecto/dist/estaciones/architecture.js b/iberi
    const rails=new Batch(look,'Vías y andenes · '+level.id);
    const services=new Batch(look,'Servicios · '+level.id);
    const {halls,roofs}=level;
-+  for(const b of [base,cover,rails,services])b.estilo=layout.style;
++  look.acabados?.sala({style:layout.style},layout,base,cover,rails,services);
    platformsAndTracks(rails,layout,level);
    santsUndercroft(base,cover,layout,level);
-   for(const [index,r] of halls.entries())room(base,cover,layout,r,index,options,extra);
+-  for(const [index,r] of halls.entries())room(base,cover,layout,r,index,options,extra);
++  for(const [index,r] of halls.entries())room(base,cover,layout,r,index,options,extra,look);
    for(const r of roofs){
-+    base.estilo=cover.estilo=r.style||layout.style;
++    look.acabados?.sala(r,layout,base,cover);
      if(variant(extra.specialRoof,base,cover,layout,r,options.minute))continue;
      buildRoof(base,cover,layout,r);
    }
