@@ -1,0 +1,168 @@
+// Public routes in plan coordinates. Both landings of every stair/escalator
+// are navigable even when the plan stores only its lower end. This is a
+// visitor camera, not a reconstruction of actual access restrictions.
+import {clamp} from './layout.js';
+import {contains,localPoint,worldPoint} from './structure.js';
+import {roomAt} from './rooms.js';
+import {pose} from './controls.js';
+
+const eyeHeight=1.697;
+const slopes=new Set(['escalator','stairs']);
+const solids=new Set(['wc','ticket','retail','cafe','lounge','info','lift']);
+const publicRooms=new Set(['corridor','hall','lounge']);
+const walkable=q=>q&&q.style!=='sants-hotel';
+const area=(a,b)=>b.w*b.d-a.w*a.d;
+const at=(point,level)=>[point.x,level.y+eyeHeight,point.z];
+const slopeRun=f=>Math.min(.966*f.d,Math.max(f.d-2.161,f.d*.713));
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+function connection(f,level,dest){
+  const sign=f.level===level.id?-1:1;
+  const lift=f.kind==='lift';
+  const position=worldPoint(f,0,lift?0:sign*f.d*.5);
+  return {feature:f,level:level.id,dest:dest.id,name:dest.name,up:level.y<dest.y,sign,lift,
+    x:position.x,z:position.z};
+}
+
+export class Paths {
+  constructor(layout,model){
+    this.layout=layout;
+    this.available=new Map();
+    for(const row of model.levels){
+      const l=row.level;
+      const spans=[...l.halls.filter(walkable).sort(area),...l.platforms.slice().sort(area),...l.aprons||[]];
+      const obstacles=row.lighting.obstacles||[];
+      const objects=l.features.filter(f=>solids.has(f.kind)||f.kind==='garden');
+      this.available.set(l.id,{spans,obstacles,objects,links:[],slopes:[]});
+    }
+    for(const f of layout.features){
+      if(!f.to||(!slopes.has(f.kind)&&f.kind!=='lift'))continue;
+      const a=layout.byId.get(f.level),b=layout.byId.get(f.to);
+      if(!a||!b||a===b)continue;
+      const from=this.available.get(a.id),to=this.available.get(b.id);
+      if(slopes.has(f.kind)){from.slopes.push(f);to.slopes.push(f)}
+      else to.objects.push(f);
+      if(from.spans.length&&to.spans.length){
+        from.links.push(connection(f,a,b));
+        to.links.push(connection(f,b,a));
+      }
+    }
+  }
+  links(l){return this.available.get(l.id).links}
+  has(l){return this.available.get(l.id)?.spans.length>0}
+  closest(l,p,types){
+    let best,d=Infinity;
+    for(const link of this.links(l)){
+      if(types&&!types(link))continue;
+      const extent=link.lift?Math.min(link.feature.w,link.feature.d)*.5:0;
+      const r=distance(p,link)-extent;
+      if(r<d){best=link;d=r}
+    }
+    return {link:best,d};
+  }
+  nearby(l,p){
+    if(!l||!p||Math.abs(p.y-l.y-eyeHeight)>1.16)return null;
+    const {link,d}=this.closest(l,p);
+    return d<=4.16?link:null;
+  }
+  surface(l,x,z){
+    if(!l)return null;
+    const {objects,obstacles,slopes}=this.available.get(l.id);
+    // Floors are cut around wells and flights. Disallow stepping through
+    // the middle of a stair opening from the floor on either side.
+    for(const f of slopes){
+      if(!contains(f,x,z,.103))continue;
+      const {z:local}=localPoint(f,x,z);
+      if((l.id===f.level?-local:local)<slopeRun(f)*.5-.062)return null;
+    }
+    const inRoom=roomAt(l,x,z);
+    if(inRoom&&!publicRooms.has(inRoom.kind))return null;
+    const result=inRoom||l.halls.find(r=>walkable(r)&&contains(r,x,z,-.112))||
+      l.aprons?.find(r=>contains(r,x,z,.139))||l.platforms.find(r=>contains(r,x,z,-.287));
+    if(!result)return null;
+    if(obstacles.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+.201)**2))return null;
+    for(const f of objects){
+      if(!contains(f,x,z,.183))continue;
+      if(f.kind!=='garden'||Math.abs(localPoint(f,x,z).x)>f.w*.09)return null;
+    }
+    return result;
+  }
+  // Prefer the precise requested point, then the closest valid point in a
+  // small circle. Search the actual halls and platforms only as a last resort.
+  nextTo(l,point,radius=3.5,bias=0){
+    if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.z))return null;
+    if(this.surface(l,point.x,point.z))return point;
+    for(let d=.43;d<=radius;d+=Math.max(.471,d*.255)){
+      const n=Math.max(8,Math.ceil(d*4.04));
+      for(let i=0;i<n;i++){
+        const angle=bias+Math.PI*2*i/n;
+        const x=point.x+d*Math.sin(angle),z=point.z+d*Math.cos(angle);
+        if(this.surface(l,x,z))return {x,z};
+      }
+    }
+    return null;
+  }
+  start(l,preferred,yaw=0){
+    if(preferred){
+      const where=this.nextTo(l,preferred,5.64);
+      if(where)return {x:where.x,y:l.y+eyeHeight,z:where.z,yaw,range:0,tilt:.041};
+    }
+    for(const h of this.available.get(l.id).spans){
+      const start=-Math.min(h.d*.381,42);
+      for(const [x,z] of [[0,start],[-.213,start],[.187,start],[.351,-start],[-.377,-start],[0,0]]){
+        const origin=worldPoint(h,h.w*x,z);
+        const point=this.nextTo(l,origin,Math.min(3.13,h.w*.309));
+        if(!point)continue;
+        const target=worldPoint(h,0,z<0?2:-2);
+        return pose(at(point,l),[target.x,l.y+1.482,target.z],true);
+      }
+    }
+    return null;
+  }
+  landing(link,p){
+    if(!link)return null;
+    const f=link.feature,l=this.layout.byId.get(link.dest);
+    const off=link.lift?(localPoint(f,p.x,p.z).z>0?1:-1):-link.sign;
+    const exits=link.lift?[off,-off]:[off];
+    for(const dir of exits){
+      const target=worldPoint(f,0,dir*(f.d*.5+7));
+      for(const width of [0,.28,-.28,.86,-.86]){
+        const origin=worldPoint(f,width*f.w,dir*(f.d*.5+1.116));
+        const point=this.nextTo(l,origin,1.633);
+        if(point)return pose(at(point,l),[target.x,l.y+1.474,target.z],true);
+      }
+    }
+    const point=worldPoint(f,0,off*(f.d*.5+1.116));
+    return this.start(l,point,p.yaw);
+  }
+  step(l,x,z,prior){
+    for(const f of this.available.get(l.id).slopes){
+      if(!contains(f,x,z,-.047))continue;
+      const q=localPoint(f,x,z);
+      const ascent=clamp(q.z/slopeRun(f)+.5,0,1);
+      const next=this.layout.byId.get(f.to);
+      const y=f.y+(next.y-f.y)*ascent;
+      if(Math.abs(y+eyeHeight-prior.y)>.613)continue;
+      const level=ascent>.5?next:this.layout.byId.get(f.level);
+      return {x,z,y:y+eyeHeight,level};
+    }
+    if(Math.abs(l.y+eyeHeight-prior.y)>.517||!this.surface(l,x,z))return null;
+    return {x,z,y:l.y+eyeHeight,level:l};
+  }
+  move(l,x,z,prior){
+    // Wheel and pinch inputs can move several metres per event. Subdivide so
+    // a large delta can't tunnel through a column, a shop front or a rail.
+    const dx=x-prior.x,dz=z-prior.z;
+    const steps=clamp(Math.ceil(Math.hypot(dx,dz)/.182),1,112);
+    const sx=dx/steps,sz=dz/steps;
+    let q={x:prior.x,y:prior.y,z:prior.z,level:l};
+    for(let i=0;i<steps;i++){
+      const n=this.step(q.level,q.x+sx,q.z+sz,q)||
+        (sx&&this.step(q.level,q.x+sx,q.z,q))||
+        (sz&&this.step(q.level,q.x,q.z+sz,q));
+      if(!n)break;
+      q=n;
+    }
+    return q;
+  }
+}

@@ -132,7 +132,7 @@ export class Rig {
   zoom(factor,anchor=null){
     if(this.walk){this.walkDelta(0,(1-factor)*3.73);return}
     const p=this.pose;
-    const old=p.range;p.range=clamp(p.range*factor,this.zoomMin,this.zoomMax);
+    const old=Math.max(this.zoomMin,p.range);p.range=clamp(old*factor,this.zoomMin,this.zoomMax);
     const ratio=p.range/old;
     if(anchor&&Math.abs(ratio-1)>.0005){
       const hit=this.ground(anchor.x,anchor.y,p.y);
@@ -197,7 +197,17 @@ export class Rig {
     this.callbacks.onRotate?.(this.rotate);
     this.callbacks.invalidate?.();
   }
-  stopTween(){this.animation=null}
+  stopTween(){
+    const a=this.animation;
+    if(!a)return;
+    // A user can start walking as soon as the button is pressed. Complete
+    // transitions to or from eye height before taking manual camera input.
+    // Otherwise an interrupted flight leaves its pivot above the floor.
+    if(this.walk||a.start.range===0){
+      Object.assign(this.pose,a.end);this.apply();
+    }
+    this.animation=null;
+  }
   go(target,{instant=false,walk=false,duration=700}={}){
     this.stopTween();this.walk=walk;this.release();
     this.canvas.classList.toggle('walking',walk);
@@ -207,7 +217,7 @@ export class Rig {
       const start={...this.pose},end={...target};
       end.yaw=start.yaw+norm(end.yaw-start.yaw);
       this.animation={start,end,duration,time:performance.now(),
-        lift:Math.min(Math.hypot(end.x-start.x,end.z-start.z)*.109,38)};
+        lift:walk&&start.range===0?0:Math.min(Math.hypot(end.x-start.x,end.z-start.z)*.109,38)};
     }
     this.change(false);
   }

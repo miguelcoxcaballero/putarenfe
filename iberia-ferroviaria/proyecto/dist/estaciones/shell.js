@@ -1,6 +1,7 @@
 import {esc,clock,localDate,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
+import {locator} from './local-map.js';
 
 const css=new URL('./viewer.css',import.meta.url);
 const atlas=new URL('./textures/sources.json',import.meta.url);
@@ -110,6 +111,12 @@ export function createShell(root,route,studio,signal){
           ${btn('step','Retroceder','up','','step south','data-key="KeyS"')}
           ${btn('step','Derecha','up','','step east','data-key="KeyD"')}
         </div>
+        <button type="button" class="locator panel" id="locator" data-action="map"
+          title="Alternar plano de situación · M" aria-label="Plano de situación" aria-expanded="true" hidden>
+          <canvas id="nearby" aria-hidden="true"></canvas>
+          <span>${icon('plan',14)}<b></b></span>
+        </button>
+        <button type="button" class="transfer panel" id="transfer" data-action="transfer" hidden></button>
         <div class="dock" id="dock">
           <nav class="tabs panel" id="tabs" aria-label="Vistas rápidas"></nav>
         </div>
@@ -151,10 +158,11 @@ export function createShell(root,route,studio,signal){
   });
   let canvas=el('space');
   const planCanvas=el('plan'),view=el('view'),drawer=el('drawer'),selection=el('selection');
+  const map=el('locator'),transfer=el('transfer'),showMap=locator(el('nearby'));
   let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
-  let light='auto',showCity=false,clean=false;
+  let light='auto',showCity=false,clean=false,isMapped=true,walkFrame=null,connection=null;
   let resolveReady;
   let ready=new Promise(resolve=>{resolveReady=resolve});
   const focus=(name,detail={})=>route('focus',{name,detail});
@@ -239,6 +247,9 @@ export function createShell(root,route,studio,signal){
       roof.innerHTML=icon(studio?'facade':state.roof?'roof':'off');
     }
     el('walkpad').hidden=!state.walk||isPlan;
+    map.hidden=!state.walk||isPlan;
+    if(!map.hidden)map.querySelector('b').textContent=state.level?.id||'';
+    else {transfer.hidden=true;connection=null;walkFrame=null}
     const c=el('context');
     c.hidden=studio;
     c.querySelector('span').textContent=(state.level?.id&&state.mode!=='exterior'?
@@ -322,6 +333,25 @@ export function createShell(root,route,studio,signal){
       el('needle').setAttribute('transform','rotate('+degrees+' 26 26)');
       lastNeedle=degrees;
     }
+    if(!data.status?.walk||isPlan)return;
+    walkFrame=data;
+    if(isMapped&&!clean)showMap(data.status,data.pose);
+    const link=data.status.connection;
+    if(link!==connection){
+      connection=link;transfer.hidden=!link;
+      if(link){
+        const label=(link.up?'Subir a ':'Bajar a ')+link.dest;
+        const via=featureLabels[link.feature.kind]||'Enlace';
+        transfer.innerHTML=icon(link.up?'up':'down',17)+
+          `<span><strong>${esc(label)}</strong><small>${esc(via)}</small></span><kbd>↵</kbd>`;
+        transfer.title=transfer.ariaLabel=label+' · '+link.name+' · '+via;
+      }
+    }
+  }
+  function toggleMap(){
+    isMapped=!isMapped;
+    map.setAttribute('aria-expanded',String(isMapped));
+    if(isMapped&&walkFrame)showMap(walkFrame.status,walkFrame.pose,true);
   }
   function rotate(value){
     const button=$('[data-action="auto"]');
@@ -507,8 +537,9 @@ export function createShell(root,route,studio,signal){
       ['Consultar un lugar','Pulsa su nombre o su símbolo']]:
       [['Girar','Arrastra con el ratón o con un dedo'],['Mover el encuadre','Botón derecho, dos dedos o WASD'],
         ['Acercar y alejar','Rueda, pellizco o + y −'],['Cambiar de vista','Teclas 1 a '+shots.length],['Rotar la cámara','Q y E']];
-    if(!studio&&!isPlan)items.push(['Caminar','Pulsa «A pie» o haz doble clic en el suelo. Usa WASD o las flechas.'],
-      ['Cambiar de planta','Elige la planta o recorre las escaleras.'],['Consultar','Pulsa un tren o un servicio.']);
+    if(!studio&&!isPlan)items.push(['Caminar','Pulsa «A pie» o haz doble clic en el suelo. Usa WASD o las flechas. Mayús acelera el paso.'],
+      ['Cambiar de planta','Recorre las escaleras o pulsa Intro junto al acceso. Los ascensores y las escaleras aparecen en ámbar en el plano.'],
+      ['Plano de situación','Al caminar, pulsa el plano o la tecla M para plegarlo.'],['Consultar','Pulsa un tren o un servicio.']);
     if(!studio)items.push(['Buscar un espacio','Pulsa el nombre del lugar actual o la tecla L.']);
     items.push(['Vista limpia','H oculta y muestra los controles.']);
     items.push(['Volver','Esc cierra primero el panel abierto.']);
@@ -567,6 +598,14 @@ export function createShell(root,route,studio,signal){
     if(a==='back')return route('close');
     if(a==='dismiss')return dismiss();
     if(a==='unpick')return pick(null);
+    if(a==='map')return toggleMap();
+    if(a==='transfer'){
+      const link=connection;
+      pick(null);dismiss();
+      if(link)route('transfer',link);
+      canvas.focus({preventScroll:true});
+      return;
+    }
     if(a==='clean')return cleanView(!clean);
     if(['trains','lights','help','sources','station-menu','locations'].includes(a))return toggle(a);
     if(a==='place'){
@@ -649,6 +688,11 @@ export function createShell(root,route,studio,signal){
       return;
     }
     if(!loaded||openPanel)return;
+    if(e.code==='KeyM'&&state?.walk&&!isPlan){e.preventDefault();return toggleMap()}
+    if((e.code==='Enter'||e.code==='NumpadEnter')&&state?.walk&&connection&&!isPlan&&!e.repeat&&
+       (root.activeElement===canvas||root.activeElement===transfer)){
+      e.preventDefault();return act(transfer);
+    }
     if(e.code==='KeyH'){e.preventDefault();return cleanView(!clean)}
     if(clean&&e.code==='KeyL')cleanView(false);
     if(/^Digit[1-9]$/.test(e.code)){

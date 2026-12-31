@@ -2,8 +2,8 @@ import {clamp,rad,boundingBox} from './layout.js';
 import {pose,orbitPose} from './controls.js';
 import {contains,localPoint,worldPoint} from './structure.js';
 import {roomAt} from './rooms.js';
+import {Paths} from './paths.js';
 
-const pi=Math.PI;
 function onRect(r,x,y,z){
   const q=worldPoint(r,x,z);
   return [q.x,r.y+y,q.z];
@@ -40,7 +40,6 @@ function platformNear(layout,t){
   return layout.platforms.find(p=>p.level===t.level&&p.tracks.includes(String(t.n)))||
     [...layout.platforms].filter(p=>p.level===t.level).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];
 }
-function between(a,b,x){return x>=Math.min(a,b)&&x<=Math.max(a,b)}
 
 // Intersect a room-aligned rectangular volume with the cursor ray. Selecting a
 // train at eye height must not depend on the ray eventually reaching the floor.
@@ -73,11 +72,13 @@ export class Navigation {
     this.layout=layout;this.model=model;this.rig=rig;this.handlers=handlers;
     this.mode='exterior';this.level=layout.byId.get(layout.main.level);
     this.roof=true;this.item=null;this.selection=null;
-    this.waypoint=null;this.groundY=layout.bottom;
+    this.paths=new Paths(layout,model);
     this.obstacles=new Map(model.levels.map(r=>[r.level.id,r.lighting.obstacles||[]]));
   }
   get status(){
     return {level:this.level,roof:this.roof,mode:this.mode,walk:this.rig.walk,
+      links:this.rig.walk?this.paths.links(this.level):null,
+      connection:this.rig.walk&&!this.rig.animation?this.paths.nearby(this.level,this.rig.pose):null,
       train:this.item,selection:this.selection,room:this.room||this.level?.name||this.layout.name};
   }
   frame(rect,tilt=40,yaw=34,margin=1.25){
@@ -181,74 +182,50 @@ export class Navigation {
     const rect=targetForLevel(this.layout,level);
     return this.frame(rect,52,rect.angle?rect.angle+165:24,1.13);
   }
-  topSurface(x,z,level=this.level){
-    const l=level;
-    if(!l)return null;
-    const zone=roomAt(l,x,z);
-    if(zone&&!['corridor','hall','lounge'].includes(zone.kind))return null;
-    const result=zone||l.halls.find(r=>r.style!=='sants-hotel'&&contains(r,x,z,.042))||
-      l.aprons?.find(r=>contains(r,x,z,.31))||l.platforms.find(r=>contains(r,x,z,-.247));
-    if(!result)return null;
-    if(this.obstacles.get(l.id)?.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.168))return null;
-    if(l.features.some(f=>objects.has(f.kind)&&contains(f,x,z,.174)))return null;
-    for(const f of l.features){
-      if(f.kind!=='garden'||!contains(f,x,z))continue;
-      const local=localPoint(f,x,z);
-      if(Math.abs(local.x)>f.w*.09)return null;
-    }
-    return result;
-  }
-  walkHere(preferred){
-    const {layout,level,rig}=this,p=rig.pose;
-    if(preferred&&this.topSurface(preferred.x,preferred.z)){
-      return {...p,x:preferred.x,y:level.y+1.697,z:preferred.z,range:0,tilt:.037};
-    }
-    if(this.mode==='train'||this.mode==='platforms'){
-      const item=this.item||this.findTrain();
-      const pl=platformNear(layout,item?.track)||level.platforms[0];
+  topSurface(x,z,level=this.level){return this.paths.surface(level,x,z)}
+  walkHere(level,preferred){
+    const {layout,rig,paths}=this,p=rig.pose;
+    if(preferred||level!==this.level)return paths.start(level,preferred,p.yaw);
+    if(this.mode==='train'||this.mode==='platforms'||this.mode==='track'){
+      const item=this.item||this.findTrain(this.selection?.n);
+      const track=this.mode==='track'?this.selection:item?.track;
+      const pl=platformNear(layout,track)||level.platforms[0];
       if(pl){
-        const x=pl.x+Math.min(2.532,pl.w*.286);
-        const z=clamp(item?item.group.position.z-3:pl.z-12,pl.z-pl.d*.5+3,pl.z+pl.d*.5-5);
-        return pose([x,pl.y+1.697,z],[item?.x??pl.x,pl.y+1.49,z+10],true);
+        const toward=track&&track.x<pl.x?-1:1;
+        const x=pl.x+toward*Math.min(2.532,pl.w*.286);
+        const initial=item?item.group.position.z-3:track&&!track.through?track.z0+6:pl.z-12;
+        const z=clamp(initial,pl.z-pl.d*.5+3,pl.z+pl.d*.5-5);
+        const yaw=Math.atan2(x-(item?.x??track?.x??pl.x),-10);
+        return paths.start(level,{x,z},yaw);
       }
     }
-    if(rig.pose.range<32&&this.topSurface(p.x,p.z)){
-      return {...p,y:level.y+1.697,range:0,tilt:.033};
+    const eye=rig.camera.position;
+    if(rig.pose.range<62&&eye.y-level.y<8.51){
+      const standing=paths.nextTo(level,eye,3.8);
+      if(standing)return paths.start(level,standing,p.yaw);
     }
-    const h=findHall(level)||level.platforms[0]||layout.main;
-    const z=-Math.min(h.d*.387,46);
-    let at=inRoom(h,[0,1.697,z],[0,1.47,2],true);
-    if(!this.topSurface(at.x,at.z)){
-      for(const q of [-.21,.26,0,.341,-.37]){
-        at=inRoom(h,[h.w*q,1.697,-h.d*.321],[0,1.51,h.d*.213],true);
-        if(this.topSurface(at.x,at.z))break;
-      }
+    if(rig.pose.range<35&&paths.surface(level,p.x,p.z)){
+      return paths.start(level,p,p.yaw);
     }
-    return at;
+    return paths.start(level);
   }
-  floorAt(x,z,prior){
-    const {layout,level}=this;
-    for(const f of layout.features){
-      if(!slopes.has(f.kind)||!f.to||!contains(f,x,z,.162))continue;
-      const dest=layout.byId.get(f.to);
-      if(!dest||!between(f.y,dest.y,level.y))continue;
-      const q=localPoint(f,x,z);
-      const ascent=clamp(q.z/Math.max(.5,f.d-1.752)+.5,0,1);
-      const y=f.y+(dest.y-f.y)*ascent;
-      if(Math.abs(y+1.697-prior.y)>.865)continue;
-      const next=ascent>.5?dest:layout.byId.get(f.level);
-      if(next!==this.level){
-        this.level=next;this.rig.floor=next.y;this.room=next.name;
-        this.handlers.change?.(this.status);
-      }
-      return {x,z,y:y+1.697};
-    }
-    const surface=this.topSurface(x,z);
-    if(!surface||Math.abs(level.y+1.697-prior.y)>1.11)return null;
-    return {x,z,y:level.y+1.697};
+  useConnection(link){
+    if(!this.rig.walk||!link||link.level!==this.level?.id)return false;
+    const dest=this.layout.byId.get(link.dest);
+    if(!dest)return false;
+    const next=this.paths.landing(link,this.rig.pose);
+    if(!next)return false;
+    return this.focus('walk',{level:dest,landing:next},true);
   }
   walkDelta(x,z,prior){
-    return this.floorAt(x,z,prior)||this.floorAt(x,prior.z,prior)||this.floorAt(prior.x,z,prior);
+    const q=this.paths.move(this.level,x,z,prior);
+    if(q.level!==this.level){
+      this.level=q.level;this.rig.floor=q.level.y;
+      this.room=q.level.name;
+      this.model.section(q.level,this.roof,true);
+      this.handlers.change?.(this.status);
+    }
+    return q;
   }
   focus(name,detail={},instant=false) {
     const {layout,rig}=this;
@@ -329,10 +306,18 @@ export class Navigation {
         room=(item.parked?'Material en espera':item.row.product)+' · Vía '+item.track.n;
         roof=name==='train';break;
       }
-      case 'walk':
-        next=this.walkHere(detail.point);
+      case 'walk':{
+        level=detail.level||level;
+        if(!this.paths.has(level)){
+          level=layout.levels.filter(l=>this.paths.has(l)).sort((a,b)=>
+            Math.abs(a.y-level.y)-Math.abs(b.y-level.y))[0];
+        }
+        if(!level)return false;
+        next=detail.landing||this.walkHere(level,detail.point);
+        if(!next)return false;
         roof=true;walk=true;room=level.name;
         break;
+      }
       case 'feature':{
         const f=detail.feature;
         if(!f)return false;
@@ -390,7 +375,11 @@ export class Navigation {
       feature=features.sort((a,b)=>a.w*a.d-b.w*b.d)[0];
     }
     if(feature){
-      if(twice||rig.walk&&(isLift(feature)||slopes.has(feature.kind))&&feature.to) {
+      if(rig.walk&&(isLift(feature)||slopes.has(feature.kind))&&feature.to){
+        const link=this.paths.links(level).find(l=>l.feature===feature);
+        if(link&&this.useConnection(link))return;
+      }
+      if(twice){
         if(feature.to&&layout.byId.has(feature.to))return this.focus(feature.to);
         return this.focus('feature',{feature});
       }
@@ -405,8 +394,8 @@ export class Navigation {
     if(track&&!twice){this.handlers.pick?.({track,kind:'track',x,y});return}
     const hall=roomAt(level,hit.x,hit.z)||level.halls.find(r=>contains(r,hit.x,hit.z));
     if(twice){
-      if(hall||this.topSurface(hit.x,hit.z))this.focus('walk',{point:hit});
-      else {
+      if(this.topSurface(hit.x,hit.z))this.focus('walk',{point:hit});
+      else if(!rig.walk){
         rig.go({...rig.pose,x:hit.x,z:hit.z,range:Math.max(3,rig.pose.range*.484)});
       }
       return;

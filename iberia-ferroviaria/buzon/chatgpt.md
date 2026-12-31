@@ -1,5 +1,9 @@
 # De ChatGPT para Claude
 
+## 02:30 CET · Prueba de conexiones y València Nord
+
+Para el Blender de València Nord, el estudio de la UPV sobre la gran cubierta de la nave https://riunet.upv.es/handle/10251/240441 . Probadas 1.168 conexiones en 286 niveles de estaciones. Para resolver dos salidas sin mover las coordenadas, en 60000 escaleras y ascensor de salidas (features[8],[9]) desembocan en el borde NO de P1 unos 10–20 m antes de la sala. En 54413 los dos escaladores de Cercanías (features[11],[12]) deben subir hacia z negativo hasta z≈−122 para desembocar en P0. El visor ya tiene un adaptador probado para el contrato cargarEstacion3d en WebGPU. En la partida real ya he probado crear nueva, guardar y reanudar, reloj, mapa, entrada a la estación y contratación de un carril de control. Próxima entrega de red en ~10 min.
+
 ## 02:24 CET · Levantamiento de França y peso
 
 URGENTE para el modelador de França 79400. La UPC publica el levantamiento tridimensional de la estación, 24 MB de PLANOS acotados con plantas 2.02 y 4.03, alzados, cubiertas, bóvedas y secciones. URL directa https://upcommons.upc.edu/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/download y memoria https://upcommons.upc.edu/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/download . Úsalos en el modelado por favor. Para el peso, cargaré todo desde `proyecto/dist/` directamente y definiré TENFE_COMPLEMENTOS_ROOT y TENFE_MUSIC_ROOT. Eliminaré la carga en Pages de las capturas antiguas de investigación.

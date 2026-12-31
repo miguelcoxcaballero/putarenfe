@@ -154,6 +154,12 @@ async function desktop(browser){
   assert.equal(await page.locator('.credit').getAttribute('href'),'https://www.openstreetmap.org/copyright');
   assert(!/\bRenfe\b/.test(await page.locator('#title').textContent()));
   await check('atocha');
+  await page.keyboard.press('h');
+  assert(await page.locator('.restore').isVisible());
+  assert(!await page.locator('.heading').isVisible());
+  assert(await page.locator('.credit').isVisible());
+  await page.keyboard.press('Escape');
+  assert(await page.locator('.heading').isVisible());
   await action('sources');
   assert((await page.locator('#drawer .references a').count())>0);
   await page.keyboard.press('Escape');
@@ -187,8 +193,11 @@ async function desktop(browser){
   const roof=(await status()).roof;
   await action('roof');assert.equal((await status()).roof,!roof);
   await page.keyboard.press('l');
-  await click('details[open] [data-kind=track]');
+  await page.locator('#find-place').fill('vIa 15');
+  assert.equal(await page.locator('#found [data-kind=track]').count(),1);
+  await page.keyboard.press('Enter');
   assert.equal((await status()).mode,'track');
+  assert.equal(await page.evaluate(()=>viewer.status.selection.n),'15');
   await action('plan');await page.waitForFunction(()=>viewer.mode==='plan');
   await check('plano');
   await click('#floors [data-id=P1]');assert.equal((await status()).floor,'P1');
@@ -209,8 +218,49 @@ async function desktop(browser){
   assert((await page.locator('#title').textContent()).includes('Alvia'));
   await page.evaluate(()=>{controller.abort();viewer.dispose()});
   assert.equal(await page.locator('.estaciones-viewer').count(),0);
+  await buildingAdapter(page,click,action);
   await finish();
-  console.log(`${suffix} ${quality}. Atocha, 3 plantas, trenes, control, navegación, cambio de calidad y colección correctos.`);
+  console.log(`${suffix} ${quality}. Atocha, 3 plantas, trenes, control, navegación, cambio de calidad, colección y adaptador 3D correctos.`);
+}
+
+// Exercise the surveyed-model contract even when no binary assets are present.
+async function buildingAdapter(page,click,action){
+  const info=await page.evaluate(async engine=>{
+    const T=await import('./estaciones/vendor/three.js');
+    window.hooks={dispose:0,updates:0,frames:0,light:0};
+    async function cargarEstacion3d({layout,look,date,minute,signal}){
+      hooks.inputs=[layout.id,!!look,!!date,minute,signal.aborted];
+      const levels=layout.levels.map(l=>({id:l.id,base:new T.Group(),cover:new T.Group(),
+        rails:new T.Group(),services:new T.Group(),obstacles:[{x:10,z:5,r:.2,height:4}]}));
+      const vistas=[
+        {id:'a',nombre:'Vista desde el vestíbulo',ojo:[2,2,-7],mira:[0,1,1],nivel:'P0',fov:67,foto:'https://example.org/a'},
+        {id:'b',nombre:'Vista desde la calle',ojo:[-1,2,-5],mira:[1,1,2],nivel:'P0',fov:41}
+      ];
+      return {levels,vistas,exactitud:[{}],tick(dt,seconds,camera){
+        hooks.frames++;hooks.lens=camera.fov;
+      },daylight(amount){hooks.light=amount},update(rows,settings){
+        hooks.updates++;hooks.minute=settings.minute;
+      },dispose(){hooks.dispose++}};
+    }
+    return openViewer({station:'05778',engine,minute:811,quality:'low',textures:false,
+      extensions:{estaciones3d:{cargarEstacion3d},estaciones:false,ciudad:false,personas:false}});
+  },suffix);
+  assert.equal(info.engine,suffix);
+  const detail=await page.evaluate(()=>({mode:viewer.mode,layers:viewer.model.levels.length*4,
+    shot:viewer.status.selection?.id,obstacles:viewer.model.levels[0].lighting.obstacles.length,...hooks}));
+  assert.equal(info.bakedParts,detail.layers);
+  assert.equal(detail.mode,'view');assert.equal(detail.shot,'a');assert.equal(detail.lens,67);
+  assert(detail.frames>0&&detail.light>.5&&detail.obstacles===1);
+  assert.deepEqual(detail.inputs,['05778',true,true,811,false]);
+  await action('sources');
+  assert.equal(await page.locator('#drawer a[href="https://example.org/a"]').count(),1);
+  await page.keyboard.press('Escape');
+  await action('locations');
+  await click('[data-kind=view][data-index="1"]');
+  await page.waitForFunction(()=>hooks.lens===41);
+  await page.evaluate(()=>{viewer.update({minute:813});viewer.close();viewer.dispose()});
+  const hooks=await page.evaluate(()=>window.hooks);
+  assert.equal(hooks.dispose,1);assert.equal(hooks.updates,1);assert.equal(hooks.minute,813);
 }
 async function portable(browser){
   const {page,click,action,open,check,expectCall,finish,current:status}=await session(browser,true);

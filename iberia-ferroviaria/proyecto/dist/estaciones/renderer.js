@@ -394,6 +394,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(active)invalidate();
   }
   function command(name,arg){
+    if(name==='transfer')return nav.useConnection?.(arg||nav.status.connection);
     if(name==='roof'){nav.toggleRoof();return true}
     if(name==='light'){
       preset=arg||'auto';light.day(settings,preset);invalidate();return true;
