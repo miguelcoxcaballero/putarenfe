@@ -151,7 +151,9 @@ def podar(vehiculos, piezas, rayos=48, avisa=print):
         for clave, malla, M in [(None, v['malla'], None)] + [(n, piezas[n], M) for n, M in fijas]:
             for j, t in enumerate(malla.trozos):
                 P = t.P if M is None else t.P @ M[:3, :3].T + M[:3, 3]
-                r = ve(tr, P, None, t.F)
+                # En un vestíbulo el punto de vista puede estar dentro de
+                # la caja. Un rayo al exterior no prueba la visibilidad allí.
+                r = np.ones(len(t.F), bool) if t.interior else ve(tr, P, None, t.F)
                 k = (clave or vid + '\0', j)
                 visto[k] = visto.get(k, False) | r
     antes = despues = 0

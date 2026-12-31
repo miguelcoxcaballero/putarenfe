@@ -295,7 +295,7 @@ class Vehiculo:
     def poner_pieza(self, pieza, x=0., y=0., z=0., giro=0., **k):
         self.instancias.append(dict(pieza=pieza, x=round(x, 4), y=round(y, 4), z=round(z, 4), giro=giro, **k))
 
-    def pantografo(self, n, z, base, tipo='dsa200', sentido=1, contacto=5.3, **k):
+    def pantografo(self, n, z, base, tipo='dsa200', sentido=1, contacto=5.28, **k):
         """Pantógrafo articulado. n: número de orden en el vehículo; la formación
         dice cuáles van subidos. z = eje de giro inferior; base = techo donde
         apoya; sentido = hacia dónde apunta el codo (+1 cola)."""

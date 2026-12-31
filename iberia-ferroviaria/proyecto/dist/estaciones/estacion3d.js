@@ -61,6 +61,9 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     }
     if(!levels.size)throw Error('El modelo no incluye plantas de esta estación.');
     const data=pack.ficha??pack.hoja??pack;
+    const equipment=[...(pack.cosas?.tipos?.values()||[])];
+    const benches=equipment.filter(t=>/^banco-/.test(t.id))
+      .flatMap(t=>t.sitios.map(({x,y,z,giro})=>({id:t.id,x,y,z,giro})));
     const measured=data.exactitud??data.measurements;
     const views=cameras(data.vistas??data.views,layout);
     let disposed=false;
@@ -72,7 +75,7 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     }
     return {
       levels,views,measurements:Array.isArray(measured)?measured:[],
-      manual:new Set([...(pack.cosas?.tipos?.values()||[])].map(t=>t.id)),layers:pack.sustituye,
+      manual:new Set(equipment.map(t=>t.id)),benches,layers:pack.sustituye,
       taller:pack.taller,illumination:pack.iluminacion,
       partCount:placed.size,
       daylight:(value,sun)=>pack.luz?call('luz',{...sun,night:1-value}):call('daylight',value),

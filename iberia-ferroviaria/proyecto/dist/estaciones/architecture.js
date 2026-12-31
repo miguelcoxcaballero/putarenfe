@@ -1,5 +1,5 @@
 import * as T from './vendor/three.js';
-import {Batch} from './geometry.js';
+import {Batch,destroyTree} from './geometry.js';
 import {buildTable} from './urban.js';
 import {floorLighting} from './lightmap.js';
 import {platformsAndTracks,terminalHead} from './infrastructure.js';
@@ -11,6 +11,7 @@ import {Crowd} from './people.js';
 import {Fleet} from './fleet.js';
 import {surveyedRooms} from './survey.js';
 import {clearances} from './clearance.js';
+import {surveyedDeck} from './deck.js';
 
 function variant(fn,...args){
   if(typeof fn!=='function')return false;
@@ -67,6 +68,7 @@ function levelObject(layout,level,look,options,traffic,extra){
   container.add(...Object.values(groups),lighting.target);
   const row={level,container,...groups,lighting,pack};
   row.clearance=clearances(row);
+  row.deck=surveyedDeck(row);
   extra.props?.attach(row);
   return row;
 }
@@ -78,18 +80,27 @@ export function stationModel(layout,look,options,traffic,extra={}){
   const fleet=new Fleet(layout,look,extra);
   fleet.update(traffic,options);
   extra.building?.update(traffic,options);
-  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options});
+  const decks=new Map(levels.filter(row=>row.deck).map(row=>[row.level.id,row.deck]));
+  const benches=extra.props?.benches??extra.building?.benches;
+  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches});
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);
-  let context=null,trees=null,contextOn=false,closed=false;
-  if(extra.crearCiudad){
-    Promise.resolve().then(()=>extra.crearCiudad({layout,look,y:layout.bottom-1.025}))
+  let context=null,trees=null,contextOn=false,closed=false,started=false;
+  const urbanController=new AbortController();
+  function loadContext(){
+    if(!extra.crearCiudad||started||closed)return;
+    started=true;
+    const input={layout,look,y:layout.bottom-1.025,date:options.date,signal:urbanController.signal};
+    Promise.resolve().then(()=>extra.crearCiudad(input))
       .then(city=>{
-        if(city?.isObject3D&&!closed){context=city;group.add(city);city.visible=contextOn;look.invalidate()}
+        if(!city?.isObject3D)return;
+        if(closed){destroyTree(city);return}
+        context=city;group.add(city);city.visible=contextOn;look.invalidate();
       }).catch(error=>extra.issue?.('ciudad',error));
     if(extra.plantarArbolado){
-      Promise.resolve().then(()=>extra.plantarArbolado({layout,look,y:layout.bottom-1.025}))
+      Promise.resolve().then(()=>extra.plantarArbolado(input))
         .then(layer=>{
-          if(!layer?.isObject3D||closed)return;
+          if(!layer?.isObject3D)return;
+          if(closed){destroyTree(layer);return}
           trees=layer;trees.visible=contextOn;group.add(trees);look.invalidate();
         }).catch(error=>extra.issue?.('jardin',error));
     }
@@ -97,7 +108,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
   return {
     group,levels,fleet,crowd,table,building:extra.building,
     get city(){return context},
-    context(show){contextOn=show;if(context)context.visible=show;if(trees)trees.visible=show},
+    context(show){contextOn=show;if(show)loadContext();if(context)context.visible=show;if(trees)trees.visible=show},
     daylight(amount,sun){
       for(const row of levels)row.lighting.day(amount);
       extra.building?.daylight(amount,sun);
@@ -123,6 +134,6 @@ export function stationModel(layout,look,options,traffic,extra={}){
       extra.building?.update(rows,settings);
       extra.props?.update(rows,settings);
     },
-    dispose(){closed=true;fleet.dispose();crowd.dispose?.();extra.props?.dispose();extra.building?.dispose()}
+    dispose(){closed=true;urbanController.abort();fleet.dispose();crowd.dispose?.();extra.props?.dispose();extra.building?.dispose()}
   };
 }

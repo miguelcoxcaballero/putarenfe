@@ -242,7 +242,10 @@ export function createShell(root,route,studio,signal){
     const panel=el('floors');
     if(studio){
       panel.hidden=isPlan;
-      panel.innerHTML=btn('roof','Mostrar u ocultar la nave','facade','','icon-btn','aria-pressed="true"');return;
+      panel.innerHTML=btn('roof','Mostrar u ocultar la nave','facade','','icon-btn','aria-pressed="true"')+
+        small('doors','Abrir puertas','doors','hidden aria-pressed="false"')+
+        small('pantograph','Bajar pantógrafo','pantograph','hidden aria-pressed="true"');
+      return;
     }
     panel.hidden=layout.levels.length<2&&isPlan;
     panel.innerHTML=(isPlan?'':small('roof','Mostrar u ocultar la cubierta','roof','aria-pressed="true"'))+
@@ -345,7 +348,24 @@ export function createShell(root,route,studio,signal){
     if(loaded)note('Se ha abierto el plano 2D para mantener la navegación disponible.');
   }
   function frame(data){
-    if(studio||!layout)return;
+    if(studio){
+      const controls=api?.model?.controls;
+      if(!controls)return;
+      for(const [key,value] of Object.entries(controls)){
+        const button=$('[data-action="'+key+'"]');
+        if(!button)continue;
+        if(button.hidden!==(value==null))button.hidden=value==null;
+        if(value==null)continue;
+        const title=key==='doors'?(value?'Cerrar puertas':'Abrir puertas'):
+          (value?'Bajar pantógrafo':'Subir pantógrafo');
+        if(button.title!==title){
+          button.title=button.ariaLabel=title;
+          button.setAttribute('aria-pressed',String(value));
+        }
+      }
+      return;
+    }
+    if(!layout)return;
     const degrees=180-layout.bearing+data.heading;
     if(!Number.isFinite(lastNeedle)||Math.abs(degrees-lastNeedle)>.17){
       el('needle').setAttribute('transform','rotate('+degrees+' 26 26)');
@@ -467,6 +487,14 @@ export function createShell(root,route,studio,signal){
     }
     const notes=Array.isArray(layout.notes)?layout.notes.join(' '):layout.notes;
     const sources=layout.sources.filter(s=>/^https?:\/\//.test(s.url||''));
+    const city=model?.city?.userData;
+    if(city?.fuentes)for(const f of city.fuentes){
+      if(/^https?:\/\//.test(f.url||'')&&!sources.some(s=>s.url===f.url))sources.push(f);
+    }
+    const contextInfo=!city?'':city.procedencia==='volumen'?
+      `<p>El relieve representa ${city.cantidad.toLocaleString('es-ES')} volúmenes del entorno. ${Number.isFinite(city.reales)?
+        'El '+city.reales+' % de las alturas del conjunto se basa en cotas o recuentos de plantas. Las demás son estimaciones.':''}</p>`:
+      '<p>El relieve urbano usa las manzanas de OpenStreetMap con altura simbólica uniforme.</p>';
     const stats=[[layout.levels.length,'Plantas'],[layout.tracks.filter(servesPassengers).length,'Vías de viajeros'],
       [layout.platforms.length,'Andenes'],[layout.rooms.length||layout.halls.length,layout.rooms.length?'Recintos cartografiados':'Espacios']];
     const building=model?.building;
@@ -480,7 +508,7 @@ export function createShell(root,route,studio,signal){
       `<div class="drawer-body"><h3>${esc(layout.name)}</h3>
       <div class="facts">${stats.map(([n,s])=>`<div><strong>${n}</strong><span>${s}</span></div>`).join('')}</div>
       <p>${tierNotes[layout.tier]||tierNotes.rail}</p>${modelInfo}${notes?'<p>'+uiText(notes)+'</p>':''}
-      ${imagery}
+      ${contextInfo}${imagery}
       <h4>Documentación</h4>
       <div class="references">${sources.map(s=>`<a href="${safeLink(s.url)}" target="_blank" rel="noopener noreferrer">
         <strong>${uiText(s.title||'Documento')}&nbsp;${icon('out',13)}</strong>
@@ -578,8 +606,10 @@ export function createShell(root,route,studio,signal){
     const quality=options.quality||'auto';
     const chosen=api?.detailed?'Alta':'Ligera';
     const settings=[['low','Ligera'],['auto','Auto'],['high','Alta']];
+    const weather=!studio&&Number.isFinite(options.temperature)?
+      `<p class="caption">Tiempo simulado · ${esc(options.kind||'')} · ${Math.round(options.temperature)} °C</p>`:'';
     return header('Iluminación','Preferencias de vista')+
-      `<div class="drawer-body choices">${modes.map(([key,symbol,label])=>btn('light',label,symbol,label,'wide',
+      `<div class="drawer-body choices">${weather}${modes.map(([key,symbol,label])=>btn('light',label,symbol,label,'wide',
         `data-id="${key}" aria-pressed="${key===light}"`)).join('')}
         ${api?.hasCity&&!studio?btn('city','Alternar volúmenes del entorno','city','Volúmenes urbanos','wide',
           `aria-pressed="${showCity}"`):''}
@@ -688,6 +718,12 @@ export function createShell(root,route,studio,signal){
     }
     if(a==='light'){light=id;route('light',id);return toggle('lights',true)}
     if(a==='city'){showCity=!showCity;route('city',showCity);return toggle('lights',true)}
+    if(a==='doors'||a==='pantograph'){
+      const value=route(a);
+      note(a==='doors'?(value?'Apertura de puertas':'Cierre de puertas'):
+        (value?'Elevación del pantógrafo':'Descenso del pantógrafo'));
+      return;
+    }
     if(a==='quality'){
       dismiss();
       if((options.quality||'auto')!==id)route('quality',id);

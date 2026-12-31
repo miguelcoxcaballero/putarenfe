@@ -13,6 +13,7 @@ en la foto con foto.sobre_casco. Error medio 2 cm; máximo 11 cm en la visera.
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from libreas.parche import capo
 from taller import *                                    # noqa: E402,F403
 
 # --- 1. Medidas -------------------------------------------------------------
@@ -29,8 +30,8 @@ MORRO = dict(
     cintura=[(0, 1.0), (1, 1.15), (2.5, 1.37), (4.5, 1.639)],
     formas=[(0, 2.197, 2.198), (.6, 2.212, 2.435), (1.5, 2.323, 2.784), (3, 2.144, 3.507), (5, 2.381, 4.0)])
 Y0, Y1 = 1.95, 2.79                                     # banda de ventanas
-PUERTA = dict(ancho=1.10, y0=1.02, y1=3.46, radio=.12, ventana=dict(ovalo=(.30, .52), y=2.46, exp=2.4), boton='hoja', estribo=.0,
-              estribo_movil=False, hundida=.003, dura=2.8)
+PUERTA = dict(ancho=1.10, y0=1.02, y1=3.46, radio=.12, ventana=dict(ovalo=(.30, .52), y=2.46, exp=2.4), boton='hoja', estribo=.055,
+              estribo_movil=True, hundida=.003, dura=2.8)
 SUELO = 1.26
 
 # --- 2. Vehículos distintos y formación --------------------------------------
@@ -39,7 +40,8 @@ TREN = Tren(
     vehiculos=[dict(id='cabeza', largo=L_CAB, cabina=True), dict(id='remolque', largo=L_REM), dict(id='panto', largo=L_REM)],
     formacion=[dict(vehiculo='cabeza'), dict(vehiculo='panto', girado=True, pantos=['abajo']), dict(vehiculo='remolque'), dict(vehiculo='remolque', girado=True),
                dict(vehiculo='remolque'), dict(vehiculo='remolque', girado=True), dict(vehiculo='panto', pantos=['arriba']), dict(vehiculo='cabeza', girado=True)],
-    alias=['s103'], separacion=SEP,
+    alias=['s103', '103'], separacion=SEP,
+    notas='Dimensiones nominales y perfil ajustado a fotografías. Las cotas del interior y de las puertas son estimaciones visuales. La posición del pantógrafo sigue el hilo virtual de las estaciones a 5,28 m.',
     fuentes=['Fotografías de Wikimedia Commons (categoría Renfe Class 103), solo como referencia',
              'Siemens Velaro E: 200,32 m, 8 coches, anchura 2,95 m, altura 3,89 m, empate 2,5 m, rueda 0,92 m'],
     reales=[dict(que='longitud total', real=200.32, modelo='largo_total', fuente='ficha Siemens (incluye enganches)'),
@@ -47,6 +49,14 @@ TREN = Tren(
             dict(que='altura', real=3.89, modelo='cabeza.alto', fuente='ficha Siemens'),
             dict(que='empate del bogie', real=2.5, modelo=EMPATE, fuente='ficha Siemens'),
             dict(que='diámetro de rueda', real=.92, modelo=2 * RUEDA, fuente='ficha Siemens')])
+
+
+TREN.cab['ancho_via'] = 1435
+LIBREAS = ('ave-antigua', 'ave-nueva')
+
+
+def ajustes(familia, epoca):
+    return {'cabeza': {'capo': False, 'frente': False, 'd_mascara': .29, 'emblema_morro': (1.95, 1.50)}}
 
 
 # --- 3. Piezas compartidas ---------------------------------------------------
@@ -151,6 +161,8 @@ def cabeza(t, nivel):
     v.paso_intercirculacion('fin', ancho=.95, y0=SUELO, y1=3.28)
     v.cerrar_casco()
     if not v.lejano:
+        v.poner_pieza('fuelle', z=v.largo, union=True)
+        capo(v, y=1.58, ancho=.445, nx=12 if v.cerca else 6, ny=6 if v.cerca else 3)
         cabina(v, 1.95, 3.55, suelo=1.42, ancho=.80, pupitre=2.02, techo=3.0)
         interior_viajeros(v, 3.62, 7.72, SUELO, 3.15, (1.95, 2.79), [(3.62, 7.64)], '2+1', maletero=False, paso=1.0, giro_centro=False)
         v.vestibulo(7.75, 9.30, SUELO - .02)
@@ -177,7 +189,7 @@ def remolque(t, nivel, vid='remolque'):
         v.malla.añadir(carena(c, L_REM - 4.6, L_REM - .25, 2.05, .12, (1.3, .35), nivel=nivel))
     v.paso_intercirculacion('ambos', ancho=.95, y0=SUELO, y1=3.28)
     if not v.lejano:
-        v.poner_pieza('fuelle', z=-SEP)
+        v.poner_pieza('fuelle', z=v.largo, union=True)
     v.cerrar_casco()
     if not v.lejano:
         v.vestibulo(.12, 1.75, SUELO - .02)

@@ -149,7 +149,7 @@ class Recto:
 
     def muestras(self):
         r = np.array([0, .01, .02, .04, .07, .1])
-        return np.r_[r, np.linspace(.1, self.c.largo - .1, 120), self.c.largo - r]
+        return np.r_[r[:-1], np.linspace(.1, self.c.largo - .1, 120), self.c.largo - r[-2::-1]]
 
 
 class Morro(Recto):
@@ -376,6 +376,7 @@ class Casco:
         self.sueltas = {}                    # {(pieza, lado): Malla} con las partes móviles
         self.lineas_t = []
         self._muestreo = None
+        self._proyecciones = {}
         self.material = 'carroceria'
         self.t_fondo = None
         self.material_fondo = 'bajo'
@@ -422,6 +423,7 @@ class Casco:
             U, T = np.meshgrid(uu, tt, indexing='ij')
             P = self.S(U, T)
             N = self.normal(np.clip(U, self.u0 + 1e-3, self.u1), np.clip(T, 1e-4, 1 - 1e-4))
+            self._proyecciones.clear()
             self._muestreo = uu, tt, U, T, P, N
         return self._muestreo
 
@@ -440,16 +442,22 @@ class Casco:
         pts = np.asarray(pts, float).reshape(-1, 2)
         ea, eb, eo = self._ejes(vista)
         uu, tt, U, T, P, N = self._denso()
-        ve = (N @ eo) > .02
-        A = np.stack([P @ ea, P @ eb], -1)
-        idx = np.argwhere(ve)
-        arbol = cKDTree(A[ve])
+        # Faros, lamas, tornillos y pasamanos de la misma vista consultan
+        # idéntica superficie. Se reconstruye el índice al cambiar la piel.
+        clave = tuple(np.r_[ea, eb, eo])
+        if clave not in self._proyecciones:
+            ve = (N @ eo) > .02
+            A = np.stack([P @ ea, P @ eb], -1)
+            self._proyecciones[clave] = cKDTree(A[ve]), U[ve], T[ve]
+        arbol, visible_u, visible_t = self._proyecciones[clave]
         _, k = arbol.query(pts)
-        u, t = U[ve][k].copy(), T[ve][k].copy()
+        u, t = visible_u[k], visible_t[k]
         hu, ht = (self.u1 - self.u0) * 2e-5, 1e-4
         for _ in range(12):
             p = self.S(u, t)
             r = np.stack([p @ ea, p @ eb], -1) - pts
+            if np.all(np.abs(r) < 1e-10):
+                break
             u2, t2 = np.where(u + hu > self.u1, u - hu, u + hu), np.where(t + ht > 1, t - ht, t + ht)
             pu, pt = (self.S(u2, t) - p) / (u2 - u)[:, None], (self.S(u, t2) - p) / (t2 - t)[:, None]
             J = np.stack([np.stack([pu @ ea, pt @ ea], -1), np.stack([pu @ eb, pt @ eb], -1)], -2)

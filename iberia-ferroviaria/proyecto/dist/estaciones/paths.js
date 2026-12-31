@@ -33,7 +33,7 @@ export class Paths {
       const spans=[...l.halls.filter(walkable).sort(area),...l.platforms.slice().sort(area),...l.aprons||[]];
       const obstacles=row.lighting.obstacles||[];
       const objects=l.features.filter(f=>solids.has(f.kind)||f.kind==='garden');
-      this.available.set(l.id,{spans,obstacles,objects,links:[],slopes:[],clearance:row.clearance});
+      this.available.set(l.id,{spans,obstacles,objects,links:[],slopes:[],clearance:row.clearance,deck:row.deck});
     }
     for(const f of layout.features){
       if(!f.to||(!slopes.has(f.kind)&&f.kind!=='lift'))continue;
@@ -67,7 +67,7 @@ export class Paths {
   }
   surface(l,x,z){
     if(!l)return null;
-    const {objects,obstacles,slopes,clearance}=this.available.get(l.id);
+    const {objects,obstacles,slopes,clearance,deck}=this.available.get(l.id);
     // Floors are cut around wells and flights. Disallow stepping through
     // the middle of a stair opening from the floor on either side.
     for(const f of slopes){
@@ -80,6 +80,7 @@ export class Paths {
     const result=inRoom||l.halls.find(r=>walkable(r)&&contains(r,x,z,-.112))||
       l.aprons?.find(r=>contains(r,x,z,.139))||l.platforms.find(r=>contains(r,x,z,-.287));
     if(!result)return null;
+    if(deck&&(!deck.supports(x,z)||deck.blocked(x,z)))return null;
     if(clearance?.blocked(x,l.y+eyeHeight,z,.159)||clearance?.blocked(x,l.y+.926,z,.129))return null;
     if(obstacles.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+.201)**2))return null;
     for(const f of objects){

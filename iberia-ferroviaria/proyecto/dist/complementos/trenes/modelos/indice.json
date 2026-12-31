@@ -1,0 +1,17 @@
+{
+ "s103": {
+  "alias": [
+   "s103",
+   "103"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "ave-antigua",
+   "ave-nueva"
+  ]
+ }
+}

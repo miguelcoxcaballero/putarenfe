@@ -792,7 +792,7 @@ def exportar(ruta, obras, cabecera, laminas):
                 m['doble'] = bool(doble)
                 m['pos'] = dict(en=mete(np.c_[q, np.zeros(len(q), np.int16)].tobytes()), escala=[float(f'{x:.9g}') for x in es], origen=[float(f'{x:.7g}') for x in og])
                 m['nor'] = dict(en=mete(np.c_[np.round(g['N'] * 127), np.zeros(len(P))].astype(np.int8).tobytes()))
-                m['uv0'] = dict(en=mete(np.round((UV - ul) / ue).astype(np.uint16).tobytes()), escala=[float(f'{x * 65535:.9g}') for x in ue], origen=[float(f'{x:.9g}') for x in ul])
+                m['uv0'] = dict(en=mete(np.round((UV - ul) / ue).astype(np.uint16).tobytes()), escala=[float(f'{x:.9g}') for x in ue], origen=[float(f'{x:.9g}') for x in ul])
                 m['col'] = dict(en=mete(np.round(np.c_[g['C'], g['A']] * 255).clip(0, 255).astype(np.uint8).tobytes()))
                 ti = 'u16' if len(P) < 65536 else 'u32'
                 m['idx'] = dict(en=mete(F.ravel().astype(np.uint16 if ti == 'u16' else np.uint32).tobytes()), tipo=ti)
@@ -820,7 +820,7 @@ def leer(ruta):
             return np.frombuffer(b, t, nv * c, base + m[k]['en']).reshape(nv, c)
         P = arr('pos', np.int16, 4)[:, :3] * np.array(m['pos']['escala']) + m['pos']['origen']
         N = _u(arr('nor', np.int8, 4)[:, :3] / 127.)
-        UV = arr('uv0', np.uint16, 2) / 65535 * np.array(m['uv0']['escala']) + m['uv0']['origen']
+        UV = arr('uv0', np.uint16, 2) * np.array(m['uv0']['escala']) + m['uv0']['origen']
         C = arr('col', np.uint8, 4) / 255.
         F = np.frombuffer(b, np.uint16 if m['idx']['tipo'] == 'u16' else np.uint32, m['indices'], base + m['idx']['en']).reshape(-1, 3)
         sal.append((m, dict(P=P, N=N, UV=UV, C=C, F=F.astype(int))))

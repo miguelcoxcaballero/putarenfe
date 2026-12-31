@@ -15,8 +15,9 @@ let modelos;                                     // una sola lectura para todas 
 const enTramos=()=>new Promise(r=>setTimeout(r));
 
 export class Crowd{
-  constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla}={}){
+  constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla,decks,benches}={}){
     this.layout=layout;this.look=look;this.fleet=fleet;this.options=options;this.Reserva=Reserva;
+    this.decks=decks;this.benches=benches;
     this.densidad=densidad;this.sombras=sombras??look.detailed;
     this.group=new T.Group();this.group.name='Viajeros';
     this.people=[];this.level=null;this.last=-1e6;this.E={x:0,y:0,z:0,yaw:0,f0:0,f1:0,m:0,v:1};
@@ -58,7 +59,7 @@ export class Crowd{
     this.contacto=new Lote('Viajeros · contacto',mallaSombra(),mats.sombra,false);
     this.contacto.malla.receiveShadow=false;this.contacto.malla.renderOrder=2;this.group.add(this.contacto.malla);
     this.lotes=[...this.cuerpos.flat(),...Object.values(this.atrezo).flat(),this.contacto];
-    this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet);
+    this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet,this.decks,this.benches);
     this.people=[...this.conducta.gente,...this.conducta.tren];
     this.last=-1e6;look.invalidate?.();
   }

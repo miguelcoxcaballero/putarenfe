@@ -7,6 +7,7 @@ import {orbitPose,pose} from './controls.js';
 import {signBox} from './infrastructure.js';
 
 const rails=0x9a968d,steel=0x48535a,chrome=0xc4c6c3,light=0xfff0ce;
+const displayGauge=v=>v.width<2.6?1000:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?1435:1668;
 export function studioLayout(options){
   const v=vehicleFor(options,options.date);
   const length=v.count*v.car+2*(v.head-v.car)+(v.count-1)*.32;
@@ -23,7 +24,7 @@ function trackBed(b,L,v){
   const mid=L*.5,d=L+48;
   b.floor(0,-.209,mid,650,650,0xf5f2ec,'granite');
   b.box(0,-.186,mid,3.717,.064,d,0x646665,'paint');
-  const g=(v.width<2.6?.5:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?.7175:.834)+.0365;
+  const g=displayGauge(v)/2000+.0365;
   for(const s of [-1,1]){
     b.box(s*g,-.128,mid,.155,.037,d,0x5e4937,'rail');
     b.box(s*g,-.067,mid,.051,.098,d,0x654b3f,'steel');
@@ -112,6 +113,8 @@ function studioBackdrop(b,L){
   }
 }
 function releaseStock(group,look) {
+  if(!group)return;
+  if(group.userData.addon){group.removeFromParent();group.userData.dispose?.();return}
   const geo=new Set(look.geometry.values());
   group.traverse(o=>{
     if(o.isInstancedMesh)o.dispose();
@@ -123,6 +126,8 @@ function releaseStock(group,look) {
 export function studioModel(layout,look,options,rows,extra={}){
   const group=new T.Group();
   let selected,train,token=0,closed=false,settings={...options};
+  let doors=false,aperture=0,pantograph=true,reach=1;
+  let entrances=[],pantos=null;
   const fixed=new Batch(look,'Banco de exposición');
   const hall=new Batch(look,'Nave de exposición');
   const initial=stockFor(settings,settings.date,Infinity);
@@ -133,31 +138,63 @@ export function studioModel(layout,look,options,rows,extra={}){
   group.add(backdrop,shed);shed.visible=true;
   const replace=g=>{
     if(train)releaseStock(train,look);
+    entrances=g.userData.posicionesPuertas?.('derecho')||[];
+    pantos=g.userData.posicionesPantos?.()||null;
     train=g;group.add(g);look.invalidate();
   };
   const load=async row=>{
     const seq=++token;
+    doors=false;aperture=0;pantograph=true;reach=1;
     selected=stockFor(row,row.date,Infinity);
     replace(makeTrain(look,selected,look.detailed?2:1));
     if(!extra.cargarTren)return;
     try{
       const glb=await extra.cargarTren({modelo:selected.v.model,producto:row.product,
-        fecha:row.date,coches:selected.count,calidad:2,look});
+        fecha:row.date,coches:selected.count,ancho:displayGauge(selected.v),calidad:2,look});
       if(!glb?.isObject3D)return;
+      glb.userData.addon=true;
       if(seq!==token||closed){releaseStock(glb,look);return}
-      glb.userData.addon=true;replace(glb);
-    }catch{ /* The local parametric model stays available offline. */ }
+      if(glb.userData.length)selected={...selected,length:glb.userData.length,count:glb.userData.count||selected.count};
+      replace(glb);
+    }catch(error){extra.issue?.('trenes',error)}
   };
-  load(settings);
+  look.pending.push(load(settings));
   return {group,backdrop,shed,
     get train(){return train},get stock(){return selected},
+    get door(){return entrances[0]},
+    get pantograph(){return pantos?.find(p=>p.activo)||pantos?.[0]},
+    get controls(){
+      const d=train?.userData;
+      return {
+        doors:d?.addon&&d.puertas&&entrances.length?doors:null,
+        pantograph:d?.addon&&d.pantografo&&(pantos?pantos.length:!/^(r59|s59|s334|s2400|s2700)/i.test(selected.v.model))?pantograph:null
+      };
+    },
+    toggleDoors(){doors=!doors;return doors},
+    togglePantograph(){pantograph=!pantograph;return pantograph},
+    tick(dt,seconds,camera){
+      const d=train?.userData;
+      if(!d?.addon)return false;
+      const goal=doors?1:0,raised=pantograph?1:0;
+      if(aperture!==goal){
+        aperture=dt?clamp(aperture+(doors?dt:-dt)/1.94,0,1):goal;
+        d.puertas?.('ambos',aperture*aperture*(3-2*aperture));
+      }
+      if(reach!==raised){
+        reach=dt?clamp(reach+(pantograph?dt:-dt)/2.541,0,1):raised;
+        d.pantografo?.(reach*reach*(3-2*reach));
+      }
+      const moving=d.tick?.(dt,{camara:camera,minuto:settings.minute,fecha:settings.date,
+        velocidad:0,distancia:0,lluvia:Boolean(settings.rain||settings.snow)});
+      return moving||aperture!==goal||reach!==raised;
+    },
     update(rows,changes){
       const next={...settings,...changes};
       if(next.date!==settings.date||next.model!==settings.model||next.product!==settings.product)load(next);
       settings=next;
     },
     section(level,enabled){shed.visible=enabled},
-    dispose(){closed=true;token++}
+    dispose(){closed=true;token++;releaseStock(train,look)}
   };
 }
 
@@ -191,6 +228,24 @@ export class StudioNavigation{
       case 'nose':
         next=pose([Math.max(1.71,v.width*.63),2.193,-Math.max(4.214,fit(5.2))],[0,2.032,2.203]);
         this.roof=true;break;
+      case 'doors':{
+        const q=model.door;
+        if(!q)return false;
+        const radius=Math.max(5.48,fit(Math.max(q.ancho*2.9,3.8)));
+        next=pose([v.width*.5+radius,1.96,q.z-radius*.21],[v.width*.47,q.y+.841,q.z]);
+        this.roof=radius<13;
+        if(Math.abs(rig.pose.z-q.z)>35)instant=true;
+        break;
+      }
+      case 'pantograph':{
+        const q=model.pantograph;
+        if(!q)return false;
+        const radius=Math.max(6.6,fit(4.54));
+        next=pose([radius,6.31,q.z-radius*.24],[0,q.y+.54,q.z]);
+        this.roof=radius<14;
+        if(Math.abs(rig.pose.z-q.z)>35)instant=true;
+        break;
+      }
       case 'side':{
         const focus=v.power?v.head*.78:v.head*.47;
         const radius=Math.max(12.248,fit(v.head*1.16));

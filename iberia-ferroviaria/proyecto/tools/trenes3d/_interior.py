@@ -73,10 +73,10 @@ def interior_viajeros(v, z0, z1, suelo=1.25, techo=3.28, ventanas=(1.95, 2.79), 
                         r = [np.array(P[a]) + (np.array(P[d]) - P[a]) * ((g - za) / (zb - za)) for g in (u, e)]
                         t = [np.array(P[b]) + (np.array(P[c]) - P[b]) * ((g - za) / (zb - za)) for g in (u, e)]
                         w = [r[0], t[0], t[1], r[1]]
-                        m.cuadro(w if s > 0 else w[::-1], mat)
+                        m.cuadro(w if s < 0 else w[::-1], mat)
                     u = max(u, h1)
                 continue
-            F += [[a, b, c], [a, c, d]] if s > 0 else [[a, c, b], [a, d, c]]
+            F += [[a, b, c], [a, c, d]] if s < 0 else [[a, c, b], [a, d, c]]
         if F:
             m.poner(P, F, mat, angulo=25)
     for s in (-1, 1):
@@ -160,7 +160,7 @@ def vestibulo(v, z0, z1, suelo, techo=3.25, grosor=.10, barras_=True, luz=True, 
         x = np.minimum(c.seccion(c.seccion.t_de_y(np.minimum(y, v.alto - .05)))[:, 0] - grosor, 9)
         m.cuadro([(-x[0], suelo, z0), (-x[0], suelo, z1), (x[0], suelo, z1), (x[0], suelo, z0)], 'tapizado:suelo')
         q = [(-x[-1], techo, z0), (x[-1], techo, z0), (x[-1], techo, z1), (-x[-1], techo, z1)]
-        m.cuadro(q, pared)
+        m.cuadro(q, pared, doble=True)
         if luz:
             m.caja(0, techo - .008, (z0 + z1) / 2, .55, .016, min(.5, z1 - z0 - .2), 'interior_luz')
         pol = [(-a, b) for a, b in zip(x, y)] + [(a, b) for a, b in zip(x[::-1], y[::-1])]
@@ -174,20 +174,58 @@ def vestibulo(v, z0, z1, suelo, techo=3.25, grosor=.10, barras_=True, luz=True, 
         pu = [p for p in v.ficha['puertas'] if z0 <= p['z'] <= z1]
         for p in pu:
             w = p['ancho'] / 2
+            # La hoja enrasada llega más alto que el falso techo y más bajo
+            # que el piso del coche. Cerrar ambos retornos evita ver a través
+            # del coche cuando la hoja está abierta.
+            def retorno(ya, yb, lado):
+                if yb - ya < .001:
+                    return
+                ya, yb = max(.26, ya), min(v.alto - .04, yb)
+                y_med = (ya + yb) / 2
+                xx = c.seccion(c.seccion.t_de_y(np.array([ya, yb])))[:, 0] - .095
+                a, b = p['z'] - w, p['z'] + w
+                borde = [(lado * xx[0], ya, a), (lado * xx[1], yb, a), (lado * xx[1], yb, b), (lado * xx[0], ya, b)]
+                m.cuadro(borde, 'tapizado:pared', doble=True)
+                m.caja(lado * (xx.mean() + .008), y_med, p['z'], .016, (yb - ya) * .68, 2 * w - .03, 'gris_oscuro')
             for lado in {'ambos': (1, -1), 'derecho': (1,), 'izquierdo': (-1,)}[p['lados']]:
+                retorno(techo, p['y1'], lado)
+                retorno(p['y0'], suelo, lado)
                 # pared a los lados del hueco
                 for a, b in ((z0, p['z'] - w), (p['z'] + w, z1)):
                     if b - a < .02:
                         continue
                     for i in range(6):
                         r = [(lado * x[i], y[i], a), (lado * x[i + 1], y[i + 1], a), (lado * x[i + 1], y[i + 1], b), (lado * x[i], y[i], b)]
-                        m.cuadro(r if lado > 0 else r[::-1], pared)
+                        m.cuadro(r if lado < 0 else r[::-1], pared, doble=True)
                 xx = lado * (x[2] - .06)
                 if barras_:
                     for s in (-1, 1):
                         zz = p['z'] + s * (w + .05)
                         m.tubo([(xx + lado * .05, suelo + .75, zz), (xx, suelo + .80, zz), (xx, suelo + 1.65, zz), (xx + lado * .05, suelo + 1.70, zz)], .015, 'tapizado:pasamanos', 6)
                 m.caja(lado * (x[0] + .02), suelo + .006, p['z'], .16, .012, 2 * w, 'antideslizante')
+                m.caja(lado * (x[0] - .036), suelo + .013, p['z'], .028, .003, 2 * w - .04, 'amarillo')
+                # Pasamanos curvos accesibles desde el borde del andén.
+                for s in (-1, 1):
+                    zz = p['z'] + s * (w - .072)
+                    pts = [(xx, suelo + a, zz + s * b) for a,b in
+                           ((.58,.13),(.63,.035),(.70,0),(1.54,0),(1.62,.035),(1.68,.13))]
+                    m.tubo(pts,.019, 'aluminio', 8)
+                    for q in (pts[0],pts[-1]):
+                        m.cilindro(q, (q[0] + lado * .075, q[1], q[2]), .031, 'gris_oscuro', 8)
+                # Dos luminarias bajo el dintel, a la altura de la entrada.
+                m.caja(lado * (x[-1] - .09), techo - .032, p['z'], .11, .055, w * 1.24, 'gris_oscuro')
+                m.caja(lado * (x[-1] - .085), techo - .061, p['z'], .065, .008, w * 1.15, 'interior_luz')
+        # Extintor con soporte metálico en el rincón interior de la plataforma.
+        if papelera and z1 - z0 > 1.10:
+            xx, zz = .79, z1 - .147
+            m.caja(xx, suelo + .52, zz + .076, .21, .53, .048, 'gris_oscuro')
+            m.cilindro((xx, suelo + .19, zz), (xx, suelo + .66, zz), .076, 'rojo', 12)
+            m.cilindro((xx, suelo + .66, zz), (xx, suelo + .71, zz), .076, 'rojo', 12, r2=.036)
+            m.caja(xx, suelo + .735, zz, .145, .034, .05, 'gris_oscuro')
+            m.caja(xx, suelo + .53, zz - .074, .076, .09, .009, 'blanco')
+            m.cilindro((xx, suelo + .33, zz), (xx, suelo + .38, zz), .079, 'aluminio', 12)
+            m.tubo([(xx, suelo + .70, zz), (xx - .096, suelo + .74, zz), (xx - .107, suelo + .32, zz)], .012, 'goma', 5)
+
         m.marcar(interior=True)
         v.malla.añadir(m)
     return m

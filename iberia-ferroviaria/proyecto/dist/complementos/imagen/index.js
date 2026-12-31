@@ -33,7 +33,7 @@ class Imagen{
   constructor(o){
     const {renderer,scene,camera,gpu,studio,layout,model}=o;
     Object.assign(this,{renderer,scene,camera,gpu,studio,layout,model});
-    this.muerta=false;this.antes={tono:renderer.toneMapping,contexto:renderer.contextNode,sombra:renderer.shadowMap.type,
+    this.muerta=false;this.antes={tono:renderer.toneMapping,espacio:renderer.outputColorSpace,contexto:renderer.contextNode,sombra:renderer.shadowMap.type,
       cerca:camera.near,niebla:scene.fog,nodo:scene.fogNode,ambiente:scene.environment,fondo:scene.background};
     this.niveles=new Niveles(gpu,o.nivel);
     // Lo que había de luces y cielo se aparta; se devuelve en dispose().
@@ -41,6 +41,9 @@ class Imagen{
     scene.traverse(q=>{if(q.isLight||q.renderOrder===-50&&q.isMesh){this.apartadas.push([q,q.visible,q.castShadow]);q.visible=false}});
     scene.background=null;scene.environment=null;           // scene.fog se queda: manda fogNode
     renderer.toneMapping=T.NoToneMapping;
+    // Pantalla.revelado aplica la transferencia sRGB antes de la gradación
+    // final. El pase de salida de Three debe conservar esos valores.
+    renderer.outputColorSpace=T.LinearSRGBColorSpace;
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.BasicShadowMap;
     this.cielo=new Cielo();
     scene.add(this.cielo.malla);
@@ -52,7 +55,8 @@ class Imagen{
     // La fase del ruido la da Pantalla, que se crea después: se resuelve al compilar.
     this.sombra=new SombraSol(this.sol,{tam:gpu.compact?1024:2048,muestras:gpu.compact?8:12,buscas:gpu.compact?5:7,
       ruido:()=>this.pantalla.fase()});
-    if(!studio)datos.claridad=this.claridad=new Claridad(renderer,scene,caja,{direcciones:28,mapa:1024});
+    if(!studio&&!model?.building)datos.claridad=this.claridad=new Claridad(renderer,scene,caja,{
+      direcciones:gpu.slow?8:gpu.compact?16:28,mapa:gpu.slow?256:gpu.compact?512:1024});
     this.cielo.dia({elevation:.8,yaw:-.6});
     datos.sonda=this.sonda=new Sonda(renderer,this.cielo,gpu.compact?64:128);
     this.luz=luzAmbiente(datos);scene.add(this.luz);
@@ -117,8 +121,9 @@ class Imagen{
       return vec4(TSL.mix(color,aire,TSL.max(f,lejos)),TSL.output.a);
     })();
   }
-  dia({daylight=1,gold=0,elevation=.8,yaw=-.6,night=false}={}){
-    const cambia=this.cielo.dia({elevation,yaw});
+  dia({elevation=.8,yaw=-.6,cloud=.25,fog=0,intensity=0}={}){
+    const cambia=this.cielo.dia({elevation,yaw,cloud,fog});
+    this.bruma=fog*fog*.00378+intensity*.00067;
     const u=this.cielo.u,noche=this.cielo.noche;
     // Luna: cuando no hay sol, una directa muy tenue desde el lado contrario y alta.
     const e=Math.max(u.sol.value.y,-1);
@@ -194,7 +199,7 @@ class Imagen{
     // Claridad y sonda: todo de golpe la primera vez; después, a sorbos.
     if(this.claridad&&!this.claridad.lista){
       const techo=[];
-      this.claridad.avanza(this.serie?2:99,()=>{for(const l of this.model?.levels||[])techo.push([l.container,l.container.visible,l.cover,l.cover.visible]),l.container.visible=l.cover.visible=true;
+      this.claridad.avanza(this.gpu.slow?1:this.serie?2:6,()=>{for(const l of this.model?.levels||[])techo.push([l.container,l.container.visible,l.cover,l.cover.visible]),l.container.visible=l.cover.visible=true;
         this.ocultos=[this.model?.fleet?.group,this.model?.crowd?.group].filter(Boolean).map(g=>[g,g.visible]);for(const [g] of this.ocultos)g.visible=false},
         ()=>{for(const [a,x,b,y] of techo){a.visible=x;b.visible=y}for(const [g,x] of this.ocultos)g.visible=x});
       if(this.claridad.lista)this.pideSonda=true;
@@ -236,7 +241,7 @@ class Imagen{
     if(this.studio){n.densidad.value=.0006;n.borde.value.set(70,240);return}
     const radio=Math.hypot(b?.w||200,b?.d||200)*.5;
     n.borde.value.set(radio*1.15+60,radio*2+480);
-    n.densidad.value=.00024+.0002*this.cielo.noche;
+    n.densidad.value=.00024+.0002*this.cielo.noche+(this.bruma||0)*limita(100/(alcance||1),.23,1);
   }
   // Cuánto polvo iluminado se ve: solo mirando desde dentro de un edificio.
   interior(ojo,alcance){
@@ -259,7 +264,7 @@ class Imagen{
       this.sonda.pide(q);this.focoSonda.copy(q);this.pideSonda=false;
     }
     if(!this.sonda.ocupada)return;
-    const U=this.pantalla.U,ao=U.ao.value,re=U.reflejo.value,k=this.serie===0||corte?6:1;
+    const U=this.pantalla.U,ao=U.ao.value,re=U.reflejo.value,k=!this.gpu.slow&&(this.serie===0||corte)?6:1;
     U.ao.value=U.reflejo.value=0;this.cielo.fino.value=0;
     for(let i=0;i<k&&this.sonda.ocupada;i++)this.sonda.avanza((cam,rt)=>{
       U.ojo.value.setFromMatrixPosition(cam.matrixWorld);this.cielo.sigue(cam);
@@ -277,7 +282,7 @@ class Imagen{
     if(this.muerta)return;this.muerta=true;
     const r=this.renderer,s=this.scene,a=this.antes;
     this.camera.near=a.cerca;this.camera.updateProjectionMatrix();
-    r.contextNode=a.contexto;r.toneMapping=a.tono;r.shadowMap.type=a.sombra;r.setRenderTarget(null);r.info.autoReset=true;r.autoClear=true;
+    r.contextNode=a.contexto;r.toneMapping=a.tono;r.outputColorSpace=a.espacio;r.shadowMap.type=a.sombra;r.setRenderTarget(null);r.info.autoReset=true;r.autoClear=true;
     s.fogNode=a.nodo;s.fog=a.niebla;s.environment=a.ambiente;s.background=a.fondo;
     s.remove(this.cielo.malla,this.sol,this.sol.target,this.luz);
     for(const [m,c] of this.retocados)m.color.copy(c);

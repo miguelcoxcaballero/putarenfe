@@ -12,14 +12,18 @@ import * as T from '../../estaciones/vendor/three.js';
 import {familyOf, newLook} from '../../estaciones/liveries.js';
 import {leerMalla, unir} from './malla.js';
 
-const BASE = new URL('./modelos/', import.meta.url);
+// Modelos bajo demanda. El paquete puede residir en la web del juego o en
+// un segundo origen (manual de instalación en tools/trenes3d).
+const raiz = globalThis.TENFE_COMPLEMENTOS_ROOT;
+const BASE = raiz ? new URL('trenes/modelos/', new URL(String(raiz).replace(/\/?$/, '/'), globalThis.location.href))
+  : new URL('./modelos/', import.meta.url);
 const NIVELES = ['cerca', 'medio', 'lejano'];
 // Distancia (m, para un campo de visión de 50°) hasta la que se usa cada nivel.
-const ALCANCE = {2: [75, 380], 1: [42, 260], 0: [0, 160]};
+const ALCANCE = {2: [33, 176], 1: [20, 118], 0: [0, 96]};
 const LAMINA = {2: 4096, 1: 2048, 0: 1024};
 
 let indice = {};
-export const listo = fetch(new URL('indice.json', BASE)).then(r => r.ok ? r.json() : {}, () => ({})).then(i => indice = i);
+export const listo = fetch(new URL('indice.json', BASE)).then(r => r.ok ? r.json() : {}, () => ({})).then(i => indice = i).catch(() => ({}));
 
 const modelos = new Map();      // id → {ficha, niveles, geometrias, laminas, usos}
 
@@ -45,9 +49,10 @@ export function libreaDe(ficha, producto, modelo, fecha) {
   const familia = familyOf(producto, limpio(modelo)), epoca = nueva ? 'nueva' : 'antigua', otra = nueva ? 'antigua' : 'nueva';
   const propias = [];
   if (!nueva && /alvia/.test(p)) propias.push('alvia-antigua');
-  if (!nueva && /euromed/.test(p)) propias.push('euromed-antigua');
+  if (/euromed/.test(p)) propias.push(nueva ? 'ave-nueva' : 'euromed-antigua');
   for (const l of [...propias, `${familia}-${epoca}`, `${familia}-${otra}`]) if (hay.has(l)) return l;
-  return ficha.libreas.find(l => l.endsWith(epoca)) || ficha.libreas[0] || null;
+  const principal = ficha.libreas.find(l => l.endsWith(epoca) && !/^(rodalies|lottu|avlo)-/.test(l));
+  return principal || ficha.libreas.find(l => l.endsWith(epoca)) || ficha.libreas[0] || null;
 }
 
 // --- carga --------------------------------------------------------------------
@@ -83,18 +88,39 @@ const cargarLamina = (m, librea, ancho) => unaVez(m, `${librea}@${ancho}`, async
   t.magFilter = T.LinearFilter;
   t.anisotropy = 8;
   t.name = `${m.id} ${librea}`;
-  const l = {clave: `${librea}@${ancho}`, textura: t, usos: 0, materiales: null};
+  const l = {clave: `${librea}@${ancho}`, textura: t, usos: 0};
   m.laminas.set(l.clave, l);
   return l;
 });
 
 // --- materiales -----------------------------------------------------------------
+// Ondulación de la chapa pintada. Mapa local, repetible y compartido por la
+// composición. La amplitud queda por debajo de un grado en las crestas.
+function chapa() {
+  const N = 192, pixels = new Uint8Array(N * N * 4);
+  const a = 2 * Math.PI / N;
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k += 4) {
+    const x = i * a, y = j * a;
+    pixels[k] = 128 + Math.round(41 * Math.cos(2*x - y) + 22 * Math.sin(4*x + 3*y) + 6 * Math.cos(11*x + y));
+    pixels[k+1] = 128 + Math.round(20 * Math.sin(2*y + x) + 18 * Math.sin(6*y - 3*x) + 7 * Math.cos(13*y + x));
+    pixels[k+2] = pixels[k+3] = 255;
+  }
+  const mapa = new T.DataTexture(pixels, N, N, T.RGBAFormat);
+  mapa.wrapS = mapa.wrapT = T.RepeatWrapping;
+  mapa.repeat.set(10, 8);
+  mapa.minFilter = T.LinearMipmapLinearFilter;
+  mapa.magFilter = T.LinearFilter;
+  mapa.generateMipmaps = true;
+  mapa.needsUpdate = true;
+  return mapa;
+}
 // Mismos valores que CLASES en tools/trenes3d/_malla.py.
 function materialesDe(textura, calidad) {
   const base = {vertexColors: true};
   const rico = calidad > 0;
   const M = {
-    carroceria: rico ? new T.MeshPhysicalMaterial({...base, map: textura, roughness: .36, metalness: 0, clearcoat: .85, clearcoatRoughness: .07})
+    carroceria: rico ? new T.MeshPhysicalMaterial({...base, map: textura, roughness: .31, metalness: .025, clearcoat: .80, clearcoatRoughness: .14,
+      ...(calidad >= 2 && {clearcoatNormalMap: chapa(), clearcoatNormalScale: new T.Vector2(.023, .017)})})
       : new T.MeshStandardMaterial({...base, map: textura, roughness: .3}),
     tapizado: new T.MeshStandardMaterial({...base, map: textura, roughness: .86, emissive: 0xfff0dc, emissiveMap: textura, emissiveIntensity: 0}),
     mate: new T.MeshStandardMaterial({...base, roughness: .88}),
@@ -112,8 +138,8 @@ function materialesDe(textura, calidad) {
   for (const [k, m] of Object.entries(M)) m.name = 'Tren ' + k;
   return M;
 }
-const DIA = {faro: 2.6, piloto: 1.6, interior_luz: .55, tapizado: .04, vidrio: .68};
-const NOCHE = {faro: 7, piloto: 3.2, interior_luz: 1.9, tapizado: .42, vidrio: .42};
+const DIA = {faro: 2.6, piloto: 1.6, interior_luz: .55, tapizado: .035, vidrio: .80};
+const NOCHE = {faro: 7, piloto: 3.2, interior_luz: 1.9, tapizado: .36, vidrio: .50};
 
 // --- geometría ------------------------------------------------------------------
 function geometria(g) {
@@ -187,7 +213,9 @@ class Composicion {
     this.estado = {giro: 0, puertas: {derecho: 0, izquierdo: 0}, panto: 1, limpia: 0, balanceo: 0, cabeceo: 0, via: 0, luces: {cabeza: 1, cola: 1, interior: 1, cabina: 0}, noche: !!op.look?.night};
     this.grupo = new T.Group();
     this.lotes = new Map();
-    this.mats = lamina.materiales ||= materialesDe(lamina.textura, this.calidad);
+    this.objetos = new Map();
+    // Geometría y textura se comparten. Las luces y sus intensidades son propias.
+    this.mats = materialesDe(lamina.textura, this.calidad);
     lamina.usos++;
     m.usos++;
     const f = m.ficha, porId = new Map(f.vehiculos.map(v => [v.id, v]));
@@ -200,10 +228,14 @@ class Composicion {
       return r;
     });
     this.largo = z;
-    this.esfera = new T.Sphere(new T.Vector3(0, 2.2, z / 2), z / 2 + 4);
-    this.niveles = NIVELES.filter(n => m.niveles[n]);
+    this.niveles = op.niveles.filter(n => m.niveles[n]);
     this.vigia();
-    this.fijarNivel(this.coches.map(() => this.niveles[this.niveles.length > 1 && this.calidad < 1 ? 1 : 0]));
+    const galga = f.ancho_via || 1435;
+    this.ancho = [1000, 1435, 1668].includes(op.anchoVia) ? op.anchoVia : galga;
+    // 73 mm de anchura de cabeza de carril. Se ajusta la distancia entre
+    // centros de contacto. La caja y el diámetro de rueda no cambian.
+    this.escala = new T.Vector3((this.ancho + 73) / (galga + 73), 1, 1);
+    this.fijarNivel(this.coches.map(() => this.niveles.includes('medio') ? 'medio' : this.niveles[0]));
     this.luces();
   }
 
@@ -216,12 +248,20 @@ class Composicion {
     m.frustumCulled = false;
     m.castShadow = m.receiveShadow = false;
     m.raycast = () => {};
-    m.onBeforeRender = (_, __, camara) => this.actualizar(camara);
+    // Si el anfitrión no pasa la cámara en tick, se miden las distancias
+    // al terminar el fotograma. Nunca cambiamos el árbol durante render().
+    m.onBeforeRender = (_, __, camara) => {
+      if (!camara?.isPerspectiveCamera || this.externa || this.diferido || this.libre || this.op.nivel) return;
+      this.diferido = true;
+      queueMicrotask(() => { this.diferido = false; this.actualizar(camara); });
+    };
     this.grupo.add(m);
     this.centinela = m;
   }
   actualizar(camara) {
     if (!camara?.isPerspectiveCamera || this.op.nivel || this.libre) return false;
+    this.grupo.updateWorldMatrix(true, false);
+    camara.updateWorldMatrix(true, false);
     const p = new T.Vector3().setFromMatrixPosition(camara.matrixWorld).applyMatrix4(new T.Matrix4().copy(this.grupo.matrixWorld).invert());
     const k = Math.tan(camara.fov * Math.PI / 360) / Math.tan(25 * Math.PI / 180), A = ALCANCE[this.calidad];
     let cambia = false;
@@ -243,6 +283,7 @@ class Composicion {
   }
   fijarNivel(n) {
     this.coches.forEach((c, i) => { c.nivel = n[i]; });
+    this.recalcular = true;
     this.recolocar();
   }
 
@@ -253,12 +294,17 @@ class Composicion {
       const tope = this.coches.length * 4 + 4;
       l = geometriasDe(this.m, nivel, malla).map(({clase, geometria}) => {
         const mat = clase === 'faro' && !sufijo.includes('D') ? 'faro_apagado' : clase === 'piloto' && !sufijo.includes('T') ? 'piloto_apagado' : clase;
+        // En una composición de dos ramas los faros no comparten estado.
+        // Las demás superficies sí admiten una sola llamada de dibujo.
+        const id = nivel + '|' + malla + '|' + mat;
+        if (this.objetos.has(id)) return this.objetos.get(id);
         const o = new T.InstancedMesh(geometria, this.mats[mat], tope);
+        this.objetos.set(id, o);
         o.instanceMatrix.setUsage(T.DynamicDrawUsage);
         o.name = malla + ' ' + clase;
         o.count = 0;
-        o.boundingSphere = this.esfera;
-        o.castShadow = nivel !== 'lejano' && !/vidrio|luz|faro|piloto|tapizado/.test(clase);
+        o.boundingSphere = new T.Sphere();
+        o.castShadow = nivel !== 'lejano' && /^(carroceria|satinado)$/.test(clase) && !malla.includes('~');
         o.receiveShadow = !/vidrio|luz|faro|piloto/.test(clase);
         if (/^vidrio/.test(clase)) o.renderOrder = clase === 'vidrio' ? 2 : 1;
         this.grupo.add(o);
@@ -274,7 +320,8 @@ class Composicion {
 
   // Rehace todas las matrices: son unas cien, cuesta menos que llevar la cuenta.
   recolocar() {
-    for (const l of this.lotes.values()) for (const o of l) o.count = 0;
+    if (this.libre) return;
+    for (const o of this.objetos.values()) o.count = 0;
     const e = this.estado, A = new T.Matrix4(), B = new T.Matrix4(), R = new T.Matrix4();
     this.coches.forEach((c, n) => {
       const d = this.m.niveles[c.nivel], v = d.vehiculos[c.v.id], sentido = c.girado ? -1 : 1;
@@ -291,6 +338,16 @@ class Composicion {
       const abiertas = v.moviles?.length && (e.puertas.derecho > 0 || e.puertas.izquierdo > 0);
       this.pon(c.nivel, c.v.id + (v.moviles?.some(x => /puerta|estribo/.test(x.tipo)) && !abiertas ? '#' : ''), caja, luces);
       for (const i of v.instancias) {
+        if (i.union) {
+          if (c.detras || c.c.acople) continue;
+          // Los fuelles y rodales compartidos ocupan el hueco siguiente,
+          // siempre orientados en el sentido de la formación completa.
+          A.copy(i.M); A.elements[14] += c.z0;
+          if (i.bogie || i.radio) A.scale(this.escala);
+          if (i.radio) A.multiply(R.makeRotationX(e.giro / i.radio));
+          this.pon(c.nivel, i.pieza, A);
+          continue;
+        }
         if (i.partes) {
           const f = (c.c.pantos?.[i.panto] === 'arriba') ? e.panto : 0;
           const q = postura(i.datos, f);
@@ -324,14 +381,24 @@ class Composicion {
           continue;
         }
         A.multiplyMatrices(i.bogie || i.radio ? c.M : caja, i.M);
-        if (i.radio) A.multiply(R.makeRotationX(-sentido * e.giro / i.radio));
+        if (i.bogie || i.radio) A.scale(this.escala);
+        if (i.radio) A.multiply(R.makeRotationX(sentido * e.giro / i.radio));
         this.pon(c.nivel, i.pieza, A);
       }
     });
-    for (const l of this.lotes.values()) for (const o of l) {
+    for (const o of this.objetos.values()) {
       o.visible = o.count > 0;
-      if (o.count) o.instanceMatrix.needsUpdate = true;
+      if (!o.count) continue;
+      o.instanceMatrix.needsUpdate = true;
+      if (this.recalcular || o.userData.ultimo !== o.count) {
+        o.computeBoundingSphere();
+        // Basta un solo recálculo por cambio de coche, puerta o nivel.
+        // Este margen incluye carrera de hojas, cabeceo y pantógrafo.
+        o.boundingSphere.radius += 2.2;
+        o.userData.ultimo = o.count;
+      }
     }
+    this.recalcular = false;
   }
 
   luces(l = {}) {
@@ -344,12 +411,43 @@ class Composicion {
     M.tapizado.emissiveIntensity = V.tapizado * e.luces.interior;
     M.vidrio.opacity = V.vidrio + (1 - e.luces.interior) * .2;
   }
-  avanzar(metros, segundos) {
+  // 'distancia' es el incremento firmado hacia +Z, en metros. Se separa
+  // de la velocidad porque la escala de tiempo de la partida puede variar.
+  tick(dt, {velocidad, distancia = 0, minuto, camara, lluvia = false} = {}) {
+    if (this.libre) return false;
     const e = this.estado;
-    e.giro = (e.giro + metros) % 1e5;
+    let cambio = false;
+    if (camara) {
+      this.externa = true;
+      cambio = this.actualizar(camara);
+    }
+    if (Number.isFinite(minuto)) {
+      const t = (minuto % 1440 + 1440) % 1440;
+      const noche = t < 415 || t >= 1220;
+      if (e.noche !== noche) { e.noche = noche; this.luces(); cambio = true; }
+    }
+    const s = Number.isFinite(dt) ? Math.min(.25, Math.max(0, dt)) : 0;
+    const d = Number.isFinite(distancia) ? distancia : 0;
+    const v = Number.isFinite(velocidad) ? velocidad : (s ? d / s : 0);
+    if (lluvia || this.barrido) {
+      const f = (this.barrido || 0) + s / (Math.abs(v) > 20 ? 1.48 : 2.45);
+      this.barrido = !lluvia && f >= 1 ? 0 : f % 1;
+      e.limpia = Math.sin(this.barrido * Math.PI) ** 2;
+      cambio = true;
+    }
+    if (d || v || this.v || e.balanceo || e.cabeceo) {
+      this.avanzar(d, s, v);
+      return true;
+    }
+    if (cambio) this.recolocar();
+    return cambio;
+  }
+  avanzar(metros, segundos, velocidad) {
+    const e = this.estado;
+    e.giro += metros;
     e.via += metros;
     if (segundos > 0) {
-      const v = metros / segundos, a = Math.max(-1.5, Math.min(1.5, (v - (this.v ?? v)) / segundos));
+      const v = velocidad ?? metros / segundos, a = Math.max(-1.5, Math.min(1.5, (v - (this.v ?? v)) / segundos));
       this.v = v;
       e.balanceo = .0034 * Math.min(1, Math.abs(v) / 28);
       e.cabeceo += (a * .0016 - e.cabeceo) * Math.min(1, segundos * 3);
@@ -360,15 +458,16 @@ class Composicion {
   liberar() {
     if (this.libre) return;
     this.libre = true;
-    for (const l of this.lotes.values()) for (const o of l) { o.removeFromParent(); o.dispose(); }
+    for (const o of this.objetos.values()) { o.removeFromParent(); o.dispose(); }
     this.lotes.clear();
+    this.objetos.clear();
     this.centinela.geometry.dispose();
     this.centinela.material.dispose();
     this.grupo.removeFromParent();
     const {m, lamina} = this;
+    this.mats.carroceria.clearcoatNormalMap?.dispose();
+    for (const x of Object.values(this.mats)) x.dispose();
     if (!--lamina.usos) {
-      for (const x of Object.values(lamina.materiales)) x.dispose();
-      lamina.materiales = null;
       lamina.textura.dispose();
       lamina.textura.image?.close?.();
       m.laminas.delete(lamina.clave);
@@ -381,15 +480,15 @@ class Composicion {
   }
 }
 
-function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel}) {
+function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, ancho: anchoVia}) {
   const id = idDe(modelo, producto);
   if (!id) return null;
   const m = modeloDe(id);
   if (!m.ficha) return {m};
   const librea = libreaDe(m.ficha, producto, modelo, fecha);
-  calidad = Math.max(0, Math.min(2, calidad));
+  calidad = Math.round(Math.max(0, Math.min(2, calidad)));
   const niveles = nivel ? [nivel] : NIVELES.filter((n, i) => m.ficha.niveles.includes(n) && (i || calidad > 0));
-  return {m, librea, calidad, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion: formacionDe(m.ficha, coches), look, nivel, producto, modelo};
+  return {m, librea, calidad, anchoVia, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion: formacionDe(m.ficha, coches), look, nivel, producto, modelo};
 }
 
 // Sincrónico: devuelve el tren si todo está ya en memoria; si no, null.
@@ -401,15 +500,30 @@ export function crearTren(opciones) {
   g.name = 'Tren ' + p.m.ficha.nombre;
   const familia = p.librea.replace(/-(antigua|nueva)$/, '');
   Object.assign(g.userData, {
-    length: c.largo, family: familia, model: opciones.modelo, count: c.coches.length, quality: p.calidad, livery: p.librea, ficha: p.m.ficha,
+    length: c.largo, trackGauge: c.ancho, family: familia, model: opciones.modelo, count: c.coches.length, quality: p.calidad, livery: p.librea, ficha: p.m.ficha,
     avanzar: (m, s) => c.avanzar(m, s),
-    puertas: (lado, f) => { for (const l of lado === 'ambos' ? ['derecho', 'izquierdo'] : [lado]) c.estado.puertas[l] = Math.max(0, Math.min(1, f)); c.recolocar(); },
+    tick: (dt, estado) => c.tick(dt, estado),
+    dispose: () => c.liberar(),
+    puertas: (lado, f) => {
+      if (!['derecho','izquierdo','ambos'].includes(lado) || !Number.isFinite(f)) return;
+      const x = Math.max(0, Math.min(1, f));
+      let cambio = false;
+      for (const l of lado === 'ambos' ? ['derecho', 'izquierdo'] : [lado]) {
+        cambio ||= c.estado.puertas[l] !== x;
+        c.estado.puertas[l] = x;
+      }
+      if (cambio) c.recolocar();
+    },
     pantografo: f => { c.estado.panto = Math.max(0, Math.min(1, f)); c.recolocar(); },
     limpiar: f => { c.estado.limpia = Math.max(0, Math.min(1, f)); c.recolocar(); },
     luces: l => c.luces(l),
     noche: si => { c.estado.noche = !!si; c.luces(); },
-    actualizar: camara => c.actualizar(camara),
+    actualizar: camara => { c.externa = !!camara; return c.actualizar(camara); },
     liberar: () => c.liberar(),
+    posicionesPantos: () => c.coches.flatMap(k => c.m.niveles[k.nivel].vehiculos[k.v.id].instancias
+      .filter(i => i.panto !== undefined)
+      .map(i => ({z: k.girado ? k.z1 - i.z : k.z0 + i.z, y: i.y, activo: k.c.pantos?.[i.panto] === 'arriba'})))
+      .sort((a,b) => a.z - b.z),
     // Dónde quedan las puertas de cada costado, en metros desde el morro.
     posicionesPuertas: lado => c.coches.flatMap(k => k.v.puertas.filter(q => q.lados === 'ambos' || !lado || (k.girado ? {derecho: 'izquierdo', izquierdo: 'derecho'}[lado] : lado) === q.lados)
       .map(q => ({z: k.girado ? k.z1 - q.z : k.z0 + q.z, ancho: q.ancho, y: q.y0}))).sort((a, b) => a.z - b.z),

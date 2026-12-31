@@ -61,24 +61,25 @@ export class Lote{
     this.crecer(8);
   }
   crecer(n){
-    const v=this.d;this.cap=n;this.d=[];
-    for(let i=0;i<4;i++){
-      const a=new Float32Array(n*4);if(v)a.set(v[i].array);
-      const b=new T.InstancedBufferAttribute(a,4);b.setUsage(T.DynamicDrawUsage);this.d.push(b);this.g.setAttribute('i'+i,b);
-    }
+    // Cuatro vec4 por persona en un único búfer. Con cinco atributos de
+    // vértice, cuatro búferes separados superarían el límite básico de WebGPU.
+    const a=new Float32Array(n*16);if(this.d)a.set(this.d.array);
+    this.cap=n;this.d=new T.InstancedInterleavedBuffer(a,16);
+    this.d.setUsage(T.DynamicDrawUsage);
+    for(let i=0;i<4;i++)this.g.setAttribute('i'+i,new T.InterleavedBufferAttribute(this.d,4,i*4));
   }
   poner(E,p,acento,marcas){
     if(this.n===this.cap)this.crecer(this.cap*2);
-    const o=this.n++*4,[a,b,c,d]=this.d,A=a.array,B=b.array,C=c.array,D=d.array;
+    const o=this.n++*16,A=this.d.array;
     A[o]=E.x;A[o+1]=E.y;A[o+2]=E.z;A[o+3]=E.yaw;
-    B[o]=E.f0+E.f1*2048;B[o+1]=E.m;B[o+2]=p.escala;B[o+3]=p.columna;
-    C[o]=p.piel;C[o+1]=p.pelo;C[o+2]=p.abrigo;C[o+3]=p.camisa;
-    D[o]=p.pantalon;D[o+1]=p.zapato;D[o+2]=acento;D[o+3]=marcas*2+E.v;
+    A[o+4]=E.f0+E.f1*2048;A[o+5]=E.m;A[o+6]=p.escala;A[o+7]=p.columna;
+    A[o+8]=p.piel;A[o+9]=p.pelo;A[o+10]=p.abrigo;A[o+11]=p.camisa;
+    A[o+12]=p.pantalon;A[o+13]=p.zapato;A[o+14]=acento;A[o+15]=marcas*2+E.v;
   }
   cerrar(){
     const g=this.g,n=this.n;
     this.malla.visible=n>0;g.instanceCount=n;
-    if(n)for(const b of this.d){b.clearUpdateRanges();b.addUpdateRange(0,n*4);b.needsUpdate=true}
+    if(n){this.d.clearUpdateRanges();this.d.addUpdateRange(0,n*16);this.d.needsUpdate=true}
     this.n=0;return n;
   }
 }
@@ -111,7 +112,7 @@ export function aMedia(d,q){
 }
 
 const NODOS=['Fn','attribute','textureLoad','texture','uv','vec2','vec3','vec4','ivec2','int','float','mix','floor','mod','varying','normalLocal','cross','dot','normalize','select','sin','cos','sign','normalMap','screenCoordinate','fract','smoothstep','length','pow','max'];
-export const compatible=()=>!!(T.TSL&&T.MeshStandardNodeMaterial&&T.MeshBasicNodeMaterial&&T.InstancedBufferGeometry&&T.HalfFloatType!==undefined&&T.NearestFilter!==undefined&&
+export const compatible=()=>!!(T.TSL&&T.MeshStandardNodeMaterial&&T.MeshBasicNodeMaterial&&T.InstancedBufferGeometry&&T.InstancedInterleavedBuffer&&T.HalfFloatType!==undefined&&T.NearestFilter!==undefined&&
   NODOS.every(n=>n in T.TSL)&&typeof DecompressionStream==='function');
 
 // Atlas de color: multiplica el tinte de cada zona. .3185 = blanco del atlas (0,6 en sRGB) en lineal.

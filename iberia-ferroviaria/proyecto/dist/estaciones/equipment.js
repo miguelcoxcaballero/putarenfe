@@ -17,7 +17,7 @@ const needs=(layout,building)=>{
   if(layout.tracks.some(t=>!t.through)&&!building?.layers?.rails)requested.add('topera');
   if(!building?.layers?.services)
     for(const id of ['banco-vestibulo','papelera','teleindicador','reloj-doble'])requested.add(id);
-  if(layout.city!=='mad'&&layout.city!=='bcn')requested.delete('taxi-madrid');
+  if(layout.city!=='mad')requested.delete('taxi-madrid');
   if(layout.city!=='bcn'&&layout.id!=='71801')requested.delete('taxi-barcelona');
   if(!layout.features.some(f=>/rodalies/i.test(f.name)))requested.delete('expendedora-rodalies');
   return requested;
@@ -27,7 +27,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
   const module=extra.objetos;
   if(!module?.crearObjetos||!module.modelo)return null;
   const building=extra.building,manual=building?.manual??new Set();
-  const ids=new Set(),pending=new Map();
+  const ids=new Set(),pending=new Map(),benches=[...building?.benches||[]];
   await Promise.all([...needs(layout,building)].map(async id=>{
     if(manual.has(id)&&building?.layers?.services)return;
     try{if(await module.modelo(id))ids.add(id)}
@@ -40,7 +40,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
   things.actualizar({date:options.date,minute:options.minute,rows:traffic});
   let closed=false;
   return {
-    manual,
+    manual,benches,
     get count(){return [...things.tipos.values()].reduce((n,t)=>n+t.sitios.length,0)},
     prepare(batch,level,layer){
       batch.hasModel=id=>ids.has(id);
@@ -50,6 +50,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
         if(!ids.has(id))return false;
         const [px,py,pz]=batch.point(x,y,z),m=batch.transform.elements;
         const giro=yaw+Math.atan2(m[8],m[10]);
+        if(id.startsWith('banco-'))benches.push({id,x:px,y:py,z:pz,giro});
         const key=level.id+'|'+layer;
         if(!pending.has(key))pending.set(key,[]);
         pending.get(key).push({id,x:px,y:py,z:pz,giro,datos});

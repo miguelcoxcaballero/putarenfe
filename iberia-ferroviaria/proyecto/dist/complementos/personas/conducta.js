@@ -10,8 +10,9 @@ const elige=(r,l)=>l[floor(r()*l.length)];
 const rumbo=(a,b)=>atan2(b[0]-a[0],b[2]-a[2]);
 
 export class Conducta{
-  constructor(layout,vestuario,detalle,fleet){
+  constructor(layout,vestuario,detalle,fleet,decks,benches){
     this.layout=layout;this.v=vestuario;this.detalle=detalle;this.fleet=fleet;
+    this.decks=decks;this.bancos=benches;this.ocupados=new Set();
     this.r=seeded('viajeros-'+layout.id);this.gente=[];this.tren=[];
     for(const l of layout.levels){
       const ref={y:l.y,level:l,suelo:l.y+.012};
@@ -28,7 +29,11 @@ export class Conducta{
     }
   }
   // --- utilidades --------------------------------------------------------------
-  libre(l,x,z,m=.35){return !l.features.some(f=>!PASO.includes(f.kind)&&contains(f,x,z,m))}
+  libre(l,x,z,m=.35){
+    const planta=this.decks?.get(l.id);
+    if(planta&&(!planta.supports(x,z,.13)||planta.blocked(x,z,m*.76)))return false;
+    return !l.features.some(f=>!PASO.includes(f.kind)&&contains(f,x,z,m));
+  }
   suelo(l,x,z,m=-.3){return l.halls.some(h=>contains(h,x,z,m))||l.platforms.some(p=>contains(p,x,z,m))}
   recto(l,a,b,m=.35,firme=true){
     const n=Math.ceil(hypot(a[0]-b[0],a[2]-b[2])/.9);
@@ -64,7 +69,17 @@ export class Conducta{
     };
     // Bancos: los mismos huecos que `fittings`.
     const asientos=[];
-    if(!lado&&h.w>=14&&h.d>=10){
+    if(this.bancos){
+      for(const b of this.bancos){
+        if(b.id!=='banco-vestibulo'||this.ocupados.has(b)||abs(b.y-l.y)>.15||!contains(h,b.x,b.z))continue;
+        this.ocupados.add(b);this.ocupa(b.x,b.z,1.35);
+        const yaw=b.giro-rad(h.angle||0),q=localPoint(h,b.x,b.z);
+        for(let k=0;k<4;k++){
+          const d=(k-1.5)*.527;
+          asientos.push([q.x+cos(yaw)*d,q.z-sin(yaw)*d,yaw]);
+        }
+      }
+    }else if(!lado&&h.w>=14&&h.d>=10){
       const nx=min(6,floor(h.w/17)),nz=min(4,floor(h.d/16));
       for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
         const x=h.w*((i+.5)/nx-.5),z=h.d*((j+.5)/nz-.5),q=worldPoint(h,x,z);
@@ -123,7 +138,6 @@ export class Conducta{
     // A veces va con un niño de la mano (a su paso).
     if(p.nombre==='madre'&&!p.maleta&&'nino' in v.idx){
       const h=v.persona(r,{cuerpo:'nino'}),q=new Guion();
-      const lado=b=>{const f=new Camino(b.p||b,0);return f};
       for(const t of g.t){
         if(t.q===1){const c=t.c,m=c.p.map((x,j)=>{const a=c.g[min(j,c.g.length-1)],b=c.g[max(0,j-1)];const w=(a+b)/2;return [x[0]-cos(w)*.55,x[1],x[2]+sin(w)*.55]});
           const d=new Camino(m,0);if(d.L<.05)continue;const vel=d.L/max(.2,t.d-t.r);q.poner({q:1,c:d,v:vel,r:t.r,d:t.d,gesto:'andar'})}
@@ -321,7 +335,16 @@ export class Conducta{
     const zo=()=>clamp(ini+r()*min(149,p.d*.477),-p.d/2+3,p.d/2-8);
     let q=n;
     // Sentados: mismos bancos que `platform`.
-    if(p.w>=4.5&&p.d>7){
+    if(this.bancos){
+      for(const b of this.bancos){
+        if(b.id!=='banco-anden'||this.ocupados.has(b)||abs(b.y-l.y)>.15||!contains(p,b.x,b.z))continue;
+        this.ocupados.add(b);this.ocupa(b.x,b.z,1.3);
+        for(let k=0;k<4&&q>2;k++)if(r()<(this.detalle?.31:.17)){
+          const d=(k-1.5)*.527;
+          this.sienta(ref,{x:b.x+cos(b.giro)*d,z:b.z-sin(b.giro)*d},b.giro,false);q--;
+        }
+      }
+    }else if(p.w>=4.5&&p.d>7){
       const res=layout.features.filter(f=>f.level===p.level&&abs(f.x-p.x)<p.w*.5).map(f=>[f.z-p.z,max(f.d,f.w)*.5]);
       const abre=(z,m=2)=>res.every(([a,k])=>abs(a-z)>k+m),nb=max(1,floor(p.d/48)),a=-p.d/2,c=p.d/2;
       for(let i=0;i<nb&&q>2;i++){
@@ -371,6 +394,15 @@ export class Conducta{
   }
   // Puertas del tren que hay en una vía, en coordenadas de estación. Mismas cuentas que train.js.
   puertas(it){
+    const d=it.group?.userData;
+    if(d?.addon&&d.posicionesPuertas){
+      if(!it.puertasReales){
+        const lista=d.posicionesPuertas(it.side);
+        it.puertasReales=lista.map(p=>p.z);
+        it.cotaPuertas=new Map(lista.map(p=>[p.z,it.group.position.y+p.y]));
+      }
+      return it.puertasReales;
+    }
     if(it.puertas)return it.puertas;
     const {v,count}=it.stock,r=[],sep=.32;let o=0;
     for(let i=0;i<count;i++){
@@ -385,24 +417,34 @@ export class Conducta{
   // Rehace los guiones de quien sube, baja o llega corriendo cuando cambian los trenes.
   trenes(){
     const its=this.fleet?.items||[];
-    let firma='';for(const i of its)firma+=i.key+':'+(abs(i.offset)<.05?1:0)+'|';
+    const quieto=new Map();let firma='';
+    for(const i of its){
+      const modelo=i.group?.userData.addon;
+      const sube=!i.parked&&!i.track.projected&&abs(i.offset)<.05&&(!modelo||i.aperture>.64);
+      firma+=i.key+':'+(sube?modelo?2:1:0)+'|';
+      if(sube)quieto.set(i.track,i);
+    }
     if(firma===this.firma)return;this.firma=firma;
-    const quieto=new Map();for(const i of its)if(abs(i.offset)<.05&&!i.track.projected)quieto.set(i.track,i);
     const llenas=new Map();
     for(const e of this.tren){
       const {w,s,t,p,borde}=e.sitio,it=quieto.get(t),y=e.level.y+.012,r=seeded(e.fase+'|'+(it?.key||''));
       const libreT=e.guionLibre||(e.guionLibre=e.papel==='sube'?e.g:new Guion().oculto(9));
       e.g=libreT;e.yBase=e.level.y;
-      if(!it)continue;
+      if(!it||it.side&&it.side!==(s>0?'izquierdo':'derecho'))continue;
       const d=this.puertas(it).map(z=>it.z+z).filter(z=>z>p.z-p.d/2+1&&z<p.z+p.d/2-1&&this.libre(e.level,p.x+s*(borde-.2),z,.1));
       if(!d.length)continue;
       const xb=p.x+s*(p.w/2),dentro=p.x+s*(p.w/2+.95),fuera=p.x+s*max(.3,borde-.25),g=new Guion();
-      // Fuera del andén el suelo del tren queda a la altura de la plataforma.
+      // Ajuste de la pisada al umbral propio de cada vehículo.
+      const cota=z=>{
+        if(!it.cotaPuertas)return y+.02;
+        const u=it.puertasReales.find(k=>abs(z-it.z-k)<.001);
+        return (it.cotaPuertas.get(u)??y)+.012;
+      };
       if(e.papel==='sube'){
         const z=d.reduce((a,b)=>abs(b-w[2])<abs(a-w[2])?b:a);
         if(abs(z-w[2])>34){continue}
         const c=llenas.get(z)||0;llenas.set(z,c+1);
-        const q=[fuera-s*.75*c,y,z+(c%2?.35:-.35)*min(1,c)],b=[xb-s*.25,y,z],f=[dentro,y+.02,z];
+        const q=[fuera-s*.75*c,y,z+(c%2?.35:-.35)*min(1,c)],b=[xb-s*.25,y,z],f=[dentro,cota(z),z];
         const an=e.andar;
         this.espera(g,e,w,s*PI/2,8+r()*16);
         if(this.recto(e.level,w,q,.05,false))g.anda([w,q],e.v,an);else continue;
@@ -410,13 +452,13 @@ export class Conducta{
         g.anda([q,b,f],.95,e.maleta?'andarMaleta':'pasear',{sale:1}).oculto(8+r()*12).quieto(2,w,s*PI/2,e.maleta?'esperarMaleta':'esperar',{entra:1});
       }else if(e.papel==='baja'){
         const z=d[floor(r()*d.length)],haciaSalida=t.through?(r()<.5?-1:1):-1,lz=clamp(z+haciaSalida*(18+r()*26),p.z-p.d/2+1.5,p.z+p.d/2-1.5),xl=p.x+s*max(.3,borde-.5-r()*.6);
-        const A=[dentro,y+.02,z],B=[xb-s*.9,y,z],C=[xl,y,z+haciaSalida*1.8],D=[xl,y,lz];
+        const A=[dentro,cota(z),z],B=[xb-s*.9,y,z],C=[xl,y,z+haciaSalida*1.8],D=[xl,y,lz];
         if(!this.recto(e.level,C,D,.1,false))continue;
         g.anda([A,B,C,D],e.v,e.andar,{entra:1,sale:1}).oculto(6+r()*24);
       }else{
         const z=d[floor(r()*min(d.length,4))],o=t.through?(r()<.5?-1:1):-1,lz=clamp(z+o*(26+r()*16),p.z-p.d/2+1.5,p.z+p.d/2-1.5),xl=p.x+s*max(.3,borde-.45);
         if(abs(lz-z)<9)continue;
-        const A=[xl,y,lz],B=[xl,y,z+o*1.6],C=[xb-s*.2,y,z],D=[dentro,y+.02,z];
+        const A=[xl,y,lz],B=[xl,y,z+o*1.6],C=[xb-s*.2,y,z],D=[dentro,cota(z),z];
         if(!this.recto(e.level,A,B,.1,false))continue;
         g.anda([A,B,C,D],e.vCorrer,e.correr,{entra:1,sale:1}).oculto(16+r()*26);
       }

@@ -80,6 +80,11 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
 // Only the instanced buffers and merged skin belong to an individual train.
 // Unit geometry, PBR finishes and atlases belong to the station's shared Look.
 function freeTrain(group,look) {
+  if(group.userData.addon){
+    group.removeFromParent();
+    group.userData.dispose?.();
+    return;
+  }
   const shared=new Set(look.geometry.values());
   group.traverse(o=>{
     if(o.isInstancedMesh)o.dispose();
@@ -96,9 +101,13 @@ export class Fleet {
     this.layout=layout;this.look=look;this.items=[];this.used=new Set();
     this.group=new T.Group();this.group.name='Material rodante';
     this.capacity=look.detailed?9:5;
+    this.gestionaPuertas=true;
+    this.lastProbe=new T.Vector3(1e6,1e6,1e6);
   }
   update(traffic,options){
     this.date=options.date;
+    this.minute=options.minute;
+    this.precipitation=Boolean(options.rain||options.snow);
     this.replayKey=options.replayKey||null;
     const next=stageTrains(this.layout,traffic,options.minute,options.date,this.capacity,this.replayKey);
     const existing=new Map(this.items.map(item=>[item.key,item]));
@@ -112,6 +121,7 @@ export class Fleet {
       }else{
         entry.group=makeTrain(this.look,entry.stock,this.look.detailed?1:0);
         this.group.add(entry.group);
+        this.lastProbe.x=1e6;
       }
       if(!old||this.replayKey)entry.group.position.set(entry.x,entry.y,entry.z);
       entry.group.userData.entry=entry;
@@ -133,6 +143,7 @@ export class Fleet {
     }
   }
   seek(minute){
+    this.minute=minute;
     for(const item of this.items){
       if(item.parked)continue;
       item.minutes=minutesTo(item.row,minute);
@@ -154,7 +165,10 @@ export class Fleet {
   }
   promote(selected){
     if(!selected)return;
-    this.loadDetail(selected);
+    if(this.cargarTren){
+      const request=this.loadDetail(selected);
+      if(this.look.pending.length<48)this.look.pending.push(request);
+    }
     const level=this.look.detailed?2:1;
     if(selected.group.userData.quality>=level)return;
     const object=makeTrain(this.look,selected.stock,level);
@@ -172,28 +186,66 @@ export class Fleet {
     this.pending.add(key);
     try{
       const group=await this.cargarTren({modelo:stock.v.model,producto:row.product,
-        fecha:this.date,coches:stock.count,calidad:2,look:this.look});
+        fecha:this.date,coches:stock.count,ancho:stock.v.gauge,calidad:this.look.software?1:2,look:this.look});
       if(!group?.isObject3D){this.unavailable.add(stock.v.model);return}
+      group.userData.addon=true;
       const item=this.items.find(t=>t.key===key);
-      if(!item||this.disposed){freeTrain(group,this.look);return}
+      if(!item||this.disposed||group.userData.length>item.track.z1-item.track.z0+8){
+        freeTrain(group,this.look);this.unavailable.add(stock.v.model);return;
+      }
       group.position.copy(item.group.position);group.visible=item.group.visible;
       group.userData.entry=item;group.userData.addon=true;group.userData.quality=2;
+      const platform=this.layout.platforms.find(p=>p.level===item.track.level&&p.tracks.includes(item.track.n));
+      item.side=platform?(platform.x>item.track.x?'derecho':'izquierdo'):null;
+      if(item.track.electrified===false)group.userData.pantografo?.(0);
+      if(item.parked)group.userData.luces?.({cabeza:0,cola:.35,interior:.23,cabina:0});
       this.group.add(group);freeTrain(item.group,this.look);
       item.group=group;
       this.look.invalidate();
-    }catch(error){this.issue?.('trenes',error)}
+    }catch(error){this.unavailable.add(stock.v.model);this.issue?.('trenes',error)}
     finally{this.pending.delete(key)}
   }
-  tick(seconds){
+  tryNearby(camera){
+    if(!this.cargarTren||!camera||this.pending.size)return;
+    const eye=camera.position;
+    if(eye.distanceToSquared(this.lastProbe)<9)return;
+    this.lastProbe.copy(eye);
+    let nearest,dist=this.look.software?22:47,count=0;
+    for(const entry of this.items){
+      if(entry.group.userData.addon){count++;continue}
+      if(!entry.group.visible||this.unavailable.has(entry.stock.v.model))continue;
+      const p=entry.group.position;
+      const d=Math.hypot(p.x-eye.x,p.y-eye.y,Math.max(0,p.z-eye.z,eye.z-p.z-entry.stock.length));
+      if(d<dist){dist=d;nearest=entry}
+    }
+    if(nearest&&count<(this.look.software?1:3))this.loadDetail(nearest);
+  }
+  tick(seconds,camera,animate=true){
+    this.tryNearby(camera);
     let active=false;
     for(const item of this.items) {
       // Smooth a small timetable tick, snap a simulation fast-forward. There
       // is no motion while the game is paused and no independent clock drift.
       const p=item.group.position;
       const dz=item.z-p.z;
-      if(Math.abs(dz)<.025)continue;
-      p.z+=Math.abs(dz)>180?dz:dz*(1-Math.exp(-seconds*2.9));
-      active=true;
+      if(Math.abs(dz)>=.025){
+        p.z+=Math.abs(dz)>180||!animate?dz:dz*(1-Math.exp(-seconds*2.9));
+        active=true;
+      }
+      const data=item.group.userData;
+      if(!data.addon)continue;
+      const travel=p.z-(item.previousZ??p.z);
+      item.previousZ=p.z;
+      const distancia=Math.abs(travel)<34?travel:0;
+      const velocidad=Math.max(-74,Math.min(74,distancia/Math.max(.001,seconds)));
+      const stopped=Math.abs(dz)<.03&&Math.abs(item.offset)<.02&&!item.parked&&item.side;
+      const secondsLeft=item.minutes*60,elapsed=item.stay*60-secondsLeft;
+      const f=stopped?Math.max(0,Math.min(1,(elapsed-.6)/2.4,(secondsLeft-1.6)/2.4)):0;
+      if(f!==item.aperture&&item.side){data.puertas?.(item.side,f);item.aperture=f}
+      if(item.group.visible){
+        data.tick?.(animate?seconds:0,{velocidad,distancia,fecha:this.date,minuto:this.minute,
+          camara:camera,lluvia:this.precipitation&&!item.parked});
+      }
     }
     return active;
   }

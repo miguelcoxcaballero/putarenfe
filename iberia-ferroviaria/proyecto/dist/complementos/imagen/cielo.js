@@ -97,8 +97,8 @@ export class Cielo{
     this.clave='';
   }
   // elevación y guiñada como en renderer.js: el sol está en (sen·cos, sen, cos·cos).
-  dia({elevation,yaw,semilla=0}){
-    const e=limita(elevation,-.35,1.5),clave=[e.toFixed(3),yaw.toFixed(3)].join();
+  dia({elevation,yaw,cloud=.25,fog=0}){
+    const e=limita(elevation,-.35,1.5),clave=[e.toFixed(3),yaw.toFixed(3),cloud.toFixed(2),fog.toFixed(2)].join();
     if(clave===this.clave)return false;
     this.clave=clave;
     const a=this.datos=atmosfera({elevacion:e}),u=this.u,noche=suave(.03,-.14,e);
@@ -115,6 +115,13 @@ export class Cielo{
     u.arriba.value.r+=nocturno[0]+.0035*noche;u.arriba.value.g+=nocturno[1]+.003*noche;u.arriba.value.b+=nocturno[2]+.0026*noche;
     u.horizonte.value.r+=.028*noche;u.horizonte.value.g+=.0235*noche;u.horizonte.value.b+=.021*noche;
     const directa=Math.max(0,Math.sin(e));
+    const velo=limita((cloud-.25)*1.21+fog*.21,0,1);
+    u.nubes.value=.105+1.141*cloud;
+    // Parte de la luz interceptada por las nubes reilumina el suelo como
+    // componente difusa, con menos contraste y sin apagar la estación.
+    for(const k of ['r','g','b'])u.arriba.value[k]+=u.colorSol.value[k]*directa*velo*.43/Math.PI;
+    u.horizonte.value.lerp(u.arriba.value,.5*velo);
+    u.colorSol.value.multiplyScalar(1-.923*velo);
     const lumb=c=>(u.arriba.value[c]+u.colorSol.value[c]*directa/Math.PI)*.24;
     u.suelo.value.setRGB(lumb('r')*1.04,lumb('g'),lumb('b')*.94);
     this.noche=noche;this.elevacion=e;

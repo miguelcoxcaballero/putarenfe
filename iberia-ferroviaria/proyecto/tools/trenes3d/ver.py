@@ -31,7 +31,7 @@ def a_blender(P):
 
 
 class Estudio:
-    def __init__(self, ancho=1280, alto=720, muestras=32, hilos=2, noche=False, cielo=None):
+    def __init__(self, ancho=1280, alto=720, muestras=32, hilos=1, noche=False, cielo=None):
         import bpy
         self.bpy = bpy
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -256,8 +256,8 @@ def cargar(estudio, mid, nivel, librea, coches=None, vehiculo=None, carpeta=None
     base = os.path.join(carpeta or SALIDA, mid)
     ficha = json.load(open(os.path.join(base, 'ficha.json'), encoding='utf8'))
     cab, ma = leer(os.path.join(base, nivel + '.malla'))
-    for vid, M, *c in componer(ficha, cab, coches, vehiculo):
-        c = c[0] if c else {}
+    F = componer(ficha, cab, coches, vehiculo)
+    for n_coche, (vid, M, c) in enumerate(F):
         estudio.poner(ma[vid], librea, M, vid)
         v = cab['vehiculos'][vid]
         for i in v['instancias']:
@@ -266,6 +266,14 @@ def cargar(estudio, mid, nivel, librea, coches=None, vehiculo=None, carpeta=None
                 p = c.get('pantos', [])
                 f = 1. if i['panto'] < len(p) and p[i['panto']] == 'arriba' else 0.
             X = M
+            if i.get('union'):
+                # Una sola unión por hueco. Su eje longitudinal no se invierte
+                # aunque la caja que la cede esté girada.
+                if n_coche == len(F) - 1 or c.get('acople'):
+                    continue
+                X = np.eye(4)
+                largo = next(q['largo'] for q in ficha['vehiculos'] if q['id'] == vid)
+                X[2, 3] = M[2, 3] - (largo if c.get('girado') else 0)
             if 'movil' in i and abierta and v['moviles'][i['movil']]['tipo'] in ('puerta', 'estribo'):
                 X = M.copy()
                 d, a0 = np.zeros(3), 0.
@@ -314,7 +322,7 @@ def principal():
     p.add_argument('--abierta', type=float, default=0., help='puertas abiertas, de 0 a 1')
     p.add_argument('--foto', nargs=2, action='append', default=[])
     a = p.parse_args()
-    sal = a.salida or '/home/user/qa/trenes/' + a.modelo
+    sal = a.salida or os.path.join(os.environ.get('TENFE_QA', '/home/user/qa'), 'trenes', a.modelo)
     os.makedirs(sal, exist_ok=True)
     base = os.path.join(a.carpeta or SALIDA, a.modelo)
     lib = a.librea

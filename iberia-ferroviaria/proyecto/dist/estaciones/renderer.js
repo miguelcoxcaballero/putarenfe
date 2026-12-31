@@ -10,6 +10,7 @@ import {equipment} from './equipment.js';
 import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
+import {atmosphere,precipitation} from './weather.js';
 export {studioLayout};
 
 const soft=/swiftshader|llvmpipe|softpipe|software|basic render|microsoft.*warp/i;
@@ -134,18 +135,22 @@ function lighting(scene,layout,look,device,studio){
   }
   const data={daylight:1,elevation:.74,gold:0,yaw:-.618};
   function day(options,preset){
-    Object.assign(data,solar(layout,options.minute,options.date,preset));
-    const {daylight:d,gold:g}=data;
+    Object.assign(data,solar(layout,options.minute,options.date,preset),atmosphere(options,!studio));
+    const {daylight:d,gold:g,cloud,fog}=data;
+    const cover=clamp((cloud-.19)*1.13+fog*.32,0,1);
     const skyline=blend(blend(0x14273b,0xd7e3ed,d),0xf3bd93,g*.67);
     const top=blend(blend(0x071329,0x6199c2,d),0xa2b1c2,g*.52);
+    skyline.lerp(blend(0x1b2a39,0xb7c4c9,d),cover);
+    top.lerp(blend(0x11192c,0x7d8b98,d),cover);
     paint(skyline,top);
     scene.background=skyline;
     scene.fog.color.copy(skyline);
     hemi.color.copy(blend(0x718cba,0xfffcf7,d));
     hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));
-    hemi.intensity=(device.software?1.32:.914)*(.87+d*.18);
+    hemi.intensity=(device.software?1.32:.914)*(.87+d*.18)*(1+cover*d*.235);
     sun.color.copy(blend(blend(0xa7bef3,0xfff5e6,d),0xffb06b,g*.82));
-    sun.intensity=studio?2.36:.52+d*1.95-g*.24;
+    sun.intensity=studio?2.36:(.52+d*1.95-g*.24)*(1-cover*.69);
+    sun.color.lerp(new T.Color(0xe4efff),cover*d*.74);
     fill.intensity=studio?.392:.22+(1-d)*.066;
     scene.environmentIntensity=(studio?.329:.184)*(.826+.174*d);
     device.renderer.toneMappingExposure=studio?1.03:device.software?1.043:.986;
@@ -156,8 +161,9 @@ function lighting(scene,layout,look,device,studio){
     const p=rig.pose,eye=rig.camera.position;
     sky.position.copy(eye);
     const range=Math.max(2,p.range);
-    scene.fog.near=studio?Math.max(28,range*1.31):Math.max(47,range*.927);
-    scene.fog.far=studio?Math.max(128,range*3):Math.max(459,range*2.35+251);
+    const haze=clamp(data.fog*.82+data.intensity*.39,0,1);
+    scene.fog.near=studio?Math.max(28,range*1.31):Math.max(47*(1-.82*haze),range*.927);
+    scene.fog.far=studio?Math.max(128,range*3):Math.max(459-355*haze,range*(2.35-haze*.8)+251-180*haze);
     const r=clamp(range*.97,studio?15:23,studio?150:435);
     const height=clamp(data.elevation,.223,1.212);
     const radius=studio?70:Math.max(178,r*2.174);
@@ -229,6 +235,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
   const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
   const light=lighting(scene,layout,look,gpu,studio);
+  const weather=!studio&&precipitation(scene,layout,gpu);
+  let particles=0;
   function applyLight(){
     light.day(settings,preset);
     if(pipeline)pipeline.dia({...light.data,night:light.data.daylight<.3});
@@ -258,7 +266,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(moved)schedule(Math.max(1,gestureUntil-performance.now()+8));
   }
   function info(){
-    return {engine,detailed,software,slow,studio,frames:frameNumber,frameMs:lastCost,
+    return {engine,detailed,software,slow,studio,particles,frames:frameNumber,frameMs:lastCost,
       drawCalls,triangles,
       scale:liveScale,width,height,bakedParts:building?.partCount||0,objects:props?.count||0,
       image:pipeline?.info()??null};
@@ -332,7 +340,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       if(animate)activeSeconds+=dt;
       let moving=false;
       if(model.fleet){
-        moving=model.fleet.tick(software?1.32:dt);
+        moving=model.fleet.tick(dt,camera,animate);
       }
       if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente)return;
       if(!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
@@ -341,9 +349,11 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       dirty=false;lastDraw=now;
       dimensions(gesture);
       updateVisible();if(!pipeline)light.update(rig);
+      if(weather)particles=weather(activeSeconds,camera,rig.pose.range,light.data,
+        !nav.roof&&!rig.walk||['security','hall'].includes(nav.mode));
       model.daylight?.(light.data.daylight,light.data);
       if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
-      model.tick?.(animate?dt:0,activeSeconds,camera);
+      const changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
       cull?.(camera,height*liveScale,rig.pose.range,gesture);
       const before=performance.now();
       if(pipeline){
@@ -362,7 +372,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
         status:nav.status,stats:info()});
       if(moved&&!gesture)moved=false;
-      again=!!rig.animation||rig.rotate||rig.moving||moving||(animate&&!studio)||!!pipeline?.pendiente;
+      again=!!rig.animation||rig.rotate||rig.moving||moving||(animate&&(!studio||!!changedModel))||!!pipeline?.pendiente;
       if(software||slow){
         busy=true;
         waitForDrawing(gpu,aborter.signal).then(()=>{
@@ -426,6 +436,16 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(active)invalidate();
   }
   function command(name,arg){
+    if(name==='doors'&&studio){
+      const enabled=model.toggleDoors?.();
+      if(nav.mode!=='doors')focus(name,{},reduced());
+      invalidate();return enabled;
+    }
+    if(name==='pantograph'&&studio){
+      const enabled=model.togglePantograph?.();
+      if(nav.mode!=='pantograph')focus(name,{},reduced());
+      invalidate();return enabled;
+    }
     if(name==='transfer')return nav.useConnection?.(arg||nav.status.connection);
     if(name==='roof'){nav.toggleRoof();pipeline?.cambia({fijo:true});return true}
     if(name==='light'){
@@ -462,7 +482,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     }
     model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
     scene.add(model.group);
-    if(extra.crearImagen&&gpu.shadows&&!software){
+    if(extra.crearImagen&&gpu.shadows&&!software&&(!slow||options.extensions?.imagen)){
       pipeline=extra.crearImagen({renderer,scene,camera,layout,model,gpu,studio,nivel:options.imageQuality});
     }
     if(!studio)cull=selectiveDrawing(model,{software,sun:gpu.shadows?(pipeline?.sol||light.sun):null});

@@ -281,27 +281,16 @@ def _pegatinas(p, donde, f, pasos):
     nb = np.array([-e[1], e[0]]) * .0007
     a, b = np.array([.521, .137]) + e * .006 + nb, np.array([.586, .187]) - e * .006 + nb
     lo, hi = min(s0, s1), max(s0, s1)
-    from vertical_lamina import zona
-    u0, v0, u1, v1 = zona('pictos')
-    for var in ('anterior', 'nueva'):
-        u0, v0, u1, v1 = zona('pictos-' + var)
-        # lado derecho (x > 0): quien entra lo lee desde dentro
-        q = cuadro((a[0], a[1], -lo), (a[0], a[1], -hi), (b[0], b[1], -hi), ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
-        p.mete(_haciadentro(q), 'pintura', tex='vertical', variante=var, ao=False)
-        q = cuadro((-a[0], a[1], -hi), (-a[0], a[1], -lo), (-b[0], b[1], -lo), ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
-        p.mete(_haciadentro(q), 'pintura', tex='vertical', variante=var, ao=False)
-        u0, v0, u1, v1 = zona('disco-' + var)
-        c = k * (f - .30), .60
-        for x in (-1, 1):
-            for cara in (-1, 1):                                             # se ve por los dos lados del vidrio
-                xx = x * XV + cara * .0009
-                th = np.linspace(0, 2 * np.pi, 25)[:-1]
-                co, si = np.cos(th), np.sin(th)
-                P = np.stack([np.full(24, xx), c[1] + .095 * si, -c[0] - cara * .095 * co], 1)
-                U = np.stack([(u0 + u1) / 2 + co * (u1 - u0) / 2 * .985, (v0 + v1) / 2 + si * (v1 - v0) / 2 * .985], 1)
-                F = np.stack([np.zeros(22, int), np.arange(1, 23), np.arange(2, 24)], 1)
-                n = np.cross(P[1] - P[0], P[2] - P[0])
-                p.mete((P, F if n[0] * cara > 0 else F[:, ::-1], U), 'pintura', tex='vertical', variante=var, ao=False)
+    # Vinilos de uso genéricos, comunes a ambas imágenes de la operadora.
+    for lado, inicio, fin in [(1, lo, hi), (-1, hi, lo)]:
+        q = cuadro((lado*a[0], a[1], -inicio), (lado*a[0], a[1], -fin),
+                   (lado*b[0], b[1], -fin))
+        p.mete(_haciadentro(q), 'pintura', tex='pictos', ao=False)
+        x, z = lado * XV, -k*(f-.29)
+        q = cuadro((x+.001*lado, .515, z+.062*lado),
+                   (x+.001*lado, .515, z-.062*lado),
+                   (x+.001*lado, .685, z-.062*lado))
+        p.mete(q, 'pintura', tex='pasamanos', ao=False)
     # seta de parada roja en su aro y llavín
     m = (np.array([.521, .137]) + np.array([.586, .187])) / 2
     g = [torno([(.024, 0), (.024, .003), (.021, .005), (.017, .005)], 20), torno([(.0155, .003), (.0155, .010), (.0125, .0135), (.006, .015), (0, .0152)], 20),

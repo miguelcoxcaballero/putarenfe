@@ -57,7 +57,7 @@ def panto_postura(d, f):
     return math.atan2(*(k - A)[::-1]), math.atan2(*(H - k)[::-1]), k, H
 
 
-def pantografo_articulado(tipo='dsa200', base=3.95, contacto=5.3, nivel='cerca', sentido=1, alto_aislador=.16):
+def pantografo_articulado(tipo='dsa200', base=3.95, contacto=5.28, nivel='cerca', sentido=1, alto_aislador=.16):
     """Pantógrafo en cuatro mallas con el origen en su articulación, dibujadas
     con los brazos a lo largo de +z (ángulo 0) para que el visor las gire:
       base, brazo (gira en A), antebrazo (gira en el codo), mesilla (cabeza)."""
@@ -124,7 +124,7 @@ def pantografo_articulado(tipo='dsa200', base=3.95, contacto=5.3, nivel='cerca',
     return dict(base=B, brazo=I, antebrazo=U, mesilla=H), q
 
 
-def pantografo(tipo='dsa200', base=3.95, contacto=5.3, subido=True, nivel='cerca', sentido=1, alto_aislador=.16):
+def pantografo(tipo='dsa200', base=3.95, contacto=5.28, subido=True, nivel='cerca', sentido=1, alto_aislador=.16):
     """El mismo pantógrafo en una sola malla fija, subido o plegado."""
     if tipo == 'rombo':
         return _rombo(base, contacto, subido, nivel)
