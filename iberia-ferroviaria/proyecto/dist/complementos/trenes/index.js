@@ -178,7 +178,7 @@ function materialesDe(textura, calidad) {
   const base = {vertexColors: true};
   const rico = calidad > 0;
   const M = {
-    carroceria: rico ? new T.MeshPhysicalMaterial({...base, map: textura, roughness: .31, metalness: .025, clearcoat: .80, clearcoatRoughness: .14,
+    carroceria: rico ? new T.MeshPhysicalMaterial({...base, map: textura, roughness: .46, metalness: 0, specularIntensity: .55, clearcoat: .34, clearcoatRoughness: .2,
       ...(calidad >= 2 && {clearcoatNormalMap: chapa(), clearcoatNormalScale: new T.Vector2(.023, .017)})})
       : new T.MeshStandardMaterial({...base, map: textura, roughness: .3}),
     tapizado: new T.MeshStandardMaterial({...base, map: textura, roughness: .86, emissive: 0xfff0dc, emissiveMap: textura, emissiveIntensity: 0}),
