@@ -135,7 +135,7 @@ prueba('estrenar y cerrar una línea deja sus hitos y sus cuentas', () => {
 });
 prueba('sin tocar nada, nadie cambia de signo en treinta años, y lo guardado no engorda', () => {
   const { p, e } = vida(360, () => real.servicios), t = JSON.stringify(e.pulso).length; sana(p);
-  assert(p.pais.vaciada.salvados + p.pais.vaciada.perdidos < 12, JSON.stringify(p.pais.vaciada)); assert(t < 32000, t + ' bytes'); return `${t} bytes; salvados ${p.pais.vaciada.salvados}, perdidos ${p.pais.vaciada.perdidos}`;
+  assert(p.pais.vaciada.salvados + p.pais.vaciada.perdidos < 12, JSON.stringify(p.pais.vaciada)); assert(t < 3.2 * p.pueblos.size + 400, `${t} bytes para ${p.pueblos.size} núcleos`); return `${t} bytes; salvados ${p.pais.vaciada.salvados}, perdidos ${p.pais.vaciada.perdidos}`;
 });
 prueba('estado roto, de otra versión o de otra lista de pueblos', () => {
   const { e } = vida(40, () => real.servicios), g = e.pulso;
