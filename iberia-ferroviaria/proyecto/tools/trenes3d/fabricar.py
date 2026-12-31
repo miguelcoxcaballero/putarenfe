@@ -4,6 +4,7 @@
     python fabricar.py s103 --carpeta /tmp/taller
     python fabricar.py s103 --carpeta /tmp/taller --solo-libreas
     python fabricar.py s103 --carpeta /tmp/taller --instalar
+    python fabricar.py todos --carpeta /tmp/taller
 
 Se escribe primero en el directorio de trabajo. --instalar valida que la
 edición esté completa y copia solo sus productos finales al directorio web.
@@ -117,7 +118,20 @@ if __name__ == '__main__':
     p.add_argument('--solo-libreas', action='store_true')
     p.add_argument('--instalar', action='store_true', help='valida y copia un lote ya generado')
     args = p.parse_args()
-    for nombre in args.modelos:
+    modelos=args.modelos
+    if 'todos' in modelos:
+        if len(modelos)>1:
+            p.error('Usa todos por sí solo o enumera las series')
+        # Para instalar un lote parcial (p. ej. retapizar), se usa el
+        # inventario de ese lote. Al fabricar se usa el catálogo del juego.
+        raiz=args.carpeta if args.instalar else Path(SALIDA)
+        indice=raiz/'indice.json'
+        if not indice.is_file():
+            p.error(f'No se encuentra el catálogo en {raiz}')
+        modelos=sorted(json.loads(indice.read_text(encoding='utf8')))
+        if not modelos:
+            p.error(f'El catálogo de {raiz} está vacío')
+    for nombre in modelos:
         t, formar, ediciones, ajustes = serie(nombre)
         f = construir(t, formar, ediciones, args.carpeta, ajustes, args.instalar,
                       args.solo_libreas, args.calidad, args.rayos, args.suciedad)

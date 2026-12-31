@@ -51,21 +51,67 @@ def _asiento(v, x, suelo, z, sentido, ancho, alto, asa=0):
                     .017,'rojo',6)
         elif urbano:
             # Asa en la coronación del respaldo de Cercanías.
-            m.caja(0,h+.016,fondo-.084,w*1.72,.035,.061,borde)
+            m.tubo([(-w*.799,h-.032,fondo-.08),(-w*.799,h+.026,fondo-.082),
+                    (-w*.688,h+.056,fondo-.089),(w*.679,h+.056,fondo-.089),
+                    (w*.799,h+.026,fondo-.082),(w*.799,h-.032,fondo-.08)],.017,borde,6)
             for lado in (-1,1):
-                m.caja(lado*w*.82,h-.025,fondo-.08,.037,.091,.065,casco)
+                m.caja(lado*w*.799,h-.022,fondo-.08,.042,.062,.047,casco)
         else:
             m.caja(0,h-.107,fondo-.121,w*1.74,.224,.119,borde,
                    giro=(10,0,0),bisel=.028)
             m.caja(0,h-.336,fondo-.012,.328,.229,.038,'tapizado:mesa',
                    giro=(10,0,0),bisel=.012)
             m.caja(0,h-.196,fondo+.012,.05,.058,.022,pata,giro=(10,0,0))
+            _bandeja(m,w,h,casco,pata)
             for lado in (-1,1):
                 m.prisma([(-.196,.578),(.118,.565),(.207,.559),(.224,.611),
                           (.18,.636),(-.181,.633),(-.216,.613)],
                          'x',lado*(w+.012)-.013,lado*(w+.012)+.013,pata,angulo=36)
         t.pieza(key, m.marcar(interior=True))
     v.poner_pieza(key,x=x,y=suelo,z=z,giro=180 if sentido<0 else 0)
+
+
+def _bandeja(m,w,h,casco,pata):
+    """Portadocumentos, apoyos y abatibles de los coches de largo recorrido."""
+    mesa='tapizado:mesa'
+    # Dos escalones del molde de la bandeja y retenedor de media vuelta.
+    m.caja(0,h-.336,.329,.296,.193,.008,mesa,giro=(10,0,0),tinte=0xE2E0DA)
+    m.caja(0,h-.336,.334,.278,.176,.004,mesa,giro=(10,0,0))
+    m.caja(0,h-.205,.351,.023,.082,.016,casco,giro=(10,0,0))
+    m.cilindro((0,h-.187,.351),(0,h-.187,.364),.008,pata,7)
+    for lado in (-1,1):
+        x=lado*.142
+        m.cilindro((x-.017,h-.453,.307),(x+.017,h-.453,.307),.016,pata,7)
+        m.caja(x,h-.433,.316,.025,.037,.018,casco,giro=(10,0,0))
+        # Apoyabrazos con reposamanos y mando de reclinado.
+        m.caja(lado*(w+.012),.628,-.023,.039,.02,.316,pata)
+        m.caja(lado*(w+.012),.638,-.119,.024,.004,.046,casco)
+    # Acolchado de la parte superior, con cubrecabecero en las plazas anchas.
+    if w>.239:
+        m.prisma([(.128,h-.141),(.128,h-.046),(.136,h-.007),(.169,h+.007),
+                  (.252,h+.005),(.26,h-.004),(.171,h-.002),(.145,h-.018),
+                  (.137,h-.049),(.138,h-.144)],'x',-.129,.129,'tapizado:pared')
+    # Revistero elástico. Se dibujan las hojas y la trama en el plano
+    # inclinado del bolsillo para que sigan la forma del respaldo.
+    base=.437
+    def hoja(x0,y0,x1,y1,d,color):
+        p=[(x,y,.263+(y-base)*.233+d) for x,y in
+           ((x0,y0),(x1,y0),(x1,y1),(x0,y1))]
+        m.cuadro(p,mesa,tinte=color)
+    hoja(-.154,base,.154,.603,0.,0x24242B)
+    hoja(-.105,.451,.113,.655,.003,0xF1F1E9)
+    hoja(-.095,.585,.103,.621,.004,0x314866)
+    hoja(-.094,.63,-.007,.641,.005,0xAF334D)
+    hoja(-.112,.454,.047,.618,.007,0x365568)
+    hoja(-.102,.557,.036,.574,.008,0xEAC76B)
+    for x in np.linspace(-.144,.144,13):
+        hoja(x-.002,base,x+.002,.601,.011,0x23242D)
+    for y in np.linspace(base,.586,7):
+        hoja(-.149,y,.149,y+.004,.012,0x353942)
+    for y in (base,.593):
+        m.caja(0,y,.27+(y-base)*.233,.319,.014,.025,pata)
+    for x in (-.156,.156):
+        m.caja(x,.524,.271,.014,.177,.045,pata,giro=(13,0,0))
 
 
 def _equipaje(m, x, y, z, lado, rng):

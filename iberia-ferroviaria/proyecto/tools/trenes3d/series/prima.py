@@ -145,8 +145,14 @@ def paneles(v):
             perfil=[(1.556,-.026),(1.579,-.009),(1.579,.009),(1.556,.026)]
             p=[(x*lado,y+h,z) for x,h in perfil for z in (a,b)]
             uv=[t.atlas.uv(*t.atlas.costado(v.id,lado,z,yy)) for x,yy,z in p]
-            f=np.array([(i,i+2,i+1) for i in (0,2,4)]+[(i+2,i+3,i+1) for i in (0,2,4)])
-            v.malla.poner(p,f[:,::lado],'carroceria',uv=np.array(uv),angulo=15)
+            # Separar las caras en las dos aristas para que cada normal
+            # conserve la coordenada UV que le corresponde al pintar.
+            f=np.array([(0,2,1),(2,3,1)])[:,::lado]
+            for i in (0,2,4):
+                xyz=np.array(p[i:i+4])
+                n=np.cross(xyz[2]-xyz[0],xyz[1]-xyz[0])*lado
+                normales=np.tile(n/np.linalg.norm(n),(4,1))
+                v.malla.poner(xyz,f,'carroceria',uv=np.array(uv[i:i+4]),N=normales)
 
 
 def turbina():

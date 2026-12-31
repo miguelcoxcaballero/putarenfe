@@ -1,0 +1,720 @@
+{
+ "id": "s333",
+ "nombre": "Serie 333.3 · Prima diésel con portacontenedores",
+ "alias": [
+  "s333",
+  "333",
+  "prima",
+  "3333",
+  "s3333"
+ ],
+ "separacion": 0.0,
+ "formacion": [
+  {
+   "vehiculo": "cabeza"
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "azul"
+  },
+  {
+   "vehiculo": "triple"
+  },
+  {
+   "vehiculo": "frigo"
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "triple"
+  },
+  {
+   "vehiculo": "azul"
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "azul"
+  },
+  {
+   "vehiculo": "frigo"
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "cola"
+  }
+ ],
+ "libreas": [
+  "mercancias-antigua",
+  "mercancias-nueva"
+ ],
+ "fuentes": [
+  "https://es.wikipedia.org/wiki/Serie_333_de_Renfe",
+  "https://en.wikipedia.org/wiki/Renfe_Class_333",
+  "https://commons.wikimedia.org/wiki/File:RN333-025.JPG",
+  "https://commons.wikimedia.org/wiki/File:Mollet-StaRosa_071rr_26-03-2009.jpg",
+  "https://commons.wikimedia.org/wiki/File:Renfe_333-363_Almer%C3%ADa.JPG",
+  "https://en.wikipedia.org/wiki/Intermodal_container",
+  "Referencias visuales en docs/train-photo-credits.md"
+ ],
+ "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. Se representa la 333.3 reconstruida por Alstom, de mercancías y dos bogies de tres ejes motores. Los valores del motor corresponden a su potencia bruta. La rama de ejemplo tiene doce plataformas portacontenedores de 60 pies y 19,74 metros entre topes. Es una interpretación visual de una Sgnss de dos bogies con capacidad de tres TEU. El número de plataformas y el grado de carga varían en la simulación. La pintura de 2027 de Mercancías es una propuesta para el juego.",
+ "ancho_via": 1668,
+ "ejes": 54,
+ "vmax": 120,
+ "vmax_remolcado": 120,
+ "teu": 36,
+ "plazas": 0,
+ "mercancias": true,
+ "diesel": true,
+ "acoplable": false,
+ "intercirculaciones": 0,
+ "tensiones": [],
+ "potencia": 2460,
+ "motor": "GM 16-645-E3",
+ "rodaje": "Co′Co′",
+ "vehiculos": [
+  {
+   "id": "cabeza",
+   "largo": 22.33,
+   "cabina": true,
+   "puertas": [],
+   "ventanas": [
+    {
+     "z0": 1.656,
+     "z1": 2.447,
+     "y0": 2.614,
+     "y1": 3.474,
+     "radio": 0.05,
+     "lados": "ambos"
+    },
+    {
+     "z0": 19.883,
+     "z1": 20.674,
+     "y0": 2.614,
+     "y1": 3.474,
+     "radio": 0.05,
+     "lados": "ambos"
+    }
+   ],
+   "bogies": [
+    {
+     "z": 4.604,
+     "empate": 3.82,
+     "ejes": 3
+    },
+    {
+     "z": 17.726,
+     "empate": 3.82,
+     "ejes": 3
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 3.16,
+   "alto": 4.167,
+   "largo_cabina": 3.676,
+   "parabrisas": {
+    "z0": 0.631,
+    "z1": 1.166
+   },
+   "alto_cornisa": 4.054,
+   "planta": [
+    [
+     0.725,
+     1.58
+    ],
+    [
+     0.827,
+     1.58
+    ],
+    [
+     0.929,
+     1.58
+    ],
+    [
+     1.03,
+     1.58
+    ],
+    [
+     1.132,
+     1.58
+    ],
+    [
+     1.234,
+     1.58
+    ],
+    [
+     1.336,
+     1.58
+    ],
+    [
+     1.437,
+     1.58
+    ],
+    [
+     1.539,
+     1.58
+    ],
+    [
+     1.641,
+     1.58
+    ],
+    [
+     1.743,
+     1.58
+    ],
+    [
+     1.844,
+     1.58
+    ],
+    [
+     1.946,
+     1.58
+    ],
+    [
+     2.048,
+     1.58
+    ],
+    [
+     2.15,
+     1.58
+    ],
+    [
+     2.251,
+     1.58
+    ],
+    [
+     2.353,
+     1.58
+    ],
+    [
+     2.455,
+     1.58
+    ],
+    [
+     2.557,
+     1.58
+    ],
+    [
+     2.658,
+     1.58
+    ],
+    [
+     2.76,
+     1.58
+    ],
+    [
+     2.862,
+     1.58
+    ],
+    [
+     2.964,
+     1.58
+    ],
+    [
+     3.065,
+     1.58
+    ],
+    [
+     3.167,
+     1.58
+    ],
+    [
+     3.269,
+     1.58
+    ],
+    [
+     3.371,
+     1.58
+    ],
+    [
+     3.472,
+     1.58
+    ],
+    [
+     3.574,
+     1.58
+    ],
+    [
+     3.676,
+     1.58
+    ],
+    [
+     11.165,
+     1.58
+    ]
+   ],
+   "silueta": [
+    [
+     11.165,
+     0.861
+    ],
+    [
+     3.676,
+     0.861
+    ],
+    [
+     3.574,
+     0.861
+    ],
+    [
+     3.472,
+     0.861
+    ],
+    [
+     3.371,
+     0.861
+    ],
+    [
+     3.269,
+     0.861
+    ],
+    [
+     3.167,
+     0.861
+    ],
+    [
+     3.065,
+     0.861
+    ],
+    [
+     2.964,
+     0.861
+    ],
+    [
+     2.862,
+     0.861
+    ],
+    [
+     2.76,
+     0.861
+    ],
+    [
+     2.658,
+     0.861
+    ],
+    [
+     2.557,
+     0.861
+    ],
+    [
+     2.455,
+     0.861
+    ],
+    [
+     2.353,
+     0.861
+    ],
+    [
+     2.251,
+     0.861
+    ],
+    [
+     2.15,
+     0.861
+    ],
+    [
+     2.048,
+     0.861
+    ],
+    [
+     1.946,
+     0.861
+    ],
+    [
+     1.844,
+     0.861
+    ],
+    [
+     1.743,
+     0.861
+    ],
+    [
+     1.641,
+     0.861
+    ],
+    [
+     1.539,
+     0.861
+    ],
+    [
+     1.437,
+     0.861
+    ],
+    [
+     1.336,
+     0.861
+    ],
+    [
+     1.234,
+     0.861
+    ],
+    [
+     1.132,
+     0.861
+    ],
+    [
+     1.03,
+     0.861
+    ],
+    [
+     0.929,
+     0.861
+    ],
+    [
+     0.827,
+     0.861
+    ],
+    [
+     0.725,
+     0.861
+    ],
+    [
+     1.65,
+     4.167
+    ],
+    [
+     1.72,
+     4.167
+    ],
+    [
+     1.79,
+     4.167
+    ],
+    [
+     1.86,
+     4.167
+    ],
+    [
+     1.93,
+     4.167
+    ],
+    [
+     1.999,
+     4.167
+    ],
+    [
+     2.069,
+     4.167
+    ],
+    [
+     2.139,
+     4.167
+    ],
+    [
+     2.209,
+     4.167
+    ],
+    [
+     2.279,
+     4.167
+    ],
+    [
+     2.349,
+     4.167
+    ],
+    [
+     2.419,
+     4.167
+    ],
+    [
+     2.488,
+     4.167
+    ],
+    [
+     2.558,
+     4.167
+    ],
+    [
+     2.628,
+     4.167
+    ],
+    [
+     2.698,
+     4.167
+    ],
+    [
+     2.768,
+     4.167
+    ],
+    [
+     2.838,
+     4.167
+    ],
+    [
+     2.908,
+     4.167
+    ],
+    [
+     2.977,
+     4.167
+    ],
+    [
+     3.047,
+     4.167
+    ],
+    [
+     3.117,
+     4.167
+    ],
+    [
+     3.187,
+     4.167
+    ],
+    [
+     3.257,
+     4.167
+    ],
+    [
+     3.327,
+     4.167
+    ],
+    [
+     3.397,
+     4.167
+    ],
+    [
+     3.466,
+     4.167
+    ],
+    [
+     3.536,
+     4.167
+    ],
+    [
+     3.606,
+     4.167
+    ],
+    [
+     3.676,
+     4.167
+    ],
+    [
+     11.165,
+     4.167
+    ]
+   ],
+   "interiores": [
+    {
+     "id": "cabina",
+     "nombre": "Cabina",
+     "ojo": [
+      0.0,
+      3.027,
+      2.276
+     ],
+     "mira": [
+      0.0,
+      2.501,
+      -0.085
+     ],
+     "fov": 71
+    }
+   ],
+   "pupitre": {
+    "x": 0.0,
+    "y": 2.551,
+    "z": 1.452,
+    "ancho": 0.6825,
+    "alto": 0.195,
+    "giro": -19.0
+   },
+   "alto_fijo": 4.307,
+   "triangulos": {
+    "cerca": 94992,
+    "medio": 8268,
+    "lejano": 581
+   }
+  },
+  {
+   "id": "plataforma",
+   "largo": 19.74,
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 27000,
+    "medio": 1557,
+    "lejano": 70
+   }
+  },
+  {
+   "id": "triple",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 30376,
+    "medio": 1617,
+    "lejano": 82
+   }
+  },
+  {
+   "id": "frigo",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 26736,
+    "medio": 1557,
+    "lejano": 70
+   }
+  },
+  {
+   "id": "azul",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 27000,
+    "medio": 1557,
+    "lejano": 70
+   }
+  },
+  {
+   "id": "cola",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 30568,
+    "medio": 1773,
+    "lejano": 238
+   }
+  }
+ ],
+ "moviles": [
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~limpia0",
+   "tipo": "limpia",
+   "arco": 82
+  }
+ ],
+ "niveles": [
+  "cerca",
+  "medio",
+  "lejano"
+ ],
+ "lamina": [
+  4096,
+  2304
+ ],
+ "largo_total": 259.21,
+ "exactitud": [
+  {
+   "que": "longitud de la locomotora",
+   "real": 22.33,
+   "modelo": 22.33,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_333_de_Renfe"
+  },
+  {
+   "que": "anchura de la locomotora",
+   "real": 3.16,
+   "modelo": 3.16,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_333_de_Renfe"
+  },
+  {
+   "que": "altura sobre la vía",
+   "real": 4.307,
+   "modelo": 4.307,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_333_de_Renfe"
+  }
+ ]
+}

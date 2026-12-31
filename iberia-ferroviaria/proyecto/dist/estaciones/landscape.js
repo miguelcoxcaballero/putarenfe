@@ -250,7 +250,7 @@ export function landscape(look,profile){
   }
   group.add(horizon.group);
   return {
-    group,
+    group,tiles,
     move(distance,camera){
       const eye=camera.position;
       const disp=distance-Math.round((distance-eye.z)/period)*period;

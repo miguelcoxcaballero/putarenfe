@@ -43,6 +43,35 @@ function btn(action,label,symbol='',text='',cssClass='',more=''){
 const small=(action,label,symbol,more='')=>btn(action,label,symbol,'','icon-btn',more);
 const header=(title,code)=>`<div class="drawer-header"><div><small>${esc(code)}</small><h2>${esc(title)}</h2></div>${small('dismiss','Cerrar panel','close')}</div>`;
 const dot=`<span class="dot" aria-hidden="true"></span>`;
+
+function routeProfile(canvas,axis){
+  const c=canvas.getContext('2d');
+  if(!c||!axis)return;
+  const w=canvas.width=716,h=canvas.height=59;
+  const height=[];
+  let min=Infinity,max=-Infinity;
+  for(let i=0;i<=w;i++){
+    const z=axis.geo(axis.end*i/w).altitude;
+    min=Math.min(min,z);max=Math.max(max,z);height.push(z);
+  }
+  c.beginPath();c.moveTo(0,h-4);
+  for(let i=0;i<=w;i++)c.lineTo(i,h-11-40*(height[i]-min)/Math.max(30,max-min));
+  c.lineTo(w,h-4);c.lineTo(0,h-4);
+  c.strokeStyle='#89bcb2';c.lineWidth=1.6;c.stroke();
+  const grad=c.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(118,230,200,.55)');grad.addColorStop(1,'rgba(118,230,200,.06)');
+  c.fillStyle=grad;c.fill();
+  const at=s=>Math.round(w*s/axis.end);
+  for(const t of axis.runs){
+    if(!t.type)continue;
+    c.fillStyle=t.type===1?'#e59b75':'#7fc4fe';
+    c.fillRect(at(t.s),h-7,Math.max(2,at(t.end)-at(t.s)),5);
+  }
+  for(const station of axis.calls){
+    c.fillStyle='#efeedd';
+    c.fillRect(Math.min(w-2,at(station.s)),h-11,2,11);
+  }
+}
 let fonts;
 function loadFonts(){
   if(!('FontFace' in window)||fonts)return;
@@ -111,6 +140,25 @@ export function createShell(root,route,studio,signal){
           ${small('journey-play','Pausar el recorrido','pause','hidden')}
           ${btn('journey-speed','Cambiar la velocidad de muestra','','120 km/h','run-speed','hidden')}
           ${btn('window','Mirar por la ventanilla','landscape','Ventanilla','run-window','hidden')}
+          <section id="line-board" aria-label="Reproducción del viaje" hidden>
+            <div class="line-summary"><span id="line-phase"></span><time id="line-time"></time></div>
+            <div class="line-next"><strong id="line-station"></strong><span id="line-distance"></span></div>
+            <div class="line-chart">
+              <canvas id="line-slope" width="716" height="59" aria-hidden="true"></canvas>
+              <i id="line-head"></i>
+            </div>
+            <div class="line-actions">
+              ${small('journey-prev','Parada anterior','previous')}
+              <input id="line-seek" type="range" min="0" max="1" value="0" step=".001" aria-label="Kilómetro del recorrido">
+              ${small('journey-next','Siguiente parada','next')}
+              ${btn('journey-rate','Ritmo de reproducción','','1×')}
+            </div>
+            <div class="line-readings"><span id="line-pk"></span><span id="line-structure"></span></div>
+            <div class="line-stop" id="line-stop" hidden>
+              ${btn('journey-station','Entrar en la estación','facade','Entrar en estación')}
+              ${btn('back','Volver al mapa','back','Volver al mapa')}
+            </div>
+          </section>
         </div>`:''}
         <div id="walkpad" class="walkpad panel" aria-label="Caminar" hidden>
           ${btn('step','Avanzar','up','','step north','data-key="KeyW"')}
@@ -192,7 +240,7 @@ export function createShell(root,route,studio,signal){
   const transport=(command,params={})=>route('playback',{command,...params});
   let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
-  let tripKey='';
+  let tripKey='',routeKey='',lastRoute=null;
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
   let light='auto',showCity=false,clean=false,isMapped=true,walkFrame=null,connection=null,replayState=null;
   let arrivals=false;
@@ -208,7 +256,7 @@ export function createShell(root,route,studio,signal){
     const modelName=studio?modelLabel(options.model):'';
     const name=studio?modelName+' · '+displayedProduct(options.product,options.date):stationName(layout.name);
     el('title').textContent=name;
-    el('section-title').textContent=studio?(model?.journey?.active?'Recorrido de muestra':'Material rodante'):('Estación  /  '+layout.id);
+    el('section-title').textContent=studio?(model?.journey?.active?model.journey.clock?'Viaje simulado':'Recorrido de muestra':'Material rodante'):('Estación  /  '+layout.id);
     el('station-menu').title=studio?'Ficha de la serie':siblings.length>1?'Cambiar de estación':'Ficha de la estación';
     el('station-menu').setAttribute('aria-label',el('station-menu').title+'. '+name);
     $('.sibling-symbol').hidden=studio||siblings.length<2;
@@ -375,28 +423,78 @@ export function createShell(root,route,studio,signal){
     el('load-text').textContent='Abriendo el plano interactivo';
     if(loaded)note('Se ha abierto el plano 2D para mantener la navegación disponible.');
   }
+  function showLine(trip,active){
+    const clock=active&&!isPlan&&trip.clock;
+    const board=el('line-board');
+    if(!clock){
+      if(!board.hidden){el('journey').classList.remove('has-line');board.hidden=true}
+      return;
+    }
+    if(board.hidden){el('journey').classList.add('has-line');board.hidden=false}
+    const stop=clock.stop,next=stop||clock.nextStop;
+    const seek=el('line-seek');
+    if(lastRoute!==clock.axis){
+      routeKey='';lastRoute=clock.axis;
+      seek.max=String(clock.km);
+      routeProfile(el('line-slope'),clock.axis);
+    }
+    const time=preciseTime(clock.minute);
+    const pk=clock.pk.toFixed(2);
+    const velocity=Math.round(clock.velocity);
+    const key=[pk,time,velocity,clock.speed,clock.limit,trip.terrain,clock.rate,clock.arrived,
+      stop?.s,next?.s,clock.playing].join('|');
+    if(key===routeKey)return;
+    routeKey=key;
+    const label=clock.arrived?'Llegada':stop?'Parada':'Próxima parada';
+    const dist=Math.max(0,(next?.pk??clock.km)-clock.pk);
+    el('line-phase').textContent=label;
+    el('line-time').textContent=time;
+    el('line-station').textContent=stationName(next?.nombre||options.destination||'Fin de línea');
+    el('line-distance').textContent=clock.arrived?'Fin de línea':stop?
+      clock.dwell>0?'Sale en '+Math.ceil(clock.dwell)+' s':'En estación':
+      dist>=1?dist.toFixed(1).replace('.',',')+' km':Math.round(dist*1000)+' m';
+    el('line-pk').textContent='PK '+pk.replace('.',',')+' / '+clock.km.toFixed(1).replace('.',',')+' km';
+    const section=trip.section,location=trip.coords;
+    const piece=trip.terrain===1?'Túnel':trip.terrain===2?'Viaducto':
+      section.vias>1?'Vía doble':'Vía única';
+    const elevation=location&&Number.isFinite(location.altitude)?Math.round(location.altitude)+' m':'';
+    el('line-structure').textContent=piece+' · '+elevation;
+    el('line-head').style.left=(100*clock.pk/clock.km)+'%';
+    seek.value=String(clock.pk);
+    seek.setAttribute('aria-valuetext',el('line-pk').textContent);
+    $('[data-action="journey-rate"]').textContent=clock.rate+'×';
+    const speed=$('[data-action="journey-speed"]');
+    speed.textContent=velocity+' km/h';
+    speed.title=speed.ariaLabel='Velocidad objetivo '+clock.speed+' km/h · Límite '+Math.round(clock.limit)+' km/h';
+    const actions=el('line-stop');
+    const visit=stop?.visitable===true&&typeof options.onStation==='function';
+    actions.hidden=!clock.arrived&&!visit;
+    actions.querySelector('[data-action="journey-station"]').hidden=!visit;
+    actions.querySelector('[data-action="back"]').hidden=!clock.arrived;
+  }
   function showTrip(){
     const train=api?.model,trip=train?.journey,active=!!trip?.active;
     const windowView=train?.interiors?.some(v=>v.id.startsWith('ventanilla'));
-    const key=[isPlan,!!train,active,trip?.playing,trip?.speed,windowView].join('|');
+    showLine(trip,active);
+    const key=[isPlan,!!train,active,trip?.playing,trip?.speed,windowView,trip?.clock?.arrived].join('|');
     if(tripKey===key)return;
     tripKey=key;
     const bar=el('journey');
     bar.hidden=isPlan||!train;
     el('floors').hidden=isPlan||active;
-    el('section-title').textContent=active?'Recorrido de muestra':'Material rodante';
+    el('section-title').textContent=active?trip.clock?'Viaje simulado':'Recorrido de muestra':'Material rodante';
     const b=$('[data-action="journey"]');
-    b.title=b.ariaLabel=active?'Volver a la exposición':'Mostrar recorrido de muestra';
+    b.title=b.ariaLabel=active?'Volver a la exposición':trip?.clock?'Mostrar la línea':'Mostrar recorrido de muestra';
     b.setAttribute('aria-pressed',String(active));
     b.innerHTML=icon(active?'facade':'route')+'<span>'+(active?'Exposición':'En ruta')+'</span>';
     $('[data-action="window"]').hidden=!windowView;
     const play=$('[data-action="journey-play"]');
     play.hidden=!active;
     play.innerHTML=icon(trip?.playing?'pause':'play');
-    play.title=play.ariaLabel=trip?.playing?'Pausar el recorrido':'Reanudar el recorrido';
+    play.title=play.ariaLabel=trip?.playing?'Pausar el recorrido':trip?.clock?.arrived?'Repetir el viaje':'Reanudar el recorrido';
     const speed=$('[data-action="journey-speed"]');
     speed.hidden=!active;
-    if(active){
+    if(active&&!trip.clock){
       speed.textContent=trip.speed+' km/h';
       speed.title=speed.ariaLabel='Cambiar velocidad · '+trip.speed+' km/h';
     }
@@ -635,7 +733,11 @@ export function createShell(root,route,studio,signal){
         ${journey?'<p>'+journey+'</p>':''}
         ${trip?'<p>'+trip+'</p>':''}
         ${v.freight?'<p>Un TEU equivale a un contenedor de 20 pies. Cada plataforma admite tres. El cambio de carga en esta vista no altera el servicio.</p>':''}
-        ${model?.journey?.active?'<p>'+esc(model.journey.profile.name)+' · Paisaje de muestra adaptado al clima regional. El relieve, la vía y los hitos no reproducen un trayecto topográfico.</p>':''}
+        ${model?.journey?.active?model.journey.clock?
+          '<h3>Viaje simulado · '+format(model.journey.km)+' km</h3><p>El itinerario, las paradas y las estructuras siguen la red del juego. La vegetación, el relieve cercano, las bocas de túnel y los andenes del trayecto son recreaciones. La velocidad y el reloj de esta visita no modifican la partida.</p>'+
+          '<p>La gráfica muestra el perfil de elevación. El naranja indica túnel y el azul viaducto. Los trazos blancos señalan las paradas.</p>'+
+          '<p><a href="'+credit+'" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>':
+          '<p>'+esc(model.journey.profile.name)+' · Paisaje de muestra adaptado al clima regional. El relieve, la vía y los hitos no reproducen un trayecto topográfico.</p>':''}
         <div class="facts"><div><strong>${n}</strong><span>Vehículos</span></div>
         <div><strong>${format(len)} m</strong><span>Longitud</span></div>
         <div><strong>${format(v.width)} m</strong><span>Anchura</span></div>
@@ -855,13 +957,16 @@ export function createShell(root,route,studio,signal){
       Promise.resolve(route('journey')).then(changed=>{
         if(!changed||signal.aborted)return;
         const trip=api?.model?.journey;
-        note(trip?.active?trip.profile.name+' · Paisaje de muestra':'Nave de exposición');
+        note(trip?.active?trip.clock?'Reproducción independiente de la partida':trip.profile.name+' · Paisaje de muestra':'Nave de exposición');
         showTrip();
       }).catch(()=>note('No se pudo preparar el recorrido.')).finally(()=>{b.disabled=false});
       return;
     }
-    if(a==='journey-play'||a==='journey-speed'){
-      route(a);showTrip();return;
+    if(a.startsWith('journey-')){
+      route(a);
+      if(signal.aborted)return;
+      if(a==='journey-speed'&&api.model?.journey?.clock)note('Velocidad objetivo · '+api.model.journey.speed+' km/h');
+      showTrip();return;
     }
     if(a==='window'){
       dismiss();focus('ventanilla');
@@ -968,6 +1073,7 @@ export function createShell(root,route,studio,signal){
   on(root,'input',e=>{
     if(e.target.id==='find-place')filterPlaces();
     if(e.target===seek)transport('seek',{value:Number(seek.value)/Number(seek.max)});
+    if(e.target.id==='line-seek')route('journey-seek',Number(e.target.value));
   },signal);
   on(root,'click',e=>{
     const b=e.target.closest?.('[data-action]');
@@ -1007,6 +1113,13 @@ export function createShell(root,route,studio,signal){
       return;
     }
     if(!loaded||openPanel)return;
+    if(studio&&api?.model?.journey?.active&&!isPlan){
+      const slider=root.activeElement===el('line-seek');
+      if(slider&&/^Arrow|^(End|Home|PageUp|PageDown)$/.test(e.code))return;
+      if(e.code==='Space'&&(slider||root.activeElement===canvas||!root.activeElement)){
+        e.preventDefault();if(!e.repeat){route('journey-play');showTrip()}return;
+      }
+    }
     if(replayState&&e.code==='Space'&&(!root.activeElement||[canvas,planCanvas,seek].includes(root.activeElement))){
       e.preventDefault();if(!e.repeat)transport('toggle');return;
     }

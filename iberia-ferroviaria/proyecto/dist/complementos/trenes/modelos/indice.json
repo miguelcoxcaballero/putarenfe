@@ -293,6 +293,24 @@
    "cercanias-nueva"
   ]
  },
+ "s333": {
+  "alias": [
+   "s333",
+   "333",
+   "prima",
+   "3333",
+   "s3333"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "mercancias-antigua",
+   "mercancias-nueva"
+  ]
+ },
  "s334": {
   "alias": [
    "s334",

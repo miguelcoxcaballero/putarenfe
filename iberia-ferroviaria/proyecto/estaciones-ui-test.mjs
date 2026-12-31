@@ -1,4 +1,4 @@
-// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only | --packs [04040 71801] | --portable | --adapter | --journey]
+// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only | --packs [04040 71801] | --portable | --adapter | --journey | --axis]
 // QA local y reproducible sin servidor previo. UI_TEST_OUT=/ruta guarda capturas.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -13,6 +13,7 @@ import {displayedProduct,vehicleFor} from './dist/estaciones/liveries.js';
 import {stageTrains} from './dist/estaciones/fleet.js';
 import {stockFor} from './dist/estaciones/train.js';
 import {lineProfile} from './dist/estaciones/travel.js';
+import {routeAxis,TravelClock} from './dist/estaciones/alignment.js';
 import {trainViews} from './dist/estaciones/carriage.js';
 import {gardenPath} from './dist/estaciones/garden.js';
 import {Paths} from './dist/estaciones/paths.js';
@@ -36,6 +37,78 @@ const webgpu=process.argv.includes('--webgpu');
 const quality=process.argv.includes('--high')?'high':'auto';
 const output=process.env.UI_TEST_OUT;
 if(output)await mkdir(output,{recursive:true});
+
+function sampleRoute(){
+  const paradas=[
+    {pk:0,id:'60000',nombre:'Madrid Puerta de Atocha',dep:1438,arrival:1438,visitable:true},
+    {pk:1.75,id:'04040',nombre:'Zaragoza-Delicias',dep:1445,arrival:1444,visitable:true},
+    {pk:4,id:'71801',nombre:'Barcelona Sants',dep:1452,arrival:1452,visitable:true}];
+  const puntos=[];
+  let x=0,y=0;
+  for(let i=0;i<=400;i++){
+    const s=i*10,b=.72*Math.sin((s-650)/590);
+    const type=s>=835&&s<=1235?1:s>=442&&s<=783?2:0;
+    puntos.push([-3.52+x/84412,40.12+y/111050,641+Math.sin(s/657)*14,s*.001,type]);
+    x+=Math.sin(b)*10;y+=Math.cos(b)*10;
+  }
+  return {puntos,paradas,tramos:[{desde:0,hasta:2.2,vias:2,ancho:1435,tension:25000,velocidad:221},
+    {desde:2.2,hasta:4,vias:1,ancho:1668,tension:3000,velocidad:101}],km:4,pk:0,vias:2,ancho:1435,tension:25000};
+}
+
+function checkAlignment(){
+  const recorrido=sampleRoute(),options={recorrido,date:current,minute:1438};
+  const profile={top:250,speed:178,gauge:1435,freight:false};
+  assert.equal(routeAxis({km:10,puntos:[]}),null);
+  const axis=routeAxis(recorrido,profile);
+  assert.equal(axis.km,4);
+  assert.equal(axis.works(450)?.type,2);
+  assert.equal(axis.works(790)?.type,0);
+  assert.equal(axis.works(840)?.type,1);
+  assert.equal(axis.works(1240)?.type,0);
+  assert.equal(axis.section(2200).ancho,1668);
+  assert.equal(axis.section(1400).ancho,1435);
+  for(let s=0;s<=4000;s+=137){
+    axis.at(s);
+    const p=axis.local(0);
+    assert(Math.hypot(p.x,p.y,p.z)<1e-8);
+    assert(Number.isFinite(axis.geo(s).altitude));
+    for(let z=0;z<282;z+=.975){
+      const a=axis.local(z),b=axis.local(z+1);
+      assert(Math.abs(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)-1)<1e-4);
+      assert(Math.abs(b.x-a.x-Math.sin(a.giro)*Math.cos(a.pendiente))<.007);
+      assert(Math.abs(b.y-a.y+Math.sin(a.pendiente))<.002);
+      assert(Math.abs(a.pendiente)<.041);
+    }
+  }
+  const visit=new TravelClock(axis,options,profile);
+  assert.equal(visit.tick(.2),0);
+  assert.equal(visit.pk,0);
+  visit.play();
+  for(let i=0;i<5;i++)visit.faster();
+  assert.equal(visit.rate,60);
+  let last=0,stopped=false,opened=false;
+  for(let i=0;i<170&&!visit.arrived;i++){
+    const d=visit.tick(.094);
+    assert(d>=0&&visit.s>=last);last=visit.s;
+    assert(visit.velocity>=0&&visit.velocity<=178.01);
+    if(visit.stop?.id==='04040'){
+      assert.equal(visit.velocity,0);assert.equal(visit.pk,1.75);
+      stopped=true;opened||=visit.doors;
+    }
+  }
+  assert(visit.arrived&&!visit.playing&&opened&&stopped);
+  assert.equal(visit.stop.id,'71801');
+  assert.equal(visit.date,renewed);
+  visit.jump(false);assert.equal(visit.pk,1.75);
+  assert.equal(visit.minute,4);assert.equal(visit.dwell,60);
+  visit.seek(.6);assert.equal(visit.terrain,2);
+  visit.seek(1);assert.equal(visit.terrain,1);
+  visit.seek(3.2);assert.equal(visit.limit,101);
+  visit.jump(true);assert(visit.arrived);
+  visit.play();assert.equal(visit.pk,0);
+  assert.equal(options.minute,1438);assert.equal(options.date,current);
+  assert.equal(recorrido.pk,0);
+}
 
 async function dataCheck(){
   const cities=new Set(),ids=new Set();
@@ -168,6 +241,7 @@ function checkVisit(mock){
   }finally{[globalThis.requestAnimationFrame,globalThis.cancelAnimationFrame]=original}
 }
 await dataCheck();
+checkAlignment();
 if(process.argv.includes('--data-only'))process.exit(0);
 
 const types={'.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml',
@@ -203,7 +277,7 @@ async function session(browser,mobile=false){
       const mount=document.querySelector('#mount');
       window.controller=new AbortController();
       window.viewer=await fn(mount,{...options,signal:controller.signal,
-        onClose:()=>calls.push(['close']),onSelectTrain:id=>calls.push(['train',id]),
+        onClose:()=>calls.push(['close']),onSelectTrain:id=>calls.push(['train',id]),onStation:id=>calls.push(['station',id]),
         onAction:(key,id)=>calls.push([key,id]),
         onRendererIssue:e=>calls.push(['issue',String(e).slice(0,300)])});
       await viewer.ready;
@@ -454,7 +528,7 @@ async function journey(browser){
   await action('journey');
   await page.waitForFunction(()=>!viewer.journey.active);
   await click('[data-shot=salon]');
-  assert.equal(await page.evaluate(()=>viewer.status.inside.id),'salon');
+  assert.match(await page.evaluate(()=>viewer.status.inside.name),/^Salón/);
   await check('salon');
   await action('back');
   await open({model:'s253',product:'Mercancías',freight:true,engine:suffix,quality,
@@ -471,6 +545,38 @@ async function journey(browser){
   await page.keyboard.press('Escape');
   await action('back');await finish();
   console.log(`${suffix}. Cabina, dos ventanillas, viaje, salón y 36 TEU en la S-253 correctos.`);
+}
+async function routeJourney(browser){
+  const {page,action,open,finish,check,expectCall}=await session(browser);
+  const recorrido=sampleRoute();recorrido.pk=.579;
+  const info=await open({model:'s130',product:'Alvia',date:current,number:'03063',engine:suffix,quality,
+    journey:true,focus:'cabina',recorrido,origin:'Madrid',destination:'Barcelona',speed:246,lat:40.13,lon:-1.28,altitude:715,
+    occupancy:.42,onboard:170,minute:1439},true);
+  assert.equal(info.engine,suffix);
+  await page.waitForFunction(()=>viewer.model.interiors.length>0&&viewer.journey?.active);
+  const snap=()=>page.evaluate(()=>viewer.activity());
+  assert.equal((await snap()).terrain,2);
+  await check('viaducto');
+  await action('journey-rate');
+  assert.equal((await snap()).rate,3);
+  await page.evaluate(()=>viewer.travel('seek',1.104));
+  await page.waitForFunction(()=>viewer.activity().terrain===1);
+  await check('tunel');
+  await action('journey-next');
+  await page.waitForFunction(()=>viewer.activity().doors===1);
+  assert((await snap()).stopped);
+  assert.equal((await snap()).date,renewed);
+  await action('window');
+  await check('parada');
+  await page.evaluate(()=>viewer.travel('seek',3));
+  await page.waitForFunction(()=>viewer.model.train.userData.trackGauge===1668);
+  await action('journey-next');
+  assert((await snap()).arrived);
+  await check('destino');
+  await action('journey-station');await expectCall('station','71801');
+  assert.equal(await page.locator('.estaciones-viewer').count(),0);
+  await finish();
+  console.log(`${suffix}. Curvas de vía, cambios de ancho, viaducto, túnel, parada y acceso a estación correctos.`);
 }
 async function portable(browser){
   const {page,click,action,open,check,expectCall,finish,current:status}=await session(browser,true);
@@ -544,6 +650,8 @@ try{
     console.log('Adaptador de edificios y cámaras correcto.');
   }else if(process.argv.includes('--journey')){
     await journey(browser);
+  }else if(process.argv.includes('--axis')){
+    await routeJourney(browser);
   }else{
     if(!process.argv.includes('--portable'))await desktop(browser);
     await browser.close();

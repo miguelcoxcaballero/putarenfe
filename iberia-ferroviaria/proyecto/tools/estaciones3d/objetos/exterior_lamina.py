@@ -216,10 +216,13 @@ def _taxi(ciudad):
             texto(c, 'ÀREA DE PRESTACIÓ', w * .69, h * .34, h * .10, 0x222222, 'cond', ancho=w * .5)
             texto(c, 'CONJUNTA 0103', w * .69, h * .54, h * .17, 0x222222, 'condn', ancho=w * .5)
         elif ciudad == 'sevilla':
-            c.drawCircle(w * .22, h * .5, h * .34, tinta(0xa3182b))
-            texto(c, 'S', w * .22, h * .5, h * .34, 0xffd86a, 'serif')
-            texto(c, 'LICENCIA', w * .68, h * .32, h * .11, 0x222222, 'cond')
-            texto(c, '1492', w * .68, h * .60, h * .30, 0x151515, 'condn')
+            caja(c, w * .02, h * .09, w * .51, h * .82, 0x891831, 5)
+            texto(c, 'NO', w * .136, h * .5, h * .27, 0xffd86a, 'serif')
+            texto(c, 'DO', w * .421, h * .5, h * .27, 0xffd86a, 'serif')
+            for signo in (-1,1):
+                c.drawCircle(w * .277, h * (.5+signo*.085), h * .087, tinta(0xffd86a, trazo=3.7))
+            texto(c, 'LICENCIA', w * .76, h * .32, h * .11, 0x222222, 'cond')
+            texto(c, '1492', w * .76, h * .60, h * .30, 0x151515, 'condn')
         else:
             caja(c, 0, 0, w, h, 0xc8161d)
             texto(c, 'taxi', w * .27, h * .50, h * .32, 0xffffff, 'out')

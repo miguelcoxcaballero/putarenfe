@@ -135,8 +135,9 @@ function lighting(scene,layout,look,device,studio){
     }
   }
   const data={daylight:1,elevation:.74,gold:0,yaw:-.618};
-  function day(options,preset,journey=false){
-    Object.assign(data,solar(layout,options.minute,options.date,preset),atmosphere(options,!studio||journey),{journey});
+  const normal={};
+  function day(options,preset,journey=false,location=layout){
+    Object.assign(data,solar(location,options.minute,options.date,preset),atmosphere(options,!studio||journey),{journey});
     const {daylight:d,gold:g,cloud,fog}=data;
     const cover=clamp((cloud-.19)*1.13+fog*.32,0,1);
     const skyline=blend(blend(0x14273b,0xd7e3ed,d),0xf3bd93,g*.67);
@@ -154,6 +155,8 @@ function lighting(scene,layout,look,device,studio){
     sun.color.lerp(new T.Color(0xe4efff),cover*d*.74);
     fill.intensity=studio?.392:.22+(1-d)*.066;
     scene.environmentIntensity=(studio?.329:.184)*(.826+.174*d);
+    Object.assign(normal,{hemi:hemi.intensity,sun:sun.intensity,fill:fill.intensity,
+      environment:scene.environmentIntensity,skyline});
     device.renderer.toneMappingExposure=studio?1.03:device.software?1.043:.986;
     look.night=d<.33;
     if(look.pondDay)look.pondDay.value=.346+.667*d;
@@ -190,7 +193,16 @@ function lighting(scene,layout,look,device,studio){
       local[0].intensity=31*k;local[1].intensity=24*k;
     }
   }
-  return {day,update,sky,sun,data};
+  const boreTint=new T.Color(0x191b21);
+  function tunnel(k){
+    hemi.intensity=normal.hemi*(1-k*.862);
+    sun.intensity=normal.sun*(1-k*.989);
+    fill.intensity=normal.fill*(1-k*.879);
+    scene.environmentIntensity=normal.environment*(1-k*.817);
+    scene.fog.color.copy(normal.skyline).lerp(boreTint,k);
+    if(k>0)scene.fog.far*=1-k*.547;
+  }
+  return {day,update,sky,sun,data,tunnel};
 }
 
 function waitForDrawing(device,signal){
@@ -243,8 +255,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   const light=lighting(scene,layout,look,gpu,studio);
   const weather=precipitation(scene,layout,gpu);
   let particles=0;
+  let travelLight={};
   function applyLight(){
-    light.day(settings,preset,!!model?.journey?.active);
+    const trip=model?.journey;
+    if(trip?.active&&trip.clock){
+      travelLight={minute:trip.minute,date:trip.date,yaw:trip.heading};
+      const location={...trip.coords,bearing:trip.heading*180/pi+180};
+      light.day({...settings,minute:trip.minute,date:trip.date},preset,true,location);
+    }else light.day(settings,preset,!!trip?.active);
     if(building?.baked&&software)light.sun.intensity*=.29+.48*light.data.daylight;
     if(pipeline)pipeline.dia({...light.data,night:light.data.daylight<.3});
   }
@@ -342,7 +360,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   function draw(now){
     raf=0;
     if(disposed||!active||!loaded||document.hidden||busy)return;
-    const dt=clamp((now-(lastTime||now-16))*.001,.001,software?.184:.066);
+    const dt=clamp((now-(lastTime||now-16))*.001,.001,model.journey?.playing?.25:software?.184:.066);
     lastTime=now;
     let again=false;
     try{
@@ -367,13 +385,29 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       dirty=false;lastDraw=now;
       look.preview=gesture;
       dimensions(gesture);
+      let changedModel=false;
+      if(studio){
+        changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
+        nav.followTrajectory();
+        const trip=model.journey;
+        if(trip?.active&&trip.clock&&(Math.abs(trip.minute-travelLight.minute)>2||
+          trip.date!==travelLight.date||Math.abs(trip.heading-travelLight.yaw)>.108))applyLight();
+      }
       updateVisible();if(!pipeline)light.update(rig);
+      if(studio&&model.journey?.clock){
+        const k=model.journey.active?model.journey.tunnel:0;
+        if(!pipeline)light.tunnel(k);
+        else{
+          pipeline.sol.intensity=1-k*.989;
+          pipeline.datos.u.sonda.value=1-k*.863;
+        }
+      }
       particles=weather(activeSeconds,camera,rig.pose.range,light.data,
-        studio?!model.journey?.active:!nav.roof&&!rig.walk||['security','hall'].includes(nav.mode),model.journey);
+        studio?!model.journey?.active||model.journey.tunnel>.08:!nav.roof&&!rig.walk||['security','hall'].includes(nav.mode),model.journey);
       model.daylight?.(light.data.daylight,light.data);
       if(look.vegetation)for(const plants of look.vegetation)plants.mira(camera);
       if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
-      const changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
+      if(!studio)changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
       const select=cull?(rings,quality)=>cull(camera,height*liveScale,rig.pose.range,gesture,rings,quality):null;
       const before=performance.now();
       if(pipeline){
@@ -475,10 +509,13 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         return true;
       });
     }
-    if(studio&&(name==='journey-play'||name==='journey-speed')){
+    if(studio&&name.startsWith('journey-')){
       const trip=model.journey;
       if(!trip?.active)return false;
-      const result=name==='journey-play'?trip.play():trip.step();
+      const result=trip.command(name.slice(8),arg);
+      if(trip.clock&&['journey-seek','journey-next','journey-prev','journey-restart'].includes(name)){
+        applyLight();pipeline?.cambia({fijo:true});
+      }
       lastTime=0;invalidate();return result;
     }
     if(name==='cargo'&&studio){

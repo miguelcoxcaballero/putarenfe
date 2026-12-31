@@ -3,7 +3,7 @@
 // releases both the GPU backend and all resources created for that view.
 import {normalTime,resolveStation,simulateTraffic} from './layout.js';
 import {createShell} from './shell.js';
-import {Replay,VisitClock} from './replay.js';
+import {Replay,VisitClock,approach} from './replay.js';
 
 const mounts=new WeakMap();
 export function openStation(mount,options={}){return open(mount,options,false)}
@@ -25,22 +25,49 @@ async function open(mount,input,studio){
   const activeRows=()=>visit?.rows||rows;
   const activeOptions=()=>visit?.settings||options;
   const api={
-    dispose,focus,update,close,
+    dispose,focus,update,close,activity,
     get engine(){return view?.engine||'canvas2d'},
     get mode(){return inPlan?'plan':view?.status?.mode},
     get status(){return (inPlan?plan:view)?.status||latest},
     get layout(){return layout},
     get model(){return view?.model},
     get journey(){return studio?view?.model?.journey||null:null},
-    travel(action='toggle'){
+    travel(action='toggle',value){
       if(!studio||!view||inPlan)return false;
-      return view.command(action==='toggle'?'journey':'journey-'+action);
+      return view.command(action==='toggle'?'journey':'journey-'+action,value);
     },
     get replay(){return playback?.state||visit?.clock.state||null},
     get root(){return root},
     get ready(){return shell?.ready},
     info:()=>view?.info()||{engine:'canvas2d'}
   };
+  // Lightweight spatial-audio snapshot. The route and visit clocks are
+  // local to the viewer and never modify the running simulation.
+  function activity(){
+    const config=activeOptions(),nav=!inPlan&&view?.nav;
+    const item=nav?.item,model=view?.model;
+    const trip=studio&&!inPlan&&model?.journey?.active?model.journey:null;
+    const replay=playback?.state||visit?.clock.state;
+    const minute=trip?.minute??replay?.minute??config.minute;
+    const playing=!!(!closed&&(trip?.playing||replay?.running));
+    let speed=0;
+    if(playing){
+      if(trip)speed=trip.velocity??trip.speed;
+      else if(item&&!item.parked){
+        const dist=t=>approach(item.row,t,item.stay,item.track);
+        speed=Math.abs(dist(minute+1/120)-dist(minute-1/120))*3.6;
+      }
+    }
+    const row=studio?config:item?.row;
+    return {studio,mode:api.mode,inside:nav?.inside?.id||null,walk:!!(nav?.rig?.walk&&!nav.inside),
+      engine:inPlan?'canvas2d':api.engine,journey:!!trip,playing,km:trip?.km||0,
+      pk:trip?.pk??((trip?.distance||0)/1000),speed,terrain:trip?.terrain||0,
+      stopped:!!trip?.clock?.stop,arrived:!!trip?.clock?.arrived,rate:trip?.clock?.rate??1,
+      model:studio?model?.stock?.v?.model||config.model:item?.stock?.v?.model||null,
+      product:row?.product??null,number:row?.number??null,
+      minute,date:trip?.date??replay?.date??config.date,
+      doors:studio?model?.aperture||0:item?.aperture||0,rain:!!config.rain,snow:!!config.snow};
+  }
   function dispose(){
     if(closed)return;
     closed=true;ctrl.abort();
@@ -245,6 +272,11 @@ async function open(mount,input,studio){
     if(closed)return;
     const target=inPlan?plan:view;
     if(name==='close')return close();
+    if(name==='journey-station'){
+      const stop=view?.model?.journey?.clock?.stop;
+      if(!stop?.visitable||typeof options.onStation!=='function')return false;
+      dispose();options.onStation(stop.id);return true;
+    }
     if(name==='select-train')return options.onSelectTrain?.(arg);
     if(['new-service','timetable','change-station'].includes(name))return options.onAction?.(name,arg||layout.id);
     if(name==='update')return update(arg);

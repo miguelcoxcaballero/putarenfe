@@ -70,6 +70,54 @@ def ajustes(familia, epoca):
     return {'cabeza': {'capo': False, 'frente': False, 'd_mascara': .29, 'emblema_morro': (1.95, 1.50)}}
 
 
+def revestimiento_cabina(v,c,parabrisas):
+    """Elemento opaco entre el salpicadero, la visera y la sala de reuniones.
+
+    La posición de los bordes sigue el casco. El revestimiento y el peldaño
+    se han estimado a partir del espacio disponible entre las dos cámaras.
+    """
+    m=Malla()
+    # La óptica del foco central queda dentro de la nariz, bajo la bandeja.
+    # Se ajusta el labio anterior a la línea curva de la chapa.
+    banda=[]
+    for x in np.linspace(-.746,.746,21):
+        x=float(x)
+        p,_=c.en(abs(x),2.174,'frontal',1 if x>=0 else -1)
+        banda.append(((x,2.174,p[2]+.025),(x,2.144,2.036)))
+    for (a,b),(d,e) in zip(banda,banda[1:]):
+        m.cuadro((a,b,e,d),'gris_bogie',doble=True)
+    m.tubo([a for a,_ in banda],.011,'negro',8)
+    for lado in (-1,1):
+        x=lado*.742
+        m.caja(x,1.763,2.034,.063,.76,.151,'gris_oscuro',bisel=.013)
+        m.caja(lado*.781,1.445,2.798,.09,.055,1.473,'negro')
+        # Ranuras del desempañado en la tapa del pupitre.
+        for i in range(5):
+            z=1.804+i*.021
+            m.caja(lado*.254,2.158-i*.001,z,.313,.006,.009,'negro')
+    # Intradós de la visera. El hueco superior deja entrar luz incluso
+    # en el visor sin cielo, por lo que también necesita una cara interior.
+    borde=[]
+    for x,y in parabrisas[5:]:
+        p,_=c.en(x,y+.017,'frontal')
+        borde.append((x,y+.01,p[2]+.043))
+    borde += [(-x,y,z) for x,y,z in borde[-2::-1]]
+    for a,b in zip(borde,borde[1:]):
+        remate=lambda p: (p[0],3.107-.184*p[0]**2,3.575)
+        m.cuadro((a,b,remate(b),remate(a)),'tapizado:equipo',doble=True)
+    m.tubo(borde,.014,'negro',8)
+    m.caja(0,2.903,3.566,1.714,.235,.075,'tapizado:equipo',bisel=.012)
+    m.caja(0,2.798,3.607,1.524,.022,.015,'tapizado:fuelle')
+    m.caja(0,2.897,3.613,.308,.038,.03,'interior_luz',bisel=.009)
+    # Los dos pisos tienen una diferencia de cota de 16 cm.
+    m.caja(0,(SUELO+1.42)*.5,3.575,2.351,1.423-SUELO,.202,'tapizado:equipo')
+    m.caja(0,SUELO+.063,3.681,2.322,.126,.092,'tapizado:suelo')
+    m.caja(0,SUELO+.132,3.699,2.314,.012,.031,'aluminio')
+    m.caja(0,SUELO+.129,3.721,.794,.015,.013,'amarillo')
+    m.marcar(interior=True)
+    v.malla.añadir(m)
+
+
 # --- 3. Piezas compartidas ---------------------------------------------------
 def piezas(t, nivel):
     t.pieza('bogie-motor', bogie_sf500(True, RUEDA, EMPATE, nivel))
@@ -176,6 +224,8 @@ def cabeza(t, nivel, vid='cabeza'):
         capo(v, y=1.58, ancho=.445, nx=12 if v.cerca else 6, ny=6 if v.cerca else 3)
         club=vid=='cabeza'
         cabina(v,1.95,3.55,suelo=1.42,ancho=.80,pupitre=2.02,techo=3.0,mirador=True)
+        if v.cerca:
+            revestimiento_cabina(v,c,parabrisas)
         interior_viajeros(v,3.62,7.72,SUELO,3.15,(1.95,2.79),[(3.62,7.64)],
                           '2+2',maletero=False,plazas=7 if club else 10,
                           mesas=(5.659,) if club else (),abierto=True,

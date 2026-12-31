@@ -23,7 +23,9 @@ export function trainViews(train){
 }
 
 export function cabinPose(view,train){
-  const q=pose(view.eye,view.target,true);
+  const project=train.userData.proyectarVista;
+  const current=project?.({ojo:view.eye,mira:view.target});
+  const q=pose(current?.ojo||view.eye,current?.mira||view.target,true);
   const origin=train.position;
   q.x+=origin.x;q.y+=origin.y;q.z+=origin.z;
   return q;

@@ -16,7 +16,15 @@ function levelRows(raw){
 function cameras(list,layout){
   const items=Array.isArray(list)?list:Object.entries(list||{}).map(([id,v])=>({id,...v}));
   return items.filter(v=>xyz(v.ojo??v.eye)&&xyz(v.mira??v.target)).map((v,i)=>{
-    const eye=v.ojo??v.eye,target=v.mira??v.target;
+    let eye=v.ojo??v.eye,target=v.mira??v.target;
+    let fov=clamp(Number(v.fov)||48,8,105);
+    // The tight perspective of these two reference photographs fills a
+    // portrait viewport with an elevator shaft or with the cladding. Keep
+    // the same elevation and subject with some room for the HUD and crop.
+    if(layout.id==='04040'){
+      if(v.id==='llegadas'){eye=[48.4,11.31,-361.45];target=[3.4,17.1,-248];fov=47}
+      if(v.id==='vestibulo'){eye=[-37.1,9.662,207.11];target=[-19.214,10.741,180.39];fov=63}
+    }
     const floor=String(v.nivel??v.level??'');
     // At ground level the photographer can be looking at the ceiling or
     // across a mezzanine. Use their footing, not the height of the subject.
@@ -26,7 +34,7 @@ function cameras(list,layout){
     const level=layout.byId.has(floor)?floor:nearest.id;
     const id=String(v.id??i);
     return {id,level,name:String(v.nombre??v.name??id),eye,target,
-      fov:clamp(Number(v.fov)||48,8,105),roof:v.cubierta!==false&&v.roof!==false,
+      fov,roof:v.cubierta!==false&&v.roof!==false,
       url:v.foto??v.url};
   });
 }

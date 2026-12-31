@@ -58,9 +58,9 @@ function suitcase(b,x,y,z,color,size=1){
 
 // Scenic public-facing screening area only. These interchangeable props are
 // deliberately generic and do not encode procedures or real equipment layouts.
-function baggageHall(b,r){
+function baggageHall(b,r,portal=true){
   const {w,d}=r;
-  const fitted=b.hasModel?.('escaner-equipajes')&&b.hasModel?.('arco-detector');
+  const fitted=b.hasModel?.('escaner-equipajes')&&(!portal||b.hasModel?.('arco-detector'));
   const n=clamp(Math.floor(w/(fitted?2.978:2.611)),1,b.detailed?9:6);
   const a=-d*.5,c=d*.5;
   const width=Math.min(w-.191,n*3.295),space=width/n;
@@ -76,10 +76,12 @@ function baggageHall(b,r){
     b.contact(scanner,.015,0,2.741,4.729,.93);
     if(fitted){
       b.place('escaner-equipajes',scanner,.014,z,pi);
-      b.place('arco-detector',arch,.014,z,pi);
-      b.contact(arch,.014,z,1.71,1.51,.49);
-      b.sign(arch,2.191,z-.295,.33,.109,String(i+1).padStart(2,'0'),pi,
-        {bg:'#16283c',fg:'#9cf2da',weight:750});
+      if(portal){
+        b.place('arco-detector',arch,.014,z,pi);
+        b.contact(arch,.014,z,1.71,1.51,.49);
+        b.sign(arch,2.191,z-.295,.33,.109,String(i+1).padStart(2,'0'),pi,
+          {bg:'#16283c',fg:'#9cf2da',weight:750});
+      }
       if(i<n-1){
         const f=x+space*.5;
         b.wall(f,.776,.117,d*.715,1.426,glass,'glass',pi*.5);
@@ -114,17 +116,19 @@ function baggageHall(b,r){
     suitcase(b,scanner,.88,-1.401,i%3===0?0x436a8b:i%3===1?0x6a3641:0x68774e,.91);
     if(i%2)suitcase(b,scanner,.884,1.399,0x74452d,.817);
     // Walk-through portal, glazed side dividers and one wayfinding number.
-    for(const s of [-1,1]){
+    if(portal)for(const s of [-1,1]){
       const dx=arch+s*.481;
       b.box(dx,1.165,z,.151,2.33,.589,0x576574,'paint');
       b.box(dx,1.147,z-.311,.115,2.192,.065,0x9caab4,'aluminium');
       b.box(dx,2.002,z-.353,.072,.237,.036,0x8ee4d7,'light');
       b.box(dx,.136,z,.23,.27,.711,0x434d5b,'steel');
     }
-    b.box(arch,2.286,z,1.119,.21,.631,0x586579,'paint');
-    b.sign(arch,2.294,z-.329,.409,.183,String(i+1).padStart(2,'0'),pi,
-      {bg:'#16283c',fg:'#85e2ca',weight:750});
-    b.box(arch,2.165,z,.801,.043,.115,light,'light');
+    if(portal){
+      b.box(arch,2.286,z,1.119,.21,.631,0x586579,'paint');
+      b.sign(arch,2.294,z-.329,.409,.183,String(i+1).padStart(2,'0'),pi,
+        {bg:'#16283c',fg:'#85e2ca',weight:750});
+      b.box(arch,2.165,z,.801,.043,.115,light,'light');
+    }
     if(i<n-1){
       const f=x+space*.5;
       b.wall(f,.776,.117,d*.715,1.426,glass,'glass',pi*.5);
@@ -454,7 +458,7 @@ function taxi(b,w,d,r){
   const width=Math.max(2.431,w),bus=r.kind==='bus';
   b.floor(0,.023,0,width,d,0x777c7d,'paint');
   const label=bus?'BUS':'TAXI';
-  const asset=b.cityCode==='bcn'?'taxi-barcelona':b.cityCode==='mad'?'taxi-madrid':null;
+  const asset=({bcn:'taxi-barcelona',mad:'taxi-madrid',sev:'taxi-sevilla'})[b.cityCode];
   centers(-width*.5,width*.5,bus?7.53:5.48,(x,step,i,n)=>{
     b.floorLabel(x,.036,0,Math.min(step*.73,4.54),Math.min(d*.423,1.28),label,
       {bg:'#62696c',fg:'#fae29c',fontSize:.661});
@@ -523,7 +527,7 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
     footprint(b,f,()=>b.at(0,0,0,lateral?(f.x<layout.bounds.x?-1:1)*pi*.5:0,()=>{
       switch(f.kind){
         case 'gate':turnstiles(b,f);break;
-        case 'check':baggageHall(b,f);break;
+        case 'check':baggageHall(b,f,code!=='03216');break;
         case 'lift':elevator(b,f,layout);break;
         case 'stairs':case 'escalator':escalator(b,f,layout);break;
         case 'entry':case 'metro':entry(b,w,d,f,layout);break;

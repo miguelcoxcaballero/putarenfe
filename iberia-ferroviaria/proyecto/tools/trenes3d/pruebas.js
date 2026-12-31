@@ -87,6 +87,26 @@ function mecanismos(tren,vistas) {
   const ruedas=serie(tren,/^(eje|semieje)/,'metal');
   exigir(ruedas.length>0,'faltan ejes');
   const eje=ruedas[0], inicio=matriz(eje);
+  const tramoInicial={ancho:d.trackGauge,tension:d.tension};
+  const ancho=d.trackGauge===1435?1668:1435;
+  const fichaIntacta=JSON.stringify(d.ficha.formacion);
+  exigir(!d.cambiarVia(tramoInicial),'cambio redundante de vía');
+  exigir(d.cambiarVia({ancho,tension:0})&&d.trackGauge===ancho&&d.tension===0,'no se cambia la vía');
+  const porVia=matriz(eje);
+  exigir(cerca(porVia[0]/inicio[0],(ancho+73)/(tramoInicial.ancho+73))&&cerca(porVia[13],inicio[13]),'galga o radio incorrecto al cambiar de vía');
+  if(pantos.length){
+    exigir(!d.posicionesPantos().some(p=>p.activo)&&elevado()<5,'captador alzado en tramo térmico');
+    d.cambiarVia({tension:25000});
+    const alterna=d.posicionesPantos().find(p=>p.activo);
+    d.cambiarVia({tension:'3 kV CC'});
+    const continua=d.posicionesPantos().find(p=>p.activo);
+    exigir(d.tension===3000&&alterna&&continua&&cerca(elevado(),5.12,.035),'sin captador al volver bajo catenaria');
+    if(d.ficha.tensiones?.[1]==='3 kV CC')
+      exigir(!cerca(alterna.z,continua.z),'el bitensión no cambia de pantógrafo');
+  }
+  d.cambiarVia(tramoInicial);
+  exigir(!distintas(matriz(eje),inicio)&&JSON.stringify(d.posicionesPantos())===JSON.stringify(pantos),'no se recuperó la vía de origen');
+  exigir(JSON.stringify(d.ficha.formacion)===fichaIntacta,'cambio de pantógrafos en la ficha compartida');
   d.tick(.12,{distancia:-.16,velocidad:-1.333,lluvia:true,minuto:1103});
   exigir(distintas(matriz(eje),inicio),'no giran las ruedas');
   d.tick(.12,{distancia:.16,velocidad:1.333,lluvia:true,minuto:111});
@@ -102,6 +122,35 @@ function mecanismos(tren,vistas) {
   d.luces({cabeza:1,cola:1,interior:1});
   validar(tren,vistas);
   return pantos.length;
+}
+
+function recorrido(T,tren,vistos) {
+  const d=tren.userData, R=263, beta=.025;
+  const trazado=s=>{
+    const a=s*Math.cos(beta)/R;
+    return {x:R*(1-Math.cos(a)),y:s*Math.sin(beta),z:R*Math.sin(a),giro:a,pendiente:-beta};
+  };
+  const ejes=serie(tren,/^eje-/,'metal');
+  const base=ejes.map(e=>Array.from({length:e.count},(_,i)=>matriz(e,i)));
+  const vista=d.vistasInteriores().find(v=>v.id==='cabina');
+  d.tick(0,{trazado});
+  const ojo=d.proyectarVista(vista).ojo;
+  exigir(ojo.every(Number.isFinite)&&!cerca(ojo[1],vista.ojo[1]),'el ojo no acompaña la rampa');
+  for(const [j,lote] of ejes.entries()){
+    exigir(lote.count===base[j].length,'se han perdido ejes al entrar en curva');
+    for(let i=0;i<lote.count;i++) {
+      const a=base[j][i], b=matriz(lote,i);
+      const t=trazado(a[14]);
+      const p=new T.Vector3(a[12],a[13],0).applyEuler(new T.Euler(t.pendiente,t.giro,0,'YXZ'));
+      exigir(cerca(p.x+t.x,b[12]) && cerca(p.y+t.y,b[13]) && cerca(p.z+t.z,b[14]),
+        'el eje no se apoya en el carril');
+    }
+  }
+  validar(tren,vistos);
+  d.tick(0,{trazado:null});
+  exigir(d.proyectarVista(vista)===vista,'la cámara no vuelve a la recta');
+  for(const [j,lote] of ejes.entries())for(let i=0;i<lote.count;i++)
+    exigir(!distintas(base[j][i],matriz(lote,i)),'el eje no vuelve a su posición inicial');
 }
 
 async function verificar({T,trenes},modelo){
@@ -138,6 +187,7 @@ async function verificar({T,trenes},modelo){
     const entradas=puertas(g,vistos), pantos=mecanismos(g,vistos);
     const ejes=numeroInstancias(g,/^(eje|semieje)/,'metal');
     if(ficha.ejes)exigir(ejes===ficha.ejes,'se esperaban '+ficha.ejes+' ejes y hay '+ejes);
+    recorrido(T,g,vistos);
     exigir(numeroInstancias(g,/^fuelle /,'mate')===(ficha.intercirculaciones??d.count-1),'cantidad de fuelles');
     if(['s103','s253','s333','r465'].includes(modelo)) {
       const viaje=await poner({fecha:'2026-12-31',calidad:2,linea:'33',destino:'Madrid'});
@@ -148,6 +198,12 @@ async function verificar({T,trenes},modelo){
       for (let k=0;k<4;k++)data.tick(.22,{lluvia:true,minuto:705,camara});
       const gotas=viaje.getObjectByName('Gotas en el cristal');
       exigir(gotas?.visible && gotas.material.alphaMap && gotas.material.normalMap,'faltan gotas en el parabrisas');
+      const mapa=gotas.material.map, panel=mapa?.image;
+      exigir(mapa?.channel===1 && gotas.geometry.attributes.uv1,'falta el canal del limpiaparabrisas');
+      const agua=panel.getContext('2d').getImageData(0,0,panel.width,panel.height).data;
+      let nSeco=0;
+      for(let j=3;j<agua.length;j+=4) if(agua[j]<120)nSeco++;
+      exigir(nSeco>40&&nSeco<panel.width*panel.height*.52,'huella del limpiaparabrisas incorrecta');
       for (let k=0;k<12;k++)data.tick(.22,{lluvia:false,minuto:706,camara});
       exigir(!gotas.visible,'no se seca la luna');
       if(modelo==='s103') {

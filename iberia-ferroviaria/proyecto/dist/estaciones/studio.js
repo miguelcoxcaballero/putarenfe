@@ -126,7 +126,7 @@ function releaseStock(group,look) {
 export function studioModel(layout,look,options,rows,extra={}){
   const group=new T.Group();
   let selected,train,token=0,closed=false,settings={...options};
-  let journey=null,loadingRoute=null;
+  let journey=null,loadingRoute=null,lastSpan=null,lastPosition=null,lastVehicle;
   let doors=false,aperture=0,pantograph=true,reach=1;
   let entrances=[],pantos=null;
   const fixed=new Batch(look,'Banco de exposición');
@@ -158,7 +158,8 @@ export function studioModel(layout,look,options,rows,extra={}){
         ocupacion:!selected.v.freight&&Number.isFinite(row.occupancy)?clamp(row.occupancy,0,1):0,
         carga:selected.v.freight?cargo:undefined,
         destino:row.destination,linea:String(row.line?.name||row.line?.id||(typeof row.line==='string'?row.line:'')),
-        fecha:row.date,coches:selected.count,ancho:displayGauge(selected.v),calidad:2,look});
+        fecha:row.date,coches:selected.count,ancho:row.recorrido?.ancho||displayGauge(selected.v),
+        tension:row.recorrido?.tension,calidad:2,look});
       if(!glb?.isObject3D)return;
       glb.userData.addon=true;
       if(seq!==token||closed){releaseStock(glb,look);return}
@@ -169,6 +170,7 @@ export function studioModel(layout,look,options,rows,extra={}){
   look.pending.push(load(settings));
   return {group,backdrop,shed,
     get journey(){return journey},
+    get aperture(){return aperture},
     async setJourney(on){
       if(on&&!journey){
         loadingRoute||=import('./travel.js').then(({previewRoute})=>{
@@ -184,6 +186,12 @@ export function studioModel(layout,look,options,rows,extra={}){
         const d=train?.userData;
         d?.puertas?.('ambos',0);d?.pantografo?.(1);
       }
+      if(!on&&journey.clock){
+        doors=false;aperture=0;
+        train?.userData.puertas?.('ambos',0);
+        train?.userData.cambiarVia?.({ancho:displayGauge(selected.v),tension:displayGauge(selected.v)===1435?25000:3000});
+        lastSpan=null;
+      }
       journey.show(on);backdrop.visible=!on;shed.visible=!on;
       look.invalidate();return true;
     },
@@ -196,6 +204,7 @@ export function studioModel(layout,look,options,rows,extra={}){
     get pantograph(){return pantos?.find(p=>p.activo)||pantos?.[0]},
     get controls(){
       const d=train?.userData;
+      if(journey?.active&&journey.clock)return {cargo:null,doors:null,pantograph:null};
       return {
         cargo:d?.teu&&d.cargarContenedores?d.teu.usados:null,
         doors:d?.addon&&d.puertas&&entrances.length?doors:null,
@@ -221,17 +230,33 @@ export function studioModel(layout,look,options,rows,extra={}){
       const outside=!!journey?.active;
       const dist=outside?journey.tick(dt,camera):0;
       if(!d?.addon)return !!dist;
+      const clock=outside&&journey.clock;
+      if(clock){
+        doors=clock.doors;
+        const span=journey.section;
+        if(lastSpan!==span||lastVehicle!==train){
+          d.cambiarVia?.({ancho:span.ancho,tension:span.tension});
+          pantos=d.posicionesPantos?.()||null;
+          lastSpan=span;
+        }
+      }
       const goal=doors?1:0,raised=pantograph?1:0;
       if(aperture!==goal){
-        aperture=dt?clamp(aperture+(doors?dt:-dt)/1.94,0,1):goal;
-        d.puertas?.('ambos',aperture*aperture*(3-2*aperture));
+        const delta=clock?clock.playing?dt*clock.rate:0:dt;
+        aperture=delta?clamp(aperture+(doors?delta:-delta)/1.94,0,1):goal;
+        d.puertas?.(clock?'derecho':'ambos',aperture*aperture*(3-2*aperture));
       }
       if(reach!==raised){
         reach=dt?clamp(reach+(pantograph?dt:-dt)/2.541,0,1):raised;
         d.pantografo?.(reach*reach*(3-2*reach));
       }
-      const moving=d.tick?.(dt,{camara:camera,minuto:settings.minute,fecha:settings.date,
-        velocidad:dt?-dist/dt:0,distancia:-dist,lluvia:outside&&Boolean(settings.rain||settings.snow)});
+      const position=clock?clock.s:null;
+      const trazado=position!==lastPosition||lastVehicle!==train?clock?journey.alignment:null:undefined;
+      lastPosition=position;lastVehicle=train;
+      const moving=d.tick?.(dt,{camara:camera,minuto:clock?clock.minute:settings.minute,
+        fecha:clock?clock.date:settings.date,trazado,
+        velocidad:clock?clock.playing?-clock.velocity/3.6:0:dt?-dist/dt:0,distancia:-dist,
+        lluvia:outside&&journey.tunnel<.18&&Boolean(settings.rain||settings.snow)});
       return moving||aperture!==goal||reach!==raised||!!dist;
     },
     update(rows,changes){
@@ -260,6 +285,27 @@ export class StudioNavigation{
     return {mode:this.mode,walk:false,level:this.level,roof:this.roof,
       room:this.inside?.name||this.model.stock.v.label,inside:this.inside};
   }
+  // The user's head rotation and zoom are independent of the carriage.
+  // Apply only the change of its local pose after the bogies have advanced.
+  projectCentre(p){
+    const journey=this.model.journey;
+    if(!journey?.active||!journey.alignment)return {...p};
+    const q=journey.alignment(p.z);
+    return {...p,x:q.x+p.x*Math.cos(q.giro),y:p.y+q.y,z:q.z-p.x*Math.sin(q.giro),yaw:p.yaw+q.giro};
+  }
+  followTrajectory(){
+    if(!this.reference||this.rig.animation)return;
+    const {rig,model,reference:r,inside}=this;
+    const next=inside?cabinPose(model.journey?.active&&inside.travel||inside,model.train):
+      this.centre?this.projectCentre(this.centre):null;
+    if(!next)return;
+    const a=next.yaw-r.yaw;
+    const p=rig.pose;
+    p.x+=next.x-r.x;p.y+=next.y-r.y;p.z+=next.z-r.z;
+    p.yaw+=Math.atan2(Math.sin(a),Math.cos(a));p.tilt+=next.tilt-r.tilt;
+    this.reference=next;
+    rig.apply();
+  }
   focus(name,detail={},instant=false) {
     const {rig,model}=this;
     const {v,length}=model.stock;
@@ -273,7 +319,8 @@ export class StudioNavigation{
       this.inside=q;this.mode=q.id.startsWith('cabina')?'cabina':q.id.startsWith('ventanilla')?'ventanilla':'salon';this.roof=true;
       const point=model.journey?.active&&q.travel||q;
       rig.autorotate(false);rig.lens(point.fov);
-      rig.go(cabinPose(point,model.train),{inside:true});
+      this.reference=cabinPose(point,model.train);
+      rig.go({...this.reference},{inside:true});
       model.section(this.level,true);
       this.handlers.change?.(this.status);return true;
     }
@@ -339,7 +386,8 @@ export class StudioNavigation{
       default:return false;
     }
     this.mode=name;this.rig.floor=-.23;
-    rig.go(next,{instant,duration:759});
+    this.centre={...next};this.reference=this.projectCentre(this.centre);
+    rig.go({...this.reference},{instant:instant||!!model.journey?.clock,duration:759});
     this.model.section(this.level,this.roof);
     this.handlers.change?.(this.status);return true;
   }

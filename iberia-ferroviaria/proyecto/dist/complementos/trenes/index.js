@@ -6,6 +6,7 @@
 //   escena.add(tren);
 //   tren.userData.avanzar(metros, segundos);  // gira ruedas y balancea la caja
 //   tren.userData.puertas('derecho', .5);     // 0 cerradas, 1 abiertas
+//   tren.userData.cambiarVia({ancho:1435, tension:25000});  // mm y V, 0 sin catenaria
 //   tren.userData.pantografo(0..1); .luces({cabeza, cola, interior, cabina}); .limpiar(0..1); .noche(si)
 //   tren.userData.liberar();
 import * as T from '../../estaciones/vendor/three.js';
@@ -15,6 +16,7 @@ import {montarCabinas, vistasInteriores} from './cabina.js';
 import {montarIndicadores} from './teleindicador.js';
 import {montarInformacion, ventanillas} from './salon.js';
 import {acabados, coordenadas} from './superficies.js';
+import {Trazado} from './trazado.js';
 
 // Modelos bajo demanda. El paquete puede residir en la web del juego o en
 // un segundo origen (manual de instalación en tools/trenes3d).
@@ -219,6 +221,16 @@ function formacionDe(ficha, coches) {
     : c)).flat();
 }
 
+// La ficha usa texto (p. ej. '1,5 kV CC') y el atlas de líneas, voltios.
+// 'Sin dato' y 'sin electrificación' no son el mismo estado.
+function voltios(valor) {
+  if (valor == null) return;
+  const m = /^(0|1[,.]5|1500|3|3000|25|25000)(?:$|\s|k|v)/i.exec(String(valor).trim());
+  if (!m) return;
+  const v=Number(m[1].replace(',','.'));
+  return v<1000 ? v*1000 : v;
+}
+
 class Composicion {
   constructor(m, lamina, op) {
     this.m = m;
@@ -239,11 +251,12 @@ class Composicion {
     this.coches = op.formacion.map((c, i, F) => {
       const v = porId.get(c.vehiculo), L = v.largo;
       const M = c.girado ? giroY(180).setPosition(0, 0, z + L) : new T.Matrix4().setPosition(0, 0, z);
-      const r = {v, c, M, z0: z, z1: z + L, girado: !!c.girado, nivel: null, delante: i === 0, detras: i === F.length - 1};
+      const r = {v, c, M, z0: z, z1: z + L, girado: !!c.girado, nivel: null, delante: i === 0, detras: i === F.length - 1, pantos:c.pantos};
       z += L + (i < F.length - 1 ? c.hueco ?? f.separacion ?? .5 : 0);
       return r;
     });
     this.largo = z;
+    this.trazado = new Trazado(this.coches,z);
     if (f.mercancias) this.cargarContenedores(op.carga ?? 1, false);
     this.indicadores = montarIndicadores(this.grupo,this.coches,op);
     this.cabinas = montarCabinas(this.grupo,this.coches,op);
@@ -253,13 +266,33 @@ class Composicion {
     if (op.nivel === 'cerca') this.cabinas.iniciar();
     this.niveles = op.niveles.filter(n => m.niveles[n]);
     this.vigia();
-    const galga = f.ancho_via || 1435;
-    this.ancho = [1000, 1435, 1668].includes(op.anchoVia) ? op.anchoVia : galga;
-    // 73 mm de anchura de cabeza de carril. Se ajusta la distancia entre
-    // centros de contacto. La caja y el diámetro de rueda no cambian.
-    this.escala = new T.Vector3((this.ancho + 73) / (galga + 73), 1, 1);
+    this.escala = new T.Vector3(1,1,1);
+    this.cambiarVia({ancho:op.anchoVia, tension:op.tension}, false);
     this.fijarNivel(this.coches.map(() => this.niveles.includes('medio') ? 'medio' : this.niveles[0]));
     this.luces();
+  }
+
+  cambiarVia({ancho, tension}={}, repintar=true) {
+    if (this.libre) return false;
+    const f=this.op.ficha, galga=f.ancho_via || 1435;
+    const via=[1000,1435,1668].includes(ancho) ? ancho : this.ancho ?? galga;
+    const dual=f.tensiones?.[1]==='3 kV CC';
+    const v=voltios(tension) ?? this.tension ??
+      (dual && via===1668 ? 3000 : voltios(f.tensiones?.[0]) ?? 0);
+    if (via===this.ancho && v===this.tension) return false;
+    // 73 mm de anchura de cabeza de carril. Sólo se ajusta la distancia
+    // entre centros de contacto. Caja y diámetro de rueda no cambian.
+    this.escala.x = (via + 73) / (galga + 73);
+    this.grupo.userData.trackGauge = this.ancho = via;
+    this.grupo.userData.tension = this.tension = v;
+    // Cada composición conserva su selección, independiente de las demás
+    // instancias de una misma serie y del mando manual de plegado.
+    for (const k of this.coches) {
+      const p = k.c.pantos;
+      if (p) k.pantos = v===0 ? p.map(()=>'abajo') : dual && v===3000 && p.length===2 ? [p[1],p[0]] : p;
+    }
+    if (repintar) { this.recalcular=true; this.recolocar(); }
+    return true;
   }
 
   // Un objeto invisible que cada fotograma mide la distancia a la cámara.
@@ -311,7 +344,7 @@ class Composicion {
     if(this.ocupacion>0 && !this.cargaViajeros && this.niveles.includes('cerca')){
       const asientos=this.asientos();
       if(!asientos.length)return;
-      this.cargaViajeros=import('./viajeros.js').then(m=>this.libre?null:m.sentar(this.grupo,asientos,this.op))
+      this.cargaViajeros=import('./viajeros.js').then(m=>this.libre?null:m.sentar(this.grupo,asientos,this.op,this.coches))
         .then(v=>{
           if(this.libre || !v){v?.liberar();return}
           this.viajeros=v;
@@ -329,7 +362,7 @@ class Composicion {
     const antes = this.encuadre;
     const direccion = new T.Vector3(0,0,-1).transformDirection(camara.matrixWorld)
       .transformDirection(new T.Matrix4().copy(this.grupo.matrixWorld).invert());
-    if (antes && antes.ojo.distanceToSquared(ojo)<.072 &&
+    if (antes && antes.version===this.trazado.version && antes.ojo.distanceToSquared(ojo)<.072 &&
         antes.direccion.dot(direccion)>.99973 && Math.abs(antes.angulo-angulo)<.22 &&
         Math.abs(antes.aspecto-camara.aspect)<.006) return false;
     const vp = new T.Matrix4().multiplyMatrices(camara.projectionMatrix,camara.matrixWorldInverse)
@@ -338,12 +371,27 @@ class Composicion {
     const interior = this.coches.find(c =>
       !c.v.contenedores && ojo.z>c.z0+.008 && ojo.z<c.z1-.008 &&
       Math.abs(ojo.x)<(c.v.ancho||2.8)/2-.141 && ojo.y>.65 && ojo.y<(c.v.alto||4)-.14);
+    // Los lotes de una composición larga contienen varios coches. En una
+    // curva el volumen que encierra el lote entero puede cruzar el frustum
+    // incluso si las otras cajas ya quedan a la espalda del viajero.
+    // No ocultamos cajas en vistas exteriores para conservar sus sombras.
+    const caja=new T.Box3();
+    for (const c of this.coches) {
+      c.oculto=false;
+      if (!interior || interior===c) continue;
+      const w=(c.v.ancho||3)/2+.64;
+      caja.min.set(-w,-.28,c.z0-1.08);
+      caja.max.set(w,5.83,c.z1+1.08);
+      if (c.curva) caja.applyMatrix4(c.curva);
+      c.oculto=!frustum.intersectsBox(caja);
+    }
     const esfera = new T.Sphere(new T.Vector3(),1.14);
-    this.encuadre = {frustum, direccion, ojo, interior, angulo, aspecto:camara.aspect,
-      visible(x,y,z) {
-        if(Math.abs(ojo.z-z)>(interior ? 32 : 23)) return false;
+    this.encuadre = {frustum, direccion, ojo, interior, angulo, aspecto:camara.aspect,version:this.trazado.version,
+      visible(x,y,z,c) {
+        if(c?.oculto || Math.abs(ojo.z-z)>(interior ? 32 : 20)) return false;
         if(!interior && ojo.y>5.86 && Math.abs(ojo.x)<3.15) return false;
         esfera.center.set(x,y,z);
+        if(c?.curva)esfera.center.applyMatrix4(c.curva);
         return frustum.intersectsSphere(esfera);
       }
     };
@@ -353,7 +401,8 @@ class Composicion {
     if (!camara?.isPerspectiveCamera || this.op.nivel || this.libre) return false;
     this.grupo.updateWorldMatrix(true, false);
     camara.updateWorldMatrix(true, false);
-    const p = new T.Vector3().setFromMatrixPosition(camara.matrixWorld).applyMatrix4(new T.Matrix4().copy(this.grupo.matrixWorld).invert());
+    const local = new T.Vector3().setFromMatrixPosition(camara.matrixWorld).applyMatrix4(new T.Matrix4().copy(this.grupo.matrixWorld).invert());
+    const p = this.trazado.observador(local);
     const k = Math.tan(camara.fov * Math.PI / 360) / Math.max(1e-4,camara.zoom) / Math.tan(25 * Math.PI / 180), A = ALCANCE[this.calidad];
     const cerca = this.niveles.includes('cerca');
     const encuadrado = cerca && this.comprobarEncuadre(camara,p);
@@ -368,10 +417,11 @@ class Composicion {
       if(cercaViajeros)this.poblar();
     }
     this.viajeros?.mostrar(this.ojo,this.segundos,this.ocupacion,movida || encuadrado,this.encuadre);
-    let cambia = false;
+    let cambia = encuadrado && !!this.encuadre.interior;
     if (cerca) this.cabinas.acercar(p);
     const n = this.coches.map(c => {
-      const d = Math.hypot(p.x, p.y - 2, Math.max(c.z0 - p.z, 0, p.z - c.z1)) * k;
+      const o=c.curva?c.ojo:p;
+      const d = Math.hypot(o.x, o.y - 2, Math.max(c.z0 - o.z, 0, o.z - c.z1)) * k;
       const antes = NIVELES.indexOf(c.nivel);
       // un 12 % de margen para que no parpadee en la frontera
       let i = d < A[0] * (antes === 0 ? 1.12 : 1) ? 0 : d < A[1] * (antes <= 1 ? 1.12 : 1) ? 1 : 2;
@@ -382,7 +432,7 @@ class Composicion {
       while (i < 2 && !this.niveles.includes(NIVELES[i])) i++;
       if (!this.niveles.includes(NIVELES[i])) i = NIVELES.indexOf(this.niveles.at(-1));
       cambia ||= NIVELES[i] !== c.nivel || (NIVELES[i] === 'cerca' &&
-                  (encuadrado || (c.instrumentos && !c.instrumentos.visible)));
+                  (encuadrado || (!c.oculto && c.instrumentos && !c.instrumentos.visible)));
       return NIVELES[i];
     });
     if (cambia) {
@@ -438,6 +488,11 @@ class Composicion {
     for (const o of this.objetos.values()) o.count = 0;
     const e = this.estado, A = new T.Matrix4(), B = new T.Matrix4(), R = new T.Matrix4();
     this.coches.forEach((c, n) => {
+      if(c.oculto) {
+        if(c.instrumentos)c.instrumentos.visible=false;
+        for(const panel of c.pantallas || [])panel.visible=false;
+        return;
+      }
       const d = this.m.niveles[c.nivel], v = d.vehiculos[c.v.id], sentido = c.girado ? -1 : 1;
       // balanceo de la caja sobre la suspensión, distinto en cada coche
       const caja = new T.Matrix4().copy(c.M);
@@ -470,7 +525,7 @@ class Composicion {
         if (i.cupo && !(i.cupo & (1 << (c.teu-1)))) continue;
         if (this.encuadre) {
           if (i.pieza.startsWith('butaca-') &&
-              !this.encuadre.visible(i.x*sentido,i.y+.62,c.girado?c.z1-i.z:c.z0+i.z)) continue;
+              !this.encuadre.visible(i.x*sentido,i.y+.62,c.girado?c.z1-i.z:c.z0+i.z,c)) continue;
           if (this.encuadre.interior === c && (i.bogie || i.radio)) continue;
         }
         if (i.union) {
@@ -478,13 +533,14 @@ class Composicion {
           // Los fuelles y rodales compartidos ocupan el hueco siguiente,
           // siempre orientados en el sentido de la formación completa.
           A.copy(i.M); A.elements[14] += c.z0;
+          this.trazado.apoyar(A);
           if (i.bogie || i.radio) A.scale(this.escala);
           if (i.radio) A.multiply(R.makeRotationX(e.giro / i.radio));
           this.pon(c.nivel, i.pieza, A);
           continue;
         }
         if (i.partes) {
-          const f = (c.c.pantos?.[i.panto] === 'arriba') ? e.panto : 0;
+          const f = (c.pantos?.[i.panto] === 'arriba') ? e.panto : 0;
           const q = postura(i.datos, f);
           A.multiplyMatrices(caja, i.M);
           for (const p of i.partes) {
@@ -500,6 +556,7 @@ class Composicion {
             const P = mv.posturas, s = Math.min(P.length - 1.0001, Math.max(0, e.limpia * (P.length - 1))), k = Math.floor(s), h = s - k;
             const w = P[k].map((x, j) => x + (P[k + 1][j] - x) * h);
             R.set(...w, 0, 0, 0, 1);
+            this.acabados?.limpiar(c,mv,R,d.mallas[i.pieza]);
             this.pon(c.nivel, i.pieza, B.multiplyMatrices(caja, R));
           } else if (abiertas) {
             const lado = c.girado ? {derecho: 'izquierdo', izquierdo: 'derecho'}[mv.lado] : mv.lado;
@@ -515,8 +572,11 @@ class Composicion {
           }
           continue;
         }
-        A.multiplyMatrices(i.bogie || i.radio ? c.M : caja, i.M);
-        if (i.bogie || i.radio) A.scale(this.escala);
+        if (i.bogie || i.radio) {
+          A.multiplyMatrices(c.base || c.M,i.M);
+          this.trazado.apoyar(A);
+          A.scale(this.escala);
+        } else A.multiplyMatrices(caja,i.M);
         if (i.radio) A.multiply(R.makeRotationX(sentido * e.giro / i.radio));
         if (i.rotor) A.multiply(R.makeRotationY(i.rotor * (e.ventilador || 0)));
         this.pon(c.nivel, i.pieza, A);
@@ -534,6 +594,7 @@ class Composicion {
         o.userData.ultimo = o.count;
       }
     }
+    this.acabados?.cerrar();
     this.cabinas.actualizar(e, this.v);
     this.informacion.actualizar(e, this.v);
     this.recalcular = false;
@@ -552,14 +613,18 @@ class Composicion {
   }
   // 'distancia' es el incremento firmado hacia +Z, en metros. Se separa
   // de la velocidad porque la escala de tiempo de la partida puede variar.
-  tick(dt, {velocidad, distancia = 0, minuto, camara, lluvia = false} = {}) {
+  tick(dt, {velocidad, distancia = 0, minuto, camara, lluvia = false, trazado} = {}) {
     if (this.libre) return false;
     this.segundos+=Number.isFinite(dt)?Math.max(0,Math.min(.25,dt)):0;
     const e = this.estado;
     let cambio = false;
+    if(trazado!==undefined && this.trazado.situar(trazado)) {
+      this.recalcular=true;
+      cambio=true;
+    }
     if (camara) {
       this.externa = true;
-      cambio = this.actualizar(camara,true);
+      cambio = this.actualizar(camara,true)||cambio;
     }
     if (Number.isFinite(minuto)) {
       const t = (minuto % 1440 + 1440) % 1440;
@@ -645,12 +710,8 @@ function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, an
   const clave = /avlo/i.test(librea) ? 's106avlo' : limpio(modelo).replace(/^106/,'s106');
   const variante = m.ficha.variantes?.[clave];
   const ficha = variante ? {...m.ficha,...variante} : m.ficha;
-  let formacion = formacionDe(ficha, coches);
-  const continua = /^(3|3000)(?:$|\s|k|v)/i.test(String(tension || '').trim());
-  if (m.ficha.tensiones?.[1] === '3 kV CC' && (continua || (!tension && (anchoVia || m.ficha.ancho_via) === 1668))) {
-    formacion = formacion.map(c => c.pantos?.length === 2 ? {...c,pantos:[c.pantos[1],c.pantos[0]]} : c);
-  }
-  return {m, ficha, librea, calidad, anchoVia, linea, destino, fecha, ocupacion, carga, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
+  const formacion = formacionDe(ficha, coches);
+  return {m, ficha, librea, calidad, anchoVia, tension, linea, destino, fecha, ocupacion, carga, ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
 }
 
 // Sincrónico: devuelve el tren si todo está ya en memoria; si no, null.
@@ -665,6 +726,8 @@ export function crearTren(opciones) {
     length: c.largo, trackGauge: c.ancho, family: familia, model: opciones.modelo, count: c.coches.length, quality: p.calidad, livery: p.librea, ficha: p.ficha,
     avanzar: (m, s) => c.avanzar(m, s),
     tick: (dt, estado) => c.tick(dt, estado),
+    cambiarVia: tramo => c.cambiarVia(tramo),
+    proyectarVista: v => c.trazado.proyectarVista(v),
     dispose: () => c.liberar(),
     puertas: (lado, f) => {
       if (!['derecho','izquierdo','ambos'].includes(lado) || !Number.isFinite(f)) return;
@@ -703,7 +766,7 @@ export function crearTren(opciones) {
     liberar: () => c.liberar(),
     posicionesPantos: () => c.coches.flatMap(k => c.m.niveles[k.nivel].vehiculos[k.v.id].instancias
       .filter(i => i.panto !== undefined)
-      .map(i => ({z: k.girado ? k.z1 - i.z : k.z0 + i.z, y: i.y, activo: k.c.pantos?.[i.panto] === 'arriba'})))
+      .map(i => ({z: k.girado ? k.z1 - i.z : k.z0 + i.z, y: i.y, activo: k.pantos?.[i.panto] === 'arriba'})))
       .sort((a,b) => a.z - b.z),
     // Dónde quedan las puertas de cada costado, en metros desde el morro.
     posicionesPuertas: lado => c.coches.flatMap(k => k.v.puertas.filter(q => q.lados === 'ambos' || !lado || (k.girado ? {derecho: 'izquierdo', izquierdo: 'derecho'}[lado] : lado) === q.lados)

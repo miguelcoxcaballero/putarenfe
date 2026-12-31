@@ -27,7 +27,8 @@ def senal(nombre, ancho, rug=.29, metal=.02):
 
 
 for tono, color in [('carroceria','#e9e9e6'), ('carbon','#101115'), ('ambar','#efb300'),
-                    ('franja','#c70b31'), ('azul','#1264a7'), ('guia','#f94837')]:
+                    ('franja','#c70b31'), ('azul','#1264a7'), ('guia','#f94837'),
+                    ('franja-sevilla','#008449')]:
     esmalte(tono, color)
 esmalte('luneta', '#253237', .088, .58)
 esmalte('luna', '#3c5056', .077, .49)
@@ -41,7 +42,7 @@ esmalte('aluminio', '#afb0b4', .22, .71)
 esmalte('faro', '#eef7fe', .12, .17)
 for marca, ancho in [('matricula',.521),('matricula@c',.521),('matricula-azul',.521),('taxi-modulo',.49),
                      ('taxi-puerta@madrid',.275),('taxi-puerta@barcelona',.26),('rejilla-panal',.58),
-                     ('optica',.369),('piloto',.388)]:
+                     ('optica',.369),('piloto',.388),('taxi-puerta@sevilla',.298)]:
     senal(marca, ancho, .55 if marca=='rejilla-panal' else .16)
 
 # z / semiancho / cintura / altura de la línea central / semiancho del techo.
@@ -95,6 +96,7 @@ class Turismo:
     def __init__(self, obra):
         self.o=obra
         self.familiar=obra.id.endswith('barcelona')
+        self.sevilla=obra.id.endswith('sevilla')
         self.pintura='carbon' if self.familiar else 'carroceria'
         self.zf=2.335 if self.familiar else 2.235
         self.ejes=(-1.292,1.394) if self.familiar else (-1.353,1.347)
@@ -244,13 +246,13 @@ class Turismo:
             superficie(o,self.malla(z,1.08+v*5.96,.008),'ambar')
         else:
             z=.771-.483*v-u*.183
-            superficie(o,self.malla(z,.873+v*6.085,.009),'franja')
+            superficie(o,self.malla(z,.873+v*6.085,.009),'franja-sevilla' if self.sevilla else 'franja')
         # La lectura de la placa se conserva al duplicar el costado.
-        zs=.466 if self.familiar else .668
+        zs=-.587 if self.sevilla else .466 if self.familiar else .668
         zs0=zs-(.147 if self.familiar else .128)
         z=zs0+(.284 if self.familiar else .23)*(1-u)
         y=3.686+1.146*v
-        superficie(o,self.malla(z,y,.014),'taxi-puerta@'+('barcelona' if self.familiar else 'madrid'),
+        superficie(o,self.malla(z,y,.014),'taxi-puerta@'+('barcelona' if self.familiar else 'sevilla' if self.sevilla else 'madrid'),
                    espejo=self.invertido)
         if o.d<2:
             for z0,z1 in [(.978,1.005),(-.036,-.007),(-1.087,-1.281)]:
@@ -422,7 +424,7 @@ def neumatico(familiar,radio,detalle):
                  tipo='doble' if familiar else 'cinco',nivel=detalle).trozos
 
 
-@modelo('taxi-madrid','taxi-barcelona',lod=(13,43))
+@modelo('taxi-madrid','taxi-barcelona','taxi-sevilla',lod=(13,43))
 def taxi(o):
     with o.ctx(lam='taxi',celda='carroceria'):
         Turismo(o).montar()

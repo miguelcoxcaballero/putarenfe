@@ -8,6 +8,8 @@
   --coches 3                     cuántos coches de la formación (con cabeza delante)
   --librea ruta.webp             (por defecto, la primera de modelos/<id>/libreas; si no hay, plantilla lisa)
   --muestras 32  --ancho 1280  --salida /home/user/qa/trenes/<id>
+  --blend /tmp/s103.blend --vistas '' --coches 0      (formación completa, sin render)
+  --carga .5      (fracción de TEU en los portacontenedores)
   --foto cam.json foto.jpg       cámara ajustada con foto.py: render superpuesto y lado a lado
 
 Todas las vistas se hacen en una sola ejecución de Blender: agrúpalas.
@@ -51,6 +53,8 @@ class Estudio:
         except TypeError:
             pass
         self.noche, self.mats = noche, {}
+        self.coleccion=e.collection
+        self.extremo='D'
         self._mundo(cielo)
         cam = bpy.data.cameras.new('cam')
         self.cam = bpy.data.objects.new('cam', cam)
@@ -132,7 +136,8 @@ class Estudio:
         return o
 
     def material(self, clase, librea):
-        k = 'mat ' + clase
+        apagado = (clase=='faro' and self.extremo!='D') or (clase=='piloto' and self.extremo!='T')
+        k = 'mat ' + clase + (' apagado' if apagado else '')
         if k in self.mats:
             return self.mats[k]
         b, d = self.bpy, CLASES[clase]
@@ -158,17 +163,17 @@ class Estudio:
             p.inputs['Coat Weight'].default_value, p.inputs['Coat Roughness'].default_value = .55, .06
         if d.get('transparente'):
             p.inputs['Alpha'].default_value = d['opacidad'] if not self.noche or clase != 'vidrio' else .35
-        if 'emision' in d:
+        if 'emision' in d and not apagado:
             encendido = {'faro': (14., 1.2), 'piloto': (5., .5), 'interior_luz': (3.5, 1.2), 'luz_puerta': (2., .6)}[clase][0 if self.noche else 1]
             p.inputs['Emission Color'].default_value = (*d['emision'], 1)
             p.inputs['Emission Strength'].default_value = encendido
         self.mats[k] = m
         return m
 
-    def poner(self, grupos, librea, M=None, nombre='pieza', _cache={}):
+    def poner(self, grupos, librea, M=None, nombre='pieza'):
         b = self.bpy
         for i, g in enumerate(grupos):
-            clave = (id(g['P']),)
+            clave = (id(g['P']),self.extremo if g['clase'] in ('faro','piloto') else '')
             me = self.mats.get(clave)
             if me is None:
                 me = b.data.meshes.new(nombre + ' ' + g['clase'])
@@ -196,7 +201,47 @@ class Estudio:
                 from mathutils import Matrix
                 B = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]])
                 o.matrix_world = Matrix((B @ M @ np.linalg.inv(B)).tolist())
-            self.e.collection.objects.link(o)
+            self.coleccion.objects.link(o)
+
+    def coche(self, n, vid, v, M):
+        """Orden del tren en el explorador y puntos de vista del visor web."""
+        from mathutils import Vector
+        b=self.bpy
+        self.coleccion=b.data.collections.new(f'{n+1:02} · {vid}')
+        self.e.collection.children.link(self.coleccion)
+        self.coleccion['vehiculo']=vid
+        self.coleccion['longitud']=float(v['largo'])
+        for cam in v.get('interiores',()):
+            def vector(p):
+                return Vector(a_blender((M @ np.array([*p,1.]))[:3]).tolist())
+            ojo,objetivo=vector(cam['ojo']),vector(cam['mira'])
+            datos=b.data.cameras.new(cam['nombre'])
+            c=b.data.objects.new(f"{n+1:02} · {cam['nombre']}",datos)
+            c.location=ojo
+            c.rotation_euler=(objetivo-ojo).to_track_quat('-Z','Y').to_euler()
+            datos.sensor_fit='VERTICAL'
+            datos.lens=.5*datos.sensor_height/math.tan(math.radians(cam['fov']*.5))
+            datos.clip_start,datos.clip_end=.022,800.
+            datos.display_size=.16
+            self.coleccion.objects.link(c)
+
+    def guardar(self,ruta,ficha):
+        """Archivo editable autónomo. Las instancias conservan datos enlazados."""
+        self.e.name=ficha['nombre']
+        self.e.unit_settings.system='METRIC'
+        self.e['ficha']=ficha['id']
+        self.e['ancho_de_via_mm']=ficha.get('ancho_via',1435)
+        self.mira((-7.2,1.9,-8.5),(-.1,1.75,4.6),42)
+        b=self.bpy
+        for im in b.data.images:
+            if im.source=='FILE' and im.has_data and not im.packed_file:
+                im.pack()
+        ruta=os.path.abspath(ruta)
+        os.makedirs(os.path.dirname(ruta),exist_ok=True)
+        if not ruta.lower().endswith('.blend'):
+            raise ValueError('Usa un archivo con extensión .blend')
+        b.ops.wm.save_as_mainfile(filepath=ruta,compress=True)
+        print('Escena de Blender',ruta)
 
     # --- cámaras (posición y objetivo en ejes del juego) ------------------
     def mira(self, pos, a, focal=50., orto=None):
@@ -252,15 +297,30 @@ def componer(ficha, cab, coches=None, vehiculo=None):
     return r
 
 
-def cargar(estudio, mid, nivel, librea, coches=None, vehiculo=None, carpeta=None, abierta=0.):
+def cargar(estudio, mid, nivel, librea, coches=None, vehiculo=None, carpeta=None, abierta=0., carga=1.):
     base = os.path.join(carpeta or SALIDA, mid)
     ficha = json.load(open(os.path.join(base, 'ficha.json'), encoding='utf8'))
     cab, ma = leer(os.path.join(base, nivel + '.malla'))
     F = componer(ficha, cab, coches, vehiculo)
+    por_id={v['id']:v for v in ficha['vehiculos']}
+    plataformas=sum(bool(por_id[vid].get('contenedores')) for vid,_,_ in F)
+    usados=int(np.clip(carga,0.,1.)*3*plataformas+.5)
+    colocados=indice=0
     for n_coche, (vid, M, c) in enumerate(F):
+        estudio.extremo='D' if n_coche==0 else 'T' if n_coche==len(F)-1 else ''
+        estudio.coche(n_coche,vid,por_id[vid],M)
+        cupo=0
+        if por_id[vid].get('contenedores'):
+            indice+=1
+            actual=int(indice*usados/plataformas+.5)
+            cupo=actual-colocados
+            colocados=actual
+            estudio.coleccion['TEU']=cupo
         estudio.poner(ma[vid], librea, M, vid)
         v = cab['vehiculos'][vid]
         for i in v['instancias']:
+            if i.get('cupo') and not (cupo and i['cupo'] & (1 << (cupo-1))):
+                continue
             f = 0.
             if 'panto' in i:               # subido solo donde lo dice la formación
                 p = c.get('pantos', [])
@@ -320,6 +380,8 @@ def principal():
     p.add_argument('--carpeta')
     p.add_argument('--prefijo', default='')
     p.add_argument('--abierta', type=float, default=0., help='puertas abiertas, de 0 a 1')
+    p.add_argument('--carga', type=float, default=1., help='fracción de TEU de 0 a 1')
+    p.add_argument('--blend', help='guardar la escena editable con todas las texturas')
     p.add_argument('--foto', nargs=2, action='append', default=[])
     a = p.parse_args()
     sal = a.salida or os.path.join(os.environ.get('TENFE_QA', '/home/user/qa'), 'trenes', a.modelo)
@@ -332,18 +394,23 @@ def principal():
     W, H = a.ancho, int(a.ancho * 9 / 16)
     vistas = a.vistas.split(',') if a.vistas else []
     noche = 'noche' in vistas
-    E = Estudio(W, H, a.muestras)
-    ficha, cab = cargar(E, a.modelo, a.nivel, lib, a.coches, a.vehiculo, a.carpeta, a.abierta)
+    E = Estudio(W, H, a.muestras, noche=noche)
+    ficha, cab = cargar(E, a.modelo, a.nivel, lib, a.coches, a.vehiculo, a.carpeta, a.abierta,a.carga)
     va = {v['id']: v for v in ficha['vehiculos']}
     v0 = va[a.vehiculo] if a.vehiculo else va[ficha['formacion'][0]['vehiculo']]
     L, alto = v0['largo'], v0['alto']
-    E.suelo(L * a.coches, galga=ficha.get('ancho_via', 1435))
+    F=componer(ficha,cab,a.coches,a.vehiculo)
+    total=sum(va[id_]['largo']+(c.get('hueco',ficha['separacion']) if i else 0)
+              for i,(id_,_,c) in enumerate(reversed(F)))
+    E.suelo(total, galga=ficha.get('ancho_via', 1435))
+    if a.blend:
+        E.guardar(a.blend,ficha)
     pf = os.path.join(sal, a.prefijo)
     bg = (v0.get('bogies') or [{'z': 4}])[0]
     pu = (v0.get('puertas') or [{'z': 8, 'ancho': 1, 'y0': 1, 'y1': 3}])[0]
     if not v0.get('puertas') and not a.vehiculo:
         z = 0.
-        for c in ficha['formacion'][:a.coches]:
+        for c in ficha['formacion'][:a.coches or None]:
             v_i = va[c['vehiculo']]
             if v_i.get('puertas'):
                 pu = v_i['puertas'][0].copy()

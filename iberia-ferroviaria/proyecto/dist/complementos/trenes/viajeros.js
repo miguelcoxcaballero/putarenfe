@@ -62,7 +62,7 @@ function azar(op) {
   };
 }
 
-export async function sentar(grupo,asientos,op) {
+export async function sentar(grupo,asientos,op,coches) {
   vivos++;
   try {
     const {modelos,cuerpo}=await (recursos||=cargar());
@@ -74,17 +74,25 @@ export async function sentar(grupo,asientos,op) {
       const dir=a.giro===180?1:-1;
       const E={x:a.x,y:a.y-.492*escala,z:a.z+.299*dir*escala*p.cuerpo.kp,
                yaw:dir>0?0:Math.PI,v:1};
-      return {p,E,umbral:aleatorio(),fase:aleatorio(),gesto:p.movil?FOTOGRAMAS:0};
+      return {p,E,coche:coches?.[a.coche-1],umbral:aleatorio(),fase:aleatorio(),gesto:p.movil?FOTOGRAMAS:0};
     });
     const movil=modelos.atrezo.find(a=>a.nombre==='movil');
-    const lotes=new Map();
-    function lote(modelo,nivel) {
+    const lotes=new Map(),todos=[];
+    function lote(modelo,nivel,coche) {
       const nivel_=modelo.niveles[Math.min(modelo.niveles.length-1,nivel)];
-      let l=lotes.get(nivel_);
+      let familia=lotes.get(nivel_);
+      if(!familia)lotes.set(nivel_,familia=new Map());
+      const caja=coche?.curva?coche:null;
+      let l=familia.get(caja);
       if(!l){
         l=new Lote('Viajero sentado · '+modelo.nombre,nivel_,cuerpo,false);
-        lotes.set(nivel_,l);
+        familia.set(caja,l);todos.push(l);
+        l.malla.matrixAutoUpdate=false;
         grupo.add(l.malla);
+      }
+      if(caja && l.n===0) {
+        l.malla.matrix.copy(caja.curva);
+        l.malla.matrixWorldNeedsUpdate=true;
       }
       return l;
     }
@@ -93,25 +101,25 @@ export async function sentar(grupo,asientos,op) {
       mostrar(ojo,segundos,ocupacion,forzar=false,encuadre) {
         if(!forzar && segundos-ultimo<.076)return;
         ultimo=segundos;
-        for(const {p,E,umbral,fase,gesto} of plazas){
+        for(const {p,E,umbral,fase,gesto,coche} of plazas){
           if(umbral>ocupacion || !ojo || Math.abs(E.z-ojo.z)>21)continue;
           const d=Math.hypot(E.x-ojo.x,E.y+.98-ojo.y,E.z-ojo.z);
           // La cámara sentada sustituye al ocupante de esa misma plaza.
-          if(d<.505 || d>20 || encuadre && !encuadre.visible(E.x,E.y+.981,E.z))continue;
+          if(d<.505 || d>20 || encuadre && !encuadre.visible(E.x,E.y+.981,E.z,coche))continue;
           const n=d<3.4?0:d<7.8?1:2;
           const f=((segundos/(gesto?6.2:DURACION)+fase)%1)*FOTOGRAMAS;
           E.f0=gesto+Math.floor(f);
           E.f1=gesto+((Math.floor(f)+1)%FOTOGRAMAS);
           E.m=f%1;
           E.v=Math.min(1,(20-d)/2);
-          lote(p.cuerpo,n).poner(E,p,p.acento,0);
-          if(gesto&&movil&&d<8.2)lote(movil,n).poner(E,p,p.acento,0);
+          lote(p.cuerpo,n,coche).poner(E,p,p.acento,0);
+          if(gesto&&movil&&d<8.2)lote(movil,n,coche).poner(E,p,p.acento,0);
         }
-        for(const l of lotes.values())l.cerrar();
+        for(const l of todos)l.cerrar();
       },
       liberar() {
-        for(const l of lotes.values()){l.malla.removeFromParent();l.g.dispose();}
-        lotes.clear();
+        for(const l of todos){l.malla.removeFromParent();l.g.dispose();}
+        todos.length=0;lotes.clear();
         if(!--vivos){
           const r=recursos;
           recursos=null;r.then(o=>o.liberar());

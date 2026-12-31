@@ -75,17 +75,88 @@ export function coordenadas(b,g,pieza) {
   const tela=g.clase==='tapizado' && pieza.startsWith('butaca-');
   if(!cristal&&!tela)return;
   const p=g.pos, uv=new Float32Array(p.length/3*2);
+  const frente=cristal ? new Float32Array(uv.length) : null;
   for(let j=0,k=0;j<p.length;j+=3,k+=2) {
     const x=p[j],y=p[j+1],z=p[j+2];
     if(cristal) {
       uv[k]=(x+z*.873)/.592;
       uv[k+1]=y/.592;
+      // Canal continuo del parabrisas para el recorrido de la raqueta. Los
+      // paños laterales quedan fuera del barrido y leen el borde exterior.
+      if(Math.abs(g.nor[j+2])>.145) {
+        frente[k]=.5+x/3.2;
+        frente[k+1]=(y-1.42)/2.56;
+      }
     } else {
       uv[k]=(x+.298*z)*5;
       uv[k+1]=(y-.794*z)*5;
     }
   }
   b.setAttribute(tela?'uv1':'uv',new T.BufferAttribute(uv,2));
+  if(frente)b.setAttribute('uv1',new T.BufferAttribute(frente,2));
+}
+
+// Los extremos de goma tienen su propia tonalidad frente al brazo de acero.
+// Se localizan en el modelo ya decodificado, a la distancia mínima y máxima
+// del eje de giro. El contacto usa las mismas posturas que la animación.
+function goma(g,mv) {
+  const R=new T.Matrix4().set(...mv.posturas.at(-1),0,0,0,1);
+  const p=new T.Vector3(), q=new T.Vector3();
+  let d0=Infinity,d1=-Infinity,a,b;
+  for(let i=0,k=0;i<g.pos.length;i+=3,k+=4) {
+    if(g.col[k+2]<315)continue;
+    p.fromArray(g.pos,i);
+    const d=q.copy(p).applyMatrix4(R).distanceToSquared(p);
+    if(d<d0){d0=d;a=p.clone();}
+    if(d>d1){d1=d;b=p.clone();}
+  }
+  if(!a || !b || a.distanceToSquared(b)<.012)return null;
+  return {a,b};
+}
+
+function barrido() {
+  const panel=document.createElement('canvas');
+  panel.width=320;panel.height=256;
+  const ctx=panel.getContext('2d');
+  const mapa=new T.CanvasTexture(panel);
+  mapa.name='Barrido sobre el parabrisas';mapa.channel=1;
+  mapa.generateMipmaps=false;mapa.minFilter=T.LinearFilter;
+  const palas=new Map();
+  let reloj=0,proximo=0;
+  const blanco=opacidad=>{
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';
+    ctx.globalAlpha=opacidad;ctx.fillRect(0,0,panel.width,panel.height);
+    ctx.globalAlpha=1;
+  };
+  blanco(1);
+  return {
+    mapa,
+    reiniciar(){palas.clear();blanco(1);mapa.needsUpdate=true;},
+    avanzar(dt){reloj+=dt;},
+    limpiar(mv,R,geometria) {
+      if(reloj<proximo)return;
+      let p=palas.get(mv);
+      if(!p) {
+        const q=geometria.find(g=>g.clase==='mate');
+        const extremos=q&&goma(q,mv);
+        if(!extremos)return;
+        p={...extremos,t:-1};palas.set(mv,p);
+      }
+      if (p.t===reloj)return;
+      // El agua vuelve gradualmente a la zona que acaba de pasar la pala.
+      const primera=palas.values().next().value===p;
+      if(primera && p.t>=0)blanco(1-Math.exp((p.t-reloj)*.94));
+      const a=p.a.clone().applyMatrix4(R),b=p.b.clone().applyMatrix4(R);
+      const x0=160+100*a.x,y0=398-100*a.y,x1=160+100*b.x,y1=398-100*b.y;
+      ctx.globalCompositeOperation='destination-out';
+      ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);
+      if(p.t>=0) {ctx.lineTo(p.x1,p.y1);ctx.lineTo(p.x0,p.y0);ctx.closePath();ctx.fill();}
+      ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+      Object.assign(p,{x0,y0,x1,y1,t:reloj});
+      mapa.needsUpdate=true;
+    },
+    cerrar(){if(palas.size && reloj>=proximo)proximo=reloj+.033;}
+  };
 }
 
 // Para la visión desde el interior se reutilizan sólo los paños de vidrio
@@ -99,11 +170,12 @@ export function acabados(root,mats,calidad) {
   mats.asiento.roughness=.91;
   mats.vidrio.normalMap=t.normal;
   mats.vidrio.normalScale.set(.002,.002);
-  let intensidad=0, lente, actual=null;
+  let intensidad=0, lente, actual=null, agua;
   function colocar(c,matriz,vidrios) {
     if(!intensidad||c!==actual||!vidrios)return;
     if(!lente) {
-      const material=new T.MeshStandardMaterial({color:0xb8ccdf,roughness:.073,
+      agua=barrido();
+      const material=new T.MeshStandardMaterial({color:0xb8ccdf,roughness:.073,map:agua.mapa,
         normalMap:t.normal,normalScale:new T.Vector2(.511,.511),alphaMap:t.densidad,
         transparent:true,depthWrite:false,envMapIntensity:1.75,side:T.BackSide});
       lente=new T.Mesh(vidrios,material);
@@ -117,6 +189,7 @@ export function acabados(root,mats,calidad) {
   }
   return {
     actualizar(lluvia,dt) {
+      agua?.avanzar(dt);
       const objetivo=lluvia?1:0;
       if(intensidad===objetivo)return false;
       const paso=Math.max(.02,dt*(lluvia?1.82:.43));
@@ -131,6 +204,7 @@ export function acabados(root,mats,calidad) {
       return true;
     },
     acercar(c) {
+      if(actual!==c)agua?.reiniciar();
       actual=c;
       if(lente)lente.visible=false;
     },
@@ -138,8 +212,13 @@ export function acabados(root,mats,calidad) {
       if(!intensidad||c!==actual||c.nivel!=='cerca')return;
       colocar(c,matriz,mallas().find(q=>q.clase==='vidrio')?.geometria);
     },
+    limpiar(c,mv,R,g) {
+      if(agua && intensidad && actual===c && c.nivel==='cerca')agua.limpiar(mv,R,g);
+    },
+    cerrar(){agua?.cerrar();},
     liberar() {
       if(lente){lente.removeFromParent();lente.material.dispose();}
+      agua?.mapa.dispose();
       soltar();
     }
   };
