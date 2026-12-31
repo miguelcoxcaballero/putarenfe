@@ -14,6 +14,8 @@ export class Conducta{
     this.decks=decks;this.bancos=benches;this.ocupados=new Set();
     this.inclines=inclines;
     this.cintas=new Map(layout.levels.map(l=>[l,walkways.filter(w=>w.level===l.id)]));
+    // Las escaleras pertenecen a la planta de la que salen; en la de llegada solo dejan un hueco en el suelo.
+    this.pozos=new Map(layout.levels.map(l=>[l,layout.features.filter(f=>(f.kind==='escalator'||f.kind==='stairs')&&f.to===l.id&&f.level!==l.id)]));
     this.r=seeded('viajeros-'+layout.id);this.gente=[];this.tren=[];
     for(const l of layout.levels){
       const ref={y:l.y,level:l,suelo:l.y+.012};
@@ -37,7 +39,11 @@ export class Conducta{
     }
   }
   // --- utilidades --------------------------------------------------------------
+  pozo(l,x,z,m=.35){
+    return (this.pozos.get(l)||[]).some(f=>contains(f,x,z,m)&&localPoint(f,x,z).z<.5*min(.966*f.d,max(f.d-2.161,f.d*.713))+m);
+  }
   libre(l,x,z,m=.35){
+    if(this.pozo(l,x,z,m))return false;
     const planta=this.decks?.get(l.id);
     if(planta&&(!planta.supports(x,z,.13)||planta.blocked(x,z,m*.76)))return false;
     for(const c of this.cintas.get(l)||[]){
@@ -254,8 +260,14 @@ export class Conducta{
         this.alta(ref,p,g,{desfase:r()*20,umbral:0});
       }
       if(!this.detalle&&i>1)continue;
-      const k=this.detalle?3+floor(r()*4):2,sep=.86,fin=-1.02;    // la cabeza espera ante el arco
-      const z0=-d/2-(k*sep)-3.4,gira=(r()-.5)*min(5,w*.4);
+      const sep=.86,fin=-1.02;    // la cabeza espera ante el arco
+      let k=this.detalle?3+floor(r()*4):2,fondo=fin;
+      // La fila llega hasta donde hay suelo: ni sobre el hueco de una escalera ni contra un banco.
+      const firme=z=>{const s=L(arco,z);return !this.pozo(l,s[0],s[2],.3)&&(z>-d/2-.4||this.libre(l,s[0],s[2],.15))};
+      while(fondo>-d/2-11&&firme(fondo-.4))fondo-=.4;
+      if(fondo>-d/2-1.2)continue;
+      k=min(k,1+floor((fin-fondo-.9)/sep));
+      const z0=max(-d/2-(k*sep)-3.4,fondo+1.3),gira=(r()-.5)*min(5,w*.4);
       let a=[arco+gira,z0-2.6];
       const q=L(...a);if(!this.libre(l,q[0],q[2],.2))a=[arco,z0-1.2];
       const largoFin=d/2+6+r()*4;let b=[arco+(r()-.5)*3.5,largoFin];
