@@ -241,7 +241,7 @@ def gente(clip, hilos=4, paso=PASO_GENTE):
     e = monta(clip); bpy.context.view_layer.update(); G = Gente(bpy, t, clip)
     for o in bpy.data.objects:
         if o.type == 'MESH' and not o.name.startswith('viajero'): o.visible_camera = False
-    ve.motor(clip.W, clip.H, clip.c.get('muestras_gente', 8), hilos, 3); e.cycles.use_adaptive_sampling = False; pases(e, True); el, az, _ = clip.sol(); ds = ve.direccion_sol(el, az + t.E.rumbo)
+    ve.motor(clip.W, clip.H, clip.c.get('muestras_gente', 5), hilos, 3); e.cycles.use_adaptive_sampling = False; pases(e, True); el, az, _ = clip.sol(); ds = ve.direccion_sol(el, az + t.E.rumbo)
     for f in fs:
         T = time.time(); g = min(f, clip.N - 1); coloca(clip, g); pies = G.en(g); s = f'{clip.dir}/v{f:03d}'; e.render.filepath = s + '.exr'; bpy.ops.render.render(write_still=True); C, P, i = canales(lee(s + '.exr')); o = clip.base(g)[0]; m = np.argwhere(C[..., 3] > .01); q = G.sombra(ds) or {}
         y0, x0 = m.min(0) if len(m) else (0, 0); y1, x1 = m.max(0) + 1 if len(m) else (1, 1); np.savez_compressed(s + '-.npz', caja=np.array([y0, y1, x0, x1]), C=C[y0:y1, x0:x1].astype('f2'), L=np.linalg.norm(P - o, axis=-1)[y0:y1, x0:x1].astype('f4'), pies=pies, **{'s_' + k: v if k != 'g' else (v * 255).astype('u1') for k, v in q.items()}); os.replace(s + '-.npz', s + '.npz'); os.remove(s + '.exr')

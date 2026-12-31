@@ -389,6 +389,22 @@
       ]
     },
     {
+      "id": "accesos",
+      "nombre": "Vestíbulo principal y accesos",
+      "ojo": [
+        52.0,
+        8.65,
+        -266.0
+      ],
+      "mira": [
+        31.0,
+        10.5,
+        -234.0
+      ],
+      "fov": 52.0,
+      "luces": true
+    },
+    {
       "foto": "https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/34745/0/Antevest%C3%ADbuloChamart%C3%ADn+%282%29.jpeg/2cf6d93f-0498-6b9a-c7f9-a685c0bb7a74?t=1765364363680",
       "fov": 44.0,
       "id": "pasillo",

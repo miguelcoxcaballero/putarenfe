@@ -62,7 +62,7 @@ const cameras={
   '60000':{hall:'vestibulo',security:'control',facade:'fachada',platforms:'vista-anden'},
   // The first survey view of Sants now looks from inside a block of the city.
   '71801':{home:'paisos-catalans',hall:'corredor',security:'control',facade:'paisos-catalans',platforms:'anden-7-8'},
-  '17000':{hall:'pasillo',security:'embarque',facade:'entrada',platforms:'alta-velocidad'},
+  '17000':{hall:'accesos',security:'embarque',facade:'entrada',platforms:'alta-velocidad'},
   '04040':{hall:'entre-escaleras',facade:'sur',platforms:'anden'},
   '51003':{hall:'vestibulo',facade:'portada',platforms:'via'},
   '65000':{hall:'vestibulo',facade:'portada',platforms:'anden'},
