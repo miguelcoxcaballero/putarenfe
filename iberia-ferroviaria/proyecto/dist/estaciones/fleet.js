@@ -18,12 +18,14 @@ function occupancyFor(item){
   const elapsed=(stay-minutes)*60,boarding=stay*60;
   // Sample the dwell in a few steps, so occupied seats change while the
   // doors are open rather than on every frame of a moving train.
-  const duration=row.last||row.arrivalOnly?Math.min(boarding-3,118):boarding-6;
-  const mix=Math.min(1,Math.max(0,Math.floor((elapsed-3)/Math.max(1,duration)*8)/8));
+  const duration=row.last||row.arrivalOnly?Math.min(boarding-3,118):Math.max(4,boarding-14);
+  const mix=Math.min(1,Math.max(0,Math.floor((elapsed-4)/Math.max(1,duration)*8)/8));
   return Math.min(1,Math.max(0,initial+(final-initial)*mix));
 }
 // Un tren que nace en la estación despierta unos minutos antes de salir; el que
 // termina baja el pantógrafo tras vaciarse y lo sube otra vez para retirarse.
+// Las puertas esperan un instante tras la parada y cierran con margen antes de salir.
+const doorway=(since,left)=>Math.max(0,Math.min(1,(since-1.8)/2.8,(left-6.5)/2.8));
 function wantsPower(item){
   if(item.parked||item.track.electrified===false)return false;
   const {row,stay,minutes}=item,elapsed=stay-minutes;
@@ -65,11 +67,13 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
     seen.add(track);
   };
   const sorted=traffic.filter(r=>r.track)
-    .map(r=>[r,minutesTo(r,minute)]).sort((a,b)=>a[1]-b[1]);
+    .map(r=>[r,minutesTo(r,minute)])
+    // Primero los que entran o salen: el tren anunciado tiene que verse siempre.
+    .sort((a,b)=>{const moving=([r,t])=>t<.15||t>dwellTime(r)-.1&&t<dwellTime(r)+1.5?0:1;return moving(a)-moving(b)||a[1]-b[1]});
   const selected=priority&&traffic.find(r=>r.key===priority);
   if(selected)place(selected.track,selected);
   for(const [row,t] of sorted){
-    if(t< -1.53||t>dwellTime(row)+1.62)continue;
+    if(t< -2.3||t>dwellTime(row)+2.3)continue;
     place(row.track,row);
   }
   // With a sparse game timetable leave a few idle consists stabled as scale
@@ -136,7 +140,7 @@ export class Fleet {
     this.issue=extra.issue;this.unavailable=new Set();
     this.layout=layout;this.look=look;this.items=[];this.used=new Set();
     this.group=new T.Group();this.group.name='Material rodante';
-    this.capacity=look.detailed?9:5;
+    this.capacity=look.detailed?9:6;
     this.gestionaPuertas=true;
     this.lastProbe=new T.Vector3(1e6,1e6,1e6);
   }
@@ -307,7 +311,7 @@ export class Fleet {
         data.pantografo?.(item.panto);active=true;
       }
       const halted=Math.abs(item.offset)<.02&&!item.parked,left=item.minutes*60,since=item.stay*60-left;
-      item.doors=halted?Math.max(0,Math.min(1,(since-.6)/2.4,(left-1.6)/2.4)):0;
+      item.doors=halted?doorway(since,left):0;
       if(!data.addon)continue;
       const occupancy=occupancyFor(item);
       if(occupancy!==item.passengerLoad){
@@ -319,7 +323,7 @@ export class Fleet {
       const velocidad=Math.max(-74,Math.min(74,distancia/Math.max(.001,seconds)));
       const stopped=Math.abs(dz)<.03&&Math.abs(item.offset)<.02&&!item.parked&&item.side;
       const secondsLeft=item.minutes*60,elapsed=item.stay*60-secondsLeft;
-      const f=stopped?Math.max(0,Math.min(1,(elapsed-.6)/2.4,(secondsLeft-1.6)/2.4)):0;
+      const f=stopped?doorway(elapsed,secondsLeft):0;
       if(f!==item.aperture&&item.side){data.puertas?.(item.side,f);item.aperture=f}
       if(item.group.visible){
         data.tick?.(animate?seconds:0,{velocidad,distancia,fecha:this.date,minuto:this.minute,
@@ -335,7 +339,7 @@ export class Fleet {
       const at=m=>i.parked?0:Math.abs(approach(i.row,m,i.stay,i.track)),m=this.minute;
       const v0=Math.abs(at(m)-at(m-e))/(e*60),v1=Math.abs(at(m+e)-at(m))/(e*60),v=running?(v0+v1)/2:0;
       return {clave:i.key,modelo:i.stock.v.model,x:i.group.position.x,y:i.group.position.y,z:i.group.position.z,largo:i.stock.length,
-        v:v*3.6,a:running?(v1-v0)/(e*60):0,puertas:i.doors||0,conPuertas:!i.parked,panto:i.panto??1,falta:i.parked?1e6:i.minutes*60,
+        v:v*3.6,a:running?(v1-v0)/(e*60):0,puertas:i.doors||0,conPuertas:!i.parked,panto:i.panto??1,falta:i.parked?1e6:i.minutes*60,llega:i.parked?-1e6:(i.minutes-i.stay)*60,
         electrico:i.track.electrified!==false,kv:i.stock.v.gauge===1435?25:3};
     });
   }

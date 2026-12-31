@@ -4,17 +4,14 @@
 // berths and shunting time are illustrative.
 import {clamp,departureAt,upcoming,arrivalAt,upcomingArrivals} from './layout.js';
 
+// Paradas de juego: lo justo para ver entrar, abrir, cerrar y salir sin esperas.
 export function dwellTime(row,track=row.track){
   const local=row.type==='cer'||row.local;
-  if(row.last||row.arrivalOnly)return track?.through?(local?2.5:5.5):(local?6:14);
-  if(row.first)return track?.through?(local?2.25:7.5):(local?7:24);
+  if(row.last||row.arrivalOnly)return local?1.5:track?.through?2.5:4;
+  if(row.first)return local?1.5:track?.through?3:6;
   const observed=Number(row.dep)-Number(row.arrival);
-  if(row.arrival!=null&&observed>0&&observed<180)return observed;
-  if(track?.through){
-    if(observed===0)return local?.65:1.75;
-    return local?3.5:9;
-  }
-  return local?9:32;
+  if(row.arrival!=null&&observed>0&&observed<180)return Math.min(observed,local?1:track?.through?2.5:5);
+  return local?track?.through?.62:1.5:track?.through?1.75:5;
 }
 // A terminating service has no published departure. The time before it is
 // cleared from the platform is simulated and never appears on either board.
@@ -22,18 +19,26 @@ export function clearanceAt(row,minute,stay=dwellTime(row)){
   if(!row.last&&!row.arrivalOnly)return departureAt(row,minute);
   return (arrivalAt(row,minute)??departureAt(row,minute))+stay;
 }
-function distance(seconds,acceleration,limit){
-  const ramp=Math.min(seconds,limit/acceleration);
-  return acceleration*ramp*(seconds-ramp*.5);
+// Marcha con tirón limitado: la aceleración crece poco a poco, así el tren
+// arranca sin brusquedad y, leída al revés, se detiene con la misma suavidad.
+function distance(t,acceleration,limit,soft){
+  if(t<=soft)return acceleration*t**3/(6*soft);
+  const top=limit/acceleration+soft/2,q=Math.min(t,top)-soft,v0=acceleration*soft/2;
+  return acceleration*soft**2/6+v0*q+acceleration*q*q/2+limit*Math.max(0,t-top);
 }
+// Velocidades de entrada en agujas: 30 km/h en vías de tope y 45 km/h en las de paso.
 export function approach(row,minute,stay=dwellTime(row),track=row.track){
   const t=clearanceAt(row,minute,stay)-minute;
   const local=row.type==='cer'||row.local;
-  const max=track?.through?16.67:11.11;
-  if(t<0)return distance(-t*60,local?.624:.364,max);
-  if(t>stay)return distance((t-stay)*60,local?.532:.309,max)*(track?.through?-1:1);
+  const max=track?.through?local?12.5:11.1:8.3;
+  if(t<0)return distance(-t*60,local?.42:.24,max*1.15,local?4:7);
+  if(t>stay)return distance((t-stay)*60,local?.4:.24,max,local?3.5:6)*(track?.through?-1:1);
   return 0;
 }
+// Segundos que tarda en detenerse desde que asoma por el extremo del andén.
+export const runIn=(row,track=row.track)=>{
+  const local=row.type==='cer'||row.local;return local?track?.through?32:36:track?.through?52:58;
+};
 
 // Dentro de una estación el tiempo va de real a cinco veces más rápido, nunca más.
 const rates=[1,2,3,5];
@@ -52,8 +57,9 @@ export class Replay {
     const row=this.rows[this.index];
     const dwell=dwellTime(row);
     const when=clearanceAt(row,this.base,dwell);
-    const start=this.arrival?when-dwell-.52:when-.2;
-    const duration=this.arrival?Math.min(.52+dwell,.776):1.172;
+    const lead=runIn(row)/60+.03;
+    const start=this.arrival?when-dwell-lead:when-.3;
+    const duration=this.arrival?lead+Math.min(dwell,.3):1.3;
     return {row,minute:start+duration*this.cursor,progress:this.cursor,
       duration,running:this.running,rate:rates[this.rate],arrival:this.arrival,
       phase:!row.first&&!row.last&&!row.arrivalOnly,
@@ -129,7 +135,7 @@ export function nextMove(rows,minute){
   let best=Infinity;
   for(const row of rows){
     if(!row.track)continue;
-    const out=clearanceAt(row,minute),at=(row.first?out-.45:out-dwellTime(row)-.4);
+    const out=clearanceAt(row,minute),at=(row.first?out-.6:out-dwellTime(row)-runIn(row)/60-.05);
     if(at>minute+.25&&at<best)best=at;
   }
   return best<minute+240?best:undefined;

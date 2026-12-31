@@ -103,7 +103,7 @@ export function gesture(g,key){
   const t=preload(g);
   if(!t.paused&&(!t.current||t.blocked||t.ctx?.state==='suspended'))t.unlock();
   else if(t.paused&&t.ctx?.state==='suspended')t.createContext();
-  if(g.ready)g.audio?.gesture(key);
+  g.audio?.gesture(key);
   if(g.speaker?.playing&&['close-modal','section','read','menu','title','music','trip-view','visit'].includes(key))g.speaker.stop();
 }
 export function visibility(g){

@@ -1,22 +1,28 @@
 """Graba la megafonía por fragmentos con voces sintéticas libres.
 
-  python voces.py es|en  nombres.json  carpeta_de_voces  salida  [--muestra]
+  python voces.py es|en|ca|va|gl|eu  nombres.json  carpeta_de_voces  salida  [--muestra]
 
 Español: es_ES-sharvard-medium, locutora F (Sharvard, CC BY 3.0). Inglés: en_GB-cori-high
 (LibriVox, dominio público). Ambas de rhasspy/piper-voices. El inglés dice los nombres con
 la fonética española, adaptada a los sonidos que conoce esa voz.
+Las demás lenguas, en regionales.py. El tono sube un poco sobre la voz original para acercarse al
+registro claro y plano de una megafonía ferroviaria.
 Cada fragmento es un MP3 dentro de un único .bin; el .json guarda dónde empieza y cuánto mide.
 """
 import sys,json,re,subprocess,unicodedata,io
 import numpy as np
 from scipy.signal import butter,sosfilt
-from piper import PiperVoice
-from piper.config import SynthesisConfig
-from piper.phoneme_ids import phonemes_to_ids
+from piper_tts import PiperVoice
+from piper_tts.config import SynthesisConfig
+from regionales import textos,clave as _c
 LANG,NOMBRES,VOCES,SALIDA=sys.argv[1:5];MUESTRA='--muestra' in sys.argv
 es=PiperVoice.load(f'{VOCES}/es_ES-sharvard-medium.onnx')
 en=PiperVoice.load(f'{VOCES}/en_GB-cori-high.onnx') if LANG=='en' else None
-CFG=SynthesisConfig(speaker_id=1,length_scale=1.06,noise_scale=.42,noise_w_scale=.3) if LANG=='es' else SynthesisConfig(length_scale=1.07,noise_scale=.45,noise_w_scale=.45)
+propia=PiperVoice.load(f'{VOCES}/'+{'ca':'ca_ES-upc_ona-medium','va':'ca_ES-upc_ona-medium','eu':'eu_ES-maider-medium'}[LANG]+'.onnx') if LANG in('ca','va','eu') else None
+if LANG=='va': propia.config.espeak_voice='ca-va'
+# Tono: se sintetiza más despacio y se remuestrea, así no aparecen artefactos.
+TONO=dict(es=1.1,gl=1.1,en=1.07,ca=1.13,va=1.13,eu=1.11)[LANG]
+CFG=SynthesisConfig(speaker_id=1 if LANG in('es','gl') else None,length_scale=dict(es=1.07,gl=1.08,en=1.05,ca=1.06,va=1.06,eu=1.06)[LANG]*TONO,noise_scale=.3,noise_w_scale=.22)
 SR=22050
 def clave(s): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip()
 def dicho(n):
@@ -39,7 +45,9 @@ def letra(l):
     m=re.match(r'([A-Z]+)(\d+)([a-z]?)',l);t={'C':'ce','R':'erre','RG':'erre ge','RT':'erre te','RL':'erre ele','T':'te'}[m[1]]
     return f'{t} {nes(int(m[2]))}'+({'a':' a','b':' be'}.get(m[3],''))
 c={}
-if LANG=='es':
+def parte(l): m=re.match(r'([A-Z]+)(\d+)([a-z]?)',l);return m[1],int(m[2]),m[3]
+if LANG in('ca','va','gl','eu'): c=textos(LANG,fin,LINEAS,parte,dicho)
+elif LANG=='es':
     for k,t in dict(ave='Tren ave,',avlo='Tren avlo,',avant='Tren Avánt,',alvia='Tren alvia,',intercity='Tren intersiti,',euromed='Tren euroméd,',md='Tren de Media Distancia,',regional='Tren regional,',cercanias='Tren de Cercanías,',ouigo='Tren uigo,',iryo='Tren irio,',tren='Tren,').items(): c['p:'+k]=t
     for l in LINEAS: c['l:'+l]=('Tren de Rodalíes, línea ' if l[0]=='R' else 'Tren de Cercanías, línea ')+letra(l)+','
     for h in range(24):
@@ -68,6 +76,11 @@ if MUESTRA:
     q=['p:ave','d:barcelona sants','h:15','m:30','v:4','f:atencion','d:xativa','d:malaga maria zambrano','p:cercanias','V:12','f:equipaje','d:valencia j sorolla','r:15','p:ouigo','p:iryo','d:sevilla santa justa','d:zaragoza delicias','d:gijon sanz crespo','d:alcala de henares'];c={k:c[k] for k in q if k in c}
 MAPA={'θ':'s','x':'h','ɲ':'nj','ʎ':'j','ʝ':'j','β':'b','ɣ':'ɡ','ð':'d','r':'ɹ','ɾ':'ɹ','e':'ɛ','o':'ɒ','u':'uː','i':'iː','ŋ':'ŋ'}
 def fonemas(t):
+    if propia: return sum(propia.phonemize(t),[])
+    if LANG=='gl' and not t.startswith(('con destino','procedente')):
+        # La equis gallega suena «sh», salvo en próximo; «unha» lleva la ene velar.
+        q=re.sub(r'(?<!pro)(?<!pró)(?<!Pró)(?<!Pro)x','ch',t).replace('unha','unga')
+        return list(''.join(sum(es.phonemize(q),[])).replace('tʃ','ʃ').replace('ŋɡ','ŋ').replace('nɡ','ŋ').replace('nɣ','ŋ').replace('ŋɣ','ŋ'))
     if isinstance(t,str): return sum((en or es).phonemize(t),[])
     if len(t)==3:
         l=lambda q:[p for p in sum(en.phonemize(q),[]) if p not in '.,']
@@ -86,8 +99,9 @@ def recorta(a):
     a=a[max(0,i[0]-330):i[-1]+880].copy();n=110;a[:n]*=np.linspace(0,1,n);a[-n:]*=np.linspace(1,0,n);return a
 sos=butter(2,90/(SR/2),'high',output='sos')
 def voz(t):
-    v=en or es;f=fonemas(t);a=v.phoneme_ids_to_audio(v.phonemes_to_ids(f),syn_config=CFG)
-    a=np.asarray(a[0] if isinstance(a,tuple) else a,dtype=np.float32).squeeze();a=sosfilt(sos,a);a=recorta(a)
+    v=propia or en or es;f=fonemas(t);a=v.phoneme_ids_to_audio(v.phonemes_to_ids(f),syn_config=CFG)
+    a=np.asarray(a[0] if isinstance(a,tuple) else a,dtype=np.float32).squeeze()
+    n=int(len(a)/TONO);a=np.interp(np.arange(n)*TONO,np.arange(len(a)),a).astype(np.float32);a=sosfilt(sos,a);a=recorta(a)
     r=np.sqrt(np.mean(a[np.abs(a)>.01]**2));a=np.tanh(a*(.13/max(r,1e-4))*1.02);return a
 idx={};blob=io.BytesIO();tot=0
 for i,(k,t) in enumerate(c.items()):

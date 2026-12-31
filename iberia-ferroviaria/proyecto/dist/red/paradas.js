@@ -122,6 +122,13 @@ const serviceLabel=(g,l)=>`<button data-do="line" data-id="${esc(l.id)}" class="
   <span><b>${esc(l.name)}</b><small>${num(l.count)} por sentido · ${esc(STOCK[l.model].name)}</small></span>${icon('chevron-right',17)}</button>`;
 // El tablón de la ficha es el mismo que cuelga en la estación 3D. La vía sale del
 // mismo reparto que usa la visita, así que coincide al entrar.
+// Lengua propia en la megafonía, según la provincia del municipio más cercano.
+const LENGUAS={ca:['08','17','25','43'],va:['03','12','46'],gl:['15','27','32','36'],eu:['01','20','48']};
+export function lenguaDe(cat,n){
+  if(!Number.isFinite(n?.lon))return null;
+  const prov=String(cat.towns.near([n.lon,n.lat],25)[0]?.row[5]||'').slice(0,2);
+  return Object.keys(LENGUAS).find(k=>LENGUAS[k].includes(prov))||null;
+}
 const plans=new Map();
 function platforms(g,id,data){
   const plan=g.cat.node(id,g.s)?.kind==='city'?null:g.cat.plan(id,g.s);
@@ -336,7 +343,10 @@ export async function visit(g,id,mode='home',train=null){
     else{
       const getBoard=(iso,m)=>board(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
       const data=getBoard(day,minute);
-      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,getBoard,...data});
+      mount.addEventListener('click',e=>{
+        const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
+      },true);
+      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,lengua:lenguaDe(g.cat,station),getBoard,...data});
       if(view===g.viewer)await view.api?.ready;
       if(view===g.viewer){
         mount.classList.remove('arriving');stage.done();

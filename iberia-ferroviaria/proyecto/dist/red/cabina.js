@@ -27,9 +27,6 @@ const gauge=(action,label,symbol,id)=>`<button data-do="${action}" class="readou
 export function dashboard(g){
   return `<section class="atlas" id="atlas"></section>
     <div class="cockpit">
-      <button type="button" class="inset" id="inset" hidden data-do="area" data-id="canarias">
-        <img alt="" decoding="async" src="${file('red/atlas/canarias.webp')}"><span>Canarias</span>${icon('arrow-up-right',14)}
-      </button>
       <button id="map-legend" class="chrome" data-do="layers" hidden></button>
       <div class="left-top">
         <div class="chrome brand-bar">
@@ -155,16 +152,6 @@ export function viewport(g,cam){
     k.innerHTML=legend(layer);
     k.dataset.layer=layer||'';k.hidden=!k.innerHTML;
   }
-  const inset=el('inset'),region=cam.region==='canarias'?'peninsula':'canarias';
-  if(inset){
-    inset.hidden=!!g.page||cam.zoom>1.14||cam.w<340||cam.h<570||
-      cam.w<1080&&cam.h<cam.w*1.49||cam.w>=1080&&cam.h<660;
-    if(inset.dataset.id!==region){
-      inset.dataset.id=region;
-      inset.querySelector('img').src=file('red/atlas/'+region+'.webp');
-      inset.querySelector('span').textContent=region==='canarias'?'Canarias':'Península';
-    }
-  }
   const tilt=$('.toggle-tilt');
   setText(tilt,cam.pitch<.1?'3D':Math.round(cam.pitch/RAD)+'°');
   tilt.title='Perspectiva '+Math.round(cam.pitch/RAD)+'° · Cambiar con T';
@@ -268,6 +255,10 @@ export function creditsPanel(){
       ['Horarios · datos abiertos del operador ferroviario · CC BY 4.0','https://data.renfe.com/'],
       ['Voz de megafonía en español · Sharvard corpus, Universidad de Edimburgo · CC BY 3.0','https://datashare.ed.ac.uk/handle/10283/574'],
       ['Voz de megafonía en inglés · LibriVox · dominio público','https://librivox.org'],
+      ['Voz en catalán y valenciano · Festcat, Universitat Politècnica de Catalunya · CC BY-SA 3.0','https://festcat.talp.cat/'],
+      ['Voz en euskera · Maider, HiTZ (UPV/EHU) · CC BY 4.0','https://huggingface.co/HiTZ'],
+      ['Sonidos de trenes · grabaciones adaptadas de iainmccurdy, qubodup, av1985_, newlocknew, Shuhmi, ultradust, YleArkisto, InspectorJ, bpayri y susoooo · CC BY','https://freesound.org/'],
+      ['Sonidos de trenes y botones · otras grabaciones de Freesound · CC0','https://creativecommons.org/publicdomain/zero/1.0/deed.es'],
       ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>

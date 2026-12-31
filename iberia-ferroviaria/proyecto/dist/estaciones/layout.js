@@ -2,6 +2,7 @@
 // defines y. +z runs down the tracks, +x is left when looking down +z.
 // The public plan, the 3D view and the accessible diagram share these objects.
 import {publicRoom} from './rooms.js';
+import {dwellTime,clearanceAt} from './replay.js';
 export const gameName=name=>String(name??'').replace(/\bRenfe\b/gi,'ten fe');
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 export const rad = deg => deg * Math.PI / 180;
@@ -260,36 +261,41 @@ export function simulateTraffic(layout, options, previous=[]) {
     list.push(row);rows.push(row);
   }
   rows.sort((a,b)=>a.at-b.at);
-  const usedUntil = new Map();
+  // Cada vía guarda sus ocupaciones. Una vez dada, la vía de un tren no cambia:
+  // es la que ya se ha leído en la pantalla y oído por megafonía.
+  const busy=new Map();
+  const slot=(r,track)=>{const stay=dwellTime(r,track),out=clearanceAt(r,minute,stay);return [out-stay-1.1,out+.9]};
+  const free=(track,r)=>{const [a,b]=slot(r,track);return !(busy.get(track)||[]).some(([c,d])=>a<d&&b>c)};
+  const take=(track,r)=>{if(!busy.has(track))busy.set(track,[]);busy.get(track).push(slot(r,track))};
   const tracks = layout.tracks.filter(servesPassengers).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true}));
-  for (let i=0;i<rows.length;i++){
-    const r=rows[i];
+  const place=(r,t)=>{if(t)take(t,r);r.track=t;r.platform=t?.n||'';r.gauge=t?trackGauge(t,r):null};
+  const pending=[];
+  for(const r of rows){
     const local=r.local||/cercan|rodali|lottu|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);
-    const type=local?'cer':/^av(e|lo|ant)|ouigo|iryo|alta.velocidad/i.test(r.product)?'av':
+    r.type=local?'cer':/^av(e|lo|ant)|ouigo|iryo|alta.velocidad/i.test(r.product)?'av':
       /media|regional|^MD/i.test(r.product)?'md':'ld';
-    const fits=tracks.filter(t=>canStand(t,r));
-    const compatible=fits.filter(t=>t.type===type);
+    const fits=tracks.filter(t=>canStand(t,r)),old=assignments.get(r.key);
+    if(old&&fits.includes(old))place(r,old);else pending.push([r,fits]);
+  }
+  for(const [r,fits] of pending){
+    const compatible=fits.filter(t=>t.type===r.type);
     const set=compatible.length?compatible:fits;
     let t=fits.find(t=>t.n===String(r.platform??''));
     if(!t&&set.length){
-      // The first candidate belongs to the service, not to its changing
-      // index on the departure board. Resolve conflicts in timetable order.
+      // El andén de partida depende del servicio, no de su puesto en el tablón.
       const start=Math.floor(seeded(layout.id+'|'+r.key)()*set.length);
-      const arrived=arrivalAt(r,minute);
-      const enters=arrived!=null&&arrived<=r.at&&!r.first?arrived:r.at-(local?1.12:type==='av'?12:5);
-      const old=assignments.get(r.key);
-      if(old&&fits.includes(old)&&(usedUntil.get(old)??-Infinity)<enters)t=old;
       for(let j=0;!t&&j<set.length;j++){
         const candidate=set[(start+j)%set.length];
-        if((usedUntil.get(candidate)??-Infinity)<enters){
-          t=candidate;break;
-        }
+        if(free(candidate,r))t=candidate;
       }
-      if(!t&&compatible.length)t=fits.find(candidate=>(usedUntil.get(candidate)??-Infinity)<enters);
-      if(!t)t=set.reduce((best,c)=>usedUntil.get(c)<usedUntil.get(best)?c:best);
+      t||=fits.find(candidate=>free(candidate,r));
+      // Sin hueco: la vía con menos trenes a esa hora.
+      if(!t){
+        const [a,b]=slot(r,set[0]),load=q=>(busy.get(q)||[]).filter(([c,d])=>a<d&&b>c).length;
+        t=set.reduce((best,c)=>load(c)<load(best)?c:best);
+      }
     }
-    if(t)usedUntil.set(t,r.at+(r.last||r.arrivalOnly?(local?6:14):(local?.75:1.55)));
-    r.track=t;r.platform=t?.n || '';r.type=type;r.gauge=t?trackGauge(t,r):null;
+    place(r,t);
   }
   return rows;
 }

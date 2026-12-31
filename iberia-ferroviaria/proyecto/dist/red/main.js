@@ -37,7 +37,7 @@ const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1600})
 const focusInput=selector=>$(selector)?.focus({preventScroll:true});
 const nextFrame=()=>new Promise(requestAnimationFrame);
 function camera(view){
-  const valid=view&&['peninsula','canarias'].includes(view.region)&&['x','y','scale','pitch','bearing'].every(k=>Number.isFinite(view[k]));
+  const valid=view&&view.region==='peninsula'&&['x','y','scale','pitch','bearing'].every(k=>Number.isFinite(view[k]));
   if(!valid||Math.abs(view.x)>3500||view.y>0||view.y< -7000||view.scale<=0)return null;
   const {region,x,y,scale,pitch,bearing}=view;
   return {region,x,y,scale,pitch,bearing,cxRatio:.5,cyRatio:.49};
@@ -604,7 +604,7 @@ class Iberia{
       case 'north':return this.atlas.north();
       case 'tilt':return this.atlas.tilt();
       case 'home':this.stopFollow();return this.atlas.home();
-      case 'areas':return this.modal('areas','Territorio',`<div>${row('area','peninsula','Península y Baleares','Ceuta y Melilla incluidas','map')}${row('area','balear','Islas Baleares','Mallorca, Menorca, Ibiza y Formentera','waves')}${row('area','canarias','Islas Canarias','Archipiélago canario','mountain')}</div>`,'slim');
+      case 'areas':return this.modal('areas','Territorio',`<div>${row('area','peninsula','Península y Baleares','Ceuta y Melilla incluidas','map')}${row('area','balear','Islas Baleares','Mallorca, Menorca, Ibiza y Formentera','waves')}</div>`,'slim');
       case 'area':this.dismiss();this.stopFollow();if(id==='balear')this.atlas.fit([[1.1,38.7],[4.4,40.05]]);else{await this.atlas.region(id);this.atlas.home()}return;
       case 'layer':return this.setMap({layer:id});
       case 'lamp':return this.setMap({light:id});

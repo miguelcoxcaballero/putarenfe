@@ -2,6 +2,7 @@ import {esc,clock,preciseTime,localDate,upcoming,upcomingArrivals,arrivalAt,feat
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 import {locator} from './local-map.js';
+import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
 
 const css=new URL('./viewer.css',import.meta.url);
 const atlas=new URL('./textures/sources.json',import.meta.url);
@@ -691,56 +692,39 @@ export function createShell(root,route,studio,signal){
     if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
     previousFocus=null;return true;
   }
-  function departure(r,index){
-    const item=model?.fleet?.items.find(i=>i.inScene&&i.row.key===r.key);
-    const name=displayedProduct(r.product,options.date);
-    const delay=r.delay>0?'+'+Math.round(r.delay)+' min':'';
-    const at=arrivals?arrivalAt(r,options.minute):r.at;
-    const day=at>=1440&&options.minute<1440?'Mañana':'';
-    const place=arrivals?r.origin||'Sin origen indicado':r.destination;
-    const detail=[r.line&&r.local?r.line:name,r.number].filter(Boolean).join(', ');
-    return `<div class="departure">
-      <button type="button" data-action="departure" data-index="${index}" aria-label="Ver servicio ${esc(r.number)} ${arrivals?'desde':'a'} ${esc(place)}">
-        <time>${clock(arrivals?r.arrival:r.dep)}${delay||day?'<small>'+esc(delay||day)+'</small>':''}</time>
-        <span><strong>${esc(place)}</strong><small>${esc(detail)}</small></span>
-        <b>${esc(r.platform||'—')}</b>
-      </button>${item?small('see-row','Ver tren en la maqueta','eye',`data-index="${index}"`):
-        r.track?small('replay-start',arrivals?'Reproducir la llegada':'Reproducir la salida','play',`data-index="${index}"`):''}
-    </div>`;
+  // Cada fila de la pantalla es un botón: enseña el tren si está en la estación
+  // y, si no, reproduce su llegada o su salida.
+  function boardButton(r){
+    const index=rows.indexOf(r),place=arrivals?r.origin||'Sin origen indicado':r.destination;
+    const here=model?.fleet?.items.some(i=>i.inScene&&i.row.key===r.key);
+    const label=[clock(arrivals?r.arrival:r.dep),displayedProduct(r.product,options.date)+' '+(r.number||''),(arrivals?'desde ':'a ')+place,
+      r.platform&&'vía '+r.platform,r.delay>0&&'retraso de '+Math.round(r.delay)+' minutos',here?'ver el tren':'reproducir'].filter(Boolean).join(', ');
+    return `<button type="button" data-action="${here?'see-row':r.track?'replay-start':'departure'}" data-id="${esc(r.key)}" data-index="${index}" aria-label="${esc(label)}" title="${here?'Ver el tren':'Reproducir'}"></button>`;
   }
-  const boardRows=()=>(arrivals?upcomingArrivals:upcoming)(rows,options.minute,15);
+  const boardOptions=list=>({modo:arrivals?'llegadas':'salidas',ancha:true,filas:list,estacion:layout?.name||'',fecha:options.date,minuto:options.minute,reloj:()=>options.minute});
+  const boardRows=()=>(arrivals?upcomingArrivals:upcoming)(rows,options.minute,innerHeight<560?4:7);
   const boardKey=()=>[arrivals,!!options.visiting,options.reference,options.source,
     ...boardRows().map(r=>[r.key,r.delay,r.platform,r.destination,r.origin,r.arrival,rows.indexOf(r)].join(':'))].join('|');
   function redrawBoard(){
-    const target=root.activeElement?.dataset.action,body=drawer.querySelector('.drawer-body');
-    const top=body?.scrollTop||0;
+    const list=boardRows(),tabs=[...drawer.querySelectorAll('.board-tabs button')];
+    if(list.length&&tabs.length&&tabs[1].ariaPressed===String(arrivals)&&
+      actualizaTablero(drawer.querySelector('.drawer-body'),boardOptions(list),list.map(boardButton).join(''))){lastSchedule=boardKey();return}
+    const target=root.activeElement?.dataset.action;
     drawer.innerHTML=schedule();
-    drawer.querySelector('.drawer-body').scrollTop=top;
     if(target&&target.startsWith('board-'))drawer.querySelector('[data-action="'+target+'"]')?.focus({preventScroll:true});
   }
   function schedule(){
-    const source=options.source==='scheduled'?'Horario publicado':'Horario de la partida';
-    const hasFeatures=typeof options.onAction==='function';
     const list=boardRows();
     lastSchedule=boardKey();
-    const playable=list.find(r=>r.track);
-    const date=options.source==='scheduled'&&options.reference?localDate(options.reference):'';
-    return header(arrivals?'Próximas llegadas':'Próximas salidas',source)+
-      `<div class="drawer-body">
+    return `<div class="drawer-header board-head">
       <div class="board-tabs" role="group" aria-label="Panel de horarios">
         ${btn('board-departures','Ver salidas','','Salidas','',`aria-pressed="${!arrivals}"`)}
         ${btn('board-arrivals','Ver llegadas','','Llegadas','',`aria-pressed="${arrivals}"`)}
-      </div>
-      ${btn('replay-visit','Usar el reloj de visita independiente','clock',options.visiting?'Volver a la hora de visita':'Hora de visita','wide replay-open')}
-      ${playable?btn('replay-start','Reproducir circulación','play','Reproducir circulación','wide primary replay-open',
-        `data-index="${rows.indexOf(playable)}"`):''}
-      <p class="caption">Prueba otra hora o sigue un tren sin cambiar la partida.</p>
-      <div class="headings"><span>Hora</span><span>${arrivals?'Origen':'Destino'}</span><span>Vía</span></div>
-      <div class="departures">${list.length?list.map(r=>departure(r,rows.indexOf(r))).join(''):
-        '<p>La estación no tiene '+(arrivals?'llegadas':'salidas')+' previstas en este tramo horario.</p>'}</div>
-      <p class="caption">${date?'Fecha de referencia, '+esc(date)+'. ':''}Las vías y el movimiento de trenes se simulan en el juego.</p>
-      ${hasFeatures?btn('timetable','Ver todos los horarios','timetable','Todos los horarios','wide')+
-        btn('new-service','Crear una línea desde esta estación','new','Nueva línea','wide primary'):''}</div>`;
+      </div>${small('dismiss','Cerrar pantalla','close')}</div>
+      <div class="drawer-body">
+      ${list.length?tableroHTML(boardOptions(list),list.map(boardButton).join('')):
+        '<p>No hay '+(arrivals?'llegadas':'salidas')+' previstas en este tramo horario.</p>'}
+      ${typeof options.onAction==='function'?`<div class="board-actions">${btn('timetable','Ver todos los horarios','timetable','Todos los horarios')}${btn('new-service','Crear una línea desde esta estación','new','Nueva línea')}</div>`:''}</div>`;
   }
   function dimensions(points){
     const measures=(points||[]).filter(m=>m.que&&Number.isFinite(m.real)&&Number.isFinite(m.modelo));

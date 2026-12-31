@@ -269,7 +269,7 @@ if(typeof customElements!=='undefined'&&!customElements.get('tablero-estacion'))
       const d=Math.min(3,Math.max(1.5,devicePixelRatio||1)),W=Math.round(w*d),H=Math.round(h*d);
       if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}
       const o=this.o;
-      tablero(this.cv.getContext('2d'),W,H,{...o,minuto:o.reloj?o.reloj():o.minuto,t,compacta:true});
+      tablero(this.cv.getContext('2d'),W,H,{...o,minuto:o.reloj?o.reloj():o.minuto,t,compacta:!(o.ancha&&w>640)});
     }
   });
 }

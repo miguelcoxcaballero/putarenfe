@@ -3,14 +3,11 @@
 import {unproject,clamp} from './geo.js';
 import {localWeather} from './tiempo.js';
 import {STOCK} from './material.js';
+import {Clics,receta,escucha} from './clics.js';
 const smooth=(parameter,value,now,seconds=.08)=>{
   if(Number.isFinite(value))parameter.setTargetAtTime(value,now,seconds);
 };
 const random=(a,b)=>a+Math.random()*(b-a);
-const wheel=['workshop','contract','build-line','build-from','approve-work','develop','improve','place-order'];
-const lever=['speed','pause','speed-cycle','set-layer','apply-policy','pause-work','pause-line','answer','undo-build'];
-const paper=['paper','article','commissions','assignment','campaign','annual','finances','schedule-csv'];
-const neutral=['settings','lines','editor','projects','stations','fleet','schedules','goals','build','cargo','menu','home','help','close-modal','new-line'];
 const skip=['song','audio-play','speech','music','sound','voice','prev-song','next-song','song-cue','close-notice'];
 export class Ambiente{
   constructor(g,ctx){
@@ -20,6 +17,7 @@ export class Ambiente{
     Object.assign(limit.threshold,{value:-17});limit.knee.value=12;
     limit.ratio.value=5;limit.attack.value=.012;limit.release.value=.28;
     out.connect(limit);limit.connect(ctx.destination);
+    this.clics=new Clics(ctx,out);escucha(g);
     this.layers={};this.time=0;this.joint=0;this.chatter=0;this.door=null;
     this.echo=ctx.createGain();this.echo.gain.value=0;
     this.dry=ctx.createGain();this.dry.connect(out);
@@ -109,26 +107,14 @@ export class Ambiente{
     this.pulse(freq*2.7,.73*level,.056,offset,pan,true);
     this.pulse(freq*.42,.23*level,.082,offset,pan,false,freq*.32);
   }
-  gesture(key){
-    if(!this.active||skip.includes(key))return;
-    if(key==='save-line'||key==='sign'||key==='scenario-success'){
-      this.knock(218,.25);
-      this.pulse(1584,.049,.76,.045,-.06);
-      this.pulse(2460,.013,.32,.052,-.06);
-    }else if(lever.includes(key)){
-      this.knock(303,.19);this.knock(498,.152,.056);
-    }else if(paper.includes(key)){
-      this.pulse(730,.14,.245,.01,.14,true,1820,.076);
-      this.pulse(2440,.043,.19,.09,-.04,true,1300,.046);
-    }else if(wheel.includes(key)){
-      this.knock(310,.22);this.knock(150,.14,.045);
-      this.pulse(1140,.15,.25,.06,.12,true,210,.05);
-    }else if(neutral.includes(key))this.knock(678,.109);
+  gesture(key,visita=false){
+    if(!skip.includes(key))this.clic(receta(this.g,key,visita));
   }
+  clic(lista){if(this.active)this.clics.toca(lista)}
   station(view){
     // La megafonía solo se carga al entrar en una estación.
     if(!this.speakers)this.speakers=import('../complementos/megafonia/index.js').then(m=>{this.pa=new m.Megafonia(this.ctx,this.out)}).catch(()=>{this.speakers=null});
-    if(!this.engines&&this.realTrains)this.engines=import('../complementos/trenes/voz.js').then(m=>{this.coro=new m.CoroTrenes(this.ctx,this.dry,this.noise)}).catch(()=>{this.engines=null});
+    if(!this.engines)this.engines=import('../complementos/trenes/voz.js').then(m=>{this.coro=new m.CoroTrenes(this.ctx,this.dry)}).catch(()=>{this.engines=null});
     this.door=null;this.lastTrain=null;this.view=view;this.chatter=0;this.start();this.update()}
   exitStation(){this.pa?.calla();this.coro?.calla();this.view=null;this.door=null;this.chatter=0;this.update()}
   // Cada tren suena según su serie, su velocidad y lo que está haciendo.
@@ -203,6 +189,12 @@ export class Ambiente{
     this.layer('air',inside?.04+roll*v*.128:.05+v*.083*rumble,tunnel?850:520);
     this.layer('bogie',.165*(v+.33)*rumble,(bridge?590:360)+v*880,.18);
     this.layer('flange',.058*Math.sqrt(v)*roll*(inside?.74:1.6),2060+160*Math.sin(now*1.87));
+    if(this.coro){
+      // Con las grabaciones cargadas, el ruido sintético se retira del todo.
+      for(const k of ['bed','air','bogie','flange','street','hall','voice'])this.layer(k,0);
+      this.layer('rain',a.rain&&!tunnel?(inside?.011:.032):0,3100);
+      this.door=(a.doors||0)>.03;return;
+    }
     this.layer('rain',a.rain&&!tunnel?(inside?.011:.032):0,3100);
     this.layer('street',a.studio?0:.052*hall,266);
     this.layer('hall',.098*busy,630+94*Math.sin(now*1.08));

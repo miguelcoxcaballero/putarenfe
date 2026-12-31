@@ -65,7 +65,7 @@ async function open(mount,input,studio){
     return {studio,mode:api.mode,inside:nav?.inside?.id||null,walk:!!(nav?.rig?.walk&&!nav.inside),
       engine:inPlan?'canvas2d':api.engine,journey:!!trip,playing,km:trip?.km||0,
       pk:trip?.pk??((trip?.distance||0)/1000),speed,terrain:trip?.terrain||0,
-      stopped:!!trip?.clock?.stop,arrived:!!trip?.clock?.arrived,rate:trip?.clock?.rate??1,
+      stopped:!!trip?.clock?.stop,arrived:!!trip?.clock?.arrived,rate:trip?.clock?.rate??1,ritmo:replay?.rate??1,lengua:options.lengua||null,
       station:trip?.clock?.stop?.id||null,platform:trip?.clock?.stop&&trip?.station?.track?.n||null,
       model:studio?model?.stock?.v?.model||config.model:item?.stock?.v?.model||null,
       product:row?.product??null,number:row?.number??null,

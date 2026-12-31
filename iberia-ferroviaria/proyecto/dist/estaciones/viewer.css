@@ -957,3 +957,24 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .embedded .loader { visibility:hidden }
 .station .dock { width:100% }
 @container (max-width:780px) { .walkpad { bottom:calc(var(--bottom) + 18px); left:22px } }
+
+/* Horario: la pantalla de la estación, no una lista. */
+.drawer[data-panel=trains] { left:50%; right:auto; translate:-50% 0; width:min(940px,100% - 2*var(--s)); background:#14171b; border:0; border-radius:8px; padding:0 }
+.drawer[data-panel=trains] .drawer-body { padding:0 10px 10px }
+.board-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 10px; border:0 }
+.board-head .board-tabs { display:flex; gap:18px; margin:0; padding:0 4px; background:none; border-radius:0 }
+.board-head .board-tabs button { min-height:36px; padding:0 2px; font-size:15px; border-radius:0; background:none; color:#aeb6bd; border-bottom:3px solid transparent }
+.board-head .board-tabs [aria-pressed=true] { background:none; color:#fff; border-bottom-color:currentColor }
+.drawer tablero-estacion { display:block; position:relative; overflow:hidden; aspect-ratio:820/calc(80*(var(--filas) + 1)); background:#102341; border-radius:3px }
+.drawer tablero-estacion canvas { position:absolute; inset:0; width:100%; height:100% }
+.drawer tablero-estacion>div { position:absolute; inset:0; display:grid; grid-auto-rows:1fr; padding-top:calc(100%*80/820) }
+.drawer tablero-estacion button { display:block; width:100%; height:auto; min-height:0; padding:0; background:none; border-radius:0 }
+.drawer tablero-estacion button:hover { background:#ffffff14 }
+.drawer tablero-estacion button:focus-visible { outline:2px solid #5fe0af; outline-offset:-2px }
+.board-actions { display:flex; gap:22px; padding:10px 4px 0 }
+.board-actions button { background:none; color:#c9d0d6; font-size:13px; padding:4px 0; min-height:32px }
+.board-actions button:hover { color:#fff }
+@media(min-width:720px){
+  .drawer tablero-estacion { aspect-ratio:1280/calc(80*(var(--filas) + 1)) }
+  .drawer tablero-estacion>div { padding-top:calc(100%*80/1280) }
+}
