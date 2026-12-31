@@ -1,0 +1,655 @@
+{
+  "codigo": "60000",
+  "exactitud": [
+    {
+      "dif": 0.04,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=345",
+      "modelo": 48.8,
+      "nota": "Distancia entre caras en la nave central, en metros.",
+      "que": "Luz de la nave histórica",
+      "real": 48.76
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=242",
+      "modelo": 16.05,
+      "nota": "En metros. El vano junto al nuevo testero cambia de paso.",
+      "que": "Distancia entre arcos principales",
+      "real": 16.05
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=242",
+      "modelo": 6.3,
+      "nota": "624,50 m frente a 618,20 m.",
+      "que": "Cota sobre andén de la sala de embarque",
+      "real": 6.3
+    },
+    {
+      "dif": 0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=333",
+      "modelo": 95,
+      "nota": "El cierre sobre el aparcamiento suprime diez paraguas.",
+      "que": "Módulos de 1992",
+      "real": 95
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=337",
+      "modelo": 16.6,
+      "nota": "En metros.",
+      "que": "Módulo longitudinal de los paraguas",
+      "real": 16.6
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=337",
+      "modelo": 17.66,
+      "nota": "Medido a lo largo del dintel oblicuo.",
+      "que": "Módulo transversal con su sesgo",
+      "real": 17.66
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=337",
+      "modelo": 13.27,
+      "nota": "En metros.",
+      "que": "Cabeza maciza del módulo, largo",
+      "real": 13.27
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=337",
+      "modelo": 14.15,
+      "nota": "En metros, sobre la oblicua.",
+      "que": "Cabeza maciza del módulo, ancho",
+      "real": 14.15
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=336",
+      "modelo": 1.2,
+      "nota": "Cilindro de hormigón en metros.",
+      "que": "Diámetro de los fustes",
+      "real": 1.2
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=336",
+      "modelo": 22.5,
+      "nota": "Se incluye la cabeza del pilar.",
+      "que": "Altura hasta la cubierta",
+      "real": 22.5
+    },
+    {
+      "dif": 0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=338",
+      "modelo": 8,
+      "nota": "Las ramas secundarias cambian de canto.",
+      "que": "Nervios principales por módulo",
+      "real": 8
+    },
+    {
+      "dif": 0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=352",
+      "modelo": 160,
+      "nota": "Frente hasta el cambio de nivel, en metros.",
+      "que": "Longitud de la pantalla de Méndez Álvaro",
+      "real": 160
+    },
+    {
+      "dif": -0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=352",
+      "modelo": 15.4,
+      "nota": "A partir del forjado de embarque.",
+      "que": "Altura de la pantalla",
+      "real": 15.4
+    },
+    {
+      "dif": 0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=347",
+      "modelo": 45,
+      "nota": "Aproximada, incluidas las albardillas.",
+      "que": "Altura de la torre",
+      "real": 45
+    },
+    {
+      "dif": 0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=365",
+      "modelo": 42,
+      "nota": "Primera fase, seis módulos en cada una de las siete filas.",
+      "que": "Cubierta de 2010, número de módulos",
+      "real": 42
+    },
+    {
+      "dif": 0.06,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=366",
+      "modelo": 14.06,
+      "nota": "Cota de entrega al faldón.",
+      "que": "Cubierta alta, altura de los pilares",
+      "real": 14
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=366",
+      "modelo": 1.0,
+      "nota": "Tubo sin zócalo de acero.",
+      "que": "Cubierta alta, diámetro de los pilares",
+      "real": 1.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=367",
+      "modelo": 103.7,
+      "nota": "El enlace lateral y las orejas de salida de los ascensores son adicionales.",
+      "que": "Longitud del tablero de llegadas",
+      "real": 103.7
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=367",
+      "modelo": 33.15,
+      "nota": "Sobre los ejes de vías, en metros.",
+      "que": "Ancho de la pasarela",
+      "real": 33.15
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=367",
+      "modelo": 9.0,
+      "nota": "Sobre la rasante del andén.",
+      "que": "Altura de la pasarela",
+      "real": 9.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=367",
+      "modelo": 4.15,
+      "nota": "La marquesina intermedia ajusta el paso al hueco disponible.",
+      "que": "Paso de los pórticos al sur",
+      "real": 4.15
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=367",
+      "modelo": 10.0,
+      "nota": "Altura de referencia del ala superior.",
+      "que": "Altura de las marquesinas nuevas",
+      "real": 10.0
+    },
+    {
+      "dif": 0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=326",
+      "modelo": 56,
+      "nota": "De las cinco filas originales se convierte la primera en galería de llegadas, fig. 5.287.",
+      "que": "Cúpulas conservadas en el aparcamiento",
+      "real": 56
+    },
+    {
+      "dif": 0,
+      "fuente": "https://tecnica-vialibre.es/documentos/Libros/BorjaArostegui_Tesis.pdf#page=330",
+      "modelo": 48,
+      "nota": "Solo se representa la planta de la plaza.",
+      "que": "Pilastras del intercambiador",
+      "real": 48
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/307557636",
+      "modelo": 7.56,
+      "nota": "Huella de OpenStreetMap.",
+      "que": "Frente de la torre del reloj",
+      "real": 7.56
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/265320555",
+      "modelo": 30.0,
+      "nota": "Diámetro de la envolvente.",
+      "que": "Diámetro del tambor del intercambiador",
+      "real": 30.0
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/733993037",
+      "modelo": 15,
+      "nota": "Ejes de parada, no el abanico exterior.",
+      "que": "Número de vías de la terminal",
+      "real": 15
+    }
+  ],
+  "geometria": {
+    "bytes": 4195070,
+    "instancias": 8193,
+    "luces": 805,
+    "mallas": 1084,
+    "objetos": 407,
+    "triangulos": 375597,
+    "visibles": 1946669
+  },
+  "huella": "cc0982a0a82dd79949c6",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.377288,
+        "escala_dia": 2.774519
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 48,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 0.681,
+      "islas": 10382,
+      "laminas": 1,
+      "ocupacion": [
+        0.934
+      ]
+    }
+  },
+  "niveles": {
+    "P0": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ],
+    "P1": [
+      "base",
+      "cover",
+      "services"
+    ],
+    "P2": [
+      "base",
+      "cover",
+      "services"
+    ]
+  },
+  "nombre": "Madrid-Puerta de Atocha-Almudena Grandes",
+  "notas": [
+    "Reconstrucción jugable de la nave de 1892 y de la terminal de 1992 con la ampliación de 2010. No representa las obras provisionales.",
+    "Se toma el andén como cota cero y se absorbe la diferencia de 1,1 m con la nave histórica.",
+    "La cubierta de llegadas se sitúa con la ortofoto del PNOA. La pasarela se centra en esa cubierta. Su posición y las transiciones entre cubiertas son aproximadas.",
+    "Los controles y locales son escenográficos. Se agrupan escaleras junto a rampas y se desplazan apoyos para respetar los itinerarios del viajero.",
+    "El borde de la plaza sigue el contorno de OSM 734136144. La rasante y los viales del intercambiador se simplifican. Las cuatro filas de cúpulas se ajustan a la ortofoto del PNOA.",
+    "La rotonda representa el acceso de la plaza. Los andenes de Cercanías se visitan en la estación 18000."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-nave.webp",
+      "archivo_art": "reflejo-nave-art.webp",
+      "caja": [
+        -14,
+        -0.2,
+        -350,
+        39,
+        25,
+        -200
+      ],
+      "centro": [
+        -13.331447770374822,
+        1.67,
+        -251.1728724133593
+      ],
+      "escala": 0.894951,
+      "escala_art": 0.129816,
+      "id": "nave",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "e9d29c5e38af32cafa47644d6805af7546c433099c1f43af09dac73374117ba0",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://www.seat61.com/images/madrid-atocha-old4.jpg",
+      "fov": 58,
+      "hora": 13,
+      "id": "nave-alta",
+      "mira": [
+        14.642488438779939,
+        7.1,
+        -302.058104976119
+      ],
+      "nivel": "P1",
+      "nombre": "Jardín desde el mirador",
+      "ojo": [
+        3.5839735671416477,
+        7.99,
+        -216.84714706087345
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images/madrid-atocha-old3.jpg",
+      "fov": 60,
+      "hora": 13,
+      "id": "nave-suelo",
+      "mira": [
+        22.11239350264026,
+        8.35,
+        -312.28762198998203
+      ],
+      "nivel": "P0",
+      "nombre": "Jardín tropical a pie de ala",
+      "ojo": [
+        -13.331447770374822,
+        1.67,
+        -251.1728724133593
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estacion_Atocha_-_Jorge_Lascar.jpg",
+      "fov": 42,
+      "hora": 17,
+      "id": "fachada",
+      "mira": [
+        27.517825846628597,
+        11.5,
+        -352.4869229935389
+      ],
+      "nombre": "Fachada a la glorieta de Carlos V",
+      "ojo": [
+        -13.725556606903663,
+        2.6,
+        -404.1007138230417
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images/madrid-atocha-exterior.jpg",
+      "fov": 37,
+      "hora": 17,
+      "id": "fachada-frente",
+      "mira": [
+        28.496334831730373,
+        11.34,
+        -352.2807188081423
+      ],
+      "nivel": "P0",
+      "nombre": "Fachada desde Carlos V",
+      "ojo": [
+        39.78902648958474,
+        3.8,
+        -447.0896588671927
+      ]
+    },
+    {
+      "corte": "cover",
+      "cubierta": false,
+      "fov": 60,
+      "id": "nave-corte",
+      "mira": [
+        12.0,
+        0.0,
+        -274.0
+      ],
+      "nivel": "P0",
+      "nombre": "Nave en sección",
+      "ojo": [
+        58.33828798230893,
+        60.0,
+        -202.91720977009555
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/madrid-atocha-planta-baja.jpg",
+      "fov": 53,
+      "hora": 10,
+      "id": "control",
+      "mira": [
+        29.7,
+        1.91,
+        -155.34
+      ],
+      "nivel": "P0",
+      "nombre": "Control de alta velocidad en planta baja",
+      "ojo": [
+        25.8,
+        1.64,
+        -165.27
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/madrid-atocha-planta-baja3.jpg",
+      "fov": 56,
+      "hora": 10,
+      "id": "vestibulo",
+      "mira": [
+        15.6,
+        2.91,
+        -170.34
+      ],
+      "nivel": "P0",
+      "nombre": "Salidas y paneles de información",
+      "ojo": [
+        12.4,
+        1.69,
+        -187.89
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/madrid-atocha-planta-primera.jpg",
+      "fov": 56,
+      "hora": 11,
+      "id": "embarque",
+      "mira": [
+        1.61,
+        8.45,
+        -162.74
+      ],
+      "nivel": "P1",
+      "nombre": "Embarque de la planta primera",
+      "ojo": [
+        -3.36,
+        7.96,
+        -182.5
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images/madrid-atocha-new.jpg",
+      "fov": 58,
+      "hora": 12,
+      "id": "anden",
+      "mira": [
+        16.21,
+        4.15,
+        -120.3
+      ],
+      "nivel": "P0",
+      "nombre": "Sala hipóstila y rampas de salida",
+      "ojo": [
+        15.85,
+        1.68,
+        -84.23
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/madrid-atocha-overview.jpg",
+      "fov": 52,
+      "hora": 18,
+      "id": "reloj",
+      "mira": [
+        64.5,
+        16.9,
+        -152.8
+      ],
+      "nivel": "P2",
+      "nombre": "La rotonda y la torre de Moneo",
+      "ojo": [
+        160.0,
+        28.0,
+        -160.7
+      ]
+    },
+    {
+      "fov": 54,
+      "hora": 12.8,
+      "id": "vista-anden",
+      "mira": [
+        38.7,
+        2.79,
+        -50.0
+      ],
+      "nivel": "P0",
+      "nombre": "Desde el andén de las vías 3 y 4",
+      "ojo": [
+        31.16,
+        1.61,
+        -97.85
+      ]
+    },
+    {
+      "fov": 56,
+      "hora": 12.8,
+      "id": "paraguas",
+      "mira": [
+        -20.0,
+        15.2,
+        15.2
+      ],
+      "nivel": "P0",
+      "nombre": "Los paraguas de Rafael Moneo",
+      "ojo": [
+        -2.54,
+        1.67,
+        -51.0
+      ]
+    },
+    {
+      "fov": 52,
+      "hora": 12.8,
+      "id": "rampa",
+      "mira": [
+        50.66,
+        6.8,
+        171.0
+      ],
+      "nivel": "P0",
+      "nombre": "De los trenes a la pasarela",
+      "ojo": [
+        48.79,
+        1.67,
+        143.82
+      ]
+    },
+    {
+      "fov": 55,
+      "hora": 12.8,
+      "id": "pasarela",
+      "mira": [
+        42.7,
+        11.92,
+        183.65
+      ],
+      "nivel": "P2",
+      "nombre": "Llegadas a nueve metros sobre las vías",
+      "ojo": [
+        -41.78,
+        10.66,
+        187.54
+      ]
+    },
+    {
+      "fov": 53,
+      "hora": 12.8,
+      "id": "patio",
+      "mira": [
+        5.5,
+        14.31,
+        198.61
+      ],
+      "nivel": "P2",
+      "nombre": "Vigas y claraboyas del nuevo vestíbulo",
+      "ojo": [
+        22.09,
+        10.69,
+        179.1
+      ]
+    },
+    {
+      "fov": 59,
+      "hora": 12.8,
+      "id": "galeria",
+      "mira": [
+        66.2,
+        11.58,
+        122.11
+      ],
+      "nivel": "P2",
+      "nombre": "Galería de conexión con Cercanías",
+      "ojo": [
+        69.14,
+        10.64,
+        150.01
+      ]
+    },
+    {
+      "fov": 56,
+      "hora": 12.8,
+      "id": "cupula",
+      "mira": [
+        105.0,
+        15.3,
+        -124.05
+      ],
+      "nivel": "P2",
+      "nombre": "Detalle del intercambiador de Cercanías",
+      "ojo": [
+        84.76,
+        10.79,
+        -153.52
+      ]
+    },
+    {
+      "fov": 55,
+      "hora": 12.8,
+      "id": "aparcamiento",
+      "mira": [
+        77.75,
+        12.7,
+        -12.1
+      ],
+      "nivel": "P2",
+      "nombre": "Las cúpulas del intercambiador",
+      "ojo": [
+        84.29,
+        10.64,
+        -40.2
+      ]
+    },
+    {
+      "fov": 53,
+      "hora": 12.8,
+      "id": "cubiertas",
+      "mira": [
+        0.0,
+        6.0,
+        -10.08
+      ],
+      "nivel": "P2",
+      "nombre": "Las cuatro cubiertas de Atocha",
+      "ojo": [
+        281.0,
+        348.0,
+        524.0
+      ]
+    }
+  ]
+}

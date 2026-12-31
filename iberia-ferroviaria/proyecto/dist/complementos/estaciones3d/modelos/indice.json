@@ -5,6 +5,11 @@
       "nombre": "Sevilla-Santa Justa",
       "sha256": "0b8c10877e86aacb"
     },
+    "60000": {
+      "bytes": 4195070,
+      "nombre": "Madrid-Puerta de Atocha-Almudena Grandes",
+      "sha256": "93e2e8d184e1ad0b"
+    },
     "65000": {
       "bytes": 2695385,
       "nombre": "València-Estació del Nord",
