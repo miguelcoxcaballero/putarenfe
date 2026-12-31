@@ -120,7 +120,7 @@ jobs:
       - name: Comprobar mapa y audio real en Pages
         working-directory: iberia-ferroviaria/proyecto
         env:
-          GAME_TEST_URL: https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/
+          GAME_TEST_URL: https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html
         run: |
           node mapa-voces-ui-test.mjs
           node menu-inicio-ui-test.mjs
