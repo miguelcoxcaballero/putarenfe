@@ -40,11 +40,14 @@ function windowArch(b,x,z,w,lower,spring,rise,valencia=false){
 // Side pavilions follow the 1892 terminal's brick and ceramic construction.
 // The tall pilasters, granite base and upper ironwork belong to the building,
 // not to the cartographic silhouettes around it.
-function pavilionFace(b,w,h,flagship,valencia=false) {
-  const block=valencia?0xead6a6:terra,trim=valencia?0xbd8b35:0xc08257;
+// Most provincial fronts are pale render or stone. Brick is kept for the ones
+// known for it. Each building carries the name of its own station.
+const brickwork=/toledo/;
+function pavilionFace(b,w,h,flagship,valencia=false,name='',red=false) {
+  const block=valencia?0xead6a6:red?terra:0xe6dcc6,trim=valencia?0xbd8b35:red?0xc08257:0xc4b08c;
   const h1=h*.455,h2=h*.858;
-  if(valencia)b.wall(0,h*.5,0,w,h,block,'paint');
-  else b.wall(0,h*.5,0,w,h,0xffe6d9,'brick');
+  if(red)b.wall(0,h*.5,0,w,h,0xffe6d9,'brick');
+  else b.wall(0,h*.5,0,w,h,block,'paint');
   b.box(0,.41,.026,w,.83,.337,stone,'paint');
   b.box(0,.872,.068,w,.121,.422,0xc3b7a3,'paint');
   const spacing=flagship?4.128:5.76;
@@ -53,8 +56,8 @@ function pavilionFace(b,w,h,flagship,valencia=false) {
     const x=-w*.5+(i+.5)*dx;
     if(flagship||b.detailed||i%2===0){
       const size=Math.min(dx*.599,3.346);
-      windowArch(b,x,.031,size,.984,h1-1.42,.825,valencia);
-      windowArch(b,x,.036,size*.887,h1+.497,h2-1.177,.653,valencia);
+      windowArch(b,x,.031,size,.984,h1-1.42,.825,!red);
+      windowArch(b,x,.036,size*.887,h1+.497,h2-1.177,.653,!red);
     }else{
       b.wall(x,h*.249,.033,dx*.617,h*.266,0x37484d,'window');
       b.wall(x,h*.673,.033,dx*.526,h*.271,0x365056,'window');
@@ -65,7 +68,7 @@ function pavilionFace(b,w,h,flagship,valencia=false) {
     b.box(p,h2-.167,.203,.769,.351,.697,trim,'paint');
     b.box(p,h2+.229,.186,.941,.137,.858,ivory,'paint');
     if(flagship){
-      b.box(x,h*.904,.101,dx*.844,.614,.171,0x784331,'paint');
+      b.box(x,h*.904,.101,dx*.844,.614,.171,red?0x784331:0xa8946f,'paint');
       b.ball(x,h*.904,.242,.556,.687,.173,0xb58856,'metal');
       for(const s of [-1,1]){
         b.ball(x+s*dx*.233,h*.891,.196,.332,.163,.173,trim,'steel','leaf',0,0,s*.377);
@@ -89,8 +92,8 @@ function pavilionFace(b,w,h,flagship,valencia=false) {
     b.box(0,h+.168,.249,w+.4,.128,.296,iron,'steel');
     b.box(0,h+1.23,.249,w+.4,.103,.15,iron,'steel');
     span(-w*.5,w*.5,.402,x=>b.box(x,h+.68,.23,.053,1.18,.065,iron,'steel'));
-    if(!valencia)signBox(b,0,h+.706,.402,Math.min(w*.79,11.3),.704,
-      'MADRID · ZARAGOZA · ALICANTE',0,{bg:'#253934',fg:'#bdb5a0',fontSize:.66,weight:580},false);
+    if(!valencia&&name)signBox(b,0,h+.706,.402,Math.min(w*.79,11.3),.704,
+      shortName(name).toUpperCase(),0,{bg:'#253934',fg:'#bdb5a0',fontSize:.66,weight:580},false);
     for(const s of [-1,1]){
       const x=s*(w*.5-.307);
       b.box(x,h+.511,.09,1.58,1.319,1.46,block,'paint');
@@ -105,32 +108,37 @@ export function historicPavilion(base,b,layout,r) {
   if(layout.halls.some(h=>h.style==='atocha-historic'))return palacioWing(base,b,layout,r);
   const {w,d,h}=r;
   const valencia=/valencia|nord/.test(layout.style)||/valencia|nord/.test(r.style);
+  const red=brickwork.test(r.style)||brickwork.test(layout.style);
+  // Under another storey, as on the street floors of Abando, the slab above is
+  // the roof. A pitched one would come up through the platforms.
+  const under=layout.levels.some(l=>l.y>r.y+h-1&&l.y<r.y+h+2.6&&[...l.halls,...l.platforms]
+    .some(q=>Math.abs(q.x-r.x)<(q.w+w)*.5-1&&Math.abs(q.z-r.z)<(q.d+d)*.5-1));
   paired(base,b,r,()=>{
-    b.at(0,0,-d*.5,pi,()=>pavilionFace(b,w,h,true,valencia));
-    b.at(0,0,d*.5,0,()=>pavilionFace(b,w,h,false,valencia));
+    b.at(0,0,-d*.5,pi,()=>pavilionFace(b,w,h,!under,valencia,layout.name,red));
+    b.at(0,0,d*.5,0,()=>pavilionFace(b,w,h,false,valencia,'',red));
     const side=r.x<(layout.halls.find(q=>q.style==='atocha-historic')?.x||0)?-1:1;
-    b.at(side*w*.5,0,0,side*pi*.5,()=>pavilionFace(b,d,h,false,valencia));
+    b.at(side*w*.5,0,0,side*pi*.5,()=>pavilionFace(b,d,h,false,valencia,'',red));
     if(valencia)b.at(-side*w*.5,0,0,-side*pi*.5,()=>pavilionFace(b,d,h,false,true));
     const rx=w*.5;
     b.box(0,h-.204,0,w+.263,.413,d+.231,0x6a6c69,'paint');
-    for(const s of [-1,1]){
+    if(!under)for(const s of [-1,1]){
       const x=s*rx;
       b.panel([[x,h,d*.5],[x,h,-d*.5],[0,h+2.366,-d*.5],[0,h+2.366,d*.5]],0xc9a18f,'corrugated');
       b.box(x,h+.11,0,.279,.241,d+.601,0x747775,'metal');
     }
-    b.box(0,h+2.313,0,.438,.191,d+.051,0x8e877b,'metal');
-    for(const s of [-1,1]){
+    if(!under)b.box(0,h+2.313,0,.438,.191,d+.051,0x8e877b,'metal');
+    if(!under)for(const s of [-1,1]){
       const z=s*(d*.5-.416);
-      b.panel([[-rx,h,z],[rx,h,z],[0,h+2.38,z]],0xad6143,'paint');
+      b.panel([[-rx,h,z],[rx,h,z],[0,h+2.38,z]],red?0xad6143:0xddd2ba,'paint');
     }
     centers(-d*.5,d*.5,13.4,(z)=>{
       const x=side*(w*.5-.718);
-      base.box(x,h*.5,z,.733,h,.711,0xb9684a,'paint');
+      base.box(x,h*.5,z,.733,h,.711,red?0xb9684a:0xe0d6c1,'paint');
       base.box(x,.512,z,.929,1.031,.941,stone,'paint');
     });
-    if(w>12&&d>48){
+    if(w>12&&d>48&&!under){
       // Front two-storey pavilion set slightly proud of the body of the wing.
-      b.box(0,h+.637,-d*.5+7.328,w+.24,1.478,14.682,0xa75534,'paint');
+      b.box(0,h+.637,-d*.5+7.328,w+.24,1.478,14.682,red?0xa75534:0xddd2ba,'paint');
       b.box(0,h+1.484,-d*.5+7.328,w+.609,.222,15.1,0xc6b5a2,'paint');
       b.floor(0,h+1.602,-d*.5+7.328,w+.18,14.7,0xf5ebde,'concrete');
     }

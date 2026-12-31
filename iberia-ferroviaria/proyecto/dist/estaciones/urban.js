@@ -329,11 +329,66 @@ function forecourt(layout,look,base){
   return b.finish();
 }
 
+// Height of the street around the station. It belongs to the ground floor. The
+// deepest level is only the street where nothing runs below it.
+export function streetLevel(layout,building){
+  const base=layout.bottom-1.025,ground=layout.byId.get('P0');
+  if(building||!ground||ground.y<layout.bottom+.1)return base;
+  return ground.y-(ground.tracks.length||ground.platforms.length?1.025:.16);
+}
+const access=new Set(['lift','stairs','escalator']),buried=new Set(['slab','sants','atocha-cercanias','oviedo','logrono']);
+function box(r,pad=0){
+  const a=rad(r.angle||0),c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+  const w=(c*r.w+s*r.d)*.5+pad,d=(s*r.w+c*r.d)*.5+pad;
+  return [r.x-w,r.x+w,r.z-d,r.z+d];
+}
+// Openings in the street: every flight or lift through it, and the cutting of
+// the tracks where the platforms below are not roofed by a slab.
+function openings(layout,street){
+  const holes=[],cuts=[];
+  for(const f of layout.features){
+    const to=access.has(f.kind)&&layout.byId.get(f.to);
+    if(to&&Math.min(f.y,to.y)<street-.3&&Math.max(f.y,to.y)>street)holes.push(box(f,.15));
+  }
+  for(const l of layout.levels){
+    if(l.y>street-3||!l.tracks.length)continue;
+    if(l.roofs.some(r=>buried.has(r.style||layout.style)))continue;
+    const rows=[...l.platforms,...l.tracks.map(t=>({x:t.x,z:(t.z0+t.z1)*.5,w:3.4,d:t.z1-t.z0}))].map(r=>box(r,1.2));
+    const x0=Math.min(...rows.map(r=>r[0])),x1=Math.max(...rows.map(r=>r[1])),z1=Math.max(...rows.map(r=>r[3]));
+    // The square at the doors stays whole: the cutting starts behind the hall.
+    const z0=Math.max(Math.min(...rows.map(r=>r[2])),...layout.halls.filter(h=>h.y>street-.5).map(h=>box(h))
+      .filter(h=>h[1]>x0&&h[0]<x1).map(h=>h[3]));
+    if(z1-z0>20)cuts.push([x0,x1,z0,z1,l.y-1.025]);
+  }
+  return {holes:[...holes,...cuts],cuts};
+}
+function pavement(span,cx,cz,holes){
+  const inside=(v,c)=>Math.abs(v-c)<span*.5;
+  const xs=[...new Set([cx-span*.5,...holes.flatMap(h=>[h[0],h[1]]).filter(v=>inside(v,cx)),cx+span*.5])].sort((a,b)=>a-b);
+  const zs=[...new Set([cz-span*.5,...holes.flatMap(h=>[h[2],h[3]]).filter(v=>inside(v,cz)),cz+span*.5])].sort((a,b)=>a-b);
+  const p=[],uv=[],index=[];
+  for(const z of zs)for(const x of xs){
+    p.push(x-cx,cz-z,0);uv.push((x-cx)/span+.5,(cz-z)/span+.5);
+  }
+  for(let j=1;j<zs.length;j++)for(let i=1;i<xs.length;i++){
+    const x=(xs[i]+xs[i-1])*.5,z=(zs[j]+zs[j-1])*.5;
+    if(holes.some(h=>x>h[0]&&x<h[1]&&z>h[2]&&z<h[3]))continue;
+    const a=(j-1)*xs.length+i-1,b=a+1,c=a+xs.length,e=c+1;
+    index.push(a,c,b,b,c,e);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setIndex(index);g.computeVertexNormals();
+  return g;
+}
+
 export function buildTable(layout,look,building) {
   const {x,z,w,d}=layout.bounds;
   const span=Math.max(1550,Math.max(w,d)*2.65);
-  const base=layout.bottom-1.025;
-  const plane=new T.Mesh(new T.PlaneGeometry(span,span),cityMaterial(layout,look,span));
+  const base=layout.bottom-1.025,street=streetLevel(layout,building);
+  const {holes,cuts}=street>base?openings(layout,street):{holes:[],cuts:[]};
+  const plane=new T.Mesh(pavement(span,x,z,holes),cityMaterial(layout,look,span));
   plane.rotation.x=-Math.PI*.5;plane.position.set(x,base,z);
   plane.name='Entorno cartográfico · OpenStreetMap';
   plane.receiveShadow=true;
@@ -355,6 +410,27 @@ export function buildTable(layout,look,building) {
   group.name='Ciudad en planta';
   group.userData.wet=plane.material.userData.wet;
   group.add(plane,surround);
+  if(street>base){
+    const b=new Batch(look,'Trinchera de las vías');
+    for(const [x0,x1,z0,z1,y] of cuts){
+      const h=street-y,cx=(x0+x1)*.5,cz=(z0+z1)*.5;
+      b.floor(cx,y,cz,x1-x0,z1-z0,0xaaa59e,'ballast');
+      for(const s of [-1,1]){
+        b.box(cx+s*((x1-x0)*.5+.2),y+h*.5+.45,cz,.4,h+.9,z1-z0+.8,0xb9b3a6,'concrete');
+        b.box(cx,y+h*.5+.45,cz+s*((z1-z0)*.5+.2),x1-x0,h+.9,.4,0xb9b3a6,'concrete');
+      }
+    }
+    const trench=b.finish();
+    trench.visible=false;
+    group.add(trench);
+    // Seen from a platform or in a section through one, the city goes back
+    // below the tracks. From outside it lies at the door of the building.
+    group.userData.raise=up=>{
+      plane.position.y=surround.position.y=up?street:base;
+      trench.visible=up;
+      return up?street-base:0;
+    };
+  }
   if(layout.id==='60000'&&building?.levels.get('P0')?.base){
     const plaza=forecourt(layout,look,base);
     if(plaza)group.add(plaza);

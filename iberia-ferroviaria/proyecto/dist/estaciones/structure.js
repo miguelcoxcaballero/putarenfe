@@ -227,11 +227,14 @@ function glassHall(b,cover,layout,r) {
       });
     }
     // A lower room under the next slab has a ceiling but no duplicate roof.
-    if(layout.halls.some(k=>k!==r&&Math.abs(k.y-r.y-h)<.28&&contains(k,r.x,r.z)))return;
+    // The storey above has to cover it: the hotel at Sants takes up a quarter
+    // of the concourse and the rest of the deck is open to the sky.
+    if(layout.halls.some(k=>k!==r&&Math.abs(k.y-r.y-h)<.28&&contains(k,r.x,r.z)&&k.w*k.d>w*d*.7))return;
     const roofTop=h-.011;
     const base=atocha?0x998876:sants?0xc6beb0:0xc0beba;
     cover.box(0,h-.139,0,w+.428,.252,d+.428,base,'paint');
-    cover.floor(0,roofTop,0,w+.414,d+.414,0xe9e6da,sants?'concrete':'corrugated');
+    // Two millimetres above the slab the two planes fight for the same depth.
+    cover.floor(0,roofTop+.024,0,w+.414,d+.414,0xe9e6da,sants?'concrete':'corrugated');
     if(w>18&&d>18){
       for(const s of [-1,1]){
         cover.box(s*(w*.5+.19),h+.105,0,.147,.355,d+.62,alu,'metal');

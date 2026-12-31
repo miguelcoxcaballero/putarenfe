@@ -34,10 +34,22 @@ function targetForLevel(layout,level){
   }
   return {...level.bounds,y:level.y,level:level.id};
 }
+// The main hall is the one with its own architecture, then the one the plan
+// calls a concourse. Only after that the largest: a food court or a footbridge
+// can be bigger than the building travellers know.
+const plain=new Set(['modern','classic','slab']);
+const named=/vest[ií]bulo|edificio|hist[oó]ric|antigu/i;
 export function localHall(layout){
-  return layout.halls.find(r=>r.style==='atocha-historic')||
-    [...layout.halls].filter(r=>r.style!=='sants-hotel').sort(size)[0];
+  const halls=layout.halls.filter(r=>r.style!=='sants-hotel').sort(size),top=halls[0];
+  const rank=r=>(r.style==='atocha-historic'?4:plain.has(r.style)?0:2)+
+    (named.test(r.name)&&r.w*r.d>top.w*top.d*.2?1:0);
+  return halls.sort((a,b)=>rank(b)-rank(a)||size(a,b))[0];
 }
+// The Delicias concourses hang inside the train shed, so a view square to any
+// of them starts indoors. This is the south front from Avenida de Navarra.
+const fronts={'04040':[[-150,12,250],[-50,17,110],50],
+  // Abando: the gallery on Plaza Circular stands in front of the stained glass.
+  '13200':[[-66,9,-243],[-21,8.5,-206],50]};
 function platformNear(layout,t){
   if(!t)return null;
   return layout.platforms.find(p=>p.level===t.level&&p.tracks.includes(String(t.n)))||
@@ -168,6 +180,13 @@ export class Navigation {
         if(contains(f,e[0],e[2],.815))penalty+=8;
         if(contains(f,e[0]+dx*.437,e[2]+dz*.437,.241))penalty+=4;
       }
+      // A lift cabin a few metres away fills a corner of the picture even when
+      // it stands clear of the line of sight. Count those from other floors too.
+      for(const f of this.layout.features)if(isLift(f)&&(f.level===levelId||f.to===levelId)){
+        const n=Math.sqrt(norm)||1,x=f.x-e[0],z=f.z-e[2],half=Math.hypot(f.w,f.d)*.5;
+        const ahead=(x*dx+z*dz)/n,aside=Math.abs(x*dz-z*dx)/n-half;
+        if(ahead>-half&&ahead<11&&aside<Math.max(0,ahead)*.85+.6)penalty+=5*(1-Math.max(0,ahead)/11);
+      }
       if(penalty<lowest){lowest=penalty;best=e}
     }
     return pose(best,target);
@@ -216,7 +235,16 @@ export class Navigation {
       this.rig.lens(50);
       return pose(calibrated,[f.x,f.y+1.744,f.z]);
     }
-    const d=this.widthFit(f.w*1.38,Math.min(f.w*.823,11.97));
+    let d=this.widthFit(f.w*1.38,Math.min(f.w*.823,11.97));
+    // Stay in the room of the control. In a shallow hall like Abando's the
+    // full distance puts the camera inside the wall behind.
+    const room=this.layout.byId.get(f.level).halls.find(r=>contains(r,f.x,f.z));
+    const holds=d=>{const q=onRect(f,0,0,-f.d*.5-d*.832);return contains(room,q[0],q[2],-1.4)};
+    if(room){
+      let near=d;
+      while(near>6.5&&!holds(near))near-=.6;
+      if(holds(near))d=near;
+    }
     const y=Math.min(f.y<0?2.387:3.974,2.38+d*.083);
     const x=Math.min(5.415,f.w*.428);
     const eyes=[.72,-.72,.237,-.237,0,.964,-.964].map(k=>onRect(f,x*k,y,-f.d*.5-d*.832));
@@ -380,7 +408,9 @@ export class Navigation {
     if(name==='home'){
       if(this.model.building?.views?.length)name='view';
       else if(hall?.style==='atocha-historic')name='facade';
-      else if(hall&&layout.tier==='plan')name=['modern','classic','slab'].includes(hall.style)?'cut':'facade';
+      // Open on the building itself. A plan without its roof says nothing to
+      // someone who has not yet seen the station; it stays under «Sección».
+      else if(hall&&layout.tier==='plan')name='facade';
       else name=layout.tracks.length?'platforms':'exterior';
     }
     if(typeof name==='string'&&name.startsWith('view/')){
@@ -419,7 +449,11 @@ export class Navigation {
       case 'facade':
         if(!hall)return this.focus('exterior',detail,instant);
         level=layout.byId.get(hall.level);room=hall.name||'Fachada';
-        next=this.face(hall);roof=true;
+        if(fronts[layout.id]&&!this.model.building){
+          const [eye,target,fov]=fronts[layout.id];
+          rig.lens(fov);next=pose(eye,target);
+        }else next=this.face(hall);
+        roof=true;
         break;
       case 'cut':
         level=layout.kind==='terminus'&&trackLevel?trackLevel:

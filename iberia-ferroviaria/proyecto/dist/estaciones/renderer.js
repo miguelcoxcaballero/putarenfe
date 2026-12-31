@@ -148,6 +148,7 @@ function lighting(scene,layout,look,device,studio){
   }
   const data={daylight:1,elevation:.74,gold:0,yaw:-.618};
   const normal={};
+  let dim=1;
   function day(options,preset,journey=false,location=layout){
     Object.assign(data,solar(location,options.minute,options.date,preset),atmosphere(options,!studio||journey),{journey});
     const {daylight:d,gold:g,cloud,fog}=data;
@@ -169,6 +170,7 @@ function lighting(scene,layout,look,device,studio){
     scene.environmentIntensity=(studio?.329:.184)*(.826+.174*d);
     Object.assign(normal,{hemi:hemi.intensity,sun:sun.intensity,fill:fill.intensity,
       environment:scene.environmentIntensity,skyline});
+    dim=1;
     device.renderer.toneMappingExposure=studio?1.03:device.software?1.043:.986;
     look.night=d<.33;
     if(look.pondDay)look.pondDay.value=.346+.667*d;
@@ -180,6 +182,14 @@ function lighting(scene,layout,look,device,studio){
     const range=Math.max(2,p.range);
     const inside=roof&&eye.y<roof(eye.x,eye.z);
     const haze=clamp(data.fog*.82+data.intensity*.39,0,1)*(inside?.38:1);
+    // Out in the street at night only the moon and the town are left. The
+    // concourse and the platforms keep the light of their own lamps.
+    const night=inside||studio||data.journey?1:1-.62*(1-data.daylight);
+    if(night!==dim){
+      for(const l of [hemi,sun,fill])l.intensity*=night/dim;
+      scene.environmentIntensity*=night/dim;
+      dim=night;
+    }
     scene.fog.near=data.journey?91*(1-.83*haze):studio?Math.max(28,range*1.31):Math.max((inside?104:62)*(1-.82*haze),range*.927);
     scene.fog.far=data.journey?1210*(1-.81*haze):studio?Math.max(128,range*3):Math.max((inside?987:652)*(1-.83*haze),
       range*(2.35-haze*.8)+251-180*haze);
@@ -347,6 +357,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         camera.position.z>-21&&camera.position.z<model.stock.length+21;
       return;
     }
+    const ground=layout.byId.get('P0');
+    if(ground)model.street(nav.level.y>ground.y-1||nav.roof&&!rig.walk&&camera.position.y>ground.y+.4);
     if(nav.roof&&['hall','train','security','feature'].includes(nav.mode)&&!rig.walk){
       const r=nav.selection||layout.main;
       const ceiling=(r.y??nav.level.y)+(r.h||6.48);

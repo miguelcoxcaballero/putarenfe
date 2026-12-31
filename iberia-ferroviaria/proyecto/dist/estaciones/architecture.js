@@ -134,6 +134,14 @@ export function stationModel(layout,look,options,traffic,extra={}){
       extra.props?.tick(dt,camera,fleet,crowd);
       return extra.building?.tick(dt,seconds,camera,fleet,crowd);
     },
+    // The street rises to the ground floor unless the camera is below it.
+    street(up){
+      const lift=table.userData.raise?.(up)||0;
+      for(const layer of [context,trees])if(layer){
+        layer.userData.ground??=layer.position.y;
+        layer.position.y=layer.userData.ground+lift;
+      }
+    },
     section(level,roof,walk=false){
       const cut=level&&!roof;
       extra.building?.illumination?.seccion?.(cut&&!walk?level.y:null);

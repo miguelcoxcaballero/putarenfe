@@ -173,7 +173,7 @@ function ramillete(tipo,n){
     const menuda=tipo==='ramaMenuda',fino=tipo==='ramaFicus',naranjo=tipo==='ramaNaranjo',palma=tipo==='ramaPlatano',tilo=tipo==='ramaTilo',N=palma?120:menuda?110:tilo?125:fino?74:naranjo?96:40;
     for(let k=0;k<6;k++){const an=k*TAU2/6+r();linea(.5,.5,.5+.36*cos(an),.5+.36*sin(an),.011,.8)}
     for(let k=0;k<N;k++){
-      const f=k/N,an=k*2.39996+r()*.7,d=(menuda||palma||tilo||naranjo?.425:fino?.39:.35)*sqrt(1-f*.96),l=(palma?.112:menuda?.095:fino?.15:naranjo?.115:tilo?.105:.215)*(.78+.45*r()),x=.5+d*cos(an),y=.5+d*sin(an);
+      const f=k/N,an=k*2.39996+r()*.7,d=(menuda||palma||tilo||naranjo?.425:fino?.39:.35)*sqrt(1-f*.96)*(palma||tilo||naranjo?.74+.26*Math.sin(an*5+1.3):1),l=(palma?.112:menuda?.095:fino?.15:naranjo?.115:tilo?.105:.215)*(.78+.45*r()),x=.5+d*cos(an),y=.5+d*sin(an);
       lamina(x-l*.45*cos(an),y-l*.45*sin(an),an+(r()-.5)*1.5,min(l,.49-0*d),l*(palma?1.12:fino?.46:naranjo?.50:tilo?.84:.62),.35+.65*f*(.6+.4*r()),palma?'palma':tipo==='ramaHoja');
     }
   }else if(tipo==='ramaAguja'){

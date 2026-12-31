@@ -153,6 +153,16 @@ export function normalise(raw) {
       z0:Math.min(start,end), z1:Math.max(start,end), through:t.through ?? raw.kind!=='terminus'};
   });
   const platforms = arr(raw.platforms).map(p=>({...rect(p,7,180),tracks:arr(p.tracks).map(String)}));
+  // At València Nord the platform of tracks 6 and 7 widens towards track 7 from
+  // its buffer stop onwards. One rectangle left a four-metre pit at the doors.
+  if(String(raw.id)==='65000'){
+    const i=platforms.findIndex(p=>p.w===5.2&&p.tracks.join()==='6,7');
+    if(i>=0){
+      const p=platforms[i],right=p.x+p.w*.5,near=p.z-p.d*.5,far=p.z+p.d*.5,edge=-22.42,stop=-30.8;
+      platforms.splice(i,1,{...p,z:(near+stop)*.5,d:stop-near},
+        {...p,x:(edge+right)*.5,w:right-edge,z:(stop+far)*.5,d:far-stop});
+    }
+  }
   const halls = arr(raw.halls).map(h=>({...rect(h,40,28),name:gameName(h.name||'Vestíbulo'),
     h:Math.max(2.4,finite(h.h,7)),style:h.style||raw.style}));
   const roofs = arr(raw.roofs).map(r=>({...rect(r,16,70),h:Math.max(2.4,finite(r.h,7)),style:r.style||raw.style}));

@@ -55,7 +55,8 @@ function caduco(nombre,o){
       return m;
     }
     const [c,p]=vestido(epoca,VERDES[o.verde]);
-    copa(m,r,{cy,rx,ry,n:[210,84,24][d],lado:o.lado*[.76,1.15,1.95][d],tile:o.tile,colores:c,puntas:p,forma:o.forma});
+    // Tarjetas grandes y escasas se leen como hojas gigantes: más y más pequeñas.
+    copa(m,r,{cy,rx,ry,n:[210,128,56][d],lado:o.lado*[.76,.92,1.3][d],tile:o.tile,colores:c,puntas:p,forma:o.forma});
     return m;
   };
 }
@@ -69,7 +70,7 @@ const tilo=caduco('tilo',{alto:11,cruz:2.6,rx:2.9,ry:4.2,cy:6.9,verde:'tilo',lad
 const naranjo=epoca=>(d,s=1)=>{
   const m=new Malla(),r=seeded('naranjo'+s),fruta=epoca==='invierno'||epoca==='primavera'||epoca==='otono';
   armazon(m,r,{alto:4.6,cruz:1.65,radio:.085,ramas:4,abre:.9,sube:1.6,color:0x6f665a,colorAlto:0x6f675a,tile:'corteza',d});
-  copa(m,r,{cy:3.05,rx:1.62,ry:1.45,n:[150,60,20][d],lado:[.86,1.25,1.95][d],tile:'ramaNaranjo',colores:VERDES.naranjo[0],puntas:VERDES.naranjo[1],denso:.3});
+  copa(m,r,{cy:3.05,rx:1.62,ry:1.45,n:[150,84,38][d],lado:[.86,1.06,1.42][d],tile:'ramaNaranjo',colores:VERDES.naranjo[0],puntas:VERDES.naranjo[1],denso:.3});
   const n=fruta?[44,24,9][d]:0,t=.052*[1,1.25,1.9][d];
   for(let k=0;k<n;k++){
     const an=k*ORO,h=1-1.7*(k+.5)/n,q=1.62*sqrt(1-h*h)*rango(r,.93,1.05);
@@ -85,7 +86,7 @@ function bola(m,x,y,z,t,color){                          // octaedro con normale
 const pino=()=>(d,s=1)=>{
   const m=new Malla(),r=seeded('pinea'+s);
   armazon(m,r,{alto:12,cruz:6.6,radio:.21,ramas:6,abre:3.1,sube:2.9,color:0x8d6b54,colorAlto:0x9a7156,tile:'corteza',d});
-  copa(m,r,{cy:9.75,rx:4.6,ry:2.15,n:[230,104,40][d],lado:[1.25,1.85,2.9][d],tile:'ramaAguja',colores:VERDES.pino[0],puntas:VERDES.pino[1],suelo:-.22,plano:.5,denso:.35});
+  copa(m,r,{cy:9.75,rx:4.6,ry:2.15,n:[230,190,96][d],lado:[1.25,1.28,1.8][d],tile:'ramaAguja',colores:VERDES.pino[0],puntas:VERDES.pino[1],suelo:-.22,plano:.5,denso:.35});
   return m;
 };
 // Ciprés: columna cerrada. 12 m.

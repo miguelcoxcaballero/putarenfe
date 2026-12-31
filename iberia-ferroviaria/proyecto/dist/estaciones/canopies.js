@@ -227,7 +227,26 @@ function arrivalsRoof(base,b,layout,r) {
   });
 }
 
+// In a station box the edge of a platform slab often runs over a track. The
+// slab then meets its neighbour halfway, or passes the loading gauge. A wall
+// on that edge would cut the train in two along its whole length.
+function clearTracks(layout,r){
+  const tier=layout.byId.get(r.level),walls=[true,true],grow=[0,0];
+  if(!r.angle)for(const [i,s] of [-1,1].entries()){
+    const edge=r.x+s*r.w*.5;
+    const along=q=>Math.min(q.z1??q.z+q.d*.5,r.z+r.d*.5)-Math.max(q.z0??q.z-q.d*.5,r.z-r.d*.5)>8;
+    const over=tier.tracks.filter(t=>Math.abs(t.x-edge)<1.9&&along(t));
+    if(!over.length)continue;
+    const reach=Math.max(...over.map(t=>s*(t.x-edge)))+2.2;
+    const gaps=tier.roofs.filter(q=>q!==r&&!q.angle&&along(q)&&s*(q.x-r.x)>0)
+      .map(q=>s*(q.x-edge)-q.w*.5).filter(g=>g>-.5&&g<reach+4.5);
+    walls[i]=!gaps.length;
+    grow[i]=gaps.length?Math.max(0,Math.min(...gaps)*.5):reach;
+  }
+  return {...r,x:r.x+(grow[1]-grow[0])*.5,w:r.w+grow[0]+grow[1],walls};
+}
 function flatSlab(base,b,layout,r,open=false){
+  r=clearTracks(layout,r);
   const {w,d,h}=r;
   const axes=columnsFor(layout,r);
   paired(base,b,r,()=>{
@@ -238,7 +257,7 @@ function flatSlab(base,b,layout,r,open=false){
     for(const s of [-1,1]){
       b.box(s*w*.5,h-.331,0,.232,.731,d+.241,0x807e76,'steel');
       b.box(0,h-.314,s*d*.5,w+.179,.713,.232,0x85877f,'steel');
-      b.wall(s*w*.5,h*.406,0,d,h*.853,0xada79c,'concrete',s*pi*.5);
+      if(r.walls[s<0?0:1])b.wall(s*w*.5,h*.406,0,d,h*.853,0xada79c,'concrete',s*pi*.5);
     }
     const supports=axes.map(q=>q.x);
     if(!supports.length)centers(-w*.5,w*.5,12,x=>supports.push(x));

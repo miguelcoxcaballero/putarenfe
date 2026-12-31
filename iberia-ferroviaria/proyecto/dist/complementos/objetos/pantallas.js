@@ -15,7 +15,8 @@ const COLOR=p=>/avlo/i.test(p)?'#4b2a8c':/avant/i.test(p)?'#b0205a':/ave|alta/i.
 function ajusta(g,texto,w,px,peso=600,min=.62){
   let t=String(texto||'');g.font=`${peso} ${px}px ${FUENTE}`;
   let a=g.measureText(t).width,k=1;
-  if(a>w){k=Math.max(min,w/a);while(t.length>3&&g.measureText(t+'…').width*k>w)t=t.slice(0,-1);if(t!==String(texto))t=t.trimEnd()+'…'}
+  // Solo se recorta lo que no cabe ni estrechado: una hora nunca sale «08:…».
+  if(a>w){k=Math.max(min,w/a);if(a*k>w+.5){while(t.length>3&&g.measureText(t+'…').width*k>w)t=t.slice(0,-1);t=t.trimEnd()+'…'}}
   return [t,k];
 }
 function escribe(g,texto,x,y,w,px,{peso=600,color='#fff',lado='left'}={}){
