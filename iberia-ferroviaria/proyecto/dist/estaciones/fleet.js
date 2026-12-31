@@ -1,5 +1,6 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
+import {servesPassengers} from './layout.js';
 
 const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
 const reserve={av:['s103','s112','s106avlo','s104'],cer:['r465','s446'],md:['s449','r599'],ld:['s130','s120']};
@@ -47,7 +48,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9){
   }
   // With a sparse game timetable leave a few idle consists stabled as scale
   // references. They have no destination, time, real service ID or action.
-  const available=layout.tracks.filter(t=>t.passenger!==false&&layout.platforms.some(p=>
+  const available=layout.tracks.filter(t=>servesPassengers(t)&&layout.platforms.some(p=>
     p.level===t.level&&p.tracks.includes(t.n)));
   const target=Math.min(limit,Math.ceil(available.length*.34));
   if(staged.length<target){
@@ -113,7 +114,7 @@ export class Fleet {
     this.used=used;
   }
   visible(level){
-    for(const item of this.items)item.group.visible=!level||item.track.y<=level.y+.01;
+    for(const item of this.items)item.group.visible=item.exposed=!level||item.track.y<=level.y+.01;
   }
   nearest(x,z){
     let best,d=Infinity;

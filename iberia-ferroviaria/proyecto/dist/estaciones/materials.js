@@ -224,7 +224,7 @@ export class Look {
         flags.noCast=true;break;
       case 'ao':case 'aoLight':{
         this.contact ||= contactMap();
-        m=new T.MeshBasicMaterial({map:this.contact,transparent:true,opacity:name==='ao'?.56:.26,
+        m=new T.MeshBasicMaterial({map:this.contact,transparent:true,opacity:name==='ao'?.74:.53,
           depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
         flags={order:1,noCast:true};
         break;

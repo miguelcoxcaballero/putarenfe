@@ -133,8 +133,10 @@ canvas.dragging,canvas:active { cursor:grabbing }
   font-size:11.5px;
   font-weight:680;
   box-shadow:0 2px 12px #11232511;
-  pointer-events:none;
+  min-height:30px;
+  pointer-events:auto;
 }
+.context:hover,.context[aria-expanded=true] { color:#102e36; background:#fffef9 }
 .context svg { flex:none; color:#267365 }
 .context span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
 .tools {
@@ -362,6 +364,28 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .choices .wide:first-child { margin-top:0 }
 .choices .wide[aria-pressed=true] { color:var(--aqua); background:#71eed117; box-shadow:inset 0 0 0 1px #71eed136 }
 .choices .light { color:#b8caca; margin-top:11px }
+.places details { padding:9px 0 11px; border-bottom:1px solid var(--line) }
+.places details:first-child { padding-top:0 }
+.places details:last-child { border-bottom:0 }
+.places summary {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  list-style:none;
+  cursor:pointer;
+  min-height:44px;
+  font:700 13.5px/1.26 var(--head);
+}
+.places summary::-webkit-details-marker { display:none }
+.places summary b { padding:7px; background:#71eed119; border-radius:6px; color:var(--aqua) }
+.places summary strong { flex:1 }
+.places details[open] summary svg { transform:rotate(180deg) }
+.places .locate { padding-block:8px; min-height:36px; text-align:left; font-size:12px }
+.places .locate svg { width:17px; color:var(--faint) }
+.rail-keys { display:grid; grid-template-columns:repeat(auto-fit,minmax(34px,1fr)); gap:5px }
+.rail-key { min-height:35px; background:#223848; font-size:13px }
+.rail-key:hover { color:var(--ink); background:var(--aqua) }
+.rail-key.inactive { background:#463537; color:#f5a589 }
 .headings,.departure>button:first-child {
   display:grid;
   grid-template-columns:56px minmax(0,1fr) 31px;
@@ -405,6 +429,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .selection-title .icon-btn { width:25px; height:26px }
 .inline-actions { display:flex; gap:6px }
 .inline-actions button { min-width:0; width:auto; flex:1; font-size:12px; min-height:32px; padding:8px 6px }
+.choices .quality .wide { justify-content:center; margin:0; min-height:38px }
 .note { left:50%; bottom:calc(var(--bottom) + 85px); transform:translateX(-50%); padding:13px 19px; font-size:12px; text-align:center; max-width:85% }
 .walkpad {
   display:grid; grid-template-columns:repeat(3,38px); grid-template-rows:repeat(2,38px);

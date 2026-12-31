@@ -47,6 +47,7 @@ class Plan:
     notes: str = ''
     mapped_numbers: bool = False
     inferred: bool = False
+    historical: bool = False
     tier: str = 'rail'
     name: str|None = None
     public_entry: tuple|None = None
@@ -59,6 +60,7 @@ class Plan:
         typ={str(k):v for k,v in self.services.items()}
         p=Scene(code,clip,self.bearing,self.style,self.kind,self.tier,name=self.name)
         note=[]
+        if self.historical:p.scene['historical']=True
         if self.notes:note.append(self.notes)
         if self.tier!='plan':
             note.append('Plano ferroviario simplificado. Se muestran las vías del entorno de viajeros.')
@@ -93,6 +95,7 @@ class Plan:
                 start,end=span[n][:2]
                 if len(span[n])>2:through=span[n][2]
             kwargs={} if parents else {'passenger':False}
+            if self.historical:kwargs['historical']=True
             p.track(n,x,start,end,platform_level,typ.get(n,self.service),through,**kwargs)
         for a in self.platforms:
             if len(a.tracks)==2:

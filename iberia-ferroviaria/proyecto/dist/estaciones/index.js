@@ -19,7 +19,7 @@ async function open(mount,input,studio){
   const previous=document.activeElement;
   let view=null,plan=null,layout,siblings=[],rows=[],shell;
   let options={date:'2025-01-01',source:'simulated',...input,minute:normalTime(input.minute)};
-  let closed=false,inPlan=false,latest=null,initial=true,busy=null;
+  let closed=false,inPlan=false,latest=null,replacing=false,busy=null;
   const api={
     dispose,focus,update,close,
     get engine(){return view?.engine||'canvas2d'},
@@ -65,11 +65,62 @@ async function open(mount,input,studio){
     inPlan=true;
     view?.visibility(false);shell.mode(true,force||!view);
     plan.visibility(true);plan.focus(latest?.level?.id||layout.main.level);
+    shell.loaded({engine:'canvas2d'});
+  }
+  async function create3D(previousView){
+    const {makeView}=await import('./renderer.js');
+    if(closed)return;
+    handlers.progress('Iniciando motor 3D',.31);
+    const previousRows=rows;
+    const config={...options,focus:previousView?.status?.level?.id||options.focus};
+    view=await makeView(shell.canvas,config,layout,rows,handlers,signal);
+    if(closed){view.dispose();return}
+    if(previousRows!==rows)view.update(options,rows);
+    shell.engine(view.engine,view);
+    shell.update(options,rows,view.model);
+    if(previousView){
+      const {status,pose}=previousView;
+      const mode=status.mode==='floor'?status.level.id:status.mode;
+      view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,track:status.selection},true);
+      if(view.status.roof!==status.roof)view.command('roof');
+      view.rig.go(pose,{instant:true,walk:status.walk});
+    }
+  }
+  async function replace3D(changes={},error=null){
+    if(closed||replacing)return;
+    replacing=true;
+    try{
+      const current=view;
+      const snapshot=current&&{status:current.status,pose:{...current.rig.pose}};
+      view=null;
+      current?.dispose();
+      if(error)input.onRendererIssue?.(error);
+      const canRetry=!error||current?.engine==='webgpu'||current?.detailed||
+        (!current&&options.engine!=='webgl2'&&navigator.gpu&&window.isSecureContext);
+      if(canRetry){
+        options={...options,...changes};
+        shell.resetCanvas();
+        try{
+          await create3D(snapshot);
+          if(!closed&&inPlan){view.visibility(false);shell.mode(true,false);shell.loaded({engine:'canvas2d'})}
+          return;
+        }catch(failure){
+          if(closed)return;
+          input.onRendererIssue?.(failure);error=failure;
+          view?.dispose();view=null;
+        }
+      }
+      shell.issue(error);
+      shell.engine('canvas2d',null);
+      await diagram(true);
+    }catch(error){
+      if(!closed)shell.issue(error,true);
+    }finally{replacing=false}
   }
   function focus(name,detail={},instant=false){
     if(closed)return false;
     if(name==='plan')return diagram();
-    if(!view||inPlan&&layout.byId.has(name))return plan?.focus(name,detail);
+    if(!view||inPlan&&name!=='3d')return plan?.focus(name,detail);
     if(inPlan){
       inPlan=false;plan?.visibility(false);shell.mode(false,false);view.visibility(true);
       if(name==='3d'){
@@ -87,6 +138,9 @@ async function open(mount,input,studio){
     if(['new-service','timetable','change-station'].includes(name))return options.onAction?.(name,arg||layout.id);
     if(name==='update')return update(arg);
     if(name==='focus')return focus(arg.name,arg.detail);
+    if(name==='quality')return replace3D({quality:arg});
+    if(name==='light')options={...options,lighting:arg};
+    if(name==='city')options={...options,showCity:arg};
     if(name==='keydown'||name==='keyup')return target?.key(arg,name==='keydown');
     return target?.command(name,arg);
   };
@@ -94,14 +148,13 @@ async function open(mount,input,studio){
     change(status){if(!inPlan)latest=status;shell?.status(status)},
     pick(detail){shell?.pick(detail)},
     rotate(value){shell?.rotate(value)},
-    frame(data){if(!inPlan)shell?.frame(data)},
+    frame(data){if(inPlan===(data.status?.mode==='plan'))shell?.frame(data)},
     hide(){shell?.pick(null)},
     progress(text,amount){shell?.progress(text,amount)},
-    ready(stats){initial=false;shell?.loaded(stats)},
+    ready(stats){shell?.loaded(stats)},
     issue(error){
       if(closed)return;
-      shell?.issue(error);
-      diagram(true).catch(e=>shell?.issue(e,true));
+      replace3D({engine:'webgl2',quality:'low'},error);
     }
   };
   if(input.signal?.aborted)throw input.signal.reason||new DOMException('Cancelado','AbortError');
@@ -110,30 +163,19 @@ async function open(mount,input,studio){
   mount.appendChild(host);
   shell=createShell(root,route,studio,signal);
   try{
-    const engine=import('./renderer.js');
     handlers.progress(studio?'Preparando material':'Abriendo planos',.16);
     if(studio){
-      const {studioLayout}=await engine;
+      const {studioLayout}=await import('./studio.js');
       layout=studioLayout(options);
     }else({layout,siblings}=await resolveStation(options,signal));
     if(closed)return api;
     rows=simulateTraffic(layout,options);
     shell.populate(layout,siblings,options,rows);
     if(options.engine!=='canvas2d'){
-      try{
-        const {makeView}=await engine;
-        handlers.progress('Iniciando motor 3D',.31);
-        view=await makeView(shell.canvas,options,layout,rows,handlers,signal);
-        if(closed){view.dispose();return api}
-        shell.engine(view.engine,view);
-        shell.update(options,rows,view.model);
-      }catch(error){
-        if(closed)return api;
-        shell.issue(error);
-      }
+      try{await create3D()}
+      catch(error){await replace3D({engine:'webgl2',quality:'low'},error)}
     }
-    if(!view||options.focus==='plan')await diagram(!view);
-    if(!view||inPlan){initial=false;shell.loaded({engine:'canvas2d'})}
+    if(!closed&&!inPlan&&(!view||options.focus==='plan'))await diagram(!view);
     return api;
   }catch(error){
     if(closed)return api;

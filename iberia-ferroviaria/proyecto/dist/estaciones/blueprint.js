@@ -1,6 +1,6 @@
 // Orthographic fallback and inspection mode. Shares station coordinates,
 // simulated platform assignments and date-dependent stock with the 3D view.
-import {clamp,rad,deg,seeded,boundingBox,featureLabels} from './layout.js';
+import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers} from './layout.js';
 import {stageTrains} from './fleet.js';
 import {paint,vehicleFor} from './liveries.js';
 import {stockFor} from './train.js';
@@ -79,7 +79,13 @@ function hall(g,r,s){
 function infrastructure(g,l,s){
   for(const t of l.tracks){
     const z=(t.z0+t.z1)*.5,d=t.z1-t.z0;
-    rect(g,t.x,z,3.54,d,0,'#cac5b4');
+    rect(g,t.x,z,3.54,d,0,t.projected?'#f0d7b4':'#cac5b4');
+    if(t.projected){
+      g.save();g.setLineDash([6/s,4/s]);
+      for(const a of [-1,1])poly(g,[[t.x+a*.717,t.z0],[t.x+a*.717,t.z1]],'#9c5e33',Math.max(.16,1.35/s));
+      g.restore();
+      continue;
+    }
     if(s>3){
       const step=Math.max(.68,3.8/s);
       for(let a=t.z0;a<t.z1;a+=step)rect(g,t.x,a,2.52,.221,0,'#a9a290');
@@ -189,9 +195,9 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   const studio=layout.tier==='studio';
   let level=layout.byId.get(layout.main.level)||layout.levels[0],active=false;
   let s=1,cx=0,cz=0,angle=0,width=0,height=0,ratio=1,raf=0,labels=[];
-  let stock,staged=[],pointer=null,selected=null;
+  let stock,staged=[],pointer=null,selected=null,shot=studio?'side':'exterior';
   const pointers=new Map();
-  const status=()=>({level,mode:'plan',room:studio?'Alzado lateral':level.name,roof:false,walk:false});
+  const status=()=>({level,mode:'plan',shot,room:studio?'Alzado lateral':selected?.name||level.name,roof:false,walk:false});
   function location(x,z){
     const u=(x-cx)*s,v=(z-cz)*s;
     return {x:width*.5+u*Math.cos(angle)-v*Math.sin(angle),y:height*.5+v*Math.cos(angle)+u*Math.sin(angle)};
@@ -209,20 +215,20 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   }
   function label(x,z,body,options={},data){
     const point=location(x,z);
-    if(point.x<3||point.y<57||point.x>width-3||point.y>height-36)return;
+    if(point.x<3||point.y<57||point.x>width-3||point.y>height-66)return false;
     const fs=options.size||11.5;
     g.font='680 '+fs+'px Manrope, Inter, Arial, sans-serif';
     const w=Math.min(options.maxWidth||201,g.measureText(body).width+14);
     const h=fs+10;
     const box={x:point.x,y:point.y,w,h,data};
-    if(labels.some(q=>overlap(q,box)))return;
+    if(labels.some(q=>overlap(q,box)))return false;
     if(options.box!==false){
       g.shadowColor='#1c353225';g.shadowBlur=6;
       rect(g,box.x,box.y,w,h,options.round||5.2,options.bg||'#faf9f2',options.edge||'#9ea9a2',.762);
       g.shadowColor='transparent';
     }
     text(g,box.x,box.y+.5,body,fs,options.fg||navy,options.weight||690,w-8);
-    labels.push(box);
+    labels.push(box);return true;
   }
   function draw(){
     raf=0;if(!active||!width||!height)return;
@@ -243,17 +249,27 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     g.restore();
     labels=[];
     if(!studio){
-      for(const t of level.tracks){
-        if(t.passenger===false)continue;
-        const z=clamp(cz*.537+t.z0*.463,t.z0+4,t.z1-4);
-        label(t.x,z,'Vía '+t.n,{bg:dark,fg:'#f7f6ec',edge:null,size:10.4},{track:t,kind:'track'});
+      const tracks=[...level.tracks].filter(t=>t.projected||servesPassengers(t)).sort((a,b)=>a.x-b.x);
+      for(const t of tracks){
+        const pad=Math.min(4,(t.z1-t.z0)*.26);
+        const near=clamp(cz*.586+t.z0*.414,cz-116/s,cz+116/s);
+        const z=clamp(near,t.z0+pad,t.z1-pad);
+        const body=(s>3.6?(t.projected?'Proyecto ':'Vía '):'')+t.n;
+        const style={bg:t.projected?'#a56430':dark,fg:'#f7f6ec',edge:null,size:10.4};
+        for(const lane of [0,1,-1,2,-2,3,-3]){
+          const anchor=z+lane*(s>3.6?55:33)/s;
+          if(anchor<t.z0+pad||anchor>t.z1-pad)continue;
+          if(label(t.x,anchor,body,style,{track:t,kind:'track'}))break;
+        }
       }
       const fs=[...level.features].sort((a,b)=>priority.indexOf(a.kind)-priority.indexOf(b.kind));
+      const written=new Set();
       for(const f of fs){
         if(s<1.53&&f!==selected&&['wc','retail','lift','stairs','escalator','gate','taxi'].includes(f.kind))continue;
         const title=s>3.1||selected===f?f.name:featureLabels[f.kind]||f.name;
-        label(f.x,f.z,title,{fg:f.kind==='check'?'#9b321f':green,size:f===selected?13:11.2},
-           {feature:f,kind:'feature'});
+        if(s<4.2&&f!==selected&&written.has(title))continue;
+        if(label(f.x,f.z,title,{fg:f.kind==='check'?'#9b321f':green,size:f===selected?13:11.2},
+           {feature:f,kind:'feature'}))written.add(title);
       }
       for(const r of level.halls){
         if(s<.963&&r.w*r.d<1700)continue;
@@ -263,7 +279,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     const maxLength=Math.min(122,width*.22),max=maxLength/s,base=Math.pow(10,Math.floor(Math.log10(max)));
     const n=[5,2,1].find(k=>base*k<=max)*base;
     if(n>0&&height>371&&width>610){
-      const x=43,y=height-60,px=n*s;
+      const x=26,y=height-118,px=n*s;
       rect(g,x+px*.5,y,px,2,.48,navy);
       for(const j of [0,.5,1])rect(g,x+px*j,y-2,1.44,6,.45,navy);
       text(g,x+px*.5,y-14,String(+n.toPrecision(3)).replace('.',',')+' m',11.4,navy,690);
@@ -282,6 +298,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   function focus(name,detail={}){
     if(!active)return;
     selected=null;
+    shot=layout.byId.has(name)||name==='home'?(studio?'side':'exterior'):name;
     if(studio){
       const len=stock.length,v=stock.v;
       angle=0;
@@ -295,9 +312,20 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       let rect=detail.feature||detail.room;
       if(name==='security')rect=layout.checkpoint;
       if(name==='hall')rect=layout.hall;
-      if(name==='train'||name==='platforms'){
-        const t=detail.train?.track||staged.find(r=>r.track.n===String(detail.track))?.track||
-          staged[0]?.track||layout.tracks[0];
+      if(name==='track'&&detail.track){
+        const t=detail.track;
+        rect={x:t.x,z:(t.z0+t.z1)*.5,w:3.64,d:t.z1-t.z0,level:t.level,name:'Vía '+t.n};
+        selected=rect;level=layout.byId.get(t.level)||level;
+        fit({...rect,w:35,d:rect.d*1.17});handlers.change?.(status());invalidate();return true;
+      }
+      if(name==='platforms'&&layout.platforms.length){
+        const id=layout.platform?.level||layout.platforms[0].level;
+        rect={...boundingBox(layout.byId.get(id).platforms),level:id};
+        level=layout.byId.get(id);fit(rect);handlers.change?.(status());invalidate();return true;
+      }
+      if(name==='train'){
+        const t=detail.train?.track||layout.tracks.find(r=>r.n===String(detail.track))||
+          staged[0]?.track||layout.tracks.find(servesPassengers);
         if(t)rect={x:t.x,z:t.through?(t.z1+t.z0)*.5:t.z0+26,w:28,d:68,level:t.level};
       }
       if(rect){

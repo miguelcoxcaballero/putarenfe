@@ -25,3 +25,18 @@ PLANS.update(catalan.PLANS)
 
 import aragon
 PLANS.update(aragon.PLANS)
+
+import south
+PLANS.update(south.PLANS)
+
+import castile
+PLANS.update(castile.PLANS)
+
+import asturias
+PLANS.update(asturias.PLANS)
+
+import cantabrian
+PLANS.update(cantabrian.PLANS)
+
+import west
+PLANS.update(west.PLANS)

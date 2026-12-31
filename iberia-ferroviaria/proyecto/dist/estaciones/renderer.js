@@ -7,6 +7,7 @@ import {Navigation} from './navigation.js';
 import {stationModel} from './architecture.js';
 import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
+import {selectiveDrawing} from './visibility.js';
 export {studioLayout};
 
 const soft=/swiftshader|llvmpipe|softpipe|software|basic render|microsoft.*warp/i;
@@ -29,6 +30,10 @@ async function device(canvas,options,signal){
     try{
       adapter=await maxWait(navigator.gpu.requestAdapter({powerPreference:'high-performance'}),2800);
       slow=softwareAdapter(adapter?.info);
+      // Some software WebGPU adapters report readiness even when the browser
+      // cannot present their swap chain. Prefer the reliable WebGL 2 path
+      // there, and leave the native backend selectable for explicit testing.
+      if(slow&&options.engine!=='webgpu')adapter=null;
     }catch{adapter=null}
   }
   abort(signal);
@@ -216,11 +221,11 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   renderer.shadowMap.enabled=gpu.shadows;
   renderer.shadowMap.type=T.PCFShadowMap;
   const aborter=new AbortController();
-  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false;
+  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull;
   let raf=0,timer=0,dirty=true,busy=false,frame=0,lastTime=0,lastDraw=0,lastCost=0;
   let preset=studio?'day':options.lighting||'auto',settings={...options};
   let detailScale=1,liveScale=0,settle=0,moved=false,activeSeconds=6;
-  let width=0,height=0,gestureUntil=0,frameNumber=0,stamp=-1;
+  let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
   const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
   const light=lighting(scene,layout,look,gpu,studio);
   const reduced=()=>slow||motion.matches||!!options.reducedMotion;
@@ -245,7 +250,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function info(){
     return {engine,detailed,software,slow,studio,frames:frameNumber,frameMs:lastCost,
-      drawCalls:renderer.info.render.drawCalls,triangles:renderer.info.render.triangles,
+      drawCalls,triangles,
       scale:liveScale,width,height};
   }
   function resize(){
@@ -307,15 +312,11 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     try{
       const changed=rig.tick(dt,now);
       const gesture=now<gestureUntil||!!rig.animation||rig.pointers.size>0||rig.keys.size>0;
-      const walking=rig.walk||rig.keys.size>0;
       const animate=!slow&&!motion.matches&&options.animate!==false;
       activeSeconds+=dt;
       let moving=false;
       if(model.fleet){
         moving=model.fleet.tick(software?1.32:dt);
-        if(changed||dirty||moving||animate){
-          model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||dirty);
-        }
       }
       if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved)return;
       if(!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
@@ -323,9 +324,12 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       }
       dirty=false;lastDraw=now;
       dimensions(gesture);
-      updateVisible();light.update(rig);
+      updateVisible();light.update(rig);model.daylight?.(light.data.daylight);
+      cull?.(camera,height*liveScale,rig.pose.range,gesture);
+      if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate);
       const before=performance.now();
       renderer.render(scene,camera);
+      ({drawCalls,triangles}=renderer.info.render);
       lastCost=performance.now()-before;
       frameNumber++;
       handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
@@ -401,6 +405,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     abort(signal);
     light.day(settings,preset);
     model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
+    if(!studio&&software)cull=selectiveDrawing(model);
     scene.add(model.group);
     const lights=detailed?look.environment(scene):null;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,

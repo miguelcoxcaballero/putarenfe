@@ -69,3 +69,151 @@ PLANS={
         roofs=((-20.2,5,4.8,81,5,'N1','canopy'),(-6,5,4.8,81,5,'N1','canopy')),
         features=(('gate','Cercanías',-12,44,10,3),)),
 }
+
+PLANS.update({
+ '37200':Plan(
+    154.2,{1:28.7,2:35.4,3:39.7,4:45,5:59,6:63.3,7:75.3},
+    [side(1,-164,271,-5.7),island(4,5,-111,326),island(6,7,-111,135)],
+    (12.6,43.4,20.2,125.9,11.3),kind='hybrid',arrangement='below',service='av',
+    services={5:'md',6:'md',7:'md'},public_entry=(-21,62,90),
+    spans={5:(-108,345,False),6:(-108,154,False),7:(-108,154,False)},
+    extras=(('Acceso desde la plaza',-9,61,23,14,9,'P0','modern'),
+            ('Distribuidor bajo vías',48.2,47,51,32,6.8,'P0','modern')),
+    roofs=((25.2,39,5.7,147,5.4,'P1','canopy'),(52.4,39,9.7,147,5.4,'P1','canopy'),
+           (69.3,39,7.9,147,5.4,'P1','canopy')),
+    features=(('ticket','Billetes',11,14,9,4),('info','Información',6,59,5,4),
+              ('check','Embarque de alta velocidad',17,39,13,5,'P0',None,-90),
+              ('wc','Aseos',13,-8,6,6),('cafe','Cafetería',12,89,12,10),
+              ('lift','Ascensor',25,58,3,3,'P0','P1'),('lift','Ascensor',52,58,3,3,'P0','P1'),
+              ('lift','Ascensor',69,58,3,3,'P0','P1')),
+    sources=((wiki('Estación de Ciudad Real'),'Ciudad Real · accesos',
+              'Plataforma elevada, un andén lateral y dos centrales, con acceso por escaleras mecánicas.'),
+             ('https://www.openstreetmap.org/way/263095384','Ciudad Real · edificio de viajeros',
+              'Huella longitudinal, puerta de la plaza, vías elevadas y tres toperas convencionales.')),
+    notes='Se representa el haz actual de siete vías, con las tres vías convencionales retranqueadas.'),
+ '37300':Plan(
+    17.7,{1:17.4,2:21.6,3:25.9,4:30.1,5:39.2,6:43.5,7:51.6},
+    [side(1,-279,96,-5.7),island(4,5,-282,187),island(6,7,-200,94)],
+    (2.4,4.6,21.6,102.3,10),service='av',services={5:'md',6:'md',7:'md'},passage=5,
+    features=(('ticket','Billetes',0,-20,8,4),('check','Embarque de alta velocidad',7,4,13,5,'P0',None,-90),
+              ('wc','Aseos',3,41,6,6),('info','Información',-2,14,5,4),
+              ('lift','Ascensor',13,1,3,3,'N1','P0'),('lift','Ascensor',34.5,1,3,3,'N1','P0'),
+              ('lift','Ascensor',47.4,1,3,3,'N1','P0')),
+    sources=((wiki('Estación de Puertollano'),'Puertollano · andenes',
+              'Un andén lateral, dos centrales y comunicación bajo las vías.'),),
+    notes='Se muestran los cuatro ejes de alta velocidad y tres vías convencionales con acceso al andén.'),
+ '60600':Plan(
+    143.2,{1:87.1,2:92.2,3:108.6,'A':113.4,4:118.3,5:132.1,6:135.7,7:147.6,8:157.1},
+    [side(1,-100,102,-8),island(2,3,-139,270),island(4,5,-109,328),island(6,7,-110,350)],
+    (30,-4,50,114,10),service='av',services={1:'md',2:'md',3:'ld','A':'md'},
+    passage=-17,mapped_numbers=True,public_entry=(4,-9,90),
+    extras=(('Galería de Vialia',38,-97.5,46,73,9,'P0','modern'),
+            ('Vestíbulo de trenes',65.5,-50,21,115,8.5,'P0','modern')),
+    roofs=((82,1,7.8,201,6,'P0','canopy'),(100.6,1,10.5,202,6,'P0','canopy'),
+           (124.4,42,9.3,284,6,'P0','canopy'),(141,42,8.6,281,6,'P0','canopy')),
+    features=(('ticket','Billetes',43,-30,10,5),('check','Embarque de alta velocidad',67,-22,14,6,'P0',None,-90),
+              ('wc','Aseos',25,-43,7,6),('info','Información',38,-4,5,4),
+              ('retail','Centro comercial',30,-95,23,29),('cafe','Cafetería',20,29,13,11),
+              ('bus','Estación de autobuses',33,80,10,4),
+              ('lift','Ascensor',82,-21,3,3,'N1','P0'),('lift','Ascensor',100,-21,3,3,'N1','P0'),
+              ('lift','Ascensor',125,-21,3,3,'N1','P0'),('lift','Ascensor',141,-21,3,3,'N1','P0')),
+    sources=(('https://www.openstreetmap.org/way/141428162','Albacete · Vialia',
+              'Forma de la planta, accesos, marquesinas y vías numeradas.'),
+             (wiki('Estación de Albacete-Los Llanos'),'Albacete · conjunto ferroviario',
+              'Tres bloques de estación y cuatro andenes enlazados por paso subterráneo y ascensores.')),
+    notes='Se distinguen los andenes de sus marquesinas superpuestas. La letra A identifica un eje auxiliar sin parada.'),
+ '35200':Plan(
+    69.9,{1:6,2:9.5,3:15.4},[side(1,-136,86,-3.4),island(2,3,-137,86)],
+    (-8,-4.1,13.8,56.3,9),style='classic',service='md',public_entry=(-15,-4,90),
+    features=(('ticket','Billetes',-8,8,6,3),('taxi','Taxi',-18,-3,6,3)),
+    sources=((wiki('Estación de Talavera de la Reina'),'Talavera · edificio y haz de vías',
+              'Dos plataformas y tres vías de viajeros además de otras tres sin andén.'),),
+    notes='Se omiten los apartaderos sin servicio de viajeros.'),
+ '04007':Plan(
+    44,{1:33,2:38.2,3:42.6,4:49.4},[side(1,-445,-27,-6.4),side(4,-446,-27,6.2)],
+    (82.1,-199.5,53.8,30.8,8.4),service='av',passage=-199,inferred=True,
+    roofs=((28.4,-210,6.2,130,5.5,'P0','canopy'),(54.1,-210,6,130,5.5,'P0','canopy')),
+    features=(('ticket','Billetes',97,-207,9,4),('check','Embarque',68,-200,12,5,'P0',None,90),
+              ('wc','Aseos',84,-210,6,6),('info','Información',87,-197,5,4),
+              ('lift','Ascensor',28.5,-204,3,3,'N1','P0'),('lift','Ascensor',54,-204,3,3,'N1','P0')),
+    sources=(('https://www.openstreetmap.org/way/419751423','Guadalajara Yebes · estación',
+              'Posición del edificio junto a los dos andenes de 418 m y las vías directas de la LAV.'),),
+    notes='Se conserva la longitud de los bordes cartografiados. La fachada curva se simplifica a un volumen.'),
+ '70200':Plan(
+    36.9,{2:1.8,1:9.1,3:13.5,5:19.3,7:27.3},
+    [side(2,-151,153,-5),island(1,3,-151,147),island(5,7,-164,119)],
+    (-10.1,.8,10.8,54.9,8.5),service='cer',services={2:'md',1:'md'},mapped_numbers=True,inferred=True,passage=5,
+    features=(('ticket','Billetes',-10,-9,6,3),('gate','Cercanías',-7,7,7,2,'P0',None,-90),
+              ('taxi','Taxi',-11,-32,6,3)),
+    sources=((wiki('Estación de Guadalajara'),'Guadalajara · cabecera de Cercanías',
+              'Tres andenes cubiertos y cinco vías de viajeros numeradas 2, 1, 3, 5 y 7.'),),
+    notes='Se conservan los cinco ejes con parada y se aproximan las anchuras de las islas.'),
+})
+
+def cuenca(code,clip):
+    p=Scene(code,clip,132.7,'modern','through','rail',center=(-12,137))
+    p.cite('https://www.openstreetmap.org/way/161745221','Cuenca · edificio perpendicular',
+       'Huella del edificio, accesos, posición de los aseos y bandas de circulación.',True)
+    p.cite('https://www.openstreetmap.org/way/986594138','Cuenca · paso transversal',
+       'Posición del distribuidor, enlaces con los andenes y extensión de las cubiertas.')
+    p.cite(wiki('Estación de Cuenca-Fernando Zóbel'),'Cuenca · estaciones de alta velocidad',
+       'Vestíbulo de una planta y dos andenes de 400 m dotados de escaleras y ascensores.')
+    p.scene['notes']=('Se conservan las dos marquesinas de unos 235 m sobre sus andenes de 400 m. '
+        'Se han alineado las vías. Las letras A y B identifican las pasantes sin andén. Niveles, servicios y usos interiores aproximados.')
+    p.level('N1','Andenes',-7.4)
+    p.level('P0','Vestíbulo y pasarela',0)
+    for n,x in ((4,-80.1),(3,-68.6),('A',-60.7),('B',-56),(2,-48.7),(1,-35.7)):
+        p.track(n,x,-44,415,'N1','av',**({'passenger':False} if n in ('A','B') else {}))
+    p.platform_between(4,3,-5,395)
+    p.platform_between(2,1,-5,395)
+    p.hall('Vestíbulo de Fernando Zóbel',12,-1,72,33,8.4)
+    p.hall('Distribuidor de andenes',-50.8,8.5,54.6,14.4,5.8)
+    p.hall('Ala lateral',54,-27.5,11,54,6.5,angle=-12)
+    p.roof(-72.7,132.5,9.8,235,5.8,'N1','canopy')
+    p.roof(-41.5,132.5,10.7,235,5.8,'N1','canopy')
+    p.feature('entry','Entrada principal',8,16,10,2,angle=180)
+    p.feature('entry','Acceso lateral',48,8,7,2,angle=-90)
+    p.feature('taxi','Taxi',28,42,6,3)
+    p.feature('ticket','Billetes',20,-11,11,4)
+    p.feature('wc','Aseos',-19,-10,6,7)
+    p.feature('cafe','Cafetería',38,-6,10,12)
+    p.feature('check','Embarque',-12,7,12,5,angle=90)
+    p.feature('info','Información',7,1,5,4)
+    for x in (-74.3,-42.2):
+        p.feature('escalator','Acceso al andén',x,19,3.8,18,'N1',to='P0',angle=180)
+        p.feature('lift','Ascensor',x,5,3,3,'N1',to='P0')
+    return p
+
+def alcazar(code,clip):
+    p=Scene(code,clip,122.7,'classic','through','rail',center=(37,20))
+    p.cite('https://www.openstreetmap.org/way/1558877800','Alcázar de San Juan · acceso',
+        'Pabellón de acceso en L, isla ferroviaria y posición de los corredores.',True)
+    p.cite(wiki('Estación de Alcázar de San Juan'),'Alcázar de San Juan · nudo',
+        'Paso inferior hasta la isleta, dos andenes laterales y tres centrales, números de los dos haces.')
+    p.scene['notes']=('Se rectifican las curvas de las líneas de Andalucía y Levante. '
+        'Asignación local de vías, anchuras de andén, accesos subterráneos, alturas e interiores aproximados.')
+    p.level('N1','Paso a la isleta',-4.1)
+    p.level('P0','Pabellones y andenes',0)
+    for n,x in ((4,22.2),(2,30.6),(1,34.5),(3,59.5),(5,63.8),(7,72.7),(9,76.6),(11,84.9)):
+        p.track(n,x,-268,316,type='ld' if n<6 else 'md')
+    p.platform_between(4,2,-214,285)
+    p.platform([1],39.2,22.5,6,559)
+    p.platform([3],54.8,22.5,6,559)
+    p.platform_between(5,7,-180,298)
+    p.platform_between(9,11,-138,253)
+    p.hall('Pabellón de acceso',-.1,27.2,33.6,12.4,8.5)
+    p.hall('Taquillas',10.7,3.5,11.6,35,8.4,style='modern')
+    p.hall('Pabellón de la isleta',47,-53,9.1,158,8.8)
+    p.hall('Paso a la isleta',45,10,77,6.8,3.8,'N1','modern')
+    for x in (10.4,26.4,39.2,54.8,68.2,80.8):
+        p.feature('stairs','Paso inferior',x,15,3.2,11,'N1',to='P0')
+    for x in (26.4,39.2,54.8,68.2,80.8):
+        p.roof(x,-52,4.6,154,5.4)
+    p.feature('entry','Acceso de la plaza',-16.5,27,8,2,angle=90)
+    p.feature('ticket','Billetes',10,-5,6,4)
+    p.feature('info','Información',0,27,5,4)
+    p.feature('cafe','Cafetería',47,-68,6.4,13)
+    p.feature('wc','Aseos',47,-28,5,6)
+    return p
+
+PLANS.update({'03208':cuenca,'60400':alcazar})

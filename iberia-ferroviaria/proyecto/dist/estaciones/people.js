@@ -140,7 +140,7 @@ export class Crowd{
     const distance=Math.hypot(dx,dy,dz);
     const close=distance<(this.look.detailed?76:31);
     const tiny=distance>(this.look.detailed?210:108);
-    if(distance>600)return;
+    if(distance>(this.maxDistance||600))return;
     const turn=clamp((phase-interval-.27)/.744,0,1);
     const angle=p.bearing+(forward?0:Math.PI)+turn*Math.PI;
     const stride=speed?Math.min(1,Math.min(phase,interval-phase)*3):0;
@@ -152,7 +152,7 @@ export class Crowd{
     orientation.makeRotationY(angle);
     orientation.scale(position.set(p.height*p.wide,p.height,p.height));
     orientation.setPosition(x,p.y+.011,z);
-    this.part('plane',0,.007,0,1.091,1.343,1,0xffffff,-Math.PI*.5);
+    this.part('plane',0,.017,-.062,1.386,1.776,1,0xffffff,-Math.PI*.5);
     this.part('taper',0,1.167+bob,.016,.468,.62,.307,p.coat,Math.PI+lean);
     this.part('oval',0,1.618+bob,.043,.218,.303,.241,p.head,.071);
     this.part('oval',0,1.708+bob,.018,.247,.199,.265,p.hair,.127);

@@ -41,12 +41,39 @@ function platformNear(layout,t){
 }
 function between(a,b,x){return x>=Math.min(a,b)&&x<=Math.max(a,b)}
 
+// Intersect a room-aligned rectangular volume with the cursor ray. Selecting a
+// train at eye height must not depend on the ray eventually reaching the floor.
+function volume(eye,ray,r,floor,height,pad=0){
+  const a=rad(r.angle||0),c=Math.cos(a),s=Math.sin(a);
+  const p=localPoint(r,eye.x,eye.z);
+  const axes=[[p.x,c*ray.x-s*ray.z,r.w*.5+pad],
+    [eye.y-floor-height*.5,ray.y,height*.5+pad],
+    [p.z,s*ray.x+c*ray.z,r.d*.5+pad]];
+  let near=-Infinity,far=Infinity;
+  for(const [x,v,half] of axes){
+    if(Math.abs(v)<1e-8){
+      if(Math.abs(x)>half)return Infinity;
+      continue;
+    }
+    const u=(-half-x)/v,t=(half-x)/v;
+    near=Math.max(near,Math.min(u,t));far=Math.min(far,Math.max(u,t));
+    if(near>far)return Infinity;
+  }
+  return near>.06?near:Infinity;
+}
+
+function serviceHeight(f){
+  return ({stairs:1.55,escalator:2.1,gate:1.25,garden:1.24,check:2.89,lift:3.3,
+    ticket:2.61,metro:2.31,cafe:2.77,lounge:1.35,taxi:.93})[f.kind]||2.43;
+}
+
 export class Navigation {
   constructor(layout,model,rig,handlers={}){
     this.layout=layout;this.model=model;this.rig=rig;this.handlers=handlers;
     this.mode='exterior';this.level=layout.byId.get(layout.main.level);
     this.roof=true;this.item=null;this.selection=null;
     this.waypoint=null;this.groundY=layout.bottom;
+    this.obstacles=new Map(model.levels.map(r=>[r.level.id,r.lighting.obstacles||[]]));
   }
   get status(){
     return {level:this.level,roof:this.roof,mode:this.mode,walk:this.rig.walk,
@@ -77,8 +104,35 @@ export class Navigation {
   hall(r){
     const historic=r.style==='atocha-historic';
     if(historic)return inRoom(r,[.47,5.681,-r.d*.404],[.12,6.839,-r.d*.041]);
-    const d=Math.min(32,r.d*.39),h=Math.min(4.513,r.h*.669);
-    return inRoom(r,[Math.min(r.w*.237,14),h,-d],[0,1.684,0]);
+    const d=Math.min(32,r.d*.39),h=Math.min(3.83,r.h*.623),offset=Math.min(r.w*.236,14);
+    const info=this.layout.byId.get(r.level)?.features.find(f=>f.kind==='info'&&contains(r,f.x,f.z));
+    const target=info?[info.x,r.y+1.79,info.z]:onRect(r,0,1.684,0);
+    const eyes=[.7,-.71,0,.33,-.43,1,-1].map(f=>onRect(r,offset*f,h,-d));
+    return this.avoidColumns(r.level,eyes,target,info);
+  }
+  avoidColumns(levelId,eyes,target,focus){
+    const level=this.layout.byId.get(levelId);
+    const blocks=this.obstacles.get(levelId)||[];
+    let best=eyes[0],lowest=Infinity;
+    for(let i=0;i<eyes.length;i++){
+      const e=eyes[i],dx=target[0]-e[0],dz=target[2]-e[2];
+      const norm=dx*dx+dz*dz;
+      let penalty=i*.065;
+      for(const q of blocks){
+        const dot=(q.x-e[0])*dx+(q.z-e[2])*dz;
+        const u=clamp(dot/Math.max(.01,norm),0,1);
+        if(u>.916||e[1]+(target[1]-e[1])*u>level.y+q.height+.42)continue;
+        const d=Math.hypot(e[0]+u*dx-q.x,e[2]+u*dz-q.z);
+        penalty+=Math.max(0,1.984+q.r-d)*(2.33-1.6*u);
+      }
+      for(const f of level.features){
+        if(f===focus||!objects.has(f.kind)&&!slopes.has(f.kind))continue;
+        if(contains(f,e[0],e[2],.815))penalty+=8;
+        if(contains(f,e[0]+dx*.437,e[2]+dz*.437,.241))penalty+=4;
+      }
+      if(penalty<lowest){lowest=penalty;best=e}
+    }
+    return pose(best,target);
   }
   findTrain(target){
     const items=this.model.fleet.items;
@@ -97,14 +151,18 @@ export class Navigation {
       const size=this.widthFit(49,33);
       return pose([x+side*size*.62,y+size*.427,z-size*.71],[x-side*2.56,y+1.26,z+size*.401]);
     }
-    const distance=this.widthFit(7.6,6.48);
+    const distance=this.widthFit(7.6,6.96);
     const offset=Math.min(width*.68,4.866);
-    return pose([x+side*offset,y+1.956,z-distance*.826],[x,y+1.387,z+3.285]);
+    const eyes=[[.994,.82],[.866,.856],[.746,.922],[1.115,1.073],[.851,1.148]]
+      .map(([u,v])=>[x+side*offset*u,y+1.875,z-distance*v]);
+    return this.avoidColumns(t.level,eyes,[x,y+1.387,z+3.285]);
   }
   checkPose(f){
     const d=this.widthFit(f.w*1.38,Math.min(f.w*.823,11.97));
     const y=Math.min(f.y<0?2.387:3.974,2.38+d*.083);
-    return inRoom(f,[Math.min(5.415,f.w*.428),y,-f.d*.5-d*.82],[0,1.41,.039]);
+    const x=Math.min(5.415,f.w*.428);
+    const eyes=[.72,-.72,.237,-.237,0,.964,-.964].map(k=>onRect(f,x*k,y,-f.d*.5-d*.832));
+    return this.avoidColumns(f.level,eyes,onRect(f,0,1.41,.039),f);
   }
   cutView(level){
     const terminal=level.tracks.filter(t=>!t.through);
@@ -126,8 +184,9 @@ export class Navigation {
     const l=level;
     if(!l)return null;
     const result=l.halls.find(r=>r.style!=='sants-hotel'&&contains(r,x,z,.042))||
-      l.platforms.find(r=>contains(r,x,z,-.247));
+      l.aprons?.find(r=>contains(r,x,z,.31))||l.platforms.find(r=>contains(r,x,z,-.247));
     if(!result)return null;
+    if(this.obstacles.get(l.id)?.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.168))return null;
     if(l.features.some(f=>objects.has(f.kind)&&contains(f,x,z,.174)))return null;
     for(const f of l.features){
       if(f.kind!=='garden'||!contains(f,x,z))continue;
@@ -226,6 +285,19 @@ export class Navigation {
         level=layout.byId.get(hall.level);room=hall.name;
         next=this.hall(hall);roof=true;
         break;
+      case 'track':{
+        const track=typeof detail.track==='object'?detail.track:
+          layout.tracks.find(t=>t.n===String(detail.track));
+        if(!track)return false;
+        level=layout.byId.get(track.level);
+        room='Vía '+track.n+(track.projected?' · En proyecto':track.historical?' · Histórica':'');
+        const pl=platformNear(layout,track);
+        const side=pl&&pl.x<track.x?-1:1;
+        const z=track.through?pl?.z??(track.z0+track.z1)*.5:track.z0+8;
+        next=pose([track.x+side*8.46,level.y+8.891,z-18.944],[track.x,level.y+1.036,z+6.483]);
+        selection=track;
+        break;
+      }
       case 'security':{
         const check=level.features.find(f=>f.kind==='check')||layout.checkpoint;
         if(!check)return this.focus('hall',detail,instant);
@@ -286,10 +358,22 @@ export class Navigation {
   pick(x,y,twice){
     const {rig,layout,level,model}=this;
     const hit=rig.ground(x,y,level.y);
-    if(!hit)return;
+    const eye=rig.camera.position,ray=rig.ray(x,y);
     const radius=clamp(rig.pose.range*.011,.374,3.456);
-    const features=level.features.filter(f=>contains(f,hit.x,hit.z,radius));
-    const feature=features.sort((a,b)=>a.w*a.d-b.w*b.d)[0];
+    let nearby=hit?eye.distanceTo(hit)+.79:220,feature,train;
+    for(const f of level.features){
+      const d=volume(eye,ray,f,f.y,serviceHeight(f),Math.min(radius*.314,.31));
+      if(d<nearby){nearby=d;feature=f}
+    }
+    for(const t of model.fleet.items)if(t.group.visible&&t.level===level.id){
+      const box={x:t.x,z:t.group.position.z+t.stock.length*.5,w:t.stock.v.width,d:t.stock.length};
+      const d=volume(eye,ray,box,t.y,t.stock.v.height,.042);
+      if(d<nearby){nearby=d;train=t;feature=null}
+    }
+    if(!feature&&!train&&hit){
+      const features=level.features.filter(f=>contains(f,hit.x,hit.z,radius));
+      feature=features.sort((a,b)=>a.w*a.d-b.w*b.d)[0];
+    }
     if(feature){
       if(twice||rig.walk&&(isLift(feature)||slopes.has(feature.kind))&&feature.to) {
         if(feature.to&&layout.byId.has(feature.to))return this.focus(feature.to);
@@ -297,12 +381,11 @@ export class Navigation {
       }
       this.handlers.pick?.({feature,kind:'feature',x,y});return;
     }
-    const train=model.fleet.items.find(t=>t.group.visible&&Math.abs(t.x-hit.x)<1.583+radius&&
-      hit.z>=t.group.position.z-radius&&hit.z<=t.group.position.z+t.stock.length+radius);
     if(train){
       if(twice)return this.focus('train',{train});
       this.handlers.pick?.({train,kind:'train',x,y});return;
     }
+    if(!hit)return;
     const track=level.tracks.find(t=>contains(rectOfTrack(t),hit.x,hit.z,radius));
     if(track&&!twice){this.handlers.pick?.({track,kind:'track',x,y});return}
     const hall=level.halls.find(r=>contains(r,hit.x,hit.z));

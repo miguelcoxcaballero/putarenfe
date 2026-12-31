@@ -53,9 +53,9 @@ function truss(b,p,q,depth,color,web){
   b.beam(p,c,.071,.129,web);
 }
 
-function vault(b,w,d,h,clearance,classic=false,blue=false){
+function vault(b,w,d,h,clearance,classic=false,chamartin=false){
   const n=b.detailed?20:12;
-  const shade=classic?pine:blue?0x507080:0x89938f;
+  const shade=classic?pine:chamartin?0x994b37:0x89938f;
   const arch=(j,z,y=0)=>{
     const a=pi*j/n;
     return [w*.5*Math.cos(a),clearance+(h-clearance)*Math.sin(a)+y,z];
@@ -63,8 +63,13 @@ function vault(b,w,d,h,clearance,classic=false,blue=false){
   for(let i=0;i<n;i++){
     const a=arch(i,-d*.5),q=arch(i+1,-d*.5),c=arch(i+1,d*.5),p=arch(i,d*.5);
     const glazing=Math.abs(i+.5-n*.5)<n*(classic?.186:.097);
-    const coat=blue?0xaac0c9:classic?0xb7b6ac:0xd9d8d0;
-    b.panel([a,q,c,p],glazing?glass:coat,glazing?'skylight':'corrugated');
+    const coat=chamartin?0xd77555:classic?0xb7b6ac:0xd9d8d0;
+    b.panel([a,q,c,p],glazing?(chamartin?0xeee9dd:glass):coat,glazing?'skylight':'corrugated');
+    if(chamartin&&glazing){
+      centers(-d*.5,d*.5,4.7,(z)=>{
+        b.beam(arch(i,z,.065),arch(i+1,z,.065),.118,.182,0xe2dfd8,'paint');
+      });
+    }
     b.beam(a,p,.124,.193,shade);
     for(const z of [-d*.5,d*.5]){
       const p=arch(i,z),q=arch(i+1,z);
@@ -75,7 +80,7 @@ function vault(b,w,d,h,clearance,classic=false,blue=false){
   }
   const spacing=b.detailed?10.7:17.1;
   span(-d*.5,d*.5,spacing,(z,i)=>{
-    const tone=blue?0x578296:classic?0x3e5b55:0xc2cac9;
+    const tone=chamartin?0xe1dfd5:classic?0x3e5b55:0xc2cac9;
     for(let j=0;j<n;j++){
       const p=arch(j,z,-.661),q=arch(j+1,z,-.661);
       truss(b,p,q,.573,tone,shade);
@@ -96,14 +101,20 @@ export function archedCanopy(base,b,layout,r) {
   const {w,d,h,style}=r;
   const classic=['franca','abando','valencia-nord','historic'].includes(style);
   const chamartin=style==='chamartin';
-  const count=chamartin?Math.max(1,Math.round(w/14.43)):style==='franca'?2:Math.max(1,Math.round(w/46));
+  const count=chamartin?9:style==='franca'?2:Math.max(1,Math.round(w/46));
   const clear=chamartin?Math.max(h*.58,h-5.67):Math.max(5.39,h*.525);
   const axes=columnsFor(layout,r);
   paired(base,b,r,()=>{
-    centers(-w*.5,w*.5,w/count,(x,step)=>{
+    // Chamartín has four narrow red barrel vaults on each side of a
+    // wider central span. Keep the junctions aligned with the supports.
+    const cuts=[-w*.5];
+    for(let i=0;i<count;i++){
+      const step=chamartin?w*(i===4?20:15.5)/144:w/count;
+      const x=cuts.at(-1)+step*.5;
+      cuts.push(x+step*.5);
       b.at(x,0,0,0,()=>vault(b,step,d,h,clear,classic,chamartin));
-    });
-    const xs=axes.length?axes.map(o=>o.x):[-w*.485,w*.485];
+    }
+    const xs=chamartin?cuts:axes.length?axes.map(o=>o.x):[-w*.485,w*.485];
     for(const x of xs){
       centers(-d*.5,d*.5,chamartin?16.61:20.13,(z)=>{
         const j=pickPost(layout,r,x,z);
@@ -216,12 +227,14 @@ function arrivalsRoof(base,b,layout,r) {
   });
 }
 
-function flatSlab(base,b,layout,r){
+function flatSlab(base,b,layout,r,open=false){
   const {w,d,h}=r;
   const axes=columnsFor(layout,r);
   paired(base,b,r,()=>{
-    b.box(0,h-.246,0,w,.49,d,0xbcbab1,'paint');
-    b.floor(0,h+.016,0,w,d,0xf5f2e9,'concrete');
+    if(!open){
+      b.box(0,h-.246,0,w,.49,d,0xbcbab1,'paint');
+      b.floor(0,h+.016,0,w,d,0xf5f2e9,'concrete');
+    }
     for(const s of [-1,1]){
       b.box(s*w*.5,h-.331,0,.232,.731,d+.241,0x807e76,'steel');
       b.box(0,h-.314,s*d*.5,w+.179,.713,.232,0x85877f,'steel');
@@ -237,7 +250,13 @@ function flatSlab(base,b,layout,r){
       }
       centers(-d*.5,d*.5,13.54,(z)=>{
         const p=pickPost(layout,r,x,z);
-        if(p!==null)post(base,x,p,h-.548,'square');
+        if(p!==null){
+          post(base,x,p,h-.548,'square');
+          if(layout.style==='sants'){
+            base.box(x,1.815,p,.89,.26,.895,0x34616e,'paint');
+            base.box(x,.121,p,.897,.241,.91,0x3e4548,'steel');
+          }
+        }
       });
     }
     span(-d*.5,d*.5,6.1,z=>b.box(0,h-.655,z,w-.25,.338,.319,0xbdbaae,'paint'));
@@ -252,6 +271,15 @@ function flatSlab(base,b,layout,r){
       });
     }
   });
+}
+export function santsUndercroft(base,cover,layout,level){
+  if(level.id!=='N1'||layout.id!=='71801')return;
+  const hall=layout.halls.find(r=>r.style==='sants');
+  if(!hall)return;
+  // The actual slab is hallFloor on P0, with its vertical circulation
+  // cutouts. Its grid below connects both underground approach boxes.
+  flatSlab(base,cover,layout,{...hall,level:level.id,y:level.y,h:hall.y-level.y,
+    x:-8.5,w:144.5},true);
 }
 
 // Low steel platform awnings. The long ridge lights run above the paired

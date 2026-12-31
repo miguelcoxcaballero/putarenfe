@@ -1,11 +1,12 @@
 import * as T from './vendor/three.js';
 import {Batch} from './geometry.js';
 import {buildTable} from './urban.js';
+import {floorLighting} from './lightmap.js';
 import {platformsAndTracks} from './infrastructure.js';
 import {fittings} from './interiors.js';
 import {hallFloor,modernHall} from './structure.js';
 import {historicNave,historicPavilion,nordFacade} from './historic.js';
-import {buildRoof,archedCanopy} from './canopies.js';
+import {buildRoof,archedCanopy,santsUndercroft} from './canopies.js';
 import {Crowd} from './people.js';
 import {Fleet} from './fleet.js';
 
@@ -37,6 +38,7 @@ function levelObject(layout,level,look,options,traffic,extra){
   const services=new Batch(look,'Servicios · '+level.id);
   const {halls,roofs}=level;
   platformsAndTracks(rails,layout,level);
+  santsUndercroft(base,cover,layout,level);
   for(const [index,r] of halls.entries())room(base,cover,layout,r,index,options,extra);
   for(const r of roofs){
     if(variant(extra.specialRoof,base,cover,layout,r,options.minute))continue;
@@ -44,8 +46,9 @@ function levelObject(layout,level,look,options,traffic,extra){
   }
   fittings(services,layout,level,traffic,options.minute);
   const groups={base:base.finish(),cover:cover.finish(),rails:rails.finish(),services:services.finish()};
-  container.add(...Object.values(groups));
-  return {level,container,...groups};
+  const lighting=floorLighting(layout,level,look,groups);
+  container.add(...Object.values(groups),lighting.target);
+  return {level,container,...groups,lighting};
 }
 export function stationModel(layout,look,options,traffic,extra={}){
   const group=new T.Group();
@@ -67,11 +70,13 @@ export function stationModel(layout,look,options,traffic,extra={}){
     group,levels,fleet,crowd,table,
     get city(){return context},
     context(show){contextOn=show;if(context)context.visible=show},
+    daylight(amount){for(const row of levels)row.lighting.day(amount)},
     section(level,roof,walk=false){
       const cut=level&&!roof;
       for(const row of levels){
         row.container.visible=!cut||row.level.y<=level.y+.051;
         row.cover.visible=roof||walk;
+        row.lighting.cover?.(roof||walk);
       }
       fleet.visible(cut?level:null);
       crowd.level=cut?level:null;

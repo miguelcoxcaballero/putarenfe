@@ -4,6 +4,7 @@
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 export const rad = deg => deg * Math.PI / 180;
 export const deg = angle => angle * 180 / Math.PI;
+export const servesPassengers = track => track.passenger !== false && !track.projected && !track.historical;
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 export function seeded(seed = 'estación') {
@@ -130,7 +131,7 @@ export function simulateTraffic(layout, options) {
       destination:String(r.destination||r.dest||r.name||'Destino'),
       delay:finite(r.delay,0)})).sort((a,b)=>(a.dep+a.delay)-(b.dep+b.delay));
   const usedUntil = new Map();
-  const tracks = layout.tracks.filter(t=>t.passenger!==false).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true}));
+  const tracks = layout.tracks.filter(servesPassengers).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true}));
   for (let i=0;i<rows.length;i++){
     const r=rows[i];
     const local=/cercan|rodali|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);

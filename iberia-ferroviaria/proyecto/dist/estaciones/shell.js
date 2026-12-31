@@ -1,4 +1,4 @@
-import {esc,clock,localDate,featureLabels} from './layout.js';
+import {esc,clock,localDate,featureLabels,servesPassengers} from './layout.js';
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 
@@ -28,7 +28,7 @@ function uiText(value){return esc(String(value??'').replace(/\bRenfe\b/gi,'Opera
 function stationName(name) {
   return String(name||'Estación').replace(/^Madrid[- ]Puerta de Atocha(?:[- ]Almudena Grandes)?$/i,'Madrid · Puerta de Atocha')
     .replace(/^Madrid[- ]Chamartín(?:[- ]Clara Campoamor)?$/i,'Madrid · Chamartín')
-    .replace(/^(Barcelona|Sevilla|Málaga|València|Madrid|Zaragoza|Valladolid|Bilbao)[- ](.+)$/i,'$1 · $2');
+    .replace(/^(Barcelona|Sevilla|Málaga|València|Madrid|Zaragoza|Valladolid|Bilbao)[- ](?!·)(.+)$/i,'$1 · $2');
 }
 function modelLabel(model){
   const n=String(model||'').replace(/^[sr](?=\d)/i,'').replace(/(avlo|f|v)$/i,'');
@@ -67,7 +67,10 @@ export function createShell(root,route,studio,signal){
           </button>
           <div class="sibling-symbol" hidden>${icon('down',15)}</div>
         </div>
-        <div class="context" id="context" hidden>${icon('pin',14)}<span></span></div>
+        <button type="button" class="context" id="context" data-action="locations"
+          title="Explorar la estación" aria-label="Explorar la estación" aria-expanded="false" hidden>
+          ${icon('pin',14)}<span></span>${icon('down',13)}
+        </button>
         <div class="tools panel">
           <button type="button" class="time" data-action="${studio?'era':'trains'}" aria-label="${studio?'Cambiar librea':'Próximas salidas'}">
             <span class="kind" id="day"></span>
@@ -133,13 +136,14 @@ export function createShell(root,route,studio,signal){
     </div>`;
   const $=selector=>root.querySelector(selector);
   const el=id=>root.getElementById(id);
-  const canvas=el('space'),planCanvas=el('plan'),view=el('view'),drawer=el('drawer'),selection=el('selection');
+  let canvas=el('space');
+  const planCanvas=el('plan'),view=el('view'),drawer=el('drawer'),selection=el('selection');
   let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
   let light='auto',showCity=false;
   let resolveReady;
-  const ready=new Promise(resolve=>{resolveReady=resolve});
+  let ready=new Promise(resolve=>{resolveReady=resolve});
   const focus=(name,detail={})=>route('focus',{name,detail});
   const note=text=>{
     clearTimeout(noticeTimer);
@@ -178,10 +182,11 @@ export function createShell(root,route,studio,signal){
     return main.filter(key=>{
       if(studio)return !isPlan||['side','rear','whole'].includes(key);
       if(isPlan&&['walk','cut','facade'].includes(key))return false;
-      if(key==='facade')return layout.halls.some(h=>/atocha-historic|classic|valencia-nord|toledo|franca|campo-grande|oviedo/.test(h.style));
+      if(key==='facade')return layout.halls.some(h=>!['sants-hotel','slab'].includes(h.style));
       if(key==='security')return !!layout.checkpoint;
       if(key==='hall')return layout.halls.length>0;
-      if(key==='train'||key==='platforms')return layout.tracks.length>0;
+      if(key==='train')return layout.tracks.some(servesPassengers);
+      if(key==='platforms')return layout.tracks.length>0;
       if(key==='walk')return !!(layout.halls.length||layout.platforms.length);
       return true;
     });
@@ -209,7 +214,7 @@ export function createShell(root,route,studio,signal){
   function mark(){
     if(!state)return;
     for(const b of el('tabs').children){
-      const active=b.dataset.shot===state.mode;
+      const active=b.dataset.shot===(state.shot||state.mode);
       b.setAttribute('aria-pressed',String(active));
     }
     for(const b of root.querySelectorAll('[data-action="level"]'))
@@ -225,6 +230,7 @@ export function createShell(root,route,studio,signal){
     c.hidden=studio;
     c.querySelector('span').textContent=(state.level?.id&&state.mode!=='exterior'?
       state.level.id+'  ·  ':'')+(state.room||'Vista general');
+    c.title=c.querySelector('span').textContent+' · Explorar la estación';
   }
   function populate(data,other,config,departures){
     layout=data;siblings=other;options=config;rows=departures;
@@ -233,7 +239,19 @@ export function createShell(root,route,studio,signal){
   }
   function engine(name,viewer){
     engineKey=name;api=viewer;
+    if(!viewer)model=null;
     el('engine').textContent=names[name]||'3D';
+  }
+  function resetCanvas(){
+    dismiss();pick(null);
+    if(loaded)ready=new Promise(resolve=>{resolveReady=resolve});
+    loaded=false;
+    view.classList.add('loading');el('loader').hidden=false;
+    const fresh=canvas.cloneNode(false);
+    fresh.hidden=false;fresh.width=300;fresh.height=150;
+    canvas.replaceWith(fresh);canvas=fresh;
+    lastStatus='';
+    if(studio)rotate(false);
   }
   function mode(value,forced){
     isPlan=value;forcePlan=!!forced;
@@ -263,7 +281,7 @@ export function createShell(root,route,studio,signal){
   function status(s){
     state=s;
     if(!layout)return;
-    const key=[state.level?.id,state.mode,state.room,state.roof,state.walk,isPlan].join('|');
+    const key=[state.level?.id,state.mode,state.shot,state.room,state.roof,state.walk,isPlan].join('|');
     if(key!==lastStatus){mark();lastStatus=key}
     selection.hidden=true;selected=null;
   }
@@ -346,7 +364,7 @@ export function createShell(root,route,studio,signal){
     }
     const notes=Array.isArray(layout.notes)?layout.notes.join(' '):layout.notes;
     const sources=layout.sources.filter(s=>/^https?:\/\//.test(s.url||''));
-    const stats=[[layout.levels.length,'Plantas'],[layout.tracks.filter(t=>t.passenger!==false).length,'Vías de viajeros'],
+    const stats=[[layout.levels.length,'Plantas'],[layout.tracks.filter(servesPassengers).length,'Vías de viajeros'],
       [layout.platforms.length,'Andenes'],[layout.halls.length,'Espacios']];
     return header('Sobre la estación',tierNames[layout.tier]||'Cartografía')+
       `<div class="drawer-body"><h3>${esc(layout.name)}</h3>
@@ -373,15 +391,58 @@ export function createShell(root,route,studio,signal){
         stationName(s.name),'wide',`data-id="${esc(s.id)}" ${s.id===layout.id?'aria-pressed="true"':''}`)).join('')}
         ${btn('sources','Ver documentación','info','Documentación de la estación','wide light')}</div>`;
   }
+  function locations(){
+    const here=state?.level?.id;
+    const types={check:'security',gate:'security',ticket:'timetable',info:'info',
+      metro:'train',lift:'overview',escalator:'up',stairs:'up',garden:'daylight'};
+    const place=(r,index,kind)=>{
+      const label=r.name||featureLabels[r.kind]||'Espacio';
+      const mark=kind==='room'?'hall':types[r.kind]||'pin';
+      const suffix=r.to?' · '+r.to:'';
+      return btn('place',label+suffix,mark,label+suffix,'wide locate',
+        `data-kind="${kind}" data-index="${index}"`);
+    };
+    const levels=[...layout.levels].sort((a,b)=>a.id===here?-1:b.id===here?1:b.y-a.y);
+    const list=levels.map(l=>{
+      const rooms=l.halls.map(h=>place(h,layout.halls.indexOf(h),'room')).join('');
+      const names=new Set();
+      const features=l.features.filter(f=>{
+        const key=f.name+'|'+f.to;
+        if(names.has(key))return false;
+        names.add(key);return true;
+      }).map(f=>place(f,f.fid,'feature')).join('');
+      const tracks=l.tracks.map(t=>btn('place',
+        'Vía '+t.n+(t.projected?' en proyecto':t.historical?' histórica':''),'',String(t.n),
+        'rail-key'+(t.projected||t.historical?' inactive':''),
+        `data-kind="track" data-index="${layout.tracks.indexOf(t)}"`)).join('');
+      return `<details name="locations" ${l.id===here?'open':''}>
+        <summary><b>${esc(l.id)}</b><strong>${esc(l.name)}</strong>${icon('down',15)}</summary>
+        ${btn('level','Ver '+l.name,'cut','Ver planta','wide light',`data-id="${esc(l.id)}"`)}
+        ${tracks?'<h4>Vías</h4><div class="rail-keys">'+tracks+'</div>':''}
+        ${rooms?'<h4>Espacios</h4>'+rooms:''}${features?'<h4>Servicios</h4>'+features:''}
+      </details>`;
+    }).join('');
+    return header('Explorar la estación',stationName(layout.name))+
+      `<div class="drawer-body choices places">${list}</div>`;
+  }
   function illumination(){
     const modes=studio?[['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']]:
       [['auto','clock','Hora de la partida'],['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']];
+    const quality=options.quality||'auto';
+    const chosen=api?.detailed?'Alta':'Ligera';
+    const settings=[['low','Ligera'],['auto','Auto'],['high','Alta']];
     return header('Iluminación','Preferencias de vista')+
       `<div class="drawer-body choices">${modes.map(([key,symbol,label])=>btn('light',label,symbol,label,'wide',
         `data-id="${key}" aria-pressed="${key===light}"`)).join('')}
         ${api?.hasCity&&!studio?btn('city','Alternar volúmenes del entorno','city','Volúmenes urbanos','wide',
           `aria-pressed="${showCity}"`):''}
-        <p class="caption">Cambiar la iluminación no modifica el reloj de la partida.</p></div>`;
+        <p class="caption">La luz del visor no cambia la hora de la partida.</p>
+        <h4>Calidad gráfica</h4>
+        <div class="inline-actions quality">${settings.map(([key,label])=>btn('quality','Calidad '+label,'',label,'wide',
+          `data-id="${key}" aria-pressed="${key===quality}"`)).join('')}</div>
+        <p class="caption">${quality==='auto'?'Selección automática · '+chosen+'. ':''}
+        La calidad alta añade reflejos y sombras y requiere más potencia gráfica.</p>
+      </div>`;
   }
   function help(){
     const items=isPlan?[['Desplazarte','Arrastra el plano'],['Ampliar','Rueda, dos dedos o + y −'],
@@ -401,7 +462,7 @@ export function createShell(root,route,studio,signal){
       dismiss();previousFocus=root.activeElement;selection.hidden=true;
     }
     openPanel=panel;drawer.dataset.panel=panel;
-    drawer.innerHTML=({trains:schedule,sources:sourceSheet,'station-menu':stationSheet,lights:illumination,help})[panel]();
+    drawer.innerHTML=({trains:schedule,sources:sourceSheet,'station-menu':stationSheet,lights:illumination,locations,help})[panel]();
     drawer.hidden=false;view.classList.add('drawer-open');
     const control=$('[data-action="'+panel+'"][aria-expanded]');
     if(control)control.setAttribute('aria-expanded','true');
@@ -427,8 +488,9 @@ export function createShell(root,route,studio,signal){
       title=r.name;subtitle=r.level+' · '+Math.round(r.w)+' × '+Math.round(r.d)+' m';
       commands=btn('inspect','Encuadrar sala','eye','Acercar','wide');symbol='hall';
     }else if(k){
-      title='Vía '+k.n;subtitle=k.passenger===false?'Vía de paso':k.through?'Vía pasante':'Vía terminal';
-      commands=btn('trains','Consultar salidas','clock','Salidas','wide');symbol='platforms';
+      title='Vía '+k.n;subtitle=k.projected?'En proyecto':k.historical?'Trazado histórico':k.passenger===false?'Vía de paso':k.through?'Vía pasante':'Vía terminal';
+      if(servesPassengers(k))commands=btn('trains','Consultar salidas','clock','Salidas','wide');
+      symbol='platforms';
     }
     selection.innerHTML=`<div class="selection-title">${icon(symbol,22)}<div><strong>${esc(title)}</strong><small>${esc(subtitle)}</small></div>
       ${small('unpick','Cerrar selección','close')}</div><div class="inline-actions">${commands}</div>`;
@@ -439,9 +501,22 @@ export function createShell(root,route,studio,signal){
     if(a==='back')return route('close');
     if(a==='dismiss')return dismiss();
     if(a==='unpick')return pick(null);
-    if(['trains','lights','help','sources','station-menu'].includes(a))return toggle(a);
+    if(['trains','lights','help','sources','station-menu','locations'].includes(a))return toggle(a);
+    if(a==='place'){
+      const kind=b.dataset.kind;
+      const value=({room:layout.halls,feature:layout.features,track:layout.tracks})[kind]?.[Number(index)];
+      if(!value)return;
+      dismiss();focus(kind,{[kind]:value});
+      if(kind==='track'||kind==='feature'&&value.to)pick({[kind]:value,kind});
+      return;
+    }
     if(a==='light'){light=id;route('light',id);return toggle('lights',true)}
     if(a==='city'){showCity=!showCity;route('city',showCity);return toggle('lights',true)}
+    if(a==='quality'){
+      dismiss();
+      if((options.quality||'auto')!==id)route('quality',id);
+      return;
+    }
     if(a==='change-station'){
       if(layout.id!==id)route(a,id);dismiss();return;
     }
@@ -501,6 +576,7 @@ export function createShell(root,route,studio,signal){
       const key=shots[Number(e.code[5])-1];if(key){e.preventDefault();focus(key)}return;
     }
     if(e.code==='Home'){e.preventDefault();return focus('home')}
+    if(e.code==='KeyL'&&!studio){e.preventDefault();return toggle('locations')}
     if(e.key==='+'||e.key==='='||e.key==='-'){e.preventDefault();return route(e.key==='-'?'zoom-out':'zoom-in')}
     if(e.key==='?'){e.preventDefault();return toggle('help')}
     if(e.code==='KeyP'&&!forcePlan){e.preventDefault();return focus(isPlan?'3d':'plan')}
@@ -508,6 +584,6 @@ export function createShell(root,route,studio,signal){
   },signal);
   on(window,'keyup',e=>route('keyup',e.code),signal);
   function dispose(){clearTimeout(noticeTimer);resolveReady({disposed:true})}
-  return {canvas,planCanvas,ready,populate,engine,mode,status,update,pick,frame,rotate,
+  return {get canvas(){return canvas},planCanvas,get ready(){return ready},resetCanvas,populate,engine,mode,status,update,pick,frame,rotate,
     progress,loaded:loadedView,issue,dispose};
 }
