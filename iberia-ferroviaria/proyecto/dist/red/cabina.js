@@ -12,7 +12,7 @@ export const dock=[
   ['projects','Obras','hard-hat','projects project infra'],
   ['stations','Estaciones','landmark','stations place management'],
   ['fleet','Trenes','train-front','fleet model'],
-  ['schedules','Horarios','clock-3','schedules journey'],
+  ['schedules','Horarios','clock-3','schedules journey connections combination'],
   ['finances','Finanzas','chart-column','finances'],
   ['goals','Retos','trophy','goals guide boardroom campaign direction commissions assignment policies measure territory request-line platform annual achievements town']
 ];

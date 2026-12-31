@@ -9,6 +9,6 @@ export async function leer(nombre){
   return JSON.parse(nombre.endsWith('.bin')?gunzipSync(data):data);
 }
 export async function catalogo(){
-  const [feed,links,plans,rows,stats,cargo]=await Promise.all(['assets/renfe.json','red/atlas/trayectos.bin','estaciones/planos/index.json','red/atlas/nucleos.bin','red/atlas/estaciones.json','red/atlas/logistica.bin'].map(leer));
+  const [feed,links,plans,rows,stats,cargo]=await Promise.all(['red/atlas/calendario.bin','red/atlas/trayectos.bin','estaciones/planos/index.json','red/atlas/nucleos.bin','red/atlas/estaciones.json','red/atlas/logistica.bin'].map(leer));
   return new Catalogue(feed,links,plans,new Towns(rows),stats,cargo);
 }

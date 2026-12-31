@@ -264,3 +264,22 @@
   .album-deck{position:sticky;top:0;z-index:2;box-shadow:0 -16px 0 10px var(--surface),0 0 0 7px var(--surface)}
   .modal-body:has(.album){scroll-padding-top:245px}
 }
+.timetable-days{display:grid;gap:8px;min-width:0}
+.timetable-days>div{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.timetable-days>div:first-child .btn{width:36px;height:36px;padding:0;flex:none}
+.timetable-days>div:first-child .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.timetable-days select{flex:1;min-width:0;text-align:center;font-size:13px;font-weight:680;cursor:pointer}
+.timetable-days small{font-size:11.5px;color:var(--muted)}
+.timetable-days .ghost{font-size:11.5px;padding:1px 5px}
+.rail-option{width:100%;display:grid;gap:8px;cursor:pointer;padding:14px 0;text-align:left;line-height:1.28;font-variant-numeric:tabular-nums}
+.rail-option b{display:flex;align-items:center;gap:6px;color:var(--teal);font-size:16px}
+.rail-option small,.train-change small,.leg-card small{color:var(--muted);font-size:11.5px}
+.leg-badges{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:10.5px}
+.leg-badges i,.leg-card b{font-style:normal;color:var(--stage);background:color-mix(in srgb,var(--stage) 8%,transparent);font-weight:680;line-height:1.4;padding:4px 6px;border-radius:4px}
+.leg-card{display:grid;gap:3px;padding:12px 0 9px 10px;border-left:3px solid var(--stage)}
+.leg-card button{display:flex;align-items:center;gap:12px;text-align:left;min-height:36px;font-size:13px;border-radius:6px;padding:6px}
+.leg-card button:hover{background:#66869212}
+.leg-card time{font-weight:680;font-variant-numeric:tabular-nums}
+.leg-card small{margin-left:auto}
+.train-change{display:flex;align-items:center;gap:10px;border-block:1px dashed var(--line);padding:14px 8px;color:var(--muted);font-size:12px}
+.train-change div{flex:1;display:grid;gap:4px}

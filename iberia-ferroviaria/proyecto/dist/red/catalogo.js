@@ -30,7 +30,23 @@ export async function json(name,compressed=name.endsWith('.bin')){
 }
 export const stationId=code=>'st'+code;
 export const gtfsType=product=>/^(AVE|AVLO|AVANT)/.test(product)?2:product==='Intercity'?0:1;
-export const referenceDay=iso=>([2,0,0,0,0,0,1])[new Date(iso+'T12:00Z').getUTCDay()];
+export function referenceDay(iso,feed){
+  const exact=feed?.dates?.indexOf(iso)??-1;
+  if(exact>=0)return exact;
+  const weekday=new Date(iso+'T12:00Z').getUTCDay();
+  // En campañas sin horario de ese año, respetar el tipo de día del
+  // calendario navideño y el día de la semana en fechas ordinarias.
+  if(feed?.week&&['12-31','01-01','01-05','01-06'].includes(iso.slice(5))){
+    const index=feed.dates.findIndex(day=>day.slice(5)===iso.slice(5));
+    if(index>=0)return index;
+  }
+  return (feed?.week||[2,0,0,0,0,0,1])[weekday]??0;
+}
+export function unpackCalendar(feed){
+  if(feed.journeys)return feed;
+  const {templates,daily,...rest}=feed;
+  return {...rest,journeys:daily.map(rows=>rows.map(i=>templates[i]))};
+}
 export const linkKey=(a,b,k)=>((Math.min(a,b)*8192+Math.max(a,b))*4+k);
 export const addDays=(iso,n)=>new Date(Date.parse(iso+'T12:00Z')+n*86400000).toISOString().slice(0,10);
 export const daysBetween=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
@@ -78,11 +94,12 @@ function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src],catalo
 export class Catalogue {
   static async load(){
     const [feed,links,plans,towns,stats,cargo]=await Promise.all([
-      json('assets/renfe.json'),json('red/atlas/trayectos.bin'),
+      json('red/atlas/calendario.bin').catch(()=>json('assets/renfe.json')),json('red/atlas/trayectos.bin'),
       json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({})),json('red/atlas/logistica.bin').catch(()=>null)]);
     return new Catalogue(feed,links,plans,towns,stats,cargo);
   }
   constructor(feed,links,plans,towns,stats={},cargo=null){
+    feed=unpackCalendar(feed);
     this.stats=stats;
     this.towns=towns;this.feed=feed;this.plans=plans;this.places={};this.links=new Map();this.indexes={};this.byCode={};
     this.stations=[];this.cities=[];this.byCity={};this.byIndex=[];this.byPlan={};this.calls={};
@@ -240,7 +257,7 @@ export class Catalogue {
   segment(a,b,mode){return this.links.get(linkKey(a,b,mode))}
   day(day=0){
     let result=this.dayIndexes.get(day);
-    if(result)return result;
+    if(result){this.dayIndexes.delete(day);this.dayIndexes.set(day,result);return result}
     const byStop=Array.from(this.byIndex,()=>[]);
     const rows=this.feed.journeys[day].map(([product,number,local,calls],i)=>{
       const kind=gtfsType(product),id='gt'+day+'-'+i;
@@ -251,11 +268,12 @@ export class Catalogue {
     });
     for(const stop of byStop)stop.sort(([a,i],[b,j])=>rows[a].calls[i+2]-rows[b].calls[j+2]);
     result={byStop,rows,date:this.feed.dates[day]};
+    if(this.dayIndexes.size>=4)this.dayIndexes.delete(this.dayIndexes.keys().next().value);
     this.dayIndexes.set(day,result);return result;
   }
   journey(id){
-    const m=/^gt([0-2])-(\d+)$/.exec(id);
-    return m?this.day(+m[1]).rows[+m[2]]:null;
+    const m=/^gt(\d{1,3})-(\d{1,6})$/.exec(id);
+    return m&&+m[1]<this.feed.dates.length?this.day(+m[1]).rows[+m[2]]||null:null;
   }
   departures(id,day=0,{showArrivals=false,from=0,to=2000,limit=9000,destination=null,number='',scope=''}={}){
     const table=this.day(day),list=[];

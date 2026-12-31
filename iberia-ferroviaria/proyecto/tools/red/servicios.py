@@ -11,7 +11,7 @@ sys.path.insert(0,str(TOOLS))
 from build_timetable import encode_polyline,simplify,hav,length_km
 from import_renfe import read
 dist=TOOLS.parent/'dist'
-gh=json.loads((dist/'assets/renfe.json').read_text())
+gh=json.loads(gzip.decompress((dist/'red/atlas/calendario.bin').read_bytes()))
 src=Path(sys.argv[1])
 assert hashlib.sha256(src.read_bytes()).hexdigest()==gh['sources'][1]['sha256']
 destination=dist/'red/atlas/trayectos.bin'

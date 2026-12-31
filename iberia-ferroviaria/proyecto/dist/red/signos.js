@@ -346,11 +346,15 @@ export function focusRoutes(ctx,c,v,data,night,quick,hits){
   }
 }
 export function surveyPins(ctx,c,data,hits,space){
-  const pins=data.focus?.pins||[];
+  const pins=data.focus?.pins||[],dots=[];
   for(let i=0;i<pins.length;i++){
     const pin=pins[i],p=pin.point||coordinates(pin.node||pin);
     const [x,y]=c.screen(p);
     if(!c.onMap([x,y],22))continue;
+    if(data.focus?.compactPins){
+      if(dots.some(([a,b])=>(x-a)**2+(y-b)**2<32**2))continue;
+      dots.push([x,y]);
+    }
     const color=pin.color||amber;
     const label=pin.label??String(i+1);
     if(pin.soft){
@@ -365,7 +369,13 @@ export function surveyPins(ctx,c,data,hits,space){
       ctx.fillStyle=pin.fg||black;ctx.fillText(label,x,y-16.55);ctx.restore();
     }
     const y0=y-(pin.soft?0:14);
-    if(pin.name)flagLabel(ctx,x,y-(pin.soft?18:43),pin.name);
+    if(pin.name){
+      ctx.save();ctx.font='690 11px Inter, sans-serif';
+      const w=Math.ceil(ctx.measureText(pin.name).width)+14;
+      const r=labelPosition(space,c,x,y0,w,20,pin.soft?11:16,'top');
+      if(r)flagLabel(ctx,r[0]+w*.5,r[1]+10,pin.name);
+      ctx.restore();
+    }
     space?.register(x-14,y0-16,28,34,true);
     if(pin.action)hits.push({type:pin.action,id:pin.id,node:pin.node,x,y:y0,r:16});
   }

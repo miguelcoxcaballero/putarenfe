@@ -31,7 +31,7 @@ function publishedCalls(cat,id,day,minute,limit,showArrivals){
     const offset=period*1440;
     if(earliest-offset>=2000)continue;
     const iso=period?addDays(day,period):day;
-    const table=referenceDay(iso),reference=cat.feed.dates[table];
+    const table=referenceDay(iso,cat.feed),reference=cat.feed.dates[table];
     const calls=cat.departures(id,table,{showArrivals,from:Math.max(0,earliest-offset),limit:limit+28});
     for(const entry of calls){
       const {row,j}=entry;
@@ -145,7 +145,7 @@ export function board(cat,sim,station,day,minute,which='auto'){
   }
   const departures=publishedDepartures(cat,station,day,minute,62);
   const arrivals=publishedArrivals(cat,station,day,minute,62);
-  return {departures,arrivals,source:'scheduled',reference:cat.feed.dates[referenceDay(day)]};
+  return {departures,arrivals,source:'scheduled',reference:cat.feed.dates[referenceDay(day,cat.feed)]};
 }
 export function trainDuty(sim,id){
   const slot=sim.byNight?.get(id)||sim.byDuty.get(id);
@@ -185,7 +185,7 @@ const buildBuckets=(cat,d)=>{
 };
 export class Traffic{
   constructor(sim){
-    this.sim=sim;this.cat=sim.cat;this.tables={};this.active=new Map();this.version=-1;
+    this.sim=sim;this.cat=sim.cat;this.tables=new Map();this.active=new Map();this.version=-1;
   }
   unit(id,t=this.sim.s.minute,playback=false){
     if(!id)return null;
@@ -230,13 +230,16 @@ export class Traffic{
       }
     }
     if(reference||day!=null){
-      const d=day??referenceDay(s.date),date0=day==null?playerDay:cat.feed.dates[d];
-      const past=day??referenceDay(behind(playerDay));
+      const d=day??referenceDay(s.date,cat.feed),date0=day==null?playerDay:cat.feed.dates[d];
+      const past=day??referenceDay(behind(playerDay),cat.feed);
       const tables=[[d,t],...(t<300?[[past,t+1440]]:[])];
       const seen=new Set(),near=cam?.scale>2;
       for(const [which,clock] of tables){
-        this.tables[which]??=buildBuckets(cat,which);
-        const bucket=this.tables[which][Math.floor(clock/10)]||[];
+        if(!this.tables.has(which)){
+          if(this.tables.size>=4)this.tables.delete(this.tables.keys().next().value);
+          this.tables.set(which,buildBuckets(cat,which));
+        }
+        const bucket=this.tables.get(which)[Math.floor(clock/10)]||[];
         for(const row of bucket){
           if(row.id===select||clock<row.dep||clock>row.arr||units.length>=limit)continue;
           if(day==null&&!near&&row.local)continue;

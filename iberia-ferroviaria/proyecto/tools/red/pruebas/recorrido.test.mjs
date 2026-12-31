@@ -22,6 +22,7 @@ function check(a,r){
   assert.ok(Math.abs(r.paradas[0].pk)<1e-4);
   assert.ok(Math.abs(r.paradas.at(-1).pk-r.km)<1e-4);
   assert.equal(r.paradas.length,a.calls.length);
+  for(const stop of r.paradas)assert.equal(stop.plan,cat.plan(stop.id,g.s)?.id||null);
   assert.ok(distance(coordinates(cat.node(a.calls[0].id,sim.s)),r.puntos[0])<1.6);
   assert.ok(distance(coordinates(cat.node(a.calls.at(-1).id,sim.s)),r.puntos.at(-1))<1.6);
   assert.equal(r.puntos[0][3],0);

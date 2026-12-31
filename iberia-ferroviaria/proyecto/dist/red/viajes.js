@@ -9,7 +9,7 @@ import {template,chip} from './lineas.js';
 import {fromSchedule,STOCK,productName,rowProduct,colorFor} from './material.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile,csv} from './ui.js';
 
-const root=(g,id)=>({station:id||'mad',to:'',day:referenceDay(g.s.date),from:Math.max(0,Math.floor(g.s.minute/60)*60),number:'',scope:'',arrivals:false,limit:40,which:'real'});
+const root=(g,id)=>({station:id||'mad',to:'',day:referenceDay(g.s.date,g.cat.feed),from:Math.max(0,Math.floor(g.s.minute/60)*60),number:'',scope:'',arrivals:false,limit:40,which:'real'});
 const filters=[['','Todos los servicios'],['fast','Alta velocidad'],['ld','Larga y media distancia'],['local','Cercanías y vía estrecha']];
 const times=(g,q)=>{
   if(q.which==='own'){
@@ -55,14 +55,23 @@ function results(g){
     ${q.limit<rows.length?btn('later-slots','Mostrar más','chevron-down','','wide'):''}
   </div>`;
 }
+function calendar(g,q,table){
+  const {dates}=g.cat.feed,sorted=dates.slice().sort(),i=sorted.indexOf(table.date);
+  const on=referenceDay(g.s.date,g.cat.feed);
+  const go=(step,label)=>btn('time-day',label,'chevron-'+(step<0?'left':'right'),dates.indexOf(sorted[i+step]),'tiny',disabled(!sorted[i+step]));
+  const select=sorted.map(day=>[dates.indexOf(day),initial(date(day,'wd'))+' '+date(day)]);
+  return `<div class="timetable-days">
+    <div>${go(-1,'Anterior')}<select data-query="day" aria-label="Fecha del horario publicado">${options(select,q.day)}</select>${go(1,'Siguiente')}</div>
+    <div><small>${num(table.rows.length)} servicios · GTFS</small>${q.day===on?`<small>${table.date===g.s.date?'Fecha de la partida':'Día de referencia'}</small>`:btn('time-day','Volver al día de referencia','calendar-days',on,'tiny ghost')}</div>
+  </div>`;
+}
 function schedules(g,p){
   if(!g.schedule||p.id&&p.id!==g.schedule.last)g.schedule={...root(g,p.id),last:p.id};
   const q=g.schedule,real=q.which==='real',table=g.cat.day(q.day);
   const station=g.cat.node(q.station,g.s),to=g.cat.node(q.to,g.s);
   const content=`<div class="stack">
     ${tabs('time-source',[['real','Horarios reales'],['own','Mi red']],q.which)}
-    ${real?`<div>${tabs('time-day',g.cat.feed.dates.map((day,i)=>[i,initial(date(day,'wd'))+' '+date(day,'short')]),q.day)}
-      <small class="smallprint data-date">${num(table.rows.length)} servicios · ${date(table.date,'long')} · GTFS</small></div>`:''}
+    ${real?calendar(g,q,table):''}
     <div class="stack tight">
       ${searchStation(g,q.station,'time-from','Estación de consulta')}
       ${searchStation(g,q.to,'time-to',q.arrivals?'Filtrar por origen':'Filtrar por destino')}
@@ -72,6 +81,7 @@ function schedules(g,p){
       ${real?`<select aria-label="Tipo de servicio" data-query="scope">${options(filters,q.scope)}</select>`:''}
       ${tabs('time-side',[['depart','Salidas'],['arrive','Llegadas']],q.arrivals?'arrive':'depart')}
     </div>
+    ${real&&q.station&&q.to?btn('connect-search','Buscar viaje con enlaces','arrow-left-right','','soft wide'):''}
     <section id="gt-results">${station?results(g):blurb('Elige la estación de consulta.')}</section>
   </div>`;
   return {title:'Horarios',head:ib('time-info','Fuentes y días de referencia','info','','small'),cover:true,content,
@@ -98,6 +108,7 @@ export function input(g,el,value,finished){
   if(!el.dataset.query||!g.schedule)return;
   const key=el.dataset.query;
   if(!finished&&key!=='number')return true;
+  if(key==='day'){patch(g,{day:+value});return true}
   if(key==='from')value=Number.isFinite(readTime(value))?readTime(value):0;
   Object.assign(g.schedule,{[key]:value,limit:40});
   if(g.schedule.station)$('#gt-results').innerHTML=results(g);return true;
@@ -246,7 +257,7 @@ export const actions={
     }
     return visit(g,'',info.journey?m.freight?'cabina':'ventanilla':'home',info);
   },
-  'time-day':(g,id)=>patch(g,{day:+id}),
+  'time-day':(g,id)=>{if(g.cat.feed.dates[+id])patch(g,{day:+id})},
   'time-source':(g,id)=>patch(g,{which:id}),
   'time-side':(g,id)=>patch(g,{arrivals:id==='arrive'}),
   'time-from':(g,id)=>patch(g,{station:id}),
@@ -258,8 +269,12 @@ export const actions={
   'later-slots':g=>patch(g,{limit:g.schedule.limit+50}),
   'schedule-csv':g=>scheduleCSV(g),
   'time-info':g=>g.modal('sources-time','Horarios reales',`<div class="stack"><p>Se incluyen los horarios públicos de alta velocidad, larga y media distancia y Cercanías de España. Puedes ver cada recorrido, filtrar por destino, exportar la tabla y utilizar las paradas en una nueva línea.</p>
-    ${g.cat.feed.dates.map((day,i)=>pair(initial(date(day,'paper')),num(g.cat.day(i).rows.length)+' servicios')).join('')}
-    ${blurb('Los horarios corresponden a estas tres jornadas de referencia. Las animaciones siguen el horario previsto. Los modelos y las vías de salida son estimaciones, sin seguimiento en directo.')}
+    ${pair('Días publicados',num(g.cat.feed.dates.length))}
+    ${pair('Circulaciones',num(g.cat.feed.journeys.reduce((n,rows)=>n+rows.length,0)))}
+    ${pair('Estaciones',num(g.cat.feed.stations.length))}
+    ${g.cat.feed.sources.map(s=>pair(s.file||'GTFS',date(s.generated))).join('')}
+    ${blurb('Fuera de las fechas disponibles se usa el mismo día de la semana de referencia. Nochevieja, Año Nuevo y Reyes tienen horario especial. Los modelos, la posición y las vías de salida son estimaciones, sin seguimiento en directo.')}
+    <details><summary>Servicios por fecha</summary>${g.cat.feed.dates.slice().sort().map(day=>pair(initial(date(day,'paper')),num(g.cat.feed.journeys[g.cat.feed.dates.indexOf(day)].length))).join('')}</details>
     <a class="btn" href="https://data.renfe.com/" target="_blank" rel="noopener">Datos abiertos del operador ${icon('external-link',15)}</a></div>`),
   'play-trip':(g,id)=>playTrip(g,id),
   'follow':(g,id)=>track(g,id),

@@ -12,6 +12,7 @@ import {$,$$,web,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,optio
 import * as places from './paradas.js';
 import * as services from './lineas.js';
 import * as journeys from './viajes.js';
+import * as connections from './combinaciones.js';
 import * as rail from './proyectos.js';
 import * as design from './trazado.js';
 import * as company from './empresa.js';
@@ -21,7 +22,7 @@ import * as dispatch from './control.js';
 import * as council from './consejo.js';
 import * as audio from './sonido.js';
 
-const modules=[places,services,journeys,design,rail,company,press,audio,direction,council,dispatch];
+const modules=[places,services,journeys,connections,design,rail,company,press,audio,direction,council,dispatch];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;

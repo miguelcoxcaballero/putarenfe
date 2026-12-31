@@ -146,7 +146,11 @@ export async function itinerary(g,a,minute){
     pks.push(to);from=to;
   }
   normalizedProfile(puntos,designed);
-  const paradas=a.calls.map((c,i)=>({pk:a.own?c.km:pks[i],nombre:g.cat.name(c.id,g.s),id:c.id,visitable:!!g.cat.plan(c.id,g.s),arrival:c.arrival,dep:c.departure}));
+  const paradas=a.calls.map((c,i)=>{
+    const plan=g.cat.plan(c.id,g.s);
+    return {pk:a.own?c.km:pks[i],nombre:g.cat.name(c.id,g.s),id:c.id,visitable:!!plan,
+      plan:plan?.id||null,lon:plan?.lon,lat:plan?.lat,arrival:c.arrival,dep:c.departure};
+  });
   const current=tramos.find(q=>q.hasta>pk)||tramos.at(-1);
   return {km,pk,puntos,paradas,tramos,vias:current.vias,ancho:current.ancho,tension:current.tension};
 }

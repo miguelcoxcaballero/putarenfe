@@ -15,14 +15,14 @@ from build_timetable import encode_polyline,simplify,hav,length_km
 from catalog import CENTRE_CORRECTIONS
 DEST=TOOLS.parent/'dist/red/atlas'
 CACHE=Path(sys.argv[1])/'red'
-source=(TOOLS.parent/'dist/assets/renfe.json').read_bytes()
-gt=json.loads(source)
+source=(DEST/'calendario.bin').read_bytes()
+gt=json.loads(gzip.decompress(source))
 stations=gt['stations']
 for s in stations:
  if s[0] in CENTRE_CORRECTIONS:s[2:]=CENTRE_CORRECTIONS[s[0]][:2]
 # Conserve original order to keep calls in both schedules unmodified.
 pairs=collections.defaultdict(set)
-for day in gt['journeys']:
+for day in [gt['templates']]:
  for line,no,local,calls in day:
   if line=='BUS':continue
   kind=2 if line.startswith(('AVE','AVLO','AVANT')) else 0 if line=='Intercity' else 1
