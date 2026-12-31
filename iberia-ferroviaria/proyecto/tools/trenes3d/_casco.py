@@ -893,10 +893,10 @@ class Casco:
             opaca = np.array([True]+[not (rg.material or '').startswith('vidrio') and not rg.pieza
                                       for rg in regs],bool)[reg+1]
             interior = opaca & (zc<largo_cabina+.12) & (P[F][:,:,1].max(1)>1.38)
-            p = P[F[interior]][:,::-1].copy()
-            p[:,:,0] *= .964
-            p[:,:,1] = 2.45 + (p[:,:,1]-2.45)*.956
-            p[:,:,2] += .041
+            # Hacia dentro por la normal: encogerlo hacia un punto lo sacaba
+            # por encima del capó en los morros bajos (112, 130, 730).
+            p = (P[F[interior]] - N[interior]*.045)[:,::-1]
+            p[:,:,0] = np.maximum(p[:,:,0], 0.)
             suelta(p,-N[interior][:,::-1], 'tapizado:equipo', interior=True)
         for i in range(-1, len(regs)):
             m = reg == i
