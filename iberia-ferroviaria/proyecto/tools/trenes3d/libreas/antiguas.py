@@ -479,6 +479,14 @@ def _testero_plano(L, v, C, zq):
     L.dibuja(rect(-1, y0, zb, y1), C['antifaz'])
     L.dibuja(rect(-1, y0 - .075, zb, y0), C['mascara'])
     L.dibuja(rect(-1, 0, zb, v.a('y_bajos', v.yf - .22) + .10), C['faldon'])
+    if v.a('cuna'):
+        # 446: el rojo del techo baja por delante de la ventanilla y una cuña
+        # oscura la envuelve y se afila hacia atrás, bajo la cornisa.
+        z1, z2 = v.a('cuna')
+        L.dibuja(tray(('M', zb, y1), ('L', z2 + .22, y1 + .10), ('L', z2 + .62, 9), ('L', -1, 9), ('L', -1, y1), ('Z',)), C['mascara'])
+        L.dibuja(rect(zb, y0 - .075, z1 - .02, y1 + .11), C['mascara'])
+        L.dibuja(tray(('M', z1 + .06, y1 + .10), ('L', z2, y1 + .10), ('L', z1 + .93, y0 - .075),
+                      ('L', z1 - .28, y0 - .075), ('L', z1 - .02, y0 + .24), ('Z',)), C['antifaz'])
     v._anillo = (.1, zb)
 
 
@@ -500,9 +508,10 @@ def cercanias_rotular(L, v, C):
         if pc and pc['z0'] - .5 < z < pc['z1'] + .5:
             z = max(.95, pc['z0'] - .50)
         y, al = v.yf + .92, .19
+        y = v.a('y_rotulo', y)
         if es_plano(v):                                 # bajo la ventanilla de la cabina
-            z, y, al = v._anillo[1] / 2 + .04, _luna(v)[0] - .36, .15
-        L.rotulo(R.ten_fe(), z, v.a('y_rotulo', y), al, C['texto'])
+            z, y, al = v._anillo[1] + .64, _luna(v)[0] - .38, .15
+        L.rotulo(R.ten_fe(), z, y, al, C['texto'])
         zz, yy = v._pano
         L.rotulo(R.emblema_cercanias(), zz, yy, .30, '#FFFFFF')
     y = min(v.yv1 + .24, v.yt - .28)
@@ -522,6 +531,10 @@ def cercanias_frente(F, v, C):
     yb = v.a('y_anillo', v.yf + .42)
     y0, y1 = yb + .42, v.yt + .02
     m, h = (y0 + y1) / 2, (y1 - y0) / 2
+    if v.a('capota'):                                       # el aro baja en arco sobre la tapa del enganche
+        a, b = v.a('capota'), yb - .01
+        F.dibuja(tray(('M', -1.5, y1), ('L', -1.5, b), ('L', -1.12 * s, b), ('C', -.86 * s, a + .16, -.42 * s, a, 0, a),
+                      ('C', .42 * s, a, .86 * s, a + .16, 1.12 * s, b), ('L', 1.5, b), ('L', 1.5, y1), ('Z',)), C['mascara'])
     F.dibuja(tray(('M', -.92 * s, m + h * .62), ('C', -.80 * s, y1 + .02, .80 * s, y1 + .02, .92 * s, m + h * .62),
                   ('C', 1.14 * s, m - h * .05, .78 * s, y0, 0, y0), ('C', -.78 * s, y0, -1.14 * s, m - h * .05, -.92 * s, m + h * .62), ('Z',)),
              C['antifaz'])
@@ -838,7 +851,7 @@ def frente_rotular(F, v, familia, C):
                 F.rotulo(R.texto('M', 'barlow-condensed-700-normal'), .74, y1 + .16, .15, '#F2C230')
             return
         yb = v.a('y_anillo', v.yf + .42)
-        F.rotulo(R.emblema_cercanias(), 0, yb + .20, .24, '#FFFFFF')
+        F.rotulo(R.emblema_cercanias(), 0, v.a('y_emblema', yb + .20), .24, '#FFFFFF')
         F.rotulo(R.ten_fe(), 0, v.a('y_frente', yb - .24), .20, C['texto'])
     elif familia == 'rodalies':
         y = (_luna(v)[0] - .30) if es_plano(v) else v.yf + .60

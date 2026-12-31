@@ -95,6 +95,19 @@ const dailyLease=m=>Math.max(300,m.price*1e6*.00061);
 export const leaseMonthly=(model,qty)=>dailyLease(model)*qty*30.44/1e6;
 // Cada tren alquilado de más se contrata con tres mensualidades de entrada.
 export const leaseEntry=(r,old)=>3*leaseMonthly(STOCK[r.model],Math.max(0,r.rented-(old?.model===r.model?old.rented:0)));
+// Las líneas que pasan por el mismo tramo se reparten la vía. Se cuentan los
+// trenes por hora y sentido, y a partir de TRACK_EASY cada uno resta puntualidad.
+export const TRACK_EASY=12,TRACK_LIMIT=24;
+const hourly=l=>{const d=departuresOf(l);return d.length?d.length/(1+(d.at(-1)-d[0])/60):0};
+function trackLoad(list){
+  const load=new Map();
+  for(const l of list){
+    if(l.paused||l.blocked||!l.plan?.ok)continue;
+    const n=hourly(l);for(const z of l.plan.segments)load.set(z.edge.id,(load.get(z.edge.id)||0)+n);
+  }
+  return load;
+}
+const crowding=(l,load)=>Math.round(Math.max(0,...l.plan.segments.map(z=>load.get(z.edge.id)||0)));
 function simulateLoad(r,s,byOd){
   const {plan:p,model:id,market,activeFleet}=r,m=STOCK[id];
   const trips=departuresOf(r).length+departuresOf(r,true).length;
@@ -115,7 +128,7 @@ function simulateLoad(r,s,byOd){
   }
   let passengers=0,income=0,passengerKm=0,maxLoad=0;
   const condition=s.fleet[id]?.condition||94;
-  const regularity=clamp(.988-(100-condition)*.00136-Math.max(0,trips-18)*.0014-p.km*.000043-(p.changes*.012)+(s.effects?.puntualidad||0)/100,.54,.997);
+  const regularity=clamp(.988-(100-condition)*.00136-Math.max(0,trips-18)*.0014-p.km*.000043-(p.changes*.012)-Math.max(0,(r.crowd||0)-TRACK_EASY)*.008+(s.effects?.puntualidad||0)/100,.54,.997);
   const demandFactor=clamp(regularity+.011,.74,1);
   const used=new Float64Array(loads.length);
   for(const pair of market){
@@ -190,10 +203,10 @@ export function operatingPlan(cat,net,s){
     byId.set(l.id,l);list.push(l);
   }
   s.hubs=hubs;
-  const byOd=indexLoad(list),totals={},index=connectionIndex(list,cat,s);
+  const byOd=indexLoad(list),totals={},index=connectionIndex(list,cat,s),tracks=trackLoad(list);
   for(const l of list){
     if(!l.plan.ok)continue;
-    l.coordination=connectionsFor(l,index);
+    l.coordination=connectionsFor(l,index);l.crowd=crowding(l,tracks);
     l.stats=simulateLoad(l,s,byOd);
     if(l.paused||l.blocked)continue;
     for(let i=0;i<l.plan.stops.length;i++){
@@ -212,9 +225,9 @@ export function previewService(line,cat,net,s,operating){
   const free={...operating.free};
   if(old&&!old.paused&&old.plan.ok&&!old.blocked)free[old.model]+=old.need-old.rented;
   const r=prepareService(line,cat,net,s,free);
-  const byOd=indexLoad([...operating.list.filter(l=>l.id!==r.id&&!l.blocked),r]);
+  const others=[...operating.list.filter(l=>l.id!==r.id&&!l.blocked),r],byOd=indexLoad(others);
   if(r.plan.ok){
-    r.coordination=connectionsFor(r,operating.index);
+    r.coordination=connectionsFor(r,operating.index);r.crowd=crowding(r,trackLoad(others));
     r.stats=simulateLoad(r,s,byOd);
   }
   return r;

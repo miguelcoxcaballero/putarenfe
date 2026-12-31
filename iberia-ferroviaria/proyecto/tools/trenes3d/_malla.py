@@ -108,15 +108,16 @@ def suavizar(P, F, angulo=35.):
 
 class Trozo:
     """Un lote de triángulos con el mismo material."""
-    __slots__ = ('P', 'N', 'F', 'mat', 'uv', 'interior', 'tinte', 'sin_ao')
+    __slots__ = ('P', 'N', 'F', 'mat', 'uv', 'interior', 'tinte', 'sin_ao', 'calca')
 
-    def __init__(self, P, N, F, mat, uv=None, interior=False, tinte=None, sin_ao=False):
+    def __init__(self, P, N, F, mat, uv=None, interior=False, tinte=None, sin_ao=False, calca=False):
         self.P, self.N, self.F = np.asarray(P, float), np.asarray(N, float), np.asarray(F, int)
         self.mat, self.uv, self.interior, self.tinte, self.sin_ao = mat, uv, interior, tinte, sin_ao
+        self.calca = calca        # vinilo pegado a la chapa: ni le hace sombra ni la oculta
 
     def copia(self):
         return Trozo(self.P.copy(), self.N.copy(), self.F.copy(), self.mat,
-                     None if self.uv is None else self.uv.copy(), self.interior, self.tinte, self.sin_ao)
+                     None if self.uv is None else self.uv.copy(), self.interior, self.tinte, self.sin_ao, self.calca)
 
 
 class Malla:

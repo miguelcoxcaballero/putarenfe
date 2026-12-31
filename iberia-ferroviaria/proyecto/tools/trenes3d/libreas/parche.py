@@ -44,5 +44,5 @@ def capo(v, y, ancho=.9, alto=None, x=0.0, fuera=.005, nx=16, ny=8):
     cara = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
     if (cara * N[F[:, 0]]).sum() < 0:
         F = F[:, ::-1]
-    v.malla.poner(P, F, 'carroceria', N=N, uv=U)
+    v.malla.poner(P, F, 'carroceria', N=N, uv=U, calca=True)
     return v

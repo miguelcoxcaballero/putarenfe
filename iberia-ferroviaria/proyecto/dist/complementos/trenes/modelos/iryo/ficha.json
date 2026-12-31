@@ -570,8 +570,8 @@
    },
    "plazas": 53,
    "triangulos": {
-    "cerca": 86261,
-    "medio": 3383,
+    "cerca": 87209,
+    "medio": 3399,
     "lejano": 399
    }
   },
@@ -1047,8 +1047,8 @@
    ],
    "plazas": 66,
    "triangulos": {
-    "cerca": 79629,
-    "medio": 2474,
+    "cerca": 80577,
+    "medio": 2490,
     "lejano": 172
    }
   },
@@ -1524,8 +1524,8 @@
    ],
    "plazas": 66,
    "triangulos": {
-    "cerca": 75918,
-    "medio": 2218,
+    "cerca": 76866,
+    "medio": 2234,
     "lejano": 148
    }
   },
@@ -2002,8 +2002,8 @@
    ],
    "plazas": 0,
    "triangulos": {
-    "cerca": 36246,
-    "medio": 2190,
+    "cerca": 37194,
+    "medio": 2206,
     "lejano": 148
    }
   },
@@ -2480,8 +2480,8 @@
    ],
    "plazas": 49,
    "triangulos": {
-    "cerca": 65446,
-    "medio": 2218,
+    "cerca": 66394,
+    "medio": 2234,
     "lejano": 148
    }
   }

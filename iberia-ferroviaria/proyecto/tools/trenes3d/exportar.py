@@ -18,7 +18,7 @@ import json
 import os
 import struct
 import numpy as np
-from _malla import CLASES, MATERIALES, srgb, a_lineal, rot_y, _unit
+from _malla import CLASES, MATERIALES, srgb, a_lineal, rot_x, rot_y, _unit
 import atlas as _atlas
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -73,9 +73,11 @@ def oclusion(P, N, trazador, rayos=72, alcance=2.6, separa=.004, lote=400000):
 
 
 def _tri(malla, M=None):
-    """Triángulos opacos de una malla (los vidrios no ocluyen)."""
+    """Triángulos opacos de una malla (los vidrios y las calcas no ocluyen)."""
     r = []
     for t in malla.trozos:
+        if t.calca:
+            continue
         if MATERIALES[t.mat.split(':')[0]][0] in ('vidrio', 'vidrio_claro'):
             continue
         P = t.P if M is None else t.P @ M[:3, :3].T + M[:3, 3]
@@ -89,6 +91,16 @@ def matriz(i):
     M[:3, :3] = rot_y(i.get('giro', 0))
     M[:3, 3] = i.get('x', 0), i.get('y', 0), i.get('z', 0)
     return M
+
+
+def vueltas(i, n):
+    """Giros en que se ve la instancia: una rueda enseña toda la llanta al rodar."""
+    r = []
+    for a in np.arange(n if 'radio' in i else 1) * 360 / n:
+        G = np.eye(4)
+        G[:3, :3] = rot_x(a)
+        r.append(G)
+    return r
 
 
 def piezas_de(i):
@@ -115,11 +127,13 @@ def matrices(i, f=0.):
     return r
 
 
-def podar(vehiculos, piezas, rayos=48, avisa=print):
+def podar(vehiculos, piezas, rayos=48, avisa=print, solo=None):
     """Quita los triángulos que no se ven desde ningún punto de fuera: caras
     interiores de cajones, tapas tapadas, bajos contra la caja… Un triángulo se
     queda si algún rayo lanzado desde él sale al aire libre. Los vidrios y las
-    partes móviles no estorban al rayo (la puerta se abre) ni se podan."""
+    partes móviles no estorban al rayo (la puerta se abre) ni se podan. Las
+    ruedas se miran en dieciséis posiciones de la vuelta. `solo`: nombres de las
+    piezas que se podan; el resto solo hace sombra."""
     def ve(tr, P, N, F):
         T = P[F]
         n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
@@ -145,13 +159,15 @@ def podar(vehiculos, piezas, rayos=48, avisa=print):
     for vid, v in vehiculos.items():
         # La carga desaparece al descargar. Los contenedores no pueden
         # ocultar la plataforma durante el cálculo de caras visibles.
-        fijas = [(n, M) for i in v['instancias'] if not any(k in i for k in ('movil','partes','cupo'))
+        fijas = [(n, M, vueltas(i, 16)) for i in v['instancias'] if not any(k in i for k in ('movil','partes','cupo'))
                  for n, M in matrices(i)]
-        lotes = [_tri(v['malla'])] + [_tri(piezas[n], M) for n, M in fijas]
+        lotes = [_tri(v['malla'])] + [_tri(piezas[n], M) for n, M, _ in fijas]
         s = np.array([[-300, -.2, -300], [-300, -.2, 300], [300, -.2, 300], [300, -.2, -300]], float)
         lotes += [s[[0, 1, 2]][None], s[[0, 2, 3]][None]]
         tr = Trazador(np.concatenate(lotes))
-        for clave, malla, M in [(None, v['malla'], None)] + [(n, piezas[n], M) for n, M in fijas]:
+        for clave, malla, M in [(None, v['malla'], None)] + [(n, piezas[n], M @ G) for n, M, giros in fijas for G in giros]:
+            if solo and clave not in solo:
+                continue
             for j, t in enumerate(malla.trozos):
                 P = t.P if M is None else t.P @ M[:3, :3].T + M[:3, 3]
                 # En un vestíbulo el punto de vista puede estar dentro de
@@ -173,7 +189,7 @@ def podar(vehiculos, piezas, rayos=48, avisa=print):
         avisa('   poda: %d → %d triángulos' % (antes, despues))
 
 
-def hornear(vehiculos, piezas, rayos=72, vecinos=True):
+def hornear(vehiculos, piezas, rayos=72, vecinos=True, solo=None):
     """Calcula t.ao en cada trozo de vehículos y piezas."""
     hechas = set()
     suelo = np.array([[-6, -.2, -8], [-6, -.2, 40], [6, -.2, 40], [6, -.2, -8]], float)
@@ -205,12 +221,19 @@ def hornear(vehiculos, piezas, rayos=72, vecinos=True):
                         t_ao = oclusion(P, N, tr, rayos)
                         t_ao = .10 + .90 * np.clip(t_ao * 1.06, 0, 1) ** 1.25
                 setattr(t, 'tinte', dict(ao=t_ao, tinte=t.tinte.get('tinte') if isinstance(t.tinte, dict) else t.tinte))
-        pon(v['malla'])
+        if not solo:
+            pon(v['malla'])
         for i in v['instancias']:
             for n, M in matrices(i, .6):
-                if n not in hechas:
+                if n not in hechas and (not solo or n in solo):
                     hechas.add(n)
-                    pon(piezas[n], M)
+                    giros = vueltas(i, 8)             # la sombra del bogie no da vueltas con la rueda
+                    luz = 0
+                    for G in giros:
+                        pon(piezas[n], M @ G)
+                        luz = luz + np.concatenate([t.tinte['ao'] for t in piezas[n].trozos]) / len(giros)
+                    for t, ao in zip(piezas[n].trozos, np.split(luz, np.cumsum([len(t.P) for t in piezas[n].trozos])[:-1])):
+                        t.tinte['ao'] = ao
     for n, p in piezas.items():
         if n not in hechas:
             for t in p.trozos:

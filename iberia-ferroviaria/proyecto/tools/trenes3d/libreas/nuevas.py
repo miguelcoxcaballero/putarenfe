@@ -721,6 +721,7 @@ def cercanias_fondo(L, v, C):
 def _pictos_puerta(L, v, C):
     """Marca roja en lo alto de cada hoja y bicicleta en la puerta de su espacio."""
     ps = [p for p in v.de_lado(v.puertas, L.lado) if not (v.cabina and p['z1'] < v.zc + 1.3)]
+    chapa, L.chapa = L.chapa, None                         # van en la hoja a propósito
     for p in ps:
         n = 2 if p['ancho'] > 1.12 else 1
         for i in range(n):
@@ -732,6 +733,7 @@ def _pictos_puerta(L, v, C):
         d = -1 if L.izq else 1                             # la hoja de la izquierda, según se mira
         L.rotulo({'p': P.bici(), 'ref': 100.0, 'caja': (-50, -50, 50, 50)},
                  p['z'] + d * (p['ancho'] - h) / 2, p['y0'] + .42, h * 1.05, C['caja'])
+    L.chapa = chapa
 
 
 def _arco_frontal(L, v, C):

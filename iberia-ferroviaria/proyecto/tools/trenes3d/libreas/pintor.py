@@ -129,7 +129,9 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
                 for r in v.a('rejillas') or []:
                     if r.get('lados', 'ambos') in ('ambos', lado):
                         detalles.rejilla(L, r['z0'], r['z1'], r['y0'], r['y1'], vertical=r.get('vertical', False))
+            L.chapa = (posiciones or {}).get((v.id, lado, 'chapa'))
             rotular(L, v, C)
+            L.chapa = None
             if detalle:
                 detalles.inscripciones(L, v, C, _num(serie), unidad, epoca, v.a('operador') or (
                     {'iryo': 'ES-IRYO', 'ouigo': 'FR-OUIGO'}.get(familia, 'ES-TENFE')), familia)
@@ -165,7 +167,9 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
                 mod.frente_fondo(F, v, familia, C)
             if hasattr(mod, 'capo'):
                 _capo(None, F, v, mod.capo(v, familia, C))
+            F.chapa = v.chapa['frente']
             mod.frente_rotular(F, v, familia, C)
+            F.chapa = None
             if v.a('extra_frente'):
                 v.a('extra_frente')(F, v, C)
             pon(rc, detalles.suciedad_frente(F.matriz(), v, suciedad))
@@ -258,7 +262,7 @@ def _capo(T, F, v, lista):
     total = sum(q[2] for q in lista) * 1.15
     ancho = max((q[0]['caja'][2] - q[0]['caja'][0]) * q[2] / q[0]['ref'] for q in lista)
 
-    def cabe(z):
+    def cabe(z, minimo=.985):
         """¿Hay chapa de TECHO o de FRENTE bajo el rótulo puesto en z?"""
         a = math.radians(max(0, ang(z)))
         r = False
@@ -273,7 +277,7 @@ def _capo(T, F, v, lista):
             else:
                 y, h = v.silueta(z), total * .5 * math.sin(a) + .02
                 b = m[max(0, int((4.30 - y - h) * e)):int((4.30 - y + h) * e) + 1, i0:i1]
-            r = r or (b.size > 0 and b.mean() > .985)
+            r = r or (b.size > 0 and b.mean() > minimo)
         return r
 
     zs = [z / 50 for z in range(8, max(9, int((fin + .3) * 50)))]
@@ -282,6 +286,8 @@ def _capo(T, F, v, lista):
     else:
         libre = [z for z in zs if ang(z) < 33 and z < fin]
     z0 = lista[0][1]
+    if z0 is not None and any(m is not None for m in v.chapa.values()) and not cabe(z0, .85):
+        z0 = None                                        # el sitio pedido saldría partido
     if z0 is None:
         if not libre:
             return False

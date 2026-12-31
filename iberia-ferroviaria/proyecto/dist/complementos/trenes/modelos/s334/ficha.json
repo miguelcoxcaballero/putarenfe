@@ -526,8 +526,8 @@
     "giro": -19.0
    },
    "triangulos": {
-    "cerca": 71002,
-    "medio": 7644,
+    "cerca": 71522,
+    "medio": 7676,
     "lejano": 652
    }
   },
@@ -928,7 +928,7 @@
     ]
    ],
    "triangulos": {
-    "cerca": 20583,
+    "cerca": 21217,
     "medio": 2582,
     "lejano": 140
    }
@@ -1372,7 +1372,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 34745,
+    "cerca": 35062,
     "medio": 930,
     "lejano": 128
    }
@@ -1817,7 +1817,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 28594,
+    "cerca": 28911,
     "medio": 930,
     "lejano": 128
    }
@@ -2262,7 +2262,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 16919,
+    "cerca": 17236,
     "medio": 900,
     "lejano": 128
    }

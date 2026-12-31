@@ -410,7 +410,7 @@ El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los p
 
 | Caja | L × A × H | Ø rueda | Bogie × empate | Puerta × ancho | Huecos | Morro |
 | --- | --- | --- | --- | --- | --- | --- |
-| cabeza | 25,476 × 2,94 × 3,916 | 0,894 | 3,558 × 2,531 · 22,534 × 2,531 | 5,657 × 1,3 · 13,349 × 1,3 · 21,239 × 1,3 | 10 | 2,273 |
+| cabeza | 25,476 × 2,94 × 3,916 | 0,894 | 3,558 × 2,531 · 22,534 × 2,531 | 5,657 × 1,3 · 13,349 × 1,3 · 21,239 × 1,3 | 10 | 2,473 |
 | remolque | 24,041 × 2,94 × 3,916 | 0,894 | 2,943 × 2,531 · 21,099 × 2,531 | 4,257 × 1,3 · 12,021 × 1,3 · 19,784 × 1,3 | 8 | — |
 
 | Cota contrastada | Referencia | Modelo | Diferencia | Fuente |

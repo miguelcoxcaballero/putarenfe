@@ -11,8 +11,14 @@ ALSTOM2='https://www.alstom.com/es/press-releases-news/2024/4/el-ministro-de-tra
 
 
 def morro_plano(tipo):
-    # Las 446 y 450 comparten el plano rehundido de las lunas. El parabrisas
-    # de la 440 reformada se acerca más a la vertical.
+    # El parabrisas de la 440 reformada se acerca más a la vertical. La 446
+    # tiene el frente tendido: el punto más adelantado queda sobre los topes.
+    if tipo=='s446':
+        return MorroPlano(2.473,
+            perfil=[(.542,.205),(.871,.052),(1.19,0.),(1.376,.021),(2.05,.171),
+                    (2.6,.311),(3.15,.459),(3.72,.622),(3.916,.754)],
+            vuelta=[(0,0),(.715,.017),(1.186,.042),(1.351,.088),(1.462,.211)],
+            arista=[(.545,.145),(1.192,.134),(1.961,.11),(3.539,.131),(3.916,.227)])
     doble=tipo=='s450'
     a=1.36 if doble else .83 if tipo=='s440' else 1.
     h=4.293 if doble else 3.916
@@ -63,7 +69,7 @@ def cabina_plana(v):
                 v.limpia((.33,y0-.066),(.115,y0+.359),
                     ((.096,y0+.069),(.284,y1-.086)),72,lado=lado)
     indicador(v,3.443 if d else 3.259 if r else 3.24,1.151 if d else 1.053,.176 if d else .145)
-    z=.922 if d else .672 if r else .746
+    z=.922 if d else .672 if r else .889
     banda_lateral(v,[(z,2.088,.038),(z+.773,2.088,.044),
                       (z+.791,3.096,.037),(z+.144,3.096,.044)])
     if v.cerca:
@@ -437,7 +443,8 @@ def definir(id_):
     def ajustes(familia,epoca):
         y0,y1=(2.218,3.247) if d else (2.125,3.132) if r else (2.276,3.207) if n else (2.098,3.079)
         op=dict(frontal='redondo' if n else 'plano',y_luna0=y0,y_luna1=y1,
-                y_anillo=1.963,z_anillo=2.733 if n else .721 if d else .496,
+                y_anillo=1.963,z_anillo=2.733 if n else .721 if d else .496 if r else .62,
+                cuna=(.889,2.66) if not (n or d or r) else None,
                 y_frente=1.856 if d else 1.661 if r else 1.816 if n else 1.727,
                 z_rotulo=3.821 if n else 2.115,y_rotulo=1.689 if n else 2.998,
                 z_marca=2.212,y_marca=1.632,y_antifaz=1.317 if r else 1.916)

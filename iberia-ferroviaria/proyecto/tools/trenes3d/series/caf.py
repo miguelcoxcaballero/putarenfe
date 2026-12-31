@@ -27,13 +27,24 @@ def morro_md(diesel):
         arista=[(.5,.26),(1.22,.373),(1.71,.411),(2.94,.388),(3.9,.214)])
 
 
+def capota(v):
+    """Tapa cerrada del enganche automático, con el hueco del gancho de remolque."""
+    if v.cerca:
+        v.piel.junta(radios([(-.79,.617,.12),(.79,.617,.12),(.905,1.07,.2),(.846,1.462,.16),
+                             (.39,1.249,.5),(-.39,1.249,.5),(-.846,1.462,.16),(-.905,1.07,.2)],6),
+                     'frontal',ancho=.016,hondo=.010,cerrada=True)
+        v.piel.abrir(ovalo(0,.79,.071,.092,18),'frontal',material='negro',canto='goma',hundido=.07,orden=9)
+
+
 def testero_civia(v):
     c=v.piel
-    escudo(v,[(-1.145,3.228,.48),(-.851,3.681,.277),(0,3.751,1.58),
-              (.851,3.681,.277),(1.145,3.228,.48),(1.017,2.38,.38),
-              (.661,1.939,.22),(0,1.741,.635),(-.661,1.939,.22),(-1.017,2.38,.38)])
-    luna=radios([(-1.013,3.204,.091),(1.013,3.204,.091),(.993,2.788,.195),
-                 (.815,2.307,.115),(-.815,2.307,.115),(-.993,2.788,.195)],6)
+    # Contorno oval del panel oscuro, algo más cerrado por debajo.
+    n=52 if v.cerca else 20
+    a=np.arange(n)*2*np.pi/n
+    x,y=[np.sign(f)*np.abs(f)**(2/2.35) for f in (np.cos(a),np.sin(a))]
+    escudo(v,[(1.141*p*(1-.07*max(0,-q)),2.741+1.012*q) for p,q in zip(x,y)])
+    luna=radios([(-1.013,3.204,.17),(1.013,3.204,.17),(.993,2.788,.195),
+                 (.815,2.307,.21),(-.815,2.307,.21),(-.993,2.788,.195)],6)
     marco_frontal(v,luna,junta=.031)
     indicador(v,2.089,1.219,.17)
     if v.cerca:
@@ -50,7 +61,7 @@ def testero_civia(v):
         b=d@np.array([[math.cos(ang),math.sin(ang)],[-math.sin(ang),math.cos(ang)]])+[x,y]
         v.faro(b.tolist(),lamparas=[(x+.033,y+.024,r*.687)],
                pilotos=[(x-.047,y-.036,.035)],hondo=.089,junta=.011)
-    acoplador(v,y0=.684,y1=1.635,hueco=.716,z=.125)
+    capota(v)
     if not v.lejano:
         for s in (-1,1):
             v.malla.caja(s*1.061,1.038,.269,.475,.509,.369,'carroceria:caja',bisel=.061)
@@ -335,11 +346,15 @@ def definir(id_):
         if civia:
             todo=dict(y_faldon=.941,y_techo=3.529,y_franja=1.153,grosor_franja=.173,y_bajos=.788)
             cab=dict(frontal='redondo',y_luna0=2.307,y_luna1=3.204,y_anillo=1.592,
-                     z_anillo=1.491,z_codo=2.569,y_frente=1.721,z_marca=2.06,
-                     y_marca=1.646,y_rotulo=1.82,z_rotulo=2.103,frente=False)
+                     z_anillo=1.491,z_codo=2.569,z_marca=2.06,
+                     y_marca=1.646,y_rotulo=1.82,z_rotulo=2.103,capota=1.17,y_emblema=1.362,
+                     y_frente=1.19 if epoca=='nueva' else 1.37 if familia=='rodalies' else .985)
             return {'*':todo,'cabeza':cab,'accesible':dict(bici=1)}
         todo=dict(y_faldon=.965,y_techo=3.617,y_franja=1.067,grosor_franja=.145,y_bajos=.758)
         cab=dict(y_frente=1.388,y_antifaz=1.743,y_luna0=2.316,y_luna1=3.119,
                  d_frente=.315,capo=False,emblema_morro=(1.433,1.65))
+        if diesel and epoca=='nueva':
+            # Cuña del techo sobre la cabina: el morro conserva el color de la caja.
+            cab['mascara']=[(4.03,3.745),(2.9,3.73),(2.2,3.70),(1.75,3.585),(1.75,9),(4.03,9)]
         return {'*':todo,'cabeza':cab,'accesible':dict(y_rotulo=1.321)}
     return t,montar,libreas,ajustes

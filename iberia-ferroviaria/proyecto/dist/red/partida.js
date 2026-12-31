@@ -11,7 +11,7 @@ import {addDays,daysBetween} from './catalogo.js';
 import {MODELS,STOCK,FAMILIES,ERA,palette,newBrand,fareFor,productName} from './material.js';
 import {scenario} from './campanas.js';
 import {RailNet} from './red.js';
-import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor,leaseEntry} from './operaciones.js';
+import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor,leaseEntry,TRACK_LIMIT} from './operaciones.js';
 import {publicJobs,jobDate,jobPaths,authorizeTrack,authorizeProposal,authorizeUpgrade,tickJob} from './obras.js';
 import {publish,careerEdition,historicEdition,monthlyEdition,brandEdition,initialEdition} from './diario.js';
 import {stationMonth,stationSpec} from './terminales.js';
@@ -332,6 +332,8 @@ export class Simulation{
     if(q.blocked||!q.plan.ok)throw Error(q.blocked||q.plan.reason);
     if(insolvent(s)&&!q.paused&&(q.rented>(this.service(q.id)?.rented||0)||!s.services.some(l=>l.id===q.id)))
       throw Error('No queda tesorería ni crédito. Vende trenes, reduce salidas o sube los ingresos antes de contratar más servicios.');
+    if(!q.paused&&q.crowd>TRACK_LIMIT&&q.crowd>(this.ops.byId.get(q.id)?.crowd||0))
+      throw Error('La vía está llena. En el tramo más cargado pasarían '+q.crowd+' trenes por hora y sentido, y caben '+TRACK_LIMIT+'. Reduce salidas o usa otro recorrido.');
     if(!draft.id&&s.services.length>=170)throw Error('Se ha alcanzado el máximo de 170 líneas de esta partida.');
     this.rent(q);
     const index=s.services.findIndex(l=>l.id===q.id);

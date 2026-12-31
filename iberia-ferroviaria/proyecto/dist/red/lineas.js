@@ -6,7 +6,7 @@ import {FREIGHT,commodity,cargoDraft,nearestTerminal} from './logistica.js';
 import {file,clamp,coordinates,distance} from './geo.js';
 import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
 import {planGeometry,planPoints} from './red.js';
-import {patterns,departuresOf,departureNo,duty,runs,leaseMonthly,leaseEntry,timetableFor} from './operaciones.js';
+import {patterns,departuresOf,departureNo,duty,runs,leaseMonthly,leaseEntry,timetableFor,TRACK_EASY,TRACK_LIMIT} from './operaciones.js';
 import {productName,STOCK,MODELS,trainColor,palette,gaugeName,gaugeSize,traction,fareFor,trainName} from './material.js';
 import {finder,visit} from './paradas.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile,csv} from './ui.js';
@@ -136,6 +136,7 @@ ${pair('Circulaciones',num(r?.trips||0))}${pair('Carga neta',num(r?.tonnes||0)+'
     stats.push(`<div>${sub('Este mes')}${pair('Circulaciones',num(r?.trips||0))}${pair('Viajeros',num(r?.riders||0))}${pair('Resultado',signed((r?.income||0)-(r?.expenses||0)))}</div>`);
     stats.push(`<div>${sub('Ocupación por tramo')}\n${q.loads.map((load,i)=>`<div class="stack tight flow-item">
       ${pair(g.cat.name(l.stations[i],g.s)+' – '+g.cat.name(l.stations[i+1],g.s),pct(load/q.capacity,1))}${ratio(load/q.capacity,load>.93*q.capacity?'gold':'')}</div>`).join('')}</div>`);
+    if(l.crowd>TRACK_EASY)stats.push(crowded(l));
     if(q.denied>0)stats.push(blurb('Se estima que '+num(q.denied)+' viajeros al día se quedarían sin plaza. Puedes ampliar las frecuencias.','users','warn'));
   }
   return {title:l.name,head:ib('fit-line','Encuadrar línea','scan',l.id,'small'),cover:true,content:`<div class="stack">${stats.join('')}</div>`,
@@ -169,6 +170,7 @@ function refreshDraft(g,routing=false){
   if(a.automatic)d.fare=null;
   a.snapshot=g.sim.quote(d);
 }
+const crowded=l=>l.crowd>TRACK_EASY?blurb('En el tramo más cargado coinciden '+l.crowd+' trenes por hora y sentido. Caben '+TRACK_LIMIT+', pero desde '+TRACK_EASY+' cada uno resta puntualidad.','triangle-alert','warn'):'';
 const servicePreview=(g,a)=>{
   const q=a.snapshot;
   if(q.stations.length<2&&q.freight)return blurb(q.stations.length?'Elige la terminal de destino.':'Selecciona dos terminales de mercancías en el mapa o búscalas por nombre.','container');
@@ -182,6 +184,7 @@ const servicePreview=(g,a)=>{
     <div class="metrics three">${metric('Distancia',distanceLabel(q.plan.km,0))}${metric('Duración',travelTime(q.plan.minutes))}${metric(q.freight?'Porte/TEU':'Billete',euro(q.fare,1))}</div>
     <div>${q.freight?pair('Carga diaria',volume(q.stats)):pair('Viajeros diarios',num(q.stats.passengers))}${pair('Ocupación media',pct(q.stats.occupancy,1))}
     ${pair('Resultado diario',signed(q.stats.profit),signClass(q.stats.profit))}</div>
+    ${crowded(q)}
     <div class="rolling-plan">${icon('train-front',16)}<span><b>${unitCount(q.need)}</b> · ${q.rented?num(q.rented)+' en alquiler':'todos en propiedad'}</span>
     ${q.rented?`<span class="weak">${money(q.stats.lease)}/día</span>`:''}</div>
     ${entrance?pair('Entrada del alquiler',money(entrance)):''}

@@ -184,7 +184,8 @@ function lighting(scene,layout,look,device,studio){
     const haze=clamp(data.fog*.82+data.intensity*.39,0,1)*(inside?.38:1);
     // Out in the street at night only the moon and the town are left. The
     // concourse and the platforms keep the light of their own lamps.
-    const night=inside||studio||data.journey?1:1-.62*(1-data.daylight);
+    // A baked station already brings its own night.
+    const night=inside||studio||data.journey||data.baked?1:1-.62*(1-data.daylight);
     if(night!==dim){
       for(const l of [hemi,sun,fill])l.intensity*=night/dim;
       scene.environmentIntensity*=night/dim;
@@ -285,6 +286,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       const location={...trip.coords,bearing:trip.heading*180/pi+180};
       light.day({...settings,minute:trip.minute,date:trip.date},preset,true,location);
     }else light.day(settings,studio&&preset==='auto'?'day':preset,!!trip?.active);
+    light.data.baked=!!building?.baked;
     if(building?.baked&&software)light.sun.intensity*=.29+.48*light.data.daylight;
     if(pipeline)pipeline.dia({...light.data,night:light.data.daylight<.3});
   }

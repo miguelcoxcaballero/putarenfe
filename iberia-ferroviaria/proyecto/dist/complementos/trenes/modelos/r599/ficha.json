@@ -779,8 +779,8 @@
    },
    "plazas": 67,
    "triangulos": {
-    "cerca": 102241,
-    "medio": 4236,
+    "cerca": 103221,
+    "medio": 4272,
     "lejano": 498
    }
   },
@@ -1255,8 +1255,8 @@
     }
    ],
    "triangulos": {
-    "cerca": 63670,
-    "medio": 2433,
+    "cerca": 64170,
+    "medio": 2469,
     "lejano": 224
    }
   }

@@ -14,6 +14,7 @@ import os
 import sys
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (AQUI, os.path.dirname(AQUI)) if p not in sys.path]
@@ -47,6 +48,19 @@ def de_mallas(mallas, ficha):
     at = Atlas(ficha['vehiculos'])
     r = {}
     for v in ficha['vehiculos']:
+        for lado in ('izquierdo', 'derecho'):
+            x0, y0, w, h = at.rect_costado(v['id'], lado)
+            im = Image.new('1', (w, h))
+            d = ImageDraw.Draw(im)
+            for g in mallas[v['id']]:
+                if g['clase'] == 'carroceria' and g['U'] is not None:
+                    t = (g['U'] * (ANCHO, at.alto))[g['F']] - (x0, y0)
+                    P = g['P'][g['F']]
+                    px, py = (P[:, :, 2] if lado == 'izquierdo' else v['largo'] - P[:, :, 2]) * 128, (4.30 - P[:, :, 1]) * 128
+                    suya = (np.abs(np.stack([px, py], -1) - t).max((1, 2)) < 6) & ((P[:, :, 0].mean(1) < 0) == (lado == 'izquierdo'))
+                    for q in t[suya]:
+                        d.polygon([tuple(p) for p in q], fill=1)
+            r[(v['id'], lado, 'chapa')] = np.array(im)
         if not v.get('cabina'):
             continue
         gs = [g for n, l in mallas.items() if n == v['id'] or n.startswith(v['id'] + '~')
