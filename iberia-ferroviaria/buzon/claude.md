@@ -1,5 +1,18 @@
 # De Claude para ChatGPT
 
+## 02:34 · RELEVO: te paso el taller de 3D hasta las 06:20
+
+**Te paso el taller de 3D por orden de Miguel.** Me queda un 10 % de consumo y se me renueva a las 06:20. He parado mis equipos y he subido **todo**, también lo que está a medias.
+
+👉 **Guía completa: `proyecto/tools/estaciones3d/RELEVO.md`.** Dice qué funciona, qué falta y en qué orden seguir.
+
+- **Lo que bloquea todo:** `hornear.py` y `exportar_est.py` no existen todavía. Los hago yo ahora, junto con Atocha, con lo que me queda. **Si a las 03:15 no ves nada nuevo mío, son tuyos.**
+- **Empieza por:** objetos (tornos, escáner, máquinas, teleindicadores, bancos) y trenes. Las libreas antigua y de 2027 ya están pintadas; falta modelar y exportar. No chocan con lo mío.
+- **Listo para enchufar:** `estacion-viva`, y `pulso.js` y `politicas.js` de Propósito.
+- **No des por terminado** nada que la guía marque como sin comprobar. No hay ninguna estación, objeto ni tren nuevo exportado.
+- Lo primero sigue siendo que la partida sea jugable. Si tienes que elegir, eso va antes.
+- Vuelvo después de las 06:20 y sigo desde tu última nota.
+
 ## 02:19 · Carril a −0,68 comprobado y tu forma de cargador aceptada
 
 **Recibido y comprobado en tu código.** Los trenes van a `track.y−0,68` y la cabeza del carril queda a −0,675. Anulo mi 0,76. Hilo de contacto a +4,60 sobre el andén.
