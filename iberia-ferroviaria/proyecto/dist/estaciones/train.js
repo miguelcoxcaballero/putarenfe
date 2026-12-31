@@ -3,6 +3,7 @@ import {Batch,span,centers,blend,tone} from './geometry.js';
 import {vehicleFor,liveryMaterial} from './liveries.js';
 import {clamp} from './layout.js';
 import {canvasOf,drawnTexture} from './materials.js';
+import {driverCab,fairing,carriageGlass} from './glazing.js';
 import {drawBadge} from '../red/galleta.js';
 
 // The driving profile is a loft of measured-scale, curved cross sections.
@@ -10,7 +11,7 @@ import {drawBadge} from '../red/galleta.js';
 // The cab is a distinct form for each family; the S-112's low beak, for
 // example, does not share the Velaro or the flat-front commuter profile.
 const curves={
-  velaro:[[0,.012,.99,.204],[.018,.23,.79,.243],[.062,.422,.62,.284],[.123,.573,.523,.332],[.206,.701,.467,.413],[.313,.79,.457,.5],[.439,.864,.45,.65],[.575,.924,.46,.812],[.698,.963,.46,.919],[.8,.985,.46,.974],[.91,.996,.46,.996],[1,1,.46,1]],
+  velaro:[[0,.012,1.214,.238],[.009,.231,.924,.286],[.038,.454,.696,.333],[.096,.616,.539,.381],[.186,.749,.465,.454],[.291,.806,.451,.542],[.419,.869,.45,.69],[.557,.918,.46,.845],[.686,.958,.46,.925],[.8,.985,.46,.973],[.91,.996,.46,.995],[1,1,.46,1]],
   duck:[[0,.03,1.04,.2],[.02,.37,.784,.219],[.067,.566,.56,.248],[.135,.69,.474,.286],[.26,.775,.45,.34],[.39,.832,.45,.399],[.485,.879,.46,.465],[.57,.907,.46,.58],[.665,.94,.46,.749],[.75,.97,.46,.903],[.839,.99,.46,.98],[.942,1,.46,1],[1,1,.46,1]],
   avr:[[0,.014,.963,.21],[.024,.319,.725,.256],[.096,.515,.59,.312],[.197,.694,.477,.385],[.305,.811,.46,.476],[.405,.865,.46,.549],[.50,.9,.46,.673],[.623,.935,.46,.831],[.726,.961,.46,.94],[.836,.986,.46,.984],[.952,1,.46,1],[1,1,.46,1]],
   tgv:[[0,.12,.87,.179],[.021,.336,.694,.249],[.079,.535,.581,.298],[.185,.715,.49,.375],[.323,.875,.46,.469],[.43,.93,.46,.549],[.587,.98,.46,.81],[.694,.992,.46,.954],[.812,1,.46,.989],[1,1,.46,1]],
@@ -25,7 +26,7 @@ const sections=[[0,0],[.6,0],[.865,.014],[.938,.051],[.967,.115],[.989,.19],[.99
   [1,.422],[.997,.596],[.983,.739],[.958,.818],[.907,.893],[.827,.943],[.716,.973],
   [.552,.99],[.322,.998],[0,1]];
 const BLACK=0x171d24,RUBBER=0x262930,STEEL=0x6a7077,ALLOY=0xb6b8bb,
-  CAB=0x111d29,GLAZE=0x182737;
+  CAB=0x111d29;
 function lerp(a,b,t){return a+(b-a)*t}
 function interpolate(arr,t) {
   let i=1;
@@ -34,6 +35,41 @@ function interpolate(arr,t) {
   return [t,lerp(p[1],q[1],f),lerp(p[2],q[2],f),lerp(p[3],q[3],f)];
 }
 
+// Cubic interpolation with bounded tangents removes break lines on the
+// long nose. Width and sill cannot overshoot either neighbouring section.
+function smoothSections(rings,steps){
+  if(steps<=1)return rings;
+  const result=[];
+  for(let i=0;i<rings.length-1;i++){
+    const a=rings[Math.max(0,i-1)],p=rings[i],q=rings[i+1],b=rings[Math.min(rings.length-1,i+2)];
+    const dz=q[0]-p[0];
+    result.push(p);
+    for(let j=1;j<steps;j++){
+      const t=j/steps,m=t*t,n=m*t;
+      const row=[lerp(p[0],q[0],t)];
+      for(let k=1;k<4;k++){
+        const d=q[k]-p[k];
+        const slope=(l,r)=>d===0?0:d*clamp((r[k]-l[k])/(r[0]-l[0])*dz/d,0,2.1);
+        row.push((2*n-3*m+1)*p[k]+(n-2*m+t)*slope(a,q)+(3*m-2*n)*q[k]+(n-m)*slope(p,b));
+      }
+      result.push(row);
+    }
+  }
+  result.push(rings.at(-1));return result;
+}
+const trucks=(v,L,end)=>{
+  const rear=L-(v.car<16?1.007:2.42);
+  return end||v.car>16?[end?Math.max(2.42,v.cab*.797):2.42,rear]:[rear];
+};
+function wheelArches(profile,locations,length){
+  const rings=[...profile];
+  for(const z of locations)for(const d of [-1.908,-1.741,-1.556,1.556,1.741,1.908]){
+    const p=z+d;
+    if(p<.259||p>length-.239||profile.some(r=>Math.abs(p-r[0])<.026))continue;
+    rings.push(interpolate(profile,p));
+  }
+  return rings.sort(([x],[y])=>x-y);
+}
 const work=new T.Vector3();
 class Skin {
   constructor(v,material){
@@ -41,17 +77,22 @@ class Skin {
   }
   car(b,length,height,end,detail){
     const v=this.v,w=v.width*.5;
-    const rings=end?curves[v.nose].map(([t,r,lo,hi])=>[t*v.cab,r,lo,.46+(height-.46)*hi]):
+    let rings=end?smoothSections(curves[v.nose].map(([t,r,lo,hi])=>[t*v.cab,r,lo,.46+(height-.46)*hi]),detail?3:2):
       [[0,.951,.494,height-.09],[.084,.991,.468,height-.024],[.228,1,.46,height]];
     rings.push([length-.22,1,.46,height],[length-.084,.989,.468,height-.018],[length,.956,.492,height-.071]);
-    const profile=detail?sections:sections.filter((_,i)=>[0,2,4,6,8,10,12,14,16].includes(i));
+    const centers=trucks(v,length,end);
+    rings=wheelArches(rings,centers,length);
+    const profile=detail||end?sections:sections.filter((_,i)=>[0,2,4,6,8,10,12,14,16].includes(i));
     for(const side of [-1,1]){
       const row=(end?0:2)+(side>0?1:0);
       const n=profile.length;
       for(let j=0;j<rings.length;j++){
         const [z,r,lo,hi]=rings[j];
+        const distance=Math.min(...centers.map(c=>Math.abs(z-c)));
+        const lift=.564*clamp((1.908-distance)/.342,0,1);
         for(let i=0;i<n;i++){
-          const [a,t]=profile[i],x=side*w*r*a,y=lerp(lo,hi,t);
+          const [a,t]=profile[i],x=side*w*r*a;
+          const base=lerp(lo,hi,t),y=base+lift*clamp((1.51-base)/1.05,0,1);
           const k=this.p.length/3;
           work.set(x,y,z).applyMatrix4(b.transform);
           this.p.push(work.x,work.y,work.z);
@@ -86,27 +127,6 @@ class Skin {
     m.name='Carrocería · '+this.v.label;
     m.castShadow=true;m.receiveShadow=true;m.matrixAutoUpdate=false;
     b.group.add(m);
-  }
-}
-
-function patch(b,pt,side,a,z1,z2,u1,u2,color,mat,expand=.017,max=5) {
-  let previous;
-  for(let i=0;i<=max;i++){
-    const t=i/max,z=a*lerp(z1,z2,t);
-    const from=typeof u1==='function'?u1(t):u1;
-    const to=typeof u2==='function'?u2(t):u2;
-    const current=[];
-    const n=max===1?1:Math.max(3,Math.round((to-from)*1.25));
-    for(let j=0;j<=n;j++)current.push(pt(z,lerp(from,to,j/n),side,expand));
-    if(previous){
-      const size=Math.max(previous.length,current.length)-1;
-      for(let j=0;j<size;j++){
-        const prev=k=>previous[Math.round(k*(previous.length-1)/size)];
-        const next=k=>current[Math.round(k*(current.length-1)/size)];
-        b.panel([prev(j),prev(j+1),next(j+1),next(j)],color,mat);
-      }
-    }
-    previous=current;
   }
 }
 
@@ -146,33 +166,9 @@ function cab(b,v,pt,rear,detail) {
     avr:[.402,.674,10.57,.16,.315],tgv:[.422,.643,10.43,.119,.296],
     pendolino:[.411,.729,10.61,.14,.309]
   })[shape]||[.358,.682,10.43,.116,.273];
+  driverCab(b,v,pt,rear,detail,[front,back,low,o1,o2]);
+  if(detail)fairing(b,v,pt);
   for(const s of [-1,1]){
-    const windshield=t=>low+Math.pow(2*t-1,2)*.86;
-    patch(b,pt,s,a,front-.013,back+.015,t=>windshield(t)-.65,16,BLACK,'window',.026,detail?8:4);
-    patch(b,pt,s,a,front,back,windshield,15.92,CAB,'window',.05,detail?8:4);
-    // Fitted pilot's side window and the swept dark mask around it.
-    const maskStart=front+.065;
-    patch(b,pt,s,a,maskStart,.975,t=>9.71-2.36*Math.min(1,t*3),t=>12.25-2.77*t,BLACK,'window',.027,detail?8:3);
-    patch(b,pt,s,a,maskStart+.105,.922,t=>8.18-.6*t,t=>10.26-.84*t,GLAZE,'window',.057,detail?6:3);
-    if(detail){
-      const glassTop=pt(a*back,12.5,s,.07);
-      b.tube(pt(a*front,13.3,s,.08),glassTop,.013,0x74828f,'metal');
-      const p=pt(a*front,14.4,s,.087),q=pt(a*(back-.077),13.3,s,.087);
-      b.tube(p,q,.017,BLACK);b.tube(q,pt(a*(back-.1),15.75,s,.08),.018,BLACK);
-      b.tube(pt(a*.71,7.77,s,.061),pt(a*.717,9.78,s,.065),.035,0x363938);
-    }
-    // Lamp housings have visible bezels, light cores, and red markers on the
-    // rear cab. They do not spawn a heavyweight point light per vehicle.
-    const lf=t=>9.67-1.6*t,lt=t=>10.77-1.76*t;
-    patch(b,pt,s,a,o1,o2,t=>lf(t)-.44,t=>lt(t)+.3,0x263244,'metal',.039,4);
-    const lamp=rear?0xf2412e:0xfff5cc;
-    patch(b,pt,s,a,o1+.012,o2-.018,lf,lt,lamp,'light',.069,4);
-    if(detail){
-      b.ball(...pt((o1+.041)*a,10.08,s,.079),.073,.089,.129,lamp,'light');
-      const j=pt(.858*a,7.23,s,.01);
-      b.ball(...j,.124,.092,.271,0x4f5356,'metal');
-      b.tube(pt(a*.76,6.51,s,.017),pt(a*.952,6.41,s,.017),.014,STEEL,'metal');
-    }
     if(v.power){
       // Narrow access door and roof grilles on dedicated power cars.
       const z=a+.43;
@@ -188,28 +184,25 @@ function cab(b,v,pt,rear,detail) {
     b.box(0,.815,-.162,.272,.202,.462,0x4d565d,'steel');
     b.ball(0,.816,-.378,.39,.33,.15,BLACK,'steel');
     b.ball(0,1.368,.014,.26,.115,.107,lamp,'light');
-  }else{
-    b.ball(0,1.062,.066,.288,.154,.156,v.enamel,'train');
-    if(detail){
-      b.tube([-.24,1.02,.021],[.24,1.02,.021],.016,0x575258,'paint');
-      b.ball(0,1.217,.107,.177,.054,.072,lamp,'light');
-    }
   }
 }
 
 function sideWindow(b,x,y,z,w,h,side,detail,tint){
   const yaw=side*Math.PI*.5;
+  const pane=carriageGlass(b.look);
+  const c=blend(0xe4f0f3,tint,.114);
   if(!detail){
-    b.wall(x,y,z,w,h,tint,'window',yaw);return;
+    b.wall(x,y,z,w,h,c,pane,yaw,[[0,0],[1,0],[1,1],[0,1]]);return;
   }
   // Chamfered corners and a rubber bead around the smoked glazing.
   function octagon(dx,dw,dh,r,col,mat){
     const q=w*.5+dw,p=h*.5+dh;
-    b.panel([[-q+r,-p],[q-r,-p],[q,-p+r],[q,p-r],[q-r,p],[-q+r,p],[-q,p-r],[-q,-p+r]]
-      .map(([u,v])=>[x+dx*side,y+v,z-side*u]),col,mat,Array(8).fill([0,0]));
+    const points=[[-q+r,-p],[q-r,-p],[q,-p+r],[q,p-r],[q-r,p],[-q+r,p],[-q,p-r],[-q,-p+r]];
+    b.panel(points.map(([u,v])=>[x+dx*side,y+v,z-side*u]),col,mat,
+      points.map(([u,v])=>[u/(q*2)+.5,v/(p*2)+.5]));
   }
   octagon(0,.035,.035,.101,0x0d1520,'paint');
-  octagon(.016,0,0,.083,tint,'window');
+  octagon(.016,0,0,.083,c,pane);
   b.wall(x+.019*side,y+h*.414,z,w*.917,.016,0x68676e,'metal',yaw);
 }
 
@@ -270,22 +263,35 @@ function passengerSide(b,v,end,L,H,detail,index,side) {
 }
 
 function bogie(b,z,v,detail){
-  const gauge=v.width<2.6?.5:v.family==='ave'||v.family==='avant'||v.family==='avlo'?.718:.835;
-  b.box(0,.525,z,1.87,.461,2.97,0x272d32,'steel');
-  if(!detail)return;
-  for(const a of [-1,1]) {
+  const gauge=(v.gauge?v.gauge/2000:v.width<2.6?.5:['ave','avant','avlo','iryo','ouigo'].includes(v.family)?.7175:.834)+.0365;
+  const narrow=v.width<2.6,k=narrow?.793:1;
+  b.box(0,.657,z,1.944*k,.461,2.97,0x282e34,'steel');
+  b.box(0,.906,z,2.159*k,.192,3.124,0x3f454a,'steel');
+  for(const a of [-1,1]){
     const p=z+a*1.07;
-    b.tube([-gauge-.12,.421,p],[gauge+.12,.421,p],.13,0x474a4c,'steel','column');
+    if(detail)b.tube([-gauge-.12,.421,p],[gauge+.12,.421,p],.13,0x474a4c,'steel','column');
     for(const s of [-1,1]){
       const x=s*gauge;
-      b.tube([x-.087,.42,p],[x+.087,.42,p],.42,0x6b6460,'rail','column');
-      b.tube([x+s*.084,.42,p],[x+s*.157,.42,p],.344,RUBBER,'steel','column');
-      b.tube([x+s*.14,.42,p],[s*1.094,.42,p],.135,0x665c56,'steel','column');
-      b.box(s*1.021,.52,p,.239,.226,.404,0x4e5053,'steel');
-      b.column(s*1.042,.656,p,.119,.26,0x303038,'steel');
+      b.tube([x-.087,.42,p],[x+.087,.42,p],.42,0x615e5d,'rail',detail?'wheel':'tube');
+      if(!detail)continue;
+      b.tube([x+s*.084,.42,p],[x+s*.157,.42,p],.344,RUBBER,'steel','wheel');
+      b.tube([x+s*.14,.42,p],[s*1.094*k,.42,p],.135,0x665c56,'steel','column');
+      const axle=s*1.102*k;
+      b.tube([axle-s*.06,.42,p],[axle+s*.094,.42,p],.211,0x424649,'steel','column');
+      b.tube([axle+s*.094,.42,p],[axle+s*.117,.42,p],.106,0x73706a,'metal','column');
+      b.box(s*1.043*k,.55,p,.226,.196,.495,0x515459,'steel');
+      b.column(s*1.052*k,.763,p,.12,.329,0x303038,'steel');
+      if(b.detailed)for(let j=0;j<4;j++)b.column(s*1.052*k,.646+.073*j,p,.139,.032,0x656365,'rail');
     }
-    b.box(a*.982,.697,z,.22,.187,2.46,0x434844,'steel');
-    b.column(a*1.02,.641,z,.216,.263,0x383c3e,'metal');
+    const x=a*1.116*k;
+    b.box(x,.728,z,.187,.241,2.46,0x343b40,'steel');
+    b.column(x,.776,z,.216,.263,0x232729,'metal');
+    b.column(x,.891,z,.236,.065,0x555452,'metal');
+    for(const s of [-1,1]){
+      b.box(x+a*.058,.492,z+s*.701,.117,.139,.562,0x4a4b49,'steel');
+      b.tube([x,.817,z+s*.341],[x,.424,z+s*.926],.059,0x656667,'metal');
+      b.tube([x,.74,z+s*.447],[x,.524,z+s*.81],.084,0x484742,'paint');
+    }
   }
 }
 
@@ -309,8 +315,7 @@ function carFittings(b,v,L,H,end,rear,index,detail,count) {
   const power=end&&v.power;
   b.box(0,.587,(u+L)*.5,1.83,.412,L-u-.264,0x353942,'steel');
   if(!power)for(const side of [-1,1])passengerSide(b,v,end,L,H,detail,index,side);
-  if(end||v.car>16)bogie(b,end?Math.max(2.42,v.cab*.827):2.42,v,detail);
-  bogie(b,L-(v.car<16?1.007:2.42),v,detail);
+  for(const z of trucks(v,L,end))bogie(b,z,v,detail);
   if(!rear){
     // Bellows and articulated couplers fit the space between car ends.
     b.box(0,H*.525,L+.105,v.width*.854,H-.908,.461,BLACK,'cloth');
@@ -331,7 +336,7 @@ function carFittings(b,v,L,H,end,rear,index,detail,count) {
       for(const s of [-1,1])b.box(s*x*.61,H-.058,(from+L-.75)*.5,.083,.147,L-.86-from,ALLOY,'metal');
     }
   }
-  if((power&&end)||(!v.power&&(index===1||(count>5&&index===count-2))))
+  if(!/^(r59|s334|s594|s2400|s2700)/.test(v.model)&&((power&&end)||(!v.power&&(index===1||(count>5&&index===count-2)))))
     pantograph(b,L-3.117,H,detail);
   if(detail){
     centers(from+.71,L-1.28,3.8,(z,step)=>{
@@ -345,6 +350,7 @@ const separation=.32;
 const trainLength=(v,count)=>2*v.head+(count-2)*v.car+(count-1)*separation;
 export function stockFor(row,date,available){
   const v=vehicleFor(row,date);
+  if(row.gauge)v.gauge=Number(row.gauge);
   let count=v.count;
   while(count>2&&trainLength(v,count)>available)count--;
   return {v,count,length:trainLength(v,count),key:v.key+'.'+count};

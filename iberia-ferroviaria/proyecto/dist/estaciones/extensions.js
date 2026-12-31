@@ -1,19 +1,36 @@
-// Optional local detail packs. A station remains functional without them;
-// no third-party network endpoint is contacted by the renderer.
-const available={estaciones:false,trenes:false,ciudad:false};
+// Optional local detail packs. Keep the adapters here so that assets can be
+// installed independently and the viewer remains usable without the packs.
+const available={
+  estaciones:true,estaciones3d:false,trenes:false,objetos:false,ciudad:false,
+  jardin:true,personas:false,acabados:true,imagen:false
+};
 const modules={
   estaciones:()=>import('../complementos/estaciones/index.js'),
+  estaciones3d:()=>import('../complementos/estaciones3d/index.js'),
   trenes:()=>import('../complementos/trenes/index.js'),
-  ciudad:()=>import('../complementos/ciudad/index.js')
+  objetos:()=>import('../complementos/objetos/index.js'),
+  ciudad:()=>import('../complementos/ciudad/index.js'),
+  jardin:()=>import('../complementos/jardin/index.js'),
+  personas:()=>import('../complementos/personas/index.js'),
+  acabados:()=>import('../complementos/acabados/index.js'),
+  imagen:()=>import('../complementos/imagen/index.js')
 };
-export async function extensions(options={}){
+export async function extensions(options={},layout){
   const flags={...available,...options.extensions};
+  const studio=layout?.tier==='studio';
+  const issue=(key,error)=>options.onExtensionIssue?.(key,error);
   const add=async key=>{
     if(!flags[key])return null;
+    if(studio&&!['trenes','imagen'].includes(key))return null;
     if(typeof flags[key]==='object')return flags[key];
-    try{return await modules[key]()}catch{return null}
+    if(key==='jardin'&&layout&&!layout.features.some(f=>f.kind==='garden')&&!flags.ciudad)return null;
+    try{return await modules[key]()}catch(error){issue(key,error);return null}
   };
-  const [rooms,trains,city]=await Promise.all([add('estaciones'),add('trenes'),add('ciudad')]);
-  return {specialHall:rooms?.specialHall,specialRoof:rooms?.specialRoof,
-    cargarTren:trains?.cargarTren,crearCiudad:city?.crearCiudad};
+  const [rooms,buildings,trains,props,city,garden,people,surfaces,pipeline]=
+    await Promise.all(Object.keys(modules).map(add));
+  return {issue,specialHall:rooms?.specialHall,specialRoof:rooms?.specialRoof,
+    cargarEstacion3d:buildings?.cargarEstacion3d,cargarTren:trains?.cargarTren,objetos:props,
+    crearCiudad:city?.crearCiudad,jardinTropical:garden?.tropicalGarden,
+    plantarArbolado:garden?.plantarArbolado,Crowd:people?.Crowd,vestir:surfaces?.vestir,
+    crearImagen:pipeline?.crearImagen};
 }

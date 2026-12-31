@@ -65,6 +65,10 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .hud { z-index:2; pointer-events:none; user-select:none }
 .hud>* { pointer-events:auto }
 .loading .hud { opacity:0; visibility:hidden }
+.restore { position:absolute; top:var(--top); right:var(--right); opacity:.52 }
+.restore:hover,.restore:focus-visible { opacity:1 }
+.clean .hud>*:not(.foot,.restore),.clean .source { visibility:hidden }
+.clean .foot { bottom:var(--bottom) }
 .panel {
   background:var(--pane);
   color:var(--paper);
@@ -382,6 +386,32 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .places details[open] summary svg { transform:rotate(180deg) }
 .places .locate { padding-block:8px; min-height:36px; text-align:left; font-size:12px }
 .places .locate svg { width:17px; color:var(--faint) }
+.place-search {
+  display:flex;
+  align-items:center;
+  flex:none;
+  margin:16px 18px 0;
+  padding:0 12px;
+  gap:9px;
+  background:#243b46;
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:#bed1d4;
+}
+.place-search input {
+  width:100%;
+  min-width:0;
+  height:38px;
+  border:0;
+  outline:none;
+  color:#eff6f6;
+  background:none;
+  font:500 14px/1.3 var(--body);
+}
+.place-search:focus-within { border-color:#71eed1ad }
+.place-search input::placeholder { color:#b5c5c6 }
+.places .locate b { color:var(--aqua); font-size:11px; min-width:25px }
+.places h4:first-child { margin-top:1px }
 .rail-keys { display:grid; grid-template-columns:repeat(auto-fit,minmax(34px,1fr)); gap:5px }
 .rail-key { min-height:35px; background:#223848; font-size:13px }
 .rail-key:hover { color:var(--ink); background:var(--aqua) }

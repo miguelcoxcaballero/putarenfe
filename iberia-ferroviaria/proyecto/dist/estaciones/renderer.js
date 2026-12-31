@@ -5,6 +5,7 @@ import {colour,blend,destroyTree} from './geometry.js';
 import {Rig} from './controls.js';
 import {Navigation} from './navigation.js';
 import {stationModel} from './architecture.js';
+import {loadBuilding} from './estacion3d.js';
 import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
@@ -149,7 +150,7 @@ function lighting(scene,layout,look,device,studio){
     device.renderer.toneMappingExposure=studio?1.03:device.software?1.043:.986;
     look.night=d<.33;
   }
-  let lastRadius=0,lastX=Infinity,lastZ=Infinity;
+  let lastRadius=0;
   function update(rig){
     const p=rig.pose,eye=rig.camera.position;
     sky.position.copy(eye);
@@ -177,7 +178,6 @@ function lighting(scene,layout,look,device,studio){
       local[1].position.set(x-6.349,p.y+4.762,z+5.357);
       local[0].intensity=31*k;local[1].intensity=24*k;
     }
-    lastX=x;lastZ=z;
   }
   return {day,update,sky,sun,data};
 }
@@ -211,7 +211,7 @@ function releaseDevice(device){
 
 export async function makeView(canvas,options,layout,traffic,handlers,signal){
   const studio=layout.tier==='studio';
-  const extraPromise=extensions(options);
+  const extraPromise=extensions(options,layout);
   const gpu=await device(canvas,options,signal);
   const {renderer,slow,software,engine,detailed,compact}=gpu;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -221,15 +221,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   renderer.shadowMap.enabled=gpu.shadows;
   renderer.shadowMap.type=T.PCFShadowMap;
   const aborter=new AbortController();
-  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull;
-  let raf=0,timer=0,dirty=true,busy=false,frame=0,lastTime=0,lastDraw=0,lastCost=0;
+  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull,building;
+  let raf=0,timer=0,dirty=true,busy=false,lastTime=0,lastDraw=0,lastCost=0;
   let preset=studio?'day':options.lighting||'auto',settings={...options};
-  let detailScale=1,liveScale=0,settle=0,moved=false,activeSeconds=6;
+  let detailScale=1,liveScale=0,moved=false,activeSeconds=6;
   let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
   const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
   const light=lighting(scene,layout,look,gpu,studio);
   const reduced=()=>slow||motion.matches||!!options.reducedMotion;
-  let currentLevel;
   function hideLabels(){handlers.hide?.()}
   function schedule(delay=0){
     if(raf||disposed||!active||!loaded||document.hidden||busy)return;
@@ -248,10 +247,15 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     moved=true;
     hideLabels();
   }
+  function settleFrame(){
+    // Holding a pointer still doesn't change the scene. When a transient
+    // low-resolution drag ends, draw just one sharp frame after it settles.
+    if(moved)schedule(Math.max(1,gestureUntil-performance.now()+8));
+  }
   function info(){
     return {engine,detailed,software,slow,studio,frames:frameNumber,frameMs:lastCost,
       drawCalls,triangles,
-      scale:liveScale,width,height};
+      scale:liveScale,width,height,bakedParts:building?.partCount||0};
   }
   function resize(){
     if(disposed||canvas.hidden)return;
@@ -260,7 +264,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(w===width&&h===height)return;
     width=w;height=h;
     camera.aspect=width/height;
-    camera.fov=camera.aspect<.82?(studio?53:57):studio?39:45;
+    rig.fov=camera.aspect<.82?(studio?53:57):studio?39:45;
+    camera.fov=!studio&&nav?.mode==='view'?nav.selection.fov:rig.fov;
     camera.updateProjectionMatrix();
     liveScale=0;invalidate();
   }
@@ -311,9 +316,9 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     let again=false;
     try{
       const changed=rig.tick(dt,now);
-      const gesture=now<gestureUntil||!!rig.animation||rig.pointers.size>0||rig.keys.size>0;
-      const animate=!slow&&!motion.matches&&options.animate!==false;
-      activeSeconds+=dt;
+      const gesture=now<gestureUntil||!!rig.animation||rig.moving;
+      const animate=!reduced()&&settings.animate!==false;
+      if(animate)activeSeconds+=dt;
       let moving=false;
       if(model.fleet){
         moving=model.fleet.tick(software?1.32:dt);
@@ -325,6 +330,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       dirty=false;lastDraw=now;
       dimensions(gesture);
       updateVisible();light.update(rig);model.daylight?.(light.data.daylight);
+      model.tick?.(animate?dt:0,activeSeconds,camera);
       cull?.(camera,height*liveScale,rig.pose.range,gesture);
       if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate);
       const before=performance.now();
@@ -335,14 +341,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
         status:nav.status,stats:info()});
       if(moved&&!gesture)moved=false;
-      again=!!rig.animation||rig.rotate||rig.keys.size>0||moving||gesture||moved||(animate&&!studio);
+      again=!!rig.animation||rig.rotate||rig.moving||moving||(animate&&!studio);
       if(software||slow){
         busy=true;
         waitForDrawing(gpu,aborter.signal).then(()=>{
           if(disposed)return;
           busy=false;lastCost=performance.now()-before;
           if(frameNumber===1)handlers.ready?.(info());
-          if(dirty||again)schedule();
+          if(dirty||again)schedule();else settleFrame();
         });
       }else{
         if(frameNumber===1)handlers.ready?.(info());
@@ -352,6 +358,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
           else if(duration<26)detailScale=Math.min(1,detailScale+.015625);
         }
         if(again)schedule(changed||gesture||rig.rotate?0:30);
+        else settleFrame();
       }
     }catch(error){
       if(!disposed){active=false;handlers.issue?.(error)}
@@ -363,7 +370,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     aborter.abort();
     cancelAnimationFrame(raf);clearTimeout(timer);
     resizeObserver?.disconnect();rig?.dispose();
-    model?.dispose();destroyTree(scene);look.dispose();
+    model?.dispose();building?.dispose();destroyTree(scene);look.dispose();
     releaseDevice(gpu);
     canvas.width=canvas.height=1;
   }
@@ -404,6 +411,17 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     await promiseFrame();
     abort(signal);
     light.day(settings,preset);
+    if(extra.vestir){
+      try{look.acabados=extra.vestir(look,{compacto:compact})}
+      catch(error){extra.issue('acabados',error)}
+    }
+    if(!studio&&extra.cargarEstacion3d){
+      handlers.progress?.('Preparando la estación',.56);
+      building=await loadBuilding(layout,look,settings,extra,signal);
+      abort(signal);
+      extra.building=building;
+      handlers.progress?.('Organizando las plantas',.72);
+    }
     model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
     if(!studio&&software)cull=selectiveDrawing(model);
     scene.add(model.group);

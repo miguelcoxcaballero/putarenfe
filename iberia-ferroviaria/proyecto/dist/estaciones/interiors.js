@@ -426,10 +426,13 @@ function liveBoard(b,room,layout,rows,minute) {
   });
 }
 
-export function fittings(b,layout,level,rows,minute) {
+export function fittings(b,layout,level,rows,minute,extra={}) {
   const random=seeded(layout.id+level.id);
   for(const f of level.features){
-    if(f.kind==='garden'){tropicalGarden(b,f);continue}
+    if(f.kind==='garden'){
+      if(!extra.jardinTropical?.(b,f))tropicalGarden(b,f);
+      continue;
+    }
     const lateral=['retail','cafe','lounge','ticket','wc','info','entry','metro','taxi','bus'].includes(f.kind)&&f.d>f.w*1.377;
     const w=lateral?f.d:f.w,d=lateral?f.w:f.d;
     footprint(b,f,()=>b.at(0,0,0,lateral?(f.x<layout.bounds.x?-1:1)*pi*.5:0,()=>{

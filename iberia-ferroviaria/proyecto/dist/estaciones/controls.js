@@ -26,6 +26,7 @@ export function orbitPose(point,range,yaw=34,tilt=36){
 export class Rig {
   constructor(canvas,camera,bounds,callbacks={}){
     this.canvas=canvas;this.camera=camera;this.bounds=bounds;
+    this.fov=camera.fov;
     this.callbacks=callbacks;
     this.active=true;this.keys=new Set();this.pointers=new Map();
     this.pose=orbitPose([bounds.x,1,bounds.z],70);
@@ -44,10 +45,16 @@ export class Rig {
     on(window,'blur',()=>this.release());
   }
   release(){
+    const active=this.keys.size||this.pointers.size;
     this.keys.clear();this.pointers.clear();this.canvas.classList.remove('dragging');
     this.tap=null;
+    if(active)this.callbacks.invalidate?.();
   }
   dispose(){this.release();this.abort.abort();this.active=false}
+  lens(fov=this.fov){
+    if(!Number.isFinite(fov)||this.camera.fov===fov)return;
+    this.camera.fov=fov;this.camera.updateProjectionMatrix();
+  }
   project(x,y,z){
     v.set(x,y,z).applyMatrix4(this.camera.matrixWorldInverse);
     if(v.z>-.01)return null;
@@ -185,6 +192,7 @@ export class Rig {
     return true;
   }
   autorotate(value){
+    if(this.rotate===!!value)return;
     this.rotate=!!value;
     this.callbacks.onRotate?.(this.rotate);
     this.callbacks.invalidate?.();
@@ -204,13 +212,17 @@ export class Rig {
     this.change(false);
   }
   key(code,pressed){
-    if(!pressed){this.keys.delete(code);return false}
+    if(!pressed){if(this.keys.delete(code))this.callbacks.invalidate?.();return false}
     const valid=['KeyW','KeyS','KeyA','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
       'ShiftLeft','ShiftRight','PageUp','PageDown','KeyR','KeyF'];
     if(!this.active||!valid.includes(code))return false;
+    if(this.keys.has(code))return true;
     this.stopTween();this.keys.add(code);this.autorotate(false);
     this.callbacks.invalidate?.();
     return true;
+  }
+  get moving(){
+    return this.keys.size>Number(this.keys.has('ShiftLeft'))+Number(this.keys.has('ShiftRight'));
   }
   tick(dt,now){
     if(!this.active)return false;
@@ -227,7 +239,7 @@ export class Rig {
       changed=true;
     }
     const keys=this.keys;
-    if(keys.size){
+    if(this.moving){
       const down=(...codes)=>Number(codes.some(c=>keys.has(c)));
       const fast=down('ShiftLeft','ShiftRight')?2.45:1;
       const forward=down('KeyW','ArrowUp')-down('KeyS','ArrowDown'),

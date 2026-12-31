@@ -1,6 +1,6 @@
 import * as T from './vendor/three.js';
 import {span,centers,footprint,tone,blend} from './geometry.js';
-import {seeded,clamp,rad} from './layout.js';
+import {seeded,clamp,rad,railOffsets} from './layout.js';
 import {canvasOf,drawnTexture} from './materials.js';
 
 const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5;
@@ -24,8 +24,9 @@ function repeatMap(look,key,w,h,draw,stepX,stepZ,alpha=false,rough=.75){
   return material;
 }
 
-function sleeperMap(look) {
-  return repeatMap(look,'Traviesas bibloque',512,384,(g,w,h)=>{
+function sleeperMap(look,rails) {
+  const key='Traviesas '+rails.map(v=>Math.round(v*1000)).join(' ');
+  return repeatMap(look,key,512,384,(g,w,h)=>{
     const rand=seeded('traviesas');
     g.scale(w/3,h/(4*.623));
     for(let i=0;i<4;i++){
@@ -33,8 +34,8 @@ function sleeperMap(look) {
       g.fillStyle='rgba(36,31,26,.77)';g.fillRect(.114,z-.127,2.77,.315);
       g.fillStyle=i%2?'#857e76':'#8c877d';g.fillRect(.158,z-.136,2.68,.258);
       g.fillStyle='#a69d92';g.fillRect(.188,z-.136,2.627,.02);
-      for(const s of [-1,1]){
-        const x=1.5+s*.735;
+      for(const offset of rails){
+        const x=1.5+offset;
         g.fillStyle='#46423b';g.fillRect(x-.233,z-.133,.445,.257);
         g.fillStyle='#756f64';g.fillRect(x-.197,z-.119,.391,.215);
         for(const t of [-1,1]){
@@ -112,8 +113,7 @@ export function poster(b,x,y,z,yaw=0,caption='Red ferroviaria') {
 function track(b,t){
   const z=(t.z0+t.z1)*.5,d=t.z1-t.z0;
   if(d<1)return;
-  const gauge=Number(t.gauge)>0?Number(t.gauge)/(Number(t.gauge)>10?2000:2):
-    t.type==='av'?.7175:/metric|feve/.test(t.type)?.5:.834;
+  const rails=railOffsets(t),gauge=rails[1];
   b.at(t.x,t.y,z,0,()=>{
     b.floor(0,-.906,0,3.519,d,0xaaa59e,'ballast');
     if(t.projected){
@@ -133,10 +133,9 @@ function track(b,t){
       });
       return;
     }
-    b.floor(0,-.837,0,3,d,0xffffff,sleeperMap(b.look));
+    b.floor(0,-.837,0,3,d,0xffffff,sleeperMap(b.look,rails));
     const a=-d*.5,c=d*.5;
-    for(const s of [-1,1]){
-      const x=s*gauge;
+    for(const x of rails){
       b.box(x,-.814,0,.151,.031,d,0x604e40,'steel');
       b.box(x,-.756,0,.047,.122,d,0x6a4832,'steel');
       b.box(x,-.702,0,.073,.044,d,0xb8b4ab,'rail');
@@ -149,7 +148,7 @@ function track(b,t){
       for(let i=0;i<116;i++){
         const p=first+.3115+.623*i;if(p>c)break;
         b.box(0,-.853,p,2.596,.084,.238,i%5?0x827a6b:0x968876,'paint');
-        for(const s of [-1,1])b.box(s*gauge,-.809,p,.402,.043,.19,0x49453f,'rail');
+        for(const x of rails)b.box(x,-.809,p,.402,.043,.19,0x49453f,'rail');
       }
     }
     if(!t.through){
@@ -203,7 +202,7 @@ function borderingTracks(b,l){
     }
   }
 }
-function terminalHead(b,l){
+export function terminalHead(b,l){
   l.aprons=[];
   // Link each buffer stop to the diagonal front of its concourse. Track
   // lengths and platform starts are independent in the surveyed plans.
@@ -239,6 +238,7 @@ function terminalHead(b,l){
     const w=sides[1]-sides[0],x=(sides[0]+sides[1])*.5;
     const z=(start+t.z0)*.5,d=t.z0-start;
     l.aprons.push({x,z,w,d,y:l.y,level:l.id});
+    if(!b)continue;
     const uv=[[sides[0],-t.z0],[sides[1],-t.z0],[sides[1],-start],[sides[0],-start]];
     const y=l.y;
     b.box(x,y-.483,z,w,.937,d,0x837d73,'paint');

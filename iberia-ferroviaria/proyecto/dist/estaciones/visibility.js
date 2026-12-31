@@ -58,7 +58,9 @@ class VisibleInstances{
 export function selectiveDrawing(model){
   const layers=[];
   for(const row of model.levels){
-    for(const obj of [row.base,row.rails,row.cover,row.services]){
+    for(const key of ['base','rails','cover','services']){
+      if(row.pack?.[key])continue;
+      const obj=row[key];
       const group=[];
       for(const mesh of obj.children){
         if(mesh.isInstancedMesh&&mesh.count>32)group.push(new VisibleInstances(mesh));

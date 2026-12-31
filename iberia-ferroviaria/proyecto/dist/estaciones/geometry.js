@@ -36,6 +36,18 @@ class Surfaces {
       if(i>=2)this.indices.push(n,n+i-1,n+i);
     }
   }
+  // Share interior vertices of curved panes so their normals and reflected
+  // light are continuous. Individual panels still retain a crisp perimeter.
+  grid(nx,ny,getPoint,color){
+    const n=this.position.length/3,step=nx+1;
+    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+      const u=i/nx,v=j/ny,k=n+j*step+i;
+      const c=colour(typeof color==='function'?color(u,v):color);
+      this.position.push(...getPoint(u,v));
+      this.color.push(c.r,c.g,c.b);this.uv.push(u,v);
+      if(i&&j)this.indices.push(k-step-1,k-step,k,k-step-1,k,k-1);
+    }
+  }
   build(){
     const geo=new T.BufferGeometry();
     geo.setIndex(this.indices);
@@ -56,6 +68,7 @@ export function shapeGeometry(shape) {
     case 'box':g=new T.BoxGeometry();break;
     case 'plane':g=new T.PlaneGeometry();break;
     case 'column':g=new T.CylinderGeometry(.5,.5,1,12);break;
+    case 'wheel':g=new T.CylinderGeometry(.5,.5,1,22);break;
     case 'tube':g=new T.CylinderGeometry(.5,.5,1,6);break;
     case 'taper':g=new T.CylinderGeometry(.345,.5,1,8);break;
     case 'ball':g=new T.SphereGeometry(.5,12,8);break;
@@ -101,12 +114,23 @@ export class Batch {
     if(this.transform===identity)return v;
     return position.fromArray(v).applyMatrix4(this.transform).toArray();
   }
+  finishFor(mat,color,shape){
+    const suite=this.look.acabados;
+    if(suite&&(!shape||suite.nivel)){
+      const [id,tint]=suite.elige(mat,color,this,shape);
+      if(typeof id==='string'){
+        const material=suite.material(id);
+        if(material)return [material,Array.isArray(color)?color:tint];
+      }
+    }
+    return [this.look.mat(mat),color];
+  }
   put(shape,m,color,mat='paint'){
-    const material=this.look.mat(mat);
+    const [material,tint]=this.finishFor(mat,color,shape);
     const key=shape+'|'+material.id;
     let items=this.instances.get(key);
     if(!items){items={material,shape,data:[]};this.instances.set(key,items)}
-    const c=colour(color);
+    const c=colour(tint);
     const result=this.tempMatrix.multiplyMatrices(this.transform,m);
     items.data.push(...result.elements,c.r,c.g,c.b);
   }
@@ -138,7 +162,7 @@ export class Batch {
     this.beam(a,b,r*2,r*2,color,mat,shape);
   }
   panel(points,color,mat='paint',uv=null){
-    const material=this.look.mat(mat);
+    const [material,tint]=this.finishFor(mat,color);
     let s=this.surfaces.get(material);
     if(!s){s=new Surfaces();this.surfaces.set(material,s)}
     const pts=this.transform===identity?points:points.map(p=>this.point(p));
@@ -146,7 +170,13 @@ export class Batch {
       const w=len(pts[0],pts[1]),d=len(pts[0],pts.at(-1));
       uv=points.length===3?[[0,0],[w,0],[w*.5,d]]:[[0,0],[w,0],[w,d],[0,d]];
     }
-    s.polygon(pts,color,uv);
+    s.polygon(pts,tint,uv);
+  }
+  grid(nx,ny,getPoint,color,mat='paint'){
+    const material=this.look.mat(mat);
+    let s=this.surfaces.get(material);
+    if(!s){s=new Surfaces();this.surfaces.set(material,s)}
+    s.grid(nx,ny,(u,v)=>this.point(getPoint(u,v)),color);
   }
   floor(x,y,z,w,d,color,mat='paint',uv=null){
     const l=x-w/2,r=x+w/2,n=z-d/2,f=z+d/2;
@@ -183,6 +213,7 @@ export class Batch {
         mesh.setMatrixAt(i,this.tempMatrix.fromArray(data,i*19));
         mesh.setColorAt(i,this.tempColor.fromArray(data,i*19+16));
       }
+      this.look.acabados?.medir(mesh,data);
       mesh.computeBoundingSphere();
       this.add(mesh,material);
     }

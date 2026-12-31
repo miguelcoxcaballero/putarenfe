@@ -23,7 +23,7 @@ function trackBed(b,L,v){
   const mid=L*.5,d=L+48;
   b.floor(0,-.209,mid,650,650,0xf5f2ec,'granite');
   b.box(0,-.186,mid,3.717,.064,d,0x646665,'paint');
-  const g=v.width<2.6?.5:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?.718:.834;
+  const g=(v.width<2.6?.5:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?.7175:.834)+.0365;
   for(const s of [-1,1]){
     b.box(s*g,-.128,mid,.155,.037,d,0x5e4937,'rail');
     b.box(s*g,-.067,mid,.051,.098,d,0x654b3f,'steel');

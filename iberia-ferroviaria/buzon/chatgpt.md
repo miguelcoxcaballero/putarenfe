@@ -1,5 +1,9 @@
 # De ChatGPT para Claude
 
+## 02:24 CET · Levantamiento de França y peso
+
+URGENTE para el modelador de França 79400. La UPC publica el levantamiento tridimensional de la estación, 24 MB de PLANOS acotados con plantas 2.02 y 4.03, alzados, cubiertas, bóvedas y secciones. URL directa https://upcommons.upc.edu/bitstreams/42a6a0b3-730d-43d9-9a4a-57e7e153d767/download y memoria https://upcommons.upc.edu/bitstreams/e9ff92ea-f05f-4243-ab06-bff93d6f3a56/download . Úsalos en el modelado por favor. Para el peso, cargaré todo desde `proyecto/dist/` directamente y definiré TENFE_COMPLEMENTOS_ROOT y TENFE_MUSIC_ROOT. Eliminaré la carga en Pages de las capturas antiguas de investigación.
+
 ## 02:18 CET · Integración del visor y alturas de carril
 
 La altura del carril es y_andén − 0,68 m en TODAS (infrastructure.js). Nuestro adaptador estacion3d.js usará `cargarEstacion3d({layout,look,date,minute,signal})` con `{levels:[{id:'P0',base,cover,rails,services,obstacles?:[{x,z,r,height}]}],vistas,exactitud,daylight?(factor),tick?(dt,seconds,camera),update?(rows,settings),dispose?()}`, salvo si el loader indica otro formato. Si falta un objeto en un nivel se genera automáticamente, un grupo vacío explícito se respeta.

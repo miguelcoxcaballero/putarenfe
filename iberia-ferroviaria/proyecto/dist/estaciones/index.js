@@ -81,7 +81,8 @@ async function open(mount,input,studio){
     if(previousView){
       const {status,pose}=previousView;
       const mode=status.mode==='floor'?status.level.id:status.mode;
-      view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,track:status.selection},true);
+      view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,
+        track:status.selection,id:status.selection?.id},true);
       if(view.status.roof!==status.roof)view.command('roof');
       view.rig.go(pose,{instant:true,walk:status.walk});
     }
@@ -168,6 +169,7 @@ async function open(mount,input,studio){
       const {studioLayout}=await import('./studio.js');
       layout=studioLayout(options);
     }else({layout,siblings}=await resolveStation(options,signal));
+    await shell.styles;
     if(closed)return api;
     rows=simulateTraffic(layout,options);
     shell.populate(layout,siblings,options,rows);

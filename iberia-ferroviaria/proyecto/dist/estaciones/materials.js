@@ -9,6 +9,9 @@ const surfaces={
   granite:['granite_tile_03',1.45,.34,.16,1.75],
   concrete:['concrete_tiles_02',3.3,.77,.24,1.56],
   corrugated:['corrugated_iron_02',3.1,.53,.42,1.9],
+  slates:['roof_slates_02',2.45,.54,.35,1.29],
+  clay:['clay_roof_tiles_02',2.55,.72,.54,1.41],
+  turf:['grass_ground',4.24,.91,.36,1.85],
 };
 const white=0xffffff;
 export function canvasOf(w,h){
@@ -32,6 +35,27 @@ function configure(material,name,flags={}) {
   material.name=name;
   material.userData={...material.userData,...flags};
   return material;
+}
+// Hand-drawn waviness, subtle tint and highlights of a historic glass screen.
+// The HDR environment still supplies the view-dependent reflection.
+function patternedGlass(){
+  const c=canvasOf(512,512),g=c.getContext('2d');
+  const tint=g.createLinearGradient(0,0,0,512);
+  for(const [value,color] of [[0,'#e4f0ffde'],[.17,'#ccdfebdf'],[.48,'#acc4d7d4'],
+    [.79,'#9bacc4ed'],[1,'#7898aedd']])tint.addColorStop(value,color);
+  g.fillStyle=tint;g.fillRect(0,0,512,512);
+  for(let i=0;i<32;i++){
+    const x=i*16;
+    g.fillStyle='rgba(6,29,53,'+(.033+.032*Math.sin(i*9.137))+')';
+    g.fillRect(x+.6,0,15,512);
+    g.fillStyle='rgba(227,240,253,.336)';g.fillRect(x,0,.91,512);
+    g.fillStyle='rgba(27,46,54,.44)';g.fillRect(x+14.7,0,1.22,512);
+  }
+  const l=g.createLinearGradient(0,0,512,73);
+  for(const [p,a] of [[0,0],[.47,.05],[.57,.013],[.639,.16],[.725,.044],[.764,.142],[.823,.048],[1,.015]])
+    l.addColorStop(p,'rgba(255,255,255,'+a+')');
+  g.fillStyle=l;g.fillRect(0,0,512,512);
+  return drawnTexture(c);
 }
 
 // The station's signs are written at their final aspect ratio, then packed into
@@ -199,12 +223,12 @@ export class Look {
     let m,flags={};
     const normal={color:white,vertexColors:true},double={...normal,side:T.DoubleSide};
     const pbr=(roughness,metalness=0,extra={})=>{
-      if(this.software&&!['window','train','glass','skylight','steel'].includes(name))
+      if(this.software&&!['window','train','glass','skylight','steel','screen'].includes(name))
         return new T.MeshLambertMaterial({...double,...extra});
       return new T.MeshStandardMaterial({...double,roughness,metalness,...extra});
     };
     switch(name){
-      case 'steel': m=pbr(.39,.55);break;
+      case 'steel': m=pbr(.39,this.software?.26:.55);break;
       case 'metal': m=pbr(.26,.64);break;
       case 'rail': m=pbr(.41,.69);break;
       case 'aluminium':m=pbr(.27,.44);break;
@@ -215,6 +239,9 @@ export class Look {
       case 'skylight':
         m=pbr(.23,.13,{transparent:true,opacity:.54,depthWrite:false,envMapIntensity:1.28});
         m.forceSinglePass=true;flags.order=3;break;
+      case 'screen':
+        m=pbr(.21,.17,{map:patternedGlass(),transparent:true,opacity:.965,depthWrite:false,envMapIntensity:2.08});
+        m.forceSinglePass=true;flags.order=4;break;
       case 'window':m=pbr(.145,.26,{envMapIntensity:1.32});break;
       case 'floor':m=pbr(.34,.06);break;
       case 'leaf':m=pbr(.79,.025);break;
@@ -278,6 +305,7 @@ export class Look {
   dispose(){
     if(this.disposed)return;
     this.disposed=true;
+    this.acabados?.dispose?.();
     this.signs.dispose();
     for(const g of this.geometry.values())g.dispose();
     for(const m of this.materials.values()){

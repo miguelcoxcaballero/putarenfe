@@ -1,6 +1,6 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
-import {servesPassengers} from './layout.js';
+import {servesPassengers,trackGauge,trackWidths,canStand} from './layout.js';
 
 const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
 const reserve={av:['s103','s112','s106avlo','s104'],cer:['r465','s446'],md:['s449','r599'],ld:['s130','s120']};
@@ -21,7 +21,10 @@ export function stageTrains(layout,traffic,minute,date,limit=9){
   const place=(track,row,parked=false)=>{
     if(!track||seen.has(track)||staged.length>=limit)return;
     const available=track.z1-track.z0;
-    const stock=stockFor(row,date,available-8);
+    const gauge=trackGauge(track,row),widths=trackWidths(track);
+    const spec={...row,gauge};
+    if(!row.model&&gauge===1000)spec.model=track.electrified===false?'s2700':'s3600';
+    const stock=stockFor(spec,date,available-8);
     if(stock.length>available+8)return;
     const t=minutesTo(row,minute);
     const berth=startZ(track,stock);
@@ -36,7 +39,8 @@ export function stageTrains(layout,traffic,minute,date,limit=9){
     }
     const z=berth+offset;
     if(z>track.z1||z+stock.length<track.z0)return;
-    staged.push({row,track,stock,parked,berth,z,x:track.x,y:track.y-.68,
+    const offsetX=widths.length>1?(gauge-Math.max(...widths))/2000:0;
+    staged.push({row,track,stock,parked,berth,z,x:track.x+offsetX,y:track.y-.68,
       level:track.level,minutes:t,offset,stay,key:track.n+'|'+stock.key+'|'+row.key});
     seen.add(track);
   };
@@ -58,7 +62,9 @@ export function stageTrains(layout,traffic,minute,date,limit=9){
       const track=choices[index];
       if(!track||seen.has(track))continue;
       const type=track.type||'md';
-      const choicesFor=reserve[type]||reserve.md;
+      const choicesFor=(trackGauge(track)===1000?['s3600','s2700','s2400']:[
+        ...reserve[type]||reserve.md,...reserve.ld]).filter(model=>canStand(track,{model}));
+      if(!choicesFor.length)continue;
       const model=choicesFor[i%choicesFor.length];
       const product=model==='s106avlo'?'Avlo':model==='s104'?'Avant':productFor[type]||'Regional';
       place(track,{parked:true,key:'depósito-'+track.n,product,type,model,dep:minute,delay:0,track,

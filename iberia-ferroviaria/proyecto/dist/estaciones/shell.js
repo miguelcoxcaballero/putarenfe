@@ -1,4 +1,4 @@
-import {esc,clock,localDate,featureLabels,servesPassengers} from './layout.js';
+import {esc,clock,localDate,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 
@@ -23,10 +23,11 @@ const quickOrder=['exterior','facade','cut','hall','platforms','security','train
 const collectionOrder=['front','nose','side','rear','top','whole'];
 const on=(el,name,fn,signal)=>el.addEventListener(name,fn,{signal});
 const safeLink=url=>/^https?:\/\//i.test(String(url))?esc(url):'#';
-function titleCase(s){return String(s??'').replace(/^(.)/u,c=>c.toUpperCase())}
+const matchText=s=>String(s??'').toLocaleLowerCase('es').normalize('NFD')
+  .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
 function uiText(value){return esc(String(value??'').replace(/\bRenfe\b/gi,'Operador ferroviario'))}
 function stationName(name) {
-  return String(name||'Estación').replace(/^Madrid[- ]Puerta de Atocha(?:[- ]Almudena Grandes)?$/i,'Madrid · Puerta de Atocha')
+  return gameName(name||'Estación').replace(/^Madrid[- ]Puerta de Atocha(?:[- ]Almudena Grandes)?$/i,'Madrid · Puerta de Atocha')
     .replace(/^Madrid[- ]Chamartín(?:[- ]Clara Campoamor)?$/i,'Madrid · Chamartín')
     .replace(/^(Barcelona|Sevilla|Málaga|València|Madrid|Zaragoza|Valladolid|Bilbao)[- ](?!·)(.+)$/i,'$1 · $2');
 }
@@ -118,7 +119,10 @@ export function createShell(root,route,studio,signal){
           </button>
           ${studio?'':`<a href="${credit}" target="_blank" rel="noopener noreferrer" class="credit">© OpenStreetMap contributors</a>`}
         </div>
-        <aside id="drawer" class="drawer panel" hidden></aside>
+        <aside id="drawer" class="drawer panel" role="dialog" hidden></aside>
+        <button type="button" class="restore icon-btn panel" data-action="clean" aria-label="Mostrar controles" title="Mostrar controles · H" hidden>
+          ${icon('restore')}
+        </button>
         <aside id="selection" class="selection panel" hidden></aside>
         <div id="note" role="status" aria-live="polite" class="note panel" hidden></div>
       </div>
@@ -136,12 +140,21 @@ export function createShell(root,route,studio,signal){
     </div>`;
   const $=selector=>root.querySelector(selector);
   const el=id=>root.getElementById(id);
+  // A warm module cache and a cold stylesheet are common on the first 2D
+  // opening. Measuring the 300×150 default canvas would hide the train.
+  const stylesheet=$('link[rel="stylesheet"]');
+  const styles=new Promise(resolve=>{
+    if(stylesheet.sheet)return resolve();
+    stylesheet.addEventListener('load',resolve,{once:true});
+    stylesheet.addEventListener('error',resolve,{once:true});
+    signal.addEventListener('abort',resolve,{once:true});
+  });
   let canvas=el('space');
   const planCanvas=el('plan'),view=el('view'),drawer=el('drawer'),selection=el('selection');
   let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
-  let light='auto',showCity=false;
+  let light='auto',showCity=false,clean=false;
   let resolveReady;
   let ready=new Promise(resolve=>{resolveReady=resolve});
   const focus=(name,detail={})=>route('focus',{name,detail});
@@ -365,11 +378,19 @@ export function createShell(root,route,studio,signal){
     const notes=Array.isArray(layout.notes)?layout.notes.join(' '):layout.notes;
     const sources=layout.sources.filter(s=>/^https?:\/\//.test(s.url||''));
     const stats=[[layout.levels.length,'Plantas'],[layout.tracks.filter(servesPassengers).length,'Vías de viajeros'],
-      [layout.platforms.length,'Andenes'],[layout.halls.length,'Espacios']];
+      [layout.platforms.length,'Andenes'],[layout.rooms.length||layout.halls.length,layout.rooms.length?'Recintos cartografiados':'Espacios']];
+    const building=model?.building;
+    const views=building?.views?.filter(v=>/^https?:\/\//.test(v.url||''))||[];
+    const imagery=views.length?`<h4>Referencias visuales</h4><div class="references">${views.map(v=>
+      `<a href="${safeLink(v.url)}" target="_blank" rel="noopener noreferrer"><strong>${uiText(v.name)} ${icon('out',13)}</strong></a>`).join('')}</div>`:'';
+    const measures=building?.measurements||[];
+    const modelInfo=building?`<p>Modelo de estación con iluminación precalculada.${measures.length?
+      ' La ficha recoge '+measures.length+' comprobaciones dimensionales.':''}</p>`:'';
     return header('Sobre la estación',tierNames[layout.tier]||'Cartografía')+
       `<div class="drawer-body"><h3>${esc(layout.name)}</h3>
       <div class="facts">${stats.map(([n,s])=>`<div><strong>${n}</strong><span>${s}</span></div>`).join('')}</div>
-      <p>${tierNotes[layout.tier]||tierNotes.rail}</p>${notes?'<p>'+uiText(notes)+'</p>':''}
+      <p>${tierNotes[layout.tier]||tierNotes.rail}</p>${modelInfo}${notes?'<p>'+uiText(notes)+'</p>':''}
+      ${imagery}
       <h4>Documentación</h4>
       <div class="references">${sources.map(s=>`<a href="${safeLink(s.url)}" target="_blank" rel="noopener noreferrer">
         <strong>${uiText(s.title||'Documento')}&nbsp;${icon('out',13)}</strong>
@@ -397,14 +418,17 @@ export function createShell(root,route,studio,signal){
       metro:'train',lift:'overview',escalator:'up',stairs:'up',garden:'daylight'};
     const place=(r,index,kind)=>{
       const label=r.name||featureLabels[r.kind]||'Espacio';
-      const mark=kind==='room'?'hall':types[r.kind]||'pin';
+      const mark=kind==='room'?'hall':kind==='view'?'camera':types[r.kind]||'pin';
       const suffix=r.to?' · '+r.to:'';
       return btn('place',label+suffix,mark,label+suffix,'wide locate',
-        `data-kind="${kind}" data-index="${index}"`);
+        `data-kind="${kind}" data-index="${index}" data-floor="${esc(r.level)}"`);
     };
     const levels=[...layout.levels].sort((a,b)=>a.id===here?-1:b.id===here?1:b.y-a.y);
     const list=levels.map(l=>{
       const rooms=l.halls.map(h=>place(h,layout.halls.indexOf(h),'room')).join('');
+      const zones=l.rooms.filter(r=>!l.features.some(f=>f.name===r.name))
+        .sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true}))
+        .map(r=>place(r,r.index,'zone')).join('');
       const names=new Set();
       const features=l.features.filter(f=>{
         const key=f.name+'|'+f.to;
@@ -414,16 +438,49 @@ export function createShell(root,route,studio,signal){
       const tracks=l.tracks.map(t=>btn('place',
         'Vía '+t.n+(t.projected?' en proyecto':t.historical?' histórica':''),'',String(t.n),
         'rail-key'+(t.projected||t.historical?' inactive':''),
-        `data-kind="track" data-index="${layout.tracks.indexOf(t)}"`)).join('');
+        `data-kind="track" data-index="${layout.tracks.indexOf(t)}" data-floor="${esc(l.id)}"`)).join('');
       return `<details name="locations" ${l.id===here?'open':''}>
         <summary><b>${esc(l.id)}</b><strong>${esc(l.name)}</strong>${icon('down',15)}</summary>
         ${btn('level','Ver '+l.name,'cut','Ver planta','wide light',`data-id="${esc(l.id)}"`)}
         ${tracks?'<h4>Vías</h4><div class="rail-keys">'+tracks+'</div>':''}
         ${rooms?'<h4>Espacios</h4>'+rooms:''}${features?'<h4>Servicios</h4>'+features:''}
+        ${zones?'<h4>Salas y locales</h4>'+zones:''}
       </details>`;
     }).join('');
+    const photos=isPlan?'':(model?.building?.views||[]).map((v,i)=>place(v,i,'view')).join('');
+    const search=layout.features.length+layout.tracks.length+layout.rooms.length>7;
     return header('Explorar la estación',stationName(layout.name))+
-      `<div class="drawer-body choices places">${list}</div>`;
+      (search?`<label class="place-search">${icon('search',17)}
+         <input type="search" id="find-place" placeholder="Vía, sala o servicio" aria-label="Buscar en la estación" autocomplete="off"></label>`:'')+
+      `<div class="drawer-body choices places">
+        <div id="all-places">${photos?'<h4>Vistas de la estación</h4>'+photos:''}${list}</div>
+        <div id="found" aria-live="polite" hidden></div></div>`;
+  }
+  function filterPlaces(){
+    const field=el('find-place'),all=el('all-places'),results=el('found');
+    const q=matchText(field.value),terms=q.split(' ');
+    all.hidden=!!q;results.hidden=!q;results.replaceChildren();
+    if(!q)return;
+    const source=all.querySelectorAll('[data-action="place"]');
+    for(const place of source){
+      const label=place.getAttribute('aria-label');
+      const level=place.dataset.floor;
+      const plain=matchText(level+' '+label);
+      if(!terms.every(word=>/^\d+$/.test(word)?plain.split(' ').includes(word):plain.includes(word)))continue;
+      const result=place.cloneNode(true);
+      result.className='wide locate';
+      result.innerHTML=`<b>${esc(level)}</b><span>${esc(label)}</span>`;
+      results.appendChild(result);
+    }
+    if(!results.children.length)results.innerHTML='<p class="caption">No hay coincidencias en las plantas de esta estación.</p>';
+    results.parentElement.scrollTop=0;
+  }
+  function cleanView(value){
+    dismiss();pick(null);
+    clean=value;
+    view.classList.toggle('clean',clean);
+    $('.restore').hidden=!clean;
+    (isPlan?planCanvas:canvas).focus({preventScroll:true});
   }
   function illumination(){
     const modes=studio?[['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']]:
@@ -442,6 +499,7 @@ export function createShell(root,route,studio,signal){
           `data-id="${key}" aria-pressed="${key===quality}"`)).join('')}</div>
         <p class="caption">${quality==='auto'?'Selección automática · '+chosen+'. ':''}
         La calidad alta añade reflejos y sombras y requiere más potencia gráfica.</p>
+        ${btn('clean','Ocultar controles · H','clean','Vista limpia','wide light')}
       </div>`;
   }
   function help(){
@@ -451,6 +509,8 @@ export function createShell(root,route,studio,signal){
         ['Acercar y alejar','Rueda, pellizco o + y −'],['Cambiar de vista','Teclas 1 a '+shots.length],['Rotar la cámara','Q y E']];
     if(!studio&&!isPlan)items.push(['Caminar','Pulsa «A pie» o haz doble clic en el suelo. Usa WASD o las flechas.'],
       ['Cambiar de planta','Elige la planta o recorre las escaleras.'],['Consultar','Pulsa un tren o un servicio.']);
+    if(!studio)items.push(['Buscar un espacio','Pulsa el nombre del lugar actual o la tecla L.']);
+    items.push(['Vista limpia','H oculta y muestra los controles.']);
     items.push(['Volver','Esc cierra primero el panel abierto.']);
     return header('Cómo explorar',studio?'Colección':'Controles')+
       `<div class="drawer-body"><dl>${items.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
@@ -464,9 +524,13 @@ export function createShell(root,route,studio,signal){
     openPanel=panel;drawer.dataset.panel=panel;
     drawer.innerHTML=({trains:schedule,sources:sourceSheet,'station-menu':stationSheet,lights:illumination,locations,help})[panel]();
     drawer.hidden=false;view.classList.add('drawer-open');
+    drawer.setAttribute('aria-label',drawer.querySelector('h2')?.textContent||'Opciones');
     const control=$('[data-action="'+panel+'"][aria-expanded]');
     if(control)control.setAttribute('aria-expanded','true');
-    if(!refresh)drawer.querySelector('button')?.focus({preventScroll:true});
+    if(!refresh){
+      const autoFocus=panel==='locations'&&matchMedia('(pointer:fine)').matches&&el('find-place');
+      (autoFocus||drawer.querySelector('button'))?.focus({preventScroll:true});
+    }
   }
   function pick(detail){
     if(!detail||studio){selection.hidden=true;selected=null;return}
@@ -485,10 +549,12 @@ export function createShell(root,route,studio,signal){
         'Abrir servicio','train','Servicio','wide primary');
       symbol='train';
     }else if(r){
-      title=r.name;subtitle=r.level+' · '+Math.round(r.w)+' × '+Math.round(r.d)+' m';
+      title=r.name;subtitle=r.level+' · '+(r.area?Math.round(r.area)+' m²':Math.round(r.w)+' × '+Math.round(r.d)+' m');
       commands=btn('inspect','Encuadrar sala','eye','Acercar','wide');symbol='hall';
     }else if(k){
       title='Vía '+k.n;subtitle=k.projected?'En proyecto':k.historical?'Trazado histórico':k.passenger===false?'Vía de paso':k.through?'Vía pasante':'Vía terminal';
+      const gauges=trackWidths(k);
+      if(gauges.length)subtitle+=' · '+gauges.join(' / ')+' mm';
       if(servesPassengers(k))commands=btn('trains','Consultar salidas','clock','Salidas','wide');
       symbol='platforms';
     }
@@ -501,11 +567,15 @@ export function createShell(root,route,studio,signal){
     if(a==='back')return route('close');
     if(a==='dismiss')return dismiss();
     if(a==='unpick')return pick(null);
+    if(a==='clean')return cleanView(!clean);
     if(['trains','lights','help','sources','station-menu','locations'].includes(a))return toggle(a);
     if(a==='place'){
       const kind=b.dataset.kind;
-      const value=({room:layout.halls,feature:layout.features,track:layout.tracks})[kind]?.[Number(index)];
+      const value=({room:layout.halls,zone:layout.rooms,view:model?.building?.views,
+        feature:layout.features,track:layout.tracks})[kind]?.[Number(index)];
       if(!value)return;
+      if(kind==='zone'){dismiss();focus('room',{room:value});return pick({room:value})}
+      if(kind==='view'){dismiss();return focus('view',{id:value.id})}
       dismiss();focus(kind,{[kind]:value});
       if(kind==='track'||kind==='feature'&&value.to)pick({[kind]:value,kind});
       return;
@@ -545,6 +615,7 @@ export function createShell(root,route,studio,signal){
     if(a==='step')return;
     route(a);
   }
+  on(root,'input',e=>{if(e.target.id==='find-place')filterPlaces()},signal);
   on(root,'click',e=>{
     const b=e.target.closest?.('[data-action]');
     if(b)act(b);
@@ -566,12 +637,20 @@ export function createShell(root,route,studio,signal){
     if(signal.aborted||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||!view.isConnected)return;
     if(e.code==='Escape'){
       e.preventDefault();e.stopPropagation();
+      if(clean)return cleanView(false);
       if(dismiss())return;
       if(selected)return pick(null);
       if(state?.walk&&!isPlan)return focus('cut');
       return route('close');
     }
+    if(e.code==='Enter'&&openPanel==='locations'&&root.activeElement===el('find-place')){
+      e.preventDefault();
+      if(el('find-place')?.value)el('found').querySelector('button')?.click();
+      return;
+    }
     if(!loaded||openPanel)return;
+    if(e.code==='KeyH'){e.preventDefault();return cleanView(!clean)}
+    if(clean&&e.code==='KeyL')cleanView(false);
     if(/^Digit[1-9]$/.test(e.code)){
       const key=shots[Number(e.code[5])-1];if(key){e.preventDefault();focus(key)}return;
     }
@@ -584,6 +663,6 @@ export function createShell(root,route,studio,signal){
   },signal);
   on(window,'keyup',e=>route('keyup',e.code),signal);
   function dispose(){clearTimeout(noticeTimer);resolveReady({disposed:true})}
-  return {get canvas(){return canvas},planCanvas,get ready(){return ready},resetCanvas,populate,engine,mode,status,update,pick,frame,rotate,
+  return {get canvas(){return canvas},planCanvas,styles,get ready(){return ready},resetCanvas,populate,engine,mode,status,update,pick,frame,rotate,
     progress,loaded:loadedView,issue,dispose};
 }

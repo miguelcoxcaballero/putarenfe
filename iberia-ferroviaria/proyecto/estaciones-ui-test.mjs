@@ -1,0 +1,250 @@
+// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only]
+// QA local y reproducible sin servidor previo. UI_TEST_OUT=/ruta guarda capturas.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {extname,join,resolve,sep} from 'node:path';
+import {chromium} from 'playwright';
+import sharp from 'sharp';
+import {clock,normalise,servesPassengers,simulateTraffic,railOffsets,canStand} from './dist/estaciones/layout.js';
+import {insideRoom} from './dist/estaciones/rooms.js';
+import {displayedProduct,vehicleFor} from './dist/estaciones/liveries.js';
+import {stageTrains} from './dist/estaciones/fleet.js';
+
+const root=fileURLToPath(new URL('./dist/',import.meta.url));
+const plans=join(root,'estaciones','planos');
+const json=async file=>JSON.parse(await readFile(join(plans,file),'utf8'));
+const index=await json('index.json');
+const current='2026-12-31',renewed='2027-01-01';
+const departures=[
+  {id:'A',number:'03063',product:'AVE',destination:'Barcelona Sants',dep:598,arrival:791,platform:'3',delay:0,model:'s103'},
+  {id:'B',number:'03870',product:'AVE',destination:'Sevilla Santa Justa',dep:604,arrival:770,platform:'7',delay:0,model:'s112'},
+  {id:'C',number:'26174',product:'Avlo',destination:'València Joaquín Sorolla',dep:610,arrival:742,platform:'13',delay:0,model:'s106avlo'},
+  {id:'D',number:'43172',product:'Avant',destination:'Toledo',dep:614,arrival:644,platform:'2',delay:0,model:'s104'}
+];
+const webgpu=process.argv.includes('--webgpu');
+const quality=process.argv.includes('--high')?'high':'auto';
+const output=process.env.UI_TEST_OUT;
+if(output)await mkdir(output,{recursive:true});
+
+async function dataCheck(){
+  const cities=new Set(),ids=new Set();
+  for(const entry of index){
+    const raw=await json(entry.file),layout=normalise({...entry,...raw});
+    assert.equal(layout.id,entry.id);
+    assert(!ids.has(layout.id),'Ficha duplicada '+layout.id);
+    ids.add(layout.id);cities.add(layout.city);
+    assert(layout.bounds.w>0 && layout.bounds.d>0 && Number.isFinite(layout.top),layout.name);
+    assert(layout.byId.has(layout.main.level),layout.name);
+    for(const f of layout.features)if(f.to)assert(layout.byId.has(f.to),layout.name+' '+f.name+' → '+f.to);
+    for(const t of layout.tracks)assert(t.z1>t.z0&&Number.isFinite(t.x),layout.name+' vía '+t.n);
+    const traffic=simulateTraffic(layout,{minute:590,departures});
+    const inactive=(layout.historical||layout.projected)&&!layout.tracks.some(servesPassengers);
+    assert.equal(traffic.length,inactive?0:departures.length);
+    for(const room of layout.rooms){
+      assert(!/\bRenfe\b/.test(room.name),room.name);
+      assert(insideRoom(room,room.anchor.x,room.anchor.z),layout.id+' '+room.name);
+    }
+    assert.deepEqual(departures.map(r=>r.platform),['3','7','13','2']);
+    assert(traffic.every(row=>!row.track||canStand(row.track,row)),layout.name+' vía excluida');
+    const items=stageTrains(layout,traffic,590,current);
+    assert.equal(items.length,new Set(items.map(item=>item.track)).size,layout.name+' vía ocupada dos veces');
+    for(const item of items){
+      assert(servesPassengers(item.track),layout.name+' vía no apta');
+      assert(Number.isFinite(item.stock.length)&&Number.isFinite(item.z),layout.name+' tren mal formado');
+    }
+  }
+  assert(ids.has('60000')&&ids.has('71801')&&ids.has('17000'));
+  const mock=normalise({tracks:[{n:'0',passenger:false},{n:'1',historical:true},{n:'2',projected:true},{n:'3A'}]});
+  assert.equal(simulateTraffic(mock,{departures:[{dep:7,platform:'1'}]})[0].platform,'3A');
+  const mixed={gauge:1668,gauges:[1435,1668]};
+  assert.equal(railOffsets(mixed).length,3);
+  assert(canStand(mixed,{model:'s103'}));assert(!canStand(mixed,{model:'s2700'}));
+  assert.equal(clock(1442),'00:02');assert.equal(clock(-1),'23:59');
+  assert(!vehicleFor(departures[0],current).modern);
+  assert(vehicleFor(departures[0],renewed).modern);
+  assert.equal(displayedProduct('Alvia',renewed),'Intercity');
+  assert.equal(displayedProduct('Euromed',renewed),'AVE Euromed');
+  assert.equal(displayedProduct('Regional Exprés',renewed),'Regional');
+  console.log(`${ids.size} estaciones de ${cities.size} ciudades. Planos, vías, trenes y libreas correctos.`);
+}
+await dataCheck();
+if(process.argv.includes('--data-only'))process.exit(0);
+
+const types={'.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml',
+  '.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.glb':'model/gltf-binary'};
+const html='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><body style="margin:0"><button id="outside">Red</button><main id="mount" style="position:fixed;inset:0"></main></body></html>';
+const server=createServer(async(req,res)=>{
+  try{
+    const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if(path==='/'){res.writeHead(200,{'Content-Type':'text/html'}).end(html);return}
+    const file=resolve(root,'.'+path);
+    if(!file.startsWith(resolve(root)+sep))throw Error();
+    const data=await readFile(file);
+    res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'}).end(data);
+  }catch{res.writeHead(404).end()}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port+'/';
+const failures=[];
+const suffix=webgpu?'webgpu':'webgl2';
+async function session(browser,mobile=false){
+  const viewport=mobile?{width:390,height:844}:{width:1216,height:732};
+  const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  page.setDefaultTimeout(75000);
+  page.on('pageerror',e=>failures.push(e.message.slice(0,500)));
+  page.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(0,500))});
+  page.on('response',r=>{if(r.status()>=400)failures.push(r.status()+' '+r.url())});
+  await page.goto(url);
+  await page.evaluate(async()=>{
+    const module=await import('./estaciones/index.js');
+    window.calls=[];
+    window.openViewer=async(options,studio)=>{
+      const fn=studio?module.openTrain:module.openStation;
+      const mount=document.querySelector('#mount');
+      window.controller=new AbortController();
+      window.viewer=await fn(mount,{...options,signal:controller.signal,
+        onClose:()=>calls.push(['close']),onSelectTrain:id=>calls.push(['train',id]),
+        onAction:(key,id)=>calls.push([key,id]),
+        onRendererIssue:e=>calls.push(['issue',String(e).slice(0,300)])});
+      await viewer.ready;
+      return viewer.info();
+    };
+  });
+  const click=selector=>page.locator(selector).first().click();
+  const action=(a,suffix='')=>click('[data-action="'+a+'"]'+suffix);
+  const ready=async()=>{
+    await page.evaluate(async()=>{await viewer.ready;await document.fonts.ready});
+    await page.waitForFunction(()=>viewer.root.querySelector('#loader').hidden);
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  };
+  const open=(options,studio=false)=>page.evaluate(async arg=>openViewer(...arg),[options,studio]);
+  const check=async name=>{
+    await ready();
+    const capture=await page.screenshot({timeout:75000});
+    if(output)await writeFile(join(output,suffix+'-'+quality+'-'+name+'.png'),capture);
+    const {width:w,height:h}=viewport;
+    const center=await sharp(capture).extract({left:Math.floor(w*.2),top:Math.floor(h*.22),
+      width:Math.floor(w*.6),height:Math.floor(h*.53)}).toBuffer();
+    const {channels}=await sharp(center).stats();
+    assert(channels.some(s=>s.stdev>6)&&channels[1].mean>4,'Fotograma vacío en '+name);
+  };
+  const expectCall=async(key,id)=>{
+    const calls=await page.evaluate(()=>window.calls);
+    assert(calls.some(([name,value])=>name===key&&value===id),JSON.stringify(calls));
+  };
+  const finish=async()=>{
+    const issues=await page.evaluate(()=>calls.filter(row=>row[0]==='issue'));
+    if(mobile)assert(issues.every(([,s])=>s.includes('No hay aceleración 3D disponible.')),JSON.stringify(issues));
+    else assert.deepEqual(issues,[]);
+    await page.close();
+  };
+  const current=()=>page.evaluate(()=>({mode:viewer.mode,floor:viewer.status.level.id,
+    roof:viewer.status.roof,walk:viewer.status.walk,engine:viewer.engine}));
+  return {page,viewport,click,action,open,check,expectCall,ready,finish,current};
+}
+
+async function desktop(browser){
+  const {page,viewport,click,action,open,check,expectCall,ready,finish,current:status}=await session(browser);
+  const info=await open({station:'60000',engine:suffix,quality,minute:590,date:current,departures,source:'scheduled'});
+  assert.equal(info.engine,suffix,JSON.stringify(await page.evaluate(()=>calls)));
+  assert.equal(await page.locator('#minute').textContent(),'09:50');
+  assert.equal(await page.locator('.floor').count(),3);
+  assert.equal(await page.locator('.credit').getAttribute('href'),'https://www.openstreetmap.org/copyright');
+  assert(!/\bRenfe\b/.test(await page.locator('#title').textContent()));
+  await check('atocha');
+  await action('sources');
+  assert((await page.locator('#drawer .references a').count())>0);
+  await page.keyboard.press('Escape');
+  await action('station-menu');await action('change-station','[data-id="18000"]');
+  await expectCall('change-station','18000');
+  await action('new-service');await expectCall('new-service','60000');
+  await click('button.time');
+  assert((await page.locator('#drawer').textContent()).includes('Horario publicado'));
+  await action('departure','[data-index="0"]');await expectCall('train','A');
+  await action('timetable');await expectCall('timetable','60000');
+  await click('button.time');await action('see-row','[data-index="0"]');
+  assert.equal((await status()).mode,'train');
+  await check('tren-2026');
+  await page.mouse.click(viewport.width*.5,viewport.height*.5);
+  await page.locator('#selection [data-action=train-detail]').click();
+  await expectCall('train','A');
+  await action('unpick');
+  await page.evaluate(date=>viewer.update({minute:591,date}),renewed);
+  assert.equal(await page.locator('#minute').textContent(),'09:51');
+  assert(await page.evaluate(()=>viewer.model.fleet.items[0].stock.v.modern));
+  await check('tren-2027');
+  await click('[data-shot=security]');assert.equal((await status()).mode,'security');
+  await check('control');
+  await click('[data-shot=walk]');assert((await status()).walk);
+  await page.keyboard.down('w');await page.waitForTimeout(100);await page.keyboard.up('w');
+  await page.keyboard.press('Escape');assert.equal((await status()).mode,'cut');
+  for(const id of ['P2','P1','P0']){
+    await click('#floors [data-id="'+id+'"]');
+    assert.equal((await status()).floor,id);
+  }
+  const roof=(await status()).roof;
+  await action('roof');assert.equal((await status()).roof,!roof);
+  await page.keyboard.press('l');
+  await click('details[open] [data-kind=track]');
+  assert.equal((await status()).mode,'track');
+  await action('plan');await page.waitForFunction(()=>viewer.mode==='plan');
+  await check('plano');
+  await click('#floors [data-id=P1]');assert.equal((await status()).floor,'P1');
+  await action('plan');assert.equal((await status()).floor,'P1');
+  await action('lights');await action('light','[data-id=night]');
+  await action('quality','[data-id=low]');await ready();
+  assert.equal((await status()).engine,suffix);
+  assert.equal((await status()).floor,'P1');
+  await check('noche');
+  await action('back');await expectCall('close');
+  assert.equal(await page.locator('.estaciones-viewer').count(),0);
+  const train=await open({model:'s130',product:'Alvia',engine:suffix,date:current,quality},true);
+  assert.equal(train.engine,suffix);
+  await click('[data-shot=side]');await action('modern');
+  assert((await page.locator('#title').textContent()).includes('Intercity'));
+  await check('galeria');
+  await action('legacy');
+  assert((await page.locator('#title').textContent()).includes('Alvia'));
+  await page.evaluate(()=>{controller.abort();viewer.dispose()});
+  assert.equal(await page.locator('.estaciones-viewer').count(),0);
+  await finish();
+  console.log(`${suffix} ${quality}. Atocha, 3 plantas, trenes, control, navegación, cambio de calidad y colección correctos.`);
+}
+async function portable(browser){
+  const {page,click,action,open,check,expectCall,finish,current:status}=await session(browser,true);
+  const info=await open({station:'71801',engine:'auto',minute:3,date:renewed,departures});
+  assert.equal(info.engine,'canvas2d');
+  assert.equal(await page.locator('#minute').textContent(),'00:03');
+  assert.equal((await status()).mode,'plan');
+  await check('sants-movil');
+  const levels=await page.locator('.floor').evaluateAll(list=>list.map(b=>b.dataset.id));
+  assert(levels.length>1);
+  for(const id of levels){await click('#floors [data-id="'+id+'"]');assert.equal((await status()).floor,id)}
+  await action('locations');await click('details[open] [data-action=level]');
+  await click('[data-shot=train]');await action('zoom-in');
+  await page.locator('#plan').tap({position:{x:162,y:423}});
+  await click('button.time');await action('departure');await expectCall('train','A');
+  await page.keyboard.press('Escape');
+  await open({model:'s103',product:'AVE',date:current,engine:'canvas2d'},true);
+  assert.equal(await page.locator('.estaciones-viewer').count(),1);
+  await action('modern');await check('galeria-movil');
+  await action('back');await expectCall('close');
+  await finish();
+  console.log('Sin GPU. Sants móvil y alzado interactivo correctos.');
+}
+let browser;
+try{
+  const args=webgpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-vulkan=swiftshader',
+    '--enable-features=Vulkan','--disable-vulkan-surface','--use-angle=swiftshader']:['--enable-unsafe-swiftshader'];
+  browser=await chromium.launch({args});
+  await desktop(browser);
+  await browser.close();
+  browser=await chromium.launch({args:['--disable-webgl','--disable-webgpu']});
+  await portable(browser);
+  assert.deepEqual(failures,[]);
+}finally{
+  await browser?.close();
+  server.closeAllConnections();server.close();
+}

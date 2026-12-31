@@ -1,9 +1,10 @@
 // Orthographic fallback and inspection mode. Shares station coordinates,
 // simulated platform assignments and date-dependent stock with the 3D view.
-import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers} from './layout.js';
+import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers,railOffsets} from './layout.js';
 import {stageTrains} from './fleet.js';
 import {paint,vehicleFor} from './liveries.js';
 import {stockFor} from './train.js';
+import {roomAt} from './rooms.js';
 
 const dark='#173443',navy='#14303c',green='#117969',teal='#66d3bd',stone='#cecabb',
       sand='#f0eee4',yellow='#d6a253';
@@ -82,7 +83,7 @@ function infrastructure(g,l,s){
     rect(g,t.x,z,3.54,d,0,t.projected?'#f0d7b4':'#cac5b4');
     if(t.projected){
       g.save();g.setLineDash([6/s,4/s]);
-      for(const a of [-1,1])poly(g,[[t.x+a*.717,t.z0],[t.x+a*.717,t.z1]],'#9c5e33',Math.max(.16,1.35/s));
+      for(const x of railOffsets(t))poly(g,[[t.x+x,t.z0],[t.x+x,t.z1]],'#9c5e33',Math.max(.16,1.35/s));
       g.restore();
       continue;
     }
@@ -90,7 +91,7 @@ function infrastructure(g,l,s){
       const step=Math.max(.68,3.8/s);
       for(let a=t.z0;a<t.z1;a+=step)rect(g,t.x,a,2.52,.221,0,'#a9a290');
     }
-    for(const a of [-1,1])rect(g,t.x+a*.717,z,Math.max(.119,1/s),d,0,'#626863');
+    for(const x of railOffsets(t))rect(g,t.x+x,z,Math.max(.096,1/s),d,0,'#626863');
     if(!t.through)rect(g,t.x,t.z0,2.813,.603,.121,'#954936');
   }
   for(const p of l.platforms)drawOn(g,p,(w,d)=>{
@@ -103,6 +104,16 @@ function infrastructure(g,l,s){
       }
     }
   });
+}
+function publicRooms(g,level,scale,selected){
+  for(const r of [...level.rooms].reverse()){
+    const corridor=r.kind==='hall'||r.kind==='corridor';
+    const ink=fills[r.kind]||'#e4dbbd';
+    const tint=selected===r?'#ffc9a9':corridor?'#f7f5eb':ink+'ad';
+    poly(g,r.points,tint);
+    poly(g,r.points,selected===r?'#e9613d':corridor?'#988f75':'#7a6950',
+      Math.max(.064,(selected===r?2.54:.988)/scale));
+  }
 }
 function service(g,f,s) {
   const bg=fills[f.kind]||'#607981';
@@ -195,7 +206,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   const studio=layout.tier==='studio';
   let level=layout.byId.get(layout.main.level)||layout.levels[0],active=false;
   let s=1,cx=0,cz=0,angle=0,width=0,height=0,ratio=1,raf=0,labels=[];
-  let stock,staged=[],pointer=null,selected=null,shot=studio?'side':'exterior';
+  let stock,staged=[],pointer=null,selected=null,shot=studio?'side':'exterior',framed=null;
   const pointers=new Map();
   const status=()=>({level,mode:'plan',shot,room:studio?'Alzado lateral':selected?.name||level.name,roof:false,walk:false});
   function location(x,z){
@@ -208,9 +219,12 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   }
   function invalidate(){if(!raf&&active)raf=requestAnimationFrame(draw)}
   function resize(){
-    width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
-    ratio=Math.min(2,window.devicePixelRatio||1);
+    const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+    const density=Math.min(2,window.devicePixelRatio||1);
+    if(width===w&&height===h&&ratio===density)return;
+    width=w;height=h;ratio=density;
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+    if(framed)focus(...framed);
     invalidate();
   }
   function label(x,z,body,options={},data){
@@ -241,14 +255,19 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       background(g,layout,level,s,s>=1);
       const effective=Math.max(.21,s);
       for(const h of level.halls)hall(g,h,effective);
+      publicRooms(g,level,effective,selected);
       infrastructure(g,level,effective);
       for(const f of level.features)service(g,f,effective);
       for(const item of staged)if(item.level===level.id)vehicle(g,item,effective);
-      if(selected?.w)drawOn(g,selected,(w,d)=>rect(g,0,0,w+1.71,d+1.71,.51,null,'#ff6947',3/s));
+      if(selected?.w&&!selected.points)drawOn(g,selected,(w,d)=>rect(g,0,0,w+1.71,d+1.71,.51,null,'#ff6947',3/s));
     }
     g.restore();
     labels=[];
     if(!studio){
+      if(selected?.points){
+        label(selected.anchor.x,selected.anchor.z,selected.name,{bg:'#173443',fg:'#ffffff',size:13},
+          {room:selected,kind:'room'});
+      }
       const tracks=[...level.tracks].filter(t=>t.projected||servesPassengers(t)).sort((a,b)=>a.x-b.x);
       for(const t of tracks){
         const pad=Math.min(4,(t.z1-t.z0)*.26);
@@ -270,6 +289,11 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
         if(s<4.2&&f!==selected&&written.has(title))continue;
         if(label(f.x,f.z,title,{fg:f.kind==='check'?'#9b321f':green,size:f===selected?13:11.2},
            {feature:f,kind:'feature'}))written.add(title);
+      }
+      for(const r of level.rooms){
+        if(r===selected||r.area*s*s<820||r.w*s<31)continue;
+        label(r.anchor.x,r.anchor.z,r.name,{bg:'#fffdf8',edge:'#8b968b',fg:dark,size:11.2},
+          {room:r,kind:'room'});
       }
       for(const r of level.halls){
         if(s<.963&&r.w*r.d<1700)continue;
@@ -297,7 +321,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   }
   function focus(name,detail={}){
     if(!active)return;
-    selected=null;
+    selected=null;framed=[name,detail];
     shot=layout.byId.has(name)||name==='home'?(studio?'side':'exterior'):name;
     if(studio){
       const len=stock.length,v=stock.v;
@@ -336,14 +360,17 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     handlers.change?.(status());invalidate();return true;
   }
   function zoom(ratio,at={x:width*.5,y:height*.5}){
+    framed=null;
     const before=world(at.x,at.y);s=clamp(s*ratio,.071,studio?280:85.7);
     const after=world(at.x,at.y);
     cx+=before.x-after.x;cz+=before.z-after.z;invalidate();
   }
   function pan(dx,dy){
+    framed=null;
     const a=world(width*.5-dx,height*.5-dy);cx=a.x;cz=a.z;invalidate();
   }
   function command(name,arg){
+    framed=null;
     switch(name){
       case 'zoom-in':zoom(1.337);break;
       case 'zoom-out':zoom(.748);break;
@@ -365,11 +392,12 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   }
   function pick(p){
     if(studio)return;
+    framed=null;
     const hit=labels.find(l=>Math.abs(p.x-l.x)<l.w*.5+2&&Math.abs(p.y-l.y)<l.h*.5+2);
     const q=world(p.x,p.y),r=clamp(3/s,.2,2);
     const feature=level.features.find(f=>contains(f,q.x,q.z,r));
     const train=staged.find(i=>i.level===level.id&&Math.abs(q.x-i.x)<1.675+r&&q.z>i.z&&q.z<i.z+i.stock.length);
-    const room=level.halls.find(h=>contains(h,q.x,q.z));
+    const room=roomAt(level,q.x,q.z)||level.halls.find(h=>contains(h,q.x,q.z));
     const detail=hit?.data||(feature?{feature,kind:'feature'}:train?{train,kind:'train'}:room?{room,kind:'hall'}:null);
     selected=detail?.feature||detail?.room||null;
     handlers.pick?.(detail);invalidate();

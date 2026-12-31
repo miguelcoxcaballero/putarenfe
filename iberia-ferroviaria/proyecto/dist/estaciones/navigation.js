@@ -1,6 +1,7 @@
 import {clamp,rad,boundingBox} from './layout.js';
 import {pose,orbitPose} from './controls.js';
 import {contains,localPoint,worldPoint} from './structure.js';
+import {roomAt} from './rooms.js';
 
 const pi=Math.PI;
 function onRect(r,x,y,z){
@@ -94,8 +95,8 @@ export class Navigation {
   face(rect){
     const w=rect.w;
     if(rect.style==='atocha-historic'){
-      const d=this.widthFit(100,75.2);
-      return inRoom(rect,[d*.334,12+d*.218,-rect.d*.5-d],[0,11,-rect.d*.5+22.6]);
+      const d=this.widthFit(102,74.8);
+      return inRoom(rect,[d*.303,7.36+d*.166,-rect.d*.5-d],[0,12.117,-rect.d*.5+17.1]);
     }
     const distance=this.widthFit(Math.max(28,w*1.14),w*.716);
     return inRoom(rect,[distance*.439,rect.h*.87+distance*.331,-rect.d*.5-distance],
@@ -146,7 +147,7 @@ export class Navigation {
     const t=item.track,p=platformNear(this.layout,t);
     const side=p&&p.x<t.x?-1:1;
     const width=p?Math.abs(p.x-t.x):5;
-    const x=t.x,z=item.group.position.z,y=t.y;
+    const x=item.x,z=item.group.position.z,y=t.y;
     if(overview){
       const size=this.widthFit(49,33);
       return pose([x+side*size*.62,y+size*.427,z-size*.71],[x-side*2.56,y+1.26,z+size*.401]);
@@ -183,7 +184,9 @@ export class Navigation {
   topSurface(x,z,level=this.level){
     const l=level;
     if(!l)return null;
-    const result=l.halls.find(r=>r.style!=='sants-hotel'&&contains(r,x,z,.042))||
+    const zone=roomAt(l,x,z);
+    if(zone&&!['corridor','hall','lounge'].includes(zone.kind))return null;
+    const result=zone||l.halls.find(r=>r.style!=='sants-hotel'&&contains(r,x,z,.042))||
       l.aprons?.find(r=>contains(r,x,z,.31))||l.platforms.find(r=>contains(r,x,z,-.247));
     if(!result)return null;
     if(this.obstacles.get(l.id)?.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.168))return null;
@@ -253,16 +256,28 @@ export class Navigation {
     const trackLevel=layout.levels.find(l=>l.tracks.length);
     let next,level=this.level,roof=false,walk=false,room=null,item=null,selection=null;
     if(name==='home'){
-      if(hall?.style==='atocha-historic')name='facade';
+      if(this.model.building?.views?.length)name='view';
+      else if(hall?.style==='atocha-historic')name='facade';
       else if(hall&&layout.tier==='plan')name='cut';
       else name=layout.tracks.length?'platforms':'exterior';
     }
+    if(name!=='view')rig.lens();
     if(layout.byId.has(name)){
       level=layout.byId.get(name);room=level.name;
       next=this.floorPose(level);
       if(level.halls.every(r=>r.style==='sants-hotel')&&level.halls.length)roof=true;
       name='floor';
     }else switch(name){
+      case 'view':{
+        const views=this.model.building?.views;
+        const shot=views?.find(v=>v.id===detail.id)||detail.view||views?.[0];
+        if(!shot)return this.focus('exterior',detail,instant);
+        level=layout.byId.get(shot.level)||level;
+        rig.lens(shot.fov);
+        next=pose(shot.eye,shot.target);
+        room=shot.name;selection=shot;roof=shot.roof;
+        break;
+      }
       case 'exterior':case 'overview':{
         const bounds=layout.bounds;
         const yaw=bounds.d>bounds.w?61:31;
@@ -388,7 +403,7 @@ export class Navigation {
     if(!hit)return;
     const track=level.tracks.find(t=>contains(rectOfTrack(t),hit.x,hit.z,radius));
     if(track&&!twice){this.handlers.pick?.({track,kind:'track',x,y});return}
-    const hall=level.halls.find(r=>contains(r,hit.x,hit.z));
+    const hall=roomAt(level,hit.x,hit.z)||level.halls.find(r=>contains(r,hit.x,hit.z));
     if(twice){
       if(hall||this.topSurface(hit.x,hit.z))this.focus('walk',{point:hit});
       else {
