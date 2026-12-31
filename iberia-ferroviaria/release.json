@@ -54,7 +54,7 @@
   "systemVoiceFallback": false,
   "webPlayback": "whole unchanged MP3 downloaded on demand; one source at original rate and pitch",
   "game": {
-    "url": "index.html",
+    "url": "clasico.html",
     "bytes": 38848,
     "sha256": "b013f2e6abe1473135f855f7a960958ce08b89973f84d49997752f086776609e"
   },

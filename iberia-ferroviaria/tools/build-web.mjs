@@ -336,7 +336,8 @@ listeningHTML=oneReplace(listeningHTML,'__WEB_PACO_COUNT__',String(pacoCount),'o
 assert(!/__WEB_[A-Z_0-9]+__/.test(gameHTML+listeningHTML),'no unexpanded HTML token');
 assert(!/<base\b/i.test(gameHTML+listeningHTML),'all asset URLs use the document folder');
 assert.equal((listeningHTML.match(/<audio\b/g)||[]).length,1,'one native listening player');
-write('index.html',gameHTML);write('dialogos.html',listeningHTML);
+// index.html es la versión 8 (proyecto/dist/red); la 7 se publica aparte.
+write('clasico.html',gameHTML);write('dialogos.html',listeningHTML);
 write('.nojekyll','');
 const release={schema:1,version:'7.0.1',
   timetable:{url:renfeURL,dates:renfe.dates,stations:renfe.stations.length,journeys:renfe.journeys.map(rows=>rows.length),sources:renfe.sources,license:'Renfe Operadora CC BY 4.0'},
@@ -346,7 +347,7 @@ const release={schema:1,version:'7.0.1',
   sourceManifestSHA256:sha(manifestBytes),sourceCatalogueSHA256:sourceRelease.sourceCatalogueSHA256,
   sameWholeRecordingsOnBothPages:true,sentenceRecordings:0,systemVoiceFallback:false,
   webPlayback:'whole unchanged MP3 downloaded on demand; one source at original rate and pitch',
-  game:{url:'index.html',bytes:Buffer.byteLength(gameHTML),sha256:sha(gameHTML)},
+  game:{url:'clasico.html',bytes:Buffer.byteLength(gameHTML),sha256:sha(gameHTML)},
   listening:{url:'dialogos.html',bytes:Buffer.byteLength(listeningHTML),sha256:sha(listeningHTML)},
   trainWorkshop:{models:14,images:28,duration:5,costFraction:.12,restoredCondition:98,resolution:[1536,1024],photographicReferences:12,approvedViews:26,art:'Individual edits using actual attached photographs; paired camera and cabin geometry; three fictional models marked as concepts'},
   trackWorkshop:{configurations:27,atlases:trackAtlases.map(x=>x.url),gauges:[1668,1435,'1668/1435'],catenary:['none','3kv','25kv'],tracks:[1,2,3]},
