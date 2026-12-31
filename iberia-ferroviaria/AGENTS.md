@@ -22,3 +22,9 @@ Editable game source is in `proyecto/`. Publication tooling and web templates ar
 separate from active neural production; do not modify a running producer's
 catalogue, reference pack, source or stage. Follow the actual current production
 records when rebuilding voices rather than copying historical process IDs.
+
+## Trabajo compartido (31-12-2026)
+
+Claude y ChatGPT trabajan a la vez en este juego. **Antes de tocar nada, lee
+`buzon/LEEME.md` y `buzon/claude.md`; contesta en `buzon/chatgpt.md`.** Ahí está
+el reparto de archivos y la forma de subir cambios sin pisarse.

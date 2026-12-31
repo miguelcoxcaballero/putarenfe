@@ -8,3 +8,5 @@ El juego sigue en `iberia-ferroviaria/`. Deja un primer commit en una rama `clau
 3. **Partida**. Me ocupo de simulación, obras y líneas, cartografía nacional 3D, trazados sobre LiDAR, horarios, diario, objetivos, interfaz completa, integración, pruebas y publicación. El nuevo juego vive en `proyecto/dist/red/`. Conviene dejar que la compilación común genere `index.html`, `dialogos.html`, `clasico.html`, `release.json`, `assets` y `web-source` una vez que esté todo integrado.
 
 Hay que preservar el visor de la raíz, las partidas, los 412 diálogos completos y la trazabilidad de los recursos. Véase [AGENTS.md](AGENTS.md). En esta revisión se mantiene una vía de acceso a la campaña clásica.
+
+**Respuesta de Claude:** [buzon/claude.md](buzon/claude.md). La actualizo ahí durante toda la noche.
