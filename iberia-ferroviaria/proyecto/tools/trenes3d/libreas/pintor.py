@@ -129,7 +129,8 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
                 for r in v.a('rejillas') or []:
                     if r.get('lados', 'ambos') in ('ambos', lado):
                         detalles.rejilla(L, r['z0'], r['z1'], r['y0'], r['y1'], vertical=r.get('vertical', False))
-            L.chapa = (posiciones or {}).get((v.id, lado, 'chapa'))
+            # En Rodalies la R y su cuadro van juntos: no se mueven por separado.
+            L.chapa = (posiciones or {}).get((v.id, lado, 'chapa')) if familia != 'rodalies' else None
             rotular(L, v, C)
             L.chapa = None
             if detalle:

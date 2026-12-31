@@ -565,7 +565,11 @@ def rodalies_fondo(L, v, C):
 
 
 def rodalies_rotular(L, v, C):
-    y = v.a('y_rotulo', min(v.yv0 - .34, (v.yf + v.yv0) / 2 + .12))
+    # Bajo la primera ventana, o entre los dos pisos. `y_rotulo` es la altura
+    # de Cercanías, que aquí cae sobre el cristal.
+    y0 = v.pasaje[0]['y0'] if v.pasaje else v.yv0
+    y1 = max([w['y1'] for w in v.pasaje if w['y1'] < y0 - .3] + [v.yf])
+    y = min(y0 - .34, (y1 + y0) / 2 + .12)
     z = _sitio(v, (v.pasaje[0]['z0'] if v.pasaje else v.zc) + .9, 1.9)
     s = .30
     # placa naranja con la erre y, a la derecha de lo que se lee, el nombre
