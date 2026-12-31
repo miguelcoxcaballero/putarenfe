@@ -113,7 +113,7 @@ function line(g,p){
     focus:{id:l.id,ids,paths:[{main:true,paths:planGeometry(plan),color:color(l.color)}],pins:ids.map((k,i)=>pin(g,k,i,l.color,true))},
     fit:()=>g.atlas.fit(planPoints(plan),{maxScale:54})};
 }
-function newLine(g,stations=[],base=null,{prefer=null,reset=false,manual=false}={}){
+export function newLine(g,stations=[],base=null,{prefer=null,reset=false,manual=false}={}){
   const draft=base?structuredClone(base):g.sim.draft(stations);
   if(prefer)draft.prefer=prefer;
   g.line={draft,manual:manual||!!base,tab:'route',automatic:!base?.fare,choices:[],snapshot:null};

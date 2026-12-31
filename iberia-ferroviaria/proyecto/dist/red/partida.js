@@ -1,3 +1,5 @@
+import {meta} from './metas.js';
+import {Proposito} from '../complementos/proposito/index.js';
 import {localWeather} from './tiempo.js';
 import * as I from '../infra.js';
 import {sorteo} from '../complementos/estacion-viva/modelo.js';
@@ -6,9 +8,9 @@ import {addDays,daysBetween} from './catalogo.js';
 import {MODELS,STOCK,FAMILIES,ERA,palette,newBrand,fareFor,productName} from './material.js';
 import {scenario} from './campanas.js';
 import {RailNet} from './red.js';
-import {draftService,departuresOf,makeInitial,operatingPlan,previewService,runs,unitsFor} from './operaciones.js';
+import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor} from './operaciones.js';
 import {publicJobs,jobDate,jobPaths,authorizeTrack,authorizeProposal,authorizeUpgrade,tickJob} from './obras.js';
-import {publish,historicEdition,monthlyEdition,brandEdition,initialEdition} from './diario.js';
+import {publish,careerEdition,historicEdition,monthlyEdition,brandEdition,initialEdition} from './diario.js';
 import {stationMonth,stationSpec} from './terminales.js';
 import {esc,money,num,pct,clock,date,color} from './ui.js';
 
@@ -98,6 +100,14 @@ export const nextMonth=iso=>new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7),1)
 export const liabilityLimit=s=>s.unlimited?1e10:Math.max(1100,Math.min(4500,1600+s.all.months*6+s.services.length*44));
 export const workPayments=s=>s.jobs.filter(j=>!j.done&&!j.paused).reduce((a,j)=>a+(j.cost-j.paid)*Math.min(1,30.4375/Math.max(1,j.remaining)),0);
 export const fundingLeft=s=>s.jobs.filter(j=>!j.done).reduce((a,j)=>a+j.cost-j.paid,0);
+function constructionPace(job,speed=1){
+  const was=job.pace||1;
+  if(!job.remaining||speed===was)return;
+  const before=job.remaining;
+  job.pace=clamp(speed,.75,1.25);
+  job.remaining=Math.max(1,Math.round(before*was/job.pace));
+  job.totalDays+=job.remaining-before;
+}
 function defaults(s){
   s.awards??=[];s.goals??={};s.effects??={};s.guideSeen??={};s.view??={};s.hubs??={};s.upgrades??={};s.alerts??=[];
 }
@@ -114,6 +124,29 @@ export class Simulation{
     this.cat=cat;this.s=s;this.net=net||new RailNet(cat,s);
     this.events=[];this.revision=0;this.dayVer=0;this.timeVer=0;
     this.replan();this.events=[];
+    this.purpose=new Proposito(s.purpose||{semilla:s.seed,fecha:s.date,libre:s.unlimited});
+    this.purpose.abrir(this.snapshot());
+    s.purpose=this.purpose.toJSON();
+    this.purposePlan=this.revision;
+  }
+  // El balance toma una foto al cerrar el mes. Cuando cambia la red, una
+  // consulta actualiza los tiempos de enlace pero no madura proyectos ni cobra.
+  insight(){
+    const foto=this.snapshot();
+    if(this.purposePlan!==this.revision){
+      this.purpose.actualizar(foto);this.purposePlan=this.revision;
+    }else this.purpose.foto=foto;
+    return this.purpose;
+  }
+  decision(id,option){
+    const r=this.purpose.elegir(id,option);
+    if(!r.ok)throw Error(r.motivo||'Ya no se puede contestar a esa propuesta.');
+    this.emit('decision',r.avisos[0]);return r;
+  }
+  policy(id,level){
+    const r=this.purpose.politica(id,level,this.snapshot());
+    if(!r.ok)throw Error(r.motivo||'No se puede aplicar esa medida.');
+    this.emit('decision',r.avisos[0]);return r;
   }
   get year(){return +this.s.date.slice(0,4)}
   get coaching(){return coaching.find(o=>!this.s.goals[o.id])}
@@ -130,6 +163,21 @@ export class Simulation{
   changed(reason='schedule'){
     this.revision++;
     if(reason!=='quiet')this.replan();
+    if(this.purpose)this.checkScenario();
+  }
+  checkScenario(){
+    const s=this.s;
+    if(s.completed||s.unlimited)return;
+    const goal=meta(this);
+    if(!goal.final)return;
+    s.completed={...goal,fecha:s.date};
+    this.income(goal.premio,'assistance');
+    entry(s,'award',goal.premio,goal.nombre);
+    const story=publish(s,{title:'La compañía cumple su objetivo en «'+goal.nombre+'»',topic:'Reto superado',
+      lead:'La empresa recibe '+money(goal.premio)+' para su siguiente proyecto.',section:'Economía',weight:4,
+      paragraphs:[...goal.tareas.map(t=>t.nombre+'.'),'La red continuará en servicio con los horarios y contratos vigentes.'],
+      image:'rescate/fin-victoria',link:{type:'goals',caption:'Ver los retos'}});
+    this.emit('scenario',s.completed,story);
   }
   replan(){
     const s=this.s;
@@ -260,6 +308,7 @@ export class Simulation{
     this.s.services=this.s.services.filter(l=>l.id!==id);this.changed();
   }
   commitJob(job){
+    constructionPace(job,this.s.effects?.ritmoObra);
     this.invest(job.paid);entry(this.s,'investment',-job.paid,'Anticipo · '+job.name);
     this.s.jobs.push(job);this.award('route');
     const story=publish(this.s,{title:'Comienzan las obras de '+job.name,section:'Obras',weight:2,
@@ -364,6 +413,7 @@ export class Simulation{
       this.income(t.income,'fares');this.income(t.grant,'assistance');this.expense(t.cost);
     }
     if(s.all.riders>=100000)this.award('ridership');
+    if(s.scenario==='empty'&&!s.completed&&s.all.riders>=1000000)this.checkScenario();
   }
   advance(minutes,{haltBrand=false}={}){
     const s=this.s;
@@ -394,8 +444,13 @@ export class Simulation{
     const tomorrow=addDays(s.date,1);
     let plansChanged=false;
     const closed=currentMonth(s.date)!==currentMonth(tomorrow);
-    if(closed){this.finishMonth();plansChanged=true}
+    const netChange=closed?this.finishMonth():0;
+    if(closed)plansChanged=true;
     s.date=tomorrow;
+    if(netChange){
+      if(netChange>0)this.income(netChange,'assistance');else this.expense(-netChange,'management');
+      entry(s,'direction',netChange,'Carrera, encargos y puesta en marcha de medidas');
+    }
     const before=this.public;
     const reports=I.applyHistoric(s,s.date);
     if(reports.length||s.date==='2022-07-01'){
@@ -457,11 +512,13 @@ export class Simulation{
       }
     }
     stationMonth(this);
-    if(s.effects?.subvencionMes)this.income(s.effects.subvencionMes,'assistance');
+    if(s.effects?.subvencionMes>0)this.income(s.effects.subvencionMes,'assistance');
+    if(s.effects?.subvencionMes<0)this.expense(-s.effects.subvencionMes,'management');
+    if(s.effects?.ingresoMes)this.income(s.effects.ingresoMes,'other');
     if(s.effects?.fijoMes)this.expense(s.effects.fijoMes,'management');
     const net=m.income-m.expenses;
     s.punctuality=m.trips?100*(1-m.delayed/m.trips):0;
-    const current=this.expected.satisfaction;
+    const current=this.expected.riders?this.expected.satisfaction:s.satisfaction;
     s.satisfaction=Math.round(clamp(.6*s.satisfaction+.4*current,0,100));
     const top=Object.values(m.byLine).sort((a,b)=>b.riders-a.riders)[0];
     const record={...m,month:currentMonth(s.date),cash:s.cash,debt:s.debt,profit:net,
@@ -475,23 +532,45 @@ export class Simulation{
     const report=monthlyEdition(s,record);
     this.emit('month',record,report);
     s.month=totals();
-    this.purposeMonth?.(record);
+    return this.purposeMonth(record);
+  }
+  purposeMonth(record){
+    const s=this.s;
+    const r=this.purpose.cerrarMes(this.snapshot(record));
+    if(r.repetido)return 0;
+    const {ingresoUnico,...efectos}=r.efectos;
+    s.effects=efectos;
+    record.career={level:this.purpose.datos.carrera.nivel,coverage:this.purpose.region.pais.conTren,
+      saved:this.purpose.region.pais.vaciada.salvados,co2:this.purpose.region.pais.co2Evitado};
+    // La mejora del ritmo se aplica únicamente al trabajo pendiente, sin
+    // adelantar de nuevo toda la obra en los cierres posteriores.
+    for(const job of s.jobs)if(!job.done)constructionPace(job,efectos.ritmoObra);
+    for(const story of careerEdition(s,r))this.emit('career',r.subida||r.informeAnual,story);
+    if(!r.subida&&!r.informeAnual&&r.nuevos.length)this.emit('commission',r.nuevos[0]);
+    if(r.logros.length)this.emit('unlocked',r.logros);
+    return ingresoUnico;
   }
   snapshot(report=null){
     const s=this.s,stats=report||s.month,days=Math.max(1,+s.date.slice(8));
-    const estaciones=Object.entries(this.ops.totals).map(([id,t])=>{
+    const ids=new Set([...Object.keys(this.ops.totals),...Object.keys(s.stations)]);
+    const estaciones=[...ids].map(id=>{
+      const t=this.ops.totals[id]||{travelers:0};
       const n=this.cat.node(id,s),e=s.stations[id];
       return {id,nombre:n.name,lon:n.lon,lat:n.lat,pueblo:n.town,nivel:e?.nivel||Math.min(5,Math.ceil(Math.sqrt((n.count||0)/22)))||1,
         viajerosDia:Math.round(t.travelers),satisfaccion:e?.reputacion||s.satisfaction};
     });
     const servicios=this.ops.list.filter(l=>!l.paused&&!l.blocked&&l.plan.ok).map(l=>{
       const m=STOCK[l.model],rep=stats.byLine?.[l.id];
+      const horarios=[false,true].map(back=>{
+        const paradas=timetableFor(l,back);
+        return {salidas:departuresOf(l,back),paradas:paradas.map(k=>k.id),llegadas:paradas.map(k=>k.arrival)};
+      });
       return {id:l.id,nombre:l.name,producto:({ave:'AVE',avlo:'AVLO',avant:'Avant',intercity:'Intercity',regional:'Regional',local:'Cercanías',narrow:'Cercanías'})[m.family],
-        modelo:m.id,paradas:l.plan.stops.map(r=>r.id),minutos:l.plan.stops.map(x=>x.arrival),trenesDia:l.count,
+        modelo:m.id,dias:l.days,horarios,salidas:horarios[0].salidas,paradas:l.plan.stops.map(r=>r.id),minutos:l.plan.stops.map(x=>x.arrival),trenesDia:l.count,
         ocupacion:l.stats.occupancy,puntualidad:l.stats.regularity*100,tarifa:l.fare,km:l.plan.km,viajerosMes:rep?.riders||0,
         resultadoMes:rep?rep.income-rep.expenses:l.stats.profit*days};
     });
-    return {fecha:s.date.slice(0,7)+'-01',semilla:s.seed,caja:s.cash,ingresosMes:stats.income,gastosMes:stats.expenses,inversionMes:stats.invested,
+    return {fecha:(report?.month||s.date.slice(0,7))+'-01',semilla:s.seed,caja:s.cash,ingresosMes:stats.income,gastosMes:stats.expenses,inversionMes:stats.invested,
       viajerosMes:stats.riders,puntualidad:s.punctuality,estaciones,servicios,obras:this.jobs.map(j=>({id:j.id,nombre:j.name,
         tipo:j.type==='upgrade'?'mejora':'nueva',estado:j.done?'abierta':'obra',avance:j.progress,km:j.km,paradas:j.stops?.map(st=>st.id)||[],fin:jobDate(s,j)?.slice(0,7)})),
       material:Object.entries(s.fleet).filter(([,f])=>f.qty).map(([modelo,f])=>({modelo,unidades:f.qty,edad:f.age,estado:f.condition})),

@@ -105,6 +105,6 @@ export const actions={
     const l=a.link;
     g.dismiss();
     if(l.type==='fleet')return g.do('compare-fleet','s103');
-    return g.do(({line:'line',job:'project',station:'management',finances:'finances','new-line':'new-line'})[l.type],l.id);
+    return g.do(({direction:'direction',annual:'annual',commissions:'commissions',goals:'goals',line:'line',job:'project',station:'management',finances:'finances','new-line':'new-line'})[l.type],l.id);
   }
 };

@@ -168,6 +168,9 @@ function place(g,p){
     const near=cat.stations.map(s=>({n:s,d:distance(coordinates(n),coordinates(s))})).filter(o=>o.d<65).sort((a,b)=>a.d-b.d).slice(0,4);
     if(near.length)body.push(`<div>${sub('Estaciones más próximas')}${near.map(r=>row('place',r.n.id,r.n.name,'A '+distanceLabel(r.d),kind(r.n))).join('')}</div>`);
   }
+  const population=n.town&&sim.purpose.pueblo(n.town);
+  if(population)body.push(row('town',n.town,'Conexiones de '+population.nombre,
+    num(population.poblacion)+' habitantes · Acceso al tren '+population.acceso+'/100','map-pinned'));
   if(accessible)body.push(`<section id="live-departures">${stopBoard(g,n.id)}</section>`);
   if(lines.length)body.push(`<div>${sub('Líneas de tu red')}${lines.map(l=>serviceLabel(g,l)).join('')}</div>`);
   if(!city&&n.city&&cat.node(n.city,s))body.push(btn('place','Otras estaciones de '+cat.name(n.city,s),'building-2',n.city,'ghost'));

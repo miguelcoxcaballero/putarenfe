@@ -73,3 +73,28 @@ export function monthlyEdition(s,r){
       r.top?'La línea con más viajeros fue '+r.top.name+', con '+num(r.top.riders)+' personas.':'En el periodo no se programaron servicios comerciales.'
     ],link:{type:'finances',caption:'Consultar las cuentas'}});
 }
+
+// Redacción de los hitos de la partida. Una edición vieja conserva el texto
+// de aquel cierre aunque más tarde cambie la dirección de la compañía.
+export function careerEdition(s,r){
+  const stories=[],c=r.subida,a=r.informeAnual;
+  if(c){
+    stories.push(publish(s,{key:'carrera-'+c.n,section:'Sociedad',topic:'La compañía · Nivel '+c.n,
+      title:c.titulo,lead:c.texto,place:'España',weight:3,image:'rescate/hito',
+      paragraphs:[c.lema,'«'+c.cita.texto+'» ('+c.cita.quien+').',c.premio.texto,c.placa],
+      link:{type:'direction',caption:'Progreso de la compañía'}}));
+  }
+  if(a){
+    stories.push(publish(s,{key:'anual-'+a.anio,section:'Economía',topic:'Anuario '+a.anio,place:'España',
+      title:a.titular,lead:a.titulares[0]?.texto||a.valoracion.calificacion,weight:4,image:'poster/sierra',
+      paragraphs:[...a.titulares.slice(1).map(t=>t.texto),a.pueblo?.texto,a.linea?.texto,a.patinazo?.texto,
+        ...a.valoracion.texto].filter(Boolean),link:{type:'annual',caption:'Informe de gestión'}}));
+  }
+  if(!a&&!c&&r.cumplidos.length){
+    const e=r.cumplidos[0];
+    stories.push(publish(s,{topic:'Encargo cumplido',weight:2,place:e.donde||'España',section:'Sociedad',
+      title:e.titulo,lead:e.pide.quien+' da por cumplido el compromiso de ten fe.',image:'poster/anden',
+      paragraphs:[e.texto,e.objetivo?.texto,e.premio].filter(Boolean),link:{type:'commissions',caption:'Ver encargos'}}));
+  }
+  return stories.filter(Boolean);
+}

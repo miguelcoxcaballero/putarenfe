@@ -44,9 +44,9 @@ const SUELO = 1.2;
 export const INERCIA = 14;
 /** Meses que tarda en deshacerse lo ganado cuando el tren se va. */
 const OLVIDO = 140;
-/** Con listas largas (el nomenclátor entero tiene 37.497 filas) solo se siguen los núcleos desde esta población. */
-export const MIN_HABITANTES = 250;
-const MAX_NUCLEOS = 12000;
+/** Todas las entidades habitadas del nomenclátor, incluidas las aldeas. */
+export const MIN_HABITANTES = 1;
+const MAX_NUCLEOS = 65535;
 
 export const VITALIDAD = ['Se apaga', 'En declive', 'Se resiente', 'Aguanta', 'Despierta', 'Crece', 'En ebullición'];
 const CORTES = [-0.9, -0.5, -0.12, 0.12, 0.45, 0.9];     // % anual a ritmo real que separa los niveles
@@ -261,10 +261,9 @@ function prepararNucleos(filas) {
   if (!Array.isArray(filas)) filas = VACIO;
   let n = nucleosPorLista.get(filas);
   if (n) return n;
-  // Primero se descartan las aldeas: con el nomenclátor entero, tres de cada cuatro filas.
-  const vale = r => Array.isArray(r) && Number.isFinite(r[1]) && Number.isFinite(r[2]) && r[3] > 0;
+  // No se simula crecimiento sobre parajes sin población registrada.
+  const vale = r => Array.isArray(r) && Number.isFinite(r[1]) && Number.isFinite(r[2]) && r[3] >= MIN_HABITANTES;
   let l = filas.filter(vale);
-  if (l.length > MAX_NUCLEOS) l = l.filter(r => r[3] >= MIN_HABITANTES);
   l = l.map(r => ({ r, c: codigoDe(r) }));
   const f = new Firma(); f.n(l.length);
   for (const { r, c } of l) { f.n(r[1] * 1e6); f.n(r[2] * 1e6); f.n(r[3]); f.t(c); f.t(r[0]); }
@@ -765,7 +764,7 @@ export function pulso(estado, foto) {
     }
   }
   // Una foto sin pueblos no borra lo que ya se sabía de ellos.
-  if (n || !g) estado.pulso = { v: 1, desde: textoMes(desde), mes: textoMes(Math.max(antes, hoy)), marcas: [256, 1024, 4096, n].filter(k => k && k <= n).map(k => [k, huellaHasta(N, k)]), ...guardarEstado(N, G) };
+  if (n || !g) estado.pulso = { v: 1, desde: textoMes(desde), mes: textoMes(Math.max(antes, hoy)), marcas: [256, 1024, 4096, 9134, 12000, n].filter(k => k && k <= n).map(k => [k, huellaHasta(N, k)]), ...guardarEstado(N, G) };
 
   const p = { fecha: textoMes(hoy), pueblos,
     pais: { conTren: territorio ? Math.round(cubierta / territorio * 1000) / 1000 : 0, tiempoMedio: pesoT ? Math.round(sumaT / pesoT) : 0,

@@ -1,3 +1,4 @@
+import {communityLayer} from './demografia.js';
 import {Streets} from './barrios.js';
 import {Camera} from './camara.js';
 import {Terrain,darkAt} from './relieve.js';
@@ -127,7 +128,12 @@ export class Atlas{
     ctx.clearRect(0,0,c.w,c.h);
     painter.background(ctx,c,v,style,night,quick);
     this.streets.draw(ctx,c,v,style,night,quick);
+    communityLayer(ctx,c,v,style,data,targets,quick);
+    const thematic=style.layer==='people'||style.layer==='access';
+    ctx.save();
+    if(thematic)ctx.globalAlpha=.5;
     painter.railways(ctx,c,v,data.net,style,night,quick);
+    ctx.restore();
     networkLines(ctx,c,v,data,style,night,quick,targets);
     focusRoutes(ctx,c,v,data,night,quick,targets);
     this.places=assignCitySigns(ctx,c,labels,this.cat,data,style,night,quick,targets,v,this.surface.dark);

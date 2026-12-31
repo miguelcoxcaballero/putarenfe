@@ -1,9 +1,10 @@
+import {legend} from './demografia.js';
 import {brandImage} from './material.js';
 import {SPEEDS} from './campanas.js';
 import {$,$$,icon,ib,btn,esc,num,short,date,clock,money,signed,initial,pct,setText,web,ratio,metric,sub,blurb,field,options,toggle,tabs,pair,row,empty} from './ui.js';
 import {clamp,RAD} from './geo.js';
 import {addDays} from './catalogo.js';
-import {nextMonth,coaching} from './partida.js';
+import {nextMonth} from './partida.js';
 
 export const dock=[
   ['lines','Líneas','route','lines line editor train'],
@@ -13,12 +14,13 @@ export const dock=[
   ['fleet','Trenes','train-front','fleet model'],
   ['schedules','Horarios','clock-3','schedules journey'],
   ['finances','Finanzas','chart-column','finances'],
-  ['goals','Retos','trophy','goals goal']
+  ['goals','Retos','trophy','goals campaign direction commissions assignment policies measure territory request-line platform annual achievements town']
 ];
 const gauge=(action,label,symbol,id)=>`<button data-do="${action}" class="readout" title="${label}">${icon(symbol,18)}<span><small>${label}</small><b id="${id}"></b></span></button>`;
 export function dashboard(g){
   return `<section class="atlas" id="atlas"></section>
     <div class="cockpit">
+      <button id="map-legend" class="chrome" data-do="layers" hidden></button>
       <div class="left-top">
         <div class="chrome brand-bar">
           ${ib('menu','Menú de partida · Esc','menu')}
@@ -109,6 +111,12 @@ export function widgets(g,force=false){
     button.title='EL RAÍL · '+(unseen?unseen+' sin leer':'Portada');
     prev.unseen=unseen;
   }
+  if(force||prev.pending!==sim.purpose.pendiente){
+    const button=$('.dock-btn[data-do="goals"]');
+    prev.pending=sim.purpose.pendiente;
+    button.dataset.pending=prev.pending||'';
+    button.title='Retos y carrera · '+(prev.pending?prev.pending+' asuntos pendientes':'Todo al día');
+  }
   if(force||prev.goal!==sim.coaching?.id||prev.help!==s.coach){
     const q=sim.coaching;prev.goal=q?.id;prev.help=s.coach;
     el('coach').innerHTML=s.coach&&q?`<div class="chrome suggestion">
@@ -136,6 +144,11 @@ export function viewport(g,cam){
   const size=base*(km/base<2?1:km/base<5?2:5),px=Math.round(size/cam.kmPerPixel);
   setText(el('scale-value'),size>=1?num(size)+' km':num(size*1000)+' m');
   ruler.style.width=px+'px';
+  const k=el('map-legend'),layer=g.atlas?.style?.layer;
+  if(k&&k.dataset.layer!==layer){
+    k.innerHTML=legend(layer);
+    k.dataset.layer=layer||'';k.hidden=!k.innerHTML;
+  }
   const tilt=$('.toggle-tilt');
   setText(tilt,cam.pitch<.1?'3D':Math.round(cam.pitch/RAD)+'°');
   tilt.title='Perspectiva '+Math.round(cam.pitch/RAD)+'° · Cambiar con T';
@@ -214,12 +227,4 @@ export function creditsPanel(){
     <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Inter · Archivo · Manrope. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a></div>
     <small class="smallprint">Iberia Ferroviaria 8.0.0 · ten fe</small></div>`;
-}
-export function goalsPanel(g){
-  const {sim,s}=g;
-  return {title:'Objetivos',content:`<div class="stack">
-    <div class="scenario-head"><b>${esc(sim.aim.name)}</b><p>${esc(sim.aim.goal)}</p></div>
-    <div>${sub('Primeros pasos',`<span class="tag">${s.awards.length} / ${coaching.length}</span>`)}${ratio(coaching.filter(q=>s.goals[q.id]).length/coaching.length)}</div>
-    <div>${coaching.map(q=>row(q.action,'',q.title,q.text,s.goals[q.id]?'circle-check':'target',`<span class="tag">${s.goals[q.id]?'Hecho':'+'+q.award+' M€'}</span>`)).join('')}</div>
-    ${toggle('coach',s.coach,'Ver próximo objetivo en el mapa','','session')}</div>`};
 }

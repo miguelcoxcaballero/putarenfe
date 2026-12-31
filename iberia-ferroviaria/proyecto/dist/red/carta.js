@@ -327,7 +327,7 @@ export class Cartographer{
     for(const [k,path] of groups)if(k!=='feeder')entire.addPath(path);
     ctx.save();
     const k=clamp(Math.pow(c.scale/.66,.15),.77,2.1);
-    ctx.globalAlpha=technical?.94:clamp(1.02-c.scale/65,.28,.91);
+    ctx.globalAlpha*=technical?.94:clamp(1.02-c.scale/65,.28,.91);
     if(technical){
       line(ctx,entire,4.55*k,night?'#192635':'#fffce7c9');
       for(const [color,path] of groups)if(color!=='custom')line(ctx,path,2.52*k,color);

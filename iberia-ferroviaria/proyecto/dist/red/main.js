@@ -7,7 +7,7 @@ import {Atlas,STYLE_DEFAULT} from './atlas.js';
 import {Simulation,parseSave,PAYLOAD} from './partida.js';
 import {Traffic} from './circulacion.js';
 import {prefs,savePrefs,Archive,makeId,oldSave} from './memoria.js';
-import {dashboard,widgets,viewport,navActive,dock,speedsPanel,helpPanel,preferencesPanel,atlasSources,creditsPanel,calendarPanel,menuPanel,goalsPanel,layersPanel} from './cabina.js';
+import {dashboard,widgets,viewport,navActive,dock,speedsPanel,helpPanel,preferencesPanel,atlasSources,creditsPanel,calendarPanel,menuPanel,layersPanel} from './cabina.js';
 import {$,$$,web,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,saveFile,enterImage,PhotoLibrary} from './ui.js';
 import * as places from './paradas.js';
 import * as services from './lineas.js';
@@ -16,10 +16,11 @@ import * as rail from './proyectos.js';
 import * as design from './trazado.js';
 import * as company from './empresa.js';
 import * as press from './prensa.js';
+import * as direction from './direccion.js';
 import * as audio from './sonido.js';
 
-const modules=[places,services,journeys,design,rail,company,press,audio];
-const panels=Object.assign({goals:goalsPanel,layers:layersPanel},...modules.map(m=>m.panels||{}));
+const modules=[places,services,journeys,design,rail,company,press,audio,direction];
+const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;
 const escAttr=x=>CSS.escape(String(x));
@@ -261,6 +262,9 @@ class Iberia{
   setMap(patch){
     Object.assign(this.pref.map,patch);savePrefs(this.pref);
     if(this.atlas){this.atlas.setStyle(patch);this.updateMarkers()}
+    if(patch.layer&&small()&&innerHeight>490&&['layers','territory'].includes(this.page?.kind)){
+      this.expanded=false;this.folded=true;
+    }
     if(this.page?.kind==='layers')this.render(true);
   }
   updatePreference(name,value){
@@ -284,7 +288,7 @@ class Iberia{
   }
   blockers(){
     if(!this.ready&&!this.atlas)return [];
-    return $$('.left-top,.right-top,.dock,.transport,.side-tools,.coach-zone,#sheet:not([hidden]),.more-map').flatMap(n=>{
+    return $$('.left-top,.right-top,.dock,.transport,.side-tools,.coach-zone,#sheet:not([hidden]),.more-map,#map-legend').flatMap(n=>{
       const r=n.getBoundingClientRect();return r.width&&r.height?[[r.left-3,r.top-3,r.width+6,r.height+6]]:[];
     });
   }
@@ -306,9 +310,13 @@ class Iberia{
         if(n?.town)activity.set(n.town,l.color);
       }
     }
-    this.atlas.setData({s,net:sim.net,services:this.playback?.ref?[]:sim.ops.list,works:sim.works,activity,focus:this.focus});
+    this.atlas.setData({s,net:sim.net,services:this.playback?.ref?[]:sim.ops.list,works:sim.works,region:sim.purpose.region,activity,focus:this.focus});
   }
   tooltip(item,point){
+    if(item?.type==='population'){
+      const q=item.cluster,t=q.n===1?q.name:'Zona de '+q.name+' · '+num(q.n)+' núcleos';
+      return t+' · '+num(q.total)+' hab.\n'+(this.atlas.style.layer==='people'?'Tendencia anual '+(q.growth>0?'+':'')+num(q.growth,2)+' %':'Acceso al tren '+num(q.access)+'/100');
+    }
     if(item?.type==='train')return item.unit.label+' · '+(item.unit.ref?'Horario real':'Tu tren')+'\n'+num(item.unit.position.kmh||0)+' km/h';
     if(item?.type==='job')return item.job.name+' · '+pct(item.job.progress);
     if(item?.type==='service')return item.service.name+' · '+item.service.count+' salidas por sentido';
@@ -327,8 +335,12 @@ class Iberia{
     if(this.viewer||this.modalName)return;
     if(this.page?.kind==='build')return design.tap(this,item,pt,e);
     if(this.page?.kind==='editor')return services.tap(this,item,pt,e);
+    if(item?.type==='population'){
+      if(item.cluster.n>1)return this.atlas.center(item.point,Math.max(7,this.atlas.cam.scale*3.1));
+      return this.open('town',item.id,{focus:false,reset:true});
+    }
     if(item?.type==='train')return this.do('trip',item.unit.id);
-    if(item?.type==='place'||item?.node)return this.open('place',item.node.id,{focus:false,reset:true});
+    if(item?.type==='place'||item?.node)return this.open('place',item.node?.id||item.id,{focus:false,reset:true});
     if(item?.type==='job')return this.do('project',item.id);
     if(item?.type==='service')return this.do('line',item.id);
     if(item?.type)return this.do(item.type,item.id);
@@ -432,7 +444,13 @@ class Iberia{
       $('#notices').replaceChildren();audio.premiere(this);press.read(this,brand.story.id);
       this.laterSave();
     }
-    for(const {key,record,story} of events.filter(e=>e.key!=='brand').slice(-6)){
+    if(brand)return;
+    for(const {key,record,story} of events.slice(-7)){
+      if(key==='commission'){notice(record.titulo||'Hay una nueva propuesta en el buzón.','info','commissions','Ver',6800);continue}
+      if(key==='career'&&story){notice(story.title,'news',story.link?.type||'goals','Ver',7500);continue}
+      if(key==='scenario'){notice('Reto superado · +'+money(record.premio),'ok','campaign','Resultado',9500);continue}
+      if(key==='unlocked'){notice(record.length===1?'Logro · '+record[0].nombre:record.length+' logros desbloqueados','ok','achievements','Logros');continue}
+      if(key==='decision'){notice(record?.titulo||'Decisión registrada.','ok');continue}
       if(key==='month'&&this.speed<5&&!brand)notice('Cierre mensual · '+signed(record.profit),'info','finances','Cuentas');
       else if(key==='award')notice(record.title+' · +'+money(record.award),'ok','goals','Retos');
       else if(key==='insufficient'){this.setSpeed(0);notice('Saldo insuficiente. Se han pausado las obras.','warn','finances','Revisar',9000)}

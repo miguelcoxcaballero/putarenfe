@@ -138,7 +138,7 @@ function simulateLoad(r,s,byOd){
   }
   let passengers=0,income=0,passengerKm=0,maxLoad=0;
   const condition=s.fleet[id]?.condition||94;
-  const regularity=clamp(.988-(100-condition)*.00136-Math.max(0,trips-18)*.0014-p.km*.000043-(p.changes*.012),.54,.99);
+  const regularity=clamp(.988-(100-condition)*.00136-Math.max(0,trips-18)*.0014-p.km*.000043-(p.changes*.012)+(s.effects?.puntualidad||0)/100,.54,.997);
   const demandFactor=clamp(regularity+.011,.74,1);
   const used=new Float64Array(loads.length);
   for(const pair of market){

@@ -241,12 +241,19 @@ class Red {
       if (m === Infinity) continue;
       r.todos += sv.n; r.lista.push(sv); if (m < r.mejor) r.mejor = m;
       if (!max || m < max) r.n += sv.n;
-      if (antes && this.llegaAntes(sv, m, antes)) r.aTiempo = true;
+      if (antes && this.llegaAntes(sv, m, antes, A, B)) r.aTiempo = true;
     }
     return r;
   }
   /** ¿Llega un tren a clase? Con `salidas` en el servicio (minutos o 'HH:MM') se mira; si no, se supone el primero a las 6:45. */
-  llegaAntes(sv, m, antes) {
+  llegaAntes(sv, m, antes, A, B) {
+    // Para en B a la hora publicada desde la cabecera de ese sentido. Restar
+    // solo el tiempo entre los dos pueblos ignoraría las paradas anteriores.
+    if (sv.s.horarios && A && B) {
+      if (sv.s.dias === 'rest') return false;
+      return sv.s.horarios.some(t => t.paradas.some((id,j) => B.has(id) && t.paradas.slice(0,j).some(a => A.has(a)) &&
+        t.salidas.some(h => h + t.llegadas[j] <= antes && h + t.llegadas[j] > antes - 75)));
+    }
     const h = sv.s.salidas;
     if (Array.isArray(h) && h.length) return h.some(x => { const v = typeof x === 'number' ? x : +String(x).slice(0, 2) * 60 + +String(x).slice(3, 5); return v + m <= antes && v + m > antes - 75; });
     return 405 + m <= antes;
@@ -1313,10 +1320,10 @@ export const PLANTILLAS = [
     hacer(red, { a }) {
       const e = [...red.est].sort((p, q) => num(q.viajerosDia, 0) - num(p.viajerosDia, 0) || (String(p.id) < String(q.id) ? -1 : 1)).find(x => ['cordoba', 'sevilla', 'badajoz', 'jaen', 'murcia', 'zaragoza', 'madrid'].includes(red.capital(x))) ?? red.est[0];
       const s = red.punto(e), f1 = `${a}-07`, f2 = `${a}-08`;
-      return { lugar: s, titulo: 'Se esperan cuarenta y dos grados', avatar: 'taller', quien: 'Brigada de catenaria y aire acondicionado',
+      return { lugar: s, titulo: 'Plan de verano para julio y agosto', avatar: 'taller', quien: 'Brigada de catenaria y aire acondicionado',
         texto: elegir([
-          `Viene un verano de los de dormir en la bañera. En julio y agosto el carril se dilata, la catenaria se descuelga y el aire acondicionado de los trenes viejos presenta la dimisión. En ${s[0]} ya hemos freído un huevo en una traviesa. Salió bien, que es lo malo.`,
-          `Previsión para ${s[0]}: calor. Previsión para la vía: más calor. A partir de cuarenta y tantos hay que bajar la velocidad y subir la paciencia. Podemos prepararnos ahora o pedir perdón en agosto.`], red.azar('t', a)),
+          `El taller de ${s[0]} quiere adelantar las revisiones de verano. En julio y agosto el carril se dilata y el aire acondicionado de los trenes viejos suele presentar la dimisión. Si empezamos ahora, llegaremos a tiempo.`,
+          `En la brigada de ${s[0]} estamos preparando los turnos de verano. Si el carril se calienta demasiado tendremos que limitar la velocidad. Podemos reforzar el mantenimiento ahora o pedir perdón en agosto.`], red.azar('t', a)),
         opciones: [
           op('preparar', 'Preparar la red ahora', 'Tensar cables, revisar máquinas y repartir agua.', PU(92, { mantener: true, meses: 2, f1, f2 }), 0, { c: 24, s: 3 }, { s: -2 }, { c: -5 }),
           op('viejos', 'Centrarse en los trenes', 'Un tren sin aire en Despeñaperros es una experiencia que no se olvida.', { t: 'material', sube: 4 }, 6, { c: 15, s: 2 }, { s: -1 }, { c: -3 }),
@@ -1693,7 +1700,7 @@ const plazoDe = (o, hoy) => (o.g?.f2 ? nMes(o.g.f2) + 1 - hoy : o.meses);
 
 /** Escribe un encargo completo a partir de una definición, o null si con esta partida no se puede cumplir. */
 function montar(red, d, id, tipo, clave) {
-  const hoy = red.hoy, s = sitio(d.lugar), privadas = {}, opciones = [], metas = new Set();
+  const hoy = red.hoy, privadas = {}, opciones = [], metas = new Set();
   let fin = hoy + MESES_OFERTA;
   for (const o of d.opciones) {
     const ya = fijarEfecto(o.ya, red), alContado = -(ya?.c ?? 0);
@@ -1718,6 +1725,7 @@ function montar(red, d, id, tipo, clave) {
   if (opciones.length < 2) { const o = GENERICA(), ya = fijarEfecto(o.ya, red); opciones.push({ id: o.id, texto: o.texto, detalle: `${o.nota} ${may(describir(ya))}.`, coste: 0, plazo: null, objetivo: null, premio: '', siFalla: '' }); privadas[o.id] = { ya, cierra: o.cierra }; }
   const textoDe = typeof d.texto === 'function' ? d.texto({ red, ya: f => nMes(f) < hoy || nMes(f) === hoy && +f.slice(8) === 1 }) : d.texto;
   const uno = opciones.find(o => o.objetivo), { g, m } = privadas[uno.id];
+  const s = Array.isArray(g.en) ? g.en : sitio(d.lugar);
   const ruta = d.ruta ? d.ruta.map(sitio) : g.a && g.b ? [g.a, g.b] : null;
   return {
     id, origen: tipo === 'h' ? 'historico' : 'red', titulo: d.titulo, texto: textoDe, pide: { quien: d.quien, avatar: d.avatar },
@@ -1948,7 +1956,12 @@ export function resolver(estado, id, opcion) {
   }
   enc.fase = 'curso'; enc.desde = isoDia(hoy); enc.hasta = isoDia(hoy + plazoDe(p, hoy)); o.plazo = enc.hasta;
   enc._o = { [opcion]: { g: p.g, premio: p.premio, falla: p.falla } }; enc._llevo = 0;
-  const g = p.g; if (g.a && g.b) enc.ruta = [[grado(g.a[1]), grado(g.a[2])], [grado(g.b[1]), grado(g.b[2])]];
+  const g = p.g;
+  if (Array.isArray(g.en)) {
+    enc.donde = g.en[0]; enc.lugar = [grado(g.en[1]), grado(g.en[2])];
+    enc.ruta = null;
+  }
+  if (g.a && g.b) enc.ruta = [[grado(g.a[1]), grado(g.a[2])], [grado(g.b[1]), grado(g.b[2])]];
   enc.objetivo = { texto: o.objetivo, ...p.m };
   enc.premio = o.premio; enc.siFalla = o.siFalla;
   return { ok: true, encargo: plano(enc), avisos: [aviso(enc, 'aceptado', `En marcha: ${enc.titulo}`, `${o.objetivo}${p.g.f1 ? '' : `, ${antesDe(nMes(enc.hasta))}`}.`, 0)] };
