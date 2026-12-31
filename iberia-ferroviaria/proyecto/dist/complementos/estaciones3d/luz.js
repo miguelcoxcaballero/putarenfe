@@ -198,7 +198,7 @@ export class Luz{
   zonaDe(x,y,z,nivel){
     let m=null;
     for(const q of this.zonas)if(q.dentro(x,y,z)&&(!m||q.volumen<m.volumen))m=q;
-    if(m)return m;
+    if(m){this.lejos=0;return m}
     const abiertas=this.zonas.filter(q=>!q.b||/exterior|fuera|calle|plaza/.test(q.id));
     // Sin caja que lo contenga: la zona del mismo nivel más cercana, o el exterior.
     let mejor=null,dm=Infinity;
@@ -206,6 +206,7 @@ export class Luz{
       const b=q.b,d=b?Math.hypot(Math.max(b[0]-x,0,x-b[3]),Math.max(b[1]-y,0,y-b[4])*2,Math.max(b[2]-z,0,z-b[5])):Math.hypot(q.centro.x-x,q.centro.z-z)*.5+12;
       if(d<dm){dm=d;mejor=q}
     }
+    this.lejos=dm;
     return dm<8?mejor:abiertas[0]||mejor;
   }
   // ---- hora del día -------------------------------------------------------
@@ -282,13 +283,18 @@ export class Luz{
     const d=this.equi.image.data,{escala=1,escala_art=escala}=z.d,kd=this.u.kDia.value.toArray(),ka=this.u.kArt.value.toArray();
     const tabla=(e,k)=>Float32Array.from({length:256},(_,i)=>Math.pow(i/255,2.2)*e*k);
     const td=[0,1,2].map(c=>tabla(escala,kd[c])),ta=[0,1,2].map(c=>tabla(escala_art,ka[c]));
+    let suma=0,peso=0;
     // El fichero viene de arriba abajo; la textura de datos, de abajo arriba.
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const i=(y*w+x)*4,o=((h-1-y)*w+x)*4;
-      for(let c=0;c<3;c++)d[o+c]=media16((z.dia?td[c][z.dia[i+c]]:0)+(z.art?ta[c][z.art[i+c]]:0));
+      let l=0;
+      for(let c=0;c<3;c++){const v=(z.dia?td[c][z.dia[i+c]]:0)+(z.art?ta[c][z.art[i+c]]:0);l+=v*[.2126,.7152,.0722][c];d[o+c]=media16(v)}
       d[o+3]=15360;
+      const p=Math.sin(Math.PI*(y+.5)/h);suma+=Math.log(l+.002)*p;peso+=p;
     }
     this.equi.needsUpdate=true;
+    // Media logarítmica de lo que se ve desde el centro de la sala: la usa el modo sin exposición automática.
+    z.brillo=Math.exp(suma/peso);
   }
   // ---- nodos --------------------------------------------------------------
   // Dónde cae una altura: dos capas y su mezcla, siempre dentro del mismo piso.

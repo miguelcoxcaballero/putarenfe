@@ -292,6 +292,14 @@ class Estacion3d{
     }
     const l=this.iluminacion,ojo=_v.setFromMatrixPosition(camera.matrixWorld);
     const z=l.zonaDe(ojo.x,ojo.y,ojo.z);if(z&&z!==l.actual)l.elige(z);
+    // Sin la cadena HDR nadie adapta la exposición: dentro de una sala oscura se abre el diafragma según lo que se ve en ella.
+    if(!l.cadena){
+      if(renderer.toneMappingExposure!==this.diafragma)this.tono=renderer.toneMappingExposure;
+      const dentro=z?.brillo&&l.lejos<2,meta=this.tono*(dentro?1+(limita(Math.sqrt(.075/z.brillo),1,2.7)-1)*(this.data.daylight??1):1);
+      const antes=this.diafragma??meta,paso=Math.abs(meta-antes)<.01?meta:antes+(meta-antes)*.3;
+      if(paso!==meta)this.look?.invalidate?.();
+      renderer.toneMappingExposure=this.diafragma=paso;
+    }
     if(l.filtra(renderer))this.look?.invalidate?.();
     // La cámara de las cascadas la pone el propio nodo al compilarse; aquí solo se sigue su encuadre.
     if(this.csm?.mainFrustum){
