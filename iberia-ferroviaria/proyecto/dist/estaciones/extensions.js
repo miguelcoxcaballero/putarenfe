@@ -28,7 +28,7 @@ export async function extensions(options={},layout){
   };
   const [rooms,buildings,trains,props,city,garden,people,surfaces,pipeline]=
     await Promise.all(Object.keys(modules).map(add));
-  return {issue,specialHall:rooms?.specialHall,specialRoof:rooms?.specialRoof,
+  return {issue,senalarVidrio:buildings?.senalar,specialHall:rooms?.specialHall,specialRoof:rooms?.specialRoof,
     cargarEstacion3d:buildings?.cargarEstacion3d,cargarTren:trains?.cargarTren,objetos:props,
     crearCiudad:city?.crearCiudad,jardinTropical:garden?.tropicalGarden,
     plantarArbolado:garden?.plantarArbolado,Crowd:people?.Crowd,vestir:surfaces?.vestir,

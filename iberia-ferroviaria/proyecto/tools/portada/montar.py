@@ -101,7 +101,7 @@ class Viajeros:
         d['C'] = R; d['L'] = ll; return d
 
     def en(s, f, P, b, sol, W, H):
-        L = np.where(np.isfinite(P[..., 0]), np.linalg.norm(P - b[0], axis=-1), 1e9); Y = np.zeros((H, W, 4), 'f4'); S = np.ones((H, W), 'f4'); pa = s.paso; e = s.c.c.get('gente', {}).get('estela', 5); q = [(k, max(0, 1 - abs(k - f) / (e + 1))) for k in range(-(-(f - e) // pa) * pa, f + e + 1, pa) if os.path.exists(f'{s.c.dir}/v{k:03d}.npz')]; tot = sum(w for _, w in q) or 1
+        L = np.where(np.isfinite(P[..., 0]), np.linalg.norm(P - b[0], axis=-1), 1e9); Y = np.zeros((H, W, 4), 'f4'); S = np.ones((H, W), 'f4'); pa = s.paso; e = s.c.c.get('gente', {}).get('estela', 4); q = [(k, max(0, 1 - abs(k - f) / (e + 1))) for k in range(-(-(f - e) // pa) * pa, f + e + 1, pa) if os.path.exists(f'{s.c.dir}/v{k:03d}.npz')]; tot = sum(w for _, w in q) or 1
         for k, w in q:
             d = s.lee(k); y0, y1, x0, x1 = d['caja']; w /= tot; Y[y0:y1, x0:x1] += np.nan_to_num(d['C'].astype('f4')) * (d['L'] < L[y0:y1, x0:x1] + .06)[..., None] * w; T = np.ones((H, W), 'f4')
             for p in d['pies']:                               # sombra de contacto
@@ -110,6 +110,11 @@ class Viajeros:
                 a = (P @ d['s_r'].astype('f4') - d['s_o'][0]) / d['s_res']; v = (P @ d['s_u'].astype('f4') - d['s_o'][1]) / d['s_res']; g = d['s_g']; z = np.isfinite(a) & (a > 0) & (v > 0) & (a < g.shape[1] - 1) & (v < g.shape[0] - 1) & sol; T[z] *= 1 - s.c.c.get('sombra', .72) * g[v[z].astype(int), a[z].astype(int)] / 255.
             S += (T - 1) * w
         k = W / 1600; return gaussian_filter(Y, (1.5 * k, 1.5 * k, 0)), S[..., None]
+
+
+def nitidez(y, k):
+    """Devuelve el detalle fino que se pierde al proyectar las claves."""
+    return np.clip(y + .45 * (y - gaussian_filter(y, (k, k, 0), truncate=2.5)), 0, 1)
 
 
 def lente(y, c, f):
@@ -138,7 +143,7 @@ def monta(c, ini=0, fin=None):
     ev = json.load(open(ex)); sal = f'{c.dir}/{c.n}.mkv' if fin is None else f'{c.dir}/parte-{ini:03d}.mkv'
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(c.fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv444p', sal], stdin=subprocess.PIPE); rng = np.random.default_rng(1 + ini)
     def cuadro(f):
-        q = np.load(f'{c.dir}/g{f:03d}.npz'); P, tr = q['P'], q['i']; b = c.base(f); n = np.linalg.norm(P - b[0], axis=-1); num = np.zeros((H, W, 4), 'f4'); den = np.zeros((H, W, 1), 'f4'); d = rayos(b, W, H); cielo = ~np.isfinite(n)
+        q = np.load(f'{c.dir}/g{f:03d}.npz'); tr = q['i']; b = c.base(f); n = q['L']; du = rayos(b, W, H); du /= np.linalg.norm(du, axis=-1, keepdims=True); P = (b[0] + du * n[..., None]).astype('f4'); num = np.zeros((H, W, 4), 'f4'); den = np.zeros((H, W, 1), 'f4'); d = rayos(b, W, H); cielo = ~np.isfinite(n)
         Pq = np.where(cielo[..., None], b[0] + d * 4000, P); T = c.tren(f); j = max(i for i in range(len(K)) if K[i] <= f); cerca = [j, min(j + 1, len(K) - 1)]; res = None
         for ronda in (cerca, [i for i in (j - 1, j + 2, j - 2, j + 3) if 0 <= i < len(K)]):
             for i in dict.fromkeys(ronda):
@@ -160,7 +165,7 @@ def monta(c, ini=0, fin=None):
         fs = list(range(ini, fin or c.N))
         for z in range(0, len(fs), 2):
             for f, (x, P, b, mal, sol) in zip(fs[z:z + 2], ej.map(cuadro, fs[z:z + 2])):
-                y = lente(revela(compone(c, cie, x, P, b, f, W, H, via, sol), ev, c), c, f); gr = gaussian_filter(rng.normal(0, 1, (H, W, 1)), (.55, .55, 0)); y = y + gr * (.006 + .012 * np.sqrt(np.clip(y, 0, 1)) * (1 - np.clip(y, 0, 1))); p.stdin.write((np.clip(y, 0, 1) * 255 + .5).astype('u1').tobytes())
+                y = lente(nitidez(revela(compone(c, cie, x, P, b, f, W, H, via, sol), ev, c), .9 * W / 1920), c, f); gr = gaussian_filter(rng.normal(0, 1, (H, W, 1)), (.55, .55, 0)); y = y + gr * (.003 + .007 * np.sqrt(np.clip(y, 0, 1)) * (1 - np.clip(y, 0, 1))); p.stdin.write((np.clip(y, 0, 1) * 255 + .5).astype('u1').tobytes())
                 for k in [k for k in claves if k < f - 3 * (K[1] - K[0])]: del claves[k]
                 if f % 15 == 0: print(c.n, 'montado', f, f'{mal:.4%}', round(time.time() - t0), 's', flush=True)
     p.stdin.close(); p.wait(); print('LISTO', sal, flush=True)

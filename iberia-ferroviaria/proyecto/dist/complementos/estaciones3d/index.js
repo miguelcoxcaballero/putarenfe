@@ -10,6 +10,7 @@
 // cadena de imagen si está en marcha. Ver LEEME.md.
 import {suelta} from '../memoria.js';
 import {Marcas,banda,sello} from './marcas.js';
+export {senalar} from './marcas.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {trae,geometria,copias,reales,posiciones} from './lector.js';
 import {TallerMateriales,raiz} from './materiales.js';

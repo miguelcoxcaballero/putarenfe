@@ -35,11 +35,13 @@ export class Marcas{
   }
   // Cajas instanciadas de las estaciones corrientes.
   cajas(mesh,y){
-    const n=mesh.count,e=_m.elements;
+    const n=mesh.count,e=_m.elements,g=mesh.geometry;
+    if(!g.boundingBox)g.computeBoundingBox();
+    const lamina=g.boundingBox.max.z-g.boundingBox.min.z<.01;
     for(let i=0;i<n;i++){
       mesh.getMatrixAt(i,_m);
       if(Math.abs(e[5])<.6)continue;
-      const lo=e[13]-Math.abs(e[5])/2,hi=e[13]+Math.abs(e[5])/2,x=Math.hypot(e[0],e[2])>Math.hypot(e[8],e[10])?0:8;
+      const lo=e[13]-Math.abs(e[5])/2,hi=e[13]+Math.abs(e[5])/2,x=lamina||Math.hypot(e[0],e[2])>Math.hypot(e[8],e[10])?0:8;
       for(let k=0;k<2;k++)if(lo<y+COTAS[k]&&hi>y+COTAS[k])this.corte(k,y,e[12]-e[x]/2,e[14]-e[x+2]/2,e[12]+e[x]/2,e[14]+e[x+2]/2);
     }
   }
@@ -92,6 +94,15 @@ function monta(geo,clase){
   q.name='señal de vidrio';q.renderOrder=5;q.matrixAutoUpdate=false;q.castShadow=q.receiveShadow=false;
   q.userData={estatica:false,stationPart:false,movil:true,noCast:true};
   return q;
+}
+// Vidrieras de una estación corriente: las que llegan al suelo llevan sus dos bandas.
+export function senalar(grupos,y){
+  const marcas=new Marcas();
+  for(const g of grupos)g.traverse(o=>{
+    if(!o.isMesh||!o.material?.transparent||!/vidrio|cristal|glass/i.test(o.material.name))return;
+    if(o.isInstancedMesh)marcas.cajas(o,y);else marcas.malla(o.geometry,y);
+  });
+  return banda(marcas);
 }
 export function banda(marcas,puerta=false){const g=marcas.geometria();return g?monta(g,puerta?'puerta':'banda'):null}
 // Adhesivo de «puerta automática» en el centro de la hoja, en las coordenadas de la hoja.

@@ -24,13 +24,15 @@ def nor(a): a = np.asarray(a, float); return a / np.linalg.norm(a)
 
 class Clip:
     def __init__(s, nombre):
-        c = planos.CLIPS[nombre]; s.c, s.n = c, nombre; s.dir = os.path.join(TRAB, 'clips', nombre); os.makedirs(s.dir, exist_ok=True)
+        c = dict(planos.CLIPS[nombre])
+        if os.environ.get('ENSAYO'): W, H, seg = os.environ['ENSAYO'].split('x'); c.update(tam=(int(W), int(H)), seg=float(seg), muestras=8, claves=3)   # proceso entero en pequeño
+        s.c, s.n = c, nombre; s.dir = os.path.join(TRAB, 'clips', nombre); os.makedirs(s.dir, exist_ok=True)
         s.fps, s.seg = c.get('fps', 30), c.get('seg', 6); s.N = round(s.fps * s.seg); s.W, s.H = c.get('tam', (1280, 720))
         k = c.get('claves', 7); s.K = [round(i * (s.N - 1) / (k - 1)) for i in range(k)]
 
     def camara(s, f):
         """ojo, mira, fov en el fotograma f. Recorrido Catmull-Rom con arranque y final suaves."""
-        c = s.c; t = f / (s.N - 1); r = c.get('ritmo', .35); t = t * (1 - r) + suave(t) * r
+        c = s.c; t = f / (s.N - 1); r = c.get('ritmo', .25); t = t * (1 - r) + suave(t) * r; a, b = c.get('tramo', (0, 1)); t = a + (b - a) * t
         def en(q):
             q = np.asarray(q, float)
             if len(q) == 1: return q[0]
@@ -38,7 +40,7 @@ class Clip:
             a, b, d, e = g(i - 1), g(i), g(i + 1), g(i + 2); return .5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u ** 3)
         ojo, mira = en(c['ojo']), en(c['mira'])
         if c.get('paso'):                                     # andar: vaivén leve al ritmo de los pasos
-            T = f / s.fps; w = 2 * math.pi * 1.72; am = c['paso']; lado = nor(np.cross(mira - ojo, (0, 1, 0)))
+            T = f / s.fps; w = 2 * math.pi * c.get('cadencia', 1.72); am = c['paso']; lado = nor(np.cross(mira - ojo, (0, 1, 0)))
             d = np.array([0, .016 * am * math.sin(w * T) + .004 * am * math.sin(w * .5 * T + 1), 0]) + lado * .013 * am * math.sin(w * .5 * T + .6)
             ojo = ojo + d; mira = mira + d * .55 + lado * .03 * am * math.sin(T * .9)
         return ojo, mira, float(np.interp(t, [0, 1], c['fov'] if isinstance(c['fov'], tuple) else (c['fov'],) * 2))
@@ -63,7 +65,7 @@ class Clip:
         r = subprocess.run([CIELO, *map(str, a)], capture_output=True, text=True, check=True); return [float(x) for x in r.stdout.split()]
 
     def cielo_pano(s):
-        r = os.path.join(s.dir, 'pano'); 
+        r = os.path.join(s.dir, 'pano')
         if not os.path.exists(r + '.json'):
             x = s.nubes('pano', 2048, 1024, r + '.f32', 0); json.dump(x, open(r + '.json', 'w'))
         return np.fromfile(r + '.f32', '<f4').reshape(1024, 2048, 3), np.array(json.load(open(r + '.json')))
@@ -225,7 +227,7 @@ def pasos(clip, hilos=4):
     e.cycles.pixel_filter_type = 'BOX'; e.cycles.filter_width = .01
     for f in fs:
         T = time.time(); coloca(clip, f); s = f'{clip.dir}/g{f:03d}'; e.render.filepath = s + '.exr'; bpy.ops.render.render(write_still=True); D = lee(s + '.exr'); C, P, i = canales(D); o = clip.base(f)[0]; sol = sum(v for k, v in D.items() if 'iffuse' in k and 'irect' in k and k[-1] in 'RGB')
-        np.savez(s + '-.npz', s=np.asarray(sol) > 1e-3, P=np.where(C[..., 3:] > 0, P, np.nan).astype('f4'), i=(i > .5) if i is not None else np.zeros(1, bool)); os.replace(s + '-.npz', s + '.npz'); os.remove(s + '.exr')
+        np.savez(s + '-.npz', s=np.asarray(sol) > 1e-3, L=np.where(C[..., 3] > 0, np.linalg.norm(P - o, axis=-1), np.nan).astype('f4'), i=(i > .5) if i is not None else np.zeros(1, bool)); os.replace(s + '-.npz', s + '.npz'); os.remove(s + '.exr')
         if f % 20 == 0: print(clip.n, 'paso', f, round(time.time() - T, 1), 's', flush=True)
 
 

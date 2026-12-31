@@ -70,6 +70,7 @@ function levelObject(layout,level,look,options,traffic,extra){
   container.add(...Object.values(groups),lighting.target);
   const row={level,container,...groups,lighting,pack};
   if(extra.travelling)return row;
+  if(!pack?.base){const q=extra.senalarVidrio?.([groups.base,groups.cover],level.y);if(q)groups.base.add(q)}
   row.clearance=clearances(row);
   row.deck=surveyedDeck(row);
   extra.props?.attach(row);

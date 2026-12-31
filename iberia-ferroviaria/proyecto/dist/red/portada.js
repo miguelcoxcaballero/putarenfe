@@ -55,7 +55,7 @@ export function liveCover(){
   if(!root)return;
   const scene=root.querySelector('.opening-scene'),place=root.querySelector('.opening-enter'),ticks=[...root.querySelectorAll('[data-scene]')];
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,ligero=still||navigator.connection?.saveData;
-  const calidad=Math.min(innerWidth,innerHeight)*Math.min(devicePixelRatio,2)<700?'-m':'';
+  const calidad=Math.min(innerWidth,innerHeight)*Math.min(devicePixelRatio,2)<900?'-m':'';
   let turn=0,actual=scene.firstElementChild;
   const later=ms=>{clearTimeout(coverTimer);if(!still)coverTimer=setTimeout(()=>show((first+1)%SCENES.length),ms)};
   // El vídeo empieza oculto sobre su primer fotograma y se destapa cuando ya se mueve.
@@ -63,7 +63,8 @@ export function liveCover(){
     const v=capa.lastElementChild,key=SCENES[n][1],mine=turn;
     v.classList.remove('on');capa.classList.toggle('fija',!SCENES[n][3]||ligero);
     if(!SCENES[n][3]||ligero){v.removeAttribute('src');v.load();return later(9000)}
-    later(15000);
+    // Con vídeo manda su propio final; esto solo cuenta si la red no lo deja sonar.
+    later(26000);
     v.src=media(key+calidad,'mp4');v.ontimeupdate=()=>{
       if(mine!==turn||capa!==actual)return;
       v.classList.add('on');

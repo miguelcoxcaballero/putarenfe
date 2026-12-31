@@ -11,7 +11,7 @@ class Gente:
     def v(s, o, n): return np.frombuffer(s.d, '<f4', n * 3, o).reshape(-1, 3)
 
     def reparte(s):
-        q = s.clip.c.get('gente', {}); n, m = q.get('andan', 12), q.get('quietos', 9); c = s.clip; sc = s.b.context.scene; dg = s.b.context.evaluated_depsgraph_get(); V = s.t.Vector; P = s.t.P; T = c.seg
+        q = s.clip.c.get('gente', {}); n, m = q.get('andan', 15), q.get('quietos', 10); c = s.clip; sc = s.b.context.scene; dg = s.b.context.evaluated_depsgraph_get(); V = s.t.Vector; P = s.t.P; T = c.seg
         o1, m1, _ = c.camara(c.N // 2); d = np.array([m1[0] - o1[0], m1[2] - o1[2]]); d /= np.linalg.norm(d); la = np.array([-d[1], d[0]]); A = np.array([o1[0], o1[2]]); cam = np.array([c.camara(f)[0] for f in range(0, c.N, 20)])[:, [0, 2]]; libre = []
         def suelo(x):
             h, p, nn, *_ = sc.ray_cast(dg, V(P(x[0], o1[1] + q.get('sube', 0) - .2, x[1])), V((0, 0, -1)), distance=5); return p.z if h and nn.z > .96 else None
@@ -25,7 +25,7 @@ class Gente:
             return all((z := suelo(a + v * u)) is not None and abs(z - y) < .04 for u in np.linspace(.1, .95, 7))
         lejos = q.get('lejos', (5.5, 34)); an = q.get('ancho', .55); ej = math.radians(q['rumbo']) if 'rumbo' in q else None
         for tipo in ['q'] * m + ['a'] * n:
-            for _ in range(160):
+            for _ in range(600):
                 a = lejos[0] + (lejos[1] - lejos[0]) * s.r.random() ** 1.35; x = A + d * a + la * s.r.uniform(-1, 1) * a * an; y = suelo(x)
                 if y is None or any(u < x[0] < w for u, w in q.get('fuera', ())) or abs(y - y0) > q.get('margen', .22) or np.linalg.norm(cam - x, axis=1).min() < lejos[0] * .8: continue
                 if tipo == 'q':
