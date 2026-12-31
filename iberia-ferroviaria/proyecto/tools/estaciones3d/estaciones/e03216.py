@@ -1955,7 +1955,7 @@ def citas():
     ],tesis+'#page=121','Señalización horizontal descrita en la p. 121.')
     for k,j,n in [(3243,2,'Frente oblicuo del restaurante del bloque D'),
                   (3245,1,'Fachada de la parafarmacia'),(3246,3,'Frente de billetes de iryo'),
-                  (3247,11,'Frente de venta de billetes de Renfe'),
+                  (3247,11,'Frente de venta de billetes de ten fe'),
                   (3253,1,'Frente de la cafetería en el bloque A'),
                   (3257,1,'Cuarto módulo de alquiler de coches'),
                   (3268,0,'Frente de información turística'),
