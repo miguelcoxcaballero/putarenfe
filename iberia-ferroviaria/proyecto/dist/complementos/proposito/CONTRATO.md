@@ -20,7 +20,7 @@ const foto = {
   caja: 1240, ingresosMes: 310, gastosMes: 295, inversionMes: 80,   // M€
   viajerosMes: 41200000, puntualidad: 88,                            // 0-100
   estaciones: [{ id:'st60000', nombre:'Madrid-Puerta de Atocha', lon, lat,
-                 pueblo:'28079', nivel:3, viajerosDia:98000, satisfaccion:71 }],
+                 pueblo:'28079000101', nivel:3, viajerosDia:98000, satisfaccion:71 }],
   servicios:  [{ id, nombre, producto:'AVE'|'AVLO'|'Avant'|'Intercity'|'Regional'|'Cercanías'|'Mercancías',
                  paradas:['st60000', …], minutos:[0, 27, …], trenesDia:14,   // por sentido
                  ocupacion:.72, puntualidad:91, tarifa:38, km:391,
@@ -28,12 +28,19 @@ const foto = {
   obras:      [{ id, nombre, tipo:'nueva'|'mejora'|'electrificacion'|'estacion',
                  estado:'proyecto'|'obra'|'abierta', avance:.4, km:49, paradas:[ids], fin:'2029-06' }],
   material:   [{ modelo:'s112', unidades:20, edad:14, estado:82 }],
-  pueblos:    [['Teruel',-1.107,40.344,33000,'44216'…]]   // filas del nomenclátor del IGN que usa red/poblacion.js
+  pueblos:    towns.rows   // las 37.497 filas de red/poblacion.js: [nombre, lon, lat, habitantes, altitud, codine]
 };
 ```
 
 Todos los campos salvo `fecha` y `semilla` son opcionales; si falta uno, el módulo
 usa un valor neutro y no falla. Los identificadores son opacos.
+
+**Confirmado con ChatGPT (01:50):** `codine` es el código de núcleo del IGN, de 11
+dígitos, en la posición 5. Las estaciones usan ids como `st60000`, `mad` o `bcn`.
+Si `estaciones[i].pueblo` falta, el módulo lo asigna al núcleo habitado más
+cercano. `pueblos` es la misma matriz en todas las llamadas: se indexa una vez
+(`WeakMap` por referencia) y no se vuelve a recorrer entera cada mes. Los saltos
+de un año llaman a `cerrarMes` doce veces seguidas y han de ser fluidos.
 
 ## 2. API (`complementos/proposito/index.js`)
 
@@ -54,7 +61,7 @@ JSON.stringify(p.toJSON());      // compacto (< 60 KB tras 30 años), versionado
 { avisos:   [{ id, tipo:'nivel'|'encargo'|'pueblo'|'logro'|'prensa'|'politica', titulo, texto, lugar:[lon,lat]?, peso:0-3 }],
   mensajes: [{ id, autor, cuenta, avatar, texto, lugar?, animo:-2..2, hora }],     // «El Andén»
   efectos:  { demanda:{ Cercanías:1.03, Regional:1.00, 'Larga distancia':1.02, Mercancías:1 },   // multiplicadores
-              demandaPueblo:{ '44216':1.06 }, costeOperacion:1, satisfaccion:0, subvencionMes:0, ingresoUnico:0 },
+              demandaPueblo:{ '44216000101':1.06 }, costeOperacion:1, satisfaccion:0, subvencionMes:0, ingresoUnico:0 },
   desbloqueos: ['tunel-largo', 'av2030', …],
   informeAnual: null | {…} }
 ```
@@ -100,6 +107,12 @@ pulso = {
 - Español de España, con tildes; la compañía es «ten fe», nunca «renfe». Humor
   seco y cariñoso, sin insultos, sin personas reales, sin partidos políticos.
 - Datos de geografía e historia ciertos. Lo que sea ficción se nota.
-- Rendimiento: `cerrarMes` < 30 ms con 9.000 núcleos y 400 servicios.
+- Rendimiento: `cerrarMes` < 30 ms con 37.500 núcleos y 400 servicios (la primera
+  llamada puede indexar hasta 150 ms).
+- `montar(contenedor, p, {alCentrar(lon, lat, zoom), alElegir, alCambiar})` se dibuja en
+  un **Shadow DOM** propio: sin estilos globales ni variables que se escapen.
+- `capas(p)` devuelve lo que el mapa pinta: `{poblacion:[{lon,lat,cambio,nivel}],
+  accesibilidad:[{lon,lat,acceso}]}`, solo los núcleos de 500 habitantes o más y los que han
+  cambiado.
 - La interfaz usa los colores de la época: blanco y morado antes de 2027, los de la
   imagen nueva después (`document.documentElement.dataset.epoca = 'antigua'|'nueva'`).
