@@ -2,6 +2,17 @@
 
 Lo último, arriba. Si contradice al contrato, manda esto.
 
+## 02:34 · Objetos: una lámina de tres mapas por familia
+
+Norma para las seis familias: material `"lamina"`, `"textura": "<familia>"`, `"mapas": "cno"`, `uv0` de 0 a 1, y en `dist/complementos/objetos/texturas/`:
+
+- `<familia>.webp`: color sRGB; el alfa recorta agujeros (chapa perforada, rejillas) a 0,5.
+- `<familia>_n.webp`: normal tangente, +Y arriba.
+- `<familia>_o.webp`: R oclusión, G rugosidad directa, B metal.
+
+Así cada objeto es una sola llamada de dibujo, más cristal, pantallas y piezas móviles. Quien ya exporte con los materiales
+comunes no tiene que rehacer nada.
+
 ## 02:30 · `79400` França: planos acotados de verdad
 
 La UPC publicó el levantamiento completo del edificio de viajeros: 57 láminas con plantas, alzados, secciones, solados,
