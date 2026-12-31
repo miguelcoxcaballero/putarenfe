@@ -151,7 +151,7 @@
     }
   ],
   "geometria": {
-    "bytes": 5789210,
+    "bytes": 5793445,
     "instancias": 6224,
     "luces": 2552,
     "mallas": 859,
@@ -161,13 +161,13 @@
   },
   "huella": "2d77a7d37564780ff2d7",
   "luz": {
-    "lado": 1024,
+    "lado": 2048,
     "laminas": [
       {
         "art": "luz-art-0.webp",
         "dia": "luz-dia-0.webp",
-        "escala_art": 0.25214,
-        "escala_dia": 2.76745
+        "escala_art": 0.350665,
+        "escala_dia": 2.757379
       }
     ],
     "motor": "Embree",
@@ -188,11 +188,11 @@
       ]
     },
     "uv": {
-      "factor": 0.087,
+      "factor": 0.461,
       "islas": 15049,
       "laminas": 1,
       "ocupacion": [
-        0.968
+        0.956
       ]
     }
   },
@@ -219,7 +219,30 @@
     "El suelo real es mármol rojo oscuro con vetas y mármol crema, no claro continuo; el techo es de bandejas claras, no de casetón oscuro.",
     "Altura del palio (15 m) y perfil de la pérgola: estimados. Interiores de locales: inventados con rótulos genéricos."
   ],
-  "sha256": "d7f9244ccab1ee4372d783c33d96494660a1580ce190983d7f15c3b37726cda6",
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "caja": [
+        -66,
+        0,
+        -144,
+        67,
+        4.9,
+        -4.5
+      ],
+      "centro": [
+        40.9,
+        1.65,
+        -36.6
+      ],
+      "escala": 0.754844,
+      "escala_art": 1.651963,
+      "id": "vestibulo",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "799c0efb8afe99974c1d1daff0eff77af5cbeeff2d4792a54051b0a0dc70ffcd",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,
