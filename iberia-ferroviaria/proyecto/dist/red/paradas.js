@@ -1,3 +1,4 @@
+import {vista} from '../complementos/memoria.js';
 import {compite} from './competencia.js';
 import {rise,warm} from './aparicion.js';
 import {cargoPanel,terminalSheet} from './mercancias.js';
@@ -313,12 +314,15 @@ export async function visit(g,id,mode='home',train=null){
   const close=()=>{
     if(view!==g.viewer)return;
     g.viewer=null;
-    controller.abort();view.api?.dispose();mount.remove();
+    controller.abort();view.api?.dispose();mount.remove();vista(false);
     g.root.inert=false;g.atlas.enterLock=true;g.atlas.setHidden(false);
     g.lastFrame=performance.now();g.closeViewer=null;
     g.updateMarkers();g.audio?.exitStation?.();
   };
   g.closeViewer=close;
+  // Lo que más memoria pide es la vista 3D: antes de abrirla, la partida queda a salvo.
+  if(!g.preview)g.save();
+  vista(true);
   const act=(action,key)=>{close();return g.run(()=>g.do(action,key))};
   g.stopFollow();g.closeFloat();if(g.modalName)g.dismiss();
   mount.className='visitor'+(train?'':' over');mount.setAttribute('role','dialog');

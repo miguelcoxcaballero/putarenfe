@@ -52,7 +52,8 @@ async function device(canvas,options,signal){
   const full=options.quality==='high';
   const low=options.quality==='low'||(slow&&!full);
   // «Ligero» prescinde de sombras y efectos, nunca de nitidez.
-  const antialias=!slow||full;
+  // Con postproceso el suavizado va dentro: cuatro muestras por punto serían 80 MB sin uso en una tableta.
+  const antialias=(!slow||full)&&(!compact||low||options.shadows===false||options.extensions?.imagen===false);
   if(!adapter){
     context=canvas.getContext('webgl2',{alpha:false,antialias,depth:true,stencil:false,
       powerPreference:'high-performance',preserveDrawingBuffer:false});
@@ -253,6 +254,9 @@ function waitForDrawing(device,signal){
 
 function releaseDevice(device){
   const {renderer,context}=device;
+  // three guarda en el módulo una referencia al último renderer: sin soltar sus avisos,
+  // la estación entera seguía en memoria después de salir.
+  renderer.onDeviceLost=renderer.onError=()=>{};
   try{renderer.dispose()}catch{}
   if(context&&!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext();
 }
@@ -496,6 +500,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     pipeline?.dispose();model?.dispose();props?.dispose();building?.dispose();destroyTree(scene);look.dispose();
     releaseDevice(gpu);
     canvas.width=canvas.height=1;
+    model=props=building=pipeline=cull=null;traffic=[];
   }
   function visibility(on){
     active=Boolean(on);

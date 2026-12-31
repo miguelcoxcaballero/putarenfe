@@ -8,6 +8,7 @@
 // En cuanto sus grupos entran en una escena, el conjunto se conecta solo: aparta las luces
 // de relleno, pone la de las sondas para trenes y viajeros y toma el sol y el cielo de la
 // cadena de imagen si está en marcha. Ver LEEME.md.
+import {suelta} from '../memoria.js';
 import {Marcas,banda,sello} from './marcas.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {trae,geometria,copias,reales,posiciones} from './lector.js';
@@ -93,7 +94,7 @@ class Estacion3d{
         const t=new T.Texture(im);
         t.flipY=false;t.channel=1;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;
         t.anisotropy=4;t.needsUpdate=true;
-        return t;
+        return suelta(t);
       };
       const [dia,art]=await Promise.all([una(d.dia),una(d.art)]);
       return {id:i,dia,art,escalaDia:d.escala_dia??d.escala??1,escalaArt:d.escala_art??d.escala??1};

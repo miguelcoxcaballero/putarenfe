@@ -1,3 +1,4 @@
+import {justa,suelta} from '../complementos/memoria.js';
 import {Ground,clamp,file,KM,toLon,toLat,RAD,mix} from './geo.js';
 import {rectangle,inside,grow} from './camara.js';
 import {printRelief} from './grabado.js';
@@ -49,7 +50,7 @@ async function getTile(z,x,y,signal){
   if(!r.ok)throw Error('Mosaico no disponible.');
   const bitmap=await createImageBitmap(await r.blob());
   tiles.set(key,bitmap);
-  if(tiles.size>104)tiles.delete(tiles.keys().next().value);
+  if(tiles.size>(justa()?56:104))tiles.delete(tiles.keys().next().value);
   return bitmap;
 }
 export function requestsFor(box,cam,quality='normal'){
@@ -207,7 +208,7 @@ export class Terrain {
     const cam=this.cam;
     const low=this.opts.quality==='low'||isLowPower()||this.software;
     const box=grow(view,quick?.42:cam.zoom>2?.24:.16);
-    const sz=clamp(Math.max(box.width,box.height)*cam.scale*this.dpr,820,quick?1580:low?2048:3328);
+    const sz=clamp(Math.max(box.width,box.height)*cam.scale*this.dpr,820,quick?1580:low?2048:justa()?2560:3328);
     const w=Math.ceil(sz*Math.min(1,box.width/box.height)),h=Math.ceil(sz*Math.min(1,box.height/box.width));
     const surface=make(w,h);
     const base=surface.getContext('2d',{alpha:false,willReadFrequently:this.software||!this.renderer});
@@ -279,6 +280,7 @@ export class Terrain {
     geom.setAttribute('color',new T.Float32BufferAttribute(colour,3));
     const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace;
     if(this.software){map.generateMipmaps=false;map.minFilter=T.LinearFilter}
+    suelta(map);
     const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide});
     material.toneMapped=false;
     this.tint(material);

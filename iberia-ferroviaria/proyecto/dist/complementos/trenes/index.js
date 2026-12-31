@@ -9,6 +9,7 @@
 //   tren.userData.cambiarVia({ancho:1435, tension:25000});  // mm y V, 0 sin catenaria
 //   tren.userData.pantografo(0..1); .luces({cabeza, cola, interior, cabina}); .limpiar(0..1); .noche(si)
 //   tren.userData.liberar();
+import {justa,prudente,suelta} from '../memoria.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {familyOf, newLook} from '../../estaciones/liveries.js';
 import {leerMalla, unir} from './malla.js';
@@ -29,6 +30,8 @@ const NIVELES = ['cerca', 'medio', 'lejano'];
 // Distancia (m, para un campo de visión de 50°) hasta la que se usa cada nivel.
 const ALCANCE = {2: [33, 176], 1: [20, 118], 0: [0, 96]};
 const LAMINA = {2: 4096, 1: 2048, 0: 1024};
+// Una librea a 4096 ocupa 140 MB entre copia y gráfica: con seis trenes en los andenes, una tableta se cierra.
+const anchoLamina = c => Math.min(LAMINA[c], prudente() ? 1024 : justa() ? 2048 : 4096);
 
 let indice = {};
 export const listo = fetch(new URL('indice.json', BASE)).then(r => r.ok ? r.json() : {}, () => ({})).then(i => indice = i).catch(() => ({}));
@@ -75,7 +78,7 @@ function modeloDe(id) {
 // Visitar sucesivamente toda la flota no debe retener las 27 series
 // descomprimidas. Sólo se limita la caché ya inactiva. Las reservas
 // explícitas de precargar() permanecen listas para crearTren().
-const inactivos=new Map(), limite=28*1024*1024;
+const inactivos=new Map(), limite=(justa()?8:28)*1024*1024;
 let memoria=0;
 function retener(m) {
   const n=inactivos.get(m);
@@ -147,6 +150,7 @@ const cargarLamina = (m, librea, ancho) => unaVez(m, `${librea}@${ancho}`, async
   t.magFilter = T.LinearFilter;
   t.anisotropy = 8;
   t.name = `${m.id} ${librea}`;
+  suelta(t);
   const l = {clave: `${librea}@${ancho}`, textura: t, usos: 0};
   m.laminas.set(l.clave, l);
   return l;
@@ -876,7 +880,7 @@ function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, an
   const ficha = variante ? {...m.ficha,...variante} : m.ficha;
   const formacion = formacionDe(ficha, coches);
   return {m, ficha, librea, calidad, anchoVia, tension, linea, destino, fecha, ocupacion, carga, servicio, cabinaCola,
-    ancho: LAMINA[look && look.detailed === false ? Math.min(1, calidad) : calidad], niveles, formacion, look, nivel, producto, modelo};
+    ancho: anchoLamina(look && look.detailed === false ? Math.min(1, calidad) : calidad), niveles, formacion, look, nivel, producto, modelo};
 }
 
 // Sincrónico: devuelve el tren si todo está ya en memoria; si no, null.

@@ -1,3 +1,4 @@
+import {arranca,huboCaida} from '../complementos/memoria.js';
 import {titleScreen,scenarioPicker,liveCover} from './portada.js';
 import {scenario,SPEEDS} from './campanas.js';
 import {Catalogue,addDays,daysBetween} from './catalogo.js';
@@ -51,7 +52,7 @@ class Iberia{
     this.day=this.archive.latest?.date||'2026-03-16';
     this.launch={id:'today',company:'ten fe',teach:true,difficulty:'standard',startYear:2027};
     this.session=0;this.modalName='';this.sessionKey='';this.reset();
-    this.bind();this.title();
+    arranca();this.bind();this.title();
     this.archive.pending.then(()=>{
       if(opening()&&!this.modalName&&this.archive.latest&&$('.opening-play')?.dataset.do!=='resume'){
         this.day=this.archive.latest.date;this.title();
@@ -141,6 +142,7 @@ class Iberia{
         }
         await this.save();
       }
+      if(huboCaida())notice('El navegador se quedó sin memoria la última vez. Las estaciones se abrirán con gráficos más ligeros.','info','settings','Ajustes',9000);
       if(!this.page)$('#atlas')?.focus({preventScroll:true});
     }catch(error){
       if(this.session!==token)return;
