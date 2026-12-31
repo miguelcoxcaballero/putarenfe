@@ -11,7 +11,7 @@ const trainRows=(g,p,list)=>list.map(m=>{
   const f=g.s.fleet[m.id],eligible=g.s.unlimited||m.year<=g.sim.year;
   return `<button data-do="model" data-id="${m.id}" class="stock-row item">
     ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name)}<span><b>${esc(m.name)}</b>
-    <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${num(m.seats)} plazas</small>
+    <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${num(m.capacity)} plazas</small>
     <strong>${p.tab==='market'?(eligible?money(m.price)+' · '+labelMonth(m.lead):'A partir de '+m.year):count(f.qty)+' · '+num(g.sim.ops.free[m.id])+' libres'}</strong></span>${icon('chevron-right',16)}</button>`;
 }).join('');
 const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+' · '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
@@ -39,10 +39,11 @@ function model(g,p){
   const eligible=m.year<=sim.year||s.unlimited;
   const content=[`<button class="train-strip" data-do="view-train" data-id="${m.id}">
     ${g.photos.image('train-photos/'+m.photo,s.date,m.name,'',true)}<i>${icon('box',16)} 3D</i>
-    <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h · ${num(m.seats)} plazas</small></span></button>
+    <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h · ${num(m.capacity)} plazas</small></span></button>
     <p>${esc(m.description)}</p>`];
   content.push(`<div class="metrics three">${metric('En parque',num(f.qty))}${metric('Libres',num(free))}${metric('Estado',f.qty?num(f.condition,1)+' %':'—')}</div>
-    <div>${pair('Ancho',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('Longitud',num(m.length)+' m')}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
+    <div>${pair('Ancho',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('Longitud',num(m.length,1)+' m')}
+      ${pair('Plazas sentadas',num(m.seats))}${m.standing?pair('De pie',num(m.standing)):''}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
     ${btn('compare-fleet','Comparar libreas de 2026 y 2027','palette',id,'wide')}`);
   if(orders.length)content.push(`<div>${sub('Pedidos y revisiones')}${orders.map(o=>orderRow(g,o)).join('')}</div>`);
   if(f.qty)content.push(`<div class="stack tight">

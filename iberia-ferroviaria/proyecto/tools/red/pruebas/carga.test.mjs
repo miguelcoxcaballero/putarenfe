@@ -39,3 +39,16 @@ test('Panel, cabina y pasajeros simulados toman la misma expedición en los dos 
     assert.equal(r.onboard,undefined);
   }
 });
+
+test('El aforo de Cercanías distingue plazas sentadas y de pie',async()=>{
+  const {STOCK,MODELS}=await import('../../../dist/red/material.js');
+  assert.equal(STOCK.r465.seats,277);
+  assert.equal(STOCK.r465.standing,720);
+  assert.equal(STOCK.r465.capacity,997);
+  assert.equal(STOCK.s452.capacity,927);
+  for(const m of MODELS){
+    assert.equal(m.seats+m.standing,m.capacity);
+    assert.ok(Number.isInteger(m.capacity)&&m.seats>0&&m.standing>=0);
+    if(!m.local)assert.equal(m.standing,0);
+  }
+});

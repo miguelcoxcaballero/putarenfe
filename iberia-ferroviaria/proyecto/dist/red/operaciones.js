@@ -125,8 +125,7 @@ export const leaseMonthly=(model,qty)=>dailyLease(model)*qty*30.44/1e6;
 function simulateLoad(r,s,byOd){
   const {plan:p,model:id,market,activeFleet}=r,m=STOCK[id];
   const trips=departuresOf(r).length+departuresOf(r,true).length;
-  const occupancyMax=m.seats*(m.local?1.65:1);
-  const capacity=occupancyMax*trips;
+  const capacity=m.capacity*trips;
   const loads=new Float64Array(p.stops.length-1);
   const stops=Array.from(p.stops,()=>0);
   let potential=0;

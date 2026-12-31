@@ -38,16 +38,20 @@ const types=[
   ['r599','S-599','regional','ib','diesel',160,187,4.6,'',2008,'Automotor diésel de tres coches. Comunicaciones regionales en líneas sin electrificar.'],
   ['s594','S-594 TRD','regional','ib','diesel',160,126,3.8,'',1997,'Unidad diésel de dos coches para trayectos interurbanos con menos demanda.'],
   ['r592','S-592 Camello','regional','ib','diesel',120,220,1.8,'',1981,'Tres coches y un coste de compra reducido a cambio de más mantenimiento y menor velocidad.'],
-  ['r465','S-465 Civia','local','ib','electric',120,290,5.1,'3kv',2004,'Cinco coches articulados. Las puertas anchas y la aceleración permiten paradas muy próximas.'],
-  ['s446','S-446','local','ib','electric',100,232,3.4,'3kv',1989,'Unidad de tres coches para trayectos urbanos cortos con gran rotación.'],
+  ['r465','S-465 Civia','local','ib','electric',120,277,5.1,'3kv',2004,'Cinco coches articulados. Las puertas anchas y la aceleración permiten paradas muy próximas.'],
+  ['s446','S-446','local','ib','electric',100,240,3.4,'3kv',1989,'Unidad de tres coches para trayectos urbanos cortos con gran rotación.'],
   ['s450','S-450 Doble piso','local','ib','electric',140,1008,8.7,'3kv',1993,'Seis coches de dos pisos. Ofrece muchas plazas en ejes metropolitanos saturados.'],
-  ['s452','S-452 Gran capacidad','local','ib','electric',140,500,10.6,'3kv',2027,'Tren de gran capacidad con coches de dos alturas. Entrada en flota y configuración simuladas.'],
+  ['s452','S-452 Gran capacidad','local','ib','electric',140,250,10.6,'3kv',2027,'Tren de gran capacidad con coches de dos alturas. Entrada en flota y configuración simuladas.'],
   ['s440','S-440','regional','ib','electric',140,244,1.7,'3kv',1974,'Unidad histórica de tres coches que admite una segunda vida con una gran revisión.'],
-  ['s2400','S-2400 Apolo','narrow','met','diesel',100,139,2.1,'',1983,'Automotor diésel para la red de vía estrecha. Puede circular bajo catenaria.'],
-  ['s2700','S-2700','narrow','met','diesel',100,100,3.1,'',2009,'Dos coches, ancho de un metro y tracción diésel para los servicios de la cornisa.'],
-  ['s3600','S-3600','narrow','met','electric',100,90,3.8,'other',2000,'Unidad eléctrica de vía métrica. Exige electrificación compatible en toda la ruta.'],
+  ['s2400','S-2400 Apolo','narrow','met','diesel',80,101,2.1,'',1983,'Automotor diésel para la red de vía estrecha. Puede circular bajo catenaria.'],
+  ['s2700','S-2700','narrow','met','diesel',120,90,3.1,'',2009,'Dos coches, ancho de un metro y tracción diésel para los servicios de la cornisa.'],
+  ['s3600','S-3600','narrow','met','electric',100,99,3.8,'other',2000,'Unidad eléctrica de vía métrica. Exige electrificación compatible en toda la ruta.'],
   ['av2030','AV 2030 · Concepto','ave','std','electric',350,540,36,'25kv',2030,'Prototipo ficticio de nueva generación disponible a partir de 2030 en la simulación.']
 ];
+// Configuración elegida para cada unidad. Las plazas de pie solo se
+// aplican a servicios metropolitanos y a las unidades de vía métrica.
+// Fuentes y diferencias entre lotes en docs/AFOROS-8.md.
+const metropolitan={r465:997,s446:759,s450:1844,s452:927,s2400:350,s2700:90,s3600:244};
 export const MODELS=types.map(([id,name,family,gauge,power,speed,seats,price,v,year,description])=>{
   const voltages=v?v.split(' '):[];
   const photo=({av2030:'future',s106f:'106',s106v:'106'})[id]||id.slice(1);
@@ -55,8 +59,9 @@ export const MODELS=types.map(([id,name,family,gauge,power,speed,seats,price,v,y
   const energy=power==='diesel'?1.44:power==='hybrid'?1.23:.86;
   const old=year<1998;
   const lead=MODEL[id]?.lead||Math.ceil(price**.5*1.95);
-  const length=({r465:98,s450:159,s112:200,s130:184,s730:186,s120:107,r599:76,r592:70,s594:48,s3600:35,s2700:35,s2400:54,s449:98,s446:76,s440:80,s114:107,s104:107,s452:100})[id]||200;
-  return {id,name,family,gauge,power,speed,seats,price,voltages,year,description,photo,local,energy,old,lead,length};
+  const length=({r465:98.05,s450:159.4,s112:200,s130:184,s730:186,s120:107,r599:76,r592:70,s594:48,s3600:35,s2700:35,s2400:51.246,s449:98,s446:76,s440:80,s114:107,s104:107,s452:100})[id]||200;
+  const capacity=metropolitan[id]??seats;
+  return {id,name,family,gauge,power,speed,seats,capacity,standing:capacity-seats,price,voltages,year,description,photo,local,energy,old,lead,length};
 });
 export const STOCK=Object.fromEntries(MODELS.map(m=>[m.id,m]));
 export const traction=m=>m.power==='diesel'?'Diésel':(m.power==='hybrid'?'Híbrido · ':'')+m.voltages.map(powerName).join(' / ');

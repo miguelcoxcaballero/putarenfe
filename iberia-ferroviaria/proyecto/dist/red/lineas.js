@@ -46,7 +46,7 @@ function strip(g,l){
   const m=STOCK[l.model];
   return `<button type="button" class="train-strip" data-do="view-train" data-id="${esc(l.model)}">
     ${modelPhoto(g,m,'strip-photo')}<span><b>${esc(trainTitle(m,g.s))}</b>
-      <small>${num(m.speed)} km/h · ${num(m.seats)} plazas</small></span><i>${icon('box',16)} 3D</i></button>`;
+      <small>${num(m.speed)} km/h · ${num(m.capacity)} plazas</small></span><i>${icon('box',16)} 3D</i></button>`;
 }
 const callRow=(g,call,i,active=false)=>`<li class="stop-row ${active?'active':''}"><i></i>
   <button data-do="place" data-id="${esc(call.id)}"><span><b>${esc(g.cat.name(call.id,g.s))}</b>
