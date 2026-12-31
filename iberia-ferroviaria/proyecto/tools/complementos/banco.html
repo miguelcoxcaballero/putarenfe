@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Banco de estaciones · Iberia Ferroviaria</title>
+<style>
+html,body{margin:0;height:100%;background:#e8e4da;font:13px/1.35 Inter,Arial,sans-serif;color:#1c2730}
+canvas{display:block}
+#ficha{position:fixed;left:8px;bottom:8px;background:#fffdf6e6;padding:5px 9px;border-radius:4px;max-width:70vw}
+</style>
+<canvas id="lienzo"></canvas>
+<div id="ficha">Cargando…</div>
+<!-- Uso habitual: node banco.mjs 04040. A mano: banco.html?plano=04040&vista=fachada con el servidor de «node banco.mjs --servir».
+     Se apoya en el motor real de dist/estaciones, sin copiar nada de él. Las luces son las de su visor;
+     con --visor se abre además el visor definitivo entero. -->
+<script type="module">
+import * as T from '/dist/estaciones/vendor/three.js';
+import {Look} from '/dist/estaciones/materials.js';
+import {normalise,simulateTraffic} from '/dist/estaciones/layout.js';
+import {Batch,blend} from '/dist/estaciones/geometry.js';
+import {buildTable} from '/dist/estaciones/urban.js';
+import {platformsAndTracks} from '/dist/estaciones/infrastructure.js';
+import {hallFloor} from '/dist/estaciones/structure.js';
+
+const opcional=async ruta=>{try{return await import(ruta)}catch(e){avisos.push(ruta+': '+e.message);return {}}};
+const avisos=[],errores=[];
+addEventListener('error',e=>errores.push(String(e.error?.stack||e.message)));
+addEventListener('unhandledrejection',e=>errores.push(String(e.reason?.stack||e.reason)));
+const rad=g=>g*Math.PI/180;
+const lienzo=document.getElementById('lienzo'),ficha=document.getElementById('ficha');
+
+// Las mismas luces que estaciones/renderer.js (cielo, sol según fecha y hora, relleno y dos focos cercanos),
+// copiadas aquí porque ese módulo no las exporta. Si ChatGPT las cambia, comprueba con --visor.
+const acotar=(x,a,b)=>Math.max(a,Math.min(b,x));
+function solar(layout,minuto,fecha,preset){
+  const mes=Number(String(fecha||'').slice(5,7))||5,verano=mes>3&&mes<11;
+  const desfase=(verano?2:1)*60-(layout.lon||-3.68)*4;
+  const hora=preset==='day'?13:preset==='night'?23:(minuto-desfase)/60;
+  const dec=rad(23.44)*Math.sin(Math.PI*2*(mes-3.08)/12),lat=rad(layout.lat||40),ang=rad(15*(hora-12));
+  const elev=preset==='day'?.847:Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ang));
+  const az=Math.PI+Math.atan2(Math.sin(ang),Math.cos(ang)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat));
+  return {dia:acotar((elev+.22)/.309,0,1),oro:acotar(1-Math.abs(elev-.08)/.37,0,1),elev,giro:rad(layout.bearing||0)-az};
+}
+function luces(escena,layout,renderer,op,minuto){
+  const s=solar(layout,minuto,op.fecha||'2027-05-15',op.noche?'night':op.minuto?null:'day'),{dia:d,oro:g}=s;
+  if(op.sol!==undefined)s.giro=rad(op.sol);
+  const horizonte=blend(blend(0x14273b,0xd7e3ed,d),0xf3bd93,g*.67),cenit=blend(blend(0x071329,0x6199c2,d),0xa2b1c2,g*.52);
+  const geo=new T.SphereGeometry(4800,30,22),pos=geo.attributes.position,col=new Float32Array(pos.count*3);
+  for(let i=0;i<pos.count;i++){const c=blend(horizonte,cenit,Math.pow(acotar(pos.getY(i)/4800,0,1),.461));col.set([c.r,c.g,c.b],i*3)}
+  geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
+  const cielo=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.BackSide,depthWrite:false,vertexColors:true,toneMapped:false,fog:false}));
+  cielo.frustumCulled=false;cielo.renderOrder=-50;
+  const hemi=new T.HemisphereLight(blend(0x718cba,0xfffcf7,d),blend(0x77727a,0xaaa49d,d),.914*(.87+d*.18));
+  const sol=new T.DirectionalLight(blend(blend(0xa7bef3,0xfff5e6,d),0xffb06b,g*.82),.52+d*1.95-g*.24);
+  const relleno=new T.DirectionalLight(0xa6cfff,.22+(1-d)*.066);relleno.position.set(-7,9,3);
+  sol.castShadow=true;sol.shadow.mapSize.setScalar(2048);sol.shadow.bias=-.00023;sol.shadow.normalBias=.027;sol.shadow.radius=2;
+  const focos=[0xffedc4,0xaed8fc].map(c=>new T.PointLight(c,0,27,1.85));
+  escena.add(cielo,hemi,sol,sol.target,relleno,...focos);
+  escena.background=horizonte;escena.fog=new T.Fog(horizonte,104,731);
+  renderer.toneMappingExposure=.986;
+  return {ambiente:.184*(.826+.174*d),actualizar(ojo,meta){
+    const R=Math.max(2,Math.hypot(ojo[0]-meta[0],ojo[1]-meta[1],ojo[2]-meta[2]));
+    cielo.position.set(...ojo);
+    escena.fog.near=Math.max(47,R*.927);escena.fog.far=Math.max(459,R*2.35+251);
+    const r=acotar(R*.97,23,435),radio=Math.max(178,r*2.174),alt=acotar(s.elev,.223,1.212),c=sol.shadow.camera;
+    sol.target.position.set(...meta);sol.target.updateMatrixWorld();
+    sol.position.set(meta[0]+Math.sin(s.giro)*Math.cos(alt)*radio,meta[1]+Math.sin(alt)*radio,meta[2]+Math.cos(s.giro)*Math.cos(alt)*radio);
+    Object.assign(c,{left:-r,right:r,top:r,bottom:-r,near:.1,far:radio+r*2.92+91});c.updateProjectionMatrix();
+    const k=acotar((56-R)/43,0,1)*.57+(1-d)*.75;
+    focos[0].position.set(meta[0]+3.46,meta[1]+4.087,meta[2]-3.87);focos[1].position.set(meta[0]-6.349,meta[1]+4.762,meta[2]+5.357);
+    focos[0].intensity=31*k;focos[1].intensity=24*k;
+  }};
+}
+
+const local=(r,x,y,z)=>{const a=rad(r.angle||0),c=Math.cos(a),s=Math.sin(a);return [r.x+c*x+s*z,r.y+y,r.z-s*x+c*z]};
+const area=r=>r.w*r.d;
+// Cada vista devuelve [ojo, objetivo, campo]. Un módulo puede añadir las suyas exportando vistas(layout).
+function vistasDe(layout,propias){
+  const b=layout.bounds,m=Math.max(b.w,b.d*.62),alto=layout.top-layout.bottom,y0=layout.bottom;
+  const hall=[...layout.halls].sort((a,c)=>area(c)-area(a))[0]||{...b,y:0,h:8,angle:0};
+  const cubierta=[...layout.roofs].sort((a,c)=>area(c)-area(a))[0];
+  const and=[...layout.platforms].sort((a,c)=>area(c)-area(a))[0];
+  const w=hall.w,d=hall.d,D=Math.max(w*.95,hall.h*2.6,34);
+  const v={
+    'tres-cuartos':[[b.x+b.w*.5+m*.62,y0+alto+m*.34,b.near-m*.42],[b.x,y0+alto*.25,b.z-b.d*.12],38],
+    'fachada':[local(hall,0,Math.max(6,hall.h*.5),-d*.5-D*1.5),local(hall,0,hall.h*.5,-d*.5),38],
+    'fachada-oblicua':[local(hall,w*.5+D*.5,2.2,-d*.5-D*.75),local(hall,0,hall.h*.45,-d*.3),50],
+    'trasera':[local(hall,-w*.5-D*.6,hall.h*1.3,d*.5+D*.9),local(hall,0,hall.h*.4,d*.2),45],
+    'aerea':[[b.x-m*.25,y0+m*1.25,b.near-m*.35],[b.x,0,b.z-b.d*.04],40],
+    'vestibulo':[local(hall,w*.2,Math.min(3.2,hall.h*.5),-d*.5+Math.min(3,d*.1)),local(hall,-w*.08,Math.min(hall.h*.42,6),d*.5),66],
+    'vestibulo-techo':[local(hall,-w*.3,1.7,d*.5-Math.min(3,d*.1)),local(hall,w*.15,hall.h*.85,-d*.2),72],
+    'seccion':[[b.x+m*.55,y0+alto+m*.55,b.near-m*.12],[b.x,0,b.z-b.d*.06],40],
+  };
+  if(and){
+    const dz=and.d*.5,z=cubierta?Math.max(-dz+4,Math.min(dz-8,cubierta.z-and.z-cubierta.d*.33)):-dz*.45;
+    v['andenes']=[local(and,and.w*.3,1.7,z),local(and,-and.w*.15,3.1,z+70),62];
+    v['andenes-atras']=[local(and,-and.w*.3,1.7,-z),local(and,and.w*.1,4.4,-z-70),62];
+  }
+  for(const [k,o] of Object.entries(propias||{}))v[k]=o;
+  return v;
+}
+
+let actual=null;
+async function abrir(op){
+  const inicio=performance.now();
+  cerrar();
+  const noche=!!op.noche,minuto=op.minuto??(noche?1275:785);
+  const layout=normalise(op.plano);
+  const w=op.ancho||1280,h=op.alto||720;
+  const renderer=new T.WebGPURenderer({canvas:lienzo,antialias:true,forceWebGL:op.webgpu?false:true});
+  await renderer.init();
+  renderer.setPixelRatio(1);renderer.setSize(w,h);
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+  const look=new Look({detailed:op.detalle!==false,textures:true});
+  look.night=noche;
+  const escena=new T.Scene();
+  const luz=luces(escena,layout,renderer,op,minuto);
+  look.environment(escena).catch(()=>{});
+  const cuenta={triangulos:0,piezas:[]};
+  let extra={},modulo=null;
+  if(!op.reserva){
+    modulo=await import('/dist/complementos/estaciones/index.js');
+    const {contar}=await import('/dist/complementos/estaciones/superficies.js');
+    const medir=(tipo,fn)=>(base,cover,l,r,m)=>{
+      const antes=contar(base)+contar(cover);
+      const t=performance.now(),ok=fn(base,cover,l,r,m);
+      const n=contar(base)+contar(cover)-antes;
+      cuenta.triangulos+=n;
+      cuenta.piezas.push({tipo,estilo:r.style,nombre:r.name||'',hecho:ok,triangulos:n,ms:Math.round(performance.now()-t)});
+      return ok;
+    };
+    extra={specialHall:medir('hall',modulo.specialHall),specialRoof:medir('roof',modulo.specialRoof)};
+  }
+  const trafico=simulateTraffic(layout,{departures:Array.from({length:14},(_,i)=>({id:i,dep:minuto-2+i*4,
+    product:['AVE','Alvia','Media Distancia','Cercanías','AVE','Intercity'][i%6],destination:['Madrid','Barcelona','Sevilla','Bilbao','Valencia','A Coruña'][i%6],number:String(3100+i)}))});
+  const opciones={minute:minuto,date:op.fecha||'2027-01-15'};
+  const mundo=new T.Group();
+  let grupos=[],modelo=null;
+  const {stationModel}=op.solo?{}:await opcional('/dist/estaciones/architecture.js');
+  if(stationModel){
+    modelo=stationModel(layout,look,opciones,trafico,extra);
+    mundo.add(modelo.group);
+    grupos=modelo.levels.map(l=>({nivel:l.level,cover:l.cover,base:l.base,todo:l.container}));
+    if(op.gente===false&&modelo.crowd)modelo.crowd.group.visible=false;
+  }else{
+    mundo.add(buildTable(layout,look));
+    for(const nivel of layout.levels){
+      const base=new Batch(look,'base '+nivel.id),cover=new Batch(look,'cover '+nivel.id),vias=new Batch(look,'vías '+nivel.id);
+      platformsAndTracks(vias,layout,nivel);
+      nivel.halls.forEach((r,i)=>{hallFloor(base,layout,r,i);extra.specialHall?.(base,cover,layout,r,minuto)});
+      nivel.roofs.forEach(r=>extra.specialRoof?.(base,cover,layout,r,minuto));
+      const todo=new T.Group();
+      const g={nivel,base:base.finish(),cover:cover.finish(),todo};
+      todo.add(g.base,g.cover,vias.finish());mundo.add(todo);grupos.push(g);
+    }
+  }
+  escena.add(mundo);
+  await Promise.allSettled(look.pending);
+  // Look.environment no está en pending: se le da un margen.
+  for(let i=0;i<60&&!escena.environment;i++)await new Promise(r=>setTimeout(r,50));
+  escena.environmentIntensity=luz.ambiente;
+  const propias=modulo?.vistasDe?.(layout)||{};
+  const camara=new T.PerspectiveCamera(40,w/h,.1,9000);
+  actual={renderer,look,luz,escena,camara,layout,modelo,grupos,cuenta,vistas:vistasDe(layout,propias),w,h,noche,
+    preparar:Math.round(performance.now()-inicio)};
+  return resumen();
+}
+const tri=o=>{const g=o.geometry;if(!g)return 0;const n=(g.index?g.index.count:g.attributes.position.count)/3;return n*(o.isInstancedMesh?o.count:1)};
+function resumen(){
+  const a=actual,capas={},materiales={};
+  for(const g of a.grupos)for(const k of ['base','cover']){
+    let t=0,m=0;g[k].traverse(o=>{if(o.isMesh){t+=tri(o);m++;const n=o.material.name;materiales[n]=(materiales[n]||0)+tri(o)}});
+    capas[k+' '+g.nivel.id]={triangulos:t,llamadas:m};
+  }
+  return {estacion:a.layout.name,estilo:a.layout.style,vistas:Object.keys(a.vistas),edificio:a.cuenta,capas,
+    materiales:Object.fromEntries(Object.entries(materiales).sort((x,y)=>y[1]-x[1]).slice(0,14)),
+    preparar_ms:a.preparar,avisos:[...new Set(avisos)],errores};
+}
+function apuntar(nombre,camara){
+  const a=actual,v=camara||a.vistas[nombre];
+  if(!v)throw Error('No existe la vista «'+nombre+'». Hay: '+Object.keys(a.vistas).join(', '));
+  const [ojo,meta,campo=45,modo]=v,c=a.camara;
+  c.fov=campo;c.position.set(...ojo);c.lookAt(...meta);
+  c.near=Math.max(.08,Math.min(2,Math.hypot(ojo[0]-meta[0],ojo[1]-meta[1],ojo[2]-meta[2])*.004));c.updateProjectionMatrix();
+  a.luz.actualizar(ojo,meta);
+  // «seccion» quita cover, como hace el visor al cortar por el nivel principal.
+  const cortar=modo?.corte??(nombre.startsWith('seccion')?(a.layout.hall?.level||a.layout.levels.at(-1).id):null);
+  const corte=cortar&&a.layout.byId.get(cortar);
+  for(const g of a.grupos){g.todo.visible=!corte||g.nivel.y<=corte.y+.051;g.cover.visible=!corte}
+  if(a.modelo){a.modelo.fleet.visible(corte||null);a.modelo.crowd.level=corte||null;
+    a.modelo.crowd.refresh?.(6,a.camara.position,true);a.modelo.fleet.items.forEach(i=>{if(i.group.position.distanceTo(c.position)<60)a.modelo.fleet.promote(i)})}
+}
+function captura(nombre,camara){
+  const a=actual;
+  apuntar(nombre,camara);
+  const t=performance.now();
+  a.renderer.info.reset?.();
+  a.renderer.render(a.escena,a.camara);
+  const info={...a.renderer.info.render};
+  const c=document.createElement('canvas');c.width=a.w;c.height=a.h+22;
+  const g=c.getContext('2d');g.fillStyle='#fffdf6';g.fillRect(0,0,c.width,c.height);
+  g.drawImage(lienzo,0,0);
+  const pie=a.layout.name+' · '+nombre+(a.noche?' · noche':'')+' · edificio '+Math.round(a.cuenta.triangulos).toLocaleString('es')+' triángulos · escena '+
+    Math.round(info.triangles).toLocaleString('es')+' triángulos con sombras, '+(info.drawCalls??info.calls)+' llamadas';
+  g.fillStyle='#1c2730';g.font='12px Arial';g.fillText(pie,8,a.h+15);
+  ficha.textContent=pie;
+  return {imagen:c.toDataURL('image/jpeg',.92),nombre,triangulos:info.triangles,llamadas:info.drawCalls??info.calls,ms:Math.round(performance.now()-t)};
+}
+function cerrar(){
+  if(!actual)return;
+  const a=actual;actual=null;
+  a.modelo?.dispose?.();a.look.dispose();a.renderer.dispose();
+}
+window.banco={abrir,captura,resumen,cerrar,get actual(){return actual},errores};
+const q=new URLSearchParams(location.search);
+if(q.has('plano')){
+  const plano=await (await fetch('/plano/'+q.get('plano'))).json();
+  await abrir({plano,noche:q.has('noche'),ancho:innerWidth,alto:innerHeight,reserva:q.has('reserva')});
+  captura(q.get('vista')||'tres-cuartos');
+}
+window.listo=true;
+</script>
+</html>

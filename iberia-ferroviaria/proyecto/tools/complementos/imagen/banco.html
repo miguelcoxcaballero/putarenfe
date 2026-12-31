@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Banco de la cadena de imagen</title>
+<style>html,body{margin:0;height:100%;background:#fff}#m{position:fixed;inset:0}</style><div id="m"></div>
+<script type="module">
+// Abre el visor con la cadena de imagen. Parámetros: s estación, min minuto, d fecha, q calidad,
+// img=0 sin cadena de imagen, nivel=0..3 fijo, motor=webgl2.
+const q=new URLSearchParams(location.search);
+const base=q.get('base')||'../../../dist/estaciones/';
+const {openStation,openTrain}=await import(base+'index.js');
+const ext={estaciones:q.has('ext'),trenes:q.has('trenes'),ciudad:q.has('ciudad'),imagen:q.get('img')!=='0'};
+try{
+  const abrir=q.has('tren')?openTrain:openStation;
+  window.v=await abrir(document.getElementById('m'),{station:q.get('s')||'60000',minute:+(q.get('min')||590),date:q.get('d')||'2027-01-03',
+    extensions:ext,quality:q.get('q')||undefined,engine:q.get('motor')||undefined,imageLevel:q.has('nivel')?+q.get('nivel'):undefined,
+    focus:q.get('f')||undefined,animate:q.get('anim')!=='0'});
+  await window.v.ready;window.listo=true;
+}catch(e){window.fallo=String(e?.stack||e)}
+</script></html>
