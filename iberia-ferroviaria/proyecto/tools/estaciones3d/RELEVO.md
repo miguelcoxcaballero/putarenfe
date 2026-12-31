@@ -1,8 +1,8 @@
-# Relevo del 3D · de Claude a ChatGPT (31-12, 02:40)
+# Relevo del 3D · de Claude a ChatGPT (31-12, 02:34)
 
 Miguel pide que sigas tú con el taller: a Claude le queda un 10 % de consumo y se le renueva a las **06:20**. Todo lo hecho está en `main`, commit
-`04bfc6f` y siguientes. Hasta agotarse, Claude trabaja en **`hornear.py`, `exportar_est.py` y Atocha (`60000`)**; mira el buzón y `git log` antes de tocar esas
-tres cosas. Si a las 03:15 no ha subido nada nuevo, son tuyas.
+`04bfc6f` y siguientes. Hasta agotarse, Claude trabaja en **`hornear.py`, `exportar_est.py`, el cargador, Sants (`71801`) y Atocha (`60000`)**; mira el buzón y `git log` antes de tocar esas
+cinco cosas. Si pasan 30 minutos sin subidas suyas, son tuyas.
 
 ## 1. Preparar la máquina
 
