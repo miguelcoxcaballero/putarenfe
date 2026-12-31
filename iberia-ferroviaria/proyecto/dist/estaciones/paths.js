@@ -5,6 +5,7 @@ import {clamp} from './layout.js';
 import {contains,localPoint,worldPoint} from './structure.js';
 import {roomAt} from './rooms.js';
 import {pose} from './controls.js';
+import {gardenPath} from './garden.js';
 
 const eyeHeight=1.697;
 const slopes=new Set(['escalator','stairs']);
@@ -98,7 +99,7 @@ export class Paths {
     if(obstacles.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+.201)**2))return null;
     for(const f of objects){
       if(!contains(f,x,z,.183))continue;
-      if(f.kind!=='garden'||Math.abs(localPoint(f,x,z).x)>f.w*.09)return null;
+      if(f.kind!=='garden'||!gardenPath(f,x,z))return null;
     }
     return result;
   }

@@ -42,7 +42,7 @@ class VisibleInstances{
   refresh(context,origin){
     const {mesh,matrix:m,colors,metrics,visible,dimensions,measures}=this;
     const {planes,eye,depth,thin,small}=context;
-    const shadow=mesh.castShadow&&context.shadow;
+    const shadows=mesh.castShadow&&context.shadows;
     const dest=mesh.instanceMatrix.array,cc=mesh.instanceColor?.array,mm=dimensions?.array;
     let count=0,touched=false;
     for(let i=0;i<this.n;i++){
@@ -50,8 +50,14 @@ class VisibleInstances{
       const dx=x-eye.x,dy=y-eye.y,dz=z-eye.z;
       const d=Math.sqrt(dx*dx+dy*dy+dz*dz)-r;
       if(d>depth||metrics[i*3+1]<small*d||
-        (metrics[i*3+2]<thin*d&&metrics[i*3+1]<Math.max(3.21,small*d*7)))continue;
-      if(!intersects(planes,x,y,z,r)&&(!shadow||!intersects(shadow,x,y,z,r)))continue;
+        (metrics[i*3+2]<thin*d&&metrics[i*3+1]<Math.max(3.21,small*d*7))||!intersects(planes,x,y,z,r)){
+        if(!shadows?.length)continue;
+        let keep=false;
+        for(const shadow of shadows)if(r*2>=shadow.texel*.57&&intersects(shadow.planes,x,y,z,r)){
+          keep=true;break;
+        }
+        if(!keep)continue;
+      }
       if(visible[count]!==i){
         touched=true;visible[count]=i;
         for(let j=0;j<16;j++)dest[count*16+j]=m[k+j];
@@ -81,9 +87,10 @@ function refreshLayer(layer,context,origin=zero){
   layer.revision=context.revision;layer.z=origin.z;
   for(const region of layer.group)region.refresh(context,origin);
 }
-export function selectiveDrawing(model,{software=true,sun=null}={}){
+export function selectiveDrawing(model,{software=true,sun=null,hdr=false}={}){
   const layers=[],trainBatches=new WeakMap();
-  const survey=software&&!sun?surveyDrawing(model):null;
+  const hardware=!!(hdr&&model.building?.illumination);
+  const survey=software&&!sun||hardware?surveyDrawing(model):null;
   const minimum=software?22:103;
   for(const row of model.levels){
     for(const key of ['base','rails','cover','services']){
@@ -97,25 +104,34 @@ export function selectiveDrawing(model,{software=true,sun=null}={}){
     }
   }
   const matrix=new T.Matrix4(),previous=new T.Matrix4(),frustum=new T.Frustum();
-  const lastSun=new T.Vector3(),context={revision:0,depth:0,planes:frustum.planes};
-  return function refresh(camera,height,range,active){
+  const lastSun=new T.Vector3(),context={revision:0,depth:0,planes:frustum.planes,hardware};
+  return function refresh(camera,height,range,active,rings=null,quality=3){
     const threshold=2/(camera.projectionMatrix.elements[5]*Math.max(100,height));
     const depth=software?
       active?Math.max(78,range*1.72+40):Math.max(147,range*1.91+52):
       active?Math.max(265,range*2.15+109):Math.max(448,range*2.43+252);
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    const shadows=[];
+    if(rings)for(const l of rings){
+      const s=l.shadow;
+      if(!s.needsUpdate&&!s.autoUpdate)continue;
+      s.updateMatrices(l);
+      shadows.push({planes:s.getFrustum().planes,texel:2*s.camera.right/s.mapSize.x});
+    }
     if(!previous.equals(matrix)||context.active!==active||context.threshold!==threshold||
+      context.quality!==quality||shadows.length||rings&&context.shadows?.length||
       (sun&&!sun.position.equals(lastSun))){
       previous.copy(matrix);
       frustum.setFromProjectionMatrix(matrix,camera.coordinateSystem);
       context.eye=camera.position;context.depth=depth;context.threshold=threshold;context.active=active;
       context.thin=threshold*(software?active?.691:.326:active?.351:.148);
       context.small=threshold*(software?active?2.16:.832:active?1.084:.428);
-      if(sun){
+      context.quality=quality;context.full=quality===3&&hardware;context.shadows=shadows;
+      if(sun&&!rings){
         // Keep off-screen casters if their shadow could be visible.
         sun.updateMatrixWorld();sun.target.updateMatrixWorld();
         sun.shadow.updateMatrices(sun);
-        context.shadow=sun.shadow.getFrustum().planes;
+        shadows.push({planes:sun.shadow.getFrustum().planes,texel:2*sun.shadow.camera.right/sun.shadow.mapSize.x});
         lastSun.copy(sun.position);
       }
       context.revision++;

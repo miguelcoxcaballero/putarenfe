@@ -702,7 +702,10 @@ def ouigo_rotular(L, v, C):
 
 
 def mercancias_fondo(L, v, C):
-    """Locomotora de mercancías (253): cabinas blancas con franja morada baja y panel gris oscuro entre puertas."""
+    """Cabinas blancas con franja morada baja y panel gris oscuro entre puertas."""
+    if not v.cabina:
+        L.llena('#494E58')
+        return
     L.llena(C['caja'])
     L.dibuja(rect(v.a('z_techo', v.zc * .85), v.yt, v.L + 1, 9), v.a('color_techo') or C['techo'])
     L.dibuja(rect(-1, 0, v.L + 1, v.a('y_bajos', v.yf - .10)), C['faldon'])
@@ -721,20 +724,28 @@ def mercancias_fondo(L, v, C):
 
 
 def mercancias_rotular(L, v, C):
+    if not v.cabina:
+        return
     a, b, y0, y1 = v._panel
     z, y = v.a('z_rotulo', (a + b) / 2), v.a('y_rotulo', y0 + (y1 - y0) * .72)
     al = v.a('alto_rotulo', .44)
     w = L.rotulo(R.ten_fe(), z, y, al, C['texto_panel'])
     s = R.texto('Mercancías', 'figtree-500-normal', 0)
     L.rotulo(s, z + (w * .42 if L.izq else -w * .42), y - al * 1.42, al * .55, C['texto_panel'])
+    if v.a('prima'):
+        L.rotulo(R.texto(v.a('placa'),'barlow-condensed-500-normal'),z,1.44,.15,C['texto_panel'])
     ps = v.de_lado(v.puertas, L.lado)
     zs = [(ps[0]['z0'] if ps else v.zc) * .62] + ([v.L - (v.L - ps[-1]['z1']) * .62] if len(ps) > 1 else [])
-    for q in zs:
+    for q in [] if v.a('sin_marca_cabina') else zs:
         w = L.rotulo(R.ten_fe(), q, v.yf + .86, .15, C['texto'])
         L.rotulo(s, q + (w * .30 if L.izq else -w * .30), v.yf + .62, .075, C['texto2'])
 
 
 def mercancias_frente(F, v, C):
+    if v.a('prima'):
+        F.dibuja(rect(-2.,.28,2.,4.307),C['caja'])
+        F.dibuja(rect(-2.,.28,2.,1.279),'#38363B')
+        return
     y0, y1 = _luna(v)
     s = v.W / 2 / 1.47
     F.dibuja(tray(('M', -1.10 * s, y1 + .10), ('L', 1.10 * s, y1 + .10), ('L', 1.26 * s, y0 - .30), ('L', -1.26 * s, y0 - .30), ('Z',)), C['mascara'])
@@ -836,11 +847,12 @@ def frente_rotular(F, v, familia, C):
         if n and es_plano(v):
             F.rotulo(R.texto(str(n)[-3:].zfill(3) + 'M', 'barlow-condensed-700-normal'), 0, y + .30, .12, '#FFFFFF')
     elif familia == 'mercancias':
-        y = v.yf + .52
-        F.rotulo(R.ten_fe(), .48, y, .17, C['texto'])
-        F.rotulo(R.texto('Mercancías', 'figtree-500-normal', 0), .16, y - .20, .085, C['texto2'])
+        y = v.a('y_frente',v.yf+.52)
+        F.rotulo(R.ten_fe(), 0, y, .166 if v.a('prima') else .211, C['texto'])
         n = v.a('placa')
-        if n:
+        if n and v.a('prima'):
+            F.rotulo(R.texto(n, 'barlow-condensed-500-normal'), .739, 1.371, .124, '#26282B')
+        elif n:
             F.dibuja(rect(-.36, v.yf + .05, .36, v.yf + .24, .02), '#F3F2EE')
             F.rotulo(R.texto(n, 'barlow-condensed-500-normal'), 0, v.yf + .145, .13, '#26282B')
     elif familia == 'regional':

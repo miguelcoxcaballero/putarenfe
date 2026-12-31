@@ -31,6 +31,11 @@ async function open(mount,input,studio){
     get status(){return (inPlan?plan:view)?.status||latest},
     get layout(){return layout},
     get model(){return view?.model},
+    get journey(){return studio?view?.model?.journey||null:null},
+    travel(action='toggle'){
+      if(!studio||!view||inPlan)return false;
+      return view.command(action==='toggle'?'journey':'journey-'+action);
+    },
     get replay(){return playback?.state||visit?.clock.state||null},
     get root(){return root},
     get ready(){return shell?.ready},
@@ -73,7 +78,7 @@ async function open(mount,input,studio){
     if(!view||!saved)return;
     const {status,pose}=saved;
     const mode=status.mode==='floor'?status.level.id:status.mode;
-    view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,
+    view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,inside:status.inside?.id,
       track:status.mode==='track'?status.selection:null,id:status.selection?.id},true);
     if(view.status.roof!==status.roof)view.command('roof');
     view.rig.go(pose,{instant:true,walk:status.walk,inside:!!status.inside});
@@ -155,7 +160,7 @@ async function open(mount,input,studio){
     return visit?.clock.command(command,value)||false;
   }
   async function diagram(force=false){
-    if(closed)return;
+    if(closed||!layout)return;
     if(!plan){
       busy||=import('./blueprint.js').then(({makeDiagram})=>{
         if(closed)return;
@@ -183,7 +188,11 @@ async function open(mount,input,studio){
     if(previousRows!==activeRows()||playback?.active||visit)view.update(displayOptions(),activeRows());
     shell.engine(view.engine,view);
     shell.update(activeOptions(),activeRows(),view.model);
-    restore(previousView);
+    if(inPlan){
+      // The visitor may already be navigating the floor plan while the
+      // building downloads. Preserve their location, selection and drawer.
+      view.visibility(false);shell.allow3D();
+    }else restore(previousView);
   }
   async function replace3D(changes={},error=null){
     if(closed||replacing)return;
@@ -197,7 +206,7 @@ async function open(mount,input,studio){
       const canRetry=!error||current?.engine==='webgpu'||current?.detailed||
         (!current&&options.engine!=='webgl2'&&navigator.gpu&&window.isSecureContext);
       if(canRetry){
-        options={...options,...changes};
+        options={...options,...changes,...(studio?{journey:!!current?.model?.journey?.active}:{})};
         if(visit)visit.settings={...visit.settings,...changes};
         shell.resetCanvas();
         try{
@@ -251,7 +260,11 @@ async function open(mount,input,studio){
     return target?.command(name,arg);
   };
   const handlers={
-    change(status){if(!inPlan)latest=status;shell?.status(status)},
+    change(status){
+      if(inPlan!==(status?.mode==='plan'))return;
+      if(!inPlan)latest=status;
+      shell?.status(status);
+    },
     pick(detail){shell?.pick(detail)},
     rotate(value){shell?.rotate(value)},
     frame(data){if(inPlan===(data.status?.mode==='plan'))shell?.frame(data)},
@@ -279,8 +292,10 @@ async function open(mount,input,studio){
     rows=simulateTraffic(layout,options);
     shell.populate(layout,siblings,options,rows);
     if(options.engine!=='canvas2d'){
-      try{await create3D()}
-      catch(error){await replace3D({engine:'webgl2',quality:'low'},error)}
+      const build=create3D().catch(error=>replace3D({engine:'webgl2',quality:'low'},error));
+      // A 2D plan is usable without waiting for textures or shader compilation.
+      if(options.focus==='plan')await diagram();
+      await Promise.race([build,shell.ready]);
     }
     if(!closed&&!inPlan&&(!view||options.focus==='plan'))await diagram(!view);
     return api;

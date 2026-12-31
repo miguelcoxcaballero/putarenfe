@@ -90,13 +90,14 @@ export async function sentar(grupo,asientos,op) {
     }
     let ultimo=-Infinity;
     return {
-      mostrar(ojo,segundos,ocupacion,forzar=false) {
+      mostrar(ojo,segundos,ocupacion,forzar=false,encuadre) {
         if(!forzar && segundos-ultimo<.076)return;
         ultimo=segundos;
         for(const {p,E,umbral,fase,gesto} of plazas){
           if(umbral>ocupacion || !ojo || Math.abs(E.z-ojo.z)>21)continue;
           const d=Math.hypot(E.x-ojo.x,E.y+.98-ojo.y,E.z-ojo.z);
-          if(d>20)continue;
+          // La cámara sentada sustituye al ocupante de esa misma plaza.
+          if(d<.505 || d>20 || encuadre && !encuadre.visible(E.x,E.y+.981,E.z))continue;
           const n=d<3.4?0:d<7.8?1:2;
           const f=((segundos/(gesto?6.2:DURACION)+fase)%1)*FOTOGRAMAS;
           E.f0=gesto+Math.floor(f);

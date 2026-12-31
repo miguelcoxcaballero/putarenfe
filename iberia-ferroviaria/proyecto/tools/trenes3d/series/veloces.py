@@ -174,6 +174,17 @@ SERIES={
     'av2030': (200.,3.15,4.02,27.214,1.019,9.357,7.918,8,350)
 }
 
+# Reparto físico estimado por coche a partir del aforo de cada versión.
+# El 104 reserva el primer coche a preferente y cafetería. La misma
+# función la cumplen los dos primeros vehículos del 120.
+PLAZAS={
+    's104':dict(cabeza=31,panto=73,cola=60),
+    's114':dict(cabeza=52,panto=66),
+    's120':dict(cabeza=37,primera=44,panto=82,cola=75),
+    'iryo':dict(cabeza=53,panto=66,salon=66,preferente=49,cafeteria=0),
+    'av2030':dict(cabeza=60,panto=90,salon=90,preferente=60,cafeteria=0),
+}
+
 
 def cobertura(v,con_panto,h):
     tipo=v.tren.id
@@ -258,22 +269,37 @@ def interior(v,eq,puesto):
         piso(v,b,ini,p,f,1.026)
     for z in centros:
         v.vestibulo(z-.845,z+.845,f,te,puerta_sala=(True,True))
-    for a,b,huecos in salas:
+    plazas=PLAZAS[tipo][v.id]
+    v.ficha['plazas']=plazas
+    zonas=[]
+    for i,(a,b,huecos) in enumerate(salas):
         if b-a<1.26:
             piso(v,a,b,f,f,1.117)
             continue
-        bar=v.id=='cafeteria' and b-a>5
-        primera=v.id=='preferente'
+        if tipo=='s104' and v.id=='cabeza' and b-a>11.8:
+            fin=a+4.993
+            zonas.append((a,fin,[(x,min(y,fin)) for x,y in huecos if x<fin],True))
+            huecos=[(max(x,fin),y) for x,y in huecos if y>fin]
+            a=fin
+        es_bar=v.id=='cafeteria' or (tipo=='s120' and v.id=='cabeza' and i==0)
+        zonas.append((a,b,huecos,es_bar))
+    pesos=np.array([0 if bar else b-a for a,b,_,bar in zonas])
+    total=max(.01,sum(pesos))
+    filas=np.diff(np.r_[0,np.rint(np.cumsum(pesos)*plazas/total)]).astype(int)
+    for (a,b,huecos,bar),n in zip(zonas,filas):
+        primera=v.id in ('primera','preferente') or (tipo in ('s104','s120') and v.id=='cabeza')
         prop='2+1' if primera else '3+2' if tipo=='av2030' else '2+2'
         if bar:
             prop='sin'
-        interior_viajeros(v,a,b,f,te,yy,huecos,prop,
+        interior_viajeros(v,a,b,f,te,yy,huecos,prop,plazas=int(n),
                 paso=.946 if tipo=='iryo' else .894,asiento=.448 if tipo=='av2030' else .472,
                 mesas=() if b-a<7.53 or bar else ((a+b)/2,),
                 maletero=not bar,vista='cafeteria' if bar else 'preferente' if primera else 'salon',
                 nombre='Cafetería' if bar else 'Preferente' if primera else 'Salón')
         if bar:
             cafeteria(v,a,b,f,te)
+    if v.cerca:
+        assert sum(i['pieza'].startswith('butaca-') for i in v.instancias)==plazas
 
 
 def coche(t,vid):
@@ -300,7 +326,7 @@ def coche(t,vid):
     b=l-3.102
     bogies(v,[a,b],altura=.996 if tipo=='av2030' else 1.112)
     bajos(v,a+2.115,b-2.115,.473,.926 if tipo=='av2030' else 1.008,(0,3,7))
-    cobertura(v,vid=='panto',h)
+    cobertura(v,vid in ('panto','primera'),h)
     if v.cabina and not v.lejano:
         v.malla.añadir(quitapiedras([(0,.976),(.69,1.08),(.997,1.305),(1.13,1.976)],
                                    .23,.718,'gris_oscuro',vuelo=.079))
@@ -330,15 +356,19 @@ def definir(id_):
     sep=.526
     l=round((largo-2*lc)/(nc-2)-sep,3)
     vehiculos=[dict(id='cabeza',largo=round(lc-sep/2,3),cabina=True),dict(id='panto',largo=l)]
+    if bi or id_=='s104':
+        vehiculos.append(dict(id='cola',largo=round(lc-sep/2,3),cabina=True,misma_lamina='cabeza'))
+    if bi:
+        vehiculos.append(dict(id='primera',largo=l,misma_lamina='panto'))
     if nc==8:
         vehiculos.extend([dict(id='salon',largo=l),dict(id='cafeteria',largo=l,misma_lamina='salon'),
                           dict(id='preferente',largo=l,misma_lamina='salon')])
-    formado=[dict(vehiculo='cabeza'),dict(vehiculo='panto',pantos=['abajo','abajo'] if bi else ['abajo'])]
+    formado=[dict(vehiculo='cabeza'),dict(vehiculo='primera' if bi else 'panto',pantos=['abajo','abajo'] if bi else ['abajo'])]
     if nc==8:
         formado.extend(dict(vehiculo=vid,girado=i>1) for i,vid in enumerate(
                        ('salon','salon','cafeteria','preferente')))
     formado+=[dict(vehiculo='panto',girado=True,pantos=['arriba','abajo'] if bi else ['arriba']),
-              dict(vehiculo='cabeza',girado=True)]
+              dict(vehiculo='cola' if bi or id_=='s104' else 'cabeza',girado=True)]
     cot=cotas(largo,w)
     cot.append(('altura fija sobre el carril','cabeza.alto_fijo',h))
     if ficticio:
@@ -351,7 +381,8 @@ def definir(id_):
                 alias=('etr1000','frecciarossa','s109') if id_=='iryo' else ('s121',) if bi else (),
                 notas='La altura del equipo fijo se modela con carenas, ventilación y cubierta. '
                       'Los dos bogies de cada coche comparten geometría, sin distinguir ejes motores y portadores.')
-    t.cab.update(vmax=vel,ejes=4*nc,tensiones=['25 kV CA','3 kV CC'] if bi else ['25 kV CA'])
+    t.cab.update(vmax=vel,ejes=4*nc,tensiones=['25 kV CA','3 kV CC'] if bi else ['25 kV CA'],
+                 plazas=sum(PLAZAS[id_][c['vehiculo']] for c in formado))
     if bi:
         libreas=('alvia-antigua','intercity-antigua','intercity-nueva','avant-antigua','avant-nueva')
     elif id_=='iryo':

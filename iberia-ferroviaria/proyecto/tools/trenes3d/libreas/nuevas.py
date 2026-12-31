@@ -794,7 +794,39 @@ def cercanias_rotular(L, v, C):
         L.rotulo(R.emblema_cercanias(), libre(zs[0], .5, v.L * .9), y, .30, t)
 
 
+def mercancias_fondo(L,v,C):
+    """Propuesta de ten fe Mercancías para TRAXX y Prima en la simulación."""
+    if not v.cabina:
+        L.llena('#494E58')
+        return
+    L.llena(C['caja'])
+    a,b=v.a('panel',(3.556,v.L-3.556))
+    y=v.a('y_panel1',3.626)
+    L.caja(a,b,.30,y,C['panel'])
+    L.caja(a-.042,b+.042,y+.122,5,C['techo'])
+    L.caja(0,v.L,.30,1.251,C['panel'])
+    for z in (lambda x:x,lambda x:v.L-x):
+        L.dibuja(tray(('M',z(.511),1.179),('C',z(.991),1.292,z(1.038),2.27,z(1.638),3.319),
+             ('C',z(1.871),3.752,z(2.145),3.984,z(2.635),4.294),('L',z(2.792),4.294),
+             ('C',z(2.114),3.837,z(1.846),3.266,z(1.776),2.817),
+             ('C',z(1.618),1.834,z(2.614),1.362,z(a+.013),1.362),
+             ('L',z(a+.013),.96),('L',z(.514),.96),('Z',)),C['panel'])
+
+
+def mercancias_rotular(L,v,C):
+    if not v.cabina:
+        return
+    z=v.L*.5
+    iz=1 if L.izq else -1
+    L.rotulo(R.emblema(),z-iz*1.731,2.733,.794,C['texto_panel'])
+    L.rotulo(R.ten_fe(),z+iz*.267,2.733,.562,C['texto_panel'])
+    L.rotulo(R.texto('Mercancías','figtree-500-normal',0),z+iz*.473,2.111,.279,C['texto_panel'])
+    if v.a('prima'):
+        L.rotulo(R.texto(v.a('placa'),'barlow-condensed-500-normal'),z,1.44,.15,C['texto_panel'])
+
+
 FAMILIAS = {
+    'mercancias': (mercancias_fondo,mercancias_rotular),
     'ave': (ave_fondo, ave_rotular),
     'avlo': (avlo_fondo, avlo_rotular),
     'avant': (avant_fondo, avant_rotular),
@@ -808,6 +840,12 @@ FAMILIAS = {
 
 def frente_fondo(F, v, familia, C):
     """Arcos rojos a los lados de la luna en los testeros verticales de Cercanías."""
+    if familia=='mercancias':
+        F.dibuja(rect(-2.,.28,2.,4.307),C['caja'])
+        if not v.a('prima'):
+            F.dibuja(rect(-1.38,2.319,1.38,3.892),C['mascara'])
+        F.dibuja(rect(-2.,.28,2.,1.279),'#38363B')
+        return
     if familia != 'cercanias' or v.a('arco', True) is False or v.silueta(.9) <= v.yt - .35:
         return
     s = v.W / 2 / 1.47
@@ -821,7 +859,13 @@ def frente_rotular(F, v, familia, C):
     """Lo que se lee de cara. F es un lienzo (x, y). La galleta va sola, sin nombre."""
     if v.a('frente', True) is False:
         return
-    if familia == 'cercanias':
+    if familia=='mercancias' and v.a('prima'):
+        F.rotulo(R.emblema(),0,1.847,.361,C['panel'])
+        F.rotulo(R.texto(v.a('placa'),'barlow-condensed-500-normal'),.739,1.371,.124,'#26282B')
+    elif familia=='mercancias':
+        F.rotulo(R.emblema(),0,1.974,.381,C['panel'])
+        F.rotulo(R.texto(v.a('placa','253 053-3'),'barlow-condensed-500-normal'),0,1.48,.154,'#26282B')
+    elif familia == 'cercanias':
         F.rotulo(R.rotulo_frontal(), 0, v.a('y_frente', v.yf + .75), .40, C['caja'])
     elif not v.capo_en_techo:
         F.rotulo(R.emblema(), 0, v.a('y_frente', v.yf + .55), v.a('d_frente', .44), C['texto'])
@@ -829,7 +873,7 @@ def frente_rotular(F, v, familia, C):
 
 def capo(v, familia, C):
     """Rótulo sobre el capó inclinado: la galleta; en Intercity, el nombre."""
-    if familia == 'cercanias':
+    if familia in ('cercanias','mercancias'):
         return []
     if familia == 'intercity':
         return [(R.ten_fe(), v.a('z_capo'), v.a('alto_capo', .24), C['texto'])]

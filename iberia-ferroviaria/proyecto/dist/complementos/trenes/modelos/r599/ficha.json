@@ -32,6 +32,8 @@
  "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. La pieza de acceso central y su rampa representan la zona para viajeros con movilidad reducida. La anchura y la altura del 599 se estiman a partir de las fotografías.",
  "ancho_via": 1668,
  "ejes": 12,
+ "plazas": 187,
+ "vmax": 160,
  "vehiculos": [
   {
    "id": "cabeza",
@@ -775,8 +777,9 @@
     "alto": 0.195,
     "giro": -19.0
    },
+   "plazas": 67,
    "triangulos": {
-    "cerca": 81245,
+    "cerca": 81745,
     "medio": 4236,
     "lejano": 498
    }
@@ -1203,6 +1206,7 @@
      3.884
     ]
    ],
+   "plazas": 53,
    "interiores": [
     {
      "id": "salon",
@@ -1251,7 +1255,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 48244,
+    "cerca": 47324,
     "medio": 2433,
     "lejano": 224
    }

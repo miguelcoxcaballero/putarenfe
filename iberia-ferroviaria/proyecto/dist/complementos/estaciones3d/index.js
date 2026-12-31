@@ -285,8 +285,7 @@ class Estacion3d{
     }
     const l=this.iluminacion,ojo=_v.setFromMatrixPosition(camera.matrixWorld);
     const z=l.zonaDe(ojo.x,ojo.y,ojo.z);if(z&&z!==l.actual)l.elige(z);
-    if(l.filtra(renderer,!this.filtrada))this.look?.invalidate?.();
-    this.filtrada=true;
+    if(l.filtra(renderer))this.look?.invalidate?.();
     // La cámara de las cascadas la pone el propio nodo al compilarse; aquí solo se sigue su encuadre.
     if(this.csm?.mainFrustum){
       const q=[camera.fov,camera.aspect,camera.near].join();

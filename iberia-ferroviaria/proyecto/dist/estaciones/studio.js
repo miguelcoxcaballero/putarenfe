@@ -12,7 +12,7 @@ const displayGauge=v=>v.width<2.6?1000:['ave','avlo','avant','iryo','ouigo'].inc
 export function studioLayout(options){
   const {length}=stockFor(options,options.date,Infinity);
   return normalise({
-    id:'studio',city:'studio',name:displayedProduct(options.product,options.date),
+    id:'studio',city:'studio',name:displayedProduct(options.product,options.date),lat:options.lat,lon:options.lon,
     kind:'through',tier:'studio',style:'studio',
     levels:[{id:'P0',name:'Material rodante',y:0}],
     tracks:[{n:'1',x:0,z0:-4,z1:length+4,level:'P0',through:true}],
@@ -126,11 +126,16 @@ function releaseStock(group,look) {
 export function studioModel(layout,look,options,rows,extra={}){
   const group=new T.Group();
   let selected,train,token=0,closed=false,settings={...options};
+  let journey=null,loadingRoute=null;
   let doors=false,aperture=0,pantograph=true,reach=1;
   let entrances=[],pantos=null;
   const fixed=new Batch(look,'Banco de exposición');
   const hall=new Batch(look,'Nave de exposición');
   const initial=stockFor(settings,settings.date,Infinity);
+  const loadFraction=row=>Number.isFinite(row.teu)?
+    clamp(row.teu/Math.max(3,3*((row.coches||13)-1)),0,1):
+    Number.isFinite(row.occupancy)?clamp(row.occupancy,0,1):1;
+  let cargo=loadFraction(settings);
   trackBed(fixed,initial.length,initial.v);
   studioBackdrop(fixed,initial.length);
   glassShed(hall,initial.length);
@@ -150,7 +155,8 @@ export function studioModel(layout,look,options,rows,extra={}){
     if(!extra.cargarTren)return;
     try{
       const glb=await extra.cargarTren({modelo:selected.v.model,producto:row.product,
-        ocupacion:Number.isFinite(row.occupancy)?clamp(row.occupancy,0,1):0,
+        ocupacion:!selected.v.freight&&Number.isFinite(row.occupancy)?clamp(row.occupancy,0,1):0,
+        carga:selected.v.freight?cargo:undefined,
         destino:row.destination,linea:String(row.line?.name||row.line?.id||(typeof row.line==='string'?row.line:'')),
         fecha:row.date,coches:selected.count,ancho:displayGauge(selected.v),calidad:2,look});
       if(!glb?.isObject3D)return;
@@ -162,6 +168,28 @@ export function studioModel(layout,look,options,rows,extra={}){
   };
   look.pending.push(load(settings));
   return {group,backdrop,shed,
+    get journey(){return journey},
+    async setJourney(on){
+      if(on&&!journey){
+        loadingRoute||=import('./travel.js').then(({previewRoute})=>{
+          if(closed)return;
+          journey=previewRoute(settings,selected,displayGauge(selected.v),look);
+          group.add(journey.group);
+        }).catch(error=>{loadingRoute=null;extra.issue?.('paisaje',error);throw error});
+        await loadingRoute;
+      }
+      if(closed||!journey)return false;
+      if(on){
+        doors=false;aperture=0;pantograph=true;reach=1;
+        const d=train?.userData;
+        d?.puertas?.('ambos',0);d?.pantografo?.(1);
+      }
+      journey.show(on);backdrop.visible=!on;shed.visible=!on;
+      look.invalidate();return true;
+    },
+    daylight(amount,data){
+      if(journey?.active)journey.day(amount,data);
+    },
     get interiors(){return trainViews(train)},
     get train(){return train},get stock(){return selected},
     get door(){return entrances[0]},
@@ -169,15 +197,30 @@ export function studioModel(layout,look,options,rows,extra={}){
     get controls(){
       const d=train?.userData;
       return {
+        cargo:d?.teu&&d.cargarContenedores?d.teu.usados:null,
         doors:d?.addon&&d.puertas&&entrances.length?doors:null,
-        pantograph:d?.addon&&d.pantografo&&(pantos?pantos.length:!/^(r59|s59|s334|s2400|s2700)/i.test(selected.v.model))?pantograph:null
+        pantograph:d?.addon&&d.pantografo&&(pantos?pantos.length:!/^(r59|s59|s33[34]|s2400|s2700)/i.test(selected.v.model))?pantograph:null
       };
     },
     toggleDoors(){doors=!doors;return doors},
     togglePantograph(){pantograph=!pantograph;return pantograph},
+    toggleCargo(){
+      const d=train?.userData;
+      if(!d?.teu||!d.cargarContenedores)return null;
+      // Explore the three loads locally. A real intermediate load is kept
+      // in the cycle so the operator can return to the service as scheduled.
+      const {usados,capacidad}=d.teu;
+      const actual=loadFraction(settings);
+      const part=actual>0&&actual<1?actual:.5;
+      cargo=usados===capacidad?0:usados===0?part:1;
+      d.cargarContenedores(cargo);
+      return d.teu;
+    },
     tick(dt,seconds,camera){
       const d=train?.userData;
-      if(!d?.addon)return false;
+      const outside=!!journey?.active;
+      const dist=outside?journey.tick(dt,camera):0;
+      if(!d?.addon)return !!dist;
       const goal=doors?1:0,raised=pantograph?1:0;
       if(aperture!==goal){
         aperture=dt?clamp(aperture+(doors?dt:-dt)/1.94,0,1):goal;
@@ -188,17 +231,22 @@ export function studioModel(layout,look,options,rows,extra={}){
         d.pantografo?.(reach*reach*(3-2*reach));
       }
       const moving=d.tick?.(dt,{camara:camera,minuto:settings.minute,fecha:settings.date,
-        velocidad:0,distancia:0,lluvia:Boolean(settings.rain||settings.snow)});
-      return moving||aperture!==goal||reach!==raised;
+        velocidad:dt?-dist/dt:0,distancia:-dist,lluvia:outside&&Boolean(settings.rain||settings.snow)});
+      return moving||aperture!==goal||reach!==raised||!!dist;
     },
     update(rows,changes){
       const next={...settings,...changes};
-      if(next.date!==settings.date||next.model!==settings.model||next.product!==settings.product)load(next);
-      else if(next.occupancy!==settings.occupancy)train?.userData.ocupacion?.(clamp(next.occupancy||0,0,1));
+      const changed=next.occupancy!==settings.occupancy||next.teu!==settings.teu||next.coches!==settings.coches;
+      if(changed)cargo=loadFraction(next);
+      if(next.date!==settings.date||next.model!==settings.model||next.product!==settings.product||next.coches!==settings.coches)load(next);
+      else if(changed){
+        if(selected.v.freight)train?.userData.cargarContenedores?.(cargo);
+        else train?.userData.ocupacion?.(clamp(next.occupancy||0,0,1));
+      }
       settings=next;
     },
-    section(level,enabled){shed.visible=enabled},
-    dispose(){closed=true;token++;releaseStock(train,look)}
+    section(level,enabled){shed.visible=enabled&&!journey?.active},
+    dispose(){closed=true;token++;journey?.dispose();releaseStock(train,look)}
   };
 }
 
@@ -216,14 +264,16 @@ export class StudioNavigation{
     const {rig,model}=this;
     const {v,length}=model.stock;
     const camera=rig.camera;
-    if(['cabina','salon','interior'].includes(name)){
-      const views=model.interiors.filter(q=>name==='interior'||(name==='cabina')===q.id.startsWith('cabina'));
+    if(['cabina','salon','interior','ventanilla','ventanilla-izquierda','cabina-cola','superior','cafeteria','preferente','vestibulo'].includes(name)){
+      const views=model.interiors.filter(q=>name==='interior'||name==='ventanilla'&&q.id.startsWith(name)||
+        name==='salon'&&!/^(cabina|ventanilla)/.test(q.id)||name==='cabina'&&q.id.startsWith(name)||q.id===name);
       const i=views.findIndex(v=>this.inside?.id===v.id);
       const q=views.find(v=>v.id===detail.id)||views[(i+1)%views.length];
       if(!q)return false;
-      this.inside=q;this.mode=q.id.startsWith('cabina')?'cabina':'salon';this.roof=true;
-      rig.autorotate(false);rig.lens(q.fov);
-      rig.go(cabinPose(q,model.train),{inside:true});
+      this.inside=q;this.mode=q.id.startsWith('cabina')?'cabina':q.id.startsWith('ventanilla')?'ventanilla':'salon';this.roof=true;
+      const point=model.journey?.active&&q.travel||q;
+      rig.autorotate(false);rig.lens(point.fov);
+      rig.go(cabinPose(point,model.train),{inside:true});
       model.section(this.level,true);
       this.handlers.change?.(this.status);return true;
     }
@@ -246,6 +296,13 @@ export class StudioNavigation{
       case 'nose':
         next=pose([Math.max(1.71,v.width*.63),2.193,-Math.max(4.214,fit(5.2))],[0,2.032,2.203]);
         this.roof=true;break;
+      case 'cargo':{
+        if(!v.freight)return false;
+        const q=v.head+v.car*.57;
+        next=orbitPose([0,2.072,q],Math.max(17,fit(24)),63,14.61);
+        this.roof=false;
+        break;
+      }
       case 'doors':{
         const q=model.door;
         if(!q)return false;

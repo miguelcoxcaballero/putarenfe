@@ -179,6 +179,7 @@ export class Luz{
     const f=this.ficha;
     const s=!f.sondas?null:await trae(ruta(typeof f.sondas==='string'?f.sondas:f.sondas?.archivo||'sondas.bin'),'TFS1',signal).catch(e=>{if(signal?.aborted)throw e;return null});
     if(s)this.pon(new Sondas(s));
+    if(this.nivel===0)return;
     const lado=this.nivel>1?1024:512;
     this.zonas=(f.reflejos||[]).map((d,i)=>new Zona(d,i));
     await Promise.all(this.zonas.map(async z=>{
@@ -246,9 +247,16 @@ export class Luz{
     if(!cola.length)return false;
     for(const z of todas?cola:cola.slice(0,1)){
       this.mezcla(z);
-      const g=this.gen||=new T.PMREMGenerator(r),antes=r.getRenderTarget?.();
-      z.pm=g.fromEquirectangular(this.equi,z.pm);
-      r.setRenderTarget(antes||null);z.viejo=false;
+      const g=this.gen||=new T.PMREMGenerator(r),antes=r.getRenderTarget(),mrt=r.getMRT(),ctx=r.contextNode;
+      // Antes de una toma HDR hay dos adjuntos activos. El filtrado de la
+      // sonda solo necesita el color, y su propio contexto de materiales.
+      try{
+        r.setMRT(null);r.contextNode=this.contextoPMREM||=S.context({});
+        z.pm=g.fromEquirectangular(this.equi,z.pm);
+      }finally{
+        r.setRenderTarget(antes||null);r.setMRT(mrt);r.contextNode=ctx;
+      }
+      z.viejo=false;
       this.u.lod.value=z.pm.texture.mipmaps.length-1;
     }
     if(!this.actual)this.elige(this.zonas[0]);else this.elige(this.actual);

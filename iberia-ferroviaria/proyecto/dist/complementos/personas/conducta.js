@@ -23,6 +23,7 @@ export class Conducta{
         else if(f.kind==='gate')this.tornos(ref,f);
         else if(f.kind==='escalator')this.mecanica(ref,f);
         else if(f.kind==='entry')this.salida(ref,f);
+        else if(f.kind==='garden'&&f.w>=16&&f.d>=35)this.jardin(ref,f);
       }
       const salas=l.halls.filter(h=>h.style!=='sants-hotel').sort((a,b)=>b.w*b.d-a.w*a.d);
       this.galeria(ref);
@@ -61,6 +62,32 @@ export class Conducta{
     return g;
   }
   // --- vestíbulo ----------------------------------------------------------------
+  jardin(ref,f){
+    const r=seeded('jardin-viajeros-'+this.layout.id),v=this.v;
+    const P=(x,z)=>{const q=worldPoint(f,x,z);return [q.x,ref.suelo+.013,q.z]};
+    const n=this.detalle?20:9;
+    for(let i=0;i<n;i++){
+      const p=v.persona(r,{vale:o=>!o.baston}),g=new Guion();
+      const lado=i%2?-1:1;
+      const k=lado*(.36+r()*.84),primero=P(k,-lado*f.d*(.35+r()*.084)),ultimo=P(k,lado*f.d*(.31+r()*.105));
+      const salida=P(1.74*lado,-f.d*.087),cruce=P(-1.82*lado,f.d*.195);
+      const ida=[primero,lado===1?salida:cruce,ultimo];
+      g.anda(ida,p.v,p.andar);
+      this.espera(g,p,ultimo,rumbo(ultimo,primero)-.7,3+r()*7);
+      g.anda([ultimo,lado===1?cruce:salida,primero],p.v*.91,p.andar);
+      this.espera(g,p,primero,rumbo(primero,ultimo)+.45,3+r()*6);
+      const q=this.alta(ref,p,g,{desfase:(i+r()*.62)*g.T/n});
+      if(q)q.jardin=true;
+    }
+    // At the pond there is a clear strip beside the granite seat wall.
+    for(let i=0;i<(this.detalle?5:3);i++){
+      const z=f.d*(.25+i*.042),w=P(-f.w*.074,z);
+      const p=v.persona(r,{vale:o=>!o.baston}),g=new Guion();
+      this.espera(g,p,w,rad(f.angle||0)-PI/2+(r()-.5)*.8,45,true);
+      const q=this.alta(ref,p,g,{desfase:r()*g.T});
+      if(q)q.jardin=true;
+    }
+  }
   vestibulo(ref,h,orden){
     const {r,v}=this,l=ref.level,y=ref.suelo,area=h.w*h.d,lado=h.style==='atocha-historic';
     const n=clamp(round(area/(this.detalle?205:560)),2,this.detalle?44:15);

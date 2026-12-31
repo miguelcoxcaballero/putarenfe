@@ -165,7 +165,7 @@ export function normalise(raw) {
     const p=platforms.find(p=>p.level===f.level&&Math.abs(f.x-p.x)<p.w*.5);
     if(p&&Number(p.tracks[0])>=14){f.ramp=true;f.name='Rampa mecánica · Vías '+p.tracks.join(' y ')}
   }
-  if(String(raw.id)==='60000')for(const f of features){
+  for(const f of features){
     if(f.kind==='escalator'&&/^Rampa\b/i.test(f.name))f.ramp=true;
   }
   const rooms = arr(raw.rooms).map((r,i)=>publicRoom({...r,...onLevel(r),
@@ -215,7 +215,7 @@ export function simulateTraffic(layout, options, previous=[]) {
   // The departure and arrival board share a single stop object. Use both
   // the trip id and a local time window, as the same trip can run tomorrow.
   for(const arrival of [false,true])for(const src of arr(arrival?options.arrivals:options.departures)){
-    if(!src||src.freight||/^s253$/i.test(src.model)||/mercanc[ií]as|freight/i.test(src.product))continue;
+    if(!src||src.freight||/^s(?:253|333)$/i.test(src.model)||/mercanc[ií]as|freight/i.test(src.product))continue;
     const time=arrival?src.arrival:src.dep;
     if(time==null||!Number.isFinite(+time))continue;
     const id=String(src.id??('row-'+rows.length));

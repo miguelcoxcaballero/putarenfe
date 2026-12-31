@@ -4,7 +4,7 @@ def serie(modelo):
         from series.talgos import definir
     elif modelo in ('s100','ouigo'):
         from series.tgv import definir
-    elif modelo=='s253':
+    elif modelo in ('s253','s333'):
         from series.mercancias import definir
     else:
         from series.automotores import definir

@@ -298,6 +298,35 @@ canvas.dragging,canvas:active { cursor:grabbing }
 }
 .era button { padding:10px 13px; font-size:12px }
 .era button[aria-pressed=true] { color:var(--aqua); background:#71eed11e }
+.journey {
+  position:absolute; top:calc(var(--top) + 77px); left:var(--left);
+  display:flex; gap:3px; align-items:center; padding:4px;
+  white-space:nowrap; border-radius:12px;
+}
+.journey button { min-height:33px; height:auto; gap:7px; padding:8px 11px; font-size:12px }
+.journey .icon-btn { width:32px; padding:6px }
+.journey svg { width:17px; height:17px }
+.journey .run { background:var(--aqua); color:#102c32 }
+.journey .run:hover { background:#acf9e5 }
+.journey .run[aria-pressed=true] { background:#71eed11e; color:var(--aqua) }
+.journey .run-speed { font-variant-numeric:tabular-nums; min-width:74px }
+.journey .run-window { border-left:1px solid var(--line); border-radius:0 7px 7px 0 }
+.drawer-open .journey { visibility:hidden }
+@container (max-width:780px) {
+  .journey { top:calc(var(--top) + 64px) }
+  .journey button { padding:7px 8px; font-size:11px; gap:5px }
+  .journey .run-speed { min-width:66px }
+}
+@container (max-width:365px) {
+  .journey .run-window span { display:none }
+}
+@container (max-height:520px) {
+  .journey { top:calc(var(--top) + 56px) }
+  .journey button { padding:6px 8px; min-height:28px; font-size:11px }
+}
+@container (max-height:360px) {
+  .journey { top:calc(var(--top) + 51px); left:calc(var(--left) + 47px) }
+}
 .drawer {
   top:calc(var(--top) + 78px);
   right:var(--right);
@@ -494,7 +523,15 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .walkpad .west svg { transform:rotate(-90deg) }
 .walkpad .south svg { transform:rotate(180deg) }
 @media (pointer:fine) { .walkpad { display:none } }
-.locator,.transfer { position:absolute; bottom:calc(var(--bottom) + 77px) }
+.locator,.transfer,.carriage { position:absolute; bottom:calc(var(--bottom) + 77px) }
+.carriage {
+  display:flex; gap:4px; padding:5px; left:50%; transform:translateX(-50%);
+  box-shadow:0 6px 25px #0c202a23; white-space:nowrap; border-radius:12px;
+}
+.carriage button { gap:5px; min-height:32px; border-radius:8px; padding-inline:10px; font-size:11.5px }
+.carriage button svg { width:16px; height:16px; color:var(--aqua) }
+.carriage button[aria-pressed=true] { color:var(--aqua); background:#71eed119 }
+.drawer-open .carriage,.replaying .carriage,.hud:has(.selection:not([hidden])) .carriage { visibility:hidden }
 .locator {
   left:var(--left);
   overflow:hidden;
@@ -580,6 +617,16 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .loader-track { width:min(240px,90%); height:3px; border-radius:2px; margin:26px auto 13px; overflow:hidden; background:#33464f }
 .loader-track i { display:block; width:100%; height:100%; background:var(--aqua); transform:scaleX(.05); transform-origin:left; transition:.42s ease }
 .loader p { font:540 12px/1.41 var(--body); color:#adc2c2 }
+.quick-plan {
+  margin:23px auto 0; padding:10px 15px; border:1px solid #6be4ca65;
+  border-radius:9px; gap:9px; font-size:13px; font-weight:645; color:var(--aqua);
+}
+.quick-plan svg { width:17px; height:17px }
+.quick-plan:hover,.quick-plan:focus-visible { background:#71eed11a }
+@media (max-height:360px) {
+  .loader-inner>svg { display:none }
+  .quick-plan { margin-top:14px }
+}
 .cancel { position:absolute; top:var(--top); left:var(--left); padding:12px 18px; color:#c2d5d4; font-size:13px }
 .cancel svg { width:17px; height:17px }
 @container (max-width:1180px) {
@@ -702,6 +749,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
 }
 @container (max-width:1070px) {
   .locator { bottom:calc(var(--bottom) + 110px); width:147px; height:91px }
+  .carriage { bottom:calc(var(--bottom) + 110px) }
   .transfer { bottom:calc(var(--bottom) + 103px) }
   .replay { bottom:calc(var(--bottom) + 106px) }
 }
@@ -710,6 +758,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
 }
 @container (max-width:570px) {
   .locator { bottom:calc(var(--bottom) + 123px); width:119px; height:82px }
+  .carriage { bottom:calc(var(--bottom) + 124px) }
   .transfer { bottom:calc(var(--bottom) + 216px); padding:8px 13px }
   .transfer kbd { display:none }
   .replay { top:calc(var(--top) + 128px); padding:6px 10px 8px }
@@ -720,6 +769,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
 }
 @container (max-height:620px) {
   .locator { width:121px; height:76px; bottom:calc(var(--bottom) + 76px) }
+  .carriage { bottom:calc(var(--bottom) + 76px) }
   .transfer { bottom:calc(var(--bottom) + 82px) }
 }
 @container (max-height:480px) {

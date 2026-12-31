@@ -48,7 +48,9 @@ const cameras={
   '60000':{hall:'vestibulo',security:'control',facade:'fachada',platforms:'vista-anden'},
   '71801':{hall:'corredor',security:'control',facade:'paisos-catalans',platforms:'anden-7-8'},
   '17000':{hall:'pasillo',security:'embarque',facade:'entrada',platforms:'alta-velocidad'},
-  '04040':{hall:'entre-escaleras',facade:'sur',platforms:'anden'}
+  '04040':{hall:'entre-escaleras',facade:'sur',platforms:'anden'},
+  '65000':{hall:'vestibulo',facade:'portada',platforms:'anden'},
+  '79400':{hall:'vestibulo',facade:'portada',platforms:'cabecera'}
 };
 const hints={hall:/^(vestibulo|nave|hall|vestibulo-central|corredor)$/,
   security:/^(control|seguridad|filtro)$/,facade:/^(fachada|portada|fachada-principal|exterior)$/,
@@ -96,7 +98,7 @@ export class Navigation {
   get status(){
     const walk=this.rig.walk&&!this.rig.inside;
     return {level:this.level,roof:this.roof,mode:this.mode,walk,inside:this.inside,
-      interiors:this.mode==='train'&&this.replay?movingViews(this.item,this.replay.arrival):null,
+      interiors:this.mode==='train'?movingViews(this.item,this.replay?.arrival):null,
       links:walk?this.paths.links(this.level):null,
       connection:walk&&!this.rig.animation?this.paths.nearby(this.level,this.rig.pose):null,
       train:this.item,selection:this.selection,room:this.room||this.level?.name||this.layout.name};
@@ -286,7 +288,8 @@ export class Navigation {
     if(!this.inside)return false;
     const {rig,item,inside:shot}=this;
     if(!movingViews(item,this.replay?.arrival).includes(shot)){
-      this.focus('train',{...this.replay},true);
+      if(item)this.focus('train',{...this.replay,train:item.row.key},true);
+      else this.focus('platforms',{},true);
       return true;
     }
     const origin=item.group.position,p=rig.pose;
@@ -380,10 +383,11 @@ export class Navigation {
         level=layout.byId.get(item?.level)||trackLevel||level;
         if(!item){next=this.cutView(level);room=level.name;name='platforms';break}
         if(name==='train')this.model.fleet.promote(item);
-        if(name==='train'&&detail.replay&&detail.inside){
+        if(name==='train'&&detail.inside){
           inside=movingViews(item,detail.arrival).find(v=>v.id===detail.inside)||null;
           if(inside){
-            rig.lens(inside.fov);next=cabinPose(inside,item.group);
+            const point=detail.replay&&inside.travel||inside;
+            rig.lens(point.fov);next=cabinPose(point,item.group);
             roof=true;room=inside.name+' · '+item.row.product;break;
           }
         }

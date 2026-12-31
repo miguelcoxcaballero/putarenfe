@@ -106,6 +106,12 @@ export function createShell(root,route,studio,signal){
           ${btn('legacy','Librea anterior a 2027','','Original')}
           ${btn('modern','Librea desde enero de 2027','','2027')}
         </div>
+        ${studio?`<div id="journey" class="journey panel" hidden>
+          ${btn('journey','Mostrar recorrido de muestra','route','En ruta','run','aria-pressed="false"')}
+          ${small('journey-play','Pausar el recorrido','pause','hidden')}
+          ${btn('journey-speed','Cambiar la velocidad de muestra','','120 km/h','run-speed','hidden')}
+          ${btn('window','Mirar por la ventanilla','landscape','Ventanilla','run-window','hidden')}
+        </div>`:''}
         <div id="walkpad" class="walkpad panel" aria-label="Caminar" hidden>
           ${btn('step','Avanzar','up','','step north','data-key="KeyW"')}
           ${btn('step','Izquierda','up','','step west','data-key="KeyA"')}
@@ -118,6 +124,11 @@ export function createShell(root,route,studio,signal){
           <span>${icon('plan',14)}<b></b></span>
         </button>
         <button type="button" class="transfer panel" id="transfer" data-action="transfer" hidden></button>
+        <div class="carriage panel" id="carriage" role="group" aria-label="Vistas a bordo del tren" hidden>
+          ${btn('car-cab','Ver la cabina del tren','cab','Cabina')}
+          ${btn('car-room','Ver los espacios de viajeros','seat','Salón')}
+          ${btn('car-platform','Volver al andén','platforms','Andén')}
+        </div>
         <section class="replay panel" id="playback" aria-label="Reproducción de la circulación" hidden>
           <div class="replay-summary">
             <strong id="replay-label">Reproducción</strong><time id="replay-time"></time>
@@ -158,6 +169,7 @@ export function createShell(root,route,studio,signal){
           <h2 id="loader-title">Iberia Ferroviaria</h2>
           <div class="loader-track"><i></i></div>
           <p id="load-text">Abriendo planos</p>
+          ${btn('quick-plan','Abrir el plano 2D mientras carga el modelo','plan','Explorar en 2D','quick-plan','hidden')}
         </div>
         ${btn('back','Cancelar y volver','back','Volver','cancel')}
       </div>
@@ -180,6 +192,7 @@ export function createShell(root,route,studio,signal){
   const transport=(command,params={})=>route('playback',{command,...params});
   let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
+  let tripKey='';
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
   let light='auto',showCity=false,clean=false,isMapped=true,walkFrame=null,connection=null,replayState=null;
   let arrivals=false;
@@ -195,7 +208,7 @@ export function createShell(root,route,studio,signal){
     const modelName=studio?modelLabel(options.model):'';
     const name=studio?modelName+' · '+displayedProduct(options.product,options.date):stationName(layout.name);
     el('title').textContent=name;
-    el('section-title').textContent=studio?'Material rodante':('Estación  /  '+layout.id);
+    el('section-title').textContent=studio?(model?.journey?.active?'Recorrido de muestra':'Material rodante'):('Estación  /  '+layout.id);
     el('station-menu').title=studio?'Ficha de la serie':siblings.length>1?'Cambiar de estación':'Ficha de la estación';
     el('station-menu').setAttribute('aria-label',el('station-menu').title+'. '+name);
     $('.sibling-symbol').hidden=studio||siblings.length<2;
@@ -248,6 +261,7 @@ export function createShell(root,route,studio,signal){
     if(studio){
       panel.hidden=isPlan;
       panel.innerHTML=btn('roof','Mostrar u ocultar la nave','facade','','icon-btn','aria-pressed="true"')+
+        small('cargo','Cambiar carga de contenedores','cargo','hidden')+
         small('doors','Abrir puertas','doors','hidden aria-pressed="false"')+
         small('pantograph','Bajar pantógrafo','pantograph','hidden aria-pressed="true"');
       return;
@@ -273,6 +287,7 @@ export function createShell(root,route,studio,signal){
       roof.innerHTML=icon(studio?'facade':state.roof?'roof':'off');
     }
     el('walkpad').hidden=!state.walk||isPlan;
+    if(isPlan||state.mode!=='train'||studio)el('carriage').hidden=true;
     map.hidden=!state.walk||isPlan;
     if(!map.hidden)map.querySelector('b').textContent=state.level?.id||'';
     else {transfer.hidden=true;connection=null;walkFrame=null}
@@ -285,12 +300,19 @@ export function createShell(root,route,studio,signal){
   function populate(data,other,config,departures){
     layout=data;siblings=other;options=config;rows=departures;
     showCity=!!options.showCity;light=studio?'day':options.lighting||'auto';
+    $('[data-action="quick-plan"]').hidden=config.engine==='canvas2d';
     title();time();tabs();floors();
   }
   function engine(name,viewer){
     engineKey=name;api=viewer;
+    tripKey='';
     if(!viewer)model=null;
-    el('engine').textContent=names[name]||'3D';
+    el('engine').textContent=isPlan?'Plano 2D':names[name]||'3D';
+  }
+  function allow3D(){
+    forcePlan=false;
+    $('[data-action="plan"]').hidden=false;
+    if(isPlan&&loaded)note('Modelo 3D disponible');
   }
   function resetCanvas(){
     dismiss();pick(null);
@@ -314,6 +336,7 @@ export function createShell(root,route,studio,signal){
     b.setAttribute('aria-label',b.title);
     $('[data-action="lights"]').hidden=value;
     if(studio)$('[data-action="auto"]').hidden=value;
+    if(studio){tripKey='';showTrip()}
     if(isPlan)$('[data-action="board"]').hidden=true;
     el('engine').textContent=value?'Plano 2D':names[engineKey];
     selection.hidden=true;dismiss();tabs();floors();mark();
@@ -352,8 +375,35 @@ export function createShell(root,route,studio,signal){
     el('load-text').textContent='Abriendo el plano interactivo';
     if(loaded)note('Se ha abierto el plano 2D para mantener la navegación disponible.');
   }
+  function showTrip(){
+    const train=api?.model,trip=train?.journey,active=!!trip?.active;
+    const windowView=train?.interiors?.some(v=>v.id.startsWith('ventanilla'));
+    const key=[isPlan,!!train,active,trip?.playing,trip?.speed,windowView].join('|');
+    if(tripKey===key)return;
+    tripKey=key;
+    const bar=el('journey');
+    bar.hidden=isPlan||!train;
+    el('floors').hidden=isPlan||active;
+    el('section-title').textContent=active?'Recorrido de muestra':'Material rodante';
+    const b=$('[data-action="journey"]');
+    b.title=b.ariaLabel=active?'Volver a la exposición':'Mostrar recorrido de muestra';
+    b.setAttribute('aria-pressed',String(active));
+    b.innerHTML=icon(active?'facade':'route')+'<span>'+(active?'Exposición':'En ruta')+'</span>';
+    $('[data-action="window"]').hidden=!windowView;
+    const play=$('[data-action="journey-play"]');
+    play.hidden=!active;
+    play.innerHTML=icon(trip?.playing?'pause':'play');
+    play.title=play.ariaLabel=trip?.playing?'Pausar el recorrido':'Reanudar el recorrido';
+    const speed=$('[data-action="journey-speed"]');
+    speed.hidden=!active;
+    if(active){
+      speed.textContent=trip.speed+' km/h';
+      speed.title=speed.ariaLabel='Cambiar velocidad · '+trip.speed+' km/h';
+    }
+  }
   function frame(data){
     if(studio){
+      showTrip();
       const controls=api?.model?.controls;
       if(!controls)return;
       if(shotsAvailable().join()!==shots.join()){tabs();mark()}
@@ -362,19 +412,40 @@ export function createShell(root,route,studio,signal){
         if(!button)continue;
         if(button.hidden!==(value==null))button.hidden=value==null;
         if(value==null)continue;
-        const title=key==='doors'?(value?'Cerrar puertas':'Abrir puertas'):
+        const title=key==='cargo'?'Cambiar carga · '+value+' TEU':key==='doors'?(value?'Cerrar puertas':'Abrir puertas'):
           (value?'Bajar pantógrafo':'Subir pantógrafo');
         if(button.title!==title){
           button.title=button.ariaLabel=title;
-          button.setAttribute('aria-pressed',String(value));
+          if(key!=='cargo')button.setAttribute('aria-pressed',String(value));
         }
       }
       return;
     }
     if(!layout)return;
-    if(replayState&&!replayState.visit&&!isPlan){
+    const active=data.status,available=active?.interiors||[];
+    const carriage=el('carriage');
+    const choices=!isPlan&&!replayState&&available.length>0&&active?.train;
+    if(carriage.hidden===!!choices)carriage.hidden=!choices;
+    if(choices){
+      const current=active.inside,cab=$('[data-action="car-cab"]'),room=$('[data-action="car-room"]');
+      const onCab=current?.id?.startsWith('cabina');
+      cab.hidden=!available.some(v=>v.id.startsWith('cabina'));
+      room.hidden=!available.some(v=>!v.id.startsWith('cabina'));
+      const platform=$('[data-action="car-platform"]');
+      platform.hidden=!current;
+      if(cab.ariaPressed!==String(!!onCab))cab.ariaPressed=String(!!onCab);
+      if(room.ariaPressed!==String(!!current&&!onCab))room.ariaPressed=String(!!current&&!onCab);
+      const inside=available.filter(v=>!v.id.startsWith('cabina'));
+      const next=inside[(inside.indexOf(current)+1)%inside.length];
+      if(next&&room.dataset.id!==next.id){
+        room.dataset.id=next.id;
+        room.title=room.ariaLabel='Ver '+next.name;
+        room.querySelector('span').textContent=current&&inside.length>1?'Siguiente':'Salón';
+      }
+    }
+    if(replayState&&!isPlan){
       const current=data.status,views=current.interiors||[],board=$('[data-action="board"]');
-      board.hidden=!views.length||current.train?.row?.key!==replayState.row.key;
+      board.hidden=!views.length||!replayState.visit&&current.train?.row?.key!==replayState.row.key;
       if(!board.hidden){
         const index=views.indexOf(current.inside),next=views[index+1];
         const id=next?.id||'platform',label=!next?'Andén':id.startsWith('cabina')?'Cabina':'Salón';
@@ -553,12 +624,18 @@ export function createShell(root,route,studio,signal){
       const occupancy=Number.isFinite(options.occupancy)?Math.round(100*Math.max(0,Math.min(options.occupancy,1))):null;
       const journey=[options.number&&'Tren '+uiText(options.number),od].filter(Boolean).join(' · ');
       const riders=Number.isFinite(options.onboard)?format(Math.max(0,Math.round(options.onboard)))+' a bordo':'';
-      const trip=v.freight?(n-1)+' plataformas · '+((n-1)*3)+' TEU':
+      const freight=model?.train?.userData?.teu;
+      const capacity=freight?.capacidad??((n-1)*3);
+      const current=freight?.usados??options.teu??Math.round(capacity*(options.occupancy??1));
+      const tonnage=Number.isFinite(options.tonnes)&&(!freight||options.teu===current)?' · '+format(options.tonnes)+' t':'';
+      const trip=v.freight?(n-1)+' plataformas · '+current+' de '+capacity+' TEU'+tonnage:
         [riders,occupancy!==null?occupancy+' % de ocupación':''].filter(Boolean).join(' · ');
       return header(modelLabel(v.model),'Ficha de material')+
         `<div class="drawer-body"><h3>${esc(displayedProduct(options.product,options.date))}</h3>
         ${journey?'<p>'+journey+'</p>':''}
         ${trip?'<p>'+trip+'</p>':''}
+        ${v.freight?'<p>Un TEU equivale a un contenedor de 20 pies. Cada plataforma admite tres. El cambio de carga en esta vista no altera el servicio.</p>':''}
+        ${model?.journey?.active?'<p>'+esc(model.journey.profile.name)+' · Paisaje de muestra adaptado al clima regional. El relieve, la vía y los hitos no reproducen un trayecto topográfico.</p>':''}
         <div class="facts"><div><strong>${n}</strong><span>Vehículos</span></div>
         <div><strong>${format(len)} m</strong><span>Longitud</span></div>
         <div><strong>${format(v.width)} m</strong><span>Anchura</span></div>
@@ -770,14 +847,39 @@ export function createShell(root,route,studio,signal){
   function act(b){
     const {action:a,id,shot,index}=b.dataset;
     if(a==='back')return route('close');
+    if(a==='quick-plan')return focus('plan');
+    if(a==='journey'){
+      if(b.disabled)return;
+      b.disabled=true;
+      if(!api?.model?.journey)note('Preparando el paisaje');
+      Promise.resolve(route('journey')).then(changed=>{
+        if(!changed||signal.aborted)return;
+        const trip=api?.model?.journey;
+        note(trip?.active?trip.profile.name+' · Paisaje de muestra':'Nave de exposición');
+        showTrip();
+      }).catch(()=>note('No se pudo preparar el recorrido.')).finally(()=>{b.disabled=false});
+      return;
+    }
+    if(a==='journey-play'||a==='journey-speed'){
+      route(a);showTrip();return;
+    }
+    if(a==='window'){
+      dismiss();focus('ventanilla');
+      if(state?.inside)note(state.inside.name+' · Arrastra para mirar alrededor');
+      return;
+    }
     if(a==='dismiss')return dismiss();
     if(a==='unpick')return pick(null);
     if(a==='board-arrivals'||a==='board-departures'){
       arrivals=a==='board-arrivals';redrawBoard();return;
     }
-    if(a==='board'&&replayState?.row){
-      focus('train',{train:replayState.row.key,inside:id==='platform'?null:id,
-        replay:true,arrival:replayState.arrival});
+    if(a==='board'||a.startsWith('car-')){
+      const current=api?.status,views=current?.interiors||[];
+      const shot=a==='car-cab'?views.find(v=>v.id.startsWith('cabina'))?.id:
+        a==='car-platform'||id==='platform'?null:id;
+      const key=replayState?.row?.key??current?.train?.row?.key;
+      if(!key)return;
+      focus('train',{train:key,inside:shot,replay:!!replayState?.row,arrival:replayState?.arrival});
       if(state?.inside)note(state.inside.name+' · Arrastra para mirar alrededor');
       canvas.focus({preventScroll:true});
       return;
@@ -812,6 +914,11 @@ export function createShell(root,route,studio,signal){
     }
     if(a==='light'){light=id;route('light',id);return toggle('lights',true)}
     if(a==='city'){showCity=!showCity;route('city',showCity);return toggle('lights',true)}
+    if(a==='cargo'){
+      const payload=route('cargo');
+      if(payload)note('Carga de muestra · '+payload.usados+' de '+payload.capacidad+' TEU');
+      return;
+    }
     if(a==='doors'||a==='pantograph'){
       const value=route(a);
       note(a==='doors'?(value?'Apertura de puertas':'Cierre de puertas'):
@@ -848,7 +955,7 @@ export function createShell(root,route,studio,signal){
     if(a==='shot'){
       focus(shot);
       if(studio&&state?.inside){
-        const more=api.model.interiors.filter(q=>(shot==='cabina')===q.id.startsWith('cabina')).length>1;
+        const more=api.model.interiors.filter(q=>!q.id.startsWith('ventanilla')&&(shot==='cabina')===q.id.startsWith('cabina')).length>1;
         note(state.inside.name+(more?' · Pulsa de nuevo para otra vista':' · Arrastra para mirar alrededor'));
       }
       return;
@@ -886,6 +993,10 @@ export function createShell(root,route,studio,signal){
       if(clean)return cleanView(false);
       if(dismiss())return;
       if(selected)return pick(null);
+      if(state?.inside&&!studio&&!isPlan){
+        focus('train',{train:state.train?.row?.key,replay:!!replayState?.row,arrival:replayState?.arrival});
+        return;
+      }
       if(replayState)return transport('stop');
       if(state?.walk&&!isPlan)return focus('cut');
       return route('close');
@@ -919,6 +1030,6 @@ export function createShell(root,route,studio,signal){
   },signal);
   on(window,'keyup',e=>route('keyup',e.code),signal);
   function dispose(){clearTimeout(noticeTimer);resolveReady({disposed:true})}
-  return {get canvas(){return canvas},planCanvas,styles,get ready(){return ready},resetCanvas,populate,engine,mode,status,update,replay,pick,frame,rotate,
+  return {get canvas(){return canvas},planCanvas,styles,get ready(){return ready},resetCanvas,populate,engine,allow3D,mode,status,update,replay,pick,frame,rotate,
     progress,loaded:loadedView,issue,dispose};
 }

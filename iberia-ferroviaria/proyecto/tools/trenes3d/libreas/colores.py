@@ -29,6 +29,10 @@ def _c(**k):
 
 
 NUEVA = {
+    # Propuesta exclusiva del simulador para la división de carga.
+    'mercancias': _c(caja='#F2EFE6',techo='#46505A',faldon='#421338',puerta='#F2EFE6',
+                     acento=MORADO,franja=MORADO,panel=MORADO,filete=MORADO,mascara='#3D4247',
+                     texto=MORADO,texto2='#777473',texto_panel='#FFFFFF',marco_puerta='#57505B'),
     'ave': _c(caja='#00244B', techo='#002B55', faldon='#051B36', puerta='#2582A8', acento='#2C93BA',
               mascara='#6E9CB4', texto=BLANCO_ROTO, banda='#1A6079', banda_cabeza='#07566E',
               pala_alta='#4391AC', pala_baja='#2791BC', pala_borde='#0B7194', marco_puerta='#0A2036',

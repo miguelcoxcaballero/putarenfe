@@ -1,0 +1,749 @@
+{
+ "id": "s253",
+ "nombre": "Serie 253 · TRAXX F140 DC con portacontenedores",
+ "alias": [
+  "s253",
+  "253",
+  "traxx",
+  "mercancias"
+ ],
+ "separacion": 0.0,
+ "formacion": [
+  {
+   "vehiculo": "cabeza",
+   "pantos": [
+    "abajo",
+    "arriba"
+   ]
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "azul"
+  },
+  {
+   "vehiculo": "triple"
+  },
+  {
+   "vehiculo": "frigo"
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "triple"
+  },
+  {
+   "vehiculo": "azul"
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "azul"
+  },
+  {
+   "vehiculo": "frigo"
+  },
+  {
+   "vehiculo": "plataforma"
+  },
+  {
+   "vehiculo": "cola"
+  }
+ ],
+ "libreas": [
+  "mercancias-antigua",
+  "mercancias-nueva"
+ ],
+ "fuentes": [
+  "https://es.wikipedia.org/wiki/Serie_253_de_Renfe",
+  "https://en.wikipedia.org/wiki/Alstom_Traxx",
+  "https://en.wikipedia.org/wiki/Intermodal_container",
+  "Referencias visuales en docs/train-photo-credits.md"
+ ],
+ "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. La rama de ejemplo tiene doce plataformas portacontenedores de 60 pies y 19,74 metros entre topes. Es una interpretación visual de una Sgnss de dos bogies con capacidad de tres TEU. El número de plataformas y el grado de carga varían en la simulación. La pintura de 2027 de Mercancías es una propuesta para el juego.",
+ "ancho_via": 1668,
+ "ejes": 52,
+ "vmax": 140,
+ "vmax_remolcado": 120,
+ "teu": 36,
+ "plazas": 0,
+ "mercancias": true,
+ "acoplable": false,
+ "intercirculaciones": 0,
+ "tensiones": [
+  "3 kV CC"
+ ],
+ "potencia": 5400,
+ "vehiculos": [
+  {
+   "id": "cabeza",
+   "largo": 18.9,
+   "cabina": true,
+   "puertas": [],
+   "ventanas": [
+    {
+     "z0": 1.754,
+     "z1": 2.396,
+     "y0": 2.661,
+     "y1": 3.458,
+     "radio": 0.05,
+     "lados": "ambos"
+    },
+    {
+     "z0": 16.503999999999998,
+     "z1": 17.145999999999997,
+     "y0": 2.661,
+     "y1": 3.458,
+     "radio": 0.05,
+     "lados": "ambos"
+    }
+   ],
+   "bogies": [
+    {
+     "z": 4.25,
+     "empate": 2.6
+    },
+    {
+     "z": 14.65,
+     "empate": 2.6
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.977,
+   "alto": 4.225,
+   "largo_cabina": 3.606,
+   "parabrisas": {
+    "z0": 0.78,
+    "z1": 1.263
+   },
+   "alto_cornisa": 4.206,
+   "planta": [
+    [
+     0.699,
+     1.488
+    ],
+    [
+     0.8,
+     1.488
+    ],
+    [
+     0.9,
+     1.488
+    ],
+    [
+     1.0,
+     1.488
+    ],
+    [
+     1.1,
+     1.488
+    ],
+    [
+     1.2,
+     1.488
+    ],
+    [
+     1.301,
+     1.488
+    ],
+    [
+     1.401,
+     1.488
+    ],
+    [
+     1.501,
+     1.488
+    ],
+    [
+     1.601,
+     1.488
+    ],
+    [
+     1.702,
+     1.488
+    ],
+    [
+     1.802,
+     1.488
+    ],
+    [
+     1.902,
+     1.488
+    ],
+    [
+     2.002,
+     1.488
+    ],
+    [
+     2.103,
+     1.488
+    ],
+    [
+     2.203,
+     1.488
+    ],
+    [
+     2.303,
+     1.488
+    ],
+    [
+     2.403,
+     1.488
+    ],
+    [
+     2.503,
+     1.488
+    ],
+    [
+     2.604,
+     1.488
+    ],
+    [
+     2.704,
+     1.488
+    ],
+    [
+     2.804,
+     1.488
+    ],
+    [
+     2.904,
+     1.488
+    ],
+    [
+     3.005,
+     1.488
+    ],
+    [
+     3.105,
+     1.488
+    ],
+    [
+     3.205,
+     1.488
+    ],
+    [
+     3.305,
+     1.488
+    ],
+    [
+     3.406,
+     1.488
+    ],
+    [
+     3.506,
+     1.488
+    ],
+    [
+     3.606,
+     1.488
+    ],
+    [
+     9.45,
+     1.488
+    ]
+   ],
+   "silueta": [
+    [
+     9.45,
+     0.854
+    ],
+    [
+     3.606,
+     0.854
+    ],
+    [
+     3.506,
+     0.854
+    ],
+    [
+     3.406,
+     0.854
+    ],
+    [
+     3.305,
+     0.854
+    ],
+    [
+     3.205,
+     0.854
+    ],
+    [
+     3.105,
+     0.854
+    ],
+    [
+     3.005,
+     0.854
+    ],
+    [
+     2.904,
+     0.854
+    ],
+    [
+     2.804,
+     0.854
+    ],
+    [
+     2.704,
+     0.854
+    ],
+    [
+     2.604,
+     0.854
+    ],
+    [
+     2.503,
+     0.854
+    ],
+    [
+     2.403,
+     0.854
+    ],
+    [
+     2.303,
+     0.854
+    ],
+    [
+     2.203,
+     0.854
+    ],
+    [
+     2.103,
+     0.854
+    ],
+    [
+     2.002,
+     0.854
+    ],
+    [
+     1.902,
+     0.854
+    ],
+    [
+     1.802,
+     0.854
+    ],
+    [
+     1.702,
+     0.854
+    ],
+    [
+     1.601,
+     0.854
+    ],
+    [
+     1.501,
+     0.854
+    ],
+    [
+     1.401,
+     0.854
+    ],
+    [
+     1.301,
+     0.854
+    ],
+    [
+     1.2,
+     0.854
+    ],
+    [
+     1.1,
+     0.854
+    ],
+    [
+     1.0,
+     0.854
+    ],
+    [
+     0.9,
+     0.854
+    ],
+    [
+     0.8,
+     0.854
+    ],
+    [
+     0.699,
+     0.854
+    ],
+    [
+     1.687,
+     4.225
+    ],
+    [
+     1.754,
+     4.225
+    ],
+    [
+     1.82,
+     4.225
+    ],
+    [
+     1.886,
+     4.225
+    ],
+    [
+     1.952,
+     4.225
+    ],
+    [
+     2.018,
+     4.225
+    ],
+    [
+     2.084,
+     4.225
+    ],
+    [
+     2.151,
+     4.225
+    ],
+    [
+     2.217,
+     4.225
+    ],
+    [
+     2.283,
+     4.225
+    ],
+    [
+     2.349,
+     4.225
+    ],
+    [
+     2.415,
+     4.225
+    ],
+    [
+     2.481,
+     4.225
+    ],
+    [
+     2.547,
+     4.225
+    ],
+    [
+     2.614,
+     4.225
+    ],
+    [
+     2.68,
+     4.225
+    ],
+    [
+     2.746,
+     4.225
+    ],
+    [
+     2.812,
+     4.225
+    ],
+    [
+     2.878,
+     4.225
+    ],
+    [
+     2.944,
+     4.225
+    ],
+    [
+     3.011,
+     4.225
+    ],
+    [
+     3.077,
+     4.225
+    ],
+    [
+     3.143,
+     4.225
+    ],
+    [
+     3.209,
+     4.225
+    ],
+    [
+     3.275,
+     4.225
+    ],
+    [
+     3.341,
+     4.225
+    ],
+    [
+     3.408,
+     4.225
+    ],
+    [
+     3.474,
+     4.225
+    ],
+    [
+     3.54,
+     4.225
+    ],
+    [
+     3.606,
+     4.225
+    ],
+    [
+     9.45,
+     4.225
+    ]
+   ],
+   "interiores": [
+    {
+     "id": "cabina",
+     "nombre": "Cabina",
+     "ojo": [
+      0.0,
+      3.047,
+      2.374
+     ],
+     "mira": [
+      0.0,
+      2.521,
+      0.013
+     ],
+     "fov": 71
+    }
+   ],
+   "pupitre": {
+    "x": 0.0,
+    "y": 2.615,
+    "z": 1.55,
+    "ancho": 0.6825,
+    "alto": 0.195,
+    "giro": -19.0
+   },
+   "alto_fijo": 4.225,
+   "triangulos": {
+    "cerca": 73156,
+    "medio": 4456,
+    "lejano": 662
+   }
+  },
+  {
+   "id": "plataforma",
+   "largo": 19.74,
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 27000,
+    "medio": 1557,
+    "lejano": 70
+   }
+  },
+  {
+   "id": "triple",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 30376,
+    "medio": 1617,
+    "lejano": 82
+   }
+  },
+  {
+   "id": "frigo",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 26736,
+    "medio": 1557,
+    "lejano": 70
+   }
+  },
+  {
+   "id": "azul",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 27000,
+    "medio": 1557,
+    "lejano": 70
+   }
+  },
+  {
+   "id": "cola",
+   "largo": 19.74,
+   "misma_lamina": "plataforma",
+   "puertas": [],
+   "ventanas": [],
+   "bogies": [
+    {
+     "z": 2.77,
+     "empate": 1.8
+    },
+    {
+     "z": 16.97,
+     "empate": 1.8
+    }
+   ],
+   "banda_pintada": null,
+   "ancho": 2.74,
+   "alto": 3.746,
+   "alto_cornisa": 1.155,
+   "largo_cabina": 0.0,
+   "contenedores": 3,
+   "piso": 1.155,
+   "triangulos": {
+    "cerca": 30568,
+    "medio": 1773,
+    "lejano": 238
+   }
+  }
+ ],
+ "moviles": [
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~limpia0",
+   "tipo": "limpia",
+   "arco": 76
+  },
+  {
+   "vehiculo": "cabeza",
+   "malla": "cabeza~limpia1",
+   "tipo": "limpia",
+   "arco": 76
+  },
+  {
+   "tipo": "pantografo",
+   "vehiculo": "cabeza",
+   "n": 0,
+   "malla": "panto-dsa200",
+   "articulaciones": [
+    "brazo",
+    "antebrazo",
+    "mesilla"
+   ],
+   "z": 3.771,
+   "dura": 6
+  },
+  {
+   "tipo": "pantografo",
+   "vehiculo": "cabeza",
+   "n": 1,
+   "malla": "panto-dsa200-",
+   "articulaciones": [
+    "brazo",
+    "antebrazo",
+    "mesilla"
+   ],
+   "z": 15.129,
+   "dura": 6
+  }
+ ],
+ "niveles": [
+  "cerca",
+  "medio",
+  "lejano"
+ ],
+ "lamina": [
+  4096,
+  2304
+ ],
+ "largo_total": 255.78,
+ "exactitud": [
+  {
+   "que": "longitud de la locomotora",
+   "real": 18.9,
+   "modelo": 18.9,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_253_de_Renfe"
+  },
+  {
+   "que": "anchura de la locomotora",
+   "real": 2.977,
+   "modelo": 2.977,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_253_de_Renfe"
+  },
+  {
+   "que": "altura de la locomotora",
+   "real": 4.225,
+   "modelo": 4.225,
+   "diferencia": 0.0,
+   "fuente": "https://es.wikipedia.org/wiki/Serie_253_de_Renfe"
+  }
+ ]
+}

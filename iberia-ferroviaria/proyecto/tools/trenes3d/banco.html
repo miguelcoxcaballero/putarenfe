@@ -78,6 +78,10 @@ async function pinta() { renderer.render(escena, camara); }
 
 const coche0 = () => tren.userData.ficha?.vehiculos.find(v => v.id === tren.userData.ficha.formacion[0].vehiculo) || {largo: 25, puertas: [], bogies: []};
 function vista(n) {
+  if(n==='viaje'){
+    const cabina=tren.userData.vistasInteriores?.().find(x=>x.id==='cabina')?.viaje;
+    if(cabina)return [cabina.ojo,cabina.mira,cabina.fov];
+  }
   const interior = tren.userData.vistasInteriores?.().find(x=>x.id===n);
   if (interior) return [interior.ojo,interior.mira,interior.fov];
   const v = coche0(), L = v.largo, b = v.bogies[0]?.z ?? 4, p = tren.userData.posicionesPuertas?.('izquierdo')?.[0]?.z ?? 8;
@@ -94,6 +98,9 @@ function vista(n) {
     salon: [[-.12,2.1,p+2.6],[0,2.04,p+11.9],64],
     cabina: [[-.01,2.91,Math.max(1.45,(v.parabrisas?.z0 || 0)+1.075)], [0,2.52,0],70],
     enlace: [[-5,1.36,L-1.024],[-.65,1.62,L+.13],40],
+    plataforma: [[-7.9,3.54,L-.061],[-.518,1.334,L+9.211],36],
+    carga: [[-13.711,8.17,L-3.41],[0,2.38,L+12.21],35],
+    composicion: [[-21.174,4.76,-13.528],[0,2.27,L+.45],30],
   }[n];
 }
 async function captura(n, o = {}) {
@@ -106,6 +113,7 @@ async function captura(n, o = {}) {
   camara.updateMatrixWorld();
   if (o.abre !== undefined) tren.userData.puertas?.('ambos', o.abre);
   if (o.avanza) tren.userData.avanzar?.(o.avanza, .1);
+  if (o.tiempo) for(let j=0;j<3;j++)tren.userData.tick?.(.244,{...o.tiempo,camara});
   if (o.limpia !== undefined) tren.userData.limpiar?.(o.limpia);
   if (o.panto !== undefined) tren.userData.pantografo?.(o.panto);
   tren.userData.actualizar?.(camara);

@@ -67,8 +67,12 @@ class Imagen{
     if(!studio&&!model?.building)datos.claridad=this.claridad=new Claridad(renderer,scene,caja,{
       direcciones:gpu.slow?8:gpu.compact?16:28,mapa:gpu.slow?256:gpu.compact?512:1024});
     this.cielo.dia({elevation:.8,yaw:-.6});
-    datos.sonda=this.sonda=new Sonda(renderer,this.cielo,gpu.compact?64:128);
+    // Los edificios de taller ya tienen volúmenes de luz y panoramas por
+    // sala. Su luz sustituye al ambiente genérico. Renderizar seis veces
+    // la estación con otra cámara no añadiría nada a la imagen obtenida.
+    if(!model?.building?.illumination)datos.sonda=this.sonda=new Sonda(renderer,this.cielo,gpu.compact?64:128);
     this.luz=luzAmbiente(datos);scene.add(this.luz);
+    this.luz.visible=!!this.sonda;
     const p=this.pantalla=new Pantalla(renderer,{sombra:this.sombra,cielo:this.cielo,claridad:this.claridad});
     this.contexto=TSL.context({ao:p.oclusionMaterial(),indirectSpecular:p.reflejoMaterial()});
     this.adjuntos=this.creaAdjuntos();
@@ -169,7 +173,7 @@ class Imagen{
   }
   calidad(n){const v=this.niveles.fija(n);if(this.tamano.w)this.resize(this.tamano.w,this.tamano.h);this.pide(24);return v}
   get nivel(){return this.niveles.n}
-  get pendiente(){return !this.muerta&&(this.restan>0||this.sonda.ocupada||(this.claridad&&!this.claridad.lista))}
+  get pendiente(){return !this.muerta&&!!(this.restan>0||this.sonda?.ocupada||(this.claridad&&!this.claridad.lista))}
   pide(n){this.restan=Math.max(this.restan,n)}
   // La geometría visible ha cambiado (corte de planta, tren que entra…).
   cambia({fijo=false}={}){this.escenaSucia=true;if(fijo){this.pideSonda=true;this.pide(24)}}
@@ -179,7 +183,34 @@ class Imagen{
     r.contextNode=this.contexto;r.setMRT(this.adjuntos);r.autoClear=true;r.setClearColor(0,0);
     try{fn()}finally{r.contextNode=c;r.setMRT(m);r.autoClear=a}
   }
-  render(rig=null){
+  sombraMovil(n){
+    if(this.gpu.slow||n<1)return;
+    const registros=this.trenesSombra||=new WeakMap();
+    const ahora=performance.now();
+    let cerca=false,medio=false;
+    if(this.model?.journey?.playing){
+      cerca=true;medio=true;
+    }
+    for(const t of this.model?.fleet?.items||[]){
+      const {x,z}=t.group.position,anterior=registros.get(t.group);
+      if(anterior&&Math.abs(z-anterior.z)<.06&&Math.abs((t.aperture||0)-anterior.apertura)<.08)continue;
+      const longitud=t.stock.length;
+      const distancia=Math.hypot(x-this.foco.x,Math.max(0,z-this.foco.z,this.foco.z-z-longitud));
+      if(distancia<this.sombra.radio[0]+15)cerca=true;
+      if(distancia<this.sombra.radio[1]+35)medio=true;
+      registros.set(t.group,{z,apertura:t.aperture||0});
+    }
+    // Las sombras más próximas siguen a cada tren. Para las personas basta
+    // con un refresco menos frecuente y únicamente en las vistas cercanas.
+    const paso=n>1?110:260;
+    if(cerca||this.model?.crowd&&this.sombra.radio[0]<27&&ahora-(this.ultimoPaso||0)>paso){
+      this.ultimoPaso=ahora;this.sombra.refresca(0);
+    }
+    if(medio&&ahora-(this.ultimoTren||0)>(n>1?94:200)){
+      this.ultimoTren=ahora;this.sombra.refresca(1);
+    }
+  }
+  render(rig=null,selecciona=null){
     if(this.muerta)return;
     this.rigUltimo=rig;
     const r=this.renderer,{scene,camera}=this,U=this.pantalla.U,n=this.niveles.n;
@@ -204,8 +235,10 @@ class Imagen{
     this.sombra.medio=this.caja.getCenter(this.medioCaja||=new T.Vector3());
     this.sombra.encuadra(this.dir||_p.set(.3,.8,.3).normalize(),this.foco,ojo,alcance,ext);
     if(this.escenaSucia){this.sombra.refresca();this.escenaSucia=false;this.pide(12)}
+    this.sombraMovil(n);
+    selecciona?.(this.sombra.luces,n);
     this.niebla(alcance,ojo);
-    // Claridad y sonda: todo de golpe la primera vez; después, a sorbos.
+    // La iluminación progresiva se reparte entre varios fotogramas.
     if(this.claridad&&!this.claridad.lista){
       const techo=[];
       this.claridad.avanza(this.gpu.slow?1:this.serie?2:6,()=>{for(const l of this.model?.levels||[])techo.push([l.container,l.container.visible,l.cover,l.cover.visible]),l.container.visible=l.cover.visible=true;
@@ -214,7 +247,7 @@ class Imagen{
       if(this.claridad.lista)this.pideSonda=true;
       this.pide(24);
     }
-    this.sondea(alcance,ojo,corte);
+    if(this.sonda)this.sondea(alcance,ojo,corte);
     // Cámara con un desplazamiento de menos de un píxel, distinto en cada cuadro.
     const {w,h}=this.pantalla,quieta=this.poseAntes.equals(camera.matrixWorld)&&!corte;
     this.poseAntes.copy(camera.matrixWorld);
@@ -247,6 +280,11 @@ class Imagen{
   }
   niebla(alcance,ojo){
     const n=this.nieblaU,b=this.layout?.bounds;
+    if(this.model?.journey?.active){
+      n.densidad.value=.00058+(this.bruma||0);
+      n.borde.value.set(412,1287);
+      return;
+    }
     if(this.studio){n.densidad.value=.0006;n.borde.value.set(70,240);return}
     const radio=Math.hypot(b?.w||200,b?.d||200)*.5;
     n.borde.value.set(radio*1.15+60,radio*2+480);
@@ -273,7 +311,7 @@ class Imagen{
       this.sonda.pide(q);this.focoSonda.copy(q);this.pideSonda=false;
     }
     if(!this.sonda.ocupada)return;
-    const U=this.pantalla.U,ao=U.ao.value,re=U.reflejo.value,k=!this.gpu.slow&&(this.serie===0||corte)?6:1;
+    const U=this.pantalla.U,ao=U.ao.value,re=U.reflejo.value,k=this.studio&&!this.gpu.slow&&this.serie===0?3:1;
     U.ao.value=U.reflejo.value=0;this.cielo.fino.value=0;
     for(let i=0;i<k&&this.sonda.ocupada;i++)this.sonda.avanza((cam,rt)=>{
       U.ojo.value.setFromMatrixPosition(cam.matrixWorld);this.cielo.sigue(cam);

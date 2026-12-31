@@ -28,7 +28,7 @@ export class Niveles{
   // Mide el trabajo real de la GPU de vez en cuando (no el ritmo de la pantalla).
   acaba(imagen,moviendo){
     const cpu=performance.now()-this.t0;
-    if(!this.auto||this.midiendo||imagen.serie<12||imagen.sonda.ocupada||imagen.serie%5)return;
+    if(!this.auto||this.midiendo||imagen.serie<12||imagen.sonda?.ocupada||imagen.serie%5)return;
     this.midiendo=true;const t0=this.t0,fin=()=>{
       this.midiendo=false;
       if(imagen.muerta)return;

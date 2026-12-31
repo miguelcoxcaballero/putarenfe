@@ -31,6 +31,7 @@ const spec={
   s594:[2.94,4.02,23.514,23.514,2,'caf',3.9],
   s440:[2.91,4.19,26,24,3,'classic',1.55],
   s253:[2.977,4.225,18.9,19.42,13,'classic',2.81],
+  s333:[3.16,4.307,22.33,19.42,13,'classic',3.09],
   s334:[2.97,4.26,21.5,12.676923,14,'classic',3.7],
   s2400:[2.54,3.67,16.99,16.626,3,'classic',1.3],
   s2700:[2.58,3.77,17.34,17.34,2,'caf',3.5],
@@ -72,7 +73,7 @@ export function familyOf(product,model=''){
   const name=String(product||'').toLowerCase();
   if(/ouigo/.test(name))return 'ouigo';
   if(/iryo/.test(name))return 'iryo';
-  if(model==='s253'||/mercanc[ií]as|freight/.test(name))return 'mercancias';
+  if(model==='s253'||model==='s333'||/mercanc[ií]as|freight/.test(name))return 'mercancias';
   if(/rodali/.test(name))return 'rodalies';
   if(/lottu/.test(name))return 'lottu';
   if(/avlo/.test(name)||/avlo/.test(model))return 'avlo';
@@ -105,9 +106,9 @@ export function vehicleFor(row,date){
   const label=/euromed/i.test(row.product)?(modern?'AVE Euromed':'Euromed'):
     !modern&&/^intercity/i.test(row.product)?'Intercity':base;
   const local=['cercanias','rodalies','lottu'].includes(family);
-  const single=model==='s334'||model==='s253';
+  const single=model==='s334'||model==='s253'||model==='s333';
   const power=['tgv','duck','avr'].includes(nose)||single;
-  const freight=model==='s253';
+  const freight=model==='s253'||model==='s333';
   return {key:model+'.'+family+'.'+(modern?1:0)+'.'+label,model,family,width,height,head,car,
     count:freight&&Number(row.coches)>0?clamp(Math.round(row.coches),2,25):count,
     nose,cab,power,single,freight,modern,local,double:['s450','s452','ouigo'].includes(model),

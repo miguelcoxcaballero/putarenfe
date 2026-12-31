@@ -1,6 +1,60 @@
 import {footprint,TAU,tone,blend,span,centers} from './geometry.js';
 import {seeded} from './layout.js';
 import {bench,signBox} from './infrastructure.js';
+import * as T from './vendor/three.js';
+import {localPoint} from './structure.js';
+
+// The two breaks through the planters and the narrow passage around each
+// sign are shared by the passengers and the walk camera.
+export function gardenPath(f,x,z,margin=.2){
+  if(f.w<16||f.d<35)return false;
+  const q=localPoint(f,x,z),a=Math.abs(q.x),d=f.d;
+  if(a<1.78+margin&&Math.abs(Math.abs(q.z)-(d*.5-1.213))<margin+.11)return false;
+  const edge=margin+.24;
+  return a<f.w*.109-edge||Math.abs(q.z)>d*.5-2.21+edge||
+    q.z>-.113*d+edge&&q.z<-.061*d-edge||
+    q.z>.176*d+edge&&q.z<.214*d-edge;
+}
+
+// A single sheet of water, even on integrated graphics. The bright parts
+// are projections of the hall skylight and iron frames on a gently rippled
+// surface. No second viewport or mirrored copy of the station is required.
+export function gardenPond(look,f){
+  if(f.w<16||f.d<35||look.materials.has('jardin-agua'))return;
+  const S=T.TSL,material=look.software?new T.MeshBasicNodeMaterial():
+    new T.MeshStandardNodeMaterial({roughness:.093,metalness:.017});
+  const a=(f.angle||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  const p=S.positionWorld,dx=p.x.sub(f.x),dz=p.z.sub(f.z);
+  const x=dx.mul(c).sub(dz.mul(s)),z=dx.mul(s).add(dz.mul(c));
+  const wave=S.time.mul(.86);
+  const ripple=x.mul(7.43).add(z.mul(4.29)).add(wave).sin()
+    .add(z.mul(8.7).sub(wave.mul(1.48)).sin().mul(.48));
+  const rippleZ=z.mul(5.3).add(wave).sin().add(x.mul(9.11).sub(wave).cos().mul(.77));
+  const normal=S.vec3(ripple.mul(.0094),1,rippleZ.mul(.011)).normalize();
+  const eye=S.cameraPosition.sub(p).normalize();
+  const ray=normal.mul(eye.dot(normal).mul(2)).sub(eye);
+  const reach=ray.y.max(.035).reciprocal().mul(21.3);
+  const ix=x.add(ray.x.mul(c).sub(ray.z.mul(s)).mul(reach));
+  const iz=z.add(ray.x.mul(s).add(ray.z.mul(c)).mul(reach));
+  const glass=S.smoothstep(18.5,23,ix.abs()).oneMinus().mul(S.smoothstep(67,76,iz.abs()).oneMinus());
+  const bars=(q,k,w)=>S.smoothstep(w,w*1.77,q.div(k).add(.5).fract().sub(.5).abs());
+  const grid=bars(iz,6.31,.026).mul(bars(ix,1.56,.024));
+  const sky=S.vec3(.38,.477,.523).mul(grid.mul(.81).add(.19));
+  const wall=S.vec3(.145,.116,.075).mul(ripple.mul(.062).add(.94));
+  const reflected=S.mix(wall,sky,glass);
+  const fresnel=eye.dot(normal).clamp().oneMinus().pow(5).mul(.87).add(.093);
+  const light=look.pondDay=S.uniform(look.night?.31:1);
+  const tint=S.vec3(.034,.079,.063).mul(ripple.mul(.066).add(.86));
+  const result=S.mix(tint,reflected,fresnel).mul(light);
+  if(look.software)material.colorNode=result;
+  else{
+    material.colorNode=tint.mul(.58);
+    material.emissiveNode=result.mul(.59);
+    material.normalNode=S.transformNormalToView(normal);
+  }
+  material.name='jardin-agua';
+  look.materials.set(material.name,material);
+}
 
 const leafPalette=[0x304c29,0x45732d,0x647735,0x36592d,0x406932,0x879a3c,0x375934];
 const frondPalette=[0x698039,0x4c762f,0x789244,0x739045,0x396232,0x315832,0x447f43];

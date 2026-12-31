@@ -122,9 +122,16 @@ async function verificar({T,trenes},modelo){
       }
       const cab=camaras.find(v=>v.id==='cabina'), cola=camaras.find(v=>v.id==='cabina-cola');
       exigir(cab && cab.ojo[2]>cab.mira[2],'falta cámara de cabina delantera');
+      exigir(cab.viaje?.ojo[2]>cab.viaje?.mira[2]&&cab.viaje.fov<cab.fov,'falta vista del recorrido');
+      if(cola)exigir(cola.viaje?.ojo[2]<cola.viaje?.mira[2],'falta vista del recorrido en cola');
       if(ficha.formacion.at(-1).girado && ficha.formacion.at(-1).vehiculo===ficha.formacion[0].vehiculo)
         exigir(cola && cola.ojo[2]<cola.mira[2] && cerca(cab.ojo[2]+cola.ojo[2],d.length),'inversión de cámara de la cola');
-      if(!ficha.mercancias)exigir(camaras.some(v=>v.id==='salon'),'falta cámara del salón de viajeros');
+      if(!ficha.mercancias) {
+        exigir(camaras.some(v=>v.id==='salon'),'falta cámara del salón de viajeros');
+        const derecha=camaras.find(v=>v.id==='ventanilla'), izquierda=camaras.find(v=>v.id==='ventanilla-izquierda');
+        exigir(derecha?.ojo[0]>.4&&derecha.mira[0]>derecha.ojo[0],'ventanilla derecha fuera de posición');
+        exigir(izquierda?.ojo[0]<-.4&&izquierda.mira[0]<izquierda.ojo[0],'ventanilla izquierda fuera de posición');
+      }
       exigir(g.children.some(o=>o.name==='Instrumentos' && o.visible && o.material.map), 'falta instrumentación');
     }
     const cercaTotal=validar(g,vistos);
@@ -132,6 +139,29 @@ async function verificar({T,trenes},modelo){
     const ejes=numeroInstancias(g,/^(eje|semieje)/,'metal');
     if(ficha.ejes)exigir(ejes===ficha.ejes,'se esperaban '+ficha.ejes+' ejes y hay '+ejes);
     exigir(numeroInstancias(g,/^fuelle /,'mate')===(ficha.intercirculaciones??d.count-1),'cantidad de fuelles');
+    if(['s103','s253','s333','r465'].includes(modelo)) {
+      const viaje=await poner({fecha:'2026-12-31',calidad:2,linea:'33',destino:'Madrid'});
+      const data=viaje.userData;
+      const punto=camaras.find(v=>v.id==='cabina').viaje;
+      const camara=new T.PerspectiveCamera(punto.fov,1.51,.02,1800);
+      camara.position.set(...punto.ojo);camara.lookAt(...punto.mira);
+      for (let k=0;k<4;k++)data.tick(.22,{lluvia:true,minuto:705,camara});
+      const gotas=viaje.getObjectByName('Gotas en el cristal');
+      exigir(gotas?.visible && gotas.material.alphaMap && gotas.material.normalMap,'faltan gotas en el parabrisas');
+      for (let k=0;k<12;k++)data.tick(.22,{lluvia:false,minuto:706,camara});
+      exigir(!gotas.visible,'no se seca la luna');
+      if(modelo==='s103') {
+        const sala=camaras.find(v=>v.id==='salon');
+        camara.position.set(...sala.ojo);camara.lookAt(...sala.mira);
+        data.tick(.2,{minuto:815,velocidad:-12,camara});
+        const monitor=viaje.getObjectByName('Información a bordo');
+        exigir(monitor?.parent.visible && monitor.material.map,'falta información a bordo');
+        const n=monitor.material.map.version;
+        data.rotular('51','Zaragoza');
+        exigir(monitor.material.map.version>n,'destino del monitor no actualizado');
+      }
+      validar(viaje,vistos);
+    }
     for (const [clave, variante] of Object.entries(ficha.variantes||{})) {
       const m = await poner({modelo:clave,fecha:'2027-01-01',nivel:'cerca',calidad:2});
       exigir(m.userData.ficha.plazas===variante.plazas,'aforo de la variante '+clave);
@@ -147,7 +177,17 @@ async function verificar({T,trenes},modelo){
       exigir(md.livery.endsWith('nueva'),'librea de 2027 incorrecta');
     }else exigir(d.livery===md.livery,'cambio inesperado de pintura');
     const camara=new T.PerspectiveCamera(50,1,.05,1500);
+    for (const vista of md.vistasInteriores()) {
+      const {ojo,mira,fov}=vista.viaje || vista;
+      camara.position.set(...ojo);camara.lookAt(...mira);
+      camara.fov=fov;camara.updateProjectionMatrix();
+      md.tick(.033,{velocidad:-.5,distancia:-.0165,minuto:512,camara});
+      validar(m,vistos);
+    }
+    md.rotular('R3','Barcelona Sants');
+    camara.fov=50;camara.updateProjectionMatrix();
     camara.position.set(-5.4,1.7,-3.04);
+    camara.lookAt(0,2,2);
     md.actualizar(camara);
     validar(m,vistos);
     camara.position.set(-70,4,md.length*.5);
@@ -169,9 +209,26 @@ async function verificar({T,trenes},modelo){
       const carga=await poner({...op,coches,nivel:'cerca'});
       const d=carga.userData;
       exigir(d.count===coches,'composición de carga de longitud variable');
-      exigir(cerca(d.length,18.9+(coches-1)*19.74),'longitud con '+coches+' vehículos');
-      exigir(numeroInstancias(carga,/^eje/,'metal')===coches*4,'ejes de las plataformas');
+      const diesel=modelo==='s333';
+      exigir(cerca(d.length,(diesel?22.33:18.9)+(coches-1)*19.74),'longitud con '+coches+' vehículos');
+      exigir(numeroInstancias(carga,/^eje/,'metal')===coches*4+(diesel?2:0),'ejes de las plataformas');
+      exigir(d.posicionesPantos().length===(diesel?0:2),'toma de corriente incorrecta');
+      if(diesel) {
+        const rotor=serie(carga,/^ventilador /)[0];
+        exigir(rotor?.count===3,'los tres ventiladores del bloque motor');
+        const antes=matriz(rotor);
+        d.tick(.12,{velocidad:-5,distancia:-.6});
+        exigir(distintas(antes,matriz(rotor)),'los ventiladores del motor están parados');
+      }
       exigir(d.asientos().length===0,'asientos de viajeros en un tren de carga');
+      for(const proporcion of [0,.5,.75,1]){
+        d.cargarContenedores(proporcion);
+        const n20=numeroInstancias(carga,/^caja-(abeto|mostaza|vino) /,'satinado');
+        const n40=numeroInstancias(carga,/^caja-(teja|frigorifico|oceano) /,'satinado');
+        const llenas=Math.round(proporcion*3*(coches-1));
+        exigir(n20+2*n40===llenas,'carga de '+llenas+' TEU, aparecen '+(n20+2*n40));
+        exigir(d.teu.usados===llenas&&d.teu.capacidad===3*(coches-1),'TEU publicados incorrectos');
+      }
       validar(carga,vistos);
     }
     const simple=await poner({fecha:'2026-01-01',calidad:0,coches:Math.max(2,d.count-1)});

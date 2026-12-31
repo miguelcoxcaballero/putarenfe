@@ -429,7 +429,7 @@ def barras(v, zs, suelo=1.0, techo=3.1, xs=(-.45, .45), mat='tapizado:pasamanos'
     return m
 
 
-def cabina(v, z0, z1, suelo=1.45, ancho=1.0, pupitre=2.0, asiento_z=None, techo=None, mat='gris_oscuro', x_asiento=0.):
+def cabina(v, z0, z1, suelo=1.45, ancho=1.0, pupitre=2.0, asiento_z=None, techo=None, mat='gris_oscuro', x_asiento=0., mirador=False):
     """Puesto de conducción: suelo, tabique trasero, pupitre con pantallas,
     palancas y butaca. z0 = frente del pupitre, z1 = tabique."""
     m = Malla()
@@ -441,8 +441,21 @@ def cabina(v, z0, z1, suelo=1.45, ancho=1.0, pupitre=2.0, asiento_z=None, techo=
     xs = _anchos(v, z1, y, .09)
     P = np.array([(-a, b, z1) for a, b in zip(xs, y)] + [(a, b, z1) for a, b in zip(xs[::-1], y[::-1])])
     F = np.array([[0, i, i + 1] for i in range(1, len(P) - 1)])
-    m.poner(P, F, 'gris_oscuro', angulo=5)
-    m.poner(P, F[:, ::-1], 'gris_oscuro', angulo=5)
+    if mirador:
+        # Mampara del salón mirador en los Velaro. La óptica se ve a través
+        # de esta lámina transparente desde la mesa de reuniones.
+        m.poner(P,F,'vidrio_claro',angulo=5)
+        m.poner(P,F[:,::-1],'vidrio_claro',angulo=5)
+        m.caja(0,suelo+.171,z1,2*xs[0],.342,.04,'tapizado:equipo')
+        for lado in (-1,1):
+            m.caja(lado*.441,2.225,z1,.025,1.092,.036,'tapizado:fuelle')
+            m.caja(lado*.408,2.162,z1+.029,.023,.228,.023,'aluminio')
+        for y in (suelo+.369,te-.224):
+            w=_anchos(v,z1,np.array([y]),.092)[0]
+            m.caja(0,y,z1,2*w,.045,.039,'tapizado:fuelle')
+    else:
+        m.poner(P, F, 'gris_oscuro', angulo=5)
+        m.poner(P, F[:, ::-1], 'gris_oscuro', angulo=5)
     xp = np.clip(x_asiento,-.13,.13)
     # Posición de los ojos sobre el respaldo, ajustada a la inclinación de
     # la luna. Una cámara fija por extremo permite viajar en ambos sentidos.

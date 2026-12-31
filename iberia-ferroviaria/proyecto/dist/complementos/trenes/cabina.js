@@ -1,8 +1,9 @@
 // Cámaras e instrumentos del material rodante. Los centros ópticos, las
 // mamparas y las pantallas se definen en el sistema local de cada caja.
 import * as T from '../../estaciones/vendor/three.js';
+import {vistaDeViaje} from './salon.js';
 
-export function vistasInteriores(coches) {
+export function vistasInteriores(coches,nivel) {
   const vistas = new Map(), fondo = new Map();
   for (const c of coches) {
     // En doble tracción sólo interesan las cabinas de los dos extremos.
@@ -15,7 +16,12 @@ export function vistasInteriores(coches) {
         if (c.girado) { id = 'cabina-cola'; nombre = 'Cabina de cola'; }
       }
       if ((fondo.get(id) || -1) >= ext) continue;
-      vistas.set(id, {id, nombre, ojo:punto(v.ojo), mira:punto(v.mira), fov:v.fov});
+      const datos={id,nombre,ojo:punto(v.ojo),mira:punto(v.mira),fov:v.fov};
+      if(v.id==='cabina' && nivel) {
+        const cristal=nivel.mallas[c.v.id].find(g=>g.clase==='vidrio');
+        datos.viaje=c.viaje??=vistaDeViaje(v,cristal,punto);
+      }
+      vistas.set(id,datos);
       fondo.set(id,ext);
     }
   }

@@ -336,7 +336,7 @@ function carFittings(b,v,L,H,end,rear,index,detail,count) {
       for(const s of [-1,1])b.box(s*x*.61,H-.058,(from+L-.75)*.5,.083,.147,L-.86-from,ALLOY,'metal');
     }
   }
-  if(!/^(r59|s334|s594|s2400|s2700)/.test(v.model)&&((power&&end)||(!v.power&&(index===1||(count>5&&index===count-2)))))
+  if(!/^(r59|s33[34]|s594|s2400|s2700)/.test(v.model)&&((power&&end)||(!v.power&&(index===1||(count>5&&index===count-2)))))
     pantograph(b,L-3.117,H,detail);
   if(detail){
     centers(from+.71,L-1.28,3.8,(z,step)=>{

@@ -448,12 +448,15 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   bind('dblclick',e=>zoom(1.74,pos(e)));
   bind('wheel',e=>{if(active){e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-310,310)*.00167),pos(e))}});
   function update(options,traffic){
+    settings=options;rows=traffic;
     if(studio)stock=stockFor(options,options.date,Infinity);
     else staged=stageTrains(layout,traffic,options.minute,options.date,9,options.replayKey);
     invalidate();
   }
   function seek(minute){
     if(studio)return;
+    if(settings.visiting&&!settings.replayKey&&Math.floor(settings.minute*12)!==Math.floor(minute*12))
+      update({...settings,minute},rows);
     for(const entry of staged){
       if(entry.parked)continue;
       entry.z=entry.berth+approach(entry.row,minute,entry.stay);

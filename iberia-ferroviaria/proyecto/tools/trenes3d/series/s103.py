@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from libreas.parche import capo
 from taller import *                                    # noqa: E402,F403
+from series.partes import cafeteria
 
 # --- 1. Medidas -------------------------------------------------------------
 L_CAB, L_REM, SEP = 25.585, 24.275, .5                  # cajas; entre topes 25,835 y 24,775
@@ -37,12 +38,21 @@ SUELO = 1.26
 # --- 2. Vehículos distintos y formación --------------------------------------
 TREN = Tren(
     's103', 'Serie 103 · Velaro E',
-    vehiculos=[dict(id='cabeza', largo=L_CAB, cabina=True), dict(id='remolque', largo=L_REM), dict(id='panto', largo=L_REM)],
-    formacion=[dict(vehiculo='cabeza'), dict(vehiculo='panto', girado=True, pantos=['abajo']), dict(vehiculo='remolque'), dict(vehiculo='remolque', girado=True),
-               dict(vehiculo='remolque'), dict(vehiculo='remolque', girado=True), dict(vehiculo='panto', pantos=['arriba']), dict(vehiculo='cabeza', girado=True)],
+    vehiculos=[dict(id='cabeza',largo=L_CAB,cabina=True,plazas=37),
+               dict(id='remolque',largo=L_REM,plazas=70),
+               dict(id='panto',largo=L_REM,plazas=70),
+               dict(id='cola',largo=L_CAB,cabina=True,misma_lamina='cabeza',plazas=54),
+               dict(id='primera',largo=L_REM,misma_lamina='remolque',plazas=52),
+               dict(id='panto-preferente',largo=L_REM,misma_lamina='panto',plazas=51),
+               dict(id='cafeteria',largo=L_REM,misma_lamina='remolque',plazas=0)],
+    formacion=[dict(vehiculo='cabeza'),dict(vehiculo='panto-preferente',girado=True,pantos=['abajo']),
+               dict(vehiculo='primera'),dict(vehiculo='cafeteria',girado=True),
+               dict(vehiculo='remolque'),dict(vehiculo='remolque',girado=True),
+               dict(vehiculo='panto',pantos=['arriba']),dict(vehiculo='cola',girado=True)],
     alias=['s103', '103'], separacion=SEP,
     notas='Dimensiones nominales y perfil ajustado a fotografías. Las cotas del interior y de las puertas son estimaciones visuales. La posición del pantógrafo sigue el hilo virtual de las estaciones a 5,28 m.',
-    fuentes=['Fotografías de Wikimedia Commons (categoría Renfe Class 103), solo como referencia',
+    fuentes=['https://es.wikipedia.org/wiki/Serie_103_de_Renfe',
+             'https://commons.wikimedia.org/wiki/Category:Renfe_Class_103',
              'Siemens Velaro E: 200,32 m, 8 coches, anchura 2,95 m, altura 3,89 m, empate 2,5 m, rueda 0,92 m'],
     reales=[dict(que='longitud total', real=200.32, modelo='largo_total', fuente='ficha Siemens (incluye enganches)'),
             dict(que='anchura', real=2.95, modelo='cabeza.ancho', fuente='ficha Siemens'),
@@ -51,7 +61,8 @@ TREN = Tren(
             dict(que='diámetro de rueda', real=.92, modelo=2 * RUEDA, fuente='ficha Siemens')])
 
 
-TREN.cab['ancho_via'] = 1435
+TREN.cab.update(ancho_via=1435,plazas=404,vmax=350,ejes=32,tensiones=['25 kV CA'],
+                clases={'Sala de reuniones':7,'Club':30,'Preferente':103,'Turista':264})
 LIBREAS = ('ave-antigua', 'ave-nueva')
 
 
@@ -94,8 +105,8 @@ def bajos(v, z0, z1, rejas=()):
 
 
 # --- 4. Coche de cabeza --------------------------------------------------------
-def cabeza(t, nivel):
-    v = t.vehiculo('cabeza')
+def cabeza(t, nivel, vid='cabeza'):
+    v = t.vehiculo(vid)
     c = v.casco(SECCION, Morro(**MORRO))
     # vidrios del testero, calcados en la vista frontal (|x|, y); se reflejan solos
     parabrisas = [(0, 2.225), (.27, 2.235), (.55, 2.285), (.76, 2.36), (.90, 2.47), (.955, 2.555), (.90, 2.655), (.80, 2.735), (.565, 2.83), (.212, 2.885), (0, 2.892)]
@@ -163,10 +174,21 @@ def cabeza(t, nivel):
     if not v.lejano:
         v.poner_pieza('fuelle', z=v.largo, union=True)
         capo(v, y=1.58, ancho=.445, nx=12 if v.cerca else 6, ny=6 if v.cerca else 3)
-        cabina(v, 1.95, 3.55, suelo=1.42, ancho=.80, pupitre=2.02, techo=3.0)
-        interior_viajeros(v, 3.62, 7.72, SUELO, 3.15, (1.95, 2.79), [(3.62, 7.64)], '2+1', maletero=False, paso=1.0, giro_centro=False)
+        club=vid=='cabeza'
+        cabina(v,1.95,3.55,suelo=1.42,ancho=.80,pupitre=2.02,techo=3.0,mirador=True)
+        interior_viajeros(v,3.62,7.72,SUELO,3.15,(1.95,2.79),[(3.62,7.64)],
+                          '2+2',maletero=False,plazas=7 if club else 10,
+                          mesas=(5.659,) if club else (),abierto=True,
+                          vista='mirador',nombre='Salón mirador')
+        if v.cerca and club:
+            for cam in v.ficha.get('interiores',()):
+                if cam['id']=='mirador':
+                    cam.update(ojo=[-.214,2.419,6.126],mira=[-.33,2.087,1.563],fov=75)
         v.vestibulo(7.75, 9.30, SUELO - .02)
-        interior_viajeros(v, 9.35, L_CAB - .55, SUELO, 3.28, (Y0, Y1), [(10.72, 22.35)], '2+1', mesas=(16.5,), paso=.98)
+        interior_viajeros(v,9.35,L_CAB-.55,SUELO,3.28,(Y0,Y1),[(10.72,22.35)],
+                          '2+1' if club else '2+2',mesas=(16.5,),plazas=30 if club else 44,
+                          asiento=.497 if club else .461,vista='club' if club else 'salon',
+                          nombre='Club' if club else 'Salón')
     return v
 
 
@@ -177,10 +199,11 @@ def remolque(t, nivel, vid='remolque'):
     for z in (.92, L_REM - .92):
         v.puerta(z, **dict(PUERTA, desliza=1 if z < 5 else -1))
     v.ventana(3.05, L_REM - 3.05, Y0, Y1, .05, divisiones=np.linspace(3.05, L_REM - 3.05, 11)[1:-1], ancho_division=.05)
-    rodadura(v, (3.45, L_REM - 3.45), 'remolque' if vid == 'panto' else 'motor')
+    con_panto=vid.startswith('panto')
+    rodadura(v, (3.45, L_REM - 3.45), 'remolque' if con_panto else 'motor')
     bajos(v, 5.65, L_REM - 5.65, rejas=(8.0, 9.55, 14.2))
     v.malla.añadir(carena(c, .25, 4.6, 2.05, .12, (.35, 1.3), nivel=nivel))
-    if vid == 'panto':
+    if con_panto:
         v.malla.añadir(carena(c, 13.2, L_REM - .25, 2.15, .20, (1.6, .5), nivel=nivel))
         v.pantografo(0, 20.4, 4.06, 'sss400', sentido=-1, alto_aislador=.12)
         if v.cerca:
@@ -193,7 +216,16 @@ def remolque(t, nivel, vid='remolque'):
     v.cerrar_casco()
     if not v.lejano:
         v.vestibulo(.12, 1.75, SUELO - .02)
-        interior_viajeros(v, 1.8, L_REM - 1.8, SUELO, 3.28, (Y0, Y1), [(3.05, L_REM - 3.05)], '2+2', mesas=(L_REM / 2,), paso=.90)
+        bar=vid=='cafeteria'
+        primera=vid in ('primera','panto-preferente')
+        interior_viajeros(v,1.8,L_REM-1.8,SUELO,3.28,(Y0,Y1),[(3.05,L_REM-3.05)],
+                          'sin' if bar else '2+1' if primera else '2+2',mesas=(L_REM/2,),
+                          plazas=v.ficha['plazas'],maletero=not bar,
+                          asiento=.498 if primera else .463,
+                          vista='cafeteria' if bar else 'preferente' if primera else 'salon',
+                          nombre='Cafetería' if bar else 'Preferente' if primera else 'Salón')
+        if bar:
+            cafeteria(v,1.8,L_REM-1.8,SUELO,3.28)
         v.vestibulo(L_REM - 1.75, L_REM - .12, SUELO - .02)
     return v
 
@@ -201,8 +233,9 @@ def remolque(t, nivel, vid='remolque'):
 def construir(t, nivel):
     piezas(t, nivel)
     cabeza(t, nivel)
-    remolque(t, nivel)
-    remolque(t, nivel, 'panto')
+    cabeza(t,nivel,'cola')
+    for vid in ('remolque','panto','primera','panto-preferente','cafeteria'):
+        remolque(t,nivel,vid)
 
 
 if __name__ == '__main__':

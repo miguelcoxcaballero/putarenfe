@@ -1,4 +1,4 @@
-// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only | --packs [04040 71801] | --portable]
+// node estaciones-ui-test.mjs [--webgpu] [--high] [--data-only | --packs [04040 71801] | --portable | --adapter | --journey]
 // QA local y reproducible sin servidor previo. UI_TEST_OUT=/ruta guarda capturas.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -11,6 +11,10 @@ import {clock,normalise,servesPassengers,simulateTraffic,railOffsets,canStand,up
 import {insideRoom} from './dist/estaciones/rooms.js';
 import {displayedProduct,vehicleFor} from './dist/estaciones/liveries.js';
 import {stageTrains} from './dist/estaciones/fleet.js';
+import {stockFor} from './dist/estaciones/train.js';
+import {lineProfile} from './dist/estaciones/travel.js';
+import {trainViews} from './dist/estaciones/carriage.js';
+import {gardenPath} from './dist/estaciones/garden.js';
 import {Paths} from './dist/estaciones/paths.js';
 import {terminalHead} from './dist/estaciones/infrastructure.js';
 import {approach,dwellTime,Replay,VisitClock} from './dist/estaciones/replay.js';
@@ -99,7 +103,34 @@ async function dataCheck(){
   assert.equal(displayedProduct('Euromed',renewed),'AVE Euromed');
   assert.equal(displayedProduct('Regional Exprés',renewed),'Regional');
   checkVisit(mock);
+  checkRollingStock(mock);
   console.log(`${ids.size} estaciones de ${cities.size} ciudades. ${floors} plantas accesibles, ${links} conexiones. Planos, vías, trenes y libreas correctos.`);
+}
+function checkRollingStock(mock){
+  for(const [model,length] of [['s253',255.78],['s333',259.21]]){
+    const row={model,product:'Mercancías',freight:true,coches:13,dep:7,arrival:6};
+    const stock=stockFor(row,renewed,Infinity);
+    assert.equal(stock.count,13);
+    assert(Math.abs(stock.length-length)<.001,model+' · longitud de la composición');
+    const scene=lineProfile({speed:280,lat:40,lon:-3.67,altitude:635,date:renewed},stock,1668);
+    assert.equal(scene.speed,120);
+    assert.equal(scene.ac,false);
+    assert.equal(scene.wireHeight>0,model==='s253');
+    assert.equal(simulateTraffic(mock,{arrivals:[row],departures:[row]}).length,0);
+    assert.equal(stockFor({...row,coches:2},renewed,Infinity).count,2);
+  }
+  const cab={id:'cabina',ojo:[1,2,3],mira:[1,2,-3],fov:66,viaje:{ojo:[1,2,2],mira:[1,2,-6],fov:58}};
+  const fake={userData:{vistasInteriores:()=>[cab,{ojo:[],mira:null},{...cab,id:'ventanilla'}]}};
+  const views=trainViews(fake);
+  assert.equal(views.length,2);
+  assert.equal(views[0].travel.fov,58);
+  assert.deepEqual(views[0].travel.eye,cab.viaje.ojo);
+  assert.equal(views[1].id,'ventanilla');
+  const garden={x:0,z:0,w:31,d:104};
+  assert(gardenPath(garden,1,7));
+  assert(gardenPath(garden,10,-8));
+  assert(!gardenPath(garden,10,1));
+  assert(!gardenPath(garden,0,-50.8));
 }
 function checkVisit(mock){
   const first={id:'start',dep:1429,arrival:1429,first:true,destination:'Úbeda'},
@@ -355,10 +386,11 @@ async function buildingAdapter(page,click,action){
   },suffix);
   assert.equal(info.engine,suffix);
   const detail=await page.evaluate(()=>({mode:viewer.mode,layers:viewer.model.levels.length*4,
-    shot:viewer.status.selection?.id,obstacles:viewer.model.levels[0].lighting.obstacles.length,...hooks}));
+    shot:viewer.status.selection?.id,
+    marker:viewer.model.levels[0].lighting.obstacles.some(o=>o.x===10&&o.z===5&&o.r===.2),...hooks}));
   assert.equal(info.bakedParts,detail.layers);
   assert.equal(detail.mode,'view');assert.equal(detail.shot,'a');assert.equal(detail.lens,67);
-  assert(detail.frames>0&&detail.light>.5&&detail.obstacles===1);
+  assert(detail.frames>0&&detail.light>.5&&detail.marker,JSON.stringify(detail));
   assert.deepEqual(detail.inputs,['05778',true,true,811,false]);
   await action('sources');
   assert.equal(await page.locator('#drawer a[href="https://example.org/a"]').count(),1);
@@ -368,7 +400,77 @@ async function buildingAdapter(page,click,action){
   await page.waitForFunction(()=>hooks.lens===41);
   await page.evaluate(()=>{viewer.update({minute:813});viewer.close();viewer.dispose()});
   const hooks=await page.evaluate(()=>window.hooks);
-  assert.equal(hooks.dispose,1);assert.equal(hooks.updates,1);assert.equal(hooks.minute,813);
+  assert.equal(hooks.dispose,1);assert.equal(hooks.updates,detail.updates+1);assert.equal(hooks.minute,813);
+}
+async function earlyPlan(browser){
+  const {page,action,click,finish}=await session(browser);
+  await page.evaluate(engine=>{
+    const cargarEstacion3d=async()=>{
+      await new Promise(resolve=>{window.resumeModel=resolve});
+      return null;
+    };
+    window.starting=openViewer({station:'05778',engine,minute:811,quality:'low',textures:false,
+      extensions:{estaciones3d:{cargarEstacion3d},estaciones:false,ciudad:false,personas:false}});
+  },suffix);
+  await page.waitForFunction(()=>window.resumeModel!==undefined);
+  await action('quick-plan');
+  await page.waitForFunction(()=>window.viewer?.mode==='plan');
+  const first=await page.evaluate(()=>viewer.status.level.id);
+  await click('button.time');
+  await page.evaluate(()=>resumeModel());
+  await page.waitForFunction(()=>window.viewer?.model!=null);
+  assert.equal(await page.evaluate(()=>viewer.status.level.id),first);
+  assert(await page.locator('#drawer').isVisible());
+  await page.keyboard.press('Escape');
+  await action('plan');
+  await page.waitForFunction(()=>viewer.mode!=='plan'&&viewer.info().frames>0);
+  assert.equal(await page.evaluate(()=>viewer.engine),suffix);
+  await action('back');await finish();
+}
+async function journey(browser){
+  const {page,action,open,click,finish,check}=await session(browser);
+  const info=await open({model:'s103',product:'AVE',date:renewed,number:'03063',engine:suffix,quality,
+    origin:'Madrid',destination:'Barcelona',speed:246,lat:40.13,lon:-1.28,altitude:715,
+    occupancy:.42,onboard:170,minute:722},true);
+  assert.equal(info.engine,suffix);
+  await page.waitForFunction(()=>viewer.model.interiors.length>0);
+  await action('journey');
+  await page.waitForFunction(()=>viewer.journey?.active&&viewer.status.inside?.id==='cabina');
+  assert.equal(await page.evaluate(()=>viewer.journey.speed),246);
+  assert(!await page.evaluate(()=>viewer.journey.playing));
+  await check('cabina-en-ruta');
+  await action('window');
+  assert.equal(await page.evaluate(()=>viewer.status.inside.id),'ventanilla');
+  await check('ventanilla');
+  await action('window');
+  assert.equal(await page.evaluate(()=>viewer.status.inside.id),'ventanilla-izquierda');
+  await action('journey-speed');
+  assert.notEqual(await page.evaluate(()=>viewer.journey.speed),246);
+  const position=await page.evaluate(()=>viewer.journey.distance);
+  await action('journey-play');
+  await page.waitForFunction(p=>viewer.journey.distance>p,position);
+  await action('journey-play');
+  assert(!await page.evaluate(()=>viewer.journey.playing));
+  await action('journey');
+  await page.waitForFunction(()=>!viewer.journey.active);
+  await click('[data-shot=salon]');
+  assert.equal(await page.evaluate(()=>viewer.status.inside.id),'salon');
+  await check('salon');
+  await action('back');
+  await open({model:'s253',product:'Mercancías',freight:true,engine:suffix,quality,
+    date:renewed,coches:13,teu:17,tonnes:224,occupancy:17/36},true);
+  const cargo=()=>page.evaluate(()=>viewer.model.train.userData.teu);
+  await page.waitForFunction(()=>viewer.model.train.userData.teu?.capacidad===36);
+  assert.equal((await cargo()).usados,17);
+  await action('cargo');assert.equal((await cargo()).usados,36);
+  await check('contenedores');
+  await action('cargo');assert.equal((await cargo()).usados,0);
+  await action('cargo');assert.equal((await cargo()).usados,17);
+  await action('sources');
+  assert((await page.locator('#drawer').textContent()).includes('17 de 36 TEU'));
+  await page.keyboard.press('Escape');
+  await action('back');await finish();
+  console.log(`${suffix}. Cabina, dos ventanillas, viaje, salón y 36 TEU en la S-253 correctos.`);
 }
 async function portable(browser){
   const {page,click,action,open,check,expectCall,finish,current:status}=await session(browser,true);
@@ -434,6 +536,14 @@ try{
   if(process.argv.includes('--packs')){
     const {testPacks}=await import('./tools/estaciones/pack-tests.mjs');
     await testPacks(browser,url,process.argv.filter(s=>/^\d{5}$/.test(s)));
+  }else if(process.argv.includes('--adapter')){
+    const s=await session(browser);
+    await buildingAdapter(s.page,s.click,s.action);
+    await s.finish();
+    await earlyPlan(browser);
+    console.log('Adaptador de edificios y cámaras correcto.');
+  }else if(process.argv.includes('--journey')){
+    await journey(browser);
   }else{
     if(!process.argv.includes('--portable'))await desktop(browser);
     await browser.close();

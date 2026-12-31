@@ -135,8 +135,8 @@ function lighting(scene,layout,look,device,studio){
     }
   }
   const data={daylight:1,elevation:.74,gold:0,yaw:-.618};
-  function day(options,preset){
-    Object.assign(data,solar(layout,options.minute,options.date,preset),atmosphere(options,!studio));
+  function day(options,preset,journey=false){
+    Object.assign(data,solar(layout,options.minute,options.date,preset),atmosphere(options,!studio||journey),{journey});
     const {daylight:d,gold:g,cloud,fog}=data;
     const cover=clamp((cloud-.19)*1.13+fog*.32,0,1);
     const skyline=blend(blend(0x14273b,0xd7e3ed,d),0xf3bd93,g*.67);
@@ -150,12 +150,13 @@ function lighting(scene,layout,look,device,studio){
     hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));
     hemi.intensity=(device.software?1.32:.914)*(.87+d*.18)*(1+cover*d*.235);
     sun.color.copy(blend(blend(0xa7bef3,0xfff5e6,d),0xffb06b,g*.82));
-    sun.intensity=studio?2.36:(.52+d*1.95-g*.24)*(1-cover*.69);
+    sun.intensity=studio&&!journey?2.36:(.52+d*1.95-g*.24)*(1-cover*.69);
     sun.color.lerp(new T.Color(0xe4efff),cover*d*.74);
     fill.intensity=studio?.392:.22+(1-d)*.066;
     scene.environmentIntensity=(studio?.329:.184)*(.826+.174*d);
     device.renderer.toneMappingExposure=studio?1.03:device.software?1.043:.986;
     look.night=d<.33;
+    if(look.pondDay)look.pondDay.value=.346+.667*d;
   }
   let lastRadius=0;
   function update(rig){
@@ -164,16 +165,16 @@ function lighting(scene,layout,look,device,studio){
     const range=Math.max(2,p.range);
     const inside=roof&&eye.y<roof(eye.x,eye.z);
     const haze=clamp(data.fog*.82+data.intensity*.39,0,1)*(inside?.38:1);
-    scene.fog.near=studio?Math.max(28,range*1.31):Math.max((inside?104:62)*(1-.82*haze),range*.927);
-    scene.fog.far=studio?Math.max(128,range*3):Math.max((inside?987:652)*(1-.83*haze),
+    scene.fog.near=data.journey?91*(1-.83*haze):studio?Math.max(28,range*1.31):Math.max((inside?104:62)*(1-.82*haze),range*.927);
+    scene.fog.far=data.journey?1210*(1-.81*haze):studio?Math.max(128,range*3):Math.max((inside?987:652)*(1-.83*haze),
       range*(2.35-haze*.8)+251-180*haze);
     const r=clamp(range*.97,studio?15:23,studio?150:435);
     const height=clamp(data.elevation,.223,1.212);
     const radius=studio?70:Math.max(178,r*2.174);
-    const yaw=studio?.722-pi:data.yaw;
+    const yaw=studio&&!data.journey?.722-pi:data.yaw;
     const x=p.x+(rig.walk?-Math.sin(p.yaw)*6:0);
     const z=p.z+(rig.walk?-Math.cos(p.yaw)*6:0);
-    const dir=studio?.82:height;
+    const dir=studio&&!data.journey?.82:height;
     sun.target.position.set(x,p.y,z);
     sun.position.set(x+Math.sin(yaw)*Math.cos(dir)*radius,p.y+Math.sin(dir)*radius,z+Math.cos(yaw)*Math.cos(dir)*radius);
     if(device.shadows&&Math.abs(lastRadius-r)>.131){
@@ -236,13 +237,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   let raf=0,timer=0,dirty=true,busy=false,lastTime=0,lastDraw=0,lastCost=0;
   let preset=studio?'day':options.lighting||'auto',settings={...options};
   let detailScale=1,liveScale=0,moved=false,activeSeconds=6;
+  let moveVersion=0,paintedMove=0;
   let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
   const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
   const light=lighting(scene,layout,look,gpu,studio);
-  const weather=!studio&&precipitation(scene,layout,gpu);
+  const weather=precipitation(scene,layout,gpu);
   let particles=0;
   function applyLight(){
-    light.day(settings,preset);
+    light.day(settings,preset,!!model?.journey?.active);
     if(building?.baked&&software)light.sun.intensity*=.29+.48*light.data.daylight;
     if(pipeline)pipeline.dia({...light.data,night:light.data.daylight<.3});
   }
@@ -262,6 +264,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function onMove(){
     gestureUntil=performance.now()+181;
+    moveVersion++;
     moved=true;
     hideLabels();
   }
@@ -308,7 +311,9 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function updateVisible(){
     if(studio){
-      model.shed.visible=nav.roof&&Math.abs(camera.position.x)<15.59&&camera.position.y<10.72&&
+      if(!pipeline)light.sky.visible=!model.journey?.active;
+      model.journey?.sky(model.journey.active&&!pipeline,camera,light.data);
+      model.shed.visible=!model.journey?.active&&nav.roof&&Math.abs(camera.position.x)<15.59&&camera.position.y<10.72&&
         camera.position.z>-21&&camera.position.z<model.stock.length+21;
       return;
     }
@@ -341,10 +346,15 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     lastTime=now;
     let again=false;
     try{
-      const animate=!reduced()&&settings.animate!==false;
+      const travel=!!model.journey?.active&&model.journey.playing;
+      const animate=travel||!reduced()&&settings.animate!==false;
       const changedRig=rig.tick(dt,now);
       const changed=nav.follow?.()||changedRig||animate&&nav.ride?.(dt);
-      const gesture=now<gestureUntil||!!rig.animation||rig.moving;
+      // On software drivers a frame can run longer than the idle debounce.
+      // Keep presenting lightweight geometry while fresh gestures are queued
+      // and only restore full quality after the last input reached the screen.
+      const gesture=now<gestureUntil||!!rig.animation||rig.moving||software&&moveVersion!==paintedMove;
+      paintedMove=moveVersion;
       if(animate)activeSeconds+=dt;
       let moving=false;
       if(model.fleet){
@@ -358,31 +368,31 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       look.preview=gesture;
       dimensions(gesture);
       updateVisible();if(!pipeline)light.update(rig);
-      if(weather)particles=weather(activeSeconds,camera,rig.pose.range,light.data,
-        !nav.roof&&!rig.walk||['security','hall'].includes(nav.mode));
+      particles=weather(activeSeconds,camera,rig.pose.range,light.data,
+        studio?!model.journey?.active:!nav.roof&&!rig.walk||['security','hall'].includes(nav.mode),model.journey);
       model.daylight?.(light.data.daylight,light.data);
       if(look.vegetation)for(const plants of look.vegetation)plants.mira(camera);
       if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
       const changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
-      cull?.(camera,height*liveScale,rig.pose.range,gesture);
+      const select=cull?(rings,quality)=>cull(camera,height*liveScale,rig.pose.range,gesture,rings,quality):null;
       const before=performance.now();
       if(pipeline){
-        try{pipeline.render(rig)}
+        try{pipeline.render(rig,select)}
         catch(error){
           options.onExtensionIssue?.('imagen.render',error);
           pipeline.dispose();pipeline=null;camera.clearViewOffset();liveScale=0;
           if(detailed)look.environment(scene)?.then(invalidate);
           applyLight();light.update(rig);dimensions(gesture);
-          renderer.render(scene,camera);
+          select?.();renderer.render(scene,camera);
         }
-      }else renderer.render(scene,camera);
+      }else{select?.();renderer.render(scene,camera)}
       ({drawCalls,triangles}=renderer.info.render);
       lastCost=performance.now()-before;
       frameNumber++;
       handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
         status:nav.status,stats:info()});
       if(moved&&!gesture)moved=false;
-      again=!!rig.animation||rig.rotate||rig.moving||moving||(animate&&(!studio||!!changedModel))||!!pipeline?.pendiente;
+      again=travel||!!rig.animation||rig.rotate||rig.moving||moving||(animate&&(!studio||!!changedModel))||!!pipeline?.pendiente;
       if(software||slow){
         busy=true;
         waitForDrawing(gpu,aborter.signal).then(()=>{
@@ -454,6 +464,28 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(active)invalidate();
   }
   function command(name,arg){
+    if(studio&&name==='journey'){
+      const enable=!model.journey?.active;
+      return model.setJourney(enable).then(changed=>{
+        if(disposed||!changed)return false;
+        if(nav.inside?.travel)focus('interior',{id:nav.inside.id},true);
+        else if(enable&&!nav.inside&&model.interiors.some(v=>v.id==='cabina'))focus('cabina',{},true);
+        else if(!enable&&!nav.inside&&nav.mode==='cargo')focus('front',{},true);
+        applyLight();pipeline?.cambia({fijo:true});lastTime=0;invalidate();
+        return true;
+      });
+    }
+    if(studio&&(name==='journey-play'||name==='journey-speed')){
+      const trip=model.journey;
+      if(!trip?.active)return false;
+      const result=name==='journey-play'?trip.play():trip.step();
+      lastTime=0;invalidate();return result;
+    }
+    if(name==='cargo'&&studio){
+      const payload=model.toggleCargo?.();
+      if(nav.mode!=='cargo')focus(name,{},reduced());
+      pipeline?.cambia({fijo:true});invalidate();return payload;
+    }
     if(name==='doors'&&studio){
       const enabled=model.toggleDoors?.();
       if(nav.mode!=='doors')focus(name,{},reduced());
@@ -499,23 +531,28 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       abort(signal);
     }
     model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
+    if(studio&&options.journey){
+      try{await model.setJourney(true)}catch(error){extra.issue('paisaje',error)}
+      abort(signal);
+    }
     scene.add(model.group);
     if(extra.crearImagen&&gpu.shadows&&!software&&(!slow||options.extensions?.imagen)){
       pipeline=extra.crearImagen({renderer,scene,camera,layout,model,gpu,studio,nivel:options.imageQuality});
     }
-    if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?(pipeline?.sol||light.sun):null});
+    if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?light.sun:null,hdr:!!pipeline});
     const lights=detailed&&!pipeline?look.environment(scene):null;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
       onPick:(x,y,twice)=>nav.pick(x,y,twice),
       walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
     nav=studio?new StudioNavigation(layout,model,rig,handlers):new Navigation(layout,model,rig,handlers);
     resize();
-    const pendingFocus=!focus(options.focus||'home',{},true);
+    const firstView=options.focus||(studio&&options.journey?'cabina':'home');
+    const pendingFocus=!focus(firstView,{},true);
     if(pendingFocus)focus('home',{},true);
     if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
     handlers.progress?.('Ajustando la luz',.79);
     await maxWait(Promise.allSettled([...look.pending,lights]),2400);
-    if(pendingFocus&&options.focus)focus(options.focus,{},true);
+    if(pendingFocus)focus(firstView,{},true);
     abort(signal);
     applyLight();
     resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);

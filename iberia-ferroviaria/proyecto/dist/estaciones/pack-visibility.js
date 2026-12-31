@@ -50,19 +50,32 @@ function bounds(b){
   return {x,y,z,w,h,l,size:max(w,h,l)*2};
 }
 
-function distance(b,ctx){
-  const {x,y,z,w,h,l}=b;
+function inside({x,y,z,w,h,l},planes){
   // An axis-aligned box avoids selecting an entire platform because a sphere
   // of 250 m radius overlaps the back of the camera.
-  for(const p of ctx.planes){
+  for(const p of planes){
     const n=p.normal;
     const d=n.x*x+n.y*y+n.z*z+p.constant;
-    if(d<-(abs(n.x)*w+abs(n.y)*h+abs(n.z)*l)-.027)return Infinity;
+    if(d<-(abs(n.x)*w+abs(n.y)*h+abs(n.z)*l)-.027)return false;
   }
-  const eye=ctx.eye;
-  const a=max(0,abs(eye.x-x)-w),c=max(0,abs(eye.y-y)-h),e=max(0,abs(eye.z-z)-l);
-  const d=sqrt(a*a+c*c+e*e);
-  if(d>ctx.detailDepth&&b.size<4.64||d>ctx.hullDepth&&b.size<27.7)return Infinity;
+  return true;
+}
+
+function distance(b,ctx,cast){
+  let d=Infinity;
+  if(inside(b,ctx.planes)){
+    if(ctx.full)return 0;
+    const {x,y,z,w,h,l}=b,eye=ctx.eye;
+    const a=max(0,abs(eye.x-x)-w),c=max(0,abs(eye.y-y)-h),e=max(0,abs(eye.z-z)-l);
+    d=sqrt(a*a+c*c+e*e);
+    if(d>ctx.detailDepth&&b.size<4.64||d>ctx.hullDepth&&b.size<27.7)d=Infinity;
+  }
+  // Cached shadow rings cost nothing until they move. On a refresh their
+  // off-camera occluders must still be submitted. Match the size of one
+  // shadow texel in metres, not its apparent distance from the eye.
+  if(cast&&ctx.shadows)for(const ring of ctx.shadows){
+    if(ring.distance<d&&inside(b,ring.planes))d=ring.distance;
+  }
   return d;
 }
 function detail(d,ctx,scale=1){
@@ -99,7 +112,7 @@ class StationCopies{
     const {mesh,source,visible,counts,instances}=this;
     let closest=full,n=0,dirty=false;
     for(let i=0;i<instances.length;i++){
-      const b=instances[i],d=distance(b,context);
+      const b=instances[i],d=distance(b,context,mesh.castShadow);
       if(d===Infinity)continue;
       const k=detail(d,context,b.scale);
       if(!counts[k])continue;
@@ -134,7 +147,7 @@ class StationIslands{
     const {mesh,parts,source}=this,geom=mesh.geometry,ix=geom.index;
     let changed=false;
     for(const part of parts){
-      const d=distance(part.b,context);
+      const d=distance(part.b,context,mesh.castShadow);
       const n=d===Infinity?0:part.counts[detail(d,context)];
       if(n!==part.n){changed=true;part.n=n}
     }
@@ -169,9 +182,17 @@ export function surveyDrawing(model){
   }
   if(!layers.length)return null;
   return (ctx,range)=>{
-    ctx.detailDepth=(ctx.active?52:99)+range*1.12;
-    ctx.hullDepth=(ctx.active?103:191)+range*1.52;
-    ctx.pixel=ctx.threshold*(ctx.active?1.87:.92);
+    if(ctx.hardware){
+      const fast=ctx.quality<2;
+      ctx.detailDepth=(ctx.active&&fast?115:236)+range*1.78;
+      ctx.hullDepth=(ctx.active&&fast?234:470)+range*2.15;
+      ctx.pixel=ctx.threshold*(ctx.active?fast?1.12:.675:fast?.59:.371);
+      for(const ring of ctx.shadows)ring.distance=ctx.full?0:4.6+.53*ring.texel/ctx.pixel;
+    }else{
+      ctx.detailDepth=(ctx.active?52:99)+range*1.12;
+      ctx.hullDepth=(ctx.active?103:191)+range*1.52;
+      ctx.pixel=ctx.threshold*(ctx.active?1.87:.92);
+    }
     for(const layer of layers){
       if(!layer.row.container.visible||!layer.group.visible||layer.revision===ctx.revision)continue;
       layer.revision=ctx.revision;

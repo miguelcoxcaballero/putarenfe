@@ -83,6 +83,19 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     }));
     const measured=data.exactitud??data.measurements;
     const views=cameras(data.vistas??data.views,layout);
+    if(layout.id==='04040'&&levels.get('P1')?.base){
+      // The general plan also marks the hotel entrance on Avenida de
+      // Navarra. In the surveyed section it is beyond the passenger floors.
+      // Keep the eight public access points, with the original coordinates.
+      const hotel=layout.features.find(f=>f.level==='P1'&&f.kind==='entry'&&
+        f.name==='Avenida de Navarra'&&Math.abs(f.x-66.8)<.1&&Math.abs(f.z+38.3)<.1);
+      if(hotel){
+        const l=layout.byId.get(hotel.level);
+        l.features=l.features.filter(f=>f!==hotel);
+        layout.features=layout.features.filter(f=>f!==hotel);
+        layout.features.forEach((f,i)=>{f.fid=i});
+      }
+    }
     let disposed=false;
     const hooks=new Set(['daylight','luz','tick','update']);
     function call(name,...args){

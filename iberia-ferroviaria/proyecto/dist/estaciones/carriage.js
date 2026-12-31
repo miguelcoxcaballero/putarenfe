@@ -13,7 +13,10 @@ export function trainViews(train){
     if(!valid(raw.ojo)||!valid(raw.mira))continue;
     const id=String(raw.id||'salon');
     const name=String(raw.nombre||(id==='cabina'?'Cabina':'Salón'));
-    views.push({id,name,eye:raw.ojo,target:raw.mira,fov:clamp(Number(raw.fov)||68,28,106)});
+    const q=raw.viaje;
+    const travel=valid(q?.ojo)&&valid(q?.mira)?{id,name,eye:q.ojo,target:q.mira,
+      fov:clamp(Number(q.fov)||Number(raw.fov)||68,28,106)}:null;
+    views.push({id,name,eye:raw.ojo,target:raw.mira,fov:clamp(Number(raw.fov)||68,28,106),travel});
   }
   known.set(train,views);
   return views;
@@ -30,7 +33,8 @@ export function movingViews(item,arrival){
   const train=item?.group,views=trainViews(train);
   if(!item?.inScene||!views.length)return empty;
   const leads=arrival&&!item.track.through;
-  const cab=views.find(v=>v.id===(leads?'cabina':'cabina-cola'));
+  const cab=views.find(v=>v.id===(leads?'cabina':'cabina-cola'))||
+    views.find(v=>v.id==='cabina');
   const out=[];
   if(cab)out.push(cab);
   for(const v of views)if(!v.id.startsWith('cabina'))out.push(v);

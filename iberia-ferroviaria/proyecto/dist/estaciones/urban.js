@@ -3,7 +3,7 @@
 import * as T from './vendor/three.js';
 import {canvasOf,drawnTexture} from './materials.js';
 import {seeded,clamp,rad} from './layout.js';
-import {Batch,footprint} from './geometry.js';
+import {Batch,footprint,tone} from './geometry.js';
 
 const palette={
   paper:'#e3e3da', water:'#91bbc1',waterEdge:'#75aab2',
@@ -258,7 +258,8 @@ function forecourt(layout,look,base){
   const dx=(x,z)=>[x,h0+(h1-h0)*(z-z0)/(z1-z0),z];
   const random=seeded('Atocha · parterre');
   footprint(b,hall,()=>{
-    b.panel([dx(-w,z0),dx(w,z0),dx(w,z1),dx(-w,z1)],0xc9c5bc,'granite');
+    b.panel([dx(-w,z0),dx(w,z0),dx(w,z1),dx(-w,z1)],
+      look.textures?tone(0xfffaf0,look.detailed?1.69:2.13):0xbbb5ab,'granite');
     for(let i=1;i<12;i++){
       const z=z0+(z1-z0)*i/12;
       const q=dx(0,z);
@@ -286,16 +287,18 @@ function forecourt(layout,look,base){
           return [inner,[x*s,h,z],[x*s,base+.003,z]];
         };
         const [l,r,c]=section(stations[i-1]),[L,R,C]=section(stations[i]);
-        b.panel([L,R,r],0x76905e,'turf');
-        b.panel([L,r,l],0x718758,'turf');
+        const grass=look.textures?tone(0xefffdf,look.detailed?1.74:2.27):0x718758;
+        const uv=pts=>pts.map(([x,,z])=>[x,z]);
+        b.panel([L,R,r],grass,'turf',uv([L,R,r]));
+        b.panel([L,r,l],grass,'turf',uv([L,r,l]));
         b.panel([r,R,C,c],0x8c8781,'concrete');
         b.beam(r,R,.27,.25,0xafaba3,'stone');
         const n=Math.ceil(Math.hypot(R[0]-r[0],R[2]-r[2])/.78);
         for(let j=0;j<n;j++){
           const t=j/n;
           const x=r[0]+(R[0]-r[0])*t-s*.83,y=r[1]+(R[1]-r[1])*t,z=r[2]+(R[2]-r[2])*t;
-          const tone=[0x495d39,0x4c6037,0x54653d,0x475837][Math.floor(random()*4)];
-          b.ball(x,y+.146,z,1.71,.89+random()*.17,1.43,tone,'leaf','lowball',random()*2);
+          const tint=[0x708457,0x7f9057,0x879a61,0x728650][Math.floor(random()*4)];
+          b.ball(x,y+.146,z,1.71,.89+random()*.17,1.43,tint,'leaf','lowball',random()*2);
         }
       }
     }

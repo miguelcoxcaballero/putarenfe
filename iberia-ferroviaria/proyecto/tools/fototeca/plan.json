@@ -1855,5 +1855,16 @@
     "sourceSha256": null,
     "livery2027": "mercancias",
     "url2027": "fototeca/2027/train-photos/253.webp"
+  },
+  {
+    "id": "train-photos/333",
+    "original": null,
+    "url": "fototeca/train-photos/333.webp",
+    "name": "ten fe · Serie 333.3",
+    "width": 1536,
+    "height": 1024,
+    "sourceSha256": null,
+    "livery2027": "mercancias",
+    "url2027": "fototeca/2027/train-photos/333.webp"
   }
 ]

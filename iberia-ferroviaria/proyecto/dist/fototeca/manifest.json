@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "tool": "image_gen.imagegen",
-  "expected": 193,
-  "expected2027": 60,
+  "expected": 194,
+  "expected2027": 61,
   "complete": true,
-  "bytes": 23715408,
+  "bytes": 24042208,
   "items": [
     {
       "id": "portraits/president/happy",
@@ -3052,6 +3052,28 @@
       "bytes2027": 154478,
       "sha2562027": "f9b9f566b207127015bd79c9ff277574dabdf07bd2a83b335bd6ea0e8009eb8d",
       "sheet2027": "catalogue-253-2027",
+      "cell2027": 0,
+      "quality2027": 72
+    },
+    {
+      "id": "train-photos/333",
+      "original": null,
+      "sourceSha256": null,
+      "livery2027": "mercancias",
+      "url": "fototeca/train-photos/333.webp",
+      "width": 1296,
+      "height": 864,
+      "bytes": 169016,
+      "sha256": "946cf03470f1b020569eec22ef19a047ae1bbf5268e8bb60cbbbbcce713b9dd5",
+      "sheet": "catalogue-333",
+      "cell": 0,
+      "quality": 72,
+      "url2027": "fototeca/2027/train-photos/333.webp",
+      "width2027": 1296,
+      "height2027": 864,
+      "bytes2027": 157784,
+      "sha2562027": "e61e744c158891319d75033fddb6bfe48cf22ba8b506fc68cc57856e69f44779",
+      "sheet2027": "catalogue-333-2027",
       "cell2027": 0,
       "quality2027": 72
     }

@@ -259,6 +259,23 @@
    "cercanias-nueva"
   ]
  },
+ "s253": {
+  "alias": [
+   "s253",
+   "253",
+   "traxx",
+   "mercancias"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "mercancias-antigua",
+   "mercancias-nueva"
+  ]
+ },
  "s2700": {
   "alias": [
    "s2700",
@@ -276,6 +293,22 @@
    "cercanias-nueva"
   ]
  },
+ "s334": {
+  "alias": [
+   "s334",
+   "334"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "alvia-antigua",
+   "intercity-antigua",
+   "intercity-nueva"
+  ]
+ },
  "s3600": {
   "alias": [
    "s3600",
@@ -291,6 +324,26 @@
    "regional-nueva",
    "cercanias-antigua",
    "cercanias-nueva"
+  ]
+ },
+ "s440": {
+  "alias": [
+   "s440",
+   "440",
+   "s440r",
+   "s470"
+  ],
+  "niveles": [
+   "cerca",
+   "medio",
+   "lejano"
+  ],
+  "libreas": [
+   "regional-antigua",
+   "regional-nueva",
+   "cercanias-antigua",
+   "cercanias-nueva",
+   "rodalies-antigua"
   ]
  },
  "s446": {

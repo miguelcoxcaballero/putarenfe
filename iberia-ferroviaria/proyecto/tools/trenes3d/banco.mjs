@@ -10,7 +10,7 @@
 //   --procedural                                          material simplificado de apoyo
 //   --salida=CARPETA  --prefijo=x  --ancho=1280 --alto=720  --servir
 //
-//   --via=1000|1435|1668 --webgpu --pruebas
+//   --via=1000|1435|1668 --webgpu --pruebas --lluvia --minuto=826 --velocidad=-33
 // Con --pruebas se pueden pasar varios modelos o la palabra todos.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -64,9 +64,11 @@ try {
     if (resultados.some(r => r.error)) codigo = 1;
   } else {
   const i = await p.evaluate(o => banco.abrir(o), {modelo: op.modelo || id, producto: op.producto || 'AVE', fecha: op.fecha || '2027-03-01', coches: +op.coches || 0, calidad: op.calidad === undefined ? 2 : +op.calidad,
-    nivel: op.nivel, noche: !!op.noche, procedural: !!op.procedural, ancho, alto, via:+op.via || undefined, webgpu:!!op.webgpu, destino:op.destino, linea:op.linea, tension:op.tension,ocupacion:+op.ocupacion||0});
+    nivel: op.nivel, noche: !!op.noche, procedural: !!op.procedural, ancho, alto, via:+op.via || undefined, webgpu:!!op.webgpu, destino:op.destino, linea:op.linea, tension:op.tension,ocupacion:+op.ocupacion||0,
+    carga:op.carga===undefined ? 1 : +op.carga});
   console.log(JSON.stringify(i));
   const o = {abre: op.puertas === undefined ? undefined : +op.puertas, limpia: op.limpia === undefined ? undefined : +op.limpia, panto: op.panto === undefined ? undefined : +op.panto, avanza: +op.avanza || 0};
+  if(op.lluvia || op.minuto!=null || op.velocidad!=null)o.tiempo={lluvia:!!op.lluvia,minuto:+op.minuto,velocidad:+op.velocidad||0};
   let n = 0;
 const vistas = String(op.vistas || '34,morro,bogie,puerta,techo,entero');
   for (const v of vistas.split(/[;/]/.test(vistas) ? ';' : ',')) {

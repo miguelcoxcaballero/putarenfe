@@ -43,6 +43,8 @@
  "notas": "El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. La pieza de acceso central y su rampa representan la zona para viajeros con movilidad reducida. Bogies compartidos y equipos de cubierta. Los remates de ventilación completan la altura fija indicada.",
  "ancho_via": 1668,
  "ejes": 12,
+ "plazas": 263,
+ "vmax": 160,
  "tensiones": [
   "3 kV CC"
  ],
@@ -786,8 +788,9 @@
     "alto": 0.195,
     "giro": -19.0
    },
+   "plazas": 60,
    "triangulos": {
-    "cerca": 72530,
+    "cerca": 75210,
     "medio": 3970,
     "lejano": 465
    }
@@ -1206,6 +1209,7 @@
      3.884
     ]
    ],
+   "plazas": 31,
    "interiores": [
     {
      "id": "salon",
@@ -1254,7 +1258,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 33778,
+    "cerca": 32378,
     "medio": 1750,
     "lejano": 191
    }
@@ -1673,6 +1677,7 @@
      3.884
     ]
    ],
+   "plazas": 56,
    "interiores": [
     {
      "id": "salon",
@@ -1721,7 +1726,7 @@
     }
    ],
    "triangulos": {
-    "cerca": 38753,
+    "cerca": 40945,
     "medio": 1722,
     "lejano": 191
    }

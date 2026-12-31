@@ -143,7 +143,10 @@ def podar(vehiculos, piezas, rayos=48, avisa=print):
         return r
     visto = {}
     for vid, v in vehiculos.items():
-        fijas = [(n, M) for i in v['instancias'] if 'movil' not in i and 'partes' not in i for n, M in matrices(i)]
+        # La carga desaparece al descargar. Los contenedores no pueden
+        # ocultar la plataforma durante el cálculo de caras visibles.
+        fijas = [(n, M) for i in v['instancias'] if not any(k in i for k in ('movil','partes','cupo'))
+                 for n, M in matrices(i)]
         lotes = [_tri(v['malla'])] + [_tri(piezas[n], M) for n, M in fijas]
         s = np.array([[-300, -.2, -300], [-300, -.2, 300], [300, -.2, 300], [300, -.2, -300]], float)
         lotes += [s[[0, 1, 2]][None], s[[0, 2, 3]][None]]
@@ -224,6 +227,8 @@ def agrupar(malla, atl, nivel='cerca'):
                         'vidrio': 'satinado', 'interior_luz': 'satinado', 'luz_puerta': 'satinado'}}[nivel]
     g = {}
     for t in malla.trozos:
+        if not len(t.F):
+            continue
         base, _, pal = t.mat.partition(':')
         clase, color = MATERIALES[base]
         clase = funde.get(clase, clase)

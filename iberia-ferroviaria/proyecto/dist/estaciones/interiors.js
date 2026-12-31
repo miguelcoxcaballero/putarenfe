@@ -1,7 +1,7 @@
 import {footprint,span,centers,blend} from './geometry.js';
 import {clamp,seeded} from './layout.js';
 import {bench,bin,poster,signBox,shortName} from './infrastructure.js';
-import {tropicalGarden} from './garden.js';
+import {tropicalGarden,gardenPond} from './garden.js';
 import {boardContent} from './materials.js';
 import {contains,worldPoint} from './structure.js';
 
@@ -511,7 +511,11 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
       if(code==='71801'&&['stairs','lift'].includes(f.kind))continue;
     }
     if(f.kind==='garden'){
+      if(extra.jardinTropical)gardenPond(b.look,f);
       if(!extra.jardinTropical?.(b,f))tropicalGarden(b,f);
+      if(b.look.software)for(const name of ['jardin-hoja','jardin-hoja-recorte']){
+        b.look.materials.get(name)?.color.setScalar(1.52);
+      }
       continue;
     }
     const lateral=['retail','cafe','lounge','ticket','wc','info','entry','metro','taxi','bus'].includes(f.kind)&&f.d>f.w*1.377;

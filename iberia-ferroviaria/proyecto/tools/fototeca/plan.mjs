@@ -41,12 +41,14 @@ for(const family of ['rescate','train-photos','interiores','logos','vias']){
     await entry(family+'/'+key,original,content,family==='rescate'?desc[key]:family==='train-photos'?TRAIN_PHOTOS[key].label:key);
   }
 }
-// Locomotora añadida al simulador en esta edición. No sustituye a otra imagen.
-const nueva='train-photos/253';
-plan.push({id:nueva,original:null,url:'fototeca/'+nueva+'.webp',name:'ten fe · Serie 253',
-  width:1536,height:1024,sourceSha256:null,livery2027:livery2027.get(nueva),
-  url2027:'fototeca/2027/'+nueva+'.webp'});
-assert.equal(plan.length,193);
+// Locomotoras propias del simulador. No sustituyen a otra imagen.
+for(const serie of ['253','333']){
+  const nueva='train-photos/'+serie;
+  plan.push({id:nueva,original:null,url:'fototeca/'+nueva+'.webp',name:'ten fe · Serie '+(serie==='333'?'333.3':serie),
+    width:1536,height:1024,sourceSha256:null,livery2027:livery2027.get(nueva),
+    url2027:'fototeca/2027/'+nueva+'.webp'});
+}
+assert.equal(plan.length,194);
 assert.equal(plan.length,new Set(plan.map(r=>r.id)).size);
 assert.equal(livery2027.size,plan.filter(r=>r.url2027).length);
 const out=new URL('plan.json',import.meta.url);

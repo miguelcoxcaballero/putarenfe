@@ -485,6 +485,40 @@
       "width": 1536,
       "height": 1024
     },
+    "catalogue-333": {
+      "key": "catalogue-333",
+      "ids": [
+        "train-photos/333"
+      ],
+      "references": [
+        "https://commons.wikimedia.org/wiki/File:RN333-025.JPG",
+        "https://commons.wikimedia.org/wiki/File:Mollet-StaRosa_071rr_26-03-2009.jpg",
+        "https://commons.wikimedia.org/wiki/File:Renfe_333-363_Almer%C3%ADa.JPG",
+        "catalogue-253"
+      ],
+      "prompt": "Make a new high quality, lifelike editorial photograph for a Spanish railway simulator catalogue in a spacious depot, 3:2 horizontal frame with generous breathing space. The first three photos are technical references for the same specific subject, the Spanish class 333.3 Prima diesel freight locomotive. Observe carefully its exact industrial design from image #1 (but don't use yellow), #2 (nose and rooftop) and #3 (side, without the graffiti). It is 22 metres long and has a rectangular cab with a single big rectangular inclined windshield pane with one black wiper at center, two small tall lamps in a centered box above the windshield, white boxy snub vertical nose under glass with four tiny low round headlights and a characteristic U shaped cable going between two red connector boots in the middle as in image #2. Two black buffers each side of the UIC screw coupling and air hoses, black steel bogies each with three axles, big rectangular tank in between, horizontally ribbed long sides, white cab with only one window next to the narrow side door. Two round large cooling fans atop a grey roof with black vents. Absolutely NO pantographs, this is a diesel locomotive. Shoot it from the opposite side to #1, so that the nose faces RIGHT at front, stretching away left in depth, broad three-quarter view from 1.1m above rails with a full-frame 40mm lens and 10% space between train and frame. Couple two low skeletal flatcars on the SAME rails behind the locomotive with weathered blue and green corrugated maritime shipping containers. NO passenger coaches or additional engines or people. Authentic 2010s livery as in #2, #3 with white cab, low thin plum band around the flanks, big charcoal graphite side panel on the main body with an italic small white wordmark “ten fe” with space between words, and smaller upright “Mercancías”. Replace the original operator text on nose with “ten fe” in italic burgundy, plus small “333.368.9” on its own line at lower right. No further logos, no graffiti. Borrow from photo #4 only the Spanish train depot with Prussian blue steel portal frames, a mustard yellow overhead travelling bridge crane, dusty clerestory skylights, one open bay in the far left, worn concrete floor with scuffed yellow safety lines beside a maintenance pit. Beautiful oblique daylight from high windows across the train, soft cool skylight mixed with warm sun caressing one edge of the body, credible reflections of trusses, haze further back in the workshop, fine rail dust on the lower body, natural grain. A real reportage photograph without decorative type or CGI.",
+      "file": "exec-df8b5531-7850-47f6-b8f6-d118aeda78da.png",
+      "digest": "ce9eb37b3c53b8d6b589fea31bc29442b99d8d0a87d01bf633e4187734c8aaba",
+      "width": 1536,
+      "height": 1024
+    },
+    "catalogue-333-2027": {
+      "key": "catalogue-333-2027",
+      "year": 2027,
+      "ids": [
+        "train-photos/333"
+      ],
+      "references": [
+        "catalogue-333",
+        "Ten-fe-2027.png",
+        "catalogue-253-2027"
+      ],
+      "prompt": "Photorealistic edit to the first train photograph. Preserve exactly the same subject (an Alstom Prima class 333.3 diesel locomotive), industrial design, position, railway depot, sunlight, dust, background container wagons, rails, crane, camera lens, angle and framing. Same 3:2 proportions and breathing room. Repaint ONLY the body of this Spanish diesel freight locomotive to a new premium 2027 livery for ten fe Mercancías. Image #2 is a direct visual reference for the exact new operator symbol and wordmark. Replace the whole dark grey corrugated long side panel with deep sophisticated aubergine purple, #5B064B, and replace the old name with a white \"ten fe\" and its white disc icon of broken railway tracks as seen in the right half of logo reference 2. Just below this white lockup add \"Mercancías\" in smaller white upright modern sans serif lettering. The front cab is warm ivory, with a large flowing deep purple curved swoop rising from near the bottom of the driver's side door towards the edge of the cab roof. Keep the areas around the single windshield and the central lamps in ivory, the square black buffer plates and the railway coupling as they are. Retain the single red and black U-shaped cable on the nose and the distinctive fan vents atop the roof. Remove the old narrow horizontal stripe across the cab. Remove old small lettering on nose above number and in its place paint just the new small circular broken-track emblem in purple (use the left purple disc from reference 2, no name on the nose). Keep “333.368.9” on the front lower right panel at the same small size perfectly legible. Image #3 is strictly a paint style reference showing a different locomotive class in the same paint scheme. Do not copy any locomotive hardware from image #3. No other changes, no other writing or branding. Maintain believable daylight and metallic reflections exactly, editorial railroad magazine photography.",
+      "file": "exec-6f9e1005-1891-41d6-9f91-60c384bf9827.png",
+      "digest": "3128f4717262a621352502d6ed000e491151e76d67ae03482c90cce472aaa6fc",
+      "width": 1536,
+      "height": 1024
+    },
     "catalogue-334": {
       "key": "catalogue-334",
       "prompt": "Re-shoot the train in the source photograph for the rolling-stock catalogue of a Spanish railway simulator. A genuinely NEW 3:2 horizontal documentary photograph of a Spanish S-334 Vossloh Euro 3000 heavy angular diesel locomotive pulling low sleeper coaches. Massive two black square buffers, exposed hook-and-chain coupler and hoses at the beam, two pairs of round marker lights, handrails, unique cluster of top lights above the sloping cab roof, silver ribbed broad flanks with exposed large industrial cooling grilles, black roof vent. Study the reference for the industrial design and faithful proportions of this exact model, lights, windows and visible mechanical components. Show the vehicle from the OPPOSITE SIDE with the nose facing RIGHT in the foreground and the body receding to the LEFT. Do not mirror any text. New low camera position at 1 metre with 36mm full-frame optics and a slightly broader three-quarter side angle than source. Full uncropped front and plenty of flank, vehicle fills frame with 10 percent breathing room on all sides. Use second photo only to match the physical location and lens. This is the inside of a working rail maintenance depot in Spain. Deep Prussian blue steel portal frames, a mustard yellow overhead travelling bridge crane, corrugated roof with dusty clerestory skylights, one open bay in the far left, worn concrete floor with scuffed yellow safety lines beside a maintenance pit, train resting precisely on two steel rails. Beautiful oblique morning daylight filtering from high windows across the polished metal, cool diffuse fill and warm shaft of sunlight touching one quarter of the body and concrete, subtle workshop haze behind, authentic reflections of roof trusses, slightly speckled paint and dry rail dust low on the skirt, fine natural photographic grain. Realistic reflection, surface seams, wipers and optics. Traditional clean white body with dark graphite roof and a plum purple horizontal stripe low on sides wrapping around the nose as on reference. Change the company name to exactly two separate words “ten fe” in small lowercase italic dark plum sans serif clearly painted on the front, with an unmistakable space between ten and fe. No other operators, no overlays or large slogans, no people, no dramatic filters, no showroom CGI. Real industrial press photography, sharp documentary quality. ",

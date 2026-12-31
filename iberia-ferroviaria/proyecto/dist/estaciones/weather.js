@@ -58,7 +58,7 @@ export function precipitation(scene,layout,gpu){
     for(let i=0;i<seeds.length;i++)seeds[i]=random();
     scene.add(mesh);
   }
-  return function refresh(time,camera,range,data,section){
+  return function refresh(time,camera,range,data,section,journey=null){
     const {intensity:k,snow,storm,daylight}=data;
     if(!k||range>126||section){
       if(mesh)mesh.visible=false;
@@ -78,14 +78,20 @@ export function precipitation(scene,layout,gpu){
       const wander=snow?.174*Math.sin(time*(1.9+t)+24*t):0;
       const x=cx+wrap(29*seeds[j+1]+wx*time+wander-cx,29);
       const y=cy+wrap(18*seeds[j+2]-speed*v*time-cy,18);
-      const z=cz+wrap(29*seeds[j+3]+wz*time-wander*.53-cz,29);
+      const z=cz+wrap(29*seeds[j+3]+wz*time-wander*.53+(journey?.distance||0)-cz,29);
       const dx=x-eye.x,dy=y-eye.y,dz=z-eye.z;
       const depth=-dx*m[8]-dy*m[9]-dz*m[10];
-      if(depth<.951||depth>24||y<roof(x,z)+.122)continue;
+      if(depth<.951||depth>24)continue;
+      if(journey?.active){
+        const {height,width,length}=journey.profile;
+        if(y<-.22||Math.abs(x)<width*.5+.15&&z>0&&z<length&&y<height+.15)continue;
+      }else if(y<roof(x,z)+.122)continue;
       const dist=dx*dx+dy*dy+dz*dz;
       if(dist>535)continue;
       const w=width*(.69+.45*t+depth*.027),length=snow?w:(.118+.137*k)*v;
-      const ux=length*(snow?m[4]:-wx/speed),uy=length*(snow?m[5]:1),uz=length*(snow?m[6]:-wz/speed);
+      const train=journey?.playing?journey.speed/3.6:0;
+      const ux=length*(snow?m[4]:-wx/speed),uy=length*(snow?m[5]:1),
+        uz=length*(snow?m[6]:-wz/speed)-Math.min(.61,train*(snow?.003:.009));
       const p=4*active++;
       pos.setXYZ(p,x+ux,y+uy,z+uz);
       pos.setXYZ(p+1,x+w*m[0],y+w*m[1],z+w*m[2]);
