@@ -17,6 +17,8 @@ const punto=(r,g,b,srgb)=>{
   t.needsUpdate=true;return t;
 };
 
+const blanco=()=>{const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1,1);return c};
+
 let Clase=null;
 function clase(){
   if(Clase)return Clase;
@@ -176,6 +178,7 @@ export const esDirecta=l=>l.userData?.dinamica===true||(l.isDirectionalLight===t
 // ---------------------------------------------------------------------------
 export class TallerMateriales{
   constructor({catalogo,look,luz,nivel=2}){
+    catalogo.lamina||={tex:null,mapas:'cno',color:[1,1,1],rug:[.4,.6],metal:0,relieve:1,macro:.03,sucio:0,pisado:.03};
     this.catalogo=catalogo;this.look=look;this.luz=luz;this.nivel=nivel;
     this.hechos=new Map();this.mapas=new Map();this.pendientes=[];
     const S=T.TSL,de=(k)=>S.uniform(V4()).onObjectUpdate(({material},yo)=>{const v=material?._p?.[k];if(v)yo.value=v});
@@ -195,7 +198,7 @@ export class TallerMateriales{
     const url=new URL(nombre+'.webp',base).href;
     if(this.mapas.has(url))return this.mapas.get(url);
     let listo;const espera=new Promise(r=>{listo=r});this.pendientes.push(espera);this.look?.pending?.push?.(espera);
-    const t=new T.TextureLoader().load(url,()=>{this.look?.invalidate?.();listo()},undefined,()=>{t.falta=true;this.look?.invalidate?.();listo()});
+    const t=new T.TextureLoader().load(url,()=>{this.look?.invalidate?.();listo()},undefined,()=>{t.falta=true;t.image=blanco();t.needsUpdate=true;this.look?.invalidate?.();listo()});
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=this.nivel>1?8:this.nivel?4:2;
     if(srgb)t.colorSpace=T.SRGBColorSpace;
     this.mapas.set(url,t);

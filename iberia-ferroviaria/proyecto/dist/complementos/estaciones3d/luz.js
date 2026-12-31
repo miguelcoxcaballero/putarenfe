@@ -29,6 +29,7 @@ export class Sondas{
     const c=this.cab=f.cab,{nx,nz}=c,nh=c.alturas.length,n=nx*nz*nh;
     this.nx=nx;this.nz=nz;this.nh=nh;this.origen=c.origen;this.paso=[].concat(c.paso,c.paso).slice(0,2);
     const lee=k=>{
+      if(f.crudo)return f[k];                               // hechas aquí mismo (sondeo.js): ya vienen en claro
       if(!c[k])return null;
       const b=octetos(f,c[k].en,n*18),g=c.gamma||2.2,e=c['escala_'+k]??1,t=Float32Array.from({length:256},(_,i)=>Math.pow(i/255,g)*e),r=new Float32Array(n*18);
       for(let i=0;i<r.length;i++)r[i]=t[b[i]];
@@ -37,7 +38,7 @@ export class Sondas{
     this.dia=lee('dia')||new Float32Array(n*18);this.art=lee('art')||new Float32Array(n*18);
     // Orden de las caras del fichero → el nuestro.
     this.orden=(c.direcciones||CARAS).map(d=>CARAS.indexOf(d));
-    const valida=this.valida=new Float32Array(n),v=c.valida?octetos(f,c.valida.en,n):null;
+    const valida=this.valida=new Float32Array(n),v=f.crudo?f.valida.map(q=>q*255):c.valida?octetos(f,c.valida.en,n):null;
     for(let i=0;i<n;i++){
       let s=0;for(let k=0;k<18;k++)s+=this.dia[i*18+k]+this.art[i*18+k];
       valida[i]=(v?v[i]/255:1)*(s>1e-5?1:0);
@@ -179,6 +180,7 @@ export class Luz{
     }));
     this.zonas=this.zonas.filter(z=>z.dia||z.art);
   }
+  get conReflejo(){return this.zonas.length>0||!!this.ajeno}
   pon(s){
     this.sondas=s;this.tex3=S.texture3D(s.textura());
     this.u.origen.value.set(s.origen[0],s.origen[1],s.paso[0],s.paso[1]);
@@ -345,7 +347,9 @@ class LuzObra extends NodoDeLuz{
     if(r.clase==='vidrio'&&r.transmite<.7)b.context.irradiance.addAssign(L.deSondas(X.sub(g.mul(.8)),g.negate()).mul(P.brillo2.x));
     const lu=c=>c.dot(vec3(.2126,.7152,.0722)),simple=E.div(Math.PI);
     b.context.lightingModel.indirectRadiance?.((d,rug)=>{
-      if(!nivel||!L.zonas.length&&!L.ajeno)return simple;
+      if(!nivel)return simple;
+      // Sin panoramas: lo que llega de esa dirección según las sondas. Borroso, pero con su cielo y su penumbra.
+      if(!L.conReflejo)return L.sondas?mix(L.deSondas(X.add(g.mul(.5)),d).div(Math.PI),simple,S.smoothstep(.35,.9,float(rug))):simple;
       const c=L.deReflejo(d,rug,P).toConst();
       if(!alto)return c;
       // Ajuste local: el panorama se tomó en un punto; aquí puede haber más o menos luz.
@@ -365,7 +369,8 @@ class NodoLuzSondas extends NodoAnalitico{
     const E=L.deSondas(X.add(n.mul(.45)),n).toVar();
     b.context.irradiance.addAssign(E);
     b.context.lightingModel.indirectRadiance?.((d,rug)=>{
-      if(!L.nivel||!L.zonas.length&&!L.ajeno)return E.div(Math.PI);
+      if(!L.nivel)return E.div(Math.PI);
+      if(!L.conReflejo)return L.sondas?S.mix(L.deSondas(X.add(n.mul(.5)),d).div(Math.PI),E.div(Math.PI),S.smoothstep(.35,.9,float(rug))):E.div(Math.PI);
       const c=L.deReflejo(d,rug,null).toConst(),m=L.deReflejo(n,float(.98),null).mul(Math.PI),lu=v=>v.dot(vec3(.2126,.7152,.0722));
       return c.mul(S.mix(float(1),lu(E).div(lu(m).max(1e-4)).clamp(.12,3),S.smoothstep(.0,.5,float(rug)).mul(.75)));
     },b);

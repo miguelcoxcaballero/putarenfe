@@ -11,7 +11,8 @@
 import * as T from '../../estaciones/vendor/three.js';
 import {trae,geometria,copias,reales,posiciones} from './lector.js';
 import {TallerMateriales,raiz} from './materiales.js';
-import {Luz,LuzSondas} from './luz.js';
+import {Luz,LuzSondas,Sondas} from './luz.js';
+import {sondea} from './sondeo.js';
 
 const aqui=new URL('estaciones3d/modelos/',raiz),PARTES=['base','cover','rails','services'];
 const _v=new T.Vector3(),_m=new T.Matrix4(),_c=new T.Box3();
@@ -49,15 +50,15 @@ export async function cargarEstacion3d({layout=null,look=null,date=null,minute=7
 
 class Estacion3d{
   constructor(o){
-    Object.assign(this,o);
+    const {ficha,...resto}=o;Object.assign(this,resto);this.hoja=ficha||{};
     const l=this.look;
     this.calidad=this.nivel??(l?.software?0:l?.detailed===false?1:2);
     this.niveles=new Map();this.levels=[];this.cerrada=false;this.enganche=null;
-    this.vistas=this.geo.cab.vistas||[];this.exactitud=this.ficha.exactitud||[];
+    this.vistas=this.hoja.vistas||this.geo.cab.vistas||[];this.exactitud=this.hoja.exactitud||[];
     this.data={};
   }
   async laminas(signal){
-    const f=this.ficha.luz||{},l=f.laminas||[],alto=this.calidad>0;
+    const f=this.hoja.luz||{},l=f.laminas||[],alto=this.calidad>0;
     this.mapas=await Promise.all(l.map(async(d,i)=>{
       const una=async a=>{
         if(!a)return null;
@@ -76,13 +77,19 @@ class Estacion3d{
   }
   async monta(signal){
     const {geo:f,layout}=this,cab=f.cab;
-    const luz=this.iluminacion=new Luz({ficha:this.ficha,nivel:this.calidad});
+    const luz=this.iluminacion=new Luz({ficha:this.hoja,nivel:this.calidad});
     await Promise.all([this.laminas(signal),luz.abre(this.dir,signal)]);
-    if(luz.unidad!==1)for(const m of this.mapas){m.escalaDia*=1;m.escalaArt*=1}
+    if(!luz.sondas&&this.geo.cab.mallas.length){             // aún sin hornear: se calcula una luz gruesa aquí
+      const t=performance.now(),niv=layout?.levels?.map(l=>({id:l.id,y:l.y}))||[{id:cab.mallas[0].nivel,y:0}];
+      const q=await sondea({geo:f,catalogo:this.catalogo,niveles:niv,signal,rayos:this.calidad>1?48:28}).catch(e=>{console.warn('Sin luz aproximada:',e);return null});
+      if(signal?.aborted)return;
+      if(q)luz.pon(new Sondas(q));
+      this.sondeo={ms:Math.round(performance.now()-t),focos:q?.focos,cubo:q?.cubo};
+    }
     luz.dia({});
     const taller=this.taller=new TallerMateriales({catalogo:this.catalogo,look:this.look,luz,nivel:this.calidad});
     const niveles=layout?.levels?.map(l=>({id:l.id,y:l.y}))||[...new Set(cab.mallas.map(m=>m.nivel))].map(id=>({id,y:0}));
-    const hay=this.sustituye=Object.fromEntries(PARTES.map(p=>[p,this.ficha.sustituye?.[p]??(cab.mallas.some(m=>m.parte===p)||p==='services'&&!!cab.objetos?.length)]));
+    const hay=this.sustituye=Object.fromEntries(PARTES.map(p=>[p,this.hoja.sustituye?.[p]??(cab.mallas.some(m=>m.parte===p)||p==='services'&&!!cab.objetos?.length)]));
     for(const n of niveles){
       const fila={id:n.id,y:n.y,obstacles:[]};
       for(const p of PARTES)if(hay[p]){const g=fila[p]=new T.Group();g.name=({base:'Suelo y estructura',cover:'Fachadas y cubiertas',rails:'Vías y andenes',services:'Servicios'})[p]+' · '+n.id}
@@ -98,7 +105,7 @@ class Estacion3d{
       if(m.copias&&m.parte==='base')this.obstaculos(m,fila);
       if(++i%40===0){await new Promise(r=>setTimeout(r));if(signal?.aborted)return}
     }
-    for(const o of cab.obstaculos||this.ficha.obstaculos||[])this.niveles.get(o.nivel)?.obstacles.push({x:o.x,z:o.z,r:o.r,height:o.height??o.alto??2.5});
+    for(const o of cab.obstaculos||this.hoja.obstaculos||[])this.niveles.get(o.nivel)?.obstacles.push({x:o.x,z:o.z,r:o.r,height:o.height??o.alto??2.5});
     // Objetos sueltos y lo que se mueve: van aparte y no frenan la entrada.
     if(cab.objetos?.length||cab.moviles?.length){
       const mod=this.objetos||await import(new URL('objetos/index.js',raiz).href).catch(e=>{console.warn('Sin objetos 3D:',e);return null});
