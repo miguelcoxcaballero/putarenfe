@@ -61,6 +61,10 @@ export function input(g,el,value,finished){
   }
   return false;
 }
+// Estaciones con modelo propio y luz calculada. Encabezan la lista de visitas.
+const detailed=new Set();
+if(typeof document!=='undefined')fetch(new URL('../complementos/estaciones3d/modelos/indice.json',import.meta.url))
+  .then(r=>r.ok?r.json():null).then(d=>{for(const id of Object.keys(d?.estaciones||{}))detailed.add(id)}).catch(()=>{});
 function stationRow(g,n){
   const traffic=g.sim.ops.totals[n.id],plan=n.plan;
   const detail=plan?planLabel(g.cat,plan):traffic?num(traffic.travelers)+' viajeros estimados':'Estación'+code(n);
@@ -90,10 +94,13 @@ function stations(g,p){
   let section='';
   if(tab==='plans'){
     const rows=[...new Map(plans.map(n=>[n.plan?.id,n])).values()];
-    section=`<div>${sub('Recorrer una estación',tag(num(rows.length)+' modelos'))}
+    const best=rows.filter(n=>detailed.has(String(n.plan?.id))),others=rows.filter(n=>!best.includes(n));
+    section=`${best.length?`<div>${sub('Modeladas al detalle',tag(num(best.length)))}
+      <p class="smallprint">Reconstruidas a partir de planos y fotografías, con la luz calculada sala por sala.</p>
+      ${best.map(n=>stationRow(g,n)).join('')}</div>`:''}<div>${sub(best.length?'Las demás estaciones':'Recorrer una estación',tag(num(others.length)+' modelos'))}
       <p class="smallprint">Pulsa 3D para entrar directamente. En la vista de planta puedes consultar la procedencia de la geometría.</p>
-      ${rows.slice(0,count).map(n=>stationRow(g,n)).join('')}
-      ${count<rows.length?btn('more-stations','Mostrar más','chevron-down','','wide'):''}</div>`;
+      ${others.slice(0,count).map(n=>stationRow(g,n)).join('')}
+      ${count<others.length?btn('more-stations','Mostrar más','chevron-down','','wide'):''}</div>`;
   }else if(tab==='manage'){
     section=own.length?`<div>${sub('Mis estaciones')}${own.map(n=>{
       const e=s.stations[n.id];return row('management',n.id,n.name,e.evento?'Hay una decisión pendiente':num(e.obras.length)+' mejoras en curso · '+money(e.caja/1e6),'landmark',tag(num(e.reputacion,1)+' / 100'));
@@ -243,10 +250,13 @@ function management(g,p){
     footer:!managed?btn('assume','Asumir la gestión','landmark',n.id,'primary wide tall'):tab==='desk'?btn('station-mode','Ver mejoras disponibles','hammer','works','primary wide'):'',
     fit:()=>g.atlas.focusNode(n,48),focus:{ids:[n.id]}};
 }
+// Desde la portada se visitan a media mañana, con sol en las cubiertas. En una partida manda su reloj.
+const visitTime=(g,minute)=>g.preview?Math.max(690,minute):minute;
 export function updateVisit(g){
   const v=g.viewer;
   if(!v?.api||!v.station)return;
-  v.api.update({date:g.s.date,minute:g.s.minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,g.s.minute,g.s.seed),...board(g.cat,g.sim,v.station,g.s.date,g.s.minute,g.preview?'real':'auto')});
+  const minute=visitTime(g,g.s.minute);
+  v.api.update({date:g.s.date,minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,minute,g.s.seed),...board(g.cat,g.sim,v.station,g.s.date,minute,g.preview?'real':'auto')});
 }
 export async function visit(g,id,mode='home',train=null){
   if(!g.ready||g.viewer)return;
@@ -274,7 +284,7 @@ export async function visit(g,id,mode='home',train=null){
     const {openStation,openTrain}=await import(file('estaciones/index.js'));
     if(g.viewer!==view)return;
     mount.replaceChildren();
-    const day=train?.date||g.s.date,minute=g.time;
+    const day=train?.date||g.s.date,minute=train?g.time:visitTime(g,g.time);
     const c=g.atlas.state(),[lon,lat]=unproject([c.x,c.y]);
     const weather=localWeather(g.cat,station||n||(Number.isFinite(train?.lon)?train:{lon,lat}),day,minute,g.s.seed);
     const identity={date:day,minute,...weather,signal:controller.signal,focus:mode,quality:g.pref.quality,showCity:g.pref.quality!=='low',engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
