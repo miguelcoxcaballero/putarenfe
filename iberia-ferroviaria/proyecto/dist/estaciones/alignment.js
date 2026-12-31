@@ -95,6 +95,24 @@ export function routeAxis(data,profile={}){
   const radius=profile.gauge===1000?118:speed>240?475:230;
   smooth(yaw,Math.max(1,Math.round((speed>240?52:24)/step)));
   smooth(rise,Math.max(2,Math.round(63/step)));
+  // The simplified plan uses straight rail centrelines in station limits.
+  // Maintain the PK of the stopping point and the exact metres of platform
+  // while interpolating the adjacent bearings into the local station datum.
+  for(let i=0;i<calls.length;i++){
+    const stop=calls[i];
+    if(profile.freight||!stop.visitable||!stop.plan)continue;
+    const length=number(profile.length,150);
+    const from=Math.max((stop.s+(calls[i-1]?.s??-1500))*.5,stop.s-length-256);
+    const to=Math.min((stop.s+(calls[i+1]?.s??end+1500))*.5,stop.s+256);
+    if(to-from<length+12)continue;
+    const bearing=yaw[limit(Math.round((stop.s-length*.5)/step),0,count)];
+    stop.flat={from,to};
+    for(let k=Math.max(0,Math.floor((from-90)/step));k<=Math.min(count,Math.ceil((to+90)/step));k++){
+      const offset=Math.max(0,from-k*step,k*step-to);
+      const t=limit(1-offset/90,0,1),w=t*t*(3-2*t);
+      yaw[k]=lerp(yaw[k],bearing,w);rise[k]*=1-w;
+    }
+  }
   h[0]=raw[0].h;
   for(let i=0;i<=count;i++){
     if(i>0)yaw[i]=limit(yaw[i],yaw[i-1]-step/radius,yaw[i-1]+step/radius);
@@ -179,6 +197,13 @@ export class TravelClock{
     this.startDate=Date.parse((options.date||'2026-01-01').slice(0,10)+'T00:00:00Z');
     if(!Number.isFinite(this.startDate))this.startDate=Date.UTC(2026,0,1);
     this.absolute=number(options.minute,720);
+    if(options.recorrido.pk>0){
+      // After midnight a GTFS departure can be expressed as 24:xx even
+      // though the simulation supplies minutes since the current midnight.
+      const schedule=referenceTime(axis,options.recorrido.pk*1000,this.absolute);
+      const day=Math.round((schedule-this.absolute)/1440);
+      if(day){this.absolute+=day*1440;this.startDate-=day*86400000}
+    }
     this.km=axis.km;
     this.rate=1;
     this.playing=false;
@@ -199,12 +224,34 @@ export class TravelClock{
   get nextStop(){return this.axis.calls[this.nextIndex]||null}
   get doors(){return !this.profile.freight&&!!this.stop&&(this.arrived||this.dwell>2.65)}
   get limit(){
-    const speed=number(this.axis.section(this.s).velocidad,0);
+    const speed=number(this.axis.section(Math.min(this.s,this.axis.end-.001)).velocidad,0);
     return speed>0?Math.min(speed,this.profile.top):this.profile.top;
   }
   target(){
     const remain=Math.max(0,(this.nextStop?.s??this.axis.end)-this.s);
-    return Math.min(this.speed/3.6,this.limit/3.6,Math.sqrt(2*this.brake*remain));
+    let target=Math.min(this.speed/3.6,this.limit/3.6,Math.sqrt(2*this.brake*remain));
+    // An advance notice of each lower line limit prevents instantaneous
+    // jumps in speed at the kilometre where the limit actually changes.
+    const segments=this.axis.sections;
+    for(let j=before(segments,this.s)+1;j<segments.length;j++){
+      const next=segments[j],d=next.s-this.s;
+      if(d<0||2*this.brake*d>target*target)break;
+      if(next.velocidad>0)target=Math.min(target,Math.sqrt((next.velocidad/3.6)**2+2*this.brake*d));
+    }
+    // Fit the timetable where possible. Allow for acceleration to cruise
+    // and braking to rest without ever exceeding the applicable limit.
+    const time=(number(this.nextStop?.arrival,0)-this.absolute)*60;
+    const initial=this.v||0;
+    if(time>4&&remain>5&&!this.manualSpeed){
+      let aim=remain/time;
+      for(let j=0;j<4;j++){
+        const change=aim-initial;
+        const penalty=aim*aim/(2*this.brake)+Math.sign(change)*change*change/(2*(change<0?this.brake:this.accel));
+        aim=limit((remain+penalty)/time,Math.min(target,.9),target);
+      }
+      target=aim;
+    }
+    return target;
   }
   seek(pk,initial=false){
     const {calls,end}=this.axis;
@@ -220,6 +267,7 @@ export class TravelClock{
     this.stop=nearby&&Math.abs(nearby.s-this.s)<.05?nearby:null;
     this.arrived=this.s>=end-.02;
     this.dwell=0;
+    this.v=0;
     this.v=this.stop||this.s<.05||this.arrived?0:this.target();
     if(this.stop&&!this.arrived){
       const {arrival,dep}=this.stop;
@@ -265,8 +313,8 @@ export class TravelClock{
         if(boundary>=this.axis.end-.02){
           this.arrived=true;this.playing=false;
         }else if(next){
-          const dwell=(number(next.dep,0)-number(next.arrival,0))*60;
-          this.dwell=limit(dwell>0?dwell:35,5,1800);
+          const dwell=(number(next.dep,0)-this.absolute)*60;
+          this.dwell=limit(dwell>0?dwell:35,8,1800);
         }
       }
     }

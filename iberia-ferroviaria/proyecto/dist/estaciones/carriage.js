@@ -5,6 +5,50 @@ import {pose} from './controls.js';
 
 const known=new WeakMap(),empty=[];
 const valid=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
+function interiorPositions(raw){
+  const seats=Array.isArray(raw.asientos);
+  const points=seats?raw.asientos:raw.ruta;
+  if(!Array.isArray(points)||points.length<2)return null;
+  const positions=[],coaches=[];
+  let distance=0;
+  for(const p of points){
+    if(!valid(p.ojo)||!valid(p.mira))continue;
+    if(positions.length){
+      const prev=positions.at(-1).eye;
+      const span=seats?1:Math.hypot(...p.ojo.map((v,i)=>v-prev[i]));
+      if(span<.001)continue;
+      distance+=span;
+    }
+    if(seats&&p.coche!=null){
+      const name=['Coche '+p.coche,p.piso].filter(Boolean).join(' · ');
+      if(name!==coaches.at(-1)?.name)coaches.push({name,first:distance});
+      coaches.at(-1).last=distance;
+    }
+    positions.push({eye:p.ojo,target:p.mira,name:p.nombre||'',distance,coach:coaches.length-1,car:p.coche});
+  }
+  if(!distance)return null;
+  const start=positions[(seats?raw.indiceAsiento:raw.indiceRuta)||0]?.distance||0;
+  return {seats,positions,coaches,start,max:distance};
+}
+
+export function interiorAt(view,meter){
+  const road=view?.positions;
+  if(!road)return null;
+  const {seats,positions,start,max}=road;
+  const pos=clamp(Number.isFinite(meter)?meter:start,0,max);
+  if(seats){
+    const index=Math.round(pos),entry=positions[index];
+    return {...entry,value:index,max,seats,coaches:road.coaches};
+  }
+  const next=positions.findIndex(p=>p.distance>=pos);
+  const b=positions[next<0?positions.length-1:next];
+  const a=positions[Math.max(0,next-1)];
+  const t=(pos-a.distance)/Math.max(.0001,b.distance-a.distance);
+  const point=key=>a[key].map((x,i)=>x+t*(b[key][i]-x));
+  const name='Pasillo · '+pos.toFixed(1).replace('.',',')+' de '+max.toFixed(1).replace('.',',')+' m';
+  return {name,eye:point('eye'),target:point('target'),value:pos,max,seats};
+}
+
 export function trainViews(train){
   if(!train?.userData?.vistasInteriores)return empty;
   if(known.has(train))return known.get(train);
@@ -16,7 +60,8 @@ export function trainViews(train){
     const q=raw.viaje;
     const travel=valid(q?.ojo)&&valid(q?.mira)?{id,name,eye:q.ojo,target:q.mira,
       fov:clamp(Number(q.fov)||Number(raw.fov)||68,28,106)}:null;
-    views.push({id,name,eye:raw.ojo,target:raw.mira,fov:clamp(Number(raw.fov)||68,28,106),travel});
+    views.push({id,name,eye:raw.ojo,target:raw.mira,fov:clamp(Number(raw.fov)||68,28,106),
+      travel,positions:interiorPositions(raw)});
   }
   known.set(train,views);
   return views;

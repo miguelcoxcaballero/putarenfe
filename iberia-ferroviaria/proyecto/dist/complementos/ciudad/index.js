@@ -97,7 +97,7 @@ function zonaEstacion(layout){
   };
 }
 
-function extruir(datos,layout,look,y){
+function extruir(datos,layout,look,y,excluir){
   const posiciones=[],normales=[],tintas=[],caras=[],dentro=zonaEstacion(layout);
   const techo=new T.Color(0xe4e3d9),muro=new T.Color(0xc0c7ca),hito=new T.Color(0xdedbc9);
   const {x:ox,z:oz}=layout.bounds,radio=look.software?438:790;
@@ -115,6 +115,7 @@ function extruir(datos,layout,look,y){
     x/=contorno.length;z/=contorno.length;
     const distancia=Math.hypot(x-ox,z-oz);
     if(distancia>radio||dentro(x,z))continue;
+    if(excluir?.(x,z,contorno))continue;
     if(!datos.cab&&contorno.some(p=>dentro(p.x,p.y)))continue;
     if(look.software&&distancia>247&&Math.abs(T.ShapeUtils.area(contorno))<19)continue;
     // Triangulate in the same precision used by the GPU. An older ring can
@@ -162,7 +163,7 @@ function extruir(datos,layout,look,y){
   return grupo;
 }
 
-export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal}={}){
+export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excluir}={}){
   const idx=await catalogo(),fila=idx?.estaciones?.[layout.id];
   if(signal?.aborted)return null;
   let datos;
@@ -174,7 +175,7 @@ export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal}={})
   }
   if(signal?.aborted)return null;
   datos??=desdePlanta(layout);
-  const grupo=extruir(datos,layout,look,y);
+  const grupo=extruir(datos,layout,look,y,excluir);
   if(!grupo)return null;
   const fuentes=datos.cab?[...datos.cab.fuentes,'conjunto']:['osm'];
   grupo.userData.fuentes=fuentes.filter(n=>n!=='osm').map(n=>idx?.licencias?.[n]).filter(Boolean)

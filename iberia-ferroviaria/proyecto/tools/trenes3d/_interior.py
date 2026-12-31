@@ -372,6 +372,26 @@ def interior_viajeros(v, z0, z1, suelo=1.25, techo=3.28, ventanas=(1.95, 2.79), 
     return m
 
 
+def paso_sala():
+    """Unión de suelos y herrajes de la mampara del vestíbulo."""
+    m=Malla()
+    m.caja(0,-.021,0,.974,.064,.378,'gris_bogie',bisel=.007)
+    m.caja(0,.011,0,.847,.008,.279,'antideslizante')
+    for lado in (-1,1):
+        m.caja(0,.013,lado*.153,.879,.009,.021,'aluminio')
+        m.caja(lado*.419,.991,0,.022,1.948,.067,'gris_equipo')
+        m.caja(lado*.403,.991,0,.009,1.948,.048,'gris_bogie')
+    m.caja(0,1.993,0,.977,.087,.194,'gris_equipo',bisel=.011)
+    m.caja(0,1.951,0,.842,.011,.061,'gris_bogie')
+    m.caja(0,.074,0,.82,.101,.024,'aislador_gris')
+    # Marcas de contraste en la puerta de vidrio.
+    for y in (.834,1.381):
+        for i in range(-5,6):
+            if i:
+                m.caja(.072*i,y,0,.055,.021,.006,'aislador_gris')
+    return m.marcar(interior=True)
+
+
 def vestibulo(v, z0, z1, suelo, techo=3.25, grosor=.10, barras_=True, luz=True, pared='tapizado:pared', papelera=True, puerta_sala=(1, 1)):
     """Plataforma: suelo, tabiques con puerta de vidrio a la sala, techo con
     foco, pasamanos junto a las puertas y papelera."""
@@ -399,6 +419,10 @@ def vestibulo(v, z0, z1, suelo, techo=3.25, grosor=.10, barras_=True, luz=True, 
             if pu:
                 m.cuadro([(-.42, suelo, z), (.42, suelo, z), (.42, suelo + 1.98, z), (-.42, suelo + 1.98, z)][::-s], 'vidrio_claro', doble=True)
                 m.caja(0, suelo + 1.0, z + s * .02, .035, .5, .03, 'aluminio')
+                if .24<z<v.largo-.24:
+                    if 'paso-sala' not in v.tren.piezas:
+                        v.tren.pieza('paso-sala',paso_sala())
+                    v.poner_pieza('paso-sala',y=suelo,z=z)
         pu = [p for p in v.ficha['puertas'] if z0 <= p['z'] <= z1]
         for p in pu:
             w = p['ancho'] / 2

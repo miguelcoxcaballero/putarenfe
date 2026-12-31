@@ -178,8 +178,11 @@ function clase(){
         E.assign(L.mapa(t.dia,q,false).mul(P.escalas.x).mul(u.kDia)
           .add(L.mapa(t.art,q,false).mul(P.escalas.y).mul(u.kArt)));
       }else{
-        const n=normalViewGeometry.mul(faceDirection).transformDirection(S.cameraWorldMatrix).toConst();
-        E.assign(L.deSondas(positionWorld.add(n.mul(.35)),n));
+        const world=normalViewGeometry.mul(faceDirection).transformDirection(S.cameraWorldMatrix).toConst();
+        const local=this._taller.look?.railLocal;
+        const n=local?world.transformDirection(local):world;
+        const pos=local?local.mul(vec4(positionWorld,1)).xyz:positionWorld;
+        E.assign(L.deSondas(pos.add(n.mul(.35)),n));
       }
       E.addAssign(u.rebote.div(E.mul(1.7).add(1)));
       let pigmento;

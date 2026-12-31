@@ -60,6 +60,7 @@
  "tensiones": [
   "25 kV CA"
  ],
+ "plazas": 419,
  "vehiculos": [
   {
    "id": "cabeza",
@@ -567,8 +568,9 @@
     "alto": 0.195,
     "giro": -19.0
    },
+   "plazas": 53,
    "triangulos": {
-    "cerca": 68494,
+    "cerca": 85778,
     "medio": 3383,
     "lejano": 399
    }
@@ -1043,8 +1045,9 @@
      "fov": 64
     }
    ],
+   "plazas": 66,
    "triangulos": {
-    "cerca": 58899,
+    "cerca": 79631,
     "medio": 2474,
     "lejano": 172
    }
@@ -1519,8 +1522,9 @@
      "fov": 64
     }
    ],
+   "plazas": 66,
    "triangulos": {
-    "cerca": 55188,
+    "cerca": 75920,
     "medio": 2218,
     "lejano": 148
    }
@@ -1996,8 +2000,9 @@
      "fov": 64
     }
    ],
+   "plazas": 0,
    "triangulos": {
-    "cerca": 34504,
+    "cerca": 36248,
     "medio": 2190,
     "lejano": 148
    }
@@ -2473,8 +2478,9 @@
      "fov": 64
     }
    ],
+   "plazas": 49,
    "triangulos": {
-    "cerca": 49032,
+    "cerca": 65448,
     "medio": 2218,
     "lejano": 148
    }

@@ -90,15 +90,17 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
     C0 = dict(paleta(familia, epoca))
     C0.update(ficha.get('colores') or {})
     C0.update((ajustes or {}).get('colores') or {})
-    im = np.empty((atlas.alto, ANCHO, 3), np.float32)
+    # Cada rectángulo se compone en coma flotante y se cuantiza una vez
+    # al colocarlo. Evita tres copias de todo el atlas al guardar la lámina.
+    im = np.empty((atlas.alto*k, ANCHO*k, 3), np.uint8)
     im[:] = rgb(C0['caja'])
-    if k != 1:
-        im = np.repeat(np.repeat(im, k, 0), k, 1)
     s = 2                                            # sobremuestreo: se pinta al doble
 
     def pon(rc, a):
         x, y, w, h = [int(q * k) for q in rc]
-        im[y:y + h, x:x + w] = a
+        bloque = np.asarray(a,dtype=np.float32) + .5
+        np.clip(bloque,0,255,out=bloque)
+        im[y:y + h, x:x + w] = bloque
 
     remolques, capo = 0, None
     for dato in lista:
@@ -136,6 +138,7 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
                 v.a('extra')(L, v, C)
             a = detalles.suciedad_costado(L.matriz(), v, lado, suciedad)
             pon(rc, a)
+            del a, L
         # techo: color liso y, en el morro, el mismo color que el costado
         rc = atlas.rect_techo(v.id)
         T = Techo(v, rc[2] * k, rc[3] * k, s)
@@ -152,6 +155,7 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
         if v.a('extra_techo'):
             v.a('extra_techo')(T, v, C)
         pon(rc, detalles.suciedad_techo(T.matriz(), v, suciedad))
+        del T
         if v.cabina:
             rc = atlas.rect_frente(v.id)
             F = Frente(v, rc[2] * k, rc[3] * k, s)
@@ -165,14 +169,16 @@ def pintar(entrada, familia, epoca='nueva', ajustes=None, k=1, suciedad=.30, det
             if v.a('extra_frente'):
                 v.a('extra_frente')(F, v, C)
             pon(rc, detalles.suciedad_frente(F.matriz(), v, suciedad))
+            del F
+        del base
     for i in range(64):
         n = PALETA[i] if i < len(PALETA) else 'caja'
         x, y, w, h = [int(q * k) for q in atlas.rect_paleta(i)]
         im[y:y + h, x:x + w] = rgb(C0.get(n, C0['caja']))
     if capo is not None:                                             # filas 4 a 7: rótulo del capó, suelto
         x, y, w, h = [int(q * k) for q in atlas.rect_paleta(32)]
-        im[y:y + 256 * k, x:x + 512 * k] = capo
-    return Image.fromarray(np.clip(im + .5, 0, 255).astype(np.uint8), 'RGB')
+        im[y:y + 256 * k, x:x + 512 * k] = np.clip(np.asarray(capo,dtype=np.float32)+.5,0,255)
+    return Image.fromarray(im, 'RGB')
 
 
 def _num(serie):

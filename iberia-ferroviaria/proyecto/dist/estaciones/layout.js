@@ -158,6 +158,11 @@ export function normalise(raw) {
   const roofs = arr(raw.roofs).map(r=>({...rect(r,16,70),h:Math.max(2.4,finite(r.h,7)),style:r.style||raw.style}));
   const features = arr(raw.features).map((f,i)=>({...rect(f,...(sizes[f.kind]||[4,3])),fid:i,
     name:gameName(f.name||featureLabels[f.kind]||'Servicios'),to:f.to==null?null:String(f.to)}));
+  // The opening onto the side platforms at Joaquín Sorolla runs N–S in
+  // plan. Leave a metre of clearance beside each returned wall.
+  if(String(raw.id)==='03216')for(const f of features){
+    if(f.kind==='gate'&&f.x===39&&f.z===-164){f.z=-162.76;f.w=6.48;f.angle=90}
+  }
   // The six high-speed boarding bridges at Chamartín have inclined moving
   // walkways. Keep their two landings in the source plan coordinate system.
   if(String(raw.id)==='17000')for(const f of features){

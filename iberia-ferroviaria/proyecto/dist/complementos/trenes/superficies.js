@@ -32,6 +32,24 @@ function tejer() {
   }
   return mapa(relieve(h,.84),'Sarga de las butacas',1);
 }
+
+// Láminas de acabado interior. Pequeñas inclusiones en la superficie
+// texturada antideslizante y diferente satinado de las partículas.
+function revestir() {
+  const h=new Float32Array(N*N), orm=new Uint8Array(N*N*4);
+  let semilla=814093;
+  const azar=()=>((semilla=Math.imul(1664525,semilla)+1013904223>>>0)/4294967296);
+  for(let y=0,k=0;y<N;y++)for(let x=0;x<N;x++,k++) {
+    const r=azar(), p=azar();
+    const inclusion=p<.048;
+    h[k]=r*.36+(inclusion?p*4:.012);
+    orm[k*4]=Math.floor((inclusion?164:238)+r*16);
+    orm[k*4+1]=Math.floor((inclusion?181:215)+r*39);
+    orm[k*4+2]=0;orm[k*4+3]=255;
+  }
+  return {vinilo:mapa(relieve(h,.7),'Relieve de revestimientos',1),
+          grano:mapa(orm,'Granulado de revestimientos',1)};
+}
 function gotas() {
   const h=new Float32Array(N*N),alpha=new Uint8Array(N*N*4);
   let seed=918273;
@@ -59,7 +77,7 @@ function gotas() {
 let compartidas=null, usos=0;
 function texturas() {
   usos++;
-  return compartidas??={tejido:tejer(),...gotas()};
+  return compartidas??={tejido:tejer(),...gotas(),...revestir()};
 }
 function soltar() {
   if(--usos===0) {
@@ -72,7 +90,7 @@ function soltar() {
 // su propio canal métrico y el vidrio, su canal principal que estaba libre.
 export function coordenadas(b,g,pieza) {
   const cristal=g.clase==='vidrio';
-  const tela=g.clase==='tapizado' && pieza.startsWith('butaca-');
+  const tela=g.clase==='tapizado', butaca=tela&&pieza.startsWith('butaca-');
   if(!cristal&&!tela)return;
   const p=g.pos, uv=new Float32Array(p.length/3*2);
   const frente=cristal ? new Float32Array(uv.length) : null;
@@ -87,9 +105,14 @@ export function coordenadas(b,g,pieza) {
         frente[k]=.5+x/3.2;
         frente[k+1]=(y-1.42)/2.56;
       }
-    } else {
+    } else if (butaca) {
       uv[k]=(x+.298*z)*5;
       uv[k+1]=(y-.794*z)*5;
+    } else {
+      // Repite el patrón cada 56 cm en el plano dominante de cada cara.
+      const vertical=Math.abs(g.nor[j+1])>.68, lado=Math.abs(g.nor[j])>.54;
+      uv[k]=(lado&&!vertical?z:x)/.56;
+      uv[k+1]=(vertical?z:y)/.56;
     }
   }
   b.setAttribute(tela?'uv1':'uv',new T.BufferAttribute(uv,2));
@@ -168,11 +191,32 @@ export function acabados(root,mats,calidad) {
   mats.asiento.name='Tren tapizado de asiento';
   mats.asiento.normalMap=t.tejido;mats.asiento.normalScale.set(.255,.219);
   mats.asiento.roughness=.91;
+  mats.tapizado.normalMap=t.vinilo;mats.tapizado.normalScale.set(.204,.191);
+  mats.tapizado.roughnessMap=t.grano;
+  mats.tapizado.aoMap=t.grano;mats.tapizado.aoMapIntensity=.61;
   mats.vidrio.normalMap=t.normal;
   mats.vidrio.normalScale.set(.002,.002);
-  let intensidad=0, lente, actual=null, agua;
+  let intensidad=0, lente, actual=null, agua, reflejo, noche=false;
+  function ambiente() {
+    if(!reflejo)return;
+    reflejo.material.opacity=(noche?.094:.061)+intensidad*.026;
+    reflejo.material.emissiveIntensity=noche?.088:.012;
+  }
   function colocar(c,matriz,vidrios) {
-    if(!intensidad||c!==actual||!vidrios)return;
+    if(c!==actual||!vidrios)return;
+    // Segunda cara del vidrio laminado. Sólo el coche del observador la
+    // necesita. El sombreado usa las luces y el entorno de la estación.
+    if(!reflejo) {
+      reflejo=new T.Mesh(vidrios,new T.MeshStandardMaterial({color:0x507385,roughness:.083,
+        metalness:.073,emissive:0xd9cca8,emissiveIntensity:0,envMapIntensity:1.75,
+        transparent:true,depthWrite:false,side:T.BackSide}));
+      reflejo.name='Cara interior del cristal';
+      reflejo.matrixAutoUpdate=false;reflejo.renderOrder=2;
+      root.add(reflejo);ambiente();
+    }
+    reflejo.visible=true;reflejo.geometry=vidrios;
+    reflejo.matrix.copy(matriz);reflejo.matrixWorldNeedsUpdate=true;
+    if(!intensidad)return;
     if(!lente) {
       agua=barrido();
       const material=new T.MeshStandardMaterial({color:0xb8ccdf,roughness:.073,map:agua.mapa,
@@ -194,6 +238,7 @@ export function acabados(root,mats,calidad) {
       if(intensidad===objetivo)return false;
       const paso=Math.max(.02,dt*(lluvia?1.82:.43));
       intensidad=lluvia?Math.min(1,intensidad+paso):Math.max(0,intensidad-paso);
+      ambiente();
       mats.vidrio.normalScale.setScalar(.002+intensidad*.29);
       mats.carroceria.clearcoatRoughness=.14-.074*intensidad;
       mats.carroceria.roughness=.31-.082*intensidad;
@@ -207,9 +252,11 @@ export function acabados(root,mats,calidad) {
       if(actual!==c)agua?.reiniciar();
       actual=c;
       if(lente)lente.visible=false;
+      if(reflejo)reflejo.visible=false;
     },
+    noche(si){noche=si;ambiente();},
     colocar(c,matriz,mallas) {
-      if(!intensidad||c!==actual||c.nivel!=='cerca')return;
+      if(c!==actual||c.nivel!=='cerca')return;
       colocar(c,matriz,mallas().find(q=>q.clase==='vidrio')?.geometria);
     },
     limpiar(c,mv,R,g) {
@@ -218,6 +265,7 @@ export function acabados(root,mats,calidad) {
     cerrar(){agua?.cerrar();},
     liberar() {
       if(lente){lente.removeFromParent();lente.material.dispose();}
+      if(reflejo){reflejo.removeFromParent();reflejo.material.dispose();}
       agua?.mapa.dispose();
       soltar();
     }

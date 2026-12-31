@@ -10,7 +10,7 @@ El taller produce mallas físicas de los trenes de Iberia Ferroviaria para los a
 - La 253 eléctrica y la 333.3 diésel arrastran plataformas portacontenedores. Cada plataforma admite hasta tres TEU. El reparto de cajas de veinte y cuarenta pies se calcula al colocar la carga. Los pilotos traseros están en el último vagón.
 - La pintura cambia el 1 de enero de 2027 para los productos del operador ficticio **ten fe**. Los colores de sus servicios se inspiran en [la presentación pública de las nuevas libreas](https://trenes.renfe.com/). Los detalles, la marca propia, la adaptación de la imagen a las dos locomotoras de carga y las configuraciones que aún no tienen equivalente comercial pertenecen al juego. Iryo y OUIGO conservan su propia identidad.
 - El inventario separa las cotas nominales con fuente de las medidas estimadas. Las fotos y perfiles públicos ayudan a aproximar la forma de cada familia. Las alturas de ciertos equipos, el interior, el reparto de puertas y asientos, las botoneras y las cabinas son interpretaciones. El AV 2030 es un concepto. La 452 se ha representado según anuncios públicos y estimaciones. En la 3600 también se estima la longitud.
-- Los instrumentos muestran velocidad, reloj, línea, destino y puertas de la partida. No implementan señalización, autorizaciones de marcha ni sistemas de seguridad de conducción. La adaptación gráfica de las ruedas al carril no certifica que un servicio pueda usar ese tramo.
+- Los instrumentos muestran velocidad, reloj y datos de la partida. Las series clásicas tienen una esfera analógica y las locomotoras de carga, un resumen de TEU por vagón. Donde hay sitio junto a las puertas, se colocan carteles de juego con número de coche y destino. No implementan señalización, autorizaciones de marcha ni sistemas de seguridad de conducción. La adaptación gráfica de las ruedas al carril no certifica que un servicio pueda usar ese tramo.
 
 ## Generar y comprobar
 
@@ -35,7 +35,7 @@ python medidas.py --escribir
 python medidas.py --comprobar
 ```
 
-Para cambiar únicamente el diseño de las butacas usa un directorio de trabajo vacío y `python retapizar.py todos --carpeta /tmp/tapizados`. El proceso comprueba que los grupos que no son butacas conservan el mismo contenido binario. El índice de este lote incluye sólo viajeros. Se valida e instala como el anterior.
+Para actualizar el diseño de las butacas usa un directorio de trabajo vacío y `python retapizar.py todos --carpeta /tmp/tapizados`. También añade los umbrales de las puertas acristaladas que faltan en versiones anteriores. El proceso comprueba que los grupos sin cambios conservan el mismo contenido binario. El índice de este lote incluye sólo viajeros. Se valida e instala como el anterior.
 
 ## Escena editable en Blender
 
@@ -71,10 +71,10 @@ El origen está sobre el carril en el extremo delantero. La composición crece h
 
 | Método de `userData` | Uso |
 | --- | --- |
-| `tick(dt, estado)` | Anima ruedas, suspensión, rotor, iluminación y limpiaparabrisas. `distancia` es el incremento firmado del fotograma. `minuto` es la hora en minutos desde medianoche. Admite `lluvia`, `camara` y `trazado`. |
+| `tick(dt, estado)` | Anima ruedas, suspensión, rotor, iluminación y limpiaparabrisas. `distancia` es el incremento firmado del fotograma. `minuto` es la hora en minutos desde medianoche. Admite `lluvia`, `camara`, `trazado`, `proxima` y `llegada` (minutos desde el comienzo del día de salida o `null` en parada). |
 | `puertas(lado, f)` | Lado `derecho` (+X), `izquierdo` o `ambos`. La apertura 0…1 incluye las hojas y los estribos según cada caja. |
-| `posicionesPuertas(lado)`, `posicionesPantos()` | Centros medidos desde el morro. Los pantógrafos indican además si están seleccionados para la tensión actual. |
-| `cambiarVia({ancho,tension})` | Anchos 1000, 1435 y 1668 mm. Tensión en voltios, 0 para un tramo sin hilo. Mantiene cada dato omitido. Devuelve si hubo cambios. |
+| `posicionesPuertas(lado)`, `posicionesPantos()` | Centros medidos desde el morro. Las puertas ofrecen `coche`, una vista `acceso` y, si existe, la vista `salon` próxima. Los pantógrafos indican selección para la tensión actual y elevación física. |
+| `cambiarVia({ancho,tension,animar})` | Anchos 1000, 1435 y 1668 mm. Tensión en voltios, 0 para un tramo sin hilo. Mantiene cada dato eléctrico o de vía omitido. Con `animar:true` recoge el captador anterior antes de levantar el nuevo. Devuelve si hubo cambios. |
 | `pantografo(f)`, `limpiar(f)` | Control manual de la elevación y del limpiaparabrisas, de 0 a 1. |
 | `rotular(linea,destino)` | Actualiza el letrero exterior, el pupitre y la información al viajero. |
 | `ocupacion(f)`, `viajerosListos()` | Fracción de plazas ocupadas y promesa de carga de las figuras al aproximarse. |
@@ -84,6 +84,8 @@ El origen está sobre el carril en el extremo delantero. La composición crece h
 | `dispose()` | Libera materiales, instancias, texturas, viajeros y recursos de uso exclusivo. |
 
 El trazado puede pasarse a `tick` como función de una distancia longitudinal local `z`. Debe devolver `{x,y,z,giro,pendiente}` con posición del eje y giros Y y X en radianes. Cada caja se orienta sobre la cuerda entre apoyos. Los ejes de rodadura se ajustan a la tangente local. Para recuperar la recta usa `trazado: null`.
+
+Las vistas de salón incluyen `ruta` e `indiceRuta` cuando el modelo ofrece espacio para caminar. Cada punto lleva `ojo` y `mira`. Se puede interpolar entre puntos consecutivos. El cálculo comprueba el piso, los mamparos y el espacio disponible entre las butacas. En las vistas de ventanilla, `asientos` e `indiceAsiento` permiten elegir otras posiciones con línea de visión a través del cristal. La numeración de ventanas indica el orden dentro de cada piso y costado. Proyecta el encuadre elegido con `proyectarVista` después de interpolar.
 
 ## Pruebas de regresión
 
@@ -96,4 +98,6 @@ node banco.mjs s253 --producto=Mercancías --carga=.4 --vistas=34,plataforma,com
 python medidas.py --comprobar
 ```
 
-El banco comprueba posiciones y triángulos, ruedas, cambio de vía, recogida del pantógrafo, apertura por costado, cámaras, libreas, recorrido en curva, aforos y carga. La vista web usa tres niveles de detalle. En calidad alta se añaden la ondulación del barniz, el tejido de los asientos, el relieve de gotas y la huella de las escobillas.
+El banco comprueba posiciones y triángulos, ruedas, cambio de vía, recogida del pantógrafo, apertura por costado, cámaras, libreas, recorrido en curva, aforos y carga. La vista web usa tres niveles de detalle. En calidad alta se añaden la ondulación del barniz, el tejido de los asientos, la textura de los revestimientos, el relieve de gotas y la huella de las escobillas.
+
+El visor reconstruye las mallas grandes en un único Web Worker y transfiere los bloques de vértices sin copiarlos. Conserva una ruta de lectura en el hilo principal si el navegador restringe los procesos de fondo. Al salir de una serie, libera su geometría de GPU y las láminas sin uso. Conserva hasta 28 MiB de atributos e índices de mallas inactivas para volver a abrirlas. Los objetos que siguen en escena y los recursos solicitados con `precargar` permanecen disponibles.

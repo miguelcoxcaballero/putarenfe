@@ -269,7 +269,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       for(const h of level.halls)hall(g,h,effective);
       publicRooms(g,level,effective,selected);
       infrastructure(g,level,effective);
-      for(const f of level.features)service(g,f,effective);
+      for(const f of level.features)service(g,f.anchor?{...f,...f.anchor}:f,effective);
       for(const item of staged)if(item.level===level.id&&item.inScene)vehicle(g,item,effective);
       if(selected?.w&&!selected.points)drawOn(g,selected,(w,d)=>rect(g,0,0,w+1.71,d+1.71,.51,null,'#ff6947',3/s));
     }
@@ -299,7 +299,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
         if(s<1.53&&f!==selected&&['wc','retail','lift','stairs','escalator','gate','taxi'].includes(f.kind))continue;
         const title=s>3.1||selected===f?f.name:featureLabels[f.kind]||f.name;
         if(s<4.2&&f!==selected&&written.has(title))continue;
-        if(label(f.x,f.z,title,{fg:f.kind==='check'?'#9b321f':green,size:f===selected?13:11.2},
+        if(label(f.anchor?.x??f.x,f.anchor?.z??f.z,title,{fg:f.kind==='check'?'#9b321f':green,size:f===selected?13:11.2},
            {feature:f,kind:'feature'}))written.add(title);
       }
       for(const r of level.rooms){
@@ -413,7 +413,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     framed=null;
     const hit=labels.find(l=>Math.abs(p.x-l.x)<l.w*.5+2&&Math.abs(p.y-l.y)<l.h*.5+2);
     const q=world(p.x,p.y),r=clamp(3/s,.2,2);
-    const feature=level.features.find(f=>contains(f,q.x,q.z,r));
+    const feature=level.features.find(f=>contains(f.anchor?{...f,...f.anchor}:f,q.x,q.z,r));
     const train=staged.find(i=>i.inScene&&i.level===level.id&&Math.abs(q.x-i.x)<1.675+r&&q.z>i.z&&q.z<i.z+i.stock.length);
     const room=roomAt(level,q.x,q.z)||level.halls.find(h=>contains(h,q.x,q.z));
     const detail=hit?.data||(feature?{feature,kind:'feature'}:train?{train,kind:'train'}:room?{room,kind:'hall'}:null);

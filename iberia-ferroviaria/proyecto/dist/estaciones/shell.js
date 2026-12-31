@@ -160,6 +160,16 @@ export function createShell(root,route,studio,signal){
             </div>
           </section>
         </div>`:''}
+        <section id="aboard" class="aboard panel" aria-label="Puesto a bordo" hidden>
+          ${small('aboard-prev','Retroceder','previous')}
+          <div class="aboard-controls">
+            <label class="aboard-title"><span id="aboard-name"></span>
+              <select id="aboard-car" aria-label="Elegir coche y planta" hidden></select>${icon('down')}
+            </label>
+            <input id="aboard-seek" type="range" min="0" max="1" value="0" step=".01" aria-label="Posición en el coche">
+          </div>
+          ${small('aboard-next','Avanzar','next')}
+        </section>
         <div id="walkpad" class="walkpad panel" aria-label="Caminar" hidden>
           ${btn('step','Avanzar','up','','step north','data-key="KeyW"')}
           ${btn('step','Izquierda','up','','step west','data-key="KeyA"')}
@@ -175,6 +185,7 @@ export function createShell(root,route,studio,signal){
         <div class="carriage panel" id="carriage" role="group" aria-label="Vistas a bordo del tren" hidden>
           ${btn('car-cab','Ver la cabina del tren','cab','Cabina')}
           ${btn('car-room','Ver los espacios de viajeros','seat','Salón')}
+          ${btn('car-window','Mirar por la ventanilla','landscape','Ventanilla')}
           ${btn('car-platform','Volver al andén','platforms','Andén')}
         </div>
         <section class="replay panel" id="playback" aria-label="Reproducción de la circulación" hidden>
@@ -200,7 +211,7 @@ export function createShell(root,route,studio,signal){
           <button type="button" class="source" data-action="sources" aria-label="Fuentes y fidelidad del modelo">
             ${dot}<b id="engine">3D</b><span id="tier"></span>${icon('info',13)}
           </button>
-          ${studio?'':`<a href="${credit}" target="_blank" rel="noopener noreferrer" class="credit">© OpenStreetMap contributors</a>`}
+          <a href="${credit}" target="_blank" rel="noopener noreferrer" class="credit" ${studio?'hidden':''}>© OpenStreetMap contributors</a>
         </div>
         <aside id="drawer" class="drawer panel" role="dialog" hidden></aside>
         <button type="button" class="restore icon-btn panel" data-action="clean" aria-label="Mostrar controles" title="Mostrar controles · H" hidden>
@@ -240,7 +251,7 @@ export function createShell(root,route,studio,signal){
   const transport=(command,params={})=>route('playback',{command,...params});
   let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
-  let tripKey='',routeKey='',lastRoute=null;
+  let tripKey='',routeKey='',lastRoute=null,aboardKey='',choices=null;
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
   let light='auto',showCity=false,clean=false,isMapped=true,walkFrame=null,connection=null,replayState=null;
   let arrivals=false;
@@ -347,7 +358,7 @@ export function createShell(root,route,studio,signal){
   }
   function populate(data,other,config,departures){
     layout=data;siblings=other;options=config;rows=departures;
-    showCity=!!options.showCity;light=studio?'day':options.lighting||'auto';
+    showCity=!!options.showCity;light=options.lighting||(studio&&!options.recorrido?'day':'auto');
     $('[data-action="quick-plan"]').hidden=config.engine==='canvas2d';
     title();time();tabs();floors();
   }
@@ -442,7 +453,7 @@ export function createShell(root,route,studio,signal){
     const pk=clock.pk.toFixed(2);
     const velocity=Math.round(clock.velocity);
     const key=[pk,time,velocity,clock.speed,clock.limit,trip.terrain,clock.rate,clock.arrived,
-      stop?.s,next?.s,clock.playing].join('|');
+      stop?.s,next?.s,clock.playing,trip.station?.layout?.id].join('|');
     if(key===routeKey)return;
     routeKey=key;
     const label=clock.arrived?'Llegada':stop?'Parada':'Próxima parada';
@@ -455,7 +466,8 @@ export function createShell(root,route,studio,signal){
       dist>=1?dist.toFixed(1).replace('.',',')+' km':Math.round(dist*1000)+' m';
     el('line-pk').textContent='PK '+pk.replace('.',',')+' / '+clock.km.toFixed(1).replace('.',',')+' km';
     const section=trip.section,location=trip.coords;
-    const piece=trip.terrain===1?'Túnel':trip.terrain===2?'Viaducto':
+    const piece=stop&&trip.station?.stop===stop?'Vía '+trip.station.track.n:
+      trip.terrain===1?'Túnel':trip.terrain===2?'Viaducto':
       section.vias>1?'Vía doble':'Vía única';
     const elevation=location&&Number.isFinite(location.altitude)?Math.round(location.altitude)+' m':'';
     el('line-structure').textContent=piece+' · '+elevation;
@@ -479,6 +491,8 @@ export function createShell(root,route,studio,signal){
     const key=[isPlan,!!train,active,trip?.playing,trip?.speed,windowView,trip?.clock?.arrived].join('|');
     if(tripKey===key)return;
     tripKey=key;
+    view.classList.toggle('travelling',active&&!isPlan);
+    $('.credit').hidden=!active||!trip?.clock||isPlan;
     const bar=el('journey');
     bar.hidden=isPlan||!train;
     el('floors').hidden=isPlan||active;
@@ -499,7 +513,31 @@ export function createShell(root,route,studio,signal){
       speed.title=speed.ariaLabel='Cambiar velocidad · '+trip.speed+' km/h';
     }
   }
+  function showAboard(p){
+    const node=el('aboard'),hidden=!p||isPlan;
+    if(node.hidden!==hidden)node.hidden=hidden;
+    const key=p?[p.name,p.seats,p.value,p.max].join('|'):'';
+    if(hidden||key===aboardKey&&choices===p.coaches)return;
+    aboardKey=key;
+    const slider=el('aboard-seek');
+    slider.step=p.seats?'1':'.01';slider.max=String(p.max);slider.value=String(p.value);
+    el('aboard-name').textContent=p.name;
+    const cars=el('aboard-car');
+    if(choices!==p.coaches){
+      choices=p.coaches;
+      cars.hidden=!(choices?.length>1);
+      cars.replaceChildren(...(choices||[]).map((v,i)=>new window.Option(v.name,String(i))));
+    }
+    if(!cars.hidden)cars.value=String(p.coach);
+    slider.setAttribute('aria-valuetext',p.name);
+    node.title=p.seats?'Elige coche y mueve el deslizador para cambiar de butaca':'Camina por el pasillo con W y S o la rueda. Mayús y rueda para acercar la vista.';
+    const prev=$('[data-action="aboard-prev"]'),next=$('[data-action="aboard-next"]');
+    prev.ariaLabel=prev.title=p.seats?'Butaca anterior':'Retroceder un metro';
+    next.ariaLabel=next.title=p.seats?'Siguiente butaca':'Avanzar un metro';
+    prev.disabled=p.value<=0;next.disabled=p.value>=p.max;
+  }
   function frame(data){
+    showAboard(!replayState&&data.status?.aboard);
     if(studio){
       showTrip();
       const controls=api?.model?.controls;
@@ -527,18 +565,30 @@ export function createShell(root,route,studio,signal){
     if(choices){
       const current=active.inside,cab=$('[data-action="car-cab"]'),room=$('[data-action="car-room"]');
       const onCab=current?.id?.startsWith('cabina');
+      const onWindow=current?.id?.startsWith('ventanilla');
       cab.hidden=!available.some(v=>v.id.startsWith('cabina'));
-      room.hidden=!available.some(v=>!v.id.startsWith('cabina'));
+      const windows=available.filter(v=>v.id.startsWith('ventanilla'));
+      const view=$('[data-action="car-window"]');
+      view.hidden=!windows.length;
+      if(windows.length){
+        const next=windows[(windows.indexOf(current)+1)%windows.length];
+        if(view.dataset.id!==next.id){
+          view.dataset.id=next.id;
+          view.title=view.ariaLabel='Ver '+next.name;
+        }
+      }
+      if(view.ariaPressed!==String(!!onWindow))view.ariaPressed=String(!!onWindow);
       const platform=$('[data-action="car-platform"]');
       platform.hidden=!current;
       if(cab.ariaPressed!==String(!!onCab))cab.ariaPressed=String(!!onCab);
-      if(room.ariaPressed!==String(!!current&&!onCab))room.ariaPressed=String(!!current&&!onCab);
-      const inside=available.filter(v=>!v.id.startsWith('cabina'));
+      if(room.ariaPressed!==String(!!current&&!onCab&&!onWindow))room.ariaPressed=String(!!current&&!onCab&&!onWindow);
+      const inside=available.filter(v=>!v.id.startsWith('cabina')&&!v.id.startsWith('ventanilla'));
+      room.hidden=!inside.length;
       const next=inside[(inside.indexOf(current)+1)%inside.length];
       if(next&&room.dataset.id!==next.id){
         room.dataset.id=next.id;
         room.title=room.ariaLabel='Ver '+next.name;
-        room.querySelector('span').textContent=current&&inside.length>1?'Siguiente':'Salón';
+        room.querySelector('span').textContent=next.id==='salon'?'Salón':current&&inside.length>1?'Siguiente':next.name;
       }
     }
     if(replayState&&!isPlan){
@@ -566,9 +616,9 @@ export function createShell(root,route,studio,signal){
     if(link!==connection){
       connection=link;transfer.hidden=!link;
       if(link){
-        const label=(link.up?'Subir a ':'Bajar a ')+link.dest;
-        const via=featureLabels[link.feature.kind]||'Enlace';
-        transfer.innerHTML=icon(link.up?'up':'down',17)+
+        const label=link.board?'Subir al tren':(link.riding?'Ascensor a ':link.up?'Subir a ':'Bajar a ')+link.dest;
+        const via=link.board?link.dest+' · '+link.name:link.riding?'Omitir trayecto':featureLabels[link.feature.kind]||'Enlace';
+        transfer.innerHTML=icon(link.board?'train':link.up?'up':'down',17)+
           `<span><strong>${esc(label)}</strong><small>${esc(via)}</small></span><kbd>↵</kbd>`;
         transfer.title=transfer.ariaLabel=label+' · '+link.name+' · '+via;
       }
@@ -726,6 +776,15 @@ export function createShell(root,route,studio,signal){
       const capacity=freight?.capacidad??((n-1)*3);
       const current=freight?.usados??options.teu??Math.round(capacity*(options.occupancy??1));
       const tonnage=Number.isFinite(options.tonnes)&&(!freight||options.teu===current)?' · '+format(options.tonnes)+' t':'';
+      const local=model?.journey?.station;
+      const town=local?.model?.city?.userData;
+      const credits=(town?.fuentes||[]).filter(f=>/^https?:\/\//.test(f.url||''));
+      const backdrop=local?`<h4>${uiText(local.layout.name)} · Vía ${esc(local.track.n)}</h4>
+        <p>La posición de la vía y los andenes procede del mismo plano que la visita a la estación.
+        Las calles se dibujan según OpenStreetMap.${town?.procedencia==='volumen'?
+          ' El relieve urbano combina cotas de edificios y estimaciones.':town?' La altura de las manzanas es simbólica.':''}</p>
+        <div class="references">${credits.map(f=>`<a href="${safeLink(f.url)}" target="_blank" rel="noopener noreferrer">
+          <strong>${uiText(f.title)} ${icon('out',13)}</strong><small>${uiText(f.scope)}</small></a>`).join('')}</div>`:'';
       const trip=v.freight?(n-1)+' plataformas · '+current+' de '+capacity+' TEU'+tonnage:
         [riders,occupancy!==null?occupancy+' % de ocupación':''].filter(Boolean).join(' · ');
       return header(modelLabel(v.model),'Ficha de material')+
@@ -734,9 +793,9 @@ export function createShell(root,route,studio,signal){
         ${trip?'<p>'+trip+'</p>':''}
         ${v.freight?'<p>Un TEU equivale a un contenedor de 20 pies. Cada plataforma admite tres. El cambio de carga en esta vista no altera el servicio.</p>':''}
         ${model?.journey?.active?model.journey.clock?
-          '<h3>Viaje simulado · '+format(model.journey.km)+' km</h3><p>El itinerario, las paradas y las estructuras siguen la red del juego. La vegetación, el relieve cercano, las bocas de túnel y los andenes del trayecto son recreaciones. La velocidad y el reloj de esta visita no modifican la partida.</p>'+
+          '<h3>Viaje simulado · '+format(model.journey.km)+' km</h3><p>El itinerario, las paradas y las estructuras siguen la red del juego. Los edificios de estación se incorporan al acercarse a una vía compatible. En los demás casos se representa un andén de referencia. El relieve, la vegetación y las bocas de túnel son recreaciones. La vía elegida, la velocidad y el reloj de esta visita no modifican la partida.</p>'+
           '<p>La gráfica muestra el perfil de elevación. El naranja indica túnel y el azul viaducto. Los trazos blancos señalan las paradas.</p>'+
-          '<p><a href="'+credit+'" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>':
+          backdrop+'<p><a href="'+credit+'" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>':
           '<p>'+esc(model.journey.profile.name)+' · Paisaje de muestra adaptado al clima regional. El relieve, la vía y los hitos no reproducen un trayecto topográfico.</p>':''}
         <div class="facts"><div><strong>${n}</strong><span>Vehículos</span></div>
         <div><strong>${format(len)} m</strong><span>Longitud</span></div>
@@ -863,12 +922,12 @@ export function createShell(root,route,studio,signal){
     (isPlan?planCanvas:canvas).focus({preventScroll:true});
   }
   function illumination(){
-    const modes=studio?[['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']]:
-      [['auto','clock','Hora de la partida'],['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']];
+    const modes=[['day','daylight','Luz de día'],['sunset','sunset','Atardecer'],['night','moon','Noche']];
+    if(!studio||options.recorrido)modes.unshift(['auto','clock',studio?'Hora del trayecto':'Hora de la visita']);
     const quality=options.quality||'auto';
     const chosen=api?.detailed?'Alta':'Ligera';
     const settings=[['low','Ligera'],['auto','Auto'],['high','Alta']];
-    const weather=!studio&&Number.isFinite(options.temperature)?
+    const weather=(!studio||options.recorrido)&&Number.isFinite(options.temperature)?
       `<p class="caption">Tiempo simulado · ${esc(options.kind||'')} · ${Math.round(options.temperature)} °C</p>`:'';
     return header('Iluminación','Preferencias de vista')+
       `<div class="drawer-body choices">${weather}${modes.map(([key,symbol,label])=>btn('light',label,symbol,label,'wide',
@@ -962,6 +1021,11 @@ export function createShell(root,route,studio,signal){
       }).catch(()=>note('No se pudo preparar el recorrido.')).finally(()=>{b.disabled=false});
       return;
     }
+    if(a==='aboard-prev'||a==='aboard-next'){
+      const p=api.status?.aboard;
+      if(p)route('aboard',p.value+(a==='aboard-prev'?-1:1));
+      return;
+    }
     if(a.startsWith('journey-')){
       route(a);
       if(signal.aborted)return;
@@ -980,6 +1044,9 @@ export function createShell(root,route,studio,signal){
     }
     if(a==='board'||a.startsWith('car-')){
       const current=api?.status,views=current?.interiors||[];
+      if(a==='car-platform'&&current?.entered){
+        route('disembark');canvas.focus({preventScroll:true});return;
+      }
       const shot=a==='car-cab'?views.find(v=>v.id.startsWith('cabina'))?.id:
         a==='car-platform'||id==='platform'?null:id;
       const key=replayState?.row?.key??current?.train?.row?.key;
@@ -1074,6 +1141,11 @@ export function createShell(root,route,studio,signal){
     if(e.target.id==='find-place')filterPlaces();
     if(e.target===seek)transport('seek',{value:Number(seek.value)/Number(seek.max)});
     if(e.target.id==='line-seek')route('journey-seek',Number(e.target.value));
+    if(e.target.id==='aboard-seek')route('aboard',Number(e.target.value));
+    if(e.target.id==='aboard-car'){
+      const p=api.status.aboard,from=p?.coaches?.[p.coach],to=p?.coaches?.[Number(e.target.value)];
+      if(from&&to)route('aboard',Math.min(to.last,to.first+p.value-from.first));
+    }
   },signal);
   on(root,'click',e=>{
     const b=e.target.closest?.('[data-action]');
@@ -1113,6 +1185,8 @@ export function createShell(root,route,studio,signal){
       return;
     }
     if(!loaded||openPanel)return;
+    if(root.activeElement===el('aboard-car')||
+      root.activeElement===el('aboard-seek')&&/^Arrow|^(End|Home|PageUp|PageDown)$/.test(e.code))return;
     if(studio&&api?.model?.journey?.active&&!isPlan){
       const slider=root.activeElement===el('line-seek');
       if(slider&&/^Arrow|^(End|Home|PageUp|PageDown)$/.test(e.code))return;

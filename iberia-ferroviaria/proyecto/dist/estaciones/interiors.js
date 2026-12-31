@@ -263,7 +263,7 @@ function escalator(b,r,layout){
 
 function elevator(b,r,layout){
   const delta=(layout.byId.get(r.to)?.y??r.y)-r.y;
-  if(Math.abs(delta)>1.3&&b.place?.('ascensor',0,Math.min(0,delta),0,pi,{
+  if(Math.abs(delta)>1.3&&b.place?.('ascensor',0,Math.min(0,delta),0,r.liftExit===1?0:pi,{
     alto:Math.abs(delta),ancho:Math.max(1.41,r.w-.16),fondo:Math.max(1.41,r.d-.16)
   })){
     b.contact(0,.004,0,r.w*1.412,r.d*1.412,.72);return;

@@ -96,16 +96,28 @@ function buildSky(){
 }
 
 function solar(layout,minute,date,preset){
-  const shift=String(date||'').slice(5,7);
-  const month=Number(shift)||5;
-  const summer=month>3&&month<11;
-  const offset=(summer?2:1)*60-(layout.lon||-3.68)*4;
-  const hour=preset==='day'?13:preset==='night'?23:preset==='sunset'?18.54:(minute-offset)/60;
-  const declination=rad(23.44)*Math.sin(Math.PI*2*(month-3.08)/12);
+  // Solar position on the Iberian peninsula. The simulation uses civil
+  // minutes, including the last-Sunday changes of time in Spain. Seasonal
+  // declination and equation of time use NOAA's fractional-year series.
+  const [year,month,day]=String(date||'2026-06-21').slice(0,10).split('-').map(Number);
+  const midnight=Date.UTC(year,month-1,day),start=Date.UTC(year,0,1);
+  const now=midnight+(minute||0)*60000;
+  const lastSunday=(month,h)=>{
+    const last=Date.UTC(year,month,0,h);
+    return last-new Date(last).getUTCDay()*86400000;
+  };
+  const summer=now>=lastSunday(3,2)&&now<lastSunday(10,3);
+  const gamma=2*pi*(now-start-43200000)/(Date.UTC(year+1,0,1)-start);
+  const c=Math.cos(gamma),s=Math.sin(gamma),c2=Math.cos(gamma*2),s2=Math.sin(gamma*2);
+  const eq=229.18*(.000075+.001868*c-.032077*s-.014615*c2-.040849*s2);
+  const lon=Number.isFinite(layout.lon)?layout.lon:-3.68;
+  const hour=preset==='day'?13:preset==='night'?23:(minute+4*lon+eq)/60-(summer?2:1);
+  const declination=.006918-.399912*c+.070257*s-.006758*c2+.000907*s2
+    -.002697*Math.cos(3*gamma)+.00148*Math.sin(3*gamma);
   const latitude=rad(layout.lat||40);
-  const angle=rad(15*(hour-12));
-  const sin=Math.sin(latitude)*Math.sin(declination)+Math.cos(latitude)*Math.cos(declination)*Math.cos(angle);
-  const elevation=preset==='day'?.847:preset==='sunset'?.171:Math.asin(sin);
+  const base=Math.sin(latitude)*Math.sin(declination),scale=Math.cos(latitude)*Math.cos(declination);
+  const angle=preset==='sunset'?Math.acos(clamp((Math.sin(.171)-base)/scale,-1,1)):rad(15*(hour-12));
+  const elevation=preset==='day'?.847:Math.asin(clamp(base+scale*Math.cos(angle),-1,1));
   const daylight=clamp((elevation+.22)/.309,0,1);
   const gold=clamp(1-Math.abs(elevation-.08)/.37,0,1);
   const azimuth=pi+Math.atan2(Math.sin(angle),
@@ -247,7 +259,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   const aborter=new AbortController();
   let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull,building,props,pipeline;
   let raf=0,timer=0,dirty=true,busy=false,lastTime=0,lastDraw=0,lastCost=0;
-  let preset=studio?'day':options.lighting||'auto',settings={...options};
+  let preset=options.lighting||(studio&&!options.recorrido?'day':'auto'),settings={...options};
   let detailScale=1,liveScale=0,moved=false,activeSeconds=6;
   let moveVersion=0,paintedMove=0;
   let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
@@ -262,7 +274,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       travelLight={minute:trip.minute,date:trip.date,yaw:trip.heading};
       const location={...trip.coords,bearing:trip.heading*180/pi+180};
       light.day({...settings,minute:trip.minute,date:trip.date},preset,true,location);
-    }else light.day(settings,preset,!!trip?.active);
+    }else light.day(settings,studio&&preset==='auto'?'day':preset,!!trip?.active);
     if(building?.baked&&software)light.sun.intensity*=.29+.48*light.data.daylight;
     if(pipeline)pipeline.dia({...light.data,night:light.data.daylight<.3});
   }
@@ -367,7 +379,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       const travel=!!model.journey?.active&&model.journey.playing;
       const animate=travel||!reduced()&&settings.animate!==false;
       const changedRig=rig.tick(dt,now);
-      const changed=nav.follow?.()||changedRig||animate&&nav.ride?.(dt);
+      const changed=nav.follow?.()||changedRig||(animate||nav.lift)&&nav.ride?.(dt);
       // On software drivers a frame can run longer than the idle debounce.
       // Keep presenting lightweight geometry while fresh gestures are queued
       // and only restore full quality after the last input reached the screen.
@@ -390,6 +402,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
         nav.followTrajectory();
         const trip=model.journey;
+        if(trip?.active)trip.eye(camera,rig.pose.range,model.train,model.aperture);
         if(trip?.active&&trip.clock&&(Math.abs(trip.minute-travelLight.minute)>2||
           trip.date!==travelLight.date||Math.abs(trip.heading-travelLight.yaw)>.108))applyLight();
       }
@@ -461,7 +474,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function visibility(on){
     active=Boolean(on);
-    rig.active=active;
+    rig.active=active&&!nav?.lift;
     if(!active){
       rig.release();cancelAnimationFrame(raf);clearTimeout(timer);raf=timer=0;
     }else{lastTime=0;resize();invalidate()}
@@ -498,6 +511,12 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(active)invalidate();
   }
   function command(name,arg){
+    if(name==='disembark')return nav.disembark?.()||false;
+    if(name==='aboard'){
+      const moved=nav.along(arg,true);
+      if(moved){pipeline?.cambia();invalidate()}
+      return moved;
+    }
     if(studio&&name==='journey'){
       const enable=!model.journey?.active;
       return model.setJourney(enable).then(changed=>{
@@ -579,9 +598,11 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?light.sun:null,hdr:!!pipeline});
     const lights=detailed&&!pipeline?look.environment(scene):null;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
+      aisle:distance=>nav.aboard&&!nav.aboard.seats&&nav.along(distance),
       onPick:(x,y,twice)=>nav.pick(x,y,twice),
       walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
     nav=studio?new StudioNavigation(layout,model,rig,handlers):new Navigation(layout,model,rig,handlers);
+    if(!studio)nav.canAnimateLift=()=>!reduced()&&settings.animate!==false&&!software;
     resize();
     const firstView=options.focus||(studio&&options.journey?'cabina':'home');
     const pendingFocus=!focus(firstView,{},true);
@@ -589,7 +610,16 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
     handlers.progress?.('Ajustando la luz',.79);
     await maxWait(Promise.allSettled([...look.pending,lights]),2400);
-    if(pendingFocus)focus(firstView,{},true);
+    if(pendingFocus&&!focus(firstView,{},true)&&studio){
+      // On a slow connection the lightweight train can become interactive
+      // before its detailed carriage is ready. Respect a camera the user
+      // has deliberately changed in the meantime.
+      const startMode=nav.mode,version=moveVersion;
+      model.ready.then(()=>{
+        if(!disposed&&active&&!signal.aborted&&version===moveVersion&&nav.mode===startMode)
+          focus(firstView,{},true);
+      });
+    }
     abort(signal);
     applyLight();
     resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);

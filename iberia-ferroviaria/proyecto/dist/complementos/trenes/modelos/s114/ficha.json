@@ -43,6 +43,7 @@
  "tensiones": [
   "25 kV CA"
  ],
+ "plazas": 236,
  "vehiculos": [
   {
    "id": "cabeza",
@@ -622,8 +623,9 @@
     "alto": 0.195,
     "giro": -19.0
    },
+   "plazas": 52,
    "triangulos": {
-    "cerca": 76653,
+    "cerca": 89453,
     "medio": 3739,
     "lejano": 515
    }
@@ -1186,8 +1188,9 @@
      "fov": 64
     }
    ],
+   "plazas": 66,
    "triangulos": {
-    "cerca": 69510,
+    "cerca": 84818,
     "medio": 2999,
     "lejano": 348
    }

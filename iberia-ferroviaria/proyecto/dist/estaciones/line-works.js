@@ -32,37 +32,91 @@ function portal(b,mid,r,at,sign){
       b.panel([[u,-1,z],[u,h,z],[v,k,back],[v,-1,back]],0xa5a094,'concrete');
       b.beam([u,h,z],[v,k,back],.37,.174,0xd4cfc3,'concrete');
     }
-    // Fold the virtual cut into the distant ground, avoiding a daylight
-    // line along the crown when seen straight down the line.
-    b.panel([[x+s*.551,4.87,at],[x+s*.551,-2,at],[x+s*29,-3,at],[x+s*21,8.1,at]],
-      0x757449,'ballast');
-    b.panel([[x+s*.551,4.87,at],[x+s*21,8.1,at],[mid,15,at],[mid,10.43,at]],
-      0x666739,'ballast');
+    // Graded banks flank the retaining wall. The crown continues in
+    // overburden() along the full length of the bore.
+    const lip=x+s*.565,foot=lip+s*6.92;
+    b.panel([[lip,5.79,at],[lip,-1.43,at],[foot,-1.43,at+sign*10.8]],0xb59b79,'ballast');
+    b.panel([[lip,5.79,at],[foot,-1.43,at+sign*10.8],[lip+s*28,-2.62,at]],0xb8aa70,'turf');
+    for(let i=0;i<7;i++){
+      const xi=lip+s*(1.9+i*.69),yi=5.74-(xi-lip)*s*.277;
+      b.ball(xi,yi,at+sign*.16,1.9+i*.11,1.29+.48*Math.sin(i),1.571,
+        i%2?0x75824a:0x5c692f,'leaf','oval');
+    }
   }
 }
 
-function bore(b,p,item){
+function overburden(b,r,mid,segment,start,a,c){
+  const ring=(index,z)=>{
+    const pk=start-z;
+    const over=Math.max(0,Math.min(pk-segment.s,segment.end-pk));
+    const mix=1-Math.exp(-over*.075);
+    const angle=Math.PI*index/16;
+    const width=r+1.17+mix*(9.68+3.18*Math.sin(pk*.027));
+    const top=5.79+mix*(5.91+1.63*Math.sin(pk*.056));
+    return [mid+width*Math.cos(angle),top+(4.72+mix*(3.46+.33*Math.sin(pk*.41)))*Math.sin(angle),z];
+  };
+  for(let i=0;i<16;i++){
+    const tint=i<2||i>13?0x9d925e:i%3===0?0xc1b377:0xbcb578;
+    b.panel([ring(i,a),ring(i,c),ring(i+1,c),ring(i+1,a)],tint,'turf');
+  }
+  for(const s of [-1,1]){
+    const i=s>0?0:16;
+    const foot=(z)=>[ring(i,z)[0]+s*28,-2.62,z];
+    b.panel([ring(i,a),ring(i,c),foot(c),foot(a)],s>0?0xb8aa70:0xb1a566,'turf');
+  }
+}
+
+// Baked light wash in the local coordinates of the tunnel lining. The
+// longitudinal coordinate follows the real chainage instead of camera
+// space, so pools of light travel past a passenger without adding cameras
+// or one dynamic point light per lamp throughout a kilometre of tube.
+function wash(look){
+  const key='tunnel-light';
+  if(look.materials.has(key))return key;
+  const S=T.TSL;
+  const mat=new T.MeshStandardNodeMaterial({side:T.DoubleSide,vertexColors:true,roughness:.86});
+  mat.name='Dovelas y luminarias';
+  const uv=S.uv();
+  const x=S.abs(S.fract(uv.x.div(15).add(.5)).sub(.5)).mul(15);
+  const offset=S.max(S.float(0),x.sub(.79));
+  const span=offset.mul(offset).add(uv.y.mul(uv.y).mul(1.47));
+  const core=S.float(.286).div(span.mul(2.04).add(1));
+  const glow=S.float(.062).div(span.mul(.139).add(1));
+  const spill=core.add(glow).add(.0045);
+  mat.emissiveNode=S.vec3(.92,.896,.839).mul(spill);
+  look.materials.set(key,mat);
+  return key;
+}
+
+function bore(b,p,item,upper){
   const {s,end,run}=item;
   const m=-p.terrace,r=p.terrace+5.25;
   const wallY=5.79,topY=3.54;
+  const lining=wash(b.look);
+  const height=i=>wallY-3.49+6.46*Math.sin(i*pi/16);
   function ring(i,z){
     const a=i/16*pi;
     return [m+r*Math.cos(a),wallY+topY*Math.sin(a),z];
   }
   const d=end-s;
-  if(Math.abs(s-run.s)<.01)portal(b,m,r,0,1);
-  if(Math.abs(end-run.end)<.01)portal(b,m,r,-d,-1);
+  if(Math.abs(s-run.s)<.01)portal(upper,m,r,0,1);
+  if(Math.abs(end-run.end)<.01)portal(upper,m,r,-d,-1);
   for(let step=0;step<d;step+=5){
     const a=-step,c=-Math.min(d,step+5);
+    overburden(upper,r,m,run,s,a,c);
     for(let i=0;i<16;i++){
       const light=i<2||i>13;
       const tint=light?0x767a80:i%4===0?0x5c6066:0x55595f;
-      b.panel([ring(i,a),ring(i+1,a),ring(i+1,c),ring(i,c)],tint,'concrete');
+      const u=s%15-a,v=s%15-c;
+      upper.panel([ring(i,a),ring(i+1,a),ring(i+1,c),ring(i,c)],tint,lining,
+        [[u,height(i)],[u,height(i+1)],[v,height(i+1)],[v,height(i)]]);
     }
     for(const side of [-1,1]){
       const x=m+side*r;
       const z=(a+c)*.5;
-      b.panel([[x,-.75,c],[x,wallY,c],[x,wallY,a],[x,-.75,a]],0x818082,'concrete');
+      const u=s%15-a,v=s%15-c;
+      b.panel([[x,-.75,c],[x,wallY,c],[x,wallY,a],[x,-.75,a]],0x818082,lining,
+        [[v,-4.24],[v,wallY-3.49],[u,wallY-3.49],[u,-4.24]]);
       b.box(x-side*.064,.68,z,.108,2.27,a-c,0x92908c,'concrete');
       b.box(x-side*.07,1.581,z,.152,.108,a-c,0xe1dfb6,'paint');
       b.box(x-side*.49,-.164,z,.982,.417,a-c,0x99978f,'concrete');
@@ -204,31 +258,46 @@ function partition(axis,profile){
 // essential for long playback; shared meshes, textures and shaders survive.
 function drop(node){
   node.removeFromParent();
-  for(const mesh of node.children){
+  node.traverse(mesh=>{
     if(mesh.isInstancedMesh)mesh.dispose();
     else mesh.geometry?.dispose();
-  }
+  });
   node.clear();
 }
 
-export function trackWorks(look,profile,axis,shape){
+export function trackWorks(look,profile,axis,shape,fade){
   const group=new T.Group();
   group.name='Infraestructura del recorrido';
   const parts=partition(axis,profile),loaded=new Map();
   const front=look.software?655:1100;
   const close=look.software?146:231;
-  let mark=-Infinity;
+  const matrix=new T.Matrix4(),frustum=new T.Frustum(),bounds=new T.Box3(),point=new T.Vector3(),p={};
+  let mark=-Infinity,site=null;
   function build(item,near){
     const b=new Batch(look,'PK '+(item.s/1000).toFixed(3));
-    const p=item.profile,work=item.run?.type||0;
-    buildSpan(b,p,item.s,item.end,work,near,item.stations);
-    if(work===1)bore(b,p,item);
-    if(work===2)viaduct(b,p,item);
-    milestone(b,item);
-    if(work!==1)for(const station of item.stations)platform(b,p,item,station);
-    const node=b.finish();
-    if(!near)for(const m of node.children)m.castShadow=false;
+    const poles=new Batch(look,'Postes de línea');
+    const roof=new Batch(look,'Bóveda y monte');
+    function piece(s,end){
+      if(end-s<.02)return;
+      const current={...item,s,end};
+      const p=item.profile,work=item.run?.type||0;
+      b.at(0,0,item.s-s,0,()=>{
+        poles.at(0,0,item.s-s,0,()=>buildSpan(b,p,s,end,work,near,item.stations,poles));
+        if(work===1)roof.at(0,0,item.s-s,0,()=>bore(b,p,current,roof));
+        if(work===2)viaduct(b,p,current);
+        milestone(b,current);
+        if(work!==1)for(const station of item.stations)platform(b,p,current,station);
+      });
+    }
+    if(site&&item.s<site.exit&&item.end>site.entry){
+      piece(item.s,site.entry);piece(site.exit,item.end);
+    }else piece(item.s,item.end);
+    const node=b.finish(),supports=poles.finish();
+    node.add(supports);
+    if(item.run?.type===1){node.userData.upper=roof.finish();node.add(node.userData.upper)}
+    if(!near)node.traverse(m=>{m.castShadow=false});
     shape.apply(node);
+    fade.apply(supports);
     node.userData.near=near;
     group.add(node);loaded.set(item,node);
     return node;
@@ -253,7 +322,33 @@ export function trackWorks(look,profile,axis,shape){
     }
     mark=s;
   }
-  return {group,move(s){
+  return {group,station(next){
+    if(next===site)return;
+    for(const [item,node] of loaded){
+      if(site&&item.s<site.exit&&item.end>site.entry||next&&item.s<next.exit&&item.end>next.entry){
+        drop(node);loaded.delete(item);
+      }
+    }
+    site=next;mark=-Infinity;shape.station(site);
+  },cut(enabled,camera,s){
+    matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(matrix,camera.coordinateSystem);
+    for(const [item,node] of loaded){
+      if(node.userData.upper)node.userData.upper.visible=!enabled;
+      bounds.makeEmpty();
+      const n=Math.max(1,Math.ceil((item.end-item.s)/38));
+      for(let k=0;k<=n;k++){
+        axis.local(s-item.s-k*(item.end-item.s)/n,p);
+        bounds.expandByPoint(point.set(p.x,p.y,p.z));
+      }
+      const side=item.run?.type===1?52:16;
+      bounds.min.x-=side;bounds.max.x+=side;
+      bounds.min.y-=item.run?.type===2?40:4;
+      bounds.max.y+=item.run?.type===1?29:12;
+      bounds.min.z-=side;bounds.max.z+=Math.max(side,59);
+      node.visible=frustum.intersectsBox(bounds)||bounds.distanceToPoint(camera.position)<27;
+    }
+  },move(s){
     if(Math.abs(s-mark)>18)refresh(s);
     for(const [item,node] of loaded)node.position.z=s-item.s;
   },dispose(){for(const node of loaded.values())drop(node);loaded.clear()}};

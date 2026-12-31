@@ -65,14 +65,25 @@ function levelObject(layout,level,look,options,traffic,extra){
     rails:pack?.rails||rails.finish(),services:pack?.services||serviceLayer};
   for(const [name,branch] of Object.entries(pack?.additions||{}))groups[name].add(branch);
   // Baked light maps already contain the indirect illumination of the level.
-  const lighting=pack?.base||pack?.rails?{target:new T.Group(),obstacles:pack.obstacles,day(){}}:
+  const lighting=extra.travelling||pack?.base||pack?.rails?{target:new T.Group(),obstacles:pack?.obstacles||[],day(){}}:
     floorLighting(layout,level,look,groups);
   container.add(...Object.values(groups),lighting.target);
   const row={level,container,...groups,lighting,pack};
+  if(extra.travelling)return row;
   row.clearance=clearances(row);
   row.deck=surveyedDeck(row);
   extra.props?.attach(row);
   return row;
+}
+// Streaming variant for a passing train. The journey owns the surrounding
+// map and waiting passengers. Reserve the walking mesh for a full visit.
+export function journeyStation(layout,look,options,extra={}){
+  const group=new T.Group();
+  group.name=layout.name;
+  const layers={...extra,travelling:true};
+  const levels=layout.levels.map(l=>levelObject(layout,l,look,options,[],layers));
+  group.add(...levels.map(l=>l.container));
+  return {group,levels,building:extra.building,fleet:{items:[]}};
 }
 export function stationModel(layout,look,options,traffic,extra={}){
   const group=new T.Group();
@@ -111,6 +122,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
   }
   return {
     group,levels,fleet,crowd,table,building:extra.building,inclines,
+    lift:f=>extra.props?.lift?.(f)||extra.building?.lift?.(f),
     get city(){return context},
     context(show){contextOn=show;if(show)loadContext();if(context)context.visible=show;if(trees)trees.visible=show},
     daylight(amount,sun){

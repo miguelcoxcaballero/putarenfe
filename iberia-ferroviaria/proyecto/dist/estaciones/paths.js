@@ -152,8 +152,8 @@ export class Paths {
   landing(link,p){
     if(!link)return null;
     const f=link.feature,l=this.layout.byId.get(link.dest);
-    const off=link.lift?(localPoint(f,p.x,p.z).z>0?1:-1):-link.sign;
-    const exits=link.lift?[off,-off]:[off];
+    const off=f.liftExit||(link.lift?(localPoint(f,p.x,p.z).z>0?1:-1):-link.sign);
+    const exits=link.lift&&!f.liftExit?[off,-off]:[off];
     for(const dir of exits){
       const target=worldPoint(f,0,dir*(f.d*.5+7));
       for(const width of [0,.28,-.28,.86,-.86]){

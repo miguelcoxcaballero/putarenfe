@@ -63,6 +63,7 @@ async function open(mount,input,studio){
       engine:inPlan?'canvas2d':api.engine,journey:!!trip,playing,km:trip?.km||0,
       pk:trip?.pk??((trip?.distance||0)/1000),speed,terrain:trip?.terrain||0,
       stopped:!!trip?.clock?.stop,arrived:!!trip?.clock?.arrived,rate:trip?.clock?.rate??1,
+      station:trip?.clock?.stop?.id||null,platform:trip?.clock?.stop&&trip?.station?.track?.n||null,
       model:studio?model?.stock?.v?.model||config.model:item?.stock?.v?.model||null,
       product:row?.product??null,number:row?.number??null,
       minute,date:trip?.date??replay?.date??config.date,

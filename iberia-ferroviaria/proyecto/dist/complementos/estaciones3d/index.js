@@ -105,6 +105,12 @@ class Estacion3d{
     const taller=this.taller=new TallerMateriales({catalogo:this.catalogo,look:this.look,luz,nivel:this.calidad});
     const niveles=layout?.levels?.map(l=>({id:l.id,y:l.y}))||[...new Set(cab.mallas.map(m=>m.nivel))].map(id=>({id,y:0}));
     const partes=capasDe(cab,this.hoja,niveles);
+    // The part labelled «techo-inferior» in the Delicias archive shares
+    // the base group with the subway floor. Keep it with the removable
+    // roof instead, so a plan cut exposes the gallery and all six stairs.
+    const subway=m=>layout?.id==='04040'&&m.nivel==='N1'&&m.parte==='base'&&
+      (m.material==='hormigon-oscuro'||m.nombre==='techo-inferior');
+    if(cab.mallas.some(subway))partes.get('N1')?.add('cover');
     this.sustituye=Object.fromEntries(PARTES.map(p=>[p,[...partes.values()].every(s=>s.has(p))]));
     this.primero=[];
     function grupo(fila,p){
@@ -140,7 +146,7 @@ class Estacion3d{
     for(const m of cab.mallas){
       const fila=this.niveles.get(String(m.nivel));
       if(!fila)continue;
-      const g=capa(fila,m.parte);
+      const g=capa(fila,subway(m)?'cover':m.parte);
       if(m.movil!=null&&m.movil>=0){(this.moviles.get(m.movil)||this.moviles.set(m.movil,[]).get(m.movil)).push([m,g]);continue}
       for(const q of this.pinta(m))g.add(q);
       if(m.copias&&m.parte==='base')this.obstaculos(m,fila);

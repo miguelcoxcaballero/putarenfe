@@ -186,6 +186,7 @@ const ascensor={
   },
   tick(s,e,cab){
     const P=this.paradas(s,cab),q=s.est;
+    if(q.pasajero)return true;
     if(!q.fase){q.fase='espera';q.parada=s.azar<.5?0:P.length-1;q.y=P[q.parada];q.reloj=4+s.azar*18;q.puerta=0}
     q.reloj-=e.dt;
     if(q.fase==='espera'){

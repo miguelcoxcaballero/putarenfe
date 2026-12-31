@@ -14,9 +14,11 @@ import {familyOf, newLook} from '../../estaciones/liveries.js';
 import {leerMalla, unir} from './malla.js';
 import {montarCabinas, vistasInteriores} from './cabina.js';
 import {montarIndicadores} from './teleindicador.js';
+import {montarPaneles} from './paneles.js';
 import {montarInformacion, ventanillas} from './salon.js';
 import {acabados, coordenadas} from './superficies.js';
 import {Trazado} from './trazado.js';
+import {entradas} from './pasillo.js';
 
 // Modelos bajo demanda. El paquete puede residir en la web del juego o en
 // un segundo origen (manual de instalación en tools/trenes3d).
@@ -67,8 +69,36 @@ export function libreaDe(ficha, producto, modelo, fecha) {
 
 // --- carga --------------------------------------------------------------------
 function modeloDe(id) {
-  if (!modelos.has(id)) modelos.set(id, {id, ficha: null, niveles: {}, geometrias: new Map(), laminas: new Map(), esperas: new Map(), usos: 0});
+  if (!modelos.has(id)) modelos.set(id, {id, ficha: null, niveles: {}, geometrias: new Map(), laminas: new Map(), esperas: new Map(), usos: 0, pendientes:0});
   return modelos.get(id);
+}
+// Visitar sucesivamente toda la flota no debe retener las 27 series
+// descomprimidas. Sólo se limita la caché ya inactiva. Las reservas
+// explícitas de precargar() permanecen listas para crearTren().
+const inactivos=new Map(), limite=28*1024*1024;
+let memoria=0;
+function retener(m) {
+  const n=inactivos.get(m);
+  if(n!==undefined){memoria-=n;inactivos.delete(m);}
+}
+function descansar(m) {
+  if(m.pendientes)return;
+  for(const [k,l] of m.laminas) {
+    if(l.usos || l.reservada)continue;
+    l.textura.dispose();l.textura.image?.close?.();
+    m.laminas.delete(k);m.esperas.delete(k);
+  }
+  if(m.usos || m.laminas.size || inactivos.has(m))return;
+  let bytes=0;
+  for(const d of Object.values(m.niveles))for(const grupos of Object.values(d.mallas))
+    for(const g of grupos)bytes+=g.pos.byteLength+g.nor.byteLength+(g.uv?.byteLength||0)+g.col.byteLength+g.ind.byteLength;
+  inactivos.set(m,bytes);memoria+=bytes;
+  while(memoria>limite && inactivos.size) {
+    const antiguo=inactivos.keys().next().value;
+    retener(antiguo);
+    for(const n of Object.keys(antiguo.niveles))antiguo.esperas.delete(n);
+    antiguo.niveles={};
+  }
 }
 function unaVez(m, clave, f) {
   if (!m.esperas.has(clave)) m.esperas.set(clave, f().catch(e => { m.esperas.delete(clave); throw e; }));
@@ -84,12 +114,31 @@ const cargarNivel = (m, nivel) => unaVez(m, nivel, async () => {
   prepararMatrices(d);
   return m.niveles[nivel] = d;
 });
+async function imagen(blob,w,h) {
+  if(typeof createImageBitmap==='function') {
+    try {
+      return await createImageBitmap(blob,{resizeWidth:w,resizeHeight:h,resizeQuality:'high',
+        premultiplyAlpha:'none',colorSpaceConversion:'none'});
+    } catch { /* Algunos navegadores no admiten el escalado de WebP al decodificar. */ }
+  }
+  const url=URL.createObjectURL(blob);
+  try {
+    const img=new Image();
+    const lista=new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('Librea ilegible'));});
+    img.src=url;await lista;
+    if(img.naturalWidth===w&&img.naturalHeight===h)return img;
+    const panel=document.createElement('canvas');
+    panel.width=w;panel.height=h;
+    const ctx=panel.getContext('2d',{alpha:false});
+    ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,w,h);
+    return panel;
+  } finally {URL.revokeObjectURL(url);}
+}
 const cargarLamina = (m, librea, ancho) => unaVez(m, `${librea}@${ancho}`, async () => {
   const r = await fetch(new URL(`${m.id}/libreas/${librea}.webp`, BASE));
   if (!r.ok) throw new Error(`${m.id}: sin librea ${librea}`);
   const [w, h] = m.ficha.lamina, k = Math.min(1, ancho / w);
-  const b = await createImageBitmap(await r.blob(), {resizeWidth: Math.round(w * k), resizeHeight: Math.round(h * k), resizeQuality: 'high',
-    premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
+  const b = await imagen(await r.blob(), Math.round(w*k), Math.round(h*k));
   const t = new T.CanvasTexture(b);
   t.flipY = false;                       // v = 0 es la primera fila de la lámina
   t.colorSpace = T.SRGBColorSpace;
@@ -145,6 +194,7 @@ function materialesDe(textura, calidad) {
     piloto: new T.MeshStandardMaterial({...base, roughness: .3, emissive: 0xff0d08}),
     piloto_apagado: new T.MeshStandardMaterial({...base, roughness: .2}),
   };
+  M.luz_opuesta=M.luz_puerta.clone();
   for (const [k, m] of Object.entries(M)) m.name = 'Tren ' + k;
   return M;
 }
@@ -174,7 +224,17 @@ function geometriasDe(m, nivel, malla) {
       const v = malla.slice(0, -1);
       grupos = unir([{grupos: d.mallas[v]}, ...d.vehiculos[v].instancias.filter(i => esPuerta(d.vehiculos[v], i)).map(i => ({grupos: d.mallas[i.pieza]}))]);
     }
-    m.geometrias.set(clave, (grupos || []).map(g => ({clase: g.clase, geometria: geometria(g,malla)})));
+    m.geometrias.set(clave, (grupos || []).flatMap(g => {
+      if(g.clase!=='luz_puerta')return [{clase:g.clase,geometria:geometria(g,malla)}];
+      // Los aros luminosos se suministran con la caja o con las hojas.
+      // Un único par de materiales por composición sirve a ambos costados.
+      const luces=[];
+      for (const lado of [1,-1]) {
+        const ind=g.ind.filter(i=>g.pos[i*3]*lado>0);
+        if(ind.length)luces.push({clase:g.clase,lado,geometria:geometria({...g,ind},malla)});
+      }
+      return luces;
+    }));
   }
   return m.geometrias.get(clave);
 }
@@ -241,9 +301,12 @@ class Composicion {
     this.grupo = new T.Group();
     this.lotes = new Map();
     this.objetos = new Map();
+    this.entradas = new Map();
     // Geometría y textura se comparten. Las luces y sus intensidades son propias.
     this.mats = materialesDe(lamina.textura, this.calidad);
     this.acabados = acabados(this.grupo,this.mats,this.calidad);
+    retener(m);
+    lamina.reservada=false;
     lamina.usos++;
     m.usos++;
     const f = m.ficha, porId = new Map(f.vehiculos.map(v => [v.id, v]));
@@ -256,9 +319,11 @@ class Composicion {
       return r;
     });
     this.largo = z;
+    this.reversible=!!(this.coches.at(-1)?.girado&&this.coches.at(-1)?.v.cabina);
     this.trazado = new Trazado(this.coches,z);
     if (f.mercancias) this.cargarContenedores(op.carga ?? 1, false);
     this.indicadores = montarIndicadores(this.grupo,this.coches,op);
+    this.paneles = montarPaneles(this.grupo,this.coches,op);
     this.cabinas = montarCabinas(this.grupo,this.coches,op);
     this.informacion = montarInformacion(this.grupo,op);
     this.segundos=0;
@@ -272,7 +337,7 @@ class Composicion {
     this.luces();
   }
 
-  cambiarVia({ancho, tension}={}, repintar=true) {
+  cambiarVia({ancho, tension, animar=false}={}, repintar=true) {
     if (this.libre) return false;
     const f=this.op.ficha, galga=f.ancho_via || 1435;
     const via=[1000,1435,1668].includes(ancho) ? ancho : this.ancho ?? galga;
@@ -287,11 +352,33 @@ class Composicion {
     this.grupo.userData.tension = this.tension = v;
     // Cada composición conserva su selección, independiente de las demás
     // instancias de una misma serie y del mando manual de plegado.
+    this.intercambio=false;
     for (const k of this.coches) {
       const p = k.c.pantos;
-      if (p) k.pantos = v===0 ? p.map(()=>'abajo') : dual && v===3000 && p.length===2 ? [p[1],p[0]] : p;
+      if (!p)continue;
+      k.pantos = v===0 ? p.map(()=>'abajo') : dual && v===3000 && p.length===2 ? [p[1],p[0]] : p;
+      const meta=k.pantos.map(s=>s==='arriba'?1:0);
+      if (!animar || !k.elevacion) k.elevacion=meta;
+      else if(k.elevacion.some((x,j)=>x!==meta[j]))this.intercambio=true;
     }
     if (repintar) { this.recalcular=true; this.recolocar(); }
+    return true;
+  }
+
+  // El nuevo captador sólo se eleva después de recoger el anterior. Un
+  // segundo cambio a mitad de recorrido conserva la altura alcanzada.
+  intercambioPantos(dt) {
+    if(!this.intercambio || dt<=0)return false;
+    const recogiendo=this.coches.some(c=>c.elevacion?.some((x,j)=>x>0 && c.pantos[j]!=='arriba'));
+    this.intercambio=false;
+    for(const c of this.coches) {
+      if(!c.elevacion)continue;
+      for(let j=0;j<c.elevacion.length;j++) {
+        const x=c.elevacion[j], arriba=c.pantos[j]==='arriba';
+        c.elevacion[j]=arriba ? (recogiendo ? x : Math.min(1,x+dt/1.26)) : Math.max(0,x-dt/.81);
+        if(c.elevacion[j] !== Number(arriba))this.intercambio=true;
+      }
+    }
     return true;
   }
 
@@ -337,8 +424,9 @@ class Composicion {
   }
   vistasInteriores() {
     if(!this.niveles.includes('cerca'))return [];
-    this.ventanillas??=ventanillas(this.coches,this.asientos(),this.m.niveles.cerca);
-    return [...vistasInteriores(this.coches,this.m.niveles.cerca),...this.ventanillas];
+    this.vistas??=[...vistasInteriores(this.coches,this.m.niveles.cerca),
+      ...ventanillas(this.coches,this.asientos(),this.m.niveles.cerca)];
+    return this.vistas.map(v=>({...v}));
   }
   poblar() {
     if(this.ocupacion>0 && !this.cargaViajeros && this.niveles.includes('cerca')){
@@ -451,16 +539,17 @@ class Composicion {
     const clave = nivel + '|' + malla + '|' + sufijo;
     let l = this.lotes.get(clave);
     if (!l) {
-      const tope = malla.startsWith('butaca-')
+      const tope = malla.startsWith('butaca-') || malla==='paso-sala'
         ? this.coches.reduce((s,c) => s + this.m.niveles[nivel].vehiculos[c.v.id].instancias.filter(i => i.pieza === malla).length,0)
         : this.coches.length * 4 + 4;
-      l = geometriasDe(this.m, nivel, malla).map(({clase, geometria}) => {
+      l = geometriasDe(this.m, nivel, malla).map(({clase, geometria, lado}) => {
         const mat = clase === 'faro' && !sufijo.includes('D') ? 'faro_apagado' :
           clase === 'piloto' && !sufijo.includes('T') ? 'piloto_apagado' :
+          clase === 'luz_puerta' && lado*(sufijo.includes('G')?-1:1)<0 ? 'luz_opuesta' :
           clase === 'tapizado' && this.mats.asiento && malla.startsWith('butaca-') ? 'asiento' : clase;
         // En una composición de dos ramas los faros no comparten estado.
         // Las demás superficies sí admiten una sola llamada de dibujo.
-        const id = nivel + '|' + malla + '|' + mat;
+        const id = nivel + '|' + malla + '|' + mat+(lado||'');
         if (this.objetos.has(id)) return this.objetos.get(id);
         const o = new T.InstancedMesh(geometria, this.mats[mat], tope);
         this.objetos.set(id, o);
@@ -487,6 +576,7 @@ class Composicion {
     if (this.libre) return;
     for (const o of this.objetos.values()) o.count = 0;
     const e = this.estado, A = new T.Matrix4(), B = new T.Matrix4(), R = new T.Matrix4();
+    this.botones();
     this.coches.forEach((c, n) => {
       if(c.oculto) {
         if(c.instrumentos)c.instrumentos.visible=false;
@@ -511,16 +601,19 @@ class Composicion {
       this.informacion.colocar(c,caja);
       if(this.acabados && this.encuadre?.interior===c)
         this.acabados.colocar(c,caja,()=>geometriasDe(this.m,c.nivel,c.v.id));
+      this.paneles?.acercar(c);
       for(const panel of c.pantallas || []){
-        panel.visible = c.nivel !== 'lejano';
+        panel.visible = panel.userData.soloCerca ? c.nivel==='cerca' : c.nivel!=='lejano';
         if(panel.visible){
           panel.matrix.copy(caja);
           panel.matrixWorldNeedsUpdate = true;
         }
       }
-      const luces = c.delante ? 'D' : c.detras ? 'T' : '';
+      // Al invertir en una estación terminal, el puesto de conducción de
+      // cola pasa a ser cabeza. Las luces cambian sin girar la composición.
+      const luces = c.delante ? (e.invertido?'T':'D') : c.detras ? (e.invertido?'D':'T') : '';
       const abiertas = v.moviles?.length && (e.puertas.derecho > 0 || e.puertas.izquierdo > 0);
-      this.pon(c.nivel, c.v.id + (v.moviles?.some(x => /puerta|estribo/.test(x.tipo)) && !abiertas ? '#' : ''), caja, luces);
+      this.pon(c.nivel, c.v.id + (v.moviles?.some(x => /puerta|estribo/.test(x.tipo)) && !abiertas ? '#' : ''), caja, luces+(c.girado?'G':''));
       for (const i of v.instancias) {
         if (i.cupo && !(i.cupo & (1 << (c.teu-1)))) continue;
         if (this.encuadre) {
@@ -540,7 +633,8 @@ class Composicion {
           continue;
         }
         if (i.partes) {
-          const f = (c.pantos?.[i.panto] === 'arriba') ? e.panto : 0;
+          const x=c.elevacion?.[i.panto]||0;
+          const f=e.panto*x*x*(3-2*x);
           const q = postura(i.datos, f);
           A.multiplyMatrices(caja, i.M);
           for (const p of i.partes) {
@@ -568,7 +662,7 @@ class Composicion {
               r.mueve.forEach((x, j) => { t[j] += x * s; });
               a0 = r.hasta;
             }
-            this.pon(c.nivel, i.pieza, B.multiplyMatrices(caja, R.makeTranslation(...t)));
+            this.pon(c.nivel, i.pieza, B.multiplyMatrices(caja, R.makeTranslation(...t)),c.girado?'G':'');
           }
           continue;
         }
@@ -600,10 +694,26 @@ class Composicion {
     this.recalcular = false;
   }
 
+  botones() {
+    const p=this.estado.puertas;
+    const ajustar=(m,f)=>{
+      if(f<=.002) {
+        m.emissive.setHex(0x295940);m.emissiveIntensity=.08;
+      } else if(f>=.998) {
+        m.emissive.setHex(0x40ff80);m.emissiveIntensity=1.28;
+      } else {
+        m.emissive.setHex(0xff912e);
+        m.emissiveIntensity=1.29+.79*Math.sin(this.segundos*10.47);
+      }
+    };
+    ajustar(this.mats.luz_puerta,p.derecho);
+    ajustar(this.mats.luz_opuesta,p.izquierdo);
+  }
   luces(l = {}) {
     const e = this.estado;
     Object.assign(e.luces, l);
     const V = e.noche ? NOCHE : DIA, M = this.mats;
+    this.acabados?.noche(e.noche);
     M.faro.emissiveIntensity = V.faro * e.luces.cabeza;
     M.piloto.emissiveIntensity = V.piloto * e.luces.cola;
     M.interior_luz.emissiveIntensity = V.interior_luz * e.luces.interior;
@@ -613,11 +723,15 @@ class Composicion {
   }
   // 'distancia' es el incremento firmado hacia +Z, en metros. Se separa
   // de la velocidad porque la escala de tiempo de la partida puede variar.
-  tick(dt, {velocidad, distancia = 0, minuto, camara, lluvia = false, trazado} = {}) {
+  tick(dt, {velocidad, distancia = 0, minuto, camara, lluvia = false, trazado, proxima, llegada} = {}) {
     if (this.libre) return false;
     this.segundos+=Number.isFinite(dt)?Math.max(0,Math.min(.25,dt)):0;
     const e = this.estado;
     let cambio = false;
+    if(proxima!==undefined) {
+      e.proxima=String(proxima||'').replace(/\s+/g,' ').trim();
+      e.llegada=Number.isFinite(llegada)?Math.floor(llegada):null;
+    } else if(llegada!==undefined)e.llegada=Number.isFinite(llegada)?Math.floor(llegada):null;
     if(trazado!==undefined && this.trazado.situar(trazado)) {
       this.recalcular=true;
       cambio=true;
@@ -635,6 +749,7 @@ class Composicion {
     const s = Number.isFinite(dt) ? Math.min(.25, Math.max(0, dt)) : 0;
     const d = Number.isFinite(distancia) ? distancia : 0;
     const v = Number.isFinite(velocidad) ? velocidad : (s ? d / s : 0);
+    if(this.intercambioPantos(s))cambio=true;
     if(this.acabados?.actualizar(lluvia,s))cambio=true;
     if (lluvia || this.barrido) {
       const f = (this.barrido || 0) + s / (Math.abs(v) > 20 ? 1.48 : 2.45);
@@ -642,19 +757,28 @@ class Composicion {
       e.limpia = Math.sin(this.barrido * Math.PI) ** 2;
       cambio = true;
     }
-    if (d || v || this.v || e.balanceo || e.cabeceo) {
+    if (!d && !s) {
+      // Puede consultarse una composición con el reloj de viaje detenido.
+      // La velocidad mostrada sigue siendo la del instante seleccionado.
+      if(Number.isFinite(velocidad))this.v=v;
+    } else if (d || v || this.v || e.balanceo || e.cabeceo) {
       this.avanzar(d, s, v);
       return true;
     }
     if (cambio) this.recolocar();
     else {
-      cambio = this.cabinas.actualizar(e, v);
-      cambio = this.informacion.actualizar(e, v) || cambio;
+      cambio = this.cabinas.actualizar(e, this.v??v);
+      cambio = this.informacion.actualizar(e, this.v??v) || cambio;
     }
     return cambio;
   }
   avanzar(metros, segundos, velocidad) {
     const e = this.estado;
+    const sentido=velocidad??metros;
+    if(this.reversible && Math.abs(sentido)>.002 && !!e.invertido!==(sentido>0)) {
+      e.invertido=sentido>0;
+      this.recalcular=true;
+    }
     e.giro += metros;
     e.via += metros;
     if (segundos > 0) {
@@ -676,6 +800,7 @@ class Composicion {
     this.lotes.clear();
     this.objetos.clear();
     this.indicadores.liberar();
+    this.paneles?.liberar();
     this.cabinas.liberar();
     this.informacion.liberar();
     this.acabados?.liberar();
@@ -686,16 +811,12 @@ class Composicion {
     const {m, lamina} = this;
     this.mats.carroceria.clearcoatNormalMap?.dispose();
     for (const x of Object.values(this.mats)) x.dispose();
-    if (!--lamina.usos) {
-      lamina.textura.dispose();
-      lamina.textura.image?.close?.();
-      m.laminas.delete(lamina.clave);
-      m.esperas.delete(lamina.clave);
-    }
+    lamina.usos--;
     if (!--m.usos) {
       for (const l of m.geometrias.values()) for (const g of l) g.geometria.dispose();
       m.geometrias.clear();
     }
+    descansar(m);
   }
 }
 
@@ -742,6 +863,7 @@ export function crearTren(opciones) {
     pantografo: f => { c.estado.panto = Math.max(0, Math.min(1, f)); c.recolocar(); },
     rotular: (linea,destino) => {
       c.indicadores.rotular(linea,destino);
+      c.paneles?.rotular(linea,destino);
       c.cabinas.rotular(linea,destino);
       c.cabinas.actualizar(c.estado,c.v);
       c.informacion.rotular(linea,destino);
@@ -766,11 +888,17 @@ export function crearTren(opciones) {
     liberar: () => c.liberar(),
     posicionesPantos: () => c.coches.flatMap(k => c.m.niveles[k.nivel].vehiculos[k.v.id].instancias
       .filter(i => i.panto !== undefined)
-      .map(i => ({z: k.girado ? k.z1 - i.z : k.z0 + i.z, y: i.y, activo: k.pantos?.[i.panto] === 'arriba'})))
+      .map(i => {
+        const x=k.elevacion?.[i.panto]||0;
+        return {z: k.girado ? k.z1 - i.z : k.z0 + i.z, y: i.y, activo: k.pantos?.[i.panto] === 'arriba',
+          elevacion:c.estado.panto*x*x*(3-2*x)};
+      }))
       .sort((a,b) => a.z - b.z),
     // Dónde quedan las puertas de cada costado, en metros desde el morro.
-    posicionesPuertas: lado => c.coches.flatMap(k => k.v.puertas.filter(q => q.lados === 'ambos' || !lado || (k.girado ? {derecho: 'izquierdo', izquierdo: 'derecho'}[lado] : lado) === q.lados)
-      .map(q => ({z: k.girado ? k.z1 - q.z : k.z0 + q.z, ancho: q.ancho, y: q.y0}))).sort((a, b) => a.z - b.z),
+    posicionesPuertas: lado => {
+      if(!c.entradas.has(lado))c.entradas.set(lado,entradas(c.coches,lado,c.m.niveles.cerca));
+      return c.entradas.get(lado).slice();
+    },
   });
   // El motor de estaciones retira los trenes con removeFromParent: si nadie lo
   // vuelve a colgar enseguida, se suelta la memoria.
@@ -778,22 +906,34 @@ export function crearTren(opciones) {
   return g;
 }
 
+async function traer(p) {
+  // Si una petición falla, se esperan las que están en curso antes de
+  // soltar la referencia. Así una lámina tardía no queda huérfana.
+  const resultados=await Promise.allSettled([cargarLamina(p.m,p.librea,p.ancho),
+    ...p.niveles.map(n=>cargarNivel(p.m,n))]);
+  const fallo=resultados.find(r=>r.status==='rejected');
+  if(fallo)throw fallo.reason;
+  return resultados[0].value;
+}
+
 export async function cargarTren(opciones) {
   await listo;
   let p = preparar(opciones);
   if (!p) return null;
+  const m=p.m;
+  m.pendientes++;retener(m);
   try {
     if (!p.m.ficha) {
       await cargarFicha(p.m);
       p = preparar(opciones);
     }
     if (!p.librea || !p.niveles.length) return null;
-    await Promise.all([cargarLamina(p.m, p.librea, p.ancho), ...p.niveles.map(n => cargarNivel(p.m, n))]);
+    await traer(p);
     return crearTren(opciones);
   } catch (e) {
     console.warn('Tren 3D no disponible:', e.message);
     return null;
-  }
+  } finally {m.pendientes--;descansar(m);}
 }
 
 // Trae a memoria lo que haga falta sin crear objetos. lista = opciones de cargarTren.
@@ -802,11 +942,16 @@ export async function precargar(lista) {
   return Promise.all(lista.map(async o => {
     let p = preparar(o);
     if (!p) return false;
+    const m=p.m;
+    m.pendientes++;retener(m);
     try {
       await cargarFicha(p.m);
       p = preparar(o);
-      await Promise.all([p.librea && cargarLamina(p.m, p.librea, p.ancho), ...p.niveles.map(n => cargarNivel(p.m, n))]);
+      if(!p.librea || !p.niveles.length)return false;
+      const lamina=await traer(p);
+      lamina.reservada=true;
       return true;
     } catch { return false; }
+    finally {m.pendientes--;descansar(m);}
   }));
 }

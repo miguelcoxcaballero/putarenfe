@@ -1,4 +1,4 @@
-"""Actualizar las butacas compartidas sin hornear otra vez todos los coches.
+"""Actualizar butacas y unión de vestíbulos sin hornear de nuevo los coches.
 
 Ejemplo de uso desde tools/trenes3d
     python retapizar.py todos --carpeta /tmp/tapizados
@@ -16,10 +16,11 @@ import json
 import re
 import shutil
 import struct
+import numpy as np
 import atlas
 import exportar
 from _malla import Malla
-from _interior import _asiento
+from _interior import _asiento,paso_sala
 from fabricar import validar,actualizar
 from taller import Tren
 
@@ -49,6 +50,8 @@ def empaquetar(cabecera,grupos):
 
 @functools.lru_cache(None)
 def geometria(nombre):
+    if nombre=='paso-sala':
+        return paso_sala()
     ancho,alto,asa=map(int,re.fullmatch(r'butaca-(\d+)-(\d+)-(-?\d+)',nombre).groups())
     piezas={}
     tren=SimpleNamespace(piezas=piezas,pieza=piezas.__setitem__)
@@ -73,6 +76,30 @@ def grupo_nuevo(nombre,alto):
     return cab['mallas'][nombre],grupos[nombre]
 
 
+def incluir_pasos(base,ficha,cabecera):
+    """Identifica las hojas interiores de vidrio de las primeras entregas."""
+    if 'paso-sala' in cabecera['mallas']:
+        return False
+    _,mallas=exportar.leer(base/'cerca.malla')
+    n=0
+    for vehiculo in ficha['vehiculos']:
+        id_=vehiculo['id']
+        instancias=cabecera['vehiculos'][id_]['instancias']
+        for g in mallas[id_]:
+            if g['clase']!='vidrio_claro':
+                continue
+            p=g['P']
+            q=p[np.abs(np.abs(p[:,0])-.42)<.0008]
+            for z in np.unique(np.round(q[:,2],3)):
+                if not .24<z<vehiculo['largo']-.24: continue
+                hoja=q[np.isclose(q[:,2],z,atol=.0008)]
+                if len(hoja)<4 or abs(np.ptp(hoja[:,0])-.84)>.002 or abs(np.ptp(hoja[:,1])-1.98)>.002:
+                    continue
+                instancias.append(dict(pieza='paso-sala',x=0.,y=round(float(hoja[:,1].min()),4),z=float(z),giro=0.))
+                n+=1
+    return n>0
+
+
 def retapizar(origen,destino,serie):
     base=origen/serie
     ficha=json.loads((base/'ficha.json').read_text(encoding='utf8'))
@@ -84,6 +111,8 @@ def retapizar(origen,destino,serie):
     actual=dict(grupos)
     modelos=[k for k in grupos if k.startswith('butaca-')]
     assert modelos,serie
+    if incluir_pasos(base,ficha,cabecera):
+        modelos.append('paso-sala')
     for pieza in modelos:
         cabecera['mallas'][pieza],actual[pieza]=grupo_nuevo(pieza,ficha['lamina'][1])
     nuevo=empaquetar(cabecera,actual)

@@ -12,6 +12,14 @@ const distintas = (a,b) => a.length===b.length && a.some((x,i)=>!cerca(x,b[i],1e
 function validar(tren, vistas) {
   let triangulos=0;
   exigir(vehiculosVisibles(tren).length>0,'tren sin objetos visibles');
+  tren.traverse(o=>{
+    if(!o.isMesh||o.isInstancedMesh||o.name==='Nivel de detalle'||vistas.has(o.geometry))return;
+    const g=o.geometry, a=g.attributes;
+    exigir(a.position?.count>0&&a.position.array.every(Number.isFinite),'vértice no finito en '+o.name);
+    if(a.uv)exigir(a.uv.count===a.position.count&&a.uv.array.every(Number.isFinite),'UV no finita en '+o.name);
+    if(g.index)exigir(g.index.count%3===0&&g.index.array.every(i=>i<a.position.count),'caras dañadas en '+o.name);
+    vistas.add(g);
+  });
   for(const o of vehiculosVisibles(tren)){
     const g=o.geometry, a=g.attributes, n=a.position.count;
     exigir(o.count<=o.instanceMatrix.count,'instancias fuera de rango en '+o.name);
@@ -39,6 +47,16 @@ function puertas(tren,vistas) {
   for(const p of [puertas,otras])for(const [i,q] of p.entries()){
     exigir(q.z>0&&q.z<d.length&&q.ancho>.40&&q.y>=.45,'puerta fuera de caja');
     exigir(!i||p[i-1].z<q.z,'puertas duplicadas o desordenadas');
+    const lado=p===puertas?1:-1, entrada=q.acceso;
+    exigir(q.coche>0&&q.coche<=d.count&&entrada?.id==='vestibulo','acceso sin coche');
+    exigir(entrada.ojo[0]*lado>.45&&entrada.mira[0]*lado<0&&Math.abs(entrada.ojo[2]-q.z)<q.ancho/2,
+      'la cámara de embarque no coincide con la hoja seleccionada');
+    exigir(entrada.ojo[1]>q.y+.92&&entrada.ojo[1]<q.y+2.01,'altura del embarque incorrecta');
+    if(q.salon?.ruta) {
+      const r=q.salon.ruta;
+      exigir(Math.abs(q.z-r[0].ojo[2])<=Math.abs(q.z-r.at(-1).ojo[2]),'se entra en la sala por el extremo opuesto');
+      exigir((r[0].mira[2]-r[0].ojo[2])*(r.at(-1).ojo[2]-r[0].ojo[2])>0,'vista del pasillo orientada hacia atrás');
+    }
   }
   const origenes=new Map();
   let z=0;
@@ -51,6 +69,13 @@ function puertas(tren,vistas) {
   const desplazamiento=(hoja,i)=>Math.abs(matriz(hoja,i)[14]-origenes.get(hoja.name.split('~')[0])[i]);
   d.puertas('derecho',1);
   validar(tren,vistas);
+  const pulsadores=(lado)=>serie(tren,/./,lado==='derecho'?'luz_puerta':'luz_opuesta');
+  for(const lado of ['derecho','izquierdo'])for(const m of pulsadores(lado)) {
+    const activo=lado==='derecho';
+    exigir((m.material.emissiveIntensity>1)===activo,'pulsador de puerta en lado erróneo');
+    const g=m.geometry, x=g.attributes.position.getX(g.index.array[0]);
+    for(let i=0;i<m.count;i++)exigir((x*matriz(m,i)[0]>0)===activo,'pulsador invertido en un coche girado');
+  }
   const hojas=serie(tren,/~puerta/,'carroceria');
   exigir(hojas.length>0,'puerta sin animación');
   let apertura=0;
@@ -70,6 +95,8 @@ function puertas(tren,vistas) {
   for(const hoja of hojas)for(let i=0;i<hoja.count;i++)exigir(desplazamiento(hoja,i)>.17,'apertura parcial inesperada');
   d.puertas('ambos',0);
   exigir(!serie(tren,/~puerta/).length,'hoja suelta tras el cierre');
+  for(const lado of ['derecho','izquierdo'])for(const m of pulsadores(lado))
+    exigir(m.material.emissiveIntensity<.1,'pulsador encendido después del cierre');
   return puertas.length;
 }
 
@@ -101,16 +128,28 @@ function mecanismos(tren,vistas) {
     d.cambiarVia({tension:'3 kV CC'});
     const continua=d.posicionesPantos().find(p=>p.activo);
     exigir(d.tension===3000&&alterna&&continua&&cerca(elevado(),5.12,.035),'sin captador al volver bajo catenaria');
-    if(d.ficha.tensiones?.[1]==='3 kV CC')
+    if(d.ficha.tensiones?.[1]==='3 kV CC'){
       exigir(!cerca(alterna.z,continua.z),'el bitensión no cambia de pantógrafo');
+      d.cambiarVia({tension:25000,animar:true});
+      const altura=z=>d.posicionesPantos().find(p=>cerca(p.z,z)).elevacion;
+      exigir(altura(continua.z)===1&&altura(alterna.z)===0,'cambio de pantógrafo prematuro');
+      for(let j=0;j<20;j++){
+        d.tick(.125);
+        exigir(altura(continua.z)*altura(alterna.z)===0,'captadores de tensiones distintas levantados a la vez');
+        if(j===1)exigir(altura(continua.z)>0&&altura(continua.z)<1,'no se anima el descenso');
+      }
+      exigir(altura(alterna.z)===1&&altura(continua.z)===0,'no acaba el cambio de captador');
+    }
   }
   d.cambiarVia(tramoInicial);
   exigir(!distintas(matriz(eje),inicio)&&JSON.stringify(d.posicionesPantos())===JSON.stringify(pantos),'no se recuperó la vía de origen');
   exigir(JSON.stringify(d.ficha.formacion)===fichaIntacta,'cambio de pantógrafos en la ficha compartida');
   d.tick(.12,{distancia:-.16,velocidad:-1.333,lluvia:true,minuto:1103});
   exigir(distintas(matriz(eje),inicio),'no giran las ruedas');
+  if(d.ficha.id==='s103')exigir(cerca(matriz(serie(tren,/./,'faro')[0])[14],0),'el tren no ilumina la cabecera');
   d.tick(.12,{distancia:.16,velocidad:1.333,lluvia:true,minuto:111});
   exigir(!distintas(matriz(eje),inicio),'el giro no vuelve a su origen');
+  if(d.ficha.id==='s103')exigir(cerca(matriz(serie(tren,/./,'faro')[0])[14],d.length),'al invertir marcha no cambian los faros');
   const brazos=serie(tren,/~limpia/);
   exigir(brazos.length>0,'falta limpiaparabrisas');
   const a=matriz(brazos[0]); d.limpiar(.82);
@@ -176,14 +215,45 @@ async function verificar({T,trenes},modelo){
       if(ficha.formacion.at(-1).girado && ficha.formacion.at(-1).vehiculo===ficha.formacion[0].vehiculo)
         exigir(cola && cola.ojo[2]<cola.mira[2] && cerca(cab.ojo[2]+cola.ojo[2],d.length),'inversión de cámara de la cola');
       if(!ficha.mercancias) {
-        exigir(camaras.some(v=>v.id==='salon'),'falta cámara del salón de viajeros');
+        const principal=camaras.find(v=>v.id==='salon');
+        exigir(principal?.ruta?.length>=3,'falta recorrido a pie del salón de viajeros');
+        for(const v of camaras.filter(v=>v.ruta)){
+          const inicial=v.ruta[v.indiceRuta];
+          exigir(inicial&&inicial.ojo.every((q,i)=>cerca(q,v.ojo[i])),'origen de pasillo incorrecto');
+          for(const [j,p] of v.ruta.entries()){
+            exigir(p.ojo.every(Number.isFinite)&&p.mira.every(Number.isFinite),'ruta no finita');
+            exigir(cerca(p.ojo[0],v.ojo[0])&&cerca(p.ojo[1],v.ojo[1])&&p.ojo[2]>0&&p.ojo[2]<d.length,'salto fuera del pasillo');
+            if(j) {
+              const paso=(p.ojo[2]-v.ruta[j-1].ojo[2])*Math.sign(p.mira[2]-p.ojo[2]);
+              exigir(paso>.31 && paso<1.035,'paso discontinuo o invertido en '+v.id);
+            }
+          }
+        }
         const derecha=camaras.find(v=>v.id==='ventanilla'), izquierda=camaras.find(v=>v.id==='ventanilla-izquierda');
         exigir(derecha?.ojo[0]>.4&&derecha.mira[0]>derecha.ojo[0],'ventanilla derecha fuera de posición');
         exigir(izquierda?.ojo[0]<-.4&&izquierda.mira[0]<izquierda.ojo[0],'ventanilla izquierda fuera de posición');
+        for(const v of [derecha,izquierda]){
+          const inicial=v.asientos?.[v.indiceAsiento];
+          exigir(inicial&&inicial.ojo.every((q,i)=>cerca(q,v.ojo[i])),'falta asiento inicial');
+          for(const a of v.asientos){
+            exigir(a.coche>=1&&a.coche<=d.count&&a.nombre,'asiento sin identificar');
+            exigir(a.ojo.every(Number.isFinite)&&a.mira.every(Number.isFinite)&&a.ojo[2]>0&&a.ojo[2]<d.length,'asiento fuera de tren');
+            exigir(Math.sign(a.ojo[0])===Math.sign(v.ojo[0])&&Math.abs(a.mira[0])>Math.abs(a.ojo[0]),'asiento no mira al exterior');
+          }
+        }
       }
       exigir(g.children.some(o=>o.name==='Instrumentos' && o.visible && o.material.map), 'falta instrumentación');
     }
     const cercaTotal=validar(g,vistos);
+    if(['s103','s130'].includes(modelo)) {
+      const marco=g.getObjectByName('Perfil interior de la luna');
+      exigir(marco?.geometry.index.count>2400,'falta el retorno del parabrisas');
+      const lateral=g.getObjectByName('Identificador lateral');
+      exigir(lateral?.visible&&lateral.geometry.attributes.position.array.every(Number.isFinite),'sin numeración lateral');
+      const version=lateral.material.map.version;
+      d.rotular('IC 44','Gijón');
+      exigir(lateral.material.map.version>version,'el rótulo lateral no sigue el destino');
+    }
     const entradas=puertas(g,vistos), pantos=mecanismos(g,vistos);
     const ejes=numeroInstancias(g,/^(eje|semieje)/,'metal');
     if(ficha.ejes)exigir(ejes===ficha.ejes,'se esperaban '+ficha.ejes+' ejes y hay '+ejes);
@@ -198,6 +268,8 @@ async function verificar({T,trenes},modelo){
       for (let k=0;k<4;k++)data.tick(.22,{lluvia:true,minuto:705,camara});
       const gotas=viaje.getObjectByName('Gotas en el cristal');
       exigir(gotas?.visible && gotas.material.alphaMap && gotas.material.normalMap,'faltan gotas en el parabrisas');
+      const lamina=viaje.getObjectByName('Cara interior del cristal');
+      exigir(lamina?.visible && lamina.geometry===gotas.geometry,'falta el paño interior del cristal');
       const mapa=gotas.material.map, panel=mapa?.image;
       exigir(mapa?.channel===1 && gotas.geometry.attributes.uv1,'falta el canal del limpiaparabrisas');
       const agua=panel.getContext('2d').getImageData(0,0,panel.width,panel.height).data;
@@ -206,6 +278,10 @@ async function verificar({T,trenes},modelo){
       exigir(nSeco>40&&nSeco<panel.width*panel.height*.52,'huella del limpiaparabrisas incorrecta');
       for (let k=0;k<12;k++)data.tick(.22,{lluvia:false,minuto:706,camara});
       exigir(!gotas.visible,'no se seca la luna');
+      const cuadro=viaje.getObjectByName('Instrumentos').material.map;
+      const antes=cuadro.version;
+      data.tick(.016,{minuto:706,camara,proxima:'Alcalá de Henares',llegada:757});
+      exigir(cuadro.version>antes,'no cambia la estación del tablero');
       if(modelo==='s103') {
         const sala=camaras.find(v=>v.id==='salon');
         camara.position.set(...sala.ojo);camara.lookAt(...sala.mira);
@@ -215,6 +291,11 @@ async function verificar({T,trenes},modelo){
         const n=monitor.material.map.version;
         data.rotular('51','Zaragoza');
         exigir(monitor.material.map.version>n,'destino del monitor no actualizado');
+        const m=monitor.material.map.version;
+        data.tick(.2,{minuto:815,velocidad:-12,camara,proxima:'Calatayud',llegada:1451});
+        exigir(monitor.material.map.version>m,'próxima parada del monitor no actualizada');
+        const {horaLlegada}=await import('../../dist/complementos/trenes/salon.js');
+        exigir(horaLlegada(1451)==='00:11 +1'&&horaLlegada(null)==='','hora de servicio nocturno incorrecta');
       }
       validar(viaje,vistos);
     }
@@ -278,7 +359,10 @@ async function verificar({T,trenes},modelo){
       }
       exigir(d.asientos().length===0,'asientos de viajeros en un tren de carga');
       for(const proporcion of [0,.5,.75,1]){
+        const tablero=carga.getObjectByName('Instrumentos').material.map;
+        const anteriores=d.teu.usados, antes=tablero.version;
         d.cargarContenedores(proporcion);
+        if(anteriores!==d.teu.usados)exigir(tablero.version>antes,'no cambia el recuento de TEU en cabina');
         const n20=numeroInstancias(carga,/^caja-(abeto|mostaza|vino) /,'satinado');
         const n40=numeroInstancias(carga,/^caja-(teja|frigorifico|oceano) /,'satinado');
         const llenas=Math.round(proporcion*3*(coches-1));
@@ -301,5 +385,20 @@ export async function comprobar(banco,lista){
     try{resultados.push(await verificar(banco,modelo));}
     catch(e){resultados.push({modelo,error:e.message});console.error(e.stack||e);}
   }
+  const trenes=banco.trenes, op={modelo:ids[0],fecha:'2026-03-16',calidad:0};
+  exigir(!trenes.crearTren(op),'textura de una composición liberada aún activa');
+  const reservas=await trenes.precargar([op,op]);
+  exigir(reservas.every(Boolean),'error de precarga compartida');
+  const primero=trenes.crearTren(op);
+  exigir(primero?.isGroup,'la precarga no permite crear el tren en memoria');
+  const segundo=await trenes.cargarTren(op);
+  primero.userData.dispose();
+  validar(segundo,new Set());
+  segundo.userData.dispose();
+  exigir(!trenes.crearTren(op),'quedan texturas sin liberar');
+  const {estadoLectura}=await import('../../dist/complementos/trenes/malla.js');
+  const lectura=estadoLectura();
+  exigir(!lectura.pendientes,'quedan mallas pendientes del lector');
+  if(typeof Worker==='function')exigir(lectura.completadas>=ids.length,'el banco no ha usado el lector de fondo');
   return resultados;
 }

@@ -400,7 +400,8 @@ export class Conducta{
   }
   // --- andenes ---------------------------------------------------------------------------
   anden(ref,p){
-    const {r,v,layout}=this,l=ref.level,y=ref.suelo,n=clamp(round(p.d/(this.detalle?31:85)),2,this.detalle?15:5);
+    const {r,v,layout}=this,l=ref.level,y=ref.suelo,activo=this.fleet?.boardingPlatform===p;
+    const n=activo?clamp(round(p.d/7),7,36):clamp(round(p.d/(this.detalle?31:85)),2,this.detalle?15:5);
     const L=(x,z)=>[p.x+x,y,p.z+z],tk=l.tracks.find(t=>p.tracks.includes(t.n)),borde=p.w/2-.98;
     const via=s=>l.tracks.filter(t=>sign(t.x-p.x)===s&&abs(t.x-p.x)<p.w/2+3.2).sort((a,b)=>abs(a.x-p.x)-abs(b.x-p.x))[0];
     const ini=tk?.through?-min(63,p.d*.35):clamp((tk?.z0??p.z-p.d*.5)+9-p.z,-p.d/2+3,p.d/2-8);
@@ -458,7 +459,7 @@ export class Conducta{
     }
     if(this.fleet)for(const s of [-1,1]){
       const t=via(s);if(!t)continue;
-      const k=this.detalle?min(8,2+round(p.d/65)):2;
+      const k=activo?min(17,4+round(p.d/21)):this.detalle?min(8,2+round(p.d/65)):2;
       for(let i=0;i<k;i++){const e=v.persona(r);e.sitio={s,t,p,borde};e.papel='baja';this.alta(ref,e,new Guion().oculto(9),{desfase:r()*60,tren:true})}
       const e=v.persona(r,{vale:x=>!x.lento&&!x.baston&&x.ropa!=='gabardina',conMaleta:r()<.4});e.sitio={s,t,p,borde};e.papel='corre';
       this.alta(ref,e,new Guion().oculto(9),{desfase:r()*60,tren:true,umbral:.3});

@@ -125,6 +125,9 @@ export class Rig {
     if(!this.active)return;
     e.preventDefault();this.stopTween();
     const delta=clamp(e.deltaY*(e.deltaMode===1?17:e.deltaMode===2?180:1),-340,340);
+    if(this.inside&&!e.shiftKey&&this.callbacks.aisle?.(-delta*.0085)){
+      this.change();return;
+    }
     if(this.walk)this.walkDelta(0,-delta*.018);
     else this.zoom(Math.exp(delta*.00171),point(e));
     this.change();
@@ -213,8 +216,8 @@ export class Rig {
     }
     this.animation=null;
   }
-  go(target,{instant=false,walk=false,inside=false,duration=700}={}){
-    if(inside||this.inside)instant=true;
+  go(target,{instant=false,walk=false,inside=false,duration=700,through=null}={}){
+    if(!through&&(inside||this.inside))instant=true;
     this.stopTween();this.inside=inside;this.walk=walk||inside;this.release();
     this.canvas.classList.toggle('walking',this.walk);
     if(instant||this.callbacks.reduced?.()){
@@ -222,8 +225,10 @@ export class Rig {
     }else{
       const start={...this.pose},end={...target};
       end.yaw=start.yaw+norm(end.yaw-start.yaw);
-      this.animation={start,end,duration,time:performance.now(),
-        lift:walk&&start.range===0?0:Math.min(Math.hypot(end.x-start.x,end.z-start.z)*.109,38)};
+      const mid=through?{...through,yaw:start.yaw+norm(through.yaw-start.yaw)}:null;
+      if(mid)end.yaw=mid.yaw+norm(end.yaw-mid.yaw);
+      this.animation={start,end,mid,duration,time:performance.now(),
+        lift:mid||walk&&start.range===0?0:Math.min(Math.hypot(end.x-start.x,end.z-start.z)*.109,38)};
     }
     this.change(false);
   }
@@ -246,7 +251,9 @@ export class Rig {
     const p=this.pose;
     if(this.animation){
       const a=this.animation,t=clamp((now-a.time)/a.duration,0,1),u=easing(t);
-      for(const field of fields)p[field]=mix(a.start[field],a.end[field],u);
+      const enter=a.mid&&t<.42,from=!a.mid||enter?a.start:a.mid,to=enter?a.mid:a.end;
+      const phase=a.mid?easing(enter?t/.42:(t-.42)/.58):u;
+      for(const field of fields)p[field]=mix(from[field],to[field],phase);
       p.y+=4*u*(1-u)*a.lift;
       if(t>=1)this.stopTween();
       changed=true;
@@ -262,7 +269,8 @@ export class Rig {
         right=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
       if(this.walk){
         const scale=dt*3.46*fast/Math.max(1,Math.hypot(right,forward));
-        this.walkDelta(right*scale,forward*scale);
+        const moved=forward&&this.inside&&this.callbacks.aisle?.(forward*scale*.54);
+        this.walkDelta(right*scale,moved?0:forward*scale);
       }else{
         const speed=dt*fast*Math.max(1.922,p.range*.639);
         p.x+=speed*(Math.cos(p.yaw)*right-Math.sin(p.yaw)*forward);

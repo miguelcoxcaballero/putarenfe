@@ -212,9 +212,10 @@ def _taxi(ciudad):
         elif ciudad == 'valencia':
             c.drawCircle(w * .22, h * .5, h * .36, tinta(0x1277b8))
             c.drawCircle(w * .22, h * .5, h * .30, tinta(0xffffff, trazo=3))
-            texto(c, 'taxi', w * .22, h * .5, h * .20, 0xffffff, 'fig')
+            texto(c, 'TAXI', w * .22, h * .49, h * .16, 0xffffff, 'fig')
             texto(c, 'ÀREA DE PRESTACIÓ', w * .69, h * .34, h * .10, 0x222222, 'cond', ancho=w * .5)
             texto(c, 'CONJUNTA 0103', w * .69, h * .54, h * .17, 0x222222, 'condn', ancho=w * .5)
+            texto(c, 'VALÈNCIA', w * .69, h * .76, h * .12, 0x1264a7, 'condn', ancho=w * .5)
         elif ciudad == 'sevilla':
             caja(c, w * .02, h * .09, w * .51, h * .82, 0x891831, 5)
             texto(c, 'NO', w * .136, h * .5, h * .27, 0xffd86a, 'serif')

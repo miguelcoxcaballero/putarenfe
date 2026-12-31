@@ -2,8 +2,9 @@ import * as T from './vendor/three.js';
 import {clamp} from './layout.js';
 import {corridor,trackSection} from './corridor.js';
 import {routeAxis,TravelClock} from './alignment.js';
-import {trackShape} from './line-shape.js';
+import {trackShape,offsetPoles} from './line-shape.js';
 import {trackWorks} from './line-works.js';
+import {stationJourney} from './line-station.js';
 import {landscape,countryside} from './landscape.js';
 import {Cielo} from '../complementos/imagen/cielo.js';
 
@@ -32,8 +33,10 @@ export function previewRoute(options,stock,gauge,look){
   const clock=axis&&new TravelClock(axis,options,profile);
   const group=new T.Group();group.name=axis?'Recorrido de la línea':'Recorrido de muestra';
   const shape=axis&&trackShape(axis,look);
-  const line=axis?trackWorks(look,profile,axis,shape):corridor(look,profile);
+  const clear=offsetPoles();
+  const line=axis?trackWorks(look,profile,axis,shape,clear):corridor(look,profile,clear);
   const land=landscape(look,profile);
+  const sites=axis&&stationJourney(axis,profile,look,options,group,line);
   for(const node of land.tiles)shape?.apply(node,true);
   let sky=null,playing=false,terrain=0,tunnel=0,speed=profile.speed;
   group.add(land.group,line.group);
@@ -41,7 +44,7 @@ export function previewRoute(options,stock,gauge,look){
   if(lamp){
     lamp.position.set(0,2.591,-.36);lamp.target.position.set(0,.162,-23);
     group.add(lamp,lamp.target);
-    shape.update(clock.s);line.move(clock.s);
+    sites?.update(clock.s);shape.update(clock.s);line.move(clock.s);
   }
   const steps=[...new Set([40,80,120,160,200,250,300,profile.speed,profile.top])]
     .filter(n=>n<=profile.top).sort((a,b)=>a-b);
@@ -56,10 +59,16 @@ export function previewRoute(options,stock,gauge,look){
     get tunnel(){return tunnel},
     get date(){return clock?.date},
     get minute(){return clock?.minute},
-    get section(){return clock&&axis.section(clock.s)},
+    get section(){return clock&&axis.section(Math.min(axis.end-.001,clock.s))},
     get coords(){return clock&&axis.geo(clock.s)},
     get heading(){return clock&&axis.point(clock.s).heading},
     get alignment(){return axis?.local||null},
+    get station(){return sites?.current||null},
+    eye(camera,range,train,aperture){
+      clear.eye(camera,range);
+      sites?.current?.move(clock,camera,train,aperture);
+      line.cut?.(terrain===1&&range>11&&camera.position.y>3,camera,this.distance);
+    },
     show(on){
       this.active=group.visible=on;
       playing=on&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,7 +80,7 @@ export function previewRoute(options,stock,gauge,look){
     },
     step(){
       speed=steps[(steps.indexOf(this.speed)+1)%steps.length];
-      if(clock)clock.speed=speed;
+      if(clock){clock.speed=speed;clock.manualSpeed=true}
       return speed;
     },
     command(name,value){
@@ -96,16 +105,24 @@ export function previewRoute(options,stock,gauge,look){
     },
     day(daylight,data){
       if(lamp)lamp.visible=true;
+      sites?.current?.day(daylight,data);
       land.day(daylight,data.cloud||0);
     },
     tick(dt,camera){
       if(clock){
         const distance=clock.tick(dt);
         this.distance=clock.s;
+        sites?.update(clock.s);
+        const site=sites?.current;
         const z=clamp(camera.position.z,0,profile.length);
         const s=clock.s-z,run=axis.works(s);
+        const stopped=site&&s>=site.entry&&s<=site.exit;
         terrain=run?.type||0;
         tunnel=terrain===1?clamp(Math.min(s-run.s,run.end-s)/13,0,1):0;
+        if(stopped){
+          terrain=site.under?1:0;
+          tunnel=site.under?.55:0;
+        }
         const reach=axis.works(clock.s+33);
         lamp.intensity=(tunnel||reach?.type===1?777:look.night?552:0);
         shape.update(clock.s);
@@ -120,7 +137,7 @@ export function previewRoute(options,stock,gauge,look){
       return distance;
     },
     dispose(){
-      line.dispose?.();shape?.dispose();
+      sites?.dispose();line.dispose?.();clear.dispose();shape?.dispose();
       if(sky){sky.malla.removeFromParent();sky.dispose();sky=null}
     }
   };

@@ -11,6 +11,8 @@
 //   --salida=CARPETA  --prefijo=x  --ancho=1280 --alto=720  --servir
 //
 //   --via=1000|1435|1668 --webgpu --pruebas --lluvia --minuto=826 --velocidad=-33
+//   --vistas=acceso,acceso-izquierdo,acceso-cola,salon-embarque,pasillo,pasillo-final,placa
+//   --proxima=Segovia --llegada=923 --destino=Gijón --linea=IC
 // Con --pruebas se pueden pasar varios modelos o la palabra todos.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -68,7 +70,9 @@ try {
     carga:op.carga===undefined ? 1 : +op.carga});
   console.log(JSON.stringify(i));
   const o = {abre: op.puertas === undefined ? undefined : +op.puertas, limpia: op.limpia === undefined ? undefined : +op.limpia, panto: op.panto === undefined ? undefined : +op.panto, avanza: +op.avanza || 0};
-  if(op.lluvia || op.minuto!=null || op.velocidad!=null)o.tiempo={lluvia:!!op.lluvia,minuto:+op.minuto,velocidad:+op.velocidad||0};
+  if(op.lluvia || op.minuto!=null || op.velocidad!=null || op.proxima)
+    o.tiempo={lluvia:!!op.lluvia,minuto:+op.minuto,velocidad:+op.velocidad||0,
+      proxima:op.proxima,llegada:op.llegada!=null?+op.llegada:null};
   let n = 0;
 const vistas = String(op.vistas || '34,morro,bogie,puerta,techo,entero');
   for (const v of vistas.split(/[;/]/.test(vistas) ? ';' : ',')) {

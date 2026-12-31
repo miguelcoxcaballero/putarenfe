@@ -1,8 +1,7 @@
 // Lector del formato .malla (tools/trenes3d/exportar.py). Sin dependencias.
 // 'TF3D' | u32 versión | u32 n | JSON | datos por componentes en diferencias.
 
-async function inflar(respuesta) {
-  const datos = new Uint8Array(await respuesta.arrayBuffer());
+async function inflar(datos) {
   // Algún servidor ya entrega el fichero descomprimido (Content-Encoding).
   if (datos[0] !== 0x1f || datos[1] !== 0x8b) return datos;
   const flujo = new Blob([datos]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -78,10 +77,64 @@ export function decodificar(b) {
   return {...cab, mallas};
 }
 
+export async function leerDatos(datos) {
+  return decodificar(await inflar(datos));
+}
+
+// Un solo lector para toda la flota. La descompresión y la reconstrucción
+// de posiciones y normales no tienen por qué interrumpir la cámara.
+let obrero, cierre, numero=0, disponible=true, completadas=0;
+const lecturas=new Map();
+function cerrar(fallo=false) {
+  clearTimeout(cierre);
+  obrero?.terminate();obrero=null;
+  if(fallo)disponible=false;
+  for(const {resolver,alarma} of lecturas.values()) {
+    clearTimeout(alarma);resolver(null);
+  }
+  lecturas.clear();
+}
+function fondo(datos) {
+  if(!disponible || typeof Worker!=='function' || datos.byteLength<131072)return null;
+  clearTimeout(cierre);
+  try {
+    if(!obrero) {
+      obrero=new Worker(new URL('./decodificador.js',import.meta.url),
+        {type:'module',name:'Material rodante'});
+      obrero.onerror=e=>{e.preventDefault();cerrar(true);};
+      obrero.onmessageerror=()=>cerrar(true);
+      obrero.onmessage=({data})=>{
+        const q=lecturas.get(data.id);
+        if(!q)return;
+        clearTimeout(q.alarma);lecturas.delete(data.id);
+        if(data.modelo)completadas++;
+        q.resolver(data.modelo);
+        if(!lecturas.size)cierre=setTimeout(()=>cerrar(),16000);
+      };
+    }
+    return new Promise(resolver=>{
+      const id=++numero;
+      const alarma=setTimeout(()=>cerrar(true),60000);
+      lecturas.set(id,{resolver,alarma});
+      // Se retiene la entrada comprimida hasta recibir el resultado por si
+      // el navegador impide cargar el módulo de fondo.
+      try {obrero.postMessage({id,datos});}
+      catch {cerrar(true);}
+    });
+  } catch {
+    cerrar(true);
+    return null;
+  }
+}
+export function estadoLectura() {
+  return {completadas,pendientes:lecturas.size,disponible:disponible&&typeof Worker==='function'};
+}
+
 export async function leerMalla(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  return decodificar(await inflar(r));
+  const datos=new Uint8Array(await r.arrayBuffer());
+  return await fondo(datos) || leerDatos(datos);
 }
 
 // Une grupos de la misma clase en uno, aplicando una matriz 4×4 por filas a

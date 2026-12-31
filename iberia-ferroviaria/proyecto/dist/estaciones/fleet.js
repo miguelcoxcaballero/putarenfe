@@ -156,7 +156,10 @@ export class Fleet {
       entry.group.userData.entry=entry;
       entry.group.visible=entry.inScene&&entry.exposed!==false;
     }
-    for(const item of existing.values())freeTrain(item.group,this.look);
+    for(const item of existing.values()){
+      item.inScene=false;
+      freeTrain(item.group,this.look);
+    }
     this.items=next;
     const used=new Set(this.items.map(item=>'Esmalte '+item.stock.v.key));
     for(const key of this.used)if(!used.has(key)){
@@ -193,7 +196,7 @@ export class Fleet {
     return best;
   }
   promote(selected){
-    if(!selected)return;
+    if(!selected||selected.group.userData.addon)return;
     if(this.cargarTren){
       const request=this.loadDetail(selected);
       if(this.look.pending.length<48)this.look.pending.push(request);

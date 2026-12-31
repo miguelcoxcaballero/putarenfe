@@ -82,6 +82,18 @@ function vista(n) {
     const cabina=tren.userData.vistasInteriores?.().find(x=>x.id==='cabina')?.viaje;
     if(cabina)return [cabina.ojo,cabina.mira,cabina.fov];
   }
+  if(n.startsWith('acceso')||n==='salon-embarque'){
+    const lado=n==='acceso-izquierdo'?'izquierdo':'derecho';
+    const puertas=tren.userData.posicionesPuertas?.(lado)||[];
+    const puerta=n==='acceso-cola'?puertas.at(-1):puertas[0];
+    const camara=n==='salon-embarque'?puerta?.salon:puerta?.acceso;
+    if(camara)return [camara.ojo,camara.mira,camara.fov];
+  }
+  if(n==='pasillo'||n==='pasillo-final'){
+    const s=tren.userData.vistasInteriores?.().find(v=>v.id==='salon');
+    const v=n==='pasillo'?s?.ruta?.[Math.floor(s.ruta.length/2)]:s?.ruta?.at(-1);
+    if(v)return [v.ojo,v.mira,s.fov];
+  }
   const interior = tren.userData.vistasInteriores?.().find(x=>x.id===n);
   if (interior) return [interior.ojo,interior.mira,interior.fov];
   const v = coche0(), L = v.largo, b = v.bogies[0]?.z ?? 4, p = tren.userData.posicionesPuertas?.('izquierdo')?.[0]?.z ?? 8;
@@ -95,6 +107,7 @@ function vista(n) {
     bogie: [[-4.6, .95, b - 1.6], [-1, .62, b], 26], puerta: [[-4.4, 2.2, p - 2.6], [-1.4, 2.2, p + .1], 40],
     techo: [[-6, 7.8, L * .75], [0, 3.9, L * .97], 34], cola: [[-8, 2.6, largo + 8.5], [0, 1.8, largo - 5], 30],
     ventanas: [[-4.2, 2.2, L * .52], [-1.4, 2.2, L * .62], 36], pantografo: [[-6, 6.6, z - 4.25], [0, 4.6, z], 28],
+    placa: [[-3.85,1.976,p+.183],[-1.4,2.265,p+.415],38],
     salon: [[-.12,2.1,p+2.6],[0,2.04,p+11.9],64],
     cabina: [[-.01,2.91,Math.max(1.45,(v.parabrisas?.z0 || 0)+1.075)], [0,2.52,0],70],
     enlace: [[-5,1.36,L-1.024],[-.65,1.62,L+.13],40],

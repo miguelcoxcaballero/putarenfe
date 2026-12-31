@@ -14,7 +14,9 @@ import {stageTrains} from './dist/estaciones/fleet.js';
 import {stockFor} from './dist/estaciones/train.js';
 import {lineProfile} from './dist/estaciones/travel.js';
 import {routeAxis,TravelClock} from './dist/estaciones/alignment.js';
-import {trainViews} from './dist/estaciones/carriage.js';
+import {trainViews,interiorAt} from './dist/estaciones/carriage.js';
+import {liftTrip,liftPlacement} from './dist/estaciones/lift.js';
+import {stopPosition} from './dist/estaciones/line-station.js';
 import {gardenPath} from './dist/estaciones/garden.js';
 import {Paths} from './dist/estaciones/paths.js';
 import {terminalHead} from './dist/estaciones/infrastructure.js';
@@ -110,6 +112,24 @@ function checkAlignment(){
   assert.equal(recorrido.pk,0);
 }
 
+async function checkPlatformMatch(){
+  const recorrido=sampleRoute(),profile={length:180,top:250,speed:178,gauge:1435,freight:false};
+  for(const stop of recorrido.paradas)stop.plan=stop.id;
+  const axis=routeAxis(recorrido,profile);
+  for(const stop of axis.calls){
+    const layout=normalise(await json(stop.id+'.json'));
+    const site=stopPosition(layout,stop,axis,profile);
+    assert(site,stop.id+' no tiene vía compatible para el viaje');
+    assert(site.entry<stop.s-170&&site.exit>stop.s);
+    assert.equal(site.track.gauge,stop.id==='71801'?1668:1435);
+    assert.equal(site.y,site.track.y-.68);
+    assert(layout.platforms.some(p=>p.level===site.level&&p.tracks.includes(String(site.track.n))));
+    axis.at(stop.s);
+    const q=axis.local(profile.length);
+    assert(Math.abs(q.x)<.001&&Math.abs(q.y)<.001,stop.id+' desalineación de estación');
+  }
+}
+
 async function dataCheck(){
   const cities=new Set(),ids=new Set();
   let floors=0,links=0;
@@ -199,6 +219,39 @@ function checkRollingStock(mock){
   assert.equal(views[0].travel.fov,58);
   assert.deepEqual(views[0].travel.eye,cab.viaje.ojo);
   assert.equal(views[1].id,'ventanilla');
+  const path=[{ojo:[0,1.58,2],mira:[0,1.6,6],coche:2},{ojo:[0,1.58,3.8],mira:[0,1.6,7.8],coche:2,piso:'Superior'}];
+  const seatViews=trainViews({userData:{vistasInteriores:()=>[
+    {...cab,id:'salon',ruta:path},{...cab,id:'ventanilla',asientos:path,indiceAsiento:1}]}});
+  const interpolated=interiorAt(seatViews[0],.9).eye;
+  assert(Math.hypot(interpolated[0],interpolated[1]-1.58,interpolated[2]-2.9)<1e-10);
+  assert.equal(interiorAt(seatViews[1]).value,1);
+  assert.equal(interiorAt(seatViews[1]).coach,1);
+  assert.equal(interiorAt(seatViews[1]).coaches[1].name,'Coche 2 · Superior');
+  assert.equal(interiorAt(seatViews[1],.28).value,0);
+  for(const giro of [0,Math.PI,Math.PI*.62]){
+    const dx=Math.sin(giro),dz=Math.cos(giro);
+    const s={x:4,y:0,z:0,giro,datos:{fondo:2.86,alto:6.5},est:{}};
+    const link={lift:true,feature:{x:4,z:0,d:3}};
+    const cabin=liftPlacement([{id:'ascensor',sitios:[s]}],link.feature);
+    const position={x:4+2.812*dx,z:2.812*dz,y:1.697,yaw:giro,tilt:.1,range:0};
+    const ride=liftTrip(cabin,link,position,{y:0},{y:6.5},{surface:()=>true});
+    assert(ride);
+    let previous=0;
+    for(let i=0;i<1300;i++){
+      const progress=ride.tick(.01);
+      assert(s.est.y>=previous&&s.est.y<=6.5+1e-5);
+      assert(Math.abs(position.y-s.est.y-1.697)<.021);
+      const distance=Math.hypot(position.x-s.x,position.z);
+      if(s.est.y>0&&s.est.y<6.5-1e-6)assert(distance<.183&&s.est.puerta===0);
+      if(distance>.76&&distance<1.46)assert.equal(s.est.puerta,1);
+      if(progress>=1)break;
+      previous=s.est.y;
+    }
+    ride.release();
+    assert.equal(s.est.parada,1);
+    assert(Math.abs(position.y-8.197)<1e-5);
+    assert(!liftTrip(cabin,link,position,{y:6.5},{y:0},{surface:()=>false}));
+  }
   const garden={x:0,z:0,w:31,d:104};
   assert(gardenPath(garden,1,7));
   assert(gardenPath(garden,10,-8));
@@ -242,6 +295,7 @@ function checkVisit(mock){
 }
 await dataCheck();
 checkAlignment();
+await checkPlatformMatch();
 if(process.argv.includes('--data-only'))process.exit(0);
 
 const types={'.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml',
@@ -262,7 +316,7 @@ const url='http://127.0.0.1:'+server.address().port+'/';
 const failures=[];
 const suffix=webgpu?'webgpu':'webgl2';
 async function session(browser,mobile=false){
-  const viewport=mobile?{width:390,height:844}:{width:1216,height:732};
+  const viewport=mobile?{width:390,height:844}:process.argv.includes('--axis')?{width:904,height:626}:{width:1216,height:732};
   const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
   page.setDefaultTimeout(180000);
   page.on('pageerror',e=>failures.push(e.message.slice(0,500)));
@@ -516,6 +570,13 @@ async function journey(browser){
   await action('window');
   assert.equal(await page.evaluate(()=>viewer.status.inside.id),'ventanilla');
   await check('ventanilla');
+  assert(await page.evaluate(()=>viewer.status.aboard?.seats));
+  const seat=await page.evaluate(()=>viewer.status.aboard.value);
+  await action(seat?'aboard-prev':'aboard-next');
+  assert.notEqual(await page.evaluate(()=>viewer.status.aboard.value),seat);
+  const coach=await page.evaluate(()=>viewer.status.aboard.coach);
+  await page.locator('#aboard-car').selectOption({index:coach?0:1});
+  assert.notEqual(await page.evaluate(()=>viewer.status.aboard.coach),coach);
   await action('window');
   assert.equal(await page.evaluate(()=>viewer.status.inside.id),'ventanilla-izquierda');
   await action('journey-speed');
@@ -529,6 +590,8 @@ async function journey(browser){
   await page.waitForFunction(()=>!viewer.journey.active);
   await click('[data-shot=salon]');
   assert.match(await page.evaluate(()=>viewer.status.inside.name),/^Salón/);
+  await action('aboard-next');
+  assert.equal(await page.evaluate(()=>viewer.status.aboard.value),1);
   await check('salon');
   await action('back');
   await open({model:'s253',product:'Mercancías',freight:true,engine:suffix,quality,

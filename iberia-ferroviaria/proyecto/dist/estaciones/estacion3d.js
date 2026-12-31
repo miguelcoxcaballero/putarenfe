@@ -3,6 +3,7 @@
 import * as T from './vendor/three.js';
 import {destroyTree} from './geometry.js';
 import {clamp} from './layout.js';
+import {liftPlacement} from './lift.js';
 import {avancePasillo} from '../complementos/objetos/animaciones.js';
 
 const parts=['base','cover','rails','services'];
@@ -22,8 +23,11 @@ function cameras(list,layout){
     // portrait viewport with an elevator shaft or with the cladding. Keep
     // the same elevation and subject with some room for the HUD and crop.
     if(layout.id==='04040'){
-      if(v.id==='llegadas'){eye=[48.4,11.31,-361.45];target=[3.4,17.1,-248];fov=47}
-      if(v.id==='vestibulo'){eye=[-37.1,9.662,207.11];target=[-19.214,10.741,180.39];fov=63}
+      if(v.id==='llegadas'){eye=[7.8,18.6,-367.15];target=[-4.1,16.2,-248];fov=44}
+      if(v.id==='vestibulo'){eye=[-41.3,9.662,194.44];target=[-27.141,10.741,174.77];fov=58}
+    }
+    if(layout.id==='51003'&&v.id==='portada'){
+      eye=[82,5.2,-361.6];target=[2.4,9.79,-261.4];fov=29.5;
     }
     const floor=String(v.nivel??v.level??'');
     // At ground level the photographer can be looking at the ceiling or
@@ -91,6 +95,22 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     }));
     const measured=data.exactitud??data.measurements;
     const views=cameras(data.vistas??data.views,layout);
+    if(layout.id==='13200'&&levels.get('P2')?.base){
+      // Both symbols overlap escalators on the source diagram. The shafts
+      // fit the two slab openings of the three-dimensional model. Retain the
+      // unmodified survey anchors for map labels and source comparisons.
+      for(const f of layout.features){
+        if(f.kind!=='lift'||f.level!=='P0'||f.to!=='P2')continue;
+        const x=f.anchor?.x??f.x;
+        if(x!==-17.9&&x!==-2.5)continue;
+        f.anchor={x,z:f.z};
+        f.x=x===-17.9?-17.02:-3.94;
+        f.liftExit=1;
+      }
+      const note='En el modelo 3D de Abando, las cabinas de los dos ascensores de la plaza se han separado 0,88 y 1,44 m de los puntos del plano para dejar libre el paso a las escaleras.';
+      const notes=[layout.notes].flat().filter(Boolean);
+      if(!notes.includes(note))layout.notes=[...notes,note];
+    }
     if(layout.id==='04040'&&levels.get('P1')?.base){
       // The general plan also marks the hotel entrance on Avenida de
       // Navarra. In the surveyed section it is beyond the passenger floors.
@@ -113,6 +133,7 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     }
     return {
       levels,views,measurements:Array.isArray(measured)?measured:[],
+      lift:f=>liftPlacement(equipment,f),
       baked:!!(data.sondas||data.luz?.laminas?.length),
       manual:new Set(equipment.map(t=>t.id)),manualByLevel,benches,walkways,layers:pack.sustituye,
       count:equipment.reduce((n,t)=>n+t.sitios.length,0),

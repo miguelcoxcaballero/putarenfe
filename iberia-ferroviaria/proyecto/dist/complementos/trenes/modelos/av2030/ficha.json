@@ -57,6 +57,7 @@
  "tensiones": [
   "25 kV CA"
  ],
+ "plazas": 540,
  "vehiculos": [
   {
    "id": "cabeza",
@@ -552,12 +553,12 @@
      "id": "salon",
      "nombre": "Salón",
      "ojo": [
-      0.0,
+      0.214,
       2.531,
       10.817
      ],
      "mira": [
-      0.0,
+      0.214,
       1.6993,
       24.223
      ],
@@ -572,8 +573,9 @@
     "alto": 0.195,
     "giro": -19.0
    },
+   "plazas": 60,
    "triangulos": {
-    "cerca": 69171,
+    "cerca": 90903,
     "medio": 3547,
     "lejano": 408
    }
@@ -1036,20 +1038,21 @@
      "id": "salon",
      "nombre": "Salón",
      "ojo": [
-      0.0,
+      0.214,
       2.531,
       3.019
      ],
      "mira": [
-      0.0,
+      0.214,
       1.4335,
       21.008
      ],
      "fov": 64
     }
    ],
+   "plazas": 90,
    "triangulos": {
-    "cerca": 58206,
+    "cerca": 92422,
     "medio": 2510,
     "lejano": 172
    }
@@ -1512,20 +1515,21 @@
      "id": "salon",
      "nombre": "Salón",
      "ojo": [
-      0.0,
+      0.214,
       2.531,
       3.019
      ],
      "mira": [
-      0.0,
+      0.214,
       1.4335,
       21.008
      ],
      "fov": 64
     }
    ],
+   "plazas": 90,
    "triangulos": {
-    "cerca": 55169,
+    "cerca": 89385,
     "medio": 2254,
     "lejano": 148
    }
@@ -2001,8 +2005,9 @@
      "fov": 64
     }
    ],
+   "plazas": 0,
    "triangulos": {
-    "cerca": 33190,
+    "cerca": 34929,
     "medio": 2226,
     "lejano": 148
    }
@@ -2478,8 +2483,9 @@
      "fov": 64
     }
    ],
+   "plazas": 60,
    "triangulos": {
-    "cerca": 48690,
+    "cerca": 70904,
     "medio": 2254,
     "lejano": 148
    }

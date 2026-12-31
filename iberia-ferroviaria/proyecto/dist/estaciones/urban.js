@@ -149,10 +149,11 @@ export function cartography(layout,span,detailed){
 // At street level the map becomes a matte relief drawing. Keep it two
 // dimensional, even at entrances. Kerbs and road markings are paint, with
 // their widths expressed in metres to suit a pedestrian or aerial camera.
-function paving(layout,detailed){
+function paving(layout,detailed,alongLine=false){
   const {roads=[],blocks=[],parks=[],water=[],rails=[]}=layout.urban;
   const b=layout.bounds,extent={w:b.w+460,d:b.d+460};
-  const density=Math.min(detailed?4.65:2.86,(detailed?4096:2304)/Math.max(extent.w,extent.d));
+  const density=Math.min(alongLine?1.83:detailed?4.65:2.86,
+    (alongLine?1536:detailed?4096:2304)/Math.max(extent.w,extent.d));
   const w=Math.ceil(extent.w*density),h=Math.ceil(extent.d*density);
   const cv=canvasOf(w,h),c=cv.getContext('2d',{alpha:false});
   c.fillStyle='#9f9e98';c.fillRect(0,0,w,h);
@@ -214,6 +215,26 @@ function paving(layout,detailed){
   }
   const map=drawnTexture(cv,detailed?12:5);
   return {map,extent};
+}
+
+// Reuse the same georeferenced streets seen in a station visit. Sink the
+// outermost shoulders below the landscape instead of leaving the map on a
+// floating rectangular base when looking out of a side window.
+export function passingMap(layout,y){
+  if(!(layout.urban?.roads?.length||layout.urban?.blocks?.length))return null;
+  const {map,extent}=paving(layout,false,true);
+  const surface=new T.PlaneGeometry(extent.w,extent.d,24,32);
+  const pos=surface.getAttribute('position');
+  for(let i=0;i<pos.count;i++){
+    const edge=Math.min(extent.w*.5-Math.abs(pos.getX(i)),extent.d*.5-Math.abs(pos.getY(i)));
+    if(edge<37)pos.setZ(i,-15*(1-Math.max(0,edge)/37));
+  }
+  surface.computeVertexNormals();
+  const mesh=new T.Mesh(surface,new T.MeshStandardNodeMaterial({map,roughness:.92}));
+  mesh.name='Calles de acceso · OpenStreetMap';
+  mesh.rotation.x=-Math.PI*.5;mesh.position.set(layout.bounds.x,y,layout.bounds.z);
+  mesh.receiveShadow=false;
+  return mesh;
 }
 
 function cityMaterial(layout,look,span){

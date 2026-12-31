@@ -84,7 +84,7 @@ export function trackSection(profile,segment){
 // For atlas journeys the roadbed has a fixed position in the route, rather
 // than a short periodic loop. The largest batch is 270 metres and includes
 // catenary supports only where there is an overhead supply.
-export function buildSpan(b,profile,from,to,work,near,stations){
+export function buildSpan(b,profile,from,to,work,near,stations,poles=b){
   const {dual,spacing,gauge,terrace,ac,wireHeight:h}=profile;
   const tracks=dual?[0,-spacing]:[0];
   const supports=dual?[[-1,-spacing],[1,0]]:[[1,0]];
@@ -142,7 +142,7 @@ export function buildSpan(b,profile,from,to,work,near,stations){
           b.box(x+side*1.164,h+.532,z,2.925,.087,.09,iron,'steel');
           b.beam([x+side*2.514,h+1.995,z],[x+zig,h+.541,z],.05,.05,iron);
           b.box(x+zig,h+.273,z,.046,.563,.046,galvanized,'steel');
-        }else support(b,x,side,z,h,zig,ac,near&&b.detailed);
+        }else support(poles,x,side,z,h,zig,ac,near&&b.detailed);
         wire(b,x,z,h,ac,zig,near&&b.detailed,true);
       }
     }
@@ -169,13 +169,14 @@ export function buildSpan(b,profile,from,to,work,near,stations){
 // All objects in the same row share a translation. Cyclic intervals are
 // independent, so the poles move four to five times farther than one row
 // of sleepers before their local coordinates wrap.
-export function corridor(look,profile){
+export function corridor(look,profile,fade){
   const {length:L,dual,spacing,gauge,wireHeight:h,ac,terrace}=profile;
   const group=new T.Group(),moving=[];
   const row=(name,period,callback,cast=true)=>{
     const b=new Batch(look,name);
     callback(b);
     const layer=b.finish();
+    if(name.startsWith('Línea aérea'))fade?.apply(layer);
     if(!cast)for(const m of layer.children)m.castShadow=false;
     group.add(layer);if(period)moving.push({layer,period});
   };

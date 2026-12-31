@@ -5,7 +5,7 @@ import {displayedProduct} from './liveries.js';
 import {stockFor,makeTrain} from './train.js';
 import {orbitPose,pose} from './controls.js';
 import {signBox} from './infrastructure.js';
-import {trainViews,cabinPose} from './carriage.js';
+import {trainViews,cabinPose,interiorAt} from './carriage.js';
 
 const rails=0x9a968d,steel=0x48535a,chrome=0xc4c6c3,light=0xfff0ce;
 const displayGauge=v=>v.width<2.6?1000:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?1435:1668;
@@ -126,7 +126,7 @@ function releaseStock(group,look) {
 export function studioModel(layout,look,options,rows,extra={}){
   const group=new T.Group();
   let selected,train,token=0,closed=false,settings={...options};
-  let journey=null,loadingRoute=null,lastSpan=null,lastPosition=null,lastVehicle;
+  let journey=null,loadingRoute=null,lastSpan=null,lastPosition=null,lastVehicle,doorSide='ambos';
   let doors=false,aperture=0,pantograph=true,reach=1;
   let entrances=[],pantos=null;
   const fixed=new Batch(look,'Banco de exposición');
@@ -167,8 +167,10 @@ export function studioModel(layout,look,options,rows,extra={}){
       replace(glb);
     }catch(error){extra.issue?.('trenes',error)}
   };
-  look.pending.push(load(settings));
+  const ready=load(settings);
+  look.pending.push(ready);
   return {group,backdrop,shed,
+    ready,
     get journey(){return journey},
     get aperture(){return aperture},
     async setJourney(on){
@@ -235,16 +237,18 @@ export function studioModel(layout,look,options,rows,extra={}){
         doors=clock.doors;
         const span=journey.section;
         if(lastSpan!==span||lastVehicle!==train){
-          d.cambiarVia?.({ancho:span.ancho,tension:span.tension});
+          d.cambiarVia?.({ancho:span.ancho,tension:span.tension,animar:lastSpan!==null&&dist>0&&clock.playing});
           pantos=d.posicionesPantos?.()||null;
           lastSpan=span;
         }
       }
       const goal=doors?1:0,raised=pantograph?1:0;
-      if(aperture!==goal){
+      const side=clock?journey.station?.side||'derecho':'ambos';
+      if(aperture!==goal||side!==doorSide){
+        if(side!==doorSide){d.puertas?.('ambos',0);doorSide=side}
         const delta=clock?clock.playing?dt*clock.rate:0:dt;
         aperture=delta?clamp(aperture+(doors?delta:-delta)/1.94,0,1):goal;
-        d.puertas?.(clock?'derecho':'ambos',aperture*aperture*(3-2*aperture));
+        d.puertas?.(side,aperture*aperture*(3-2*aperture));
       }
       if(reach!==raised){
         reach=dt?clamp(reach+(pantograph?dt:-dt)/2.541,0,1):raised;
@@ -255,7 +259,9 @@ export function studioModel(layout,look,options,rows,extra={}){
       lastPosition=position;lastVehicle=train;
       const moving=d.tick?.(dt,{camara:camera,minuto:clock?clock.minute:settings.minute,
         fecha:clock?clock.date:settings.date,trazado,
-        velocidad:clock?clock.playing?-clock.velocity/3.6:0:dt?-dist/dt:0,distancia:-dist,
+        velocidad:clock?-clock.velocity/3.6:dt?-dist/dt:0,distancia:-dist,
+        proxima:clock?clock.stop?.nombre||clock.nextStop?.nombre||'':'',
+        llegada:clock&&!clock.stop?clock.nextStop?.arrival??null:null,
         lluvia:outside&&journey.tunnel<.18&&Boolean(settings.rain||settings.snow)});
       return moving||aperture!==goal||reach!==raised||!!dist;
     },
@@ -283,7 +289,17 @@ export class StudioNavigation{
   }
   get status(){
     return {mode:this.mode,walk:false,level:this.level,roof:this.roof,
-      room:this.inside?.name||this.model.stock.v.label,inside:this.inside};
+      room:this.inside?.name||this.model.stock.v.label,inside:this.inside,aboard:this.aboard};
+  }
+  along(delta,absolute=false){
+    if(!this.aboard)return false;
+    const current=this.aboard.value;
+    const next=absolute?delta:current+delta;
+    this.aboard=interiorAt(this.inside,next);
+    if(current!==this.aboard.value){
+      this.handlers.change?.(this.status);this.rig.callbacks.invalidate?.();
+    }
+    return true;
   }
   // The user's head rotation and zoom are independent of the carriage.
   // Apply only the change of its local pose after the bogies have advanced.
@@ -296,7 +312,7 @@ export class StudioNavigation{
   followTrajectory(){
     if(!this.reference||this.rig.animation)return;
     const {rig,model,reference:r,inside}=this;
-    const next=inside?cabinPose(model.journey?.active&&inside.travel||inside,model.train):
+    const next=inside?cabinPose(this.aboard||model.journey?.active&&inside.travel||inside,model.train):
       this.centre?this.projectCentre(this.centre):null;
     if(!next)return;
     const a=next.yaw-r.yaw;
@@ -305,6 +321,7 @@ export class StudioNavigation{
     p.yaw+=Math.atan2(Math.sin(a),Math.cos(a));p.tilt+=next.tilt-r.tilt;
     this.reference=next;
     rig.apply();
+    if(inside&&Math.hypot(next.x-r.x,next.y-r.y,next.z-r.z)>.08)model.train.userData.actualizar?.(rig.camera);
   }
   focus(name,detail={},instant=false) {
     const {rig,model}=this;
@@ -317,14 +334,15 @@ export class StudioNavigation{
       const q=views.find(v=>v.id===detail.id)||views[(i+1)%views.length];
       if(!q)return false;
       this.inside=q;this.mode=q.id.startsWith('cabina')?'cabina':q.id.startsWith('ventanilla')?'ventanilla':'salon';this.roof=true;
+      this.aboard=interiorAt(q);
       const point=model.journey?.active&&q.travel||q;
       rig.autorotate(false);rig.lens(point.fov);
-      this.reference=cabinPose(point,model.train);
+      this.reference=cabinPose(this.aboard||point,model.train);
       rig.go({...this.reference},{inside:true});
       model.section(this.level,true);
       this.handlers.change?.(this.status);return true;
     }
-    this.inside=null;
+    this.inside=null;this.aboard=null;
     rig.lens();
     const fit=w=>w/(2*Math.tan(rad(camera.fov*.5))*camera.aspect);
     const d=Math.max(10.98,fit(13.13)),z=v.cab*.737;

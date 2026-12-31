@@ -3,6 +3,7 @@
 // that prop on its procedural alternative.
 import * as T from './vendor/three.js';
 import {clamp} from './layout.js';
+import {liftPlacement} from './lift.js';
 
 const byFeature={
   escalator:['escalera-mecanica'],lift:['ascensor'],gate:['torno-paso'],
@@ -85,6 +86,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
   let closed=false;
   return {
     manual,manualByLevel:building?.manualByLevel,benches,inclines,
+    lift:f=>liftPlacement(things.tipos.values(),f),
     get count(){return [...things.tipos.values()].reduce((n,t)=>n+t.sitios.length,0)},
     prepare(batch,level,layer){
       batch.hasModel=id=>ids.has(id);

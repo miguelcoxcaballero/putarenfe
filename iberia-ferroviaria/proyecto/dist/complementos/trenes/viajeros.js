@@ -105,7 +105,7 @@ export async function sentar(grupo,asientos,op,coches) {
           if(umbral>ocupacion || !ojo || Math.abs(E.z-ojo.z)>21)continue;
           const d=Math.hypot(E.x-ojo.x,E.y+.98-ojo.y,E.z-ojo.z);
           // La cámara sentada sustituye al ocupante de esa misma plaza.
-          if(d<.505 || d>20 || encuadre && !encuadre.visible(E.x,E.y+.981,E.z,coche))continue;
+          if(d<.381 || d>20 || encuadre && !encuadre.visible(E.x,E.y+.981,E.z,coche))continue;
           const n=d<3.4?0:d<7.8?1:2;
           const f=((segundos/(gesto?6.2:DURACION)+fase)%1)*FOTOGRAMAS;
           E.f0=gesto+Math.floor(f);
