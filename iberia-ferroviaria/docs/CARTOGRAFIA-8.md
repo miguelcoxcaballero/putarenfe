@@ -28,3 +28,27 @@ El juego usa las coordenadas geográficas de las estaciones y la proyección Web
 - La rasante usa otra optimización por posición y altura con las pendientes limitadas por el proyecto. El tipo de obra se estima en función de la diferencia entre terreno y rasante. Las transiciones verticales se suavizan. La unidad de presupuesto es el millón de euros, a precios ficticios. La probabilidad de desvío depende de roca, agua, cimentaciones, urbanización, suministros y pruebas. Los parámetros no son tasas de siniestro observadas.
 - La malla nacional permite el cálculo inmediato. Con conexión, se recortan ventanas del [WCS MDT02](https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities) alrededor del corredor y se solicitan teselas a paso nativo de 2 m en lugares críticos. El resto de la banda se muestrea con paso variable según extensión. La opción de perfil detallado consulta además [el proceso elevationProfile](https://api-processes.idee.es/processes/elevationProfile) sobre MDT05 en intervalos nominales de 5 m a lo largo del eje. El cálculo vertical remuestrea ese perfil. El visor muestra la resolución de origen, el paso tratado y la cobertura disponible. Ninguna descarga de puntos LiDAR brutos es necesaria.
 - Las consultas se realizan solo al estudiar una obra o inspeccionar el mapa en detalle. Se envían las coordenadas del ámbito al servicio público del IGN. Los datos de la partida no se envían. Si falla el servicio o se selecciona el modo local, se usa el atlas integrado. Las áreas externas a España se apoyan en el modelo complementario.
+
+## Cartografía de las circulaciones
+
+El [horario GTFS de Renfe](https://data.renfe.com/) está congelado en tres días de referencia. Se conservan las 16.045 circulaciones y 1.502 estaciones, los códigos de parada, los minutos de paso y las restricciones para subir o bajar. El listado de salidas reúne duplicados de un mismo servicio en el recorrido consultado. El cambio entre días de la semana en la simulación emplea el miércoles, sábado o domingo de la muestra según corresponda. Ninguna posición del mapa es un GPS en tiempo real.
+
+Los trazados de horario se aproximan mediante el grafo ferroviario físico de los [extractos regionales de Geofabrik](https://download.geofabrik.de/europe/spain.html) © OpenStreetMap contributors. Los ficheros y sus huellas se detallan en `proyecto/dist/red/atlas/fuentes-vias.json`. La máscara de ancho, alimentación y velocidad se estima según los segmentos y etiquetas predominantes. Los recorridos no pretenden identificar el itinerario de agujas de cada tren. Donde faltaba conectividad se han contrastado las geometrías GTFS y las líneas OSM de ediciones anteriores. El horario sigue estando disponible si falta un recorrido y el mapa interrumpe el dibujo en ese tramo. Los recorridos de juego emplean una red independiente con cambiadores, terminales y aperturas por fecha.
+
+Para reproducir la capa se necesitan los extractos regionales, `osmium` de Python y el fichero oficial de Cercanías de la versión descrita en `dist/assets/renfe.json`. El marco exterior se crea con la misma caché del atlas.
+
+```sh
+python tools/red/marco.py /ruta/cache
+node tools/red/marco.mjs /ruta/cache
+python tools/red/ferrocarriles.py /ruta/extractos /ruta/cache
+python tools/red/itinerarios.py /ruta/cache
+python tools/red/servicios.py /ruta/fomento_transit.zip
+```
+
+## Dibujo del atlas
+
+Las isolíneas de costa y profundidad se obtienen mediante `python tools/red/costas.py /ruta/cache` con ContourPy. El sombreado local, el contraste de la red, el tamaño de los signos y la rotulación varían con la distancia de la cámara. Las referencias de altitud representan terreno. No indican la cota exacta del carril de una línea ya construida.
+
+Para regenerar calles y manzanas próximas a estaciones, usa `python tools/red/calles.py /ruta/extractos /ruta/cache` tras la preparación de las fichas de estaciones. Los datos se recortan por áreas de interés y se simplifican según la distancia. Los trazos se cargan por teselas al acercarse. Son vectores planos © OpenStreetMap contributors, ODbL. Fuera de las áreas preparadas la ortofoto mantiene la referencia local. Comprueba los metadatos de cada estación para distinguir un plano de viajeros de un esquema topológico de vías.
+
+Se utilizan fuentes Archivo, Inter, Manrope y la tipografía de texto y titulares con los permisos de `dist/red/fonts/*-OFL.txt`, e iconos Lucide con licencia ISC/MIT, en `dist/red/LICENCIA-ICONOS.txt`. Los símbolos se compilan con `node tools/red/iconos.mjs /ruta/node_modules/lucide` a partir de lucide 1.97.0.

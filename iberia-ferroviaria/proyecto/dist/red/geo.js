@@ -7,6 +7,7 @@ export const mix=(a,b,t)=>a+(b-a)*t;
 export const RAD=Math.PI/180;
 export const KM=40075.01668557849/256;
 export const REGIONS={
+  marco:{name:'Europa occidental',id:'marco',rect:[108,84,36,28],center:[-2,39],km:2200},
   peninsula:{name:'Península y Baleares',id:'peninsula',rect:[119,91,14,12],center:[-3.54,40.31],km:1068},
   canarias:{name:'Canarias',id:'canarias',rect:[114,105,6,4],center:[-15.73,28.46],km:548}
 };
@@ -97,7 +98,7 @@ export class Ground {
     return mix(mix(heightOf(f[k]),heightOf(f[k+1]),dx),mix(heightOf(f[r]),heightOf(f[r+1]),dx),dy);
   }
   static async unpack(region,detail,bytes){
-    const scale=detail?512:128,[,,dx,dy]=REGIONS[region].rect;
+    const scale=region==="marco"?64:detail?512:128,[,,dx,dy]=REGIONS[region].rect;
     const width=dx*scale,height=dy*scale,n=width*height;
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     // Read byte planes directly into their destination to cap peak memory.

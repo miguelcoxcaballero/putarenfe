@@ -1,0 +1,62 @@
+[
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/la-rioja/la-rioja-261229.osm.pbf",
+    "sha256": "7ad1c5aa973cef8f92c955f54d26c9cdfb13bdd50578275cd8396722b203e037"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/murcia/murcia-261229.osm.pbf",
+    "sha256": "5b723b01c9cd290208a8ceeab2002a8284c247f8ba1c7224c2f4f26a977be90a"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/cantabria/cantabria-261229.osm.pbf",
+    "sha256": "5b7748fa0f6cf6570b920b12b2569d3392bfcb279de3e51053e9428ee77e9317"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/asturias/asturias-261229.osm.pbf",
+    "sha256": "c6e911c5d085b8c1fa6289320c4fcb979c5b89a744c6f56641c8833c3f33eb63"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/navarra/navarra-261229.osm.pbf",
+    "sha256": "fcb50d086525bafd8eb51d30ed9e2c8577c34655835b3c07ef3578bdb9d285a4"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/extremadura/extremadura-261229.osm.pbf",
+    "sha256": "81e4d38412e05ede08ee66939d206fd5a9bf4c43d5073898c3c2dcc5d420db78"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/pais-vasco/pais-vasco-261229.osm.pbf",
+    "sha256": "ac661974b2d7ebdb5df57f90410fc3ca87b8dc88204fdb3fb562f589dee6651f"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/madrid/madrid-261229.osm.pbf",
+    "sha256": "34507297ef8a5ec67c889b0e761769dd45c1d6d37116094708d5e4980a4b5ad6"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/aragon/aragon-261229.osm.pbf",
+    "sha256": "9ca697ecf9b4f351a1e48750fa9df9f65ac8fef2e02fb722ba4a7a5a1566693e"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/castilla-la-mancha/castilla-la-mancha-261229.osm.pbf",
+    "sha256": "86fbd9dc1b95a7a7b2ac46fe21437fcb0930a305e11faf2fe1dbe711b92a19b9"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/galicia/galicia-261229.osm.pbf",
+    "sha256": "4538fc75349893f0865ab3c4980c1f0c34755a6fa7a5177b31a516f05ce9fbfa"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/valencia/valencia-261229.osm.pbf",
+    "sha256": "145c03a0c9b173d8985406dee098bff0d71dfabbe34c7a8bf7d88fb4a698aee7"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/castilla-y-leon/castilla-y-leon-261229.osm.pbf",
+    "sha256": "3eabce819c6771093a8d5685a2ca847525c8018e1330cc7a4bc14037313dfac1"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/andalucia/andalucia-261229.osm.pbf",
+    "sha256": "210ac83cb0819c02275da8a6ccaea64bbf1abf89235ca919842d26f49916c45f"
+  },
+  {
+    "pbf": "https://download.geofabrik.de/europe/spain/cataluna/cataluna-261229.osm.pbf",
+    "sha256": "7febe52ad570b286afe8c289e825ec6b1ab15f3581577118c7e5b2b1383ea6de"
+  }
+]
