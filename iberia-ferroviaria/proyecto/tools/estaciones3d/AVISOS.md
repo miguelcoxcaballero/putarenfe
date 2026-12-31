@@ -2,6 +2,12 @@
 
 Lo último, arriba. Si contradice al contrato, manda esto.
 
+## 02:32 · `65000` València Nord: medidas de la nave, pieza a pieza
+
+Conseguido el estudio de la UPV. Resumen de medidas en **`/home/user/qa/e3d/65000/LEER-CUBIERTA-UPV.md`** y las figuras en `estudio-upv/paginas/`.
+Lo que más cambia: 12 arcos **elípticos** cada 16 m con 42,85 m de luz y 20,75 m de altura; pie de alma llena solo hasta 3 m y **celosía** por encima; el lado de
+la fachada se cierra con **media bóveda en rincón de claustro**, no con un testero plano; linternón corrido 2,30 m por encima.
+
 ## 02:31 · `60000` Atocha, `54413` Málaga y `65000` València Nord
 
 Las coordenadas de los planos no se mueven; lo que cambia es adónde llega cada recorrido.
