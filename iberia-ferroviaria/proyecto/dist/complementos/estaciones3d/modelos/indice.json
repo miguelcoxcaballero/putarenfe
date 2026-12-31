@@ -1,5 +1,10 @@
 {
   "estaciones": {
+    "03216": {
+      "bytes": 2597543,
+      "nombre": "València-Joaquín Sorolla",
+      "sha256": "977fbad2b5b09984"
+    },
     "04040": {
       "bytes": 2030223,
       "nombre": "Zaragoza Delicias",

@@ -1,0 +1,664 @@
+{
+  "codigo": "03216",
+  "exactitud": [
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=111",
+      "modelo": 14.0,
+      "nota": "J. B. Font Torres, tesis doctoral UPV, p. 111. Los 14 × 14 m se refieren al paraguas. El intereje transversal incluye además la banda de luz.",
+      "que": "Módulo del paraguas, lado transversal",
+      "real": 14.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=111",
+      "modelo": 14.0,
+      "nota": "J. B. Font Torres, tesis doctoral UPV, p. 111. Los 14 × 14 m se refieren al paraguas. El intereje transversal incluye además la banda de luz.",
+      "que": "Paso longitudinal de los paraguas",
+      "real": 14.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=111",
+      "modelo": 8.0,
+      "nota": "J. B. Font Torres, tesis doctoral UPV, p. 111. Los 14 × 14 m se refieren al paraguas. El intereje transversal incluye además la banda de luz.",
+      "que": "Altura del paraguas sobre el andén",
+      "real": 8.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=111",
+      "modelo": 14.0,
+      "nota": "J. B. Font Torres, tesis doctoral UPV, p. 111. Los 14 × 14 m se refieren al paraguas. El intereje transversal incluye además la banda de luz.",
+      "que": "Altura de la cubierta del vestíbulo",
+      "real": 14.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=111",
+      "modelo": 6.0,
+      "nota": "J. B. Font Torres, tesis doctoral UPV, p. 111. Los 14 × 14 m se refieren al paraguas. El intereje transversal incluye además la banda de luz.",
+      "que": "Diferencia entre ambas cubiertas",
+      "real": 6.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=117",
+      "modelo": 7.0,
+      "nota": "Font Torres, p. 117. Bloque longitudinal entre los dos anchos de vía.",
+      "que": "Altura total del bloque G",
+      "real": 7.0
+    },
+    {
+      "dif": -0.16,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=118",
+      "modelo": 9.84,
+      "nota": "Font Torres, p. 118. Cota nominal de Adif. Los bordes del modelo respetan el gálibo de los ejes cartografiados.",
+      "que": "Ancho de la isla de vías 1 y 2",
+      "real": 10.0
+    },
+    {
+      "dif": -0.16,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=118",
+      "modelo": 9.84,
+      "nota": "Font Torres, p. 118. Cota nominal de Adif. Los bordes del modelo respetan el gálibo de los ejes cartografiados.",
+      "que": "Ancho de la isla central",
+      "real": 10.0
+    },
+    {
+      "dif": -0.16,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=118",
+      "modelo": 9.84,
+      "nota": "Font Torres, p. 118. Cota nominal de Adif. Los bordes del modelo respetan el gálibo de los ejes cartografiados.",
+      "que": "Ancho de la isla de vías 5 y 6",
+      "real": 10.0
+    },
+    {
+      "dif": 0.8,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=119",
+      "modelo": 5.8,
+      "nota": "Font Torres, p. 119. El modelo toma el ancho de la plataforma de la ficha.",
+      "que": "Ancho nominal del andén de vía 9",
+      "real": 5.0
+    },
+    {
+      "dif": 6.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=120",
+      "modelo": 233,
+      "nota": "Adif, tabla 5 e imagen 55, pp. 120–121 de Font Torres. Se contrasta el esquema previo con los contornos de la ficha, distintos tras las obras de ampliación. Las superficies del modelo incluyen los remates y accesos de cabecera.",
+      "que": "Longitud de la isla de vías 1 y 2",
+      "real": 227.0
+    },
+    {
+      "dif": -19.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=120",
+      "modelo": 390,
+      "nota": "Adif, tabla 5 e imagen 55, pp. 120–121 de Font Torres. Se contrasta el esquema previo con los contornos de la ficha, distintos tras las obras de ampliación. Las superficies del modelo incluyen los remates y accesos de cabecera.",
+      "que": "Longitud de la isla de vías 3 y 4",
+      "real": 409.0
+    },
+    {
+      "dif": 4.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=120",
+      "modelo": 231,
+      "nota": "Adif, tabla 5 e imagen 55, pp. 120–121 de Font Torres. Se contrasta el esquema previo con los contornos de la ficha, distintos tras las obras de ampliación. Las superficies del modelo incluyen los remates y accesos de cabecera.",
+      "que": "Longitud de la isla de vías 5 y 6",
+      "real": 227.0
+    },
+    {
+      "dif": 85.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=120",
+      "modelo": 270,
+      "nota": "Adif, tabla 5 e imagen 55, pp. 120–121 de Font Torres. Se contrasta el esquema previo con los contornos de la ficha, distintos tras las obras de ampliación. Las superficies del modelo incluyen los remates y accesos de cabecera.",
+      "que": "Longitud del andén de vía 7",
+      "real": 185.0
+    },
+    {
+      "dif": -20.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=120",
+      "modelo": 354,
+      "nota": "Adif, tabla 5 e imagen 55, pp. 120–121 de Font Torres. Se contrasta el esquema previo con los contornos de la ficha, distintos tras las obras de ampliación. Las superficies del modelo incluyen los remates y accesos de cabecera.",
+      "que": "Longitud del andén de vía 8",
+      "real": 374.0
+    },
+    {
+      "dif": -34.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=120",
+      "modelo": 366,
+      "nota": "Adif, tabla 5 e imagen 55, pp. 120–121 de Font Torres. Se contrasta el esquema previo con los contornos de la ficha, distintos tras las obras de ampliación. Las superficies del modelo incluyen los remates y accesos de cabecera.",
+      "que": "Longitud del andén de vía 9",
+      "real": 400.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://riunet.upv.es/server/api/core/bitstreams/d825a263-6357-46c1-9133-fda451105610/content#page=121",
+      "modelo": 0.1,
+      "nota": "Señalización horizontal descrita en la p. 121.",
+      "que": "Ancho de la franja amarilla de borde",
+      "real": 0.1
+    },
+    {
+      "dif": 0.001,
+      "fuente": "https://www.openstreetmap.org/way/1278933243",
+      "modelo": 16.851,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Frente oblicuo del restaurante del bloque D",
+      "real": 16.85
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933245",
+      "modelo": 7.38,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Fachada de la parafarmacia",
+      "real": 7.38
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933246",
+      "modelo": 9.86,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Frente de billetes de iryo",
+      "real": 9.86
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933247",
+      "modelo": 7.18,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Frente de venta de billetes de Renfe",
+      "real": 7.18
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933253",
+      "modelo": 29.09,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Frente de la cafetería en el bloque A",
+      "real": 29.09
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933257",
+      "modelo": 3.58,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Cuarto módulo de alquiler de coches",
+      "real": 3.58
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933268",
+      "modelo": 5.58,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Frente de información turística",
+      "real": 5.58
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933269",
+      "modelo": 10.07,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Acceso desde el aparcamiento",
+      "real": 10.07
+    },
+    {
+      "dif": 0.001,
+      "fuente": "https://www.openstreetmap.org/way/1278933269",
+      "modelo": 27.121,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Cortina de vidrio de la entrada principal",
+      "real": 27.12
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/1278933269",
+      "modelo": 6.14,
+      "nota": "Longitud calculada sobre el tramo de la planta pública de OpenStreetMap. Se conservan los vértices en coordenadas locales, sin atribuirles precisión topográfica.",
+      "que": "Paso desde la explanada de taxis",
+      "real": 6.14
+    }
+  ],
+  "geometria": {
+    "bytes": 2597543,
+    "instancias": 4369,
+    "luces": 118,
+    "mallas": 653,
+    "objetos": 182,
+    "triangulos": 210408,
+    "visibles": 1335580
+  },
+  "huella": "95ac3034db1b1533ec6e",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.195001,
+        "escala_dia": 2.954397
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 48,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 1.0,
+      "islas": 30466,
+      "laminas": 1,
+      "ocupacion": [
+        0.81
+      ]
+    }
+  },
+  "niveles": {
+    "P0": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ]
+  },
+  "nombre": "València-Joaquín Sorolla",
+  "notas": [
+    "Arquitectura de Luis Almeida y Elvira Puchades, ACXT/IDOM. Referencia de proyecto https://www.idom.com/proyecto/estacion-alta-velocidad-joaquin-sorolla/ y fotografías de Alfonso Calza. Plegado de la cubierta y tirantes deducidos de las vistas.",
+    "Se han consultado la planta de bloques de Adif, gráfico 9, y los accesos del gráfico 49 en las pp. 112 y 116 de la tesis de Juan Bautista Font Torres. La nave se registra sobre los ejes del plano de juego, sin trasladar a los trenes ni a los viajeros a versiones históricas de las vías.",
+    "Los polígonos del vestíbulo y los veinte locales proceden de OpenStreetMap. Las marcas comerciales, los mostradores y los accesorios son ilustrativos.",
+    "Dos alturas de Sala Club según el gráfico de bloques y la memoria. El interior de la sala, el sofá y la escalera curva se interpretan a partir de las fotos de The Man in Seat 61. La planta superior es escenográfica. El recorrido jugable utiliza el nivel de los andenes.",
+    "La pavimentación, iluminación y señalética representan el espacio de viajeros. No se simulan instalaciones técnicas ni una fase específica de obra."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "caja": [
+        -23.0,
+        0.0,
+        -215.0,
+        47.0,
+        9.0,
+        -149.0
+      ],
+      "centro": [
+        19.35,
+        1.62,
+        -183.98
+      ],
+      "escala": 0.787358,
+      "escala_art": 0.29988,
+      "id": "vestibulo",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "9b2e34fd5388651502184e644b37d736c3bdc55436649b58693b8643385d1aa4",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://www.idom.com/wp-content/uploads/2019/02/Joaquin_Sorolla_Station_01_Architecture_IDOM_photos_Alfonso_Calza.jpg",
+      "fov": 37,
+      "id": "portada",
+      "mira": [
+        -4.071,
+        5.769,
+        -175.23
+      ],
+      "nombre": "La cubierta y los accesos desde la plaza",
+      "ojo": [
+        -140.12,
+        29.197,
+        -262.51
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-joaquin-sorolla.jpg",
+      "fov": 31,
+      "id": "entrada",
+      "mira": [
+        -41.221,
+        4.716,
+        -179.216
+      ],
+      "nombre": "Letrero al acceso principal",
+      "ojo": [
+        -76.327,
+        1.642,
+        -174.398
+      ]
+    },
+    {
+      "foto": "https://www.idom.com/wp-content/uploads/2019/02/Joaquin_Sorolla_Station_02_Architecture_IDOM_photos_Alfonso_Calza.jpg",
+      "fov": 41,
+      "id": "porche",
+      "mira": [
+        -39.235,
+        2.37,
+        -179.54
+      ],
+      "nombre": "Bajo el alero desde Bailén",
+      "ojo": [
+        -33.501,
+        1.687,
+        -207.704
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Valencia-Joaquin-Sorolla-Station-300416.JPG",
+      "fov": 35,
+      "id": "aparcamiento",
+      "mira": [
+        -48.619,
+        3.546,
+        -131.451
+      ],
+      "nombre": "Acceso desde el aparcamiento",
+      "ojo": [
+        -27.347,
+        1.633,
+        -109.123
+      ]
+    },
+    {
+      "foto": "https://www.idom.com/wp-content/uploads/2019/02/Joaquin_Sorolla_Station_06_Architecture_IDOM_photos_Alfonso_Calza.jpg",
+      "fov": 43,
+      "id": "banda",
+      "mira": [
+        -25.511,
+        3.21,
+        -91.131
+      ],
+      "nombre": "Fachada del andén uno",
+      "ojo": [
+        -32.448,
+        1.621,
+        -119.21
+      ]
+    },
+    {
+      "foto": "https://www.idom.com/wp-content/uploads/2019/02/Joaquin_Sorolla_Station_05_Architecture_IDOM_photos_Alfonso_Calza.jpg",
+      "fov": 59,
+      "id": "vestibulo",
+      "mira": [
+        2.106,
+        3.822,
+        -163.45
+      ],
+      "nombre": "Vestíbulo de alta velocidad",
+      "ojo": [
+        -22.541,
+        6.854,
+        -181.949
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-joaquin-sorolla2.jpg",
+      "fov": 57,
+      "id": "techo",
+      "mira": [
+        8.945,
+        5.946,
+        -178.546
+      ],
+      "nombre": "Paraguas de acero sobre el vestíbulo",
+      "ojo": [
+        -21.453,
+        1.614,
+        -175.531
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-joaquin-sorolla3.jpg",
+      "fov": 39,
+      "id": "panel",
+      "mira": [
+        3.036,
+        3.008,
+        -169.132
+      ],
+      "nombre": "Panel de salidas y llegadas",
+      "ojo": [
+        -3.113,
+        1.662,
+        -183.693
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Valencia-Joaquín_Sorolla.jpg",
+      "fov": 46,
+      "id": "banco",
+      "mira": [
+        -1.081,
+        2.711,
+        -169.63
+      ],
+      "nombre": "Banco curvo y andenes de salida",
+      "ojo": [
+        8.862,
+        1.657,
+        -183.712
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-js-iryo.jpg",
+      "fov": 37,
+      "id": "casas",
+      "mira": [
+        10.429,
+        1.653,
+        -187.152
+      ],
+      "nombre": "Taquillas de viajeros",
+      "ojo": [
+        1.109,
+        1.57,
+        -181.537
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-js-tickets.jpg",
+      "fov": 34,
+      "id": "billetes",
+      "mira": [
+        16.883,
+        1.819,
+        -187.171
+      ],
+      "nombre": "Venta de billetes y atención al cliente",
+      "ojo": [
+        9.403,
+        1.611,
+        -178.482
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-tourist-office.jpg",
+      "fov": 38,
+      "id": "tiendas",
+      "mira": [
+        32.992,
+        1.742,
+        -190.513
+      ],
+      "nombre": "Galería y oficina de turismo",
+      "ojo": [
+        29.277,
+        1.582,
+        -181.369
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-js-cafe.jpg",
+      "fov": 43,
+      "id": "cafe",
+      "mira": [
+        -53.447,
+        1.622,
+        -160.873
+      ],
+      "nombre": "Restauración en la entrada",
+      "ojo": [
+        -43.734,
+        1.63,
+        -159.655
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-js-salaclub3.jpg",
+      "fov": 49,
+      "id": "sala",
+      "mira": [
+        35.921,
+        1.416,
+        -158.427
+      ],
+      "nombre": "Entrada a Sala Club",
+      "ojo": [
+        40.462,
+        1.627,
+        -162.287
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-js-salaclub.jpg",
+      "fov": 48,
+      "id": "escala",
+      "mira": [
+        40.619,
+        1.449,
+        -148.178
+      ],
+      "nombre": "Escalera de la Sala Club",
+      "ojo": [
+        34.131,
+        1.522,
+        -152.841
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-js-salaclub2.jpg",
+      "fov": 42,
+      "id": "bar",
+      "mira": [
+        46.161,
+        1.382,
+        -140.25
+      ],
+      "nombre": "Café en la Sala Club",
+      "ojo": [
+        41.381,
+        1.553,
+        -142.22
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:València_Joaquín_Sorolla_station_2023_2.jpg",
+      "fov": 48,
+      "id": "tope",
+      "mira": [
+        16.341,
+        2.587,
+        -138.605
+      ],
+      "nombre": "La cabecera de las vías de alta velocidad",
+      "ojo": [
+        30.791,
+        1.644,
+        -150.847
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Tren_AVE,_en_la_estación_de_Valencia,_España,_Serie_112_de_Renfe.JPG",
+      "fov": 37,
+      "id": "anden",
+      "mira": [
+        6.894,
+        2.19,
+        -88.91
+      ],
+      "nombre": "Pilares y andén de las vías 3 y 4",
+      "ojo": [
+        4.691,
+        1.602,
+        -117.771
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:L04_224_Bf_Valencia_Joaquín_Sorolla,_112_xxx.jpg",
+      "fov": 38,
+      "id": "tren",
+      "mira": [
+        27.513,
+        2.223,
+        -121.247
+      ],
+      "nombre": "El lateral del bloque G",
+      "ojo": [
+        29.293,
+        1.626,
+        -146.283
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-joaquin-sorolla4.jpg",
+      "fov": 47,
+      "id": "alcance",
+      "mira": [
+        9.293,
+        2.15,
+        -123.309
+      ],
+      "nombre": "Los tres andenes de alta velocidad",
+      "ojo": [
+        17.612,
+        1.597,
+        -136.824
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:València_Joaquín_Sorolla_station_2023_3.jpg",
+      "fov": 44,
+      "id": "convencional",
+      "mira": [
+        63.722,
+        2.073,
+        -85.881
+      ],
+      "nombre": "Andenes de ancho ibérico",
+      "ojo": [
+        66.363,
+        1.663,
+        -118.311
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/valencia-js-taxi.jpg",
+      "fov": 27,
+      "id": "taxi",
+      "mira": [
+        11.975,
+        4.386,
+        -226.23
+      ],
+      "nombre": "Aproximación al vestíbulo norte",
+      "ojo": [
+        65.573,
+        1.621,
+        -325.971
+      ]
+    }
+  ]
+}
