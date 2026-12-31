@@ -14,7 +14,7 @@ from collections import defaultdict
 OBSERVATIONS = {
     '60000': {None:166}, '51003': {None:-25}, '15100': {None:140},
     '60911': {None:81, **{str(n):104 for n in range(1,8)}},
-    '71500': {'3':65, '5':65}, '79300': {None:-95}, '51407': {None:55},
+    '71500': {'3':65, '5':65}, '79300': {None:-95,**{str(n):0 for n in range(11,15)}}, '51407': {None:55},
     '06006': {None:0},
 }
 

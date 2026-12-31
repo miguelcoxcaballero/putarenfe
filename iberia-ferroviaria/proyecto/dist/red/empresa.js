@@ -1,0 +1,174 @@
+import {clamp} from './geo.js';
+import {addDays} from './catalogo.js';
+import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue} from './partida.js';
+import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName,newBrand,brandImage} from './material.js';
+import {visit} from './paradas.js';
+import {$,icon,esc,ib,btn,row,tabs,sub,blurb,field,options,clock,date,money,signed,pct,num,notice,metric,ratio,pair,empty,disabled,labelMonth,distanceLabel,euro,initial,signClass,toggle,saveFile,csv} from './ui.js';
+
+const count=n=>num(n)+(n===1?' unidad':' unidades');
+const families=day=>[['','Todas las familias'],...Object.keys(FAMILIES).map(k=>[k,productName({family:k},day)])];
+const trainRows=(g,p,list)=>list.map(m=>{
+  const f=g.s.fleet[m.id],eligible=g.s.unlimited||m.year<=g.sim.year;
+  return `<button data-do="model" data-id="${m.id}" class="stock-row item">
+    ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name)}<span><b>${esc(m.name)}</b>
+    <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${num(m.seats)} plazas</small>
+    <strong>${p.tab==='market'?(eligible?money(m.price)+' · '+labelMonth(m.lead):'A partir de '+m.year):count(f.qty)+' · '+num(g.sim.ops.free[m.id])+' libres'}</strong></span>${icon('chevron-right',16)}</button>`;
+}).join('');
+const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+' · '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
+function fleet(g,p){
+  const {s,sim}=g;
+  const tab=p.tab||'mine',q=Object.values(s.fleet).reduce((a,f)=>a+f.qty,0);
+  const rented=sim.ops.list.reduce((a,l)=>a+(l.paused||l.blocked?0:l.rented),0);
+  const list=MODELS.filter(m=>(!p.family||m.family===p.family)&&(tab==='market'||s.fleet[m.id].qty));
+  const content=[tabs('fleet-tab',[['mine','En parque'],['market','Catálogo'],['orders','Pedidos']],tab)];
+  if(tab==='mine')content.push(`<div class="metrics three">${metric('En propiedad',num(q))}${metric('Libres',num(Object.values(sim.ops.free).reduce((a,b)=>a+b,0)))}${metric('Alquilados',num(rented))}</div>`);
+  if(tab==='orders'){
+    content.push(`<div>${s.orders.map(q=>orderRow(g,q)).join('')||empty('Sin entregas pendientes','Encarga una serie nueva en el catálogo o lleva tus trenes al taller.','clipboard-list',btn('fleet-tab','Ver catálogo','train-front','market','primary'))}</div>`);
+    content.push(toggle('autoMaintain',s.autoMaintain,'Mantenimiento preventivo','Revisar las unidades con menos del 74 % de conservación.','session'));
+  }else{
+    content.push(`<select aria-label="Filtrar por familia" data-fleet="family">${options(families(s.date),p.family||'')}</select>`);
+    content.push(`<div>${trainRows(g,p,list)||empty('Sin trenes de esta familia','Consúltalos en el catálogo.','train-front',btn('fleet-tab','Catálogo','train-front','market'))}</div>`);
+  }
+  return {title:'Material rodante',cover:true,content:`<div class="stack">${content.join('')}</div>`,
+    footer:`<div class="actions even">${btn('compare-fleet','Libreas','palette','s103')}${btn('fleet-tab',tab==='market'?'Mi parque':'Comprar trenes','train-front',tab==='market'?'mine':'market','primary tall')}</div>`};
+}
+function model(g,p){
+  const id=p.id,m=STOCK[id];if(!m)return;
+  const {sim,s}=g,f=s.fleet[id],free=sim.ops.free[id];
+  const lines=sim.ops.list.filter(l=>l.model===id),orders=s.orders.filter(q=>q.model===id);
+  const eligible=m.year<=sim.year||s.unlimited;
+  const content=[`<button class="train-strip" data-do="view-train" data-id="${m.id}">
+    ${g.photos.image('train-photos/'+m.photo,s.date,m.name,'',true)}<i>${icon('box',16)} 3D</i>
+    <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h · ${num(m.seats)} plazas</small></span></button>
+    <p>${esc(m.description)}</p>`];
+  content.push(`<div class="metrics three">${metric('En parque',num(f.qty))}${metric('Libres',num(free))}${metric('Estado',f.qty?num(f.condition,1)+' %':'—')}</div>
+    <div>${pair('Ancho',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('Longitud',num(m.length)+' m')}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
+    ${btn('compare-fleet','Comparar libreas de 2026 y 2027','palette',id,'wide')}`);
+  if(orders.length)content.push(`<div>${sub('Pedidos y revisiones')}${orders.map(o=>orderRow(g,o)).join('')}</div>`);
+  if(f.qty)content.push(`<div class="stack tight">
+      ${sub('Mantenimiento')}\n${ratio(f.condition/100,f.condition<75?'gold':'','Estado del parque')}
+      ${pair('Edad media',num(f.age,1)+' años')}
+      <div class="actions even">${btn('overhaul','Revisar','wrench',id,'',disabled(f.maintenance||f.condition>=98))}${btn('sell','Vender una','coins',id,'',disabled(!free||f.maintenance))}</div></div>`);
+  if(lines.length)content.push(`<div>${sub('Líneas asignadas')}${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':count(l.need)+' · '+l.rented+' en alquiler','route')).join('')}</div>`);
+  return {title:m.name,overline:productName(m,s.date),content:`<div class="stack">${content.join('')}</div>`,
+    footer:`<div class="actions even">${btn('view-train','Visitar 3D','box',id)}${btn('buy',eligible?'Comprar':'Desde '+m.year,'plus',id,'primary tall',disabled(!eligible))}</div>`};
+}
+function compare(g,id){
+  const m=STOCK[id]||STOCK.s103;
+  const photo=(year)=>{
+    const day=year+'-01-01';
+    return `<figure><div>${g.photos.image('train-photos/'+m.photo,day,trainName(m,day),'',true)}
+      <img class="compare-mark" src="${esc(brandImage(day))}" alt="ten fe"></div>
+      <figcaption class="flex split"><b>${year} · ${esc(productName(m,day))}</b>${btn('era-train','Visita 3D','box',m.id+'|'+day,'tiny')}</figcaption></figure>`;
+  };
+  g.modal('compare','Libreas de ten fe',`<div class="stack">
+    <select aria-label="Modelo" data-compare>${options(MODELS.map(m=>[m.id,m.name]),m.id)}</select>
+    <div class="compare-fleet">${photo(2026)}${photo(2027)}</div>
+    <p class="smallprint">Recreación de las dos identidades de la compañía. La vista comparativa te permite ver ambas épocas aunque el tren se incorpore más adelante.</p></div>`,'wide');
+}
+function buy(g,id){
+  const m=STOCK[id];g.purchase={id,n:1,now:g.s.unlimited};
+  g.modal('order','Comprar '+m.name,`<div class="stack">
+    <div class="two">${field('Unidades',`<input type="number" value="1" min="1" max="50" data-order="n" id="order-n">`)}
+    ${field('Entrega',`<select data-order="now">${options([['no',labelMonth(m.lead)],['yes','Inmediata'+(g.s.unlimited?'':' · +19 %')]],g.s.unlimited?'yes':'no')}</select>`)}</div>
+    <section id="buy-estimate"></section>
+    ${btn('sign-purchase','Confirmar compra','check',id,'primary tall wide')}</div>`);
+  quote(g);
+}
+function quote(g){
+  const {id,n,now}=g.purchase,m=STOCK[id];
+  const amount=m.price*n*(now&&!g.s.unlimited?1.19:1);
+  $('#buy-estimate').innerHTML=pair('Importe',money(amount))+pair('Entrega',now?'Hoy':date(addDays(g.s.date,Math.ceil(m.lead*30.4375))))+
+    pair('Saldo restante',g.s.unlimited?'Ilimitado':money(g.s.cash-amount));
+  $('[data-do=sign-purchase]').disabled=!Number.isInteger(n)||n<1||n>50||!g.s.unlimited&&amount>g.s.cash;
+}
+const period=month=>month+'-01';
+const amounts=r=>[['Billetes',r.fares],['Ayudas y primas',r.assistance],['Estaciones',r.station],['Otros ingresos',r.income-r.fares-r.assistance-r.station],
+  ['Operación de trenes',-r.operations],['Plantilla',-r.payroll],['Alquileres',-r.rentals],['Dirección',-r.management],['Mantenimiento',-r.maintenance],['Intereses',-r.interest],
+  ['Resultado operativo',r.income-r.expenses],['Inversión',-r.invested],['Financiación y ventas',r.finances],['Variación de caja',r.income-r.expenses-r.invested+r.finances]];
+const statement=r=>`<div class="statement">${amounts(r).map(([k,value],i)=>pair(k,money(value),i===10||i===13?'subtotal '+signClass(value):'')).join('')}</div>`;
+function graph(rows){
+  const data=rows.slice(0,12).reverse();
+  if(!data.length)return '';
+  const range=Math.max(1,...data.flatMap(r=>[r.income,r.expenses]));
+  return `<figure class="evolution"><div class="bars">${data.map(r=>`<div title="${date(period(r.month),'month')} · ${money(r.profit)}"><i style="height:${100*r.income/range}%"></i><i style="height:${100*r.expenses/range}%"></i>
+    <small>${initial(date(period(r.month),'month')).slice(0,1)}</small></div>`).join('')}</div><figcaption><span>Ingresos</span><span>Gastos</span></figcaption></figure>`;
+}
+function finances(g,p){
+  const {sim,s}=g,tab=p.tab||'today',r=s.month,q=sim.expected;
+  const alpha=liabilityLimit(s)-s.debt,beta=workPayments(s),forecast=q.income-q.costs;
+  const blocks=[tabs('money-tab',[['today','Resumen'],['reports','Balances'],['loans','Crédito'],['ledger','Caja']],tab)];
+  if(tab==='today'){
+    blocks.push(`<div class="metrics">${metric('Tesorería',s.unlimited?'Ilimitada':money(s.cash),'Saldo disponible')}\n${metric('Deuda',money(s.debt),'Tipo anual · '+pct(interestRate(s),1))}
+      ${metric('Resultado diario',signed(forecast),'Estimación operativa',signClass(forecast))}${metric('Pagos por obras',money(beta),'Próximos 30 días')}</div>`);
+    blocks.push(`<div>${sub(initial(date(s.date,'month')),'<span class="tag">En curso</span>')}\n${statement(r)}</div>`);
+    blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}
+      ${pair('Kilómetros recorridos',distanceLabel(r.trainKm,0))}${pair('Satisfacción',num(s.satisfaction,1)+' / 100')}\n${pair('Viajeros desde el inicio',num(s.all.riders))}</div>`);
+  }else if(tab==='reports'){
+    if(s.reports.length){
+      const index=clamp(p.index||0,0,s.reports.length-1),report=s.reports[index];
+      blocks.push(graph(s.reports),`<select aria-label="Balance del mes" data-report>${options(s.reports.map((r,i)=>[i,initial(date(period(r.month),'month'))]),index)}</select>
+        ${statement(report)}
+        <div>${pair('Viajeros',num(report.riders))}${pair('Trenes',num(report.trips))}${pair('Puntualidad',num(report.punctuality,1)+' %')}\n${pair('Línea más utilizada',report.top?.name||'—')}</div>
+        ${btn('money-csv','Exportar balances','download','','wide')}`);
+    }else blocks.push(empty('Falta el primer cierre','Cada mes se guarda el balance de la empresa y un informe de circulación.','chart-line',btn('calendar','Avanzar el calendario','calendar-clock','','primary')));
+  }else if(tab==='loans'){
+    blocks.push(`<div>${pair('Límite de crédito',money(liabilityLimit(s)))}${pair('Deuda',money(s.debt))}${pair('Crédito disponible',money(alpha))}${ratio(s.debt/liabilityLimit(s))}</div>
+      <div>${pair('Tipo anual',pct(interestRate(s),1))}${pair('Intereses al mes',money(s.debt*interestRate(s)/12))}\n${pair('Obras pendientes de pago',money(fundingLeft(s)))}</div>
+      ${field('Importe en millones de euros',`<input type="number" id="credit-amount" value="${Math.min(250,Math.max(1,Math.floor(alpha)))}" min="1" step="1">`)}
+      <div class="actions even">${btn('loan','Pedir préstamo','banknote','','primary',disabled(alpha<1||s.unlimited))}${btn('repay','Amortizar','coins','','',disabled(s.debt<=0))}</div>
+      ${blurb('Los intereses se cargan cada día. Si se agota la tesorería, se emplea el crédito disponible antes de pausar las obras privadas.','wallet')}`);
+  }else{
+    blocks.push(`<div>${s.ledger.map(e=>`<div class="journal-item">${pair(e.label,signed(e.amount),signClass(e.amount))}<small>${date(e.day)} · ${clock(e.minute)}</small></div>`).join('')||empty('Sin movimientos extraordinarios','Aquí verás inversiones, premios, ventas y préstamos.','receipt')}</div>`);
+  }
+  return {title:'Finanzas',content:`<div class="stack">${blocks.join('')}</div>`,cover:true,footer:tab==='today'?btn('money-tab','Financiación y préstamos','wallet','loans','wide'):''};
+}
+export function input(g,el,value,finished){
+  if(el.dataset.order){
+    g.purchase[el.dataset.order]=el.dataset.order==='n'?value:value==='yes';quote(g);return true;
+  }
+  if(!finished)return;
+  if(el.dataset.compare!==undefined){compare(g,value);return true}
+  if(el.dataset.fleet){g.page.family=value;g.render(false);return true}
+  if(el.dataset.report!==undefined){g.page.index=+value;g.render(true);return true}
+}
+export function tick(g,newDay,plans){
+  if(g.page.kind==='finances'&&g.page.tab!=='loans'&&(newDay||Math.floor(g.s.minute/15)!==g.page.tick)){
+    g.page.tick=Math.floor(g.s.minute/15);g.render(true);
+  }
+  if(plans&&['model','fleet'].includes(g.page.kind))g.render();
+}
+export const panels={fleet,model,finances};
+export const actions={
+  'fleet-tab':(g,id)=>{g.page.tab=id;g.page.family='';g.render(false)},
+  'compare-fleet':(g,id)=>compare(g,id),
+  'era-train':(g,id)=>{
+    const [model,day]=id.split('|');
+    return visit(g,'','home',{model,date:day,product:productName(STOCK[model],day)});
+  },
+  'buy':buy,
+  'sign-purchase':(g,id)=>{
+    const {n,now}=g.purchase;
+    const purchase=g.sim.order(id,n,now);
+    g.dismiss();g.changed();notice('Compra por '+money(purchase.cost)+' · '+date(purchase.due),'ok');
+  },
+  'overhaul':(g,id)=>{
+    const f=g.s.fleet[id],cost=STOCK[id].price*f.qty*.046;
+    g.ask('Revisión general','El taller revisará '+count(f.qty)+' en 35 días por '+money(cost)+'. Parte del parque quedará temporalmente fuera de servicio.','Encargar',()=>{
+      g.sim.overhaul(id);g.changed();
+    });
+  },
+  'sell':(g,id)=>{
+    const m=STOCK[id],f=g.s.fleet[id];
+    g.ask('Vender una unidad','Recibirás '+money(saleValue(m,f))+' por una unidad de '+m.name+'.','Vender',()=>{
+      g.sim.sell(id);g.changed();
+    });
+  },
+  'money-tab':(g,id)=>{g.page.tab=id;g.render(false)},
+  'loan':g=>{g.sim.loan($('#credit-amount').valueAsNumber);g.changed();notice('Crédito concedido.','ok')},
+  'repay':g=>{g.sim.repay($('#credit-amount').valueAsNumber);g.changed();notice('Amortización registrada.','ok')},
+  'money-csv':g=>{
+    const report=g.s.reports.map(r=>[r.month,...amounts(r).map(([,v])=>num(v,4)),num(r.riders),num(r.trips),num(r.punctuality,2)]);
+    saveFile('balances.csv',csv([['Mes',...amounts(g.s.month).map(([k])=>k+' (M€)'),'Viajeros','Trenes','Puntualidad (%)'],...report]),'text/csv;charset=utf-8');
+  }
+};

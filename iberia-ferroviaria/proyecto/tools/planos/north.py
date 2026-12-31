@@ -61,6 +61,7 @@ def leon(code,clip):
     p.hall('Acceso a la estación pasante',-14.5,119,40,48,7,style='modern')
     p.hall('Antigua estación del Norte',2.8,2,11.7,89.5,12,'P0','leon')
     p.hall('Galería de la estación histórica',1,70,10,49,6,style='modern')
+    p.hall('Paso a la galería histórica',-10.45,5,14.8,21,5.1,style='modern')
     p.roof(-13,2,24,90,7.3,'N1','slab')
     p.roof(-16,-98,21,105,7.3,'N1','slab')
     for a in p.scene['platforms'][:3]:p.roof(a['x'],196,a['w'],125,5.5)
@@ -153,7 +154,7 @@ def aviles(code,clip):
     p.platform_between(1,2,-48,71)
     p.platform_between('1AM','2AM',-79,53)
     p.hall('Estación de Avilés',-2,-8,12,62,10)
-    p.hall('Anexo de la estación',-12,-28,14,18,7)
+    p.hall('Anexo de la estación',-14.5,-28,13,18,7)
     p.hall('Pasarela hacia los andenes de ancho métrico',22,-24,51,4,3.2,'P1','modern')
     p.roof(13.9,3,3.2,62,5)
     p.roof(44.9,-20,4.2,58,5)
@@ -227,7 +228,7 @@ def donostia(code,clip):
     p.platform_between(4,2,-307,125)
     p.platform([2],-39.4,-39,4.7,286)
     p.hall('Estación del Norte',16.6,-1.4,15.2,77.6,12.6)
-    p.hall('Acceso a la nueva estación',8.5,-72,32,55,9.5,style='modern')
+    p.hall('Acceso a la nueva estación',15.3,-72,16.2,55,9.5,style='modern')
     p.hall('Paso entre andenes',-10,-49,66,8,3.8,'N1','modern')
     p.roof(-1,-1.4,20,77.6,11,'P0','donostia')
     for x,w in ((-6,7),(-18.45,3),(-30.1,6)):
@@ -236,7 +237,7 @@ def donostia(code,clip):
     p.feature('ticket','Billetes',15,-23,6,8)
     p.feature('info','Información',16,13,4,3)
     p.feature('wc','Aseos',18.2,-77.5,6,6)
-    p.feature('check','Embarque de alta velocidad',10,-58,11,5)
+    p.feature('check','Embarque de alta velocidad',14,-58,11,5)
     p.feature('taxi','Taxi',28.2,-21,6,3)
     p.feature('bus','Autobuses',28,-83,9,3)
     for x in (15,-6,-18.45,-30.1,-39.4):
@@ -288,32 +289,51 @@ def santiago(code,clip):
         'Posición transversal del vestíbulo superior, acceso desde la plaza, comercios y andenes.')
     p.cite('https://www.openstreetmap.org/way/1412627487','Santiago · marquesina del edificio histórico',
         'Extensión de la cubierta de vías adosada al edificio.')
-    p.scene['notes']=('Se representan el edificio histórico y el nuevo vestíbulo sobre las vías. '
-        'Se incluye la vía corta 3A y se excluyen las vías auxiliares. Alturas y distribución interior aproximadas.')
+    p.cite('https://arquitecturaviva.com/obras/estacion-de-ave-y-pasarela-peatonal-santiago-de-compostela-4765',
+        'estudioHerreros · Santiago de Compostela',
+        'Arquitectura Viva, láminas 299261 y 299262. Plantas de andenes a +220,20 m y de la calle Hórreo a +227,50 m, 1:300. '
+        'Sección y conexión peatonal en las láminas 299253 y 299258.',True)
+    p.scene.update(tier='plan',planKind='architecture')
+    p.scene['notes']=('Edificio histórico y nueva estación sobre las vías según las plantas de estudioHerreros. '
+        'Se incluye la vía corta 3A y se excluyen las vías auxiliares. La pasarela se representa hasta el acceso de autobuses. '
+        'Alturas libres, mobiliario, servicios y extremos de las pasarelas aproximados.')
     p.level('P0','Andenes y estación histórica',0)
-    p.level('P1','Estación intermodal',7.4)
+    p.level('P1','Estación intermodal y pasarela',7.3)
     for n,x in ((1,23.6),(2,27.9),(4,41.4),(5,55)):
         p.track(n,x,-336,187,type='ld' if n<4 else 'md')
     p.track('3A',36.6,30,187,type='md',through=False)
-    p.platform([1],18.2,-35.5,6.6,375)
+    p.platform([1],18.4,-35.5,7,375)
     p.platform([2,'3A'],32.25,-63.5,5.1,361)
     p.platform_between(4,5,-306,56)
     p.hall('Edificio histórico',6,5.5,18,62,11.7)
-    p.hall('Vestíbulo de la intermodal',42,54.5,71,35.8,10.6,'P1','modern')
+    p.hall('Acceso desde la plaza',6,48.3,24,23,7.3,'P0','modern')
+    p.hall('Acceso desde los autobuses',105.3,70.3,52.4,12.7,7.3,'P0','modern')
+    p.hall('Vestíbulo de la intermodal',40.3,54.5,74.4,35.8,10.6,'P1','modern')
     p.hall('Distribuidor sobre los andenes',33.5,27.1,38,19,6,'P1','modern')
+    p.hall('Pasarela hacia la ciudad',-9.6,71.5,32.2,8.5,5,'P1','modern')
+    p.hall('Pasarela desde la calle Hórreo',42,75.2,71,5.6,4.2,'P1','modern')
+    p.hall('Pasarela hacia los autobuses',108.2,71.3,61.4,12.8,5.7,'P1','modern')
     p.roof(33.7,5.5,37.8,62.5,7.2,'P0','slab')
     for x in (18,32.4,47.8):
         p.roof(x,-111,5,140,5.5)
     p.feature('entry','Estación histórica',-4,5,8,2,angle=90)
     p.feature('entry','Acceso desde la plaza',6.9,65.8,9,2,'P1',angle=90)
+    p.feature('entry','Rúa do Hórreo',-25.7,71.5,7,2,'P1',angle=90)
     p.feature('entry','Acceso intermodal',61.5,72.5,8,2,'P1',angle=180)
+    p.feature('entry','Pasarela de autobuses',138.8,71.3,7,2,'P1',angle=-90)
     p.feature('lift','Ascensor de la estación',10.8,46.8,3.4,3.4,'P0',to='P1')
+    p.feature('escalator','Acceso desde la plaza',3.6,50.6,3.8,14.4,'P0',to='P1',angle=90)
     p.feature('ticket','Billetes',17,56,9,5,'P1')
     p.feature('cafe','Cafetería',33,66,11,9,'P1')
+    p.feature('retail','Comercios',51,66,13,7,'P1')
+    p.feature('info','Información',56,47,5,3,'P1')
     p.feature('wc','Aseos',71.1,45.7,7,7,'P1')
     p.feature('gate','Acceso al tren',35,41,20,2,'P1')
-    p.feature('bus','Estación de autobuses',74,63,8,3,'P1')
-    for x in (18.9,32.2,46.2):p.feature('escalator','Acceso al andén',x,18,3.6,25,'P0',to='P1')
+    p.feature('bus','Estación de autobuses',116,70.5,8,3,'P0')
+    p.feature('escalator','Enlace con los autobuses',91.1,70.4,4,27,'P0',to='P1',angle=-90)
+    for x,z,d in ((19.4,18.9,26.3),(32.3,18.7,27.4),(45.8,17.4,28)):
+        p.feature('escalator','Acceso al andén',x,z,3.6,d,'P0',to='P1')
+        p.feature('lift','Ascensor del andén',x,32.5,2.9,2.9,'P0',to='P1')
     return p
 
 def vigo(code,clip):
@@ -375,8 +395,8 @@ def logrono(code,clip):
     p.level('P0','Vestíbulo intermodal',0)
     for n,x in ((4,-12.3),(2,1.3),(1,5.3),(3,18.6)):
         p.track(n,x,40,558,'N2','ld' if n<3 else 'md')
-    p.platform([4,2],-5.3,312.4,9.4,399.5,'N2')
-    p.platform([1,3],11.7,312.4,9.4,399.5,'N2')
+    p.platform([4,2],-5.5,312.4,10.2,399.5,'N2')
+    p.platform([1,3],11.95,312.4,9.9,399.5,'N2')
     p.hall('Vestíbulo de Logroño',8.4,134.5,80,130.3,10)
     p.roof(3,363,43,325,8.7,'N2','slab')
     p.roof(3,50,43,37,8.7,'N2','slab')

@@ -1,4 +1,4 @@
-import {esc,clock,localDate,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
+import {esc,clock,preciseTime,localDate,upcoming,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 import {locator} from './local-map.js';
@@ -117,6 +117,21 @@ export function createShell(root,route,studio,signal){
           <span>${icon('plan',14)}<b></b></span>
         </button>
         <button type="button" class="transfer panel" id="transfer" data-action="transfer" hidden></button>
+        <section class="replay panel" id="playback" aria-label="Reproducción de la circulación" hidden>
+          <div class="replay-summary">
+            <strong>Reproducción</strong><time id="replay-time"></time>
+            <span id="replay-title"></span>
+            ${small('replay-stop','Volver a la hora de la partida · Esc','close')}
+          </div>
+          <div class="replay-buttons">
+            ${small('replay-prev','Tren anterior','previous')}
+            ${small('replay-toggle','Pausar · Espacio','pause')}
+            ${small('replay-next','Tren siguiente','next')}
+            <input id="replay-position" type="range" min="0" max="1000" value="0" step="1" aria-label="Posición en la reproducción">
+            ${btn('replay-rate','Cambiar la velocidad','','3×')}
+            ${btn('replay-phase','Cambiar entre llegada y salida','','Salida')}
+          </div>
+        </section>
         <div class="dock" id="dock">
           <nav class="tabs panel" id="tabs" aria-label="Vistas rápidas"></nav>
         </div>
@@ -159,10 +174,12 @@ export function createShell(root,route,studio,signal){
   let canvas=el('space');
   const planCanvas=el('plan'),view=el('view'),drawer=el('drawer'),selection=el('selection');
   const map=el('locator'),transfer=el('transfer'),showMap=locator(el('nearby'));
+  const player=el('playback'),seek=el('replay-position');
+  const transport=(command,params={})=>route('playback',{command,...params});
   let layout,siblings=[],options={},rows=[],model,state,selected=null,openPanel=null,api=null;
   let isPlan=false,forcePlan=false,engineKey='canvas2d',loaded=false,noticeTimer=0,steps=new Map();
   let shots=[],lastSchedule='',lastMinute=-1,previousFocus=null,lastNeedle=NaN,lastStatus='';
-  let light='auto',showCity=false,clean=false,isMapped=true,walkFrame=null,connection=null;
+  let light='auto',showCity=false,clean=false,isMapped=true,walkFrame=null,connection=null,replayState=null;
   let resolveReady;
   let ready=new Promise(resolve=>{resolveReady=resolve});
   const focus=(name,detail={})=>route('focus',{name,detail});
@@ -214,6 +231,7 @@ export function createShell(root,route,studio,signal){
   }
   function tabs(){
     shots=shotsAvailable();
+    el('tabs').dataset.count=String(shots.length);
     el('tabs').innerHTML=shots.map((name,i)=>{
       const [symbol,label]=buttons[name];
       return btn('shot',label+'  ·  '+(i+1),symbol,label,'tab',`data-shot="${name}" aria-pressed="false"`);
@@ -298,7 +316,7 @@ export function createShell(root,route,studio,signal){
     if(studio)title();
     time();
     if(openPanel==='trains'){
-      const changed=rows.slice(0,8).map(r=>[r.key,r.delay,r.platform,r.destination].join(':')).join('|');
+      const changed=upcoming(rows,settings.minute).map(r=>[r.key,r.delay,r.platform,r.destination].join(':')).join('|');
       if(changed!==lastSchedule){lastSchedule=changed;drawer.innerHTML=schedule()}
     }
   }
@@ -353,6 +371,40 @@ export function createShell(root,route,studio,signal){
     map.setAttribute('aria-expanded',String(isMapped));
     if(isMapped&&walkFrame)showMap(walkFrame.status,walkFrame.pose,true);
   }
+  function replay(value,change){
+    const last=replayState;
+    replayState=value;
+    player.hidden=!value;
+    view.classList.toggle('replaying',!!value);
+    if(!value)return;
+    if(!last||change==='select'){
+      const row=value.row;
+      const title=el('replay-title');
+      title.textContent='Vía '+row.platform+' · '+row.destination;
+      title.title=[displayedProduct(row.product,options.date),row.number,row.destination].filter(Boolean).join(' · ');
+      for(const b of player.querySelectorAll('[data-action="replay-prev"],[data-action="replay-next"]'))
+        b.hidden=value.count<=1;
+      const phase=$('[data-action="replay-phase"]');
+      phase.querySelector('span').textContent=value.arrival?'Llegada':'Salida';
+      phase.title=value.arrival?'Ver salida':'Ver llegada';
+      phase.setAttribute('aria-label',phase.title);
+    }
+    if(!last||last.rate!==value.rate)
+      $('[data-action="replay-rate"] span').textContent=value.rate+'×';
+    if(!last||last.running!==value.running||(last.progress===1)!==(value.progress===1)){
+      const button=$('[data-action="replay-toggle"]');
+      button.innerHTML=icon(value.running?'pause':value.progress===1?'restart':'play',16);
+      button.title=(value.running?'Pausar':value.progress===1?'Repetir':'Continuar')+' · Espacio';
+      button.setAttribute('aria-label',button.title);
+    }
+    const time=preciseTime(value.minute);
+    if(time!==el('replay-time').textContent){
+      el('replay-time').textContent=time;
+      seek.setAttribute('aria-valuetext',time);
+    }
+    const progress=Math.round(value.progress*1000);
+    if(Number(seek.value)!==progress)seek.value=String(progress);
+  }
   function rotate(value){
     const button=$('[data-action="auto"]');
     if(button)button.setAttribute('aria-pressed',String(!!value));
@@ -369,23 +421,31 @@ export function createShell(root,route,studio,signal){
   function departure(r,index){
     const item=model?.fleet?.items.find(i=>i.row.key===r.key);
     const name=displayedProduct(r.product,options.date);
-    const delay=r.delay>0?'+'+r.delay+' min':'';
+    const delay=r.delay>0?'+'+Math.round(r.delay)+' min':'';
+    const day=r.at>=1440&&options.minute<1440?'Mañana':'';
     return `<div class="departure">
       <button type="button" data-action="departure" data-index="${index}" aria-label="Ver servicio ${esc(r.number)} a ${esc(r.destination)}">
-        <time>${clock(r.dep)}${delay?'<small>'+esc(delay)+'</small>':''}</time>
+        <time>${clock(r.dep)}${delay||day?'<small>'+esc(delay||day)+'</small>':''}</time>
         <span><strong>${esc(r.destination)}</strong><small>${esc([name,r.number].filter(Boolean).join(' · '))}</small></span>
         <b>${esc(r.platform||'—')}</b>
-      </button>${item?small('see-row','Ver tren en la maqueta','eye',`data-index="${index}"`):''}
+      </button>${item?small('see-row','Ver tren en la maqueta','eye',`data-index="${index}"`):
+        r.track?small('replay-start','Reproducir la salida','play',`data-index="${index}"`):''}
     </div>`;
   }
   function schedule(){
     const source=options.source==='scheduled'?'Horario publicado':'Horario de la partida';
     const hasFeatures=typeof options.onAction==='function';
+    const list=upcoming(rows,options.minute);
+    const playable=list.find(r=>r.track);
+    const date=options.source==='scheduled'&&options.reference?localDate(options.reference):'';
     return header('Próximas salidas',source)+
-      `<div class="drawer-body"><div class="headings"><span>Hora</span><span>Destino</span><span>Vía</span></div>
-      <div class="departures">${rows.length?rows.slice(0,9).map(departure).join(''):
+      `<div class="drawer-body">
+      ${playable?btn('replay-start','Reproducir circulación','play','Reproducir circulación','wide primary replay-open',
+        `data-index="${rows.indexOf(playable)}"`)+'<p class="caption">La reproducción no cambia la hora de la partida.</p>':''}
+      <div class="headings"><span>Hora</span><span>Destino</span><span>Vía</span></div>
+      <div class="departures">${list.length?list.map(r=>departure(r,rows.indexOf(r))).join(''):
         '<p>La estación no tiene salidas previstas en este tramo horario.</p>'}</div>
-      <p class="caption">Las vías y el movimiento de trenes se simulan en el juego.</p>
+      <p class="caption">${date?'Fecha de referencia · '+esc(date)+'. ':''}Las vías y el movimiento de trenes se simulan en el juego.</p>
       ${hasFeatures?btn('timetable','Ver todos los horarios','timetable','Todos los horarios','wide')+
         btn('new-service','Crear una línea desde esta estación','new','Nueva línea','wide primary'):''}</div>`;
   }
@@ -598,6 +658,13 @@ export function createShell(root,route,studio,signal){
     if(a==='back')return route('close');
     if(a==='dismiss')return dismiss();
     if(a==='unpick')return pick(null);
+    if(a.startsWith('replay-')){
+      const key=rows[Number(index)]?.key;
+      if(a==='replay-start'){dismiss();pick(null)}
+      if(!transport(a.slice(7),{key}))note('No hay salidas asignadas a una vía.');
+      (isPlan?planCanvas:canvas).focus({preventScroll:true});
+      return;
+    }
     if(a==='map')return toggleMap();
     if(a==='transfer'){
       const link=connection;
@@ -654,7 +721,10 @@ export function createShell(root,route,studio,signal){
     if(a==='step')return;
     route(a);
   }
-  on(root,'input',e=>{if(e.target.id==='find-place')filterPlaces()},signal);
+  on(root,'input',e=>{
+    if(e.target.id==='find-place')filterPlaces();
+    if(e.target===seek)transport('seek',{value:Number(seek.value)/1000});
+  },signal);
   on(root,'click',e=>{
     const b=e.target.closest?.('[data-action]');
     if(b)act(b);
@@ -679,6 +749,7 @@ export function createShell(root,route,studio,signal){
       if(clean)return cleanView(false);
       if(dismiss())return;
       if(selected)return pick(null);
+      if(replayState)return transport('stop');
       if(state?.walk&&!isPlan)return focus('cut');
       return route('close');
     }
@@ -688,6 +759,10 @@ export function createShell(root,route,studio,signal){
       return;
     }
     if(!loaded||openPanel)return;
+    if(replayState&&e.code==='Space'&&(!root.activeElement||[canvas,planCanvas,seek].includes(root.activeElement))){
+      e.preventDefault();if(!e.repeat)transport('toggle');return;
+    }
+    if(root.activeElement===seek&&replayState&&/^Arrow|^(End|Home|PageUp|PageDown)$/.test(e.code))return;
     if(e.code==='KeyM'&&state?.walk&&!isPlan){e.preventDefault();return toggleMap()}
     if((e.code==='Enter'||e.code==='NumpadEnter')&&state?.walk&&connection&&!isPlan&&!e.repeat&&
        (root.activeElement===canvas||root.activeElement===transfer)){
@@ -707,6 +782,6 @@ export function createShell(root,route,studio,signal){
   },signal);
   on(window,'keyup',e=>route('keyup',e.code),signal);
   function dispose(){clearTimeout(noticeTimer);resolveReady({disposed:true})}
-  return {get canvas(){return canvas},planCanvas,styles,get ready(){return ready},resetCanvas,populate,engine,mode,status,update,pick,frame,rotate,
+  return {get canvas(){return canvas},planCanvas,styles,get ready(){return ready},resetCanvas,populate,engine,mode,status,update,replay,pick,frame,rotate,
     progress,loaded:loadedView,issue,dispose};
 }

@@ -1,6 +1,6 @@
 import * as T from './vendor/three.js';
 import {shapeGeometry} from './geometry.js';
-import {clamp,clock} from './layout.js';
+import {clamp,clock,upcoming} from './layout.js';
 
 const textureBase=new URL('./textures/',import.meta.url);
 const surfaces={
@@ -137,18 +137,30 @@ class Signs {
       return;
     }
     if(style==='board'){
-      const lines=body.split('\n'),title=lines.shift();
+      const lines=body.split('\n'),time=lines.shift();
       const lh=h/Math.max(4,lines.length+1.35);
-      ctx.fillStyle='#137d85';ctx.fillRect(0,0,w,lh*1.12);
+      ctx.fillStyle='#08626e';ctx.fillRect(0,0,w,lh*1.12);
       ctx.textAlign='left';ctx.fillStyle='#f8fcf8';
-      ctx.font='700 '+lh*.68+'px Inter, Arial, sans-serif';
-      ctx.fillText(title,w*.035,lh*.57,w*.93);
-      ctx.font='bold '+lh*.64+'px monospace';
+      ctx.font='700 '+lh*.62+'px "IF Station Inter",Arial,sans-serif';
+      ctx.fillText('Salidas   Departures',w*.024,lh*.57,w*.56);
+      ctx.font='600 '+lh*.53+'px "IF Station Inter",Arial,sans-serif';
+      ctx.fillText(time,w*.698,lh*.57,w*.132);
+      ctx.fillText('Vía',w*.892,lh*.57,w*.088);
       lines.forEach((s,i)=>{
         const j=(i+1.17)*lh;
+        const [hora,destino,via,delay]=s.split('\t');
         if(i%2===0){ctx.fillStyle='#1f2c3b';ctx.fillRect(0,j,w,lh)}
-        ctx.fillStyle='#eabf5c';ctx.fillText(s.slice(0,5),w*.035,j+lh*.54,w*.17);
-        ctx.fillStyle='#e4edf7';ctx.fillText(s.slice(5).trim(),w*.235,j+lh*.54,w*.73);
+        ctx.font='bold '+lh*.578+'px monospace';
+        ctx.fillStyle='#eabf5c';ctx.fillText(hora,w*.026,j+lh*.54,w*.144);
+        ctx.fillStyle='#e4edf7';
+        ctx.font='600 '+lh*.543+'px "IF Station Inter",Arial,sans-serif';
+        ctx.fillText(destino,w*.201,j+lh*.54,w*(delay?.538:.639));
+        if(delay){
+          ctx.fillStyle='#ff9975';ctx.fillText(delay,w*.753,j+lh*.54,w*.102);
+        }
+        ctx.fillStyle='#f7f8e9';ctx.textAlign='center';
+        ctx.font='780 '+lh*.628+'px "IF Station Inter",Arial,sans-serif';
+        ctx.fillText(via,w*.929,j+lh*.54,w*.099);ctx.textAlign='left';
       });
       return;
     }
@@ -192,10 +204,9 @@ class Signs {
 }
 
 export function boardContent(rows=[],minute=0) {
-  const relevant=rows.filter(row=>row.dep+row.delay>=minute-.5).slice(0,6);
-  const title='Salidas   Departures                 '+clock(minute);
-  return [title,...relevant.map(r=>clock(r.dep)+'  '+r.destination.slice(0,20).padEnd(21,' ')+
-    ' '+String(r.platform||'–').padStart(2,' '))].join('\n');
+  const relevant=upcoming(rows,minute,6);
+  return [clock(minute),...relevant.map(r=>[clock(r.dep),r.destination,r.platform||'–',
+    r.delay>0?'+'+Math.round(r.delay):''].map(s=>String(s).replace(/\s+/g,' ')).join('\t'))].join('\n');
 }
 
 export class Look {

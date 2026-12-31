@@ -51,6 +51,27 @@ export const clock = minute => {
   const t = ((Math.floor(minute) % 1440) + 1440) % 1440;
   return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 };
+export const preciseTime=minute=>clock(minute)+':'+String(((Math.floor(minute*60)%60)+60)%60).padStart(2,'0');
+
+// GTFS uses 24:xx for after-midnight services. Also accept a caller using
+// 00:xx when the last services of the evening and the first of tomorrow
+// share the board. Keep the published clock value on the row, unmodified.
+export function departureAt(row,minute=0){
+  if(Number.isFinite(row.at))return row.at;
+  const dep=Number(row.dep),delay=Number(row.delay)||0;
+  if(minute>=1080&&dep>=0&&dep<360)return dep+delay+1440;
+  if(minute<240&&dep<1440&&dep+delay>=1440&&delay>0)return dep+delay-1440;
+  return dep+delay;
+}
+export function upcoming(rows,minute,limit=9){
+  const from=Math.floor(minute),list=[];
+  for(const row of rows){
+    if(departureAt(row,minute)<from)continue;
+    list.push(row);
+    if(list.length===limit)break;
+  }
+  return list;
+}
 export const featureLabels = {
   stairs:'Escaleras', escalator:'Escalera mecánica', lift:'Ascensor', entry:'Acceso',
   ticket:'Billetes', check:'Control de equipajes', wc:'Aseos', retail:'Tiendas',
@@ -165,17 +186,18 @@ export function boundingBox(rects, fallback) {
 // then a deterministic rotation of the compatible tracks, to stage operations.
 export function simulateTraffic(layout, options) {
   if((layout.historical||layout.projected)&&!layout.tracks.some(servesPassengers))return [];
+  const minute=normalTime(options.minute);
   const rows = arr(options.departures)
     .filter(r=>r&&Number.isFinite(+r.dep))
     .map((r,i)=>({...r,key:String(r.id??i)+'@'+Math.round(+r.dep),dep:+r.dep,
-      product:String(r.product||r.family||'Tren'), number:String(r.number??''),
-      destination:String(r.destination||r.dest||r.name||'Destino'),
-      delay:finite(r.delay,0)})).sort((a,b)=>(a.dep+a.delay)-(b.dep+b.delay));
+      product:gameName(r.product||r.family||'Tren'), number:String(r.number??''),
+      destination:gameName(r.destination||r.dest||r.name||'Destino'),
+      delay:finite(r.delay,0),at:departureAt(r,minute)})).sort((a,b)=>a.at-b.at);
   const usedUntil = new Map();
   const tracks = layout.tracks.filter(servesPassengers).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true}));
   for (let i=0;i<rows.length;i++){
     const r=rows[i];
-    const local=/cercan|rodali|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);
+    const local=r.local||/cercan|rodali|lottu|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);
     const type=local?'cer':/^av(e|lo|ant)|ouigo|iryo|alta.velocidad/i.test(r.product)?'av':
       /media|regional|^MD/i.test(r.product)?'md':'ld';
     const fits=tracks.filter(t=>canStand(t,r));
@@ -183,15 +205,18 @@ export function simulateTraffic(layout, options) {
     const set=compatible.length?compatible:fits;
     let t=fits.find(t=>t.n===String(r.platform??''));
     if(!t&&set.length){
+      // The first candidate belongs to the service, not to its changing
+      // index on the departure board. Resolve conflicts in timetable order.
+      const start=Math.floor(seeded(layout.id+'|'+r.key)()*set.length);
       for(let j=0;j<set.length;j++){
-        const candidate=set[(i+j)%set.length];
-        if((usedUntil.get(candidate)??-Infinity)<r.dep+r.delay){
+        const candidate=set[(start+j)%set.length];
+        if((usedUntil.get(candidate)??-Infinity)<r.at){
           t=candidate;break;
         }
       }
       if(!t)t=set.reduce((best,c)=>usedUntil.get(c)<usedUntil.get(best)?c:best);
     }
-    if(t)usedUntil.set(t,r.dep+r.delay+(local?3:12));
+    if(t)usedUntil.set(t,r.at+(local?3:12));
     r.track=t;r.platform=t?.n || '';r.type=type;r.gauge=t?trackGauge(t,r):null;
   }
   return rows;

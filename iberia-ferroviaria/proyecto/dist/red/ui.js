@@ -30,7 +30,7 @@ export const tabs=(key,choices,current,cls='')=>`<div class="tabs ${cls}" role="
 export const row=(action,id,title,detail='',symbol='',suffix='',cls='')=>`<button class="row ${cls}" data-do="${action}" data-id="${esc(id)}">${icon(symbol,19)}<span><b>${esc(title)}</b>${detail?'<small>'+esc(detail)+'</small>':''}</span>${suffix}${icon('chevron-right',17)}</button>`;
 export const toggle=(key,on,label,caption='',group='pref')=>`<label class="switch-row"><span><b>${esc(label)}</b>${caption?'<small>'+esc(caption)+'</small>':''}</span><input type="checkbox" class="switch" data-${group}="${key}"${checked(on)}></label>`;
 export const pad=x=>String(x).padStart(2,'0');
-export const clock=t=>!Number.isFinite(t)?'—':pad(Math.floor(((t%1440)+1440)%1440/60))+':'+pad(Math.floor(((t%60)+60)%60));
+export const clock=t=>!Number.isFinite(t)?'—':pad(Math.floor((((t+1e-8)%1440)+1440)%1440/60))+':'+pad(Math.floor((((t+1e-8)%60)+60)%60));
 export const readTime=s=>/^\d\d:\d\d$/.test(s)?(Number(s.slice(0,2))*60+Number(s.slice(3))):NaN;
 export const travelTime=min=>!Number.isFinite(min)?'—':min<60?Math.round(min)+' min':Math.floor(min/60)+' h'+(Math.round(min%60)?' '+pad(Math.round(min%60))+' min':'');
 export const dateOf=iso=>new Date(String(iso).slice(0,10)+'T12:00Z');

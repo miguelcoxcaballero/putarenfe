@@ -66,7 +66,7 @@ PLANS={
               'Volumen histórico, servicio de Cercanías y venta de billetes.')),
     notes='El andén lateral y las dos islas siguen las tres huellas independientes observables en el plano ferroviario.'),
  '56312':Plan(
-    71.1,{1:-29.5,2:-33.4,3:-42.2,4:-45.2,5:-47.9,6:-53.2},
+    71.1,{1:-29.5,2:-33.4,3:-42.2,4:-45.45,5:-48.7,6:-53.2},
     [side(1,-147,183,6.4),island(2,3,-147,282)],
     (-13,-65.8,14,54,10),kind='terminus',style='almeria',service='md',
     services={1:'ld'},public_entry=(-6,-65.4,-90),
@@ -170,9 +170,9 @@ def segovia(code,clip):
     p.feature('info','Información',-47,-9,4,4,'P1')
     p.feature('cafe','Cafetería',-73,-19,15,10,'P1')
     p.feature('wc','Aseos',-73.8,19.3,7,6,'P1')
-    for x in (-57.7,-42.8):p.feature('lift','Ascensor',x,24.1,3.3,3.3,'P0',to='P1')
-    for x in (-55.7,-40.9):
-        p.feature('escalator','Bajada a los andenes',x,43.5,3.8,21,'P0',to='P1',angle=180)
+    for x in (-57.7,-42.8):p.feature('lift','Ascensor',x,24.1,2.4,2.7,'P0',to='P1')
+    for x,z,d,i in ((-55.8,32,13.1,722791283),(-41.1,31.1,12.7,722791284)):
+        p.feature('escalator','Bajada a los andenes',x,z,1.8,d,'P0',to='P1',angle=180,osmWay=i)
     return p
 
 def cordoba(code,clip):

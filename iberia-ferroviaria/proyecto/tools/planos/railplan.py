@@ -146,7 +146,14 @@ class Plan:
         if self.passage is not None:
             left=min(a['x'] for a in p.scene['platforms'])
             right=max(a['x'] for a in p.scene['platforms'])
-            p.hall('Paso entre andenes',(left+right)/2,self.passage,right-left+5,6,3.8,'N1','modern')
+            # The lift opens onto the same underground passage as the stairs.
+            # Include its landing even if it is offset from the crossing axis.
+            z0,z1=self.passage-3,self.passage+3
+            for f in self.features:
+                if f[0]=='lift' and f[6:8]==('N1','P0') and abs(f[3]-self.passage)<=8:
+                    z0=min(z0,f[3]-f[5]/2-1.25)
+                    z1=max(z1,f[3]+f[5]/2+1.25)
+            p.hall('Paso entre andenes',(left+right)/2,(z0+z1)/2,right-left+5,z1-z0,3.8,'N1','modern')
             for a in p.scene['platforms']:
                 p.feature('stairs','Escaleras',a['x'],self.passage+5,min(3.2,a['w']-.35),10,'N1',to='P0')
         elif self.arrangement in ('above','below') and self.building:

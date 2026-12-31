@@ -3,6 +3,7 @@
 // releases both the GPU backend and all resources created for that view.
 import {normalTime,resolveStation,simulateTraffic} from './layout.js';
 import {createShell} from './shell.js';
+import {Replay} from './replay.js';
 
 const mounts=new WeakMap();
 export function openStation(mount,options={}){return open(mount,options,false)}
@@ -20,6 +21,7 @@ async function open(mount,input,studio){
   let view=null,plan=null,layout,siblings=[],rows=[],shell;
   let options={date:'2025-01-01',source:'simulated',...input,minute:normalTime(input.minute)};
   let closed=false,inPlan=false,latest=null,replacing=false,busy=null;
+  let playback=null,beforeReplay=null;
   const api={
     dispose,focus,update,close,
     get engine(){return view?.engine||'canvas2d'},
@@ -27,6 +29,7 @@ async function open(mount,input,studio){
     get status(){return (inPlan?plan:view)?.status||latest},
     get layout(){return layout},
     get model(){return view?.model},
+    get replay(){return playback?.state||null},
     get root(){return root},
     get ready(){return shell?.ready},
     info:()=>view?.info()||{engine:'canvas2d'}
@@ -35,7 +38,7 @@ async function open(mount,input,studio){
     if(closed)return;
     closed=true;ctrl.abort();
     input.signal?.removeEventListener('abort',dispose);
-    view?.dispose();plan?.dispose();shell?.dispose();
+    playback?.dispose();view?.dispose();plan?.dispose();shell?.dispose();
     if(mounts.get(mount)===api)mounts.delete(mount);
     host.remove();
     if(previous?.isConnected)previous.focus?.({preventScroll:true});
@@ -46,17 +49,60 @@ async function open(mount,input,studio){
   }
   function update(patch={}){
     if(closed||!layout)return;
+    if(playback?.active)playback.command('stop');
+    playback=null;
     options={...options,...patch,minute:normalTime(patch.minute??options.minute)};
     rows=simulateTraffic(layout,options);
     view?.update(options,rows);plan?.update(options,rows);
     shell.update(options,rows,view?.model);
+  }
+  function displayOptions(state=playback?.state){
+    return state?{...options,minute:state.minute,replayKey:state.row.key}:
+      {...options,replayKey:null};
+  }
+  function snapshot(){
+    return view&&{status:view.status,pose:{...view.rig.pose}};
+  }
+  function restore(saved){
+    if(!view||!saved)return;
+    const {status,pose}=saved;
+    const mode=status.mode==='floor'?status.level.id:status.mode;
+    view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,
+      track:status.selection,id:status.selection?.id},true);
+    if(view.status.roof!==status.roof)view.command('roof');
+    view.rig.go(pose,{instant:true,walk:status.walk});
+  }
+  function preview(state,change){
+    if(closed)return;
+    if(change==='select'||!state){
+      if(state&&!beforeReplay)beforeReplay={original:snapshot(),diagram:plan?.status?.level?.id};
+      const current=displayOptions(state);
+      view?.update(current,rows);plan?.update(current,rows);
+      if(state){
+        const detail={train:state.row.key,track:state.row.platform,replay:true,arrival:state.arrival};
+        if(inPlan)plan.focus('train',detail);
+        else view?.focus('train',detail,false);
+      }else{
+        if(view?.status.mode==='train')restore(beforeReplay?.original);
+        if(inPlan&&beforeReplay?.diagram)plan.focus(beforeReplay.diagram);
+        beforeReplay=null;
+      }
+    }else{
+      view?.seek(state.minute);plan?.seek(state.minute);
+    }
+    shell.replay(state,change);
+  }
+  function transport({command,key,value}={}){
+    if(closed||studio||!layout)return false;
+    playback??=new Replay(rows,options,preview);
+    return command==='start'?playback.select(key):playback.command(command,value);
   }
   async function diagram(force=false){
     if(closed)return;
     if(!plan){
       busy||=import('./blueprint.js').then(({makeDiagram})=>{
         if(closed)return;
-        plan=makeDiagram(shell.planCanvas,layout,options,rows,handlers);
+        plan=makeDiagram(shell.planCanvas,layout,displayOptions(),rows,handlers);
         busy=null;
       });
       await busy;
@@ -64,7 +110,9 @@ async function open(mount,input,studio){
     if(!plan||closed)return;
     inPlan=true;
     view?.visibility(false);shell.mode(true,force||!view);
-    plan.visibility(true);plan.focus(latest?.level?.id||layout.main.level);
+    plan.visibility(true);
+    if(playback?.active)plan.focus('train',{track:playback.state.row.platform,replay:true});
+    else plan.focus(latest?.level?.id||layout.main.level);
     shell.loaded({engine:'canvas2d'});
   }
   async function create3D(previousView){
@@ -72,27 +120,20 @@ async function open(mount,input,studio){
     if(closed)return;
     handlers.progress('Iniciando motor 3D',.31);
     const previousRows=rows;
-    const config={...options,focus:previousView?.status?.level?.id||options.focus};
+    const config={...displayOptions(),focus:previousView?.status?.level?.id||options.focus};
     view=await makeView(shell.canvas,config,layout,rows,handlers,signal);
     if(closed){view.dispose();return}
-    if(previousRows!==rows)view.update(options,rows);
+    if(previousRows!==rows||playback?.active)view.update(displayOptions(),rows);
     shell.engine(view.engine,view);
     shell.update(options,rows,view.model);
-    if(previousView){
-      const {status,pose}=previousView;
-      const mode=status.mode==='floor'?status.level.id:status.mode;
-      view.focus(mode,{feature:status.selection,room:status.selection,train:status.train,
-        track:status.selection,id:status.selection?.id},true);
-      if(view.status.roof!==status.roof)view.command('roof');
-      view.rig.go(pose,{instant:true,walk:status.walk});
-    }
+    restore(previousView);
   }
   async function replace3D(changes={},error=null){
     if(closed||replacing)return;
     replacing=true;
     try{
       const current=view;
-      const snapshot=current&&{status:current.status,pose:{...current.rig.pose}};
+      const saved=snapshot();
       view=null;
       current?.dispose();
       if(error)input.onRendererIssue?.(error);
@@ -102,7 +143,7 @@ async function open(mount,input,studio){
         options={...options,...changes};
         shell.resetCanvas();
         try{
-          await create3D(snapshot);
+          await create3D(saved);
           if(!closed&&inPlan){view.visibility(false);shell.mode(true,false);shell.loaded({engine:'canvas2d'})}
           return;
         }catch(failure){
@@ -125,6 +166,8 @@ async function open(mount,input,studio){
     if(inPlan){
       inPlan=false;plan?.visibility(false);shell.mode(false,false);view.visibility(true);
       if(name==='3d'){
+        if(playback?.active)return view.focus('train',{train:playback.state.row.key,
+          replay:true,arrival:playback.state.arrival},true);
         const level=plan?.status?.level?.id;
         name=studio?'home':level||latest?.mode||'home';
       }
@@ -138,6 +181,7 @@ async function open(mount,input,studio){
     if(name==='select-train')return options.onSelectTrain?.(arg);
     if(['new-service','timetable','change-station'].includes(name))return options.onAction?.(name,arg||layout.id);
     if(name==='update')return update(arg);
+    if(name==='playback')return transport(arg);
     if(name==='focus')return focus(arg.name,arg.detail);
     if(name==='quality')return replace3D({quality:arg});
     if(name==='light')options={...options,lighting:arg};

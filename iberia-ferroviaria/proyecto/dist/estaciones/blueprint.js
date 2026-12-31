@@ -2,6 +2,7 @@
 // simulated platform assignments and date-dependent stock with the 3D view.
 import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers,railOffsets} from './layout.js';
 import {stageTrains} from './fleet.js';
+import {approach} from './replay.js';
 import {paint,vehicleFor} from './liveries.js';
 import {stockFor} from './train.js';
 import {roomAt} from './rooms.js';
@@ -258,7 +259,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       publicRooms(g,level,effective,selected);
       infrastructure(g,level,effective);
       for(const f of level.features)service(g,f,effective);
-      for(const item of staged)if(item.level===level.id)vehicle(g,item,effective);
+      for(const item of staged)if(item.level===level.id&&item.inScene)vehicle(g,item,effective);
       if(selected?.w&&!selected.points)drawOn(g,selected,(w,d)=>rect(g,0,0,w+1.71,d+1.71,.51,null,'#ff6947',3/s));
     }
     g.restore();
@@ -350,6 +351,12 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       if(name==='train'){
         const t=detail.train?.track||layout.tracks.find(r=>r.n===String(detail.track))||
           staged[0]?.track||layout.tracks.find(servesPassengers);
+        if(t&&detail.replay){
+          level=layout.byId.get(t.level)||level;
+          selected=null;
+          fit({x:t.x,z:(t.z0+t.z1)*.5,w:42,d:t.z1-t.z0+15});
+          handlers.change?.(status());invalidate();return true;
+        }
         if(t)rect={x:t.x,z:t.through?(t.z1+t.z0)*.5:t.z0+26,w:28,d:68,level:t.level};
       }
       if(rect){
@@ -396,7 +403,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     const hit=labels.find(l=>Math.abs(p.x-l.x)<l.w*.5+2&&Math.abs(p.y-l.y)<l.h*.5+2);
     const q=world(p.x,p.y),r=clamp(3/s,.2,2);
     const feature=level.features.find(f=>contains(f,q.x,q.z,r));
-    const train=staged.find(i=>i.level===level.id&&Math.abs(q.x-i.x)<1.675+r&&q.z>i.z&&q.z<i.z+i.stock.length);
+    const train=staged.find(i=>i.inScene&&i.level===level.id&&Math.abs(q.x-i.x)<1.675+r&&q.z>i.z&&q.z<i.z+i.stock.length);
     const room=roomAt(level,q.x,q.z)||level.halls.find(h=>contains(h,q.x,q.z));
     const detail=hit?.data||(feature?{feature,kind:'feature'}:train?{train,kind:'train'}:room?{room,kind:'hall'}:null);
     selected=detail?.feature||detail?.room||null;
@@ -431,12 +438,21 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   bind('wheel',e=>{if(active){e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-310,310)*.00167),pos(e))}});
   function update(options,traffic){
     if(studio)stock=stockFor(options,options.date,Infinity);
-    else staged=stageTrains(layout,traffic,options.minute,options.date);
+    else staged=stageTrains(layout,traffic,options.minute,options.date,9,options.replayKey);
     invalidate();
+  }
+  function seek(minute){
+    if(studio)return;
+    for(const entry of staged){
+      if(entry.parked)continue;
+      entry.z=entry.berth+approach(entry.row,minute,entry.stay);
+      entry.inScene=entry.z<=entry.track.z1&&entry.z+entry.stock.length>=entry.track.z0;
+    }
+    if(active)invalidate();
   }
   function visibility(on){active=on;pointers.clear();if(active)resize()}
   const observer=new ResizeObserver(()=>{if(active)resize()});observer.observe(canvas);
   update(settings,rows);
-  return {visibility,focus,update,command,key,get status(){return status()},
+  return {visibility,focus,update,seek,command,key,get status(){return status()},
     dispose(){active=false;stop.abort();observer.disconnect();cancelAnimationFrame(raf);canvas.width=canvas.height=1}};
 }

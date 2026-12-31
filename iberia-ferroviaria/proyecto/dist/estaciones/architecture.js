@@ -10,6 +10,7 @@ import {buildRoof,archedCanopy,santsUndercroft} from './canopies.js';
 import {Crowd} from './people.js';
 import {Fleet} from './fleet.js';
 import {surveyedRooms} from './survey.js';
+import {clearances} from './clearance.js';
 
 function variant(fn,...args){
   if(typeof fn!=='function')return false;
@@ -60,7 +61,9 @@ function levelObject(layout,level,look,options,traffic,extra){
   const lighting=pack?{target:new T.Group(),obstacles:pack.obstacles,day(){}}:
     floorLighting(layout,level,look,groups);
   container.add(...Object.values(groups),lighting.target);
-  return {level,container,...groups,lighting,pack};
+  const row={level,container,...groups,lighting,pack};
+  row.clearance=clearances(row);
+  return row;
 }
 export function stationModel(layout,look,options,traffic,extra={}){
   const group=new T.Group();

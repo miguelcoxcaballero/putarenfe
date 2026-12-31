@@ -1,0 +1,413 @@
+import {file,clamp,coordinates,distance,lengths,pointAt,regionFor,project} from './geo.js';
+import {planPoints,lineSlice} from './red.js';
+import {ALTERNATIVES,COLORS,TYPES,standard} from './alineacion.js';
+import {budget} from './obras.js';
+import {finder} from './paradas.js';
+import {gaugeName,gaugeSize,powerName} from './material.js';
+import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile} from './ui.js';
+
+const letters='ABCDEFGHIJKLMNOP';
+const keyName=id=>ALTERNATIVES.find(o=>o.id===id);
+export const summaryName=r=>keyName(r.purpose)?.name||'Estudio';
+const fresh=()=>({nodes:[],serial:0,stops:[],name:'',study:false,accelerate:false,speed:250,gauge:'std',power:'25kv',tracks:2,mixed:false,
+  routes:[],chosen:0,stage:'start',progress:0,candidate:null,message:'',tab:'path',precision:false,adding:'end',all:true,order:0});
+const routeOf=w=>w.routes[w.chosen]||w.candidate;
+const isNew=n=>!['city','station','junction','new'].includes(n?.kind);
+const name=w=>w.name||w.nodes[0]?.name+' – '+w.nodes.at(-1)?.name;
+function stopCount(w,route){
+  return Number(isNew(w.nodes[0]))+Number(isNew(w.nodes.at(-1)))+(route.catchment?.stops||[]).filter(n=>w.stops.includes(n.id)).length;
+}
+export function dispose(g){clearTimeout(g.workTimer);g.solver?.terminate();g.solver=null;g.work=null}
+const recalc=(g,fit=false,precision=false,delay=35)=>{
+  const w=g.work;if(!w)return;
+  clearTimeout(g.workTimer);g.solver?.postMessage({type:'cancel'});
+  w.order=(g.orderId=(g.orderId||0)+1);
+  w.routes=[];w.candidate=null;w.message='';w.precision=precision;w.progress=0;
+  if(w.nodes.length<2){w.stage='start';return}
+  w.stage='loading';
+  if(fit)focus(g);
+  const coordinatesList=w.nodes.map(coordinates);
+  const region=regionFor(coordinatesList[0]);
+  if(!g.solver){
+    g.solver=new Worker(file('red/obra-worker.js'),{type:'module'});
+    g.solver.onmessage=({data})=>g.run(()=>received(g,data));
+    g.solver.onerror=()=>{if(g.work)received(g,{id:g.work.order,stage:'error',message:'No se pudo iniciar el cálculo. Revisa la conexión y vuelve a intentarlo.'});
+      g.solver?.terminate();g.solver=null};
+  }
+  g.workTimer=setTimeout(()=>{
+    if(w!==g.work)return;
+    const ground=g.atlas.surface.sheet?.ground;
+    const preview=ground?.region===region?ground.info():null;
+    const opts=standard(w);
+    g.solver.postMessage({id:w.order,points:coordinatesList,region,options:opts,preview,online:g.pref.online,precision,selected:w.chosen});
+  },delay);
+};
+function received(g,data){
+  const w=g.work;
+  if(!w||w.order!==data.id)return;
+  const stage=data.stage;
+  if(stage==='error'){
+    w.message=data.message||'No se puede calcular esta combinación.';
+  }
+  if(data.routes){
+    w.routes=data.routes;
+    if(data.stage==='done'&&data.route?.valid===false&&w.routes.some(q=>q.valid)&&!w.manual){
+      w.chosen=w.routes.findIndex(q=>q.valid);
+    }
+    w.stops=w.stops.filter(id=>routeOf(w)?.catchment?.stops.some(n=>n.id===id));
+  }
+  if(data.route)w.candidate=data.route;
+  if(stage==='tiles'||stage==='profile')w.progress=data.done+' / '+data.total;
+  w.stage=stage;
+  if(g.page?.kind!=='build')return;
+  if(stage==='tiles'||stage==='profile'||stage==='loading'){
+    const el=$('#build-status');if(el)el.innerHTML=statusLine(g,w);
+  }else if(!document.activeElement?.matches('[data-track=speed]:active'))g.render(true);
+}
+function focus(g){
+  const w=g.work,r=routeOf(w);
+  const pts=w.routes?.length?w.routes.flatMap(o=>o.pts):r?r.pts:w.nodes.map(coordinates);
+  if(!pts.length)return g.atlas.home();
+  g.atlas.fit(pts,{maxScale:106,padding:g.mobile?27:74,pitch:.6});
+}
+function focusData(g,w){
+  const chosen=routeOf(w);
+  const routes=w.routes.length?w.routes:chosen?[chosen]:[];
+  const paths=routes.filter(r=>w.all||r===chosen).map(r=>{
+    const i=ALTERNATIVES.findIndex(a=>a.id===r.purpose),main=r===chosen;
+    return {main,color:ALTERNATIVES[i]?.color||COLORS[0],paths:[r.pts],action:'alt',id:i,civil:main?r:null,dash:!r.valid?[4,4]:null};
+  });
+  const pins=w.nodes.map((node,i)=>({node,action:'waypoint',id:i,label:letters[i],color:i===0?'#62edd2':i===w.nodes.length-1?'#ffc069':'#fff7dd'}));
+  if(chosen){
+    const len=lengths(chosen.pts);
+    for(const n of chosen.catchment?.stops||[]){
+      if(!w.stops.includes(n.id))continue;
+      pins.push({point:pointAt(chosen.pts,len,n.km/chosen.km*len.at(-1)),name:n.name,action:'station-work',id:n.id,soft:true,color:'#58b49a'});
+    }
+  }
+  return {paths,pins,planning:true,ids:w.nodes.map(n=>n.id)};
+}
+const source=r=>{
+  if(!r)return '';
+  const s=r.survey||{};
+  if(s.level==='mdt05')return 'IGN · perfil 5 m · '+num(s.coverage)+' %';
+  if(s.level==='mdt02')return 'IGN MDT02 · '+num(s.coverage||0)+' % del eje';
+  return 'Atlas · malla de '+num(s.step||230)+' m';
+};
+function statusLine(g,w){
+  if(w.nodes.length<2)return '';
+  const r=routeOf(w),ready=w.stage==='done',error=w.stage==='error';
+  const stage=({loading:'Leyendo el relieve…',coarse:'Primer cálculo del trazado…',sketch:'Comparando corredores…',atlas:'Afinando con datos del IGN…',tiles:'Terreno IGN · '+w.progress,
+    detail:'Obteniendo el perfil de 5 m…',profile:'Perfil IGN · '+w.progress,done:source(r),error:'No se pudo calcular'})[w.stage];
+  return `<span class="survey ${ready?'ready':error?'problem':'busy'}">${icon(ready?r?.survey.offline?'wifi-off':'circle-check':error?'triangle-alert':'loader-circle',15)}${esc(stage)}</span>
+    ${r&&ready?ib('source-info','Detalle y resolución de los datos','info','','small'):''}`;
+}
+const studySpeed=w=>{
+  const norm=standard(w);
+  return `<div class="speed-study">
+    <div class="flex split"><label for="design-speed"><b>Velocidad de diseño</b></label><output id="design-value">${num(w.speed)} km/h</output></div>
+    <input type="range" min="60" max="350" value="${num(w.speed)}" step="5" data-track="speed" id="design-speed">
+    <div class="speed-ticks">${[60,90,120,160,200,250,300,320,350].map(v=>`<button data-do="design-at" data-id="${v}" class="${v===w.speed?'active':''}">${v}</button>`).join('')}</div>
+    <div class="smallprint" id="engineering">Radio objetivo ${num(norm.radius)} m · Pendiente ≤ ${num(norm.grade)} ‰</div>
+  </div>`;
+};
+const ordered=w=>`<ol class="order-stops design-nodes" style="--ink-line:#1a675f">${w.nodes.map((n,i)=>`<li class="order-stop"><i>${letters[i]}</i><span>
+  <b>${esc(n.name)}</b><small>${i===0?'Origen':i===w.nodes.length-1?'Destino':'Paso obligado'} · ${isNew(n)?(i===0||i===w.nodes.length-1?'nueva estación':'sin parada'):'red existente'}</small></span>
+  ${i>0?ib('move-node','Colocar antes','arrow-up',i,'small'):''}${ib('drop-node','Quitar punto','x',i,'small')}</li>`).join('')}</ol>`;
+function routeCards(g,w){
+  if(!w.routes.length)return '';
+  return `<div class="alt-list">
+    <div class="flex alt-head"><b>Alternativa</b><span>Viaje</span><span>Inversión</span><span>Entorno</span></div>
+    ${w.routes.map((r,i)=>{
+      const a=ALTERNATIVES[i],b=budget(g.s,r,w,stopCount(w,r));
+      return `<button type="button" class="alt-choice ${w.chosen===i?'current':''}" data-do="alt" data-id="${i}" aria-pressed="${i===w.chosen}" title="${esc(a.description)}" style="--route-color:${a.color}">
+        <span><b>${esc(a.name)}</b><small>${distanceLabel(r.km)}</small></span>
+        <span>${travelTime(r.minutes)}<small>${num(r.tunnels)} km túnel</small></span><span>${money(b.total,0)}<small>${r.valid?'Riesgo '+pct(b.probability):'Revisar'}</small></span><span>${short(r.catchment.residents)}<small>hab.</small></span></button>`;
+    }).join('')}
+  </div>`;
+}
+const centerAlong=(r,frac)=>{
+  const cum=lengths(r.pts);return pointAt(r.pts,cum,frac*cum.at(-1));
+};
+export function profile(r,details=true){
+  if(!r?.profile?.length)return '';
+  const points=r.profile,w=328,h=100,x=k=>7+(k/r.km)*(w-14);
+  const low=Math.min(r.min,...points.map(a=>a[2])),high=Math.max(r.max,...points.map(a=>a[2]));
+  const range=Math.max(15,high-low),y=z=>h-13-(z-low)/range*(h-28);
+  const path=axis=>points.map(([k,a,b],i)=>(i?'L':'M')+x(k).toFixed(1)+' '+y(axis===1?a:b).toFixed(1)).join('');
+  const rails=['','',''];
+  for(let i=1;i<points.length;i++){
+    const [k,,z,t]=points[i],p=points[i-1];
+    if(rails[t]!==undefined)rails[t]+='M'+x(p[0]).toFixed(1)+' '+y(p[2]).toFixed(1)+'L'+x(k).toFixed(1)+' '+y(z).toFixed(1);
+  }
+  return `<figure class="elevation"><svg class="profile-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Perfil de ${num(r.km)} kilómetros. Cotas entre ${num(low)} y ${num(high)} metros">
+      ${[0,.25,.5,.75,1].map(f=>`<path d="M${x(f*r.km)} 12 V${h-10}" stroke="#cbd9d2" stroke-width=".7"/>`).join('')}
+      <path d="${path(1)}L${w-7} ${h-12} L7 ${h-12}Z" fill="#c6d5bd" stroke="#68866e" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="${path(2)}" fill="none" stroke="#223743" stroke-linejoin="round" stroke-width="2.9"/>
+      ${rails.map((d,i)=>d?`<path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-linejoin="round" stroke-width="1.7"/>`:'').join('')}
+      <text x="7" y="10">${num(high)} m</text><text x="7" y="${h-1}">${num(low)} m</text>
+      <text x="${w-7}" y="${h-1}" text-anchor="end">${distanceLabel(r.km)}</text>
+      <path id="profile-cursor" d="M0 6V${h-10}" stroke="#081e29" stroke-width="1.3" opacity="0"/>
+    </svg>
+    <figcaption class="legend-path">${['Superficie','Túnel','Viaducto'].map((t,i)=>`<span><i style="background:${COLORS[i]}"></i>${t} <b>${num([r.surface,r.tunnels,r.bridges][i],1)} km</b></span>`).join('')}</figcaption>
+    ${details?'<output id="profile-report">Mueve el puntero por el perfil para localizar cada tramo.</output>':''}
+    </figure>`;
+}
+const engineering=r=>`<div>${pair('Radio en planta',r.minRadius?num(r.minRadius)+' m':'Sin curva medible')}\n${pair('Pendiente máxima',num(r.maxGrade,1)+' ‰')}
+  ${pair('Pendiente límite',num(r.grade)+' ‰')}\n${pair('Cota del terreno',num(r.min)+' – '+num(r.max)+' m')}
+  ${pair('Paso urbano',distanceLabel(r.urban))}\n${pair('Cobertura máxima de túnel',num(r.depth)+' m')}\n${pair('Viaducto más alto',num(r.height)+' m')}</div>`;
+function structures(r){
+  const list=r.structures.slice().sort((a,b)=>b.length-a.length);
+  return list.length?`<div>${sub('Estructuras · '+list.length)}
+    ${list.slice(0,40).map(s=>row('structure',r.structures.indexOf(s),initial(TYPES[s.type])+' · '+distanceLabel(s.length,2),'PK '+num(s.from,2)+' – '+num(s.to,2)+' · '+num(s.max)+' m de '+(s.type===1?'cobertura':'altura'),s.type===1?'tunnel':'milestone')).join('')}</div>`:'';
+}
+export const riskDetail=calc=>`<div class="stack tight">
+  ${sub('Riesgo de sobrecoste',`<b class="warn">${pct(calc.probability,1)}</b>`)}
+  ${calc.hazards.filter(h=>h.p>0).map(h=>`<div class="risk-slot"><span>${esc(h.name)}</span>${ratio(h.p,'gold',h.name)}<b>${pct(h.p,1)}</b></div>`).join('')}
+  ${pair('Reserva orientativa',money(calc.riskReserve))}
+  <small class="smallprint">Probabilidad simulada de uno o más imprevistos. Cada incidencia tiene una fase de obra y puede añadir costes y días de retraso.</small></div>`;
+export const budgetDetail=calc=>`<div class="stack tight">
+  ${sub('Plan de financiación')}
+  <div>${pair('Presupuesto completo',money(calc.gross))}${pair('Aportación pública',pct(calc.subsidy))}${pair('Coste para la compañía',money(calc.total))}
+    ${pair('Anticipo al firmar · 12 %',money(calc.deposit))}${pair('Pago mensual previsto',money(calc.monthly))}
+    ${pair('Duración prevista',labelMonth(calc.duration))}${pair('Apertura estimada',date(calc.due,'month'))}</div></div>`;
+function controls(w){
+  return `<div class="stack">
+    <div class="two">${field('Ancho de vía',`<select data-track="gauge">${options([['std','Estándar'],['ib','Ibérico'],['mixto','Mixto']],w.gauge)}</select>`)}
+      ${field('Electrificación',`<select data-track="power">${options([['25kv','25 kV CA'],['3kv','3 kV CC'],['no','Sin catenaria']],w.power)}</select>`)}</div>
+    ${tabs('n-tracks',[[1,'Vía única'],[2,'Vía doble']],w.tracks)}${toggle('mixed',w.mixed,'Viajeros y mercancías','Reduce la pendiente máxima a 15 ‰.','track')}
+  </div>`;
+}
+function newStops(g,w,r){
+  const c=r.catchment;
+  const stops=c.stops.filter(t=>t.km>.7&&t.km<r.km-.7);
+  return `<section class="stack tight">${sub('Pueblos y ciudades próximos')}
+    ${pair('En un radio de '+c.radius+' km',num(c.residents)+' habitantes')}
+    <small class="smallprint">Puedes construir apeaderos en superficie. El nombre indica la población más próxima al punto de parada.</small>
+    <div>${stops.map(n=>`<button class="stop-choice item" data-do="station-work" data-id="${esc(n.id)}" aria-pressed="${w.stops.includes(n.id)}">
+      ${icon(w.stops.includes(n.id)?'circle-check':'circle-plus',19)}<span><b>${esc(n.name)}</b><small>PK ${num(n.km,1)} · A ${distanceLabel(n.distance)} del núcleo</small></span><strong>${short(n.population)}</strong></button>`).join('')||blurb('No se han encontrado paradas intermedias aptas.')}</div></section>`;
+}
+function sourceInfo(g){
+  const w=g.work,r=routeOf(w);if(!r)return;
+  const s=r.survey;
+  g.modal('source-calc','Lectura del terreno',`<div class="stack">
+    <b>${source(r)}</b>
+    <p>La red se calcula con el modelo de elevación del atlas. Si hay conexión, se solicitan teselas del MDT02 del IGN, derivado del vuelo LiDAR del PNOA, a lo largo del corredor.</p>
+    ${s.level==='mdt02'?`<div>${pair('Teselas disponibles',num(s.patches))}${pair('Paso más fino',num(s.finest)+' m')}\n${pair('Cobertura del eje',num(s.coverage)+' %')}</div>`:''}
+    ${s.level==='mdt05'?pair('Muestras en el perfil',num(s.count)):''}
+    ${!g.pref.online||s.offline?blurb('No se pudo completar el detalle en línea. Las zonas sin datos finos usan la malla local del atlas.','wifi-off','warn'):''}
+    ${blurb('En corredores largos, la resolución varía con la extensión. Se refuerzan las zonas de túneles y viaductos con ventanas de 2 m. El estudio detallado también pide un perfil cada 5 m.','mountain')}
+    <p class="smallprint">Son cálculos de simulación. El diseño no sustituye un proyecto de ingeniería ni un estudio geotécnico.</p></div>`);
+}
+function build(g,p){
+  const w=g.work??=fresh(),r=routeOf(w),ready=!!r&&w.routes.length===4;
+  const choices=[['path','Trazado'],['details','Perfil y vía'],['cost','Presupuesto']];
+  const body=[];
+  body.push(tabs('work-tab',choices,w.tab));
+  if(w.tab==='path'){
+    if(w.nodes.length<2){
+      body.push(blurb('Elige las cabeceras en el mapa o búscalas por nombre. Puedes pulsar en terreno libre para fundar una estación.','map-pin-plus'));
+    }
+    body.push(`<div>${ordered(w)}
+      ${w.nodes.length>=2?`<div class="flex split work-toolbar">${btn('add-via',w.adding==='via'?'Marcando paso':'Añadir paso',w.adding==='via'?'crosshair':'map-pin-plus','','tiny '+(w.adding==='via'?'primary':''))}${ib('work-reverse','Invertir sentido','arrow-up-down','','small')}${ib('work-reset','Limpiar estudio','trash-2','','small')}</div>`:''}
+      ${w.nodes.length<2||w.adding==='via'?finder('work-point',{placeholder:!w.nodes.length?'Busca el origen…':w.nodes.length===1?'Busca el destino…':'Punto obligatorio…'}):''}</div>`);
+    body.push(studySpeed(w));
+    if(w.nodes.length<2)body.push(`<div>${sub('Corredores de prueba')}\n${[['leo,ovi','León – Oviedo','Cordillera Cantábrica'],['mad,vll','Madrid – Valladolid','Sierra de Guadarrama'],['sev,hue','Sevilla – Huelva','Valle del Guadalquivir']].map(([ids,title,detail])=>row('example-work',ids,title,detail,'mountain')).join('')}</div>`);
+  }else if(w.tab==='details'){
+    body.push(controls(w));
+  }
+  if(w.nodes.length>1)body.push(`<div class="flex split" id="build-status">${statusLine(g,w)}</div>`);
+  if(w.message)body.push(blurb(w.message,'triangle-alert','warn'));
+  if(w.tab==='path'&&ready)body.push(routeCards(g,w));
+  if(ready){
+    const calc=budget(g.s,r,w,stopCount(w,r));
+    if(!r.valid)body.push(...r.errors.map(e=>blurb(e,'triangle-alert','warn')));
+    if(w.tab==='path'){
+      body.push(`<div class="stack tight">
+        <small class="smallprint">${esc(ALTERNATIVES[w.chosen].description)}</small>
+        ${profile(r)}
+        ${toggle('all',w.all,'Mostrar las cuatro alternativas','','track')}
+        ${btn('work-tab','Vía, viaductos y paradas','layers-3','details','wide')}</div>`);
+    }else if(w.tab==='details'){
+      body.push(`<div>${sub(summaryName(r)+' · '+distanceLabel(r.km))}${profile(r)}</div>`);
+      body.push(engineering(r));
+      body.push(...r.warnings.map(x=>blurb(x,'triangle-alert','warn')));
+      if(g.pref.online)body.push(btn('refine','Recalcular perfil a 5 m','mountain','','wide',disabled(w.stage!=='done')));
+      body.push(newStops(g,w,r),structures(r));
+    }else{
+      body.push(field('Nombre del proyecto',`<input type="text" data-work-name id="work-name" maxlength="72" value="${esc(w.name)}" placeholder="${esc(name(w))}">`));
+      body.push(`<div>${sub('Coste de '+summaryName(r).toLocaleLowerCase('es'))}
+        ${['Plataforma y vía','Energía y señalización','Túneles y viaductos','Suelo y movimiento de tierras','Proyecto y dirección'].map((title,i)=>pair(title,money(r.breakdown[i]))).join('')}
+        ${pair('Estaciones y apeaderos',money(calc.stations))}</div>`);
+      body.push(`<div>${toggle('study',w.study,'Sondeos geotécnicos','+2,5 % y dos meses más a cambio de menor riesgo.','track')}
+        ${toggle('accelerate',w.accelerate,'Turnos adicionales','+13 % para reducir el plazo un 24 %. Aumenta el riesgo.','track')}</div>`);
+      body.push(budgetDetail(calc),riskDetail(calc));
+    }
+  }else if(!r&&w.tab!=='path'&&w.nodes.length<2)body.push(btn('work-tab','Elegir cabeceras','arrow-left','path','wide primary'));
+  const calc=ready?budget(g.s,r,w,stopCount(w,r)):null;
+  const locked=!ready||!r.valid;
+  const footer=`<div class="flex split build-actions">
+    ${ib('undo-build','Deshacer último punto','undo-2','','small',disabled(!w.nodes.length))}
+    ${calc?`<span class="cost-total"><small>${w.tab==='cost'?'Anticipo':'Tu inversión'}</small><b>${money(w.tab==='cost'?calc.deposit:calc.total,1)}</b></span>`:''}
+    ${w.tab==='cost'?btn('contract-track','Contratar','hammer','','primary tall',disabled(locked)):btn('work-tab','Presupuesto','arrow-right','cost','primary tall',disabled(!ready))}
+    </div>`;
+  return {title:'Construir vía',overline:w.nodes.length>1?num(w.speed)+' km/h · '+gaugeName(w.gauge)+' · '+powerName(w.power):'Proyecto de infraestructura',
+    head:ib('fit-work','Encuadrar trazados','scan','','small'),cover:true,editing:true,content:`<div class="stack">${body.join('')}</div>`,
+    focus:focusData(g,w),footer,fit:()=>{if(w.nodes.length>1)focus(g);else if(!w.nodes.length&&g.atlas.cam.scale>3.7)g.atlas.home()},
+    after:()=>bindProfile(g,r)};
+}
+export function bindProfile(g,r){
+  const svg=$('.profile-svg');
+  if(!svg||!r)return;
+  const target=$('#profile-cursor'),report=$('#profile-report');
+  const at=e=>clamp(((e.clientX-svg.getBoundingClientRect().left)/svg.getBoundingClientRect().width*328-7)/314,0,1);
+  svg.addEventListener('pointermove',e=>{
+    const v=at(e),km=r.km*v;
+    const row=r.profile.find(c=>c[0]>=km)||r.profile.at(-1);
+    target.setAttribute('transform','translate('+(7+314*v)+' 0)');target.setAttribute('opacity','1');
+    setText(report,'PK '+num(km,2)+' · Suelo '+num(row[1])+' m · Vía '+num(row[2])+' m · '+TYPES[row[3]]);
+    g.atlas.crosshair=centerAlong(r,v);g.atlas.trainFrame();
+  });
+  svg.addEventListener('pointerleave',()=>{target.setAttribute('opacity','0');g.atlas.crosshair=null;g.atlas.trainFrame()});
+  svg.addEventListener('click',e=>g.atlas.center(centerAlong(r,at(e)),Math.max(14,g.atlas.cam.scale)));
+}
+function nodeFor(g,id){
+  const n=g.cat.node(id,g.s);
+  if(!n)throw Error('No se ha encontrado esa ubicación.');
+  return g.cat.terminal(n,g.s)||n;
+}
+function newNode(g,pt){
+  const [lon,lat]=pt,w=g.work;
+  if(lon< -19.1||lon>5||lat<26.8||lat>44.9||lat<34&&lat>30.1)throw Error('Marca un punto dentro del área de juego.');
+  const ground=g.atlas.surface.sheet.ground;
+  if(ground.flags(lon,lat)&4)throw Error('La estación debe estar en tierra. Acerca el mapa si estás en la costa.');
+  const nearest=g.cat.towns.near(pt,9,1)[0],n=nearest?.row;
+  const id='pt'+(++w.serial);
+  return {id,kind:'site',name:n?n[0]+' · nueva':'Estación '+w.serial,lon,lat,town:n?.[5],population:n?.[3]||1200};
+}
+function addNode(g,n){
+  const w=g.work,points=w.nodes;
+  if(points.length>=12)throw Error('Admite hasta doce puntos de paso.');
+  if(points.some(q=>q.id===n.id||distance(coordinates(n),coordinates(q))<.21))throw Error('Separa los puntos de paso al menos 210 m.');
+  if(points.length&&regionFor(coordinates(n))!==regionFor(coordinates(points[0])))throw Error('Elige dos cabeceras en la misma región.');
+  const via=points.length>1;
+  if(via){
+    const candidates=points.slice(0,-1).map((a,i)=>({i,dist:distance(coordinates(n),coordinates(a))+distance(coordinates(n),coordinates(points[i+1]))-distance(coordinates(a),coordinates(points[i+1]))}));
+    const k=candidates.sort((a,b)=>a.dist-b.dist)[0].i;
+    points.splice(k+1,0,n);
+  }else points.push(n);
+  w.adding='end';w.stops=[];w.tab='path';g.folded=false;
+  recalc(g,points.length===2);g.render(true);
+}
+function openFrom(g,nodes=[]){
+  if(g.work)g.solver?.postMessage({type:'cancel'});
+  g.work=fresh();g.work.nodes=nodes.slice(0,12);
+  g.open('build');
+  if(nodes.length>1){recalc(g,true);g.render(false)}
+}
+export function tap(g,item,point){
+  const w=g.work;
+  if(item?.type==='alt'&&w.adding!=='via'){choose(g,item.id);return}
+  if(item?.type==='station-work'){toggleStation(g,item.id);return}
+  if(item?.type==='waypoint'){
+    const n=w.nodes[+item.id];if(n)g.atlas.center(coordinates(n));return;
+  }
+  if(w.nodes.length>=2&&w.adding!=='via'&&!item?.node){
+    notice('Para obligar al trazado a pasar por otro punto, elige «Añadir paso».','info','add-via','Añadir paso');
+    return;
+  }
+  const n=item?.node?nodeFor(g,item.node.id):newNode(g,point);
+  addNode(g,n);
+}
+export function tooltip(g,point){
+  const w=g.work;
+  if(!w)return '';
+  if(w.nodes.length>=2&&w.adding!=='via')return '';
+  const z=g.atlas.surface.raw(...project(point));
+  return 'Nueva ubicación · '+num(z)+' m';
+}
+function changeSpeed(g,speed){
+  const w=g.work;w.speed=clamp(speed,60,350);
+  if(w.speed>200)w.power='25kv';
+  if(w.speed>250&&w.gauge==='ib')w.gauge='std';
+  if(w.nodes.length>1)recalc(g,false,false,125);
+}
+export function input(g,el,value,finished){
+  if(!g.work||g.page?.kind!=='build')return;
+  const d=el.dataset,w=g.work;
+  if(d.workName!==undefined){w.name=value;return true}
+  if(!d.track)return;
+  if(d.track==='speed'){
+    if(!finished){
+      changeSpeed(g,value);
+      const n=standard(w);setText($('#design-value'),num(n.speed)+' km/h');
+      setText($('#engineering'),'Radio objetivo '+num(n.radius)+' m · Pendiente ≤ '+num(n.grade)+' ‰');
+      if($('#build-status'))$('#build-status').innerHTML=statusLine(g,w);
+    }else g.render();
+    return true;
+  }
+  if(finished){
+    w[d.track]=value;
+    if(!['study','accelerate','all'].includes(d.track))recalc(g);
+    g.render();
+  }
+  return true;
+}
+function choose(g,index){
+  const w=g.work;
+  if(!w.routes[+index])return;
+  if(+index!==w.chosen){w.stops=[];w.chosen=+index;w.manual=true}
+  g.render();
+}
+function toggleStation(g,id){
+  const w=g.work,n=routeOf(w)?.catchment?.stops.find(q=>String(q.id)===String(id));if(!n)return;
+  if(w.stops.includes(n.id))w.stops=w.stops.filter(k=>k!==n.id);
+  else{
+    if(w.stops.length>=20)throw Error('Límite de veinte paradas intermedias.');
+    w.stops.push(n.id);
+  }
+  g.render();
+}
+function authorize(g){
+  const w=g.work,r=routeOf(w);
+  if(!r?.valid||!w.routes.length)throw Error('Revisa el cálculo del trazado.');
+  const calc=budget(g.s,r,w,stopCount(w,r));
+  if(!g.s.unlimited&&calc.deposit>g.s.cash)throw Error('No hay saldo para el anticipo. Prueba otra alternativa o solicita crédito.');
+  const incomplete=w.stage!=='done';
+  const label=incomplete?'Tomar esta estimación':'Contratar obra';
+  g.ask(label,'Aportarás '+money(calc.deposit)+' ahora y unos '+money(calc.monthly)+' al mes. Apertura prevista en '+date(calc.due,'month')+'. Probabilidad de sobrecoste del '+pct(calc.probability)+'. '+(incomplete?'Se fijará el cálculo actual del atlas sin esperar al resto de datos del IGN.':'Datos de terreno · '+source(r)+'.'),'Firmar',()=>{
+    const job=g.sim.build(w,r);
+    clearTimeout(g.workTimer);g.solver?.postMessage({type:'cancel'});g.work=null;
+    g.changed(false);g.open('project',job.id,{reset:true});
+    notice('Obra contratada. Avanza el calendario para ver las fases.','work','calendar','Calendario');
+  });
+}
+export function leavePanel(g,kind){
+  if(kind==='build'&&g.atlas)g.atlas.crosshair=null;
+}
+export const panels={build};
+export const actions={
+  'build-from':(g,id)=>openFrom(g,[nodeFor(g,id)]),
+  'build-line':g=>openFrom(g,g.line.draft.stations.map(k=>nodeFor(g,k))),
+  'work-point':(g,id)=>addNode(g,nodeFor(g,id)),
+  'example-work':(g,id)=>openFrom(g,id.split(',').map(k=>nodeFor(g,k))),
+  'work-tab':(g,id)=>{g.work.tab=id;g.render(false)},
+  'fit-work':focus,
+  'source-info':sourceInfo,
+  'work-reset':g=>openFrom(g),
+  'design-at':(g,id)=>{changeSpeed(g,+id);g.render()},
+  'add-via':g=>{const w=g.work;if(!w)return;w.adding=w.adding==='via'?'end':'via';w.tab='path';g.render(false)},
+  'move-node':(g,id)=>{const a=g.work.nodes,n=a.splice(+id,1)[0];a.splice(+id-1,0,n);recalc(g);g.render()},
+  'drop-node':(g,id)=>{g.work.nodes.splice(+id,1);recalc(g);g.render()},
+  'undo-build':g=>{g.work.nodes.pop();g.work.tab='path';recalc(g);g.render(false)},
+  'work-reverse':g=>{g.work.nodes.reverse();recalc(g);g.render()},
+  'n-tracks':(g,id)=>{g.work.tracks=+id;recalc(g);g.render()},
+  'station-work':(g,id)=>toggleStation(g,id),
+  'refine':g=>{recalc(g,false,true);g.render()},
+  'alt':(g,id)=>choose(g,id),
+  'structure':(g,id)=>{
+    const r=g.page.kind==='build'?routeOf(g.work):g.s.jobs.find(j=>j.id===g.page.id)?.route;
+    const bridge=r?.structures[Number(id)];if(bridge)g.atlas.fit(lineSlice(r,bridge.from,bridge.to),{maxScale:130,pitch:.93});
+  },
+  'contract-track':authorize
+};

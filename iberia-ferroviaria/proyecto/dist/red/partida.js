@@ -383,6 +383,7 @@ export class Simulation{
   midnight(){
     const s=this.s,previous=s.date;
     this.s.minute=0;
+    s.ridersAtDawn=s.all.riders;
     const tomorrow=addDays(s.date,1);
     let plansChanged=false;
     const closed=currentMonth(s.date)!==currentMonth(tomorrow);

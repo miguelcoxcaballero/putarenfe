@@ -7,7 +7,7 @@ PLANS={
  '13205':Plan(
     23,{1:-1.9,2:6.3},[island(1,2,-76,4)],(-1,-96.5,14,17,5.5),
     service='cer',arrangement='above',public_entry=(-1,-105,0),name='Zabálburu',
-    extras=(('Pasarela de acceso',1,-82,8.5,13,4.8,'P0','modern'),),
+    extras=(('Pasarela de acceso',1,-78,8.5,20,4.8,'P0','modern'),),
     roofs=((2.2,-50,5.1,43,5.2,'N1','canopy'),),
     features=(('ticket','Billetes',-5,-99,4,3),('gate','Cercanías',-1,-92,7,2)),
     sources=(('https://www.openstreetmap.org/way/489794666','Zabálburu · acceso',
@@ -108,7 +108,7 @@ def concordia(code,clip):
     p.feature('ticket','Cercanías',14,21.5,6,3)
     p.feature('info','Información',9,0,4,3)
     p.feature('cafe','Cafetería',10,-25,14,9)
-    p.feature('stairs','Andenes',-.1,20,2.8,12,'P0',to='P1')
+    p.feature('stairs','Andenes',1.2,20,2.8,12,'P0',to='P1')
     p.feature('escalator','Andenes',22.1,17,3.8,15,'P0',to='P1')
     p.feature('gate','Cercanías AM',18.8,30,6,2,'P1')
     return p
@@ -119,30 +119,39 @@ def ametzola(code,clip):
        'Huella del pabellón en superficie, ejes y posiciones de parada de ambas redes.',True)
     p.cite(wiki('Estación de Amézola'),'Ametzola · dos anchos',
        'Acceso desde Gordóniz, ancho métrico en el primer nivel inferior y ancho ibérico en el segundo.')
-    p.scene['notes']=('Se conserva la numeración de los cuatro puntos de parada. El haz de desvíos de acceso '
-        'a Bilbao se omite. Se han rectificado las curvas y se aproximan las alturas, las circulaciones y el mobiliario.')
+    p.cite('https://arquitecturaviva.com/obras/estacion-intermodal-bilbao',
+       'Iriarte, Múgica y De la Brena · Ametzola',
+       'Arquitectura Viva, planta y alzados 201378, implantación 201379, sección 201382. '
+       'Pabellón trapezoidal, dos baterías de escaleras divergentes y andenes a dos niveles.',True)
+    p.scene.update(tier='plan',planKind='architecture')
+    p.scene['notes']=('Se conserva la numeración de los cuatro puntos de parada. Se omite el haz de desvíos de acceso '
+        'a Bilbao. La planta trapezoidal del pabellón se regulariza en una envolvente rectangular. '
+        'Curvas, alturas de las plantas inferiores y mobiliario aproximados.')
     p.level('N2','Ancho ibérico',-13.8)
     p.level('N1','Ancho métrico',-7)
     p.level('P0','Vestíbulo de Gordóniz',0)
     for n,x,level in ((1,-33.5,'N2'),(2,-29.8,'N2'),(3,1.9,'N1'),(4,5.2,'N1')):
         p.track(n,x,5,167,level,'cer')
-    p.platform([1],-37.5,95.5,4.5,105,'N2')
-    p.platform([2],-26.2,96.5,3.8,99,'N2')
-    p.platform([3],-1.3,64.5,3.1,81,'N1')
-    p.platform([4],8.4,64.5,3.1,81,'N1')
+    p.platform([1],-37.5,83.5,4.5,129,'N2')
+    p.platform([2],-26.2,84.5,3.8,123,'N2')
+    p.platform([3],-1.3,57.5,3.1,95,'N1')
+    p.platform([4],8.4,57.5,3.1,95,'N1')
     p.hall('Acceso de Gordóniz',-5.9,4.3,23.5,39,7.3)
-    p.hall('Vestíbulo de Cercanías AM',-13.8,14,47.6,20,6.6,'N1')
-    p.hall('Distribuidor de Cercanías',-31,31.7,19,22,6.1,'N2')
-    p.roof(-31.8,95,20,105,6.6,'N2','slab')
-    p.roof(3.6,64.5,15,81,6.6,'N1','slab')
-    p.feature('entry','Calle Gordóniz',-5,-15,8,2)
+    p.hall('Vestíbulo de Cercanías AM',-20.4,13.8,34.8,21.5,6.6,'N1')
+    p.hall('Galería de enlace',-1,-1.7,22,12.6,6.6,'N1')
+    p.hall('Paso lateral de Cercanías',-37.5,14.7,4.5,8.6,6.1,'N2')
+    p.hall('Paso lateral de Cercanías',-26.2,16.7,4.1,12.6,6.1,'N2')
+    p.roof(-31.8,83,20,129,6.6,'N2','slab')
+    p.roof(3.6,58,15,95,6.6,'N1','slab')
+    p.feature('entry','Calle Gordóniz',-2.6,-15.2,8,2)
     p.feature('ticket','Billetes',-12,-6,6,4)
     p.feature('gate','Acceso a Cercanías',-5,0,10,2)
-    p.feature('escalator','Acceso a los trenes',-7,13,4,16,'N1',to='P0')
-    p.feature('lift','Ascensor',1,12,3,3,'N1',to='P0')
+    p.feature('escalator','Acceso a las vías de ancho métrico',-1.6,11.8,3.2,15,'N1',to='P0')
+    p.feature('escalator','Enlace con las vías de ancho ibérico',-11.2,11.4,3.8,15.2,'N1',to='P0',angle=-9)
+    p.feature('lift','Ascensor',-6.1,8.8,3,3,'N1',to='P0')
     for x in (-37,-26):
-        p.feature('escalator','Ancho ibérico',x,25,3,15,'N2',to='N1',angle=180)
-    p.feature('lift','Ascensor de andenes',-31,22,3,3,'N2',to='N1')
+        p.feature('escalator','Ancho ibérico',x,23,3,15,'N2',to='N1',angle=180)
+    p.feature('lift','Ascensor de andenes',-26.2,13,3,3,'N2',to='N1')
     return p
 
 def pena(code,clip):
@@ -159,9 +168,9 @@ def pena(code,clip):
     p.track(1,-9.9,-67,66,'P2','cer')
     p.track(2,-6.1,-67,66,'P2','cer')
     p.platform([1],-14.4,.5,5.1,101,'P2')
-    p.platform([2],-2.2,1,3.5,100,'P2')
+    p.platform([2],-2.65,1,3.5,100,'P2')
     p.hall('Acceso de La Peña',22.9,-22.1,17,28,6,angle=-21)
-    p.hall('Enlace con los ascensores',5,-22,30,11,4.5)
+    p.hall('Enlace con los ascensores',2,-22,24,11,4.5)
     p.hall('Paso entre andenes',-6,-20,24,18,4.2,'P1')
     p.roof(-14.4,1,5,75,5.2,'P2')
     p.roof(-2.2,1,3.6,75,5.2,'P2')
@@ -183,18 +192,18 @@ def irun(code,clip):
     p.level('P1','Estación puente',7.4)
     for n,x in enumerate((-24,-27.5,-36,-39.8,-48.3,-52,-78.5,-81.9,-90.5),1):
         p.track(n,x,-305 if n>=6 else -178,172,type='cer' if n<4 else 'ld')
-    p.platform([1],-19,11,5,288)
+    p.platform([1],-19.8,11,5,288)
     p.platform_between(2,3,-138,65)
     p.platform_between(4,5,-150,98)
     p.platform([6],-55.4,-64.5,3.6,433)
-    p.platform([7],-72.9,29,5.8,246)
+    p.platform([7],-73.9,29,5.8,246)
     p.platform_between(8,9,-257,117)
-    p.hall('Vestíbulo de Irun',-39.9,-1,113,36,11,'P1','modern',34.5)
+    p.hall('Vestíbulo de Irun',-39.9,-1,115,36,11,'P1','modern',34.5)
     for a in p.scene['platforms']:
         x=a['x']
         z=-1-(x+39.9)*.687
-        p.feature('stairs','Acceso al andén',x,z,min(3.4,a['w']-.3),16,'P0',to='P1')
-        p.feature('lift','Ascensor',x,z+12,2.9,2.9,'P0',to='P1')
+        p.feature('stairs','Acceso al andén',x,z,min(3.4,a['w']-.3),16,'P0',to='P1',angle=180 if x<-80 else 0)
+        p.feature('lift','Ascensor',x,z+(-11 if x<-80 else 12),2.9,2.9,'P0',to='P1')
         p.roof(x,z-52,a['w']-.15,62,5.3)
     p.feature('entry','Paseo de Colón',6.7,-33,10,2,'P1',angle=-55.5)
     p.feature('ticket','Billetes',-15,-25,10,5,'P1',angle=34.5)

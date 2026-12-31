@@ -209,6 +209,7 @@ export class Batch {
     }
     for(const {material,shape,data} of this.instances.values()){
       const mesh=new T.InstancedMesh(this.look.geo(shape),material,data.length/19);
+      mesh.userData.stationBatch=true;
       for(let i=0;i<mesh.count;i++){
         mesh.setMatrixAt(i,this.tempMatrix.fromArray(data,i*19));
         mesh.setColorAt(i,this.tempColor.fromArray(data,i*19+16));

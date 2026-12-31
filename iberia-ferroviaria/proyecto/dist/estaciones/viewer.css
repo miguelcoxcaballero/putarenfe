@@ -515,6 +515,37 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .transfer small { display:block; font-size:10px; font-weight:550; color:#d5e0de }
 .transfer kbd { border:1px solid #ffffff3f; padding:2px 6px; border-radius:5px }
 .drawer-open :is(.locator,.transfer,.walkpad) { visibility:hidden }
+.replay {
+  position:absolute;
+  left:50%;
+  bottom:calc(var(--bottom) + 82px);
+  transform:translateX(-50%);
+  width:min(418px,100% - 24px);
+  padding:7px 12px 9px;
+  background:#10212ef7;
+  font-variant-numeric:tabular-nums;
+}
+.replay-summary,.replay-buttons { display:flex; align-items:center; gap:7px }
+.replay-summary { font-size:11.5px; font-weight:550; margin-bottom:2px }
+.replay-summary strong { text-transform:uppercase; font-weight:750; font-size:9.5px; letter-spacing:.08em; color:var(--aqua) }
+.replay-summary time { font-weight:760; font-size:13px }
+.replay-summary span { flex:1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; color:#bcd3d5 }
+.replay button { width:29px; height:29px }
+.replay button svg { width:16px; height:16px }
+.replay-summary button { width:24px; height:24px; margin-right:-5px }
+.replay-buttons { gap:3px }
+.replay-buttons input { flex:1; min-width:36px; margin-inline:7px; cursor:pointer; accent-color:var(--aqua); touch-action:pan-y }
+.replay-buttons [data-action=replay-toggle] { background:var(--aqua); color:var(--ink); border-radius:50% }
+.replay-buttons :is([data-action=replay-phase],[data-action=replay-rate]) {
+  width:auto; padding-inline:8px; background:#ffffff0d; font-size:11px; font-weight:650;
+}
+.replay-buttons :is([data-action=replay-phase],[data-action=replay-rate]):hover { background:#ffffff21 }
+.replay-buttons [data-action=replay-rate] { min-width:37px }
+.replay-buttons [data-action=replay-phase] { color:var(--aqua); min-width:65px }
+.drawer-body .wide.replay-open { width:100%; justify-content:center; padding:9px 13px; font-size:13px; margin-block:0 10px }
+.drawer-body .replay-open+.caption { font-size:11px }
+.drawer-open .replay { visibility:hidden }
+.replaying .transfer { bottom:calc(var(--bottom) + 164px) }
 @media (pointer:coarse) {
   .locator { left:auto; right:var(--right); width:149px; height:99px }
   .transfer kbd { display:none }
@@ -600,8 +631,10 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .drawer-body { padding:15px 17px 18px }
   .drawer-open .right-tools,.drawer-open .floors,.drawer-open .dock,.drawer-open .era { visibility:hidden }
   .tab { padding:8px 4px; min-width:55px; font-size:10.5px }
-  .station .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; width:100%; padding:5px }
-  .station .tab { min-width:0; padding:7px 4px; flex-direction:row; gap:4px; min-height:37px }
+  .station .tabs { display:flex; flex-wrap:wrap; gap:3px; width:100%; padding:5px }
+  .station .tab { flex:1 1 calc(25% - 3px); min-width:0; padding:7px 4px; flex-direction:row; gap:4px; min-height:37px }
+  .station .tabs[data-count="6"] .tab { flex-basis:calc(33.333% - 3px) }
+  .station .tabs[data-count="5"] .tab { flex-basis:calc(20% - 3px); flex-direction:column }
   .station .tab svg { width:15px; height:15px }
   .station .dock { width:min(395px,100% - 18px); max-width:none }
   .studio .tab { min-width:49px; flex:1; padding-inline:3px }
@@ -645,11 +678,20 @@ canvas.dragging,canvas:active { cursor:grabbing }
 @container (max-width:1070px) {
   .locator { bottom:calc(var(--bottom) + 110px); width:147px; height:91px }
   .transfer { bottom:calc(var(--bottom) + 103px) }
+  .replay { bottom:calc(var(--bottom) + 106px) }
+}
+@container (max-width:835px) {
+  .replay { top:calc(var(--top) + 111px); bottom:auto }
 }
 @container (max-width:570px) {
   .locator { bottom:calc(var(--bottom) + 123px); width:119px; height:82px }
   .transfer { bottom:calc(var(--bottom) + 216px); padding:8px 13px }
   .transfer kbd { display:none }
+  .replay { top:calc(var(--top) + 128px); padding:6px 10px 8px }
+  .replay-summary { gap:5px }
+  .replay-summary strong { font-size:9px }
+  .replay-buttons input { margin-inline:4px }
+  .replay-buttons :is([data-action=replay-phase],[data-action=replay-rate]) { padding-inline:6px }
 }
 @container (max-height:620px) {
   .locator { width:121px; height:76px; bottom:calc(var(--bottom) + 76px) }
@@ -658,6 +700,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
 @container (max-height:480px) {
   .locator { display:none }
   .transfer { bottom:calc(var(--bottom) + 67px) }
+  .replay { top:calc(var(--top) + 59px); bottom:auto }
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none !important; scroll-behavior:auto !important }

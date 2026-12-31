@@ -126,7 +126,7 @@ def murcia(code,clip):
     p.track(17,-66.5,96,301,'P0','cer',False)
     p.track(19,-74.4,96,366,'P0','md',False)
     p.track(21,-84.9,96,273,'P0','md',False)
-    p.platform([13],-45,166.5,3.4,175)
+    p.platform([13],-45.4,166.5,3.4,175)
     p.platform_between(15,17,86,285)
     p.platform_between(19,21,88,269)
     p.hall('Edificio histórico del Carmen',-3.4,-1.4,10,91,11,'P0','murcia')
@@ -172,7 +172,7 @@ PLANS={
         features=(('ticket','Billetes',-8,-20,9,4),('check','Control de equipajes',7,-5,9,5))),
     '62103':Plan(78.8,{1:31.7,2:40.9},[side(1,-90,105,-4.2),side(2,-90,105,4.2)],
         (0,10.4,23.3,50.7,5),arrangement='above',service='cer',inferred=True,
-        extras=(('Galería de acceso',29,10.4,36,14,4,'P0','modern'),)),
+        extras=(('Galería de acceso',29,10.4,36,18,4,'P0','modern'),)),
     '62102':Plan(57.5,{1:25.3,2:35.5},[island(1,2,-90,100)],service='cer',inferred=True,roof=None,
         notes='Tramo subterráneo del corredor de Elx. Se representa la sección ferroviaria cartografiada.'),
     '03213':Plan(119,{3:20.4,1:26.9,2:31.3,4:39.2},[side(3,-225,175,-6.6),side(4,-225,174,6.6)],
@@ -187,12 +187,14 @@ PLANS={
         spans={10:(54,170,False),8:(52,170,False),6:(52,217,False),4:(55,220,False)},
         notes='Se muestran las dos vías principales y cuatro vías en topera del lado norte.'),
     '60900':Plan(149.5,{3:-21,1:-14.4,2:11.9,4:15.7},
-        [side(1,-134,163,4),side(2,-134,163,-4)],(-3.5,-2.9,21.7,48.5,9),style='classic',
-        inferred=True,notes='El edificio de La Encina queda entre dos haces. Se omiten las vías de mercancías.'),
+        [side(1,-134,163,4),side(2,-134,163,-4)],(-1.25,-2.9,14.7,48.5,9),style='classic',
+        inferred=True,notes='El edificio de La Encina se ha estrechado para respetar el paso entre los dos haces rectificados. Se omiten las vías de mercancías.'),
     '65200':Plan(29,{4:-32.5,2:-22.8,1:-18.9,3:-14.8,5:-10.3,7:-1.7},
-        [island(4,2,-156,104),side(5,-218,195,3),side(7,-212,-46,-3.6)],
+        [island(4,2,-156,104),side(5,-218,195,3.8),side(7,-212,-46,3.3)],
         (0,-4,12.1,31.9,8),kind='hybrid',style='classic',service='cer',services={1:'ld',2:'ld'},
-        spans={7:(-218,-47,False)},notes='Se simplifican la bifurcación y los extremos de andén.'),
+        spans={7:(-218,-47,False)},passage=-70,inferred=True,
+        sources=((wiki('Estación de Sagunto'),'Sagunt · andenes','Edificio de dos alas y paso inferior que comunica el andén central con el principal.'),),
+        notes='Se simplifican la bifurcación y los extremos de andén. La posición del paso inferior es orientativa.'),
     '61307':Plan(63.4,{1:-9.9,2:-4.9,3:5.2,4:9.4},
         [side(1,29,312,-6.5),island(2,3,29,317),side(4,29,310,6.5)],
         (0,16,60,26,12),kind='terminus',style='classic',service='ld',

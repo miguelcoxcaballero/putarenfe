@@ -5,12 +5,12 @@ from references import wiki
 
 PLANS={
  '56310':Plan(
-    168.1,{1:-6,2:-10,3:-15},[side(1,15,224,4.4),side(2,89,222,-2.1)],
+    168.1,{1:-6,2:-9.65,3:-15.7},[side(1,15,224,4.4),island(2,3,89,222)],
     service='md',inferred=True,roof=None,name='Huércal-Viator',
     features=(('entry','Acceso al apeadero',-.8,177,6,2,'P0',None,-90),),
     sources=((wiki('Estación de Huércal-Viator'),'Huércal-Viator · terminal provisional',
               'Sustitución temporal de Almería durante el soterramiento y estación de tres vías y dos andenes.'),),
-    notes='Se marca la posición del apeadero provisional. No se ha reproducido un edificio de viajeros sin huella contrastada.'),
+    notes='Se representa el apeadero provisional sin edificio. La isla se ha regularizado entre los ejes aproximados 2 y 3.'),
  '05000':Plan(
     284.8,{1:7.8,2:19.3,3:23.4,4:27.9,5:38.9,6:43.4,7:53.8},
     [island(1,2,-45,287),island(4,5,-45,364),island(6,7,-46,164)],
@@ -53,7 +53,7 @@ PLANS={
  '54412':Plan(
     120.4,{1:-26.4,2:-19,3:-14.3,4:-5},[island(1,2,-98,78),island(3,4,-212,79)],
     (34.5,57.5,11.2,15,5.2),service='cer',services={4:'av'},
-    passage=46,extras=(('Acceso al paso inferior',-1,46,6,8,4.3,'P0','modern'),),
+    passage=46,extras=(('Acceso al paso inferior',-.5,46,5.5,8,4.3,'P0','modern'),),
     features=(('ticket','Billetes',34,55,5,3),),
     notes='Los Prados. Se recorta el gran haz de vías a los cuatro ejes con parada y los dos andenes de viajeros.'),
  '51100':Plan(
@@ -180,13 +180,13 @@ PLANS.update({
     notes='Se conservan los dos andenes de viajeros numerados y sus toperas. Se excluyen los accesos portuarios y vías de servicio.'),
  '55007':Plan(
     57.4,{7:15.1,5:20,3:28.4},[side(7,-115,295,-6.5),island(5,3,-107,294)],
-    (3,-2.4,13.8,88,9),style='classic',service='md',services={5:'ld'},mapped_numbers=True,
+    (1,-2.4,11.8,88,9),style='classic',service='md',services={5:'ld'},mapped_numbers=True,
     public_entry=(-4,5,90),passage=13,
     roofs=((24.6,29,6.5,46,5.4,'P0','canopy'),(11,5,6.9,73,5.4,'P0','canopy')),
     features=(('ticket','Billetes',3,-11,6,4),('cafe','Cafetería',3,28,8,10),('wc','Aseos',3,-32,6,6)),
     notes='Se aíslan las tres vías con parada y las dos marquesinas longitudinales de la estación de Ronda.'),
  '02030':Plan(
-    270.8,{11:23.6,13:20.8,4:8.7,2:1.8,1:-3.2,3:-10.1},
+    270.8,{11:24.15,13:20.8,4:8.7,2:1.8,1:-3.2,3:-10.1},
     [side(3,-180,215,-5.4),island(4,13,-180,214)],
     (-2.5,-2.4,43.3,34.9,8.5),kind='hybrid',arrangement='above',service='av',services={11:'md',13:'md'},
     level_gap=8,spans={11:(-147,218,False),13:(-37,218,False)},public_entry=(-2,15,180),
@@ -199,8 +199,8 @@ PLANS.update({
               'Un andén lateral y otro compartido entre ancho estándar e ibérico, ambos de unos 400 m.')),
     notes='Las vías 11 y 13 terminan bajo la losa. La vía 13 se asocia a la parte del andén común que queda junto a ella.'),
  '03100':Plan(
-    286.9,{1:-10,2:-14.2,3:-25.5,4:-28.6,5:-37.4,6:-2.6,7:.2},
-    [side(1,21,339,5.5),island(2,3,21,339),island(4,5,21,309),side(5,21,225,-4.8)],
+    286.9,{1:-10,2:-14.2,3:-25.5,4:-28.6,5:-37.4,6:-2.6,7:.7},
+    [side(1,21,339,4),island(2,3,21,339),island(4,5,21,309),side(5,21,225,-4.8)],
     (-7,7.6,60,26.8,9),kind='terminus',service='md',services={1:'ld',2:'ld'},
     spans={1:(23.3,360),2:(23,360),3:(22.7,360),4:(22.9,335),5:(21.4,335),6:(104.6,290),7:(104.8,290)},
     public_entry=(-11,-5.7,0),inferred=True,

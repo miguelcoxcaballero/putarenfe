@@ -387,10 +387,19 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function update(changes,rows){
     settings={...settings,...changes};
+    traffic=rows;
     model.update(rows,settings);
     model.section(nav.level,nav.roof,rig.walk);
     light.day(settings,preset);
     if(nav.item)nav.item=nav.findTrain(nav.item);
+    if(active)invalidate();
+  }
+  function seek(minute){
+    if(!model.fleet||disposed)return;
+    if(Math.floor(settings.minute)!==Math.floor(minute)){
+      update({minute},traffic);
+    }else settings.minute=minute;
+    model.fleet.seek(minute);
     if(active)invalidate();
   }
   function command(name,arg){
@@ -424,7 +433,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       handlers.progress?.('Organizando las plantas',.72);
     }
     model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
-    if(!studio&&software)cull=selectiveDrawing(model);
+    if(!studio)cull=selectiveDrawing(model,{software,sun:gpu.shadows?light.sun:null});
     scene.add(model.group);
     const lights=detailed?look.environment(scene):null;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
@@ -446,7 +455,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       engine,detailed,software,slow,info,model,layout,rig,nav,
       get status(){return nav.status},get preset(){return preset},
       get hasCity(){return !!extra.crearCiudad},
-      command,focus,update,dispose,visibility,invalidate,
+      command,focus,update,seek,dispose,visibility,invalidate,
       key:(code,down)=>rig.key(code,down),
       project:(x,y,z)=>rig.project(x,y,z)
     };

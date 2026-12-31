@@ -1,6 +1,11 @@
 // One line family for the station viewer. Icons are paired with text or an
 // accessible button name, so none of the controls depend on an emoji font.
 const paths={
+  play:'M7 4v16l13-8Z',
+  pause:'M7.5 5v14m9-14v14',
+  previous:'M18 5v14L7 12Zm-14 0v14',
+  next:'M6 5v14l11-7Zm14 0v14',
+  restart:'M5 8a8 8 0 1 1-1 7M5 3v5h5m0 1v6l5-3Z',
   search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2.5 5.5L22 22',
   clean:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
   restore:'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',

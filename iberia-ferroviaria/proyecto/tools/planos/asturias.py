@@ -34,7 +34,7 @@ PLANS={
               'Planta y relación con la única vía métrica que mantiene una parada cartografiada.'),),
     notes='Se excluyen la plataforma sin vía adyacente y la línea paralela de ancho ibérico.'),
  '16401':Plan(
-    166,{1:12.9,2:18.5},[side(1,-88,64,-5.4),island(1,2,-87,62)],
+    166,{1:12.8,2:18.8},[side(1,-88,64,-5.4),island(1,2,-87,62)],
     (-1,1.5,10,13,6.7),style='classic',service='cer',inferred=True,roof=None,
     sources=(('https://www.openstreetmap.org/way/93830432','Villalegre · edificio',
               'Dimensiones y emplazamiento del edificio a un lado de los andenes.'),),
@@ -88,7 +88,7 @@ def corredoria(code,clip):
     p.track(1,3.1,-48,113,type='cer')
     p.track('2AM',12.5,-49,109,'P1','cer')
     p.track('1AM',15.6,-40,105,'P1','cer')
-    p.platform([2],-6.7,37.5,6.4,119)
+    p.platform([2],-6.0,37.5,6.4,119)
     p.platform([1],6.1,31.5,2.6,133)
     p.platform(['2AM'],9.6,31.5,2.5,133,'P1')
     p.platform(['1AM'],18.8,24,2.8,88,'P1')

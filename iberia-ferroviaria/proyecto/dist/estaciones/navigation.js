@@ -115,11 +115,12 @@ export class Navigation {
   avoidColumns(levelId,eyes,target,focus){
     const level=this.layout.byId.get(levelId);
     const blocks=this.obstacles.get(levelId)||[];
+    const clearance=this.paths.available.get(levelId)?.clearance;
     let best=eyes[0],lowest=Infinity;
     for(let i=0;i<eyes.length;i++){
       const e=eyes[i],dx=target[0]-e[0],dz=target[2]-e[2];
       const norm=dx*dx+dz*dz;
-      let penalty=i*.065;
+      let penalty=i*.065+(clearance?.cost(e,target)||0);
       for(const q of blocks){
         const dot=(q.x-e[0])*dx+(q.z-e[2])*dz;
         const u=clamp(dot/Math.max(.01,norm),0,1);
@@ -140,7 +141,8 @@ export class Navigation {
     const items=this.model.fleet.items;
     if(target&&typeof target==='object'&&target.stock)return items.find(i=>i.key===target.key);
     if(target!==undefined&&target!==null){
-      return items.find(i=>String(i.row.id)===String(target)||String(i.track.n)===String(target));
+      return items.find(i=>i.row.key===target)||items.find(i=>String(i.row.id)===String(target))||
+        items.find(i=>String(i.track.n)===String(target));
     }
     return items.find(i=>!i.parked)||items[0];
   }
@@ -155,9 +157,23 @@ export class Navigation {
     }
     const distance=this.widthFit(7.6,6.96);
     const offset=Math.min(width*.68,4.866);
-    const eyes=[[.994,.82],[.866,.856],[.746,.922],[1.115,1.073],[.851,1.148]]
+    const eyes=[[.994,.82],[.866,.856],[.746,.922],[1.115,1.073],[.851,1.148],[.724,.711],[1.33,.751],[.861,.595]]
       .map(([u,v])=>[x+side*offset*u,y+1.875,z-distance*v]);
     return this.avoidColumns(t.level,eyes,[x,y+1.387,z+3.285]);
+  }
+  replayPose(item,arrival){
+    const t=item.track,p=platformNear(this.layout,t);
+    const side=p&&p.x<t.x?-1:1;
+    const width=p?Math.abs(p.x-t.x):5;
+    const x=item.x,z=item.berth,y=t.y;
+    const offset=Math.min(width*.68,4.866);
+    // Through trains enter at the low-z end. At a terminal the approaching
+    // cab is also the rear cab as the service pulls out of the platform.
+    const toward=arrival&&t.through?-1:1;
+    const distance=this.widthFit(8.42,7.36);
+    const eyes=[[.98,.825],[.89,.792],[.82,1.03],[1.12,.93],[.746,.824],[.71,.66],[1.31,1.08],[1.16,.644]]
+      .map(([u,v])=>[x+side*offset*u,y+2.058,z-toward*distance*v]);
+    return this.avoidColumns(t.level,eyes,[x,y+1.429,z+toward*5.26]);
   }
   checkPose(f){
     const d=this.widthFit(f.w*1.38,Math.min(f.w*.823,11.97));
@@ -186,6 +202,13 @@ export class Navigation {
   walkHere(level,preferred){
     const {layout,rig,paths}=this,p=rig.pose;
     if(preferred||level!==this.level)return paths.start(level,preferred,p.yaw);
+    if(['exterior','facade','hall'].includes(this.mode)){
+      const hall=localHall(layout);
+      if(hall?.style==='atocha-historic'&&hall.level===level.id){
+        const point=worldPoint(hall,0,-hall.d*.399);
+        return paths.start(level,point,Math.PI+rad(hall.angle||0));
+      }
+    }
     if(this.mode==='train'||this.mode==='platforms'||this.mode==='track'){
       const item=this.item||this.findTrain(this.selection?.n);
       const track=this.mode==='track'?this.selection:item?.track;
@@ -302,7 +325,7 @@ export class Navigation {
         level=layout.byId.get(item?.level)||trackLevel||level;
         if(!item){next=this.cutView(level);room=level.name;name='platforms';break}
         if(name==='train')this.model.fleet.promote(item);
-        next=this.trainPose(item,name==='platforms');
+        next=detail.replay?this.replayPose(item,detail.arrival):this.trainPose(item,name==='platforms');
         room=(item.parked?'Material en espera':item.row.product)+' · Vía '+item.track.n;
         roof=name==='train';break;
       }

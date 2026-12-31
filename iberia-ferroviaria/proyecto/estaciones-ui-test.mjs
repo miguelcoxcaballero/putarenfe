@@ -7,10 +7,14 @@ import {fileURLToPath} from 'node:url';
 import {extname,join,resolve,sep} from 'node:path';
 import {chromium} from 'playwright';
 import sharp from 'sharp';
-import {clock,normalise,servesPassengers,simulateTraffic,railOffsets,canStand} from './dist/estaciones/layout.js';
+import {clock,normalise,servesPassengers,simulateTraffic,railOffsets,canStand,upcoming} from './dist/estaciones/layout.js';
 import {insideRoom} from './dist/estaciones/rooms.js';
 import {displayedProduct,vehicleFor} from './dist/estaciones/liveries.js';
 import {stageTrains} from './dist/estaciones/fleet.js';
+import {Paths} from './dist/estaciones/paths.js';
+import {terminalHead} from './dist/estaciones/infrastructure.js';
+import {approach,dwellTime} from './dist/estaciones/replay.js';
+import {boardContent} from './dist/estaciones/materials.js';
 
 const root=fileURLToPath(new URL('./dist/',import.meta.url));
 const plans=join(root,'estaciones','planos');
@@ -30,6 +34,7 @@ if(output)await mkdir(output,{recursive:true});
 
 async function dataCheck(){
   const cities=new Set(),ids=new Set();
+  let floors=0,links=0;
   for(const entry of index){
     const raw=await json(entry.file),layout=normalise({...entry,...raw});
     assert.equal(layout.id,entry.id);
@@ -45,6 +50,19 @@ async function dataCheck(){
     for(const room of layout.rooms){
       assert(!/\bRenfe\b/.test(room.name),room.name);
       assert(insideRoom(room,room.anchor.x,room.anchor.z),layout.id+' '+room.name);
+    }
+    const paths=new Paths(layout,{levels:layout.levels.map(level=>{
+      terminalHead(null,level);return {level,lighting:{obstacles:[]}};
+    })});
+    for(const level of layout.levels){
+      if(!paths.has(level))continue;
+      const start=paths.start(level);floors++;
+      assert(start&&paths.surface(level,start.x,start.z),layout.id+' '+level.id);
+      for(const link of paths.links(level)){
+        const target=paths.landing(link,start),dest=layout.byId.get(link.dest);links++;
+        assert(target&&paths.surface(dest,target.x,target.z),layout.id+' '+level.id+' → '+dest.id);
+        assert(paths.links(dest).some(back=>back.feature===link.feature&&back.dest===level.id));
+      }
     }
     assert.deepEqual(departures.map(r=>r.platform),['3','7','13','2']);
     assert(traffic.every(row=>!row.track||canStand(row.track,row)),layout.name+' vía excluida');
@@ -62,12 +80,24 @@ async function dataCheck(){
   assert.equal(railOffsets(mixed).length,3);
   assert(canStand(mixed,{model:'s103'}));assert(!canStand(mixed,{model:'s2700'}));
   assert.equal(clock(1442),'00:02');assert.equal(clock(-1),'23:59');
+  const night=simulateTraffic(mock,{minute:1434,departures:[
+    {id:1,dep:6,destination:'Mañana'}, {id:2,dep:1437,destination:'Ahora'},
+    {id:3,dep:1429,destination:'Anterior'}, {id:4,dep:1431,delay:18,destination:'Demora'}
+  ]});
+  assert.deepEqual(upcoming(night,1434).map(r=>r.id),[2,1,4]);
+  assert(!boardContent(night,1434).includes('Anterior'));
+  const local={dep:51,arrival:50,delay:2,track:{through:true},type:'cer'};
+  assert.equal(dwellTime(local),1);
+  assert(approach(local,51.7)<0);
+  assert.equal(approach(local,52.4),0);
+  assert(approach(local,53.35)>0);
+  assert(approach({...local,track:{through:false}},51.7)>0);
   assert(!vehicleFor(departures[0],current).modern);
   assert(vehicleFor(departures[0],renewed).modern);
   assert.equal(displayedProduct('Alvia',renewed),'Intercity');
   assert.equal(displayedProduct('Euromed',renewed),'AVE Euromed');
   assert.equal(displayedProduct('Regional Exprés',renewed),'Regional');
-  console.log(`${ids.size} estaciones de ${cities.size} ciudades. Planos, vías, trenes y libreas correctos.`);
+  console.log(`${ids.size} estaciones de ${cities.size} ciudades. ${floors} plantas accesibles, ${links} conexiones. Planos, vías, trenes y libreas correctos.`);
 }
 await dataCheck();
 if(process.argv.includes('--data-only'))process.exit(0);
@@ -177,6 +207,28 @@ async function desktop(browser){
   await page.locator('#selection [data-action=train-detail]').click();
   await expectCall('train','A');
   await action('unpick');
+  await click('button.time');await action('replay-start');
+  await page.keyboard.press('Space');
+  assert.equal(await page.evaluate(()=>viewer.replay.running),false);
+  assert.equal(await page.locator('#minute').textContent(),'09:50');
+  const preview=()=>page.evaluate(()=>{
+    const r=viewer.replay;
+    const train=viewer.model.fleet.items.find(t=>t.row.key===r.row.key);
+    return {minute:r.minute,progress:r.progress,id:r.row.id,arrival:r.arrival,offset:train?.group.position.z-train?.berth};
+  });
+  const seek=progress=>page.locator('#replay-position').evaluate((input,v)=>{
+    input.value=String(v);input.dispatchEvent(new Event('input',{bubbles:true,composed:true}));
+  },progress);
+  await seek(0);assert.equal((await preview()).offset,0);
+  await seek(392);assert((await preview()).offset>12);
+  await check('circulacion');
+  await action('replay-phase');await seek(0);
+  assert((await preview()).arrival);assert((await preview()).offset>20);
+  await action('replay-next');assert.equal((await preview()).id,'B');
+  await action('replay-prev');assert.equal((await preview()).id,'A');
+  await action('replay-stop');
+  assert.equal(await page.evaluate(()=>viewer.replay),null);
+  assert.equal(await page.locator('#minute').textContent(),'09:50');
   await page.evaluate(date=>viewer.update({minute:591,date}),renewed);
   assert.equal(await page.locator('#minute').textContent(),'09:51');
   assert(await page.evaluate(()=>viewer.model.fleet.items[0].stock.v.modern));
@@ -185,6 +237,25 @@ async function desktop(browser){
   await check('control');
   await click('[data-shot=walk]');assert((await status()).walk);
   await page.keyboard.down('w');await page.waitForTimeout(100);await page.keyboard.up('w');
+  await page.keyboard.press('m');
+  assert.equal(await page.locator('#locator').getAttribute('aria-expanded'),'false');
+  await page.keyboard.press('m');
+  assert(await page.locator('#nearby').isVisible());
+  await page.evaluate(()=>{
+    viewer.focus('P0',{},true);
+    const f=viewer.layout.features.find(f=>f.kind==='escalator'&&f.level==='P0'&&f.to==='P2'&&!f.angle);
+    viewer.focus('walk',{point:{x:f.x+.74,z:f.z-f.d/2-1}},true);
+    viewer.root.getElementById('space').focus();
+  });
+  await page.waitForFunction(()=>viewer.status.connection?.dest==='P2');
+  await page.locator('#transfer').waitFor({state:'visible'});
+  await page.keyboard.press('Enter');
+  assert.equal((await status()).floor,'P2');
+  assert((await status()).walk);
+  await page.waitForFunction(()=>viewer.status.connection?.dest==='P0');
+  await page.waitForFunction(()=>viewer.root.getElementById('transfer').title.includes('P0'));
+  await action('transfer');
+  assert.equal((await status()).floor,'P0');
   await page.keyboard.press('Escape');assert.equal((await status()).mode,'cut');
   for(const id of ['P2','P1','P0']){
     await click('#floors [data-id="'+id+'"]');
@@ -276,7 +347,12 @@ async function portable(browser){
   await click('[data-shot=train]');await action('zoom-in');
   await page.locator('#plan').tap({position:{x:162,y:423}});
   await click('button.time');await action('departure');await expectCall('train','A');
+  await action('replay-start');
+  await action('replay-toggle');
+  assert(await page.locator('#playback').isVisible());
+  await check('circulacion-movil');
   await page.keyboard.press('Escape');
+  assert(!await page.locator('#playback').isVisible());
   await open({model:'s103',product:'AVE',date:current,engine:'canvas2d'},true);
   assert.equal(await page.locator('.estaciones-viewer').count(),1);
   await action('modern');await check('galeria-movil');

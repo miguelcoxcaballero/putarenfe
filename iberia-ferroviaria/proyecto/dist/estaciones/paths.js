@@ -33,7 +33,7 @@ export class Paths {
       const spans=[...l.halls.filter(walkable).sort(area),...l.platforms.slice().sort(area),...l.aprons||[]];
       const obstacles=row.lighting.obstacles||[];
       const objects=l.features.filter(f=>solids.has(f.kind)||f.kind==='garden');
-      this.available.set(l.id,{spans,obstacles,objects,links:[],slopes:[]});
+      this.available.set(l.id,{spans,obstacles,objects,links:[],slopes:[],clearance:row.clearance});
     }
     for(const f of layout.features){
       if(!f.to||(!slopes.has(f.kind)&&f.kind!=='lift'))continue;
@@ -67,7 +67,7 @@ export class Paths {
   }
   surface(l,x,z){
     if(!l)return null;
-    const {objects,obstacles,slopes}=this.available.get(l.id);
+    const {objects,obstacles,slopes,clearance}=this.available.get(l.id);
     // Floors are cut around wells and flights. Disallow stepping through
     // the middle of a stair opening from the floor on either side.
     for(const f of slopes){
@@ -80,6 +80,7 @@ export class Paths {
     const result=inRoom||l.halls.find(r=>walkable(r)&&contains(r,x,z,-.112))||
       l.aprons?.find(r=>contains(r,x,z,.139))||l.platforms.find(r=>contains(r,x,z,-.287));
     if(!result)return null;
+    if(clearance?.blocked(x,l.y+eyeHeight,z,.159)||clearance?.blocked(x,l.y+.926,z,.129))return null;
     if(obstacles.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+.201)**2))return null;
     for(const f of objects){
       if(!contains(f,x,z,.183))continue;
@@ -99,6 +100,20 @@ export class Paths {
         const x=point.x+d*Math.sin(angle),z=point.z+d*Math.cos(angle);
         if(this.surface(l,x,z))return {x,z};
       }
+    }
+    return null;
+  }
+  nearestFloor(l,point){
+    // A public floor plan can omit part of a linking gallery. Land near its
+    // represented end instead of teleporting to the centre of a distant hall.
+    const candidates=this.available.get(l.id).spans.map(h=>{
+      const local=localPoint(h,point.x,point.z);
+      const w=Math.max(.02,h.w*.5-.785),d=Math.max(.02,h.d*.5-.785);
+      return worldPoint(h,clamp(local.x,-w,w),clamp(local.z,-d,d));
+    }).sort((a,b)=>distance(a,point)-distance(b,point));
+    for(const corner of candidates){
+      const q=this.nextTo(l,corner,5.83);
+      if(q)return q;
     }
     return null;
   }
@@ -133,7 +148,7 @@ export class Paths {
       }
     }
     const point=worldPoint(f,0,off*(f.d*.5+1.116));
-    return this.start(l,point,p.yaw);
+    return this.start(l,this.nearestFloor(l,point)||point,p.yaw);
   }
   step(l,x,z,prior){
     for(const f of this.available.get(l.id).slopes){

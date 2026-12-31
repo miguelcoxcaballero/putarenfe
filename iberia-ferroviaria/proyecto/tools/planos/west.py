@@ -57,7 +57,7 @@ PLANS={
               'Tres andenes enlazados por un paso inferior y cinco vías de viajeros.')),
     notes='Se distinguen las vías cortas 1 y 2A de ancho estándar de las tres vías convencionales. El andén lateral se prolonga hasta el paso.'),
  '20309':Plan(
-    127.3,{1:1.1,2:7.5,3:19.4,'A':4.8},[side(1,-271,119,-3),island(2,3,-306,46)],
+    127.3,{1:1.1,2:7.6,3:19.4,'A':4.35},[side(1,-271,119,-3),island(2,3,-306,46)],
     (-9.9,9.9,9.4,53.2,10),service='md',services={1:'ld'},style='classic',passage=-12,
     features=(('ticket','Billetes',-10,15,5,3),('lift','Ascensor',-2,-16,2.4,2.4,'N1','P0'),
               ('lift','Ascensor',13,-16,3,3,'N1','P0')),
@@ -65,13 +65,13 @@ PLANS={
               'Plataforma junto al edificio, andén central y enlace inferior.'),),
     notes='Configuración del edificio junto a las vías. El borde del andén lateral y el eje auxiliar A son aproximados.'),
  '30002':Plan(
-    17.5,{1:16.2,2:20.9,3:26.3},[side(1,-178,233,-4.6),island(2,3,-113,171)],
+    17.5,{1:16.2,2:20.8,3:26.8},[side(1,-178,233,-4.6),island(2,3,-113,171)],
     (4.9,-5.2,9.8,33,10.5),style='classic',service='md',services={1:'ld'},kind='hybrid',
     spans={3:(-118,191,False)},
     features=(('ticket','Billetes',5,-9,5,3),('wc','Aseos',8,25,5,5),('taxi','Taxi',-11,-11,6,3)),
     sources=((wiki('Estación de Plasencia'),'Plasencia · vías de viajeros',
               'Edificio clásico de dos alturas y dos andenes para tres vías.'),),
-    notes='Se ha reconstruido la estrecha isla entre los dos ejes más alejados. Se omiten los antiguos apartaderos.'),
+    notes='Se ha ensanchado la separación entre las dos vías exteriores para representar la estrecha isla de viajeros. Se omiten los antiguos apartaderos.'),
  '35400':Plan(
     175.6,{1:-14.3,2:-18.7,3:-29.9},[side(1,-261,169,8.2),island(2,3,-259,168)],
     (1.5,-3.6,12.8,81.9,9),service='md',services={1:'ld',2:'ld'},passage=-7,
@@ -81,9 +81,9 @@ PLANS={
     notes='Se conservan los dos andenes de más de 400 m y los tres ejes con parada. Se excluyen las vías auxiliares.'),
  '37500':Plan(
     102.6,{3:14.3,1:18.6,2:27.7,'A':32.8,'B':43.5},
-    [side(3,-134,203,-8.4),island(1,2,-132,204),island('A','B',-132,270)],
-    (4.1,63,14,93.8,10.3),style='classic',service='md',services={1:'ld'},passage=62,
-    extras=(('Cuerpo lateral',-6.1,101,12,16,7.2,'P0','classic'),),
+    [side(3,-134,203,-7.2),island(1,2,-132,204),island('A','B',-132,270)],
+    (-.7,63,12,93.8,10.3),style='classic',service='md',services={1:'ld'},passage=62,
+    extras=(('Cuerpo lateral',-10.3,101,7.2,16,7.2,'P0','classic'),),
     features=(('ticket','Billetes',4,42,7,4),('info','Información',2,62,4,3),('wc','Aseos',3,87,6,6)),
     sources=((wiki('Estación de Mérida'),'Mérida · zona de viajeros',
               'Edificio de dos plantas, tres andenes con marquesinas y uso limitado durante las obras.'),),
