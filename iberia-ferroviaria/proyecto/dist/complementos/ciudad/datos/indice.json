@@ -35,13 +35,35 @@
   }
  },
  "estaciones": {
+  "03213": {
+   "archivo": "03213.bin",
+   "ciudad": "req",
+   "nombre": "Requena-Utiel",
+   "bytes": 2446,
+   "edificios": 1,
+   "vertices": 6,
+   "reales": 0,
+   "realesSuperficie": 0,
+   "fuentes": {
+    "estimada": 1
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 0,
+    "sembrados": 443
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
   "03216": {
    "archivo": "03216.bin",
    "ciudad": "vlc",
    "nombre": "València-Joaquín Sorolla",
-   "bytes": 74097,
+   "bytes": 74006,
    "edificios": 2567,
-   "vertices": 32800,
+   "vertices": 32796,
    "reales": 96,
    "realesSuperficie": 92,
    "fuentes": {
@@ -57,19 +79,41 @@
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 1,
-   "retirados": 16
+   "retirados": 17
+  },
+  "03410": {
+   "archivo": "03410.bin",
+   "ciudad": "elx",
+   "nombre": "Elche/Elx AV",
+   "bytes": 10809,
+   "edificios": 91,
+   "vertices": 486,
+   "reales": 0,
+   "realesSuperficie": 0,
+   "fuentes": {
+    "estimada": 91
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 25,
+    "sembrados": 2542
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
   },
   "04040": {
    "archivo": "04040.bin",
    "ciudad": "zar",
    "nombre": "Zaragoza Delicias",
-   "bytes": 29092,
-   "edificios": 355,
-   "vertices": 6323,
-   "reales": 61,
+   "bytes": 29079,
+   "edificios": 353,
+   "vertices": 6318,
+   "reales": 62,
    "realesSuperficie": 25,
    "fuentes": {
-    "estimada": 137,
+    "estimada": 135,
     "osm-plantas": 217,
     "osm-altura": 1
    },
@@ -83,97 +127,527 @@
    "nivel": 0,
    "retirados": 8
   },
-  "11511": {
-   "archivo": "11511.bin",
-   "ciudad": "don",
-   "nombre": "San Sebastián-Donostia",
-   "bytes": 40582,
-   "edificios": 1291,
-   "vertices": 10562,
-   "reales": 92,
-   "realesSuperficie": 90,
+  "04104": {
+   "archivo": "04104.bin",
+   "ciudad": "tar",
+   "nombre": "Camp de Tarragona",
+   "bytes": 10855,
+   "edificios": 2,
+   "vertices": 8,
+   "reales": 0,
+   "realesSuperficie": 0,
    "fuentes": {
-    "osm-altura": 54,
-    "estimada": 106,
-    "foral-altura": 958,
-    "osm-plantas": 5,
-    "catastro": 168
+    "estimada": 2
    },
-   "catastro": 1.0,
+   "catastro": 0.25,
    "arboles": {
-    "osm": 318,
-    "sembrados": 2682
+    "osm": 0,
+    "sembrados": 3000
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 11
+   "retirados": 1
   },
-  "13200": {
-   "archivo": "13200.bin",
-   "ciudad": "bil",
-   "nombre": "Bilbao-Intermod. Abando Indalecio Prieto",
-   "bytes": 44082,
-   "edificios": 1246,
-   "vertices": 13322,
-   "reales": 98,
-   "realesSuperficie": 98,
+  "04307": {
+   "archivo": "04307.bin",
+   "ciudad": "fig",
+   "nombre": "Figueres-Vilafant",
+   "bytes": 9869,
+   "edificios": 208,
+   "vertices": 1841,
+   "reales": 7,
+   "realesSuperficie": 3,
    "fuentes": {
-    "osm-altura": 5,
-    "osm-plantas": 14,
-    "catastro": 1204,
-    "estimada": 23
+    "estimada": 194,
+    "osm-plantas": 14
    },
-   "catastro": 1.0,
+   "catastro": 0.0,
    "arboles": {
-    "osm": 1034,
-    "sembrados": 679
+    "osm": 8,
+    "sembrados": 919
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 6
+  },
+  "05000": {
+   "archivo": "05000.bin",
+   "ciudad": "gra",
+   "nombre": "Granada",
+   "bytes": 72839,
+   "edificios": 3155,
+   "vertices": 32498,
+   "reales": 99,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "osm-plantas": 3111,
+    "estimada": 44
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 707,
+    "sembrados": 550
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 15
   },
-  "51003": {
-   "archivo": "51003.bin",
-   "ciudad": "sev",
-   "nombre": "Sevilla-Santa Justa",
-   "bytes": 18359,
-   "edificios": 392,
-   "vertices": 3738,
-   "reales": 18,
-   "realesSuperficie": 22,
+  "08223": {
+   "archivo": "08223.bin",
+   "ciudad": "vig",
+   "nombre": "Vigo Urzaiz",
+   "bytes": 35231,
+   "edificios": 795,
+   "vertices": 11191,
+   "reales": 65,
+   "realesSuperficie": 43,
    "fuentes": {
-    "estimada": 321,
-    "osm-plantas": 71
+    "estimada": 281,
+    "osm-plantas": 509,
+    "osm-altura": 5
    },
    "catastro": 0.0,
    "arboles": {
-    "osm": 517,
-    "sembrados": 438
+    "osm": 146,
+    "sembrados": 1582
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "10000": {
+   "archivo": "10000.bin",
+   "ciudad": "mad",
+   "nombre": "Madrid-Príncipe Pío",
+   "bytes": 39331,
+   "edificios": 980,
+   "vertices": 11957,
+   "reales": 88,
+   "realesSuperficie": 58,
+   "fuentes": {
+    "osm-plantas": 66,
+    "osm-altura": 14,
+    "estimada": 122,
+    "catastro": 778
+   },
+   "catastro": 0.75,
+   "arboles": {
+    "osm": 432,
+    "sembrados": 2568
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 43
+  },
+  "10600": {
+   "archivo": "10600.bin",
+   "ciudad": "vll",
+   "nombre": "Valladolid-Campo Grande",
+   "bytes": 46415,
+   "edificios": 1489,
+   "vertices": 17113,
+   "reales": 93,
+   "realesSuperficie": 86,
+   "fuentes": {
+    "estimada": 106,
+    "osm-plantas": 1359,
+    "osm-altura": 24
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 391,
+    "sembrados": 1667
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 4
   },
+  "11511": {
+   "archivo": "11511.bin",
+   "ciudad": "don",
+   "nombre": "San Sebastián-Donostia",
+   "bytes": 38470,
+   "edificios": 1228,
+   "vertices": 10015,
+   "reales": 97,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "osm-altura": 52,
+    "osm-plantas": 6,
+    "foral-altura": 967,
+    "estimada": 38,
+    "catastro": 165
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 564,
+    "sembrados": 2109
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 4
+  },
+  "13200": {
+   "archivo": "13200.bin",
+   "ciudad": "bil",
+   "nombre": "Bilbao-Intermod. Abando Indalecio Prieto",
+   "bytes": 43985,
+   "edificios": 1243,
+   "vertices": 13101,
+   "reales": 98,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "osm-altura": 5,
+    "osm-plantas": 15,
+    "catastro": 1203,
+    "estimada": 20
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1095,
+    "sembrados": 699
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 15
+  },
+  "14223": {
+   "archivo": "14223.bin",
+   "ciudad": "san",
+   "nombre": "Santander",
+   "bytes": 86751,
+   "edificios": 3852,
+   "vertices": 40838,
+   "reales": 98,
+   "realesSuperficie": 94,
+   "fuentes": {
+    "estimada": 81,
+    "osm-plantas": 3770,
+    "osm-altura": 1
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1742,
+    "sembrados": 218
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 22
+  },
+  "15100": {
+   "archivo": "15100.bin",
+   "ciudad": "leo",
+   "nombre": "León",
+   "bytes": 24723,
+   "edificios": 359,
+   "vertices": 5642,
+   "reales": 12,
+   "realesSuperficie": 10,
+   "fuentes": {
+    "estimada": 315,
+    "osm-plantas": 40,
+    "osm-altura": 4
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 395,
+    "sembrados": 2029
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 5
+  },
+  "15211": {
+   "archivo": "15211.bin",
+   "ciudad": "ovi",
+   "nombre": "Oviedo",
+   "bytes": 83786,
+   "edificios": 3645,
+   "vertices": 36232,
+   "reales": 99,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "estimada": 32,
+    "catastro": 3454,
+    "osm-altura": 157,
+    "osm-plantas": 2
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1040,
+    "sembrados": 679
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 37
+  },
+  "15218": {
+   "archivo": "15218.bin",
+   "ciudad": "ovi",
+   "nombre": "Llamaquique",
+   "bytes": 31952,
+   "edificios": 600,
+   "vertices": 6998,
+   "reales": 41,
+   "realesSuperficie": 22,
+   "fuentes": {
+    "estimada": 356,
+    "osm-plantas": 187,
+    "osm-altura": 57
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1197,
+    "sembrados": 1050
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "17000": {
+   "archivo": "17000.bin",
+   "ciudad": "mad",
+   "nombre": "Madrid-Chamartín-Clara Campoamor",
+   "bytes": 21711,
+   "edificios": 480,
+   "vertices": 4430,
+   "reales": 69,
+   "realesSuperficie": 77,
+   "fuentes": {
+    "estimada": 147,
+    "osm-altura": 63,
+    "osm-plantas": 270
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 787,
+    "sembrados": 675
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 46
+  },
+  "18002": {
+   "archivo": "18002.bin",
+   "ciudad": "mad",
+   "nombre": "Madrid-Nuevos Ministerios",
+   "bytes": 80000,
+   "edificios": 3681,
+   "vertices": 39666,
+   "reales": 99,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "osm-altura": 143,
+    "estimada": 40,
+    "catastro": 3494,
+    "osm-plantas": 4
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 724,
+    "sembrados": 613
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 5
+  },
+  "22308": {
+   "archivo": "22308.bin",
+   "ciudad": "vig",
+   "nombre": "Vigo-Guixar",
+   "bytes": 22219,
+   "edificios": 418,
+   "vertices": 4737,
+   "reales": 46,
+   "realesSuperficie": 30,
+   "fuentes": {
+    "osm-plantas": 189,
+    "estimada": 225,
+    "osm-altura": 4
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 147,
+    "sembrados": 1252
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "31400": {
+   "archivo": "31400.bin",
+   "ciudad": "scq",
+   "nombre": "Santiago de Compostela-Daniel Castelao",
+   "bytes": 40359,
+   "edificios": 1148,
+   "vertices": 10627,
+   "reales": 84,
+   "realesSuperficie": 79,
+   "fuentes": {
+    "estimada": 182,
+    "osm-plantas": 966
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 251,
+    "sembrados": 2749
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 4
+  },
+  "31412": {
+   "archivo": "31412.bin",
+   "ciudad": "aco",
+   "nombre": "A Coruña",
+   "bytes": 60951,
+   "edificios": 2249,
+   "vertices": 22825,
+   "reales": 98,
+   "realesSuperficie": 82,
+   "fuentes": {
+    "osm-plantas": 2190,
+    "estimada": 54,
+    "osm-altura": 5
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 2141,
+    "sembrados": 398
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 10
+  },
+  "50500": {
+   "archivo": "50500.bin",
+   "ciudad": "cor",
+   "nombre": "Córdoba-Julio Anguita",
+   "bytes": 53222,
+   "edificios": 1732,
+   "vertices": 19484,
+   "reales": 89,
+   "realesSuperficie": 56,
+   "fuentes": {
+    "estimada": 184,
+    "osm-plantas": 1505,
+    "osm-altura": 43
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 178,
+    "sembrados": 2822
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "51003": {
+   "archivo": "51003.bin",
+   "ciudad": "sev",
+   "nombre": "Sevilla-Santa Justa",
+   "bytes": 63930,
+   "edificios": 2720,
+   "vertices": 30020,
+   "reales": 98,
+   "realesSuperficie": 95,
+   "fuentes": {
+    "catastro": 2666,
+    "estimada": 54
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 523,
+    "sembrados": 423
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 15
+  },
+  "51100": {
+   "archivo": "51100.bin",
+   "ciudad": "sev",
+   "nombre": "San Bernardo",
+   "bytes": 25954,
+   "edificios": 356,
+   "vertices": 4835,
+   "reales": 33,
+   "realesSuperficie": 27,
+   "fuentes": {
+    "estimada": 237,
+    "osm-plantas": 76,
+    "osm-altura": 43
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 401,
+    "sembrados": 2599
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 2
+  },
+  "51405": {
+   "archivo": "51405.bin",
+   "ciudad": "cad",
+   "nombre": "Cádiz",
+   "bytes": 18476,
+   "edificios": 431,
+   "vertices": 4478,
+   "reales": 44,
+   "realesSuperficie": 35,
+   "fuentes": {
+    "estimada": 243,
+    "osm-altura": 3,
+    "osm-plantas": 185
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 158,
+    "sembrados": 757
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
   "54413": {
    "archivo": "54413.bin",
    "ciudad": "mal",
    "nombre": "Málaga María Zambrano",
-   "bytes": 68195,
-   "edificios": 2553,
-   "vertices": 27964,
+   "bytes": 69454,
+   "edificios": 2611,
+   "vertices": 28535,
    "reales": 99,
    "realesSuperficie": 98,
    "fuentes": {
-    "osm-plantas": 2518,
+    "osm-plantas": 2576,
     "estimada": 34,
     "osm-altura": 1
    },
    "catastro": 0.0,
    "arboles": {
-    "osm": 1229,
+    "osm": 1249,
     "sembrados": 943
    },
    "marco": "plano",
@@ -185,65 +659,232 @@
    "archivo": "60000.bin",
    "ciudad": "mad",
    "nombre": "Madrid-Puerta de Atocha-Almudena Grandes",
-   "bytes": 75361,
-   "edificios": 3145,
-   "vertices": 33046,
+   "bytes": 74717,
+   "edificios": 3141,
+   "vertices": 32912,
    "reales": 99,
    "realesSuperficie": 98,
    "fuentes": {
     "osm-plantas": 4,
     "estimada": 30,
-    "catastro": 3101,
+    "catastro": 3097,
     "osm-altura": 10
    },
    "catastro": 1.0,
    "arboles": {
-    "osm": 1284,
-    "sembrados": 1510
+    "osm": 1281,
+    "sembrados": 1531
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 27
+   "retirados": 41
+  },
+  "60900": {
+   "archivo": "60900.bin",
+   "ciudad": "enc",
+   "nombre": "La Encina",
+   "bytes": 3644,
+   "edificios": 18,
+   "vertices": 147,
+   "reales": 28,
+   "realesSuperficie": 15,
+   "fuentes": {
+    "estimada": 13,
+    "osm-altura": 1,
+    "osm-plantas": 4
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 4,
+    "sembrados": 434
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 2
+  },
+  "60911": {
+   "archivo": "60911.bin",
+   "ciudad": "ali",
+   "nombre": "Alicante/Alacant-Terminal",
+   "bytes": 37699,
+   "edificios": 1284,
+   "vertices": 13522,
+   "reales": 96,
+   "realesSuperficie": 96,
+   "fuentes": {
+    "osm-plantas": 1226,
+    "estimada": 45,
+    "osm-altura": 13
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 367,
+    "sembrados": 1245
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 12
+  },
+  "64100": {
+   "archivo": "64100.bin",
+   "ciudad": "xat",
+   "nombre": "Xàtiva",
+   "bytes": 31055,
+   "edificios": 656,
+   "vertices": 9184,
+   "reales": 1,
+   "realesSuperficie": 0,
+   "fuentes": {
+    "estimada": 649,
+    "osm-plantas": 7
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 429,
+    "sembrados": 1339
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 6
   },
   "65000": {
    "archivo": "65000.bin",
    "ciudad": "vlc",
    "nombre": "València-Estació del Nord",
-   "bytes": 76809,
-   "edificios": 2641,
-   "vertices": 35188,
-   "reales": 88,
+   "bytes": 76961,
+   "edificios": 2600,
+   "vertices": 35109,
+   "reales": 90,
    "realesSuperficie": 69,
    "fuentes": {
-    "osm-plantas": 2301,
-    "estimada": 316,
-    "osm-altura": 24
+    "osm-plantas": 2313,
+    "estimada": 262,
+    "osm-altura": 25
    },
    "catastro": 0.0,
    "arboles": {
-    "osm": 1316,
-    "sembrados": 249
+    "osm": 1457,
+    "sembrados": 240
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 1,
    "retirados": 17
   },
+  "65200": {
+   "archivo": "65200.bin",
+   "ciudad": "sag",
+   "nombre": "Sagunt",
+   "bytes": 26526,
+   "edificios": 581,
+   "vertices": 6840,
+   "reales": 11,
+   "realesSuperficie": 6,
+   "fuentes": {
+    "estimada": 516,
+    "osm-plantas": 62,
+    "osm-altura": 3
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 297,
+    "sembrados": 2259
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "65300": {
+   "archivo": "65300.bin",
+   "ciudad": "cas",
+   "nombre": "Castelló de la Plana",
+   "bytes": 13205,
+   "edificios": 163,
+   "vertices": 1683,
+   "reales": 17,
+   "realesSuperficie": 3,
+   "fuentes": {
+    "estimada": 136,
+    "osm-altura": 16,
+    "osm-plantas": 11
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1236,
+    "sembrados": 343
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "70807": {
+   "archivo": "70807.bin",
+   "ciudad": "zar",
+   "nombre": "Zaragoza-Goya",
+   "bytes": 42272,
+   "edificios": 914,
+   "vertices": 13865,
+   "reales": 49,
+   "realesSuperficie": 20,
+   "fuentes": {
+    "osm-plantas": 438,
+    "osm-altura": 6,
+    "estimada": 470
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 445,
+    "sembrados": 2034
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 3
+  },
+  "71500": {
+   "archivo": "71500.bin",
+   "ciudad": "tar",
+   "nombre": "Tarragona",
+   "bytes": 16850,
+   "edificios": 335,
+   "vertices": 3883,
+   "reales": 13,
+   "realesSuperficie": 6,
+   "fuentes": {
+    "estimada": 292,
+    "osm-plantas": 42,
+    "osm-altura": 1
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 559,
+    "sembrados": 230
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 3
+  },
   "71801": {
    "archivo": "71801.bin",
    "ciudad": "bcn",
    "nombre": "Barcelona-Sants",
-   "bytes": 82886,
-   "edificios": 3501,
-   "vertices": 36575,
+   "bytes": 82543,
+   "edificios": 3496,
+   "vertices": 36403,
    "reales": 99,
    "realesSuperficie": 97,
    "fuentes": {
-    "estimada": 38,
-    "catastro": 3381,
+    "estimada": 39,
+    "catastro": 3374,
     "osm-altura": 81,
-    "osm-plantas": 1
+    "osm-plantas": 2
    },
    "catastro": 1.0,
    "arboles": {
@@ -255,19 +896,90 @@
    "nivel": 2,
    "retirados": 13
   },
+  "78400": {
+   "archivo": "78400.bin",
+   "ciudad": "lle",
+   "nombre": "Lleida-Pirineus",
+   "bytes": 26302,
+   "edificios": 299,
+   "vertices": 4489,
+   "reales": 4,
+   "realesSuperficie": 2,
+   "fuentes": {
+    "estimada": 288,
+    "osm-plantas": 11
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 23,
+    "sembrados": 2977
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 5
+  },
+  "78805": {
+   "archivo": "78805.bin",
+   "ciudad": "bcn",
+   "nombre": "Barcelona Plaça de Catalunya",
+   "bytes": 86028,
+   "edificios": 3260,
+   "vertices": 37308,
+   "reales": 93,
+   "realesSuperficie": 70,
+   "fuentes": {
+    "osm-plantas": 3025,
+    "estimada": 214,
+    "osm-altura": 21
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 2129,
+    "sembrados": 72
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 1,
+   "retirados": 1
+  },
+  "79300": {
+   "archivo": "79300.bin",
+   "ciudad": "gir",
+   "nombre": "Girona",
+   "bytes": 43032,
+   "edificios": 1000,
+   "vertices": 13503,
+   "reales": 35,
+   "realesSuperficie": 33,
+   "fuentes": {
+    "osm-plantas": 346,
+    "estimada": 651,
+    "osm-altura": 3
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 2946,
+    "sembrados": 54
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 4
+  },
   "79400": {
    "archivo": "79400.bin",
    "ciudad": "bcn",
    "nombre": "Barcelona Estació de França",
-   "bytes": 55169,
-   "edificios": 1714,
-   "vertices": 18246,
+   "bytes": 55124,
+   "edificios": 1704,
+   "vertices": 18212,
    "reales": 94,
    "realesSuperficie": 86,
    "fuentes": {
     "estimada": 103,
-    "osm-altura": 86,
-    "osm-plantas": 1525
+    "osm-altura": 92,
+    "osm-plantas": 1509
    },
    "catastro": 0.0,
    "arboles": {
@@ -278,6 +990,30 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 19
+  },
+  "92102": {
+   "archivo": "92102.bin",
+   "ciudad": "tol",
+   "nombre": "Toledo",
+   "bytes": 24852,
+   "edificios": 983,
+   "vertices": 9273,
+   "reales": 98,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "estimada": 20,
+    "catastro": 962,
+    "osm-plantas": 1
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 278,
+    "sembrados": 736
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 6
   },
   "18000": {
    "archivo": "60000.bin",

@@ -169,7 +169,7 @@ def senalados(o, m, tapado):
         if len(fuera) == 14: break
     return fuera
 
-ALTURAS = json.loads((AQUI / 'alturas.json').read_text()) if (AQUI / 'alturas.json').exists() else {}
+ALTURAS = json.loads((AQUI / 'alturas.json').read_text())['metros'] if (AQUI / 'alturas.json').exists() else {}
 
 # ============================================================== edificios
 def depurar(C, edif, foral):
@@ -202,7 +202,7 @@ def depurar(C, edif, foral):
 
 def reunir(m, o):
     """Elige fuente edificio a edificio. Devuelve piezas (pueden solaparse: manda «orden»)."""
-    centro = Point(m.centro); cerca = centro.buffer(RADIO + 60)
+    centro = Point(m.centro); cerca = centro.buffer(RADIO + 90)
     piezas = []; suelo = Suelo(o)
     # -- OSM
     edif, partes = [], []
@@ -671,24 +671,28 @@ def generar(code, detalle=False):
     centro = Point(m.centro); dura, suave, edif = huella_estacion(m, o)
     piezas, cob = reunir(m, o); estimar(piezas); iglesias(piezas, o)
     piezas, quitados = recortar(piezas, dura, suave, edif, m)
-    piezas = [p for p in piezas if p.pol.centroid.distance(centro) < RADIO]
+    piezas = [p for p in piezas if p.pol.centroid.distance(centro) < RADIO + (min(60, .5 * p.alto) if p.alto > 40 else 0)]      # las torres del borde no se cortan
     tapado = shapely.union_all([dura, edif])
     marcas = senalados(o, m, tapado)
-    alt = ALTURAS.get(m.s['city'], {})
     arbol = shapely.STRtree([p.pol for p in piezas]) if piezas else None
     for j, s in enumerate(marcas, 1):
         s['alto'], s['est'] = s['h'], 0
-        k = alt.get(s['nombre'])
+        k = ALTURAS.get(s['t'].get('wikidata'))
         if s['g'].geom_type != 'Point' and arbol is not None:
             L = [piezas[i] for i in arbol.query(s['g'], predicate='intersects') if piezas[i].pol.intersection(s['g']).area > .5 * piezas[i].pol.area]
-            if k and L:         # altura publicada: escala el conjunto hasta ella
-                mx = max(p.alto for p in L)
-                for p in L: p.alto *= k['alto'] / mx if p.alto > .55 * mx else 1; p.est = False; p.fuente = 'publicada'
+            if k and L:         # altura publicada: en una torre escala el conjunto; en un templo, solo el campanario
+                mx = max(p.alto + p.sube for p in L); esbelta = lambda p: p.pol.area < .3 * s['g'].area and p.alto > .7 * mx
+                if s['tipo'] in ('catedral', 'iglesia', 'castillo'):
+                    for p in L:
+                        if esbelta(p) and k > .8 * mx: p.alto, p.est, p.fuente = k - p.sube, False, 'publicada'
+                elif .5 < k / mx < 2.5 or s['tipo'] == 'torre':
+                    for p in L:
+                        if p.alto > .55 * mx: p.alto, p.est, p.fuente = p.alto * k / mx, False, 'publicada'
             for p in L: p.marca = p.marca & ~255 | j
             if L: q = max(L, key=lambda p: p.alto); s['alto'], s['est'] = q.alto + q.sube, int(q.est)
             s['hay'] = bool(L)
         else: s['hay'] = False
-        if k: s['alto'], s['est'] = k['alto'], 0
+        if k and not s['hay']: s['alto'], s['est'] = k, 0
         if not s['alto']: s['alto'], s['est'] = 9, 1
     F, D = caras(piezas) if piezas else ([], [])
     tope = TOPES.get(code, TOPE)
@@ -711,8 +715,8 @@ def generar(code, detalle=False):
                 if c: E[c[0]][7] = j; i = c
             b = max(i, key=lambda i: E[i][0] + E[i][6]) if i else -1
             pt = P[b].representative_point() if b >= 0 else s['g'].representative_point()
-            alto = (E[b][0] + E[b][6]) * PASO if b >= 0 and not alt.get(s['nombre']) else s['alto']
-            M.append(dict(nombre=s['nombre'], tipo=s['tipo'], e=round(pt.x * 4) / 4, n=round(pt.y * 4) / 4, alto=round(alto, 1), edificio=b, est=s['est']))
+            alto = (E[b][0] + E[b][6]) * PASO if b >= 0 else s['alto']
+            M.append(dict(nombre=s['nombre'], tipo=s['tipo'], e=round(pt.x * 4) / 4, n=round(pt.y * 4) / 4, alto=round(alto, 1), edificio=b, est=int(bool(E[b][3])) if b >= 0 else s['est']))
         r = lambda v: {'lon': round(v[0], 7), 'lat': round(v[1], 7)}
         cab = dict(v=1, codigo=code, ciudad=m.s['city'], nombre=m.s['name'], ref={'lon': m.s['lon'], 'lat': m.s['lat']}, kx=round(m.kx, 4), kz=m.kz, paso=PASO, radio=RADIO,
                    marco=dict(origen=m.origen or r((m.s['lon'], m.s['lat'])), rumbo=m.rumbo, de='plano' if m.plano else 'osm'),
