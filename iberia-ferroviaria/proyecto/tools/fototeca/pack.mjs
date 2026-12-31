@@ -44,18 +44,23 @@ for (const batch of batches){
     let targetSize;
     if(!logo&&!portrait){
       const ratio=def.width/def.height;
-      const width=Math.min(def.width,rect.width,Math.round(rect.height*ratio));
+      // The plate and the rescue cover are used full-width. The remaining
+      // photos only appear on cards or in a detail popover.
+      const cap=atlas||def.width===1600?def.width:scene?1088:def.width===960?912:1296;
+      const width=Math.min(cap,def.width,rect.width,Math.round(rect.height*ratio));
       targetSize={width,height:Math.round(width/ratio),fit:'cover',position:'centre'};
     }
-    const quality0=batch.quality??(portrait?89:scene?84:logo?92:atlas?89:85);
+    if(logo)targetSize={width:1024,fit:'inside',withoutEnlargement:true};
+    const quality0=Math.min(batch.quality??100,portrait?83:logo?92:atlas?78:def.width===1600?82:family==='interiores'?74:72);
     const budget=batch.budget??(portrait?52000:scene?107000:logo?113000:atlas?310000:def.width===960?75000:family==='interiores'?148000:169000);
     let quality=quality0,pack;
     do{
-      const processed=sharp(bytes).extract(rect);
+      const processed=sharp(bytes);
+      if(rect.left||rect.top||rect.width!==raw.width||rect.height!==raw.height)processed.extract(rect);
       if(logo&&batch.trim)processed.trim({background:'#00000000',threshold:5});
       if(targetSize)processed.resize(targetSize);
       pack=await processed.webp({quality,effort:5,alphaQuality:100,smartSubsample:true}).toBuffer({resolveWithObject:true});
-      if(pack.info.size<=budget||quality<=68)break;
+      if(pack.info.size<=budget||quality<=72)break;
       quality-=3;
     }while(true);
     const {size,width,height}=pack.info;

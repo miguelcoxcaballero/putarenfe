@@ -875,7 +875,9 @@
     "name": "Despacho vacío con cajas de mudanza y una placa de «Presidencia de Tenfe» en el suelo.",
     "width": 1280,
     "height": 720,
-    "sourceSha256": "962cd93317f44a15bee003a435ee6baa472fc8841f9f125ccc2b632edb9572e9"
+    "sourceSha256": "962cd93317f44a15bee003a435ee6baa472fc8841f9f125ccc2b632edb9572e9",
+    "livery2027": "cercanias",
+    "url2027": "fototeca/2027/rescate/fin-derrota.webp"
   },
   {
     "id": "rescate/fin-victoria",
@@ -906,7 +908,9 @@
     "name": "Oficina de tesorería con facturas impagadas apiladas y una calculadora con números rojos.",
     "width": 1280,
     "height": 720,
-    "sourceSha256": "2c506b302744217af1774bc87deee5409c85ba03a066e5fc73529c1cab95f340"
+    "sourceSha256": "2c506b302744217af1774bc87deee5409c85ba03a066e5fc73529c1cab95f340",
+    "livery2027": "cercanias",
+    "url2027": "fototeca/2027/rescate/impago.webp"
   },
   {
     "id": "rescate/juzgado",
@@ -1138,7 +1142,9 @@
     "name": "Puesto de regulación ferroviaria: operadores frente a una pared de pantallas con el esquema de las líneas.",
     "width": 960,
     "height": 640,
-    "sourceSha256": "4da4536ed88606a409702152d2db23f8fd49fa5531decaa9791f4034811e3169"
+    "sourceSha256": "4da4536ed88606a409702152d2db23f8fd49fa5531decaa9791f4034811e3169",
+    "livery2027": "cercanias",
+    "url2027": "fototeca/2027/rescate/tech-regulacion.webp"
   },
   {
     "id": "rescate/tech-segunda",

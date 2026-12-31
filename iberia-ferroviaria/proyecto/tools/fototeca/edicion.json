@@ -2,6 +2,50 @@
   "schema": 1,
   "tool": "image_gen.imagegen",
   "sheets": {
+    "atlas-1": {
+      "key": "atlas-1",
+      "prompt": "Re-shoot a 3 by 3 comparison contact sheet of nine realistic railway engineering photographs. Output 1536 by 1024 px landscape, three EQUAL columns and three EQUAL rows with no gaps, lines or borders between photos. As in the supplied reference, every photo depicts ONE TRACK throughout. Keep the subtle engineering differences, geometry, composition and registration of those nine configurations but re-photograph as a new, truly real professional set. New setting: a Spanish railway traversing a rolling inland valley just after harvest, with low oak woodland on both slopes and a distant hazy blue plateau. Golden stubble field at left, a few dark vertical cypresses by a small pale farmhouse high on the right, pale blue sky and thin cloud. Authentic hard September sun at a low angle from the left. Matte angular granite ballast, aged warm-grey concrete monobloc sleepers, individual rust-brown steel rail feet with clips, gleaming polished rail heads, long perspective and fine texture. No people, trains, structures on rails, track switches, crossings, no typography or annotation. The exact same location, camera alignment, exposure and sky in every cell. Each rail is straight and parallel, curving gently beyond, vanishing to one point. In the FIRST column each track has two Iberian wide-gauge rails with 1668mm between them (2 total rails in EACH image). In the SECOND column each track has two slightly closer standard-gauge rails, 1435mm apart (2 total rails in EACH image). In the THIRD column each track has THREE rails on its sleepers (3 total rails in EACH image), a close PAIR of rails 233mm apart on one side and a single rail on the opposite side. Show clearly separated rail heads from bottom edge to vanishing point. In the TOP row of three images no electrification, empty sky without any poles, wires or cables. In the MIDDLE row of three images conventional Spanish 3kV catenary on grey steel masts with simple light bracing supporting wires above each track. In the BOTTOM row of three images modern high speed Spanish 25kV catenary on sturdier grey masts with conspicuously long insulating stacks on the cantilevers. Show catenary in perspective, receding every 50 metres. Precise details and a vivid natural photographic quality. Nine photos only edge-to-edge, equal-sized. ",
+      "ids": [
+        "vias/via-1"
+      ],
+      "references": [
+        "assets/vias/via-1.png"
+      ],
+      "file": "exec-52c3b5c6-ff9b-4b9d-9642-3236f57e64a4.png",
+      "digest": "b3c058ac3b66787fe086808ee972250e6f141c2cb81a415daf1f3e238df75d66",
+      "width": 1536,
+      "height": 1024
+    },
+    "atlas-2": {
+      "key": "atlas-2",
+      "prompt": "Re-shoot a 3 by 3 comparison contact sheet of nine realistic railway engineering photographs. Output 1536 by 1024 px landscape, three EQUAL columns and three EQUAL rows with no gaps, lines or borders between photos. As in the supplied reference, every photo depicts TWO PARALLEL TRACKS throughout. Keep the subtle engineering differences, geometry, composition and registration of those nine configurations but re-photograph as a new, truly real professional set. The second image is a guide ONLY for setting, materials and light, use the number of tracks and scale in the FIRST. New setting: a Spanish railway traversing a rolling inland valley just after harvest, with low oak woodland on both slopes and a distant hazy blue plateau. Golden stubble field at left, a few dark vertical cypresses by a small pale farmhouse high on the right, pale blue sky and thin cloud. Authentic hard September sun at a low angle from the left. Matte angular granite ballast, aged warm-grey concrete monobloc sleepers, individual rust-brown steel rail feet with clips, gleaming polished rail heads, long perspective and fine texture. No people, trains, structures on rails, track switches, crossings, no typography or annotation. The exact same location, camera alignment, exposure and sky in every cell. Each rail is straight and parallel, curving gently beyond, vanishing to one point. In the FIRST column each track has two Iberian wide-gauge rails with 1668mm between them (4 total rails in EACH image). In the SECOND column each track has two slightly closer standard-gauge rails, 1435mm apart (4 total rails in EACH image). In the THIRD column each track has THREE rails on its sleepers (6 total rails in EACH image), a close PAIR of rails 233mm apart on one side and a single rail on the opposite side. Show clearly separated rail heads from bottom edge to vanishing point. In the TOP row of three images no electrification, empty sky without any poles, wires or cables. In the MIDDLE row of three images conventional Spanish 3kV catenary on grey steel masts with simple light bracing supporting wires above each track. In the BOTTOM row of three images modern high speed Spanish 25kV catenary on strong trussed rectangular lattice gantries over all tracks, with long suspended ceramic insulators visible on each wire. Show catenary in perspective, receding every 50 metres. Precise details and a vivid natural photographic quality. Nine photos only edge-to-edge, equal-sized. ",
+      "ids": [
+        "vias/via-2"
+      ],
+      "references": [
+        "assets/vias/via-2.png",
+        "atlas-1"
+      ],
+      "file": "exec-31264402-ff91-4185-a730-5aad4bf282a1.png",
+      "digest": "c74341ed3d439a38e320260487b15d083f7d3e69c5346d96e83201ea45871bf1",
+      "width": 1536,
+      "height": 1024
+    },
+    "atlas-3": {
+      "key": "atlas-3",
+      "prompt": "Re-shoot a 3 by 3 comparison contact sheet of nine realistic railway engineering photographs. Output 1536 by 1024 px landscape, three EQUAL columns and three EQUAL rows with no gaps, lines or borders between photos. As in the supplied reference, every photo depicts THREE PARALLEL TRACKS throughout. Keep the subtle engineering differences, geometry, composition and registration of those nine configurations but re-photograph as a new, truly real professional set. The second image is a guide ONLY for setting, materials and light, use the number of tracks and scale in the FIRST. New setting: a Spanish railway traversing a rolling inland valley just after harvest, with low oak woodland on both slopes and a distant hazy blue plateau. Golden stubble field at left, a few dark vertical cypresses by a small pale farmhouse high on the right, pale blue sky and thin cloud. Authentic hard September sun at a low angle from the left. Matte angular granite ballast, aged warm-grey concrete monobloc sleepers, individual rust-brown steel rail feet with clips, gleaming polished rail heads, long perspective and fine texture. No people, trains, structures on rails, track switches, crossings, no typography or annotation. The exact same location, camera alignment, exposure and sky in every cell. Each rail is straight and parallel, curving gently beyond, vanishing to one point. In the FIRST column each track has two Iberian wide-gauge rails with 1668mm between them (6 total rails in EACH image). In the SECOND column each track has two slightly closer standard-gauge rails, 1435mm apart (6 total rails in EACH image). In the THIRD column each track has THREE rails on its sleepers (9 total rails in EACH image), a close PAIR of rails 233mm apart on one side and a single rail on the opposite side. Show clearly separated rail heads from bottom edge to vanishing point. In the TOP row of three images no electrification, empty sky without any poles, wires or cables. In the MIDDLE row of three images conventional Spanish 3kV catenary on grey steel masts with simple light bracing supporting wires above each track. In the BOTTOM row of three images modern high speed Spanish 25kV catenary on strong trussed rectangular lattice gantries over all tracks, with long suspended ceramic insulators visible on each wire. Show catenary in perspective, receding every 50 metres. Precise details and a vivid natural photographic quality. Nine photos only edge-to-edge, equal-sized. ",
+      "ids": [
+        "vias/via-3"
+      ],
+      "references": [
+        "assets/vias/via-3.png",
+        "atlas-1"
+      ],
+      "file": "exec-850dd93a-a755-4e03-8645-5c6b3096ac28.png",
+      "digest": "d98bd2964beca4cc386464568f151dea77447d05a875c161b3272e4a9e87de8a",
+      "width": 1536,
+      "height": 1024
+    },
     "catalogue-100": {
       "key": "catalogue-100",
       "prompt": "Re-shoot the train in the source photograph for the rolling-stock catalogue of a Spanish railway simulator. A genuinely NEW 3:2 horizontal documentary photograph of a Spanish S-100 TGV-derived first-generation AVE power car with its distinctive angular split rectangular windscreens, two paired lamps separated by a gridded intake, large rounded TGV nose coupler cover, cab roof vents, no passenger windows until the next car. Study the reference for the industrial design and faithful proportions of this exact model, lights, windows and visible mechanical components. Show the vehicle from the OPPOSITE SIDE with the nose facing RIGHT in the foreground and the body receding to the LEFT. Do not mirror any text. New low camera position at 1 metre with 36mm full-frame optics and a slightly broader three-quarter side angle than source. Full uncropped front and plenty of flank, vehicle fills frame with 10 percent breathing room on all sides. This is the inside of a working rail maintenance depot in Spain. Deep Prussian blue steel portal frames, a mustard yellow overhead travelling bridge crane, corrugated roof with dusty clerestory skylights, one open bay in the far left, worn concrete floor with scuffed yellow safety lines beside a maintenance pit, train resting precisely on two steel rails. Beautiful oblique morning daylight filtering from high windows across the polished metal, cool diffuse fill and warm shaft of sunlight touching one quarter of the body and concrete, subtle workshop haze behind, authentic reflections of roof trusses, slightly speckled paint and dry rail dust low on the skirt, fine natural photographic grain. Realistic reflection, surface seams, wipers and optics. Traditional classic white body, dark graphite roof cap, charcoal lower skirt, very thin grey line just above a single straight plum-purple stripe low on each side wrapping around the cab. Change the company name to exactly two separate words “ten fe” in small lowercase italic dark plum sans serif clearly painted on the front, with an unmistakable space between ten and fe. No other operators, no other legible words, no overlays or large slogans, no people, no dramatic filters, no showroom CGI. Real industrial press photography, sharp documentary quality. ",
@@ -1097,13 +1141,20 @@
     },
     "event-escandalo-sobres": {
       "key": "event-escandalo-sobres",
-      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Discreet high angle on an unassuming Spanish office desk in the evening, isolated pool of warm lamp light. A little worn squared-paper notebook lies OPEN, scribbled entries of initials and tiny amounts, a precise date or two, no real names. Next to a black ballpoint and a neat stack of thick plain tan envelopes, one with the edge of a banknote barely showing. Cropped metal file box next to it, imperfect pencil graphite catches the light. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "prompt": "Keep all foreground, notebook, invoices, ink, initials, pen, coffee cup and discreetly illuminated envelopes exactly as in the photo. The only edits are to the very top 15 per cent. Change the tiny sepia framed snapshot at top left to an architectural photograph of an arched stone railway viaduct on a hillside with no train. Replace the blurred train outside the office window with just a couple distant window lights in a building across the street, out of focus as before. No vehicles. Do not alter the light, scale or crop of the original, preserve the geometry and texture of every other object. Horizontal 16:9 realistic photograph.",
       "ids": [
         "rescate/escandalo-sobres"
       ],
-      "references": [],
-      "file": "exec-cc756f6b-bafe-47a7-aca4-fc5e456c705b.png",
-      "digest": "23136ca354e0b64948d40facf2cc811383b16604f73ced5626abf6e9d482b5d8",
+      "references": [
+        "exec-cc756f6b-bafe-47a7-aca4-fc5e456c705b.png"
+      ],
+      "file": "exec-6566f70f-9698-48b3-b3d1-b6679f367b5b.png",
+      "prior": {
+        "file": "exec-cc756f6b-bafe-47a7-aca4-fc5e456c705b.png",
+        "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Discreet high angle on an unassuming Spanish office desk in the evening, isolated pool of warm lamp light. A little worn squared-paper notebook lies OPEN, scribbled entries of initials and tiny amounts, a precise date or two, no real names. Next to a black ballpoint and a neat stack of thick plain tan envelopes, one with the edge of a banknote barely showing. Cropped metal file box next to it, imperfect pencil graphite catches the light. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+        "references": []
+      },
+      "digest": "9d9af3f887fb928dde02a09edad901ebcd0c937140202bc3d8bfbd0c21e502a9",
       "width": 1672,
       "height": 941
     },
@@ -1354,13 +1405,20 @@
     },
     "event-evento-huelga": {
       "key": "event-evento-huelga",
-      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A candid small picket of adult Spanish railway workers gathered in front of a terracotta-brick mainline station facade. Natural diverse faces, one steward in a yellow vest leads chants with a red megaphone while two colleagues hold a white cotton banner with only “EN HUELGA” painted by hand in red capitals. Wrinkled fabric and silhouettes of commuters crossing in soft focus. Cool sky, early winter light. No party names. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "prompt": "The station is closed and all trains have been withdrawn from service during this strike. Remove only the tiny blurry white-red transit vehicle visible in the distant background at the right edge of the photo just behind the protestors. Show the empty station plaza beyond, paving, some commuters on foot and a distant small tree. Keep the people and faces, authentic hand-lettering 'EN HUELGA' and banner, station facade, megaphone, clothing, framing and every other detail precisely the same. No trains or buses in sight. Horizontal 16:9 realistic photograph.",
       "ids": [
         "rescate/evento-huelga"
       ],
-      "references": [],
-      "file": "exec-dfa42ff6-2328-4d62-8a4e-e60e93c8b0d0.png",
-      "digest": "a3a33197c3482d61fc4d3d17bb0b9c6dd8462c1fcffaedcb5a86cac0dde470dd",
+      "references": [
+        "exec-dfa42ff6-2328-4d62-8a4e-e60e93c8b0d0.png"
+      ],
+      "file": "exec-b77d01fd-52b8-4eca-86ab-88e52aea2aa6.png",
+      "prior": {
+        "file": "exec-dfa42ff6-2328-4d62-8a4e-e60e93c8b0d0.png",
+        "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A candid small picket of adult Spanish railway workers gathered in front of a terracotta-brick mainline station facade. Natural diverse faces, one steward in a yellow vest leads chants with a red megaphone while two colleagues hold a white cotton banner with only “EN HUELGA” painted by hand in red capitals. Wrinkled fabric and silhouettes of commuters crossing in soft focus. Cool sky, early winter light. No party names. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+        "references": []
+      },
+      "digest": "86354aefa8de04387df6a32c1f1fa22c0976d6e046480c71d1cb2f7706edc483",
       "width": 1672,
       "height": 941
     },
@@ -1449,6 +1507,58 @@
       "width": 1672,
       "height": 941
     },
+    "event-evento-visita": {
+      "key": "event-evento-visita",
+      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. At a covered empty platform of a regional Spanish station ahead of a ministerial visit. A row of adult press photographers in coats with long telephoto lenses, one operator with a genuine shoulder mounted broadcast camera and a female reporter holding an unbranded foam microphone. They all look down an EMPTY track awaiting an arrival. Grey iron columns, overhead wire and platform edges recede into milky late winter light. A couple carry paper cups. No visible train. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/evento-visita"
+      ],
+      "references": [],
+      "file": "exec-283cbf52-d4ba-4d8b-8deb-2bc70a7b8207.png",
+      "digest": "5654c765a14495f61f3c9e1ec975ec98f5213070a66143001b3fe574735390f0",
+      "width": 1672,
+      "height": 941
+    },
+    "event-extorsion": {
+      "key": "event-extorsion",
+      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Intimate over-the-table view in a dim old Madrid bar. One adult man's hand in a camel blazer slides three physical glossy candid photo prints along a reddish mottled marble table toward the camera. The slightly overlapping photos show the stern of a white yacht, a seafood dinner and the backs of two suited figures, nothing legible or identifiable. A small cup of coffee, crumpled paper napkin and thumbprints on gloss, green-tinted interior and slices of amber sun. Quiet tension. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/extorsion"
+      ],
+      "references": [],
+      "file": "exec-458db721-268a-4eed-adb0-b2999a35cded.png",
+      "digest": "f62952cebcded8a26665fd6eca85f48ae11ac9e1e4506b23ee741dfc0307750d",
+      "width": 1672,
+      "height": 941
+    },
+    "event-fin-derrota": {
+      "key": "event-fin-derrota",
+      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Ground-level documentary office scene after a resignation. Open medium-sized shipping boxes with binders, an old unlit monitor on an empty oak desk by tall windows and an abandoned wooden office chair. In the lower centre on the dark parquet, a small scratched brass door plaque lying tilted, reading ‘PRESIDENCIA’ and below it ‘ten fe’ in understated lowercase. Pale morning light, a long still shadow through a hanging blind, no people. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/fin-derrota"
+      ],
+      "references": [],
+      "file": "exec-0b4604b3-ba27-4d25-8f67-ee182b3b3fe2.png",
+      "digest": "85410be05ce0cae5a82ee001f927d6ac3a7a4564d974363e74087a738cad349c",
+      "width": 1672,
+      "height": 941
+    },
+    "event-fin-derrota-2027": {
+      "key": "event-fin-derrota-2027",
+      "year": 2027,
+      "prompt": "Perform a very local photo edit on the FIRST image. Repaint only the white passenger train or trains visible in that first photograph. Keep the exact position and scale and design of every vehicle, the location, human faces, weather, foreground and background, shadows, time of day, framing, grain, depth of field, photographic aspect ratio, existing details and natural level of wear the same. Apply the 2027 cercanias colours as in the other reference photograph, which is a paint sample only. Cercanías. Vivid vermilion red sides made of long solid red capsules and touching huge solid red circles the full height of the carriage crossing behind the dark window band. Little white wedges remain by the floor and roofline where the solid red circular shapes meet. White doors and ivory white extreme cab tip with dark grey skirting, tiny white cercanías lettering. The operator is fictional. Where a company name is already legible replace it by the two small words “ten fe” in italic lowercase white, with a tiny circular broken-rail emblem to their left like in the paint sample. When the vehicle is too small for text keep it too small to read. No new signage. Do NOT move the railway vehicle or change the camera angle. First photo stays a photo of exactly that scene. No workshop background unless it exists in the first image. No unnecessary embellishments or watermarks. ",
+      "ids": [
+        "rescate/fin-derrota"
+      ],
+      "references": [
+        "event-fin-derrota",
+        "catalogue-465-2027"
+      ],
+      "file": "exec-b26cb06c-b1fb-436c-9504-60de82032ebb.png",
+      "digest": "7dc2982a6db062837fc112e5dc9763585082658f20f8f01f320c317ed750218e",
+      "width": 1672,
+      "height": 941
+    },
     "event-fin-victoria": {
       "key": "event-fin-victoria",
       "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Ceremonial opening in an airy Spanish high-speed station with generous warm daylight. View across a crowd at a long 3/4 profile of a high speed unit stopped at its designated platform beneath dramatic white trusses. The vehicle cab is central and cleanly visible. Adults seen from behind applauding as a red ribbon is cut just right of the train; a restrained shower of thin red, ivory and gold paper confetti caught in a shaft of natural sunlight. Everybody stands behind the yellow line. The supplied existing photograph shows the correct designs, proportions and white fleet colours of the vehicle only. Create the requested entirely new scene, new location and perspective, no depot unless specifically requested. Keep the vehicle true to that model with the fine plum-purple stripe along its white sides. If the company's name is near enough to read, it must be exactly the two lowercase words “ten fe” with space, never any other operator. For the appearance of the Spanish government official cutting the ribbon, middle-aged woman with tan suit and short wavy dark hair, refer to the supplied portrait of our fictional cast member in the last reference image. Keep the same recognisable face and hair, while placing them fully naturally in the new scene and make their pose spontaneous and appropriate. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
@@ -1516,6 +1626,58 @@
       "file": "exec-82206d4f-0a0d-4066-8260-68299aa4a794.png",
       "digest": "d618b1e773822ee6a35a8410dc9e2e5b21e370eadf003a1ae0fd8abd708d64ab",
       "width": 1671,
+      "height": 941
+    },
+    "event-impago": {
+      "key": "event-impago",
+      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. An unglamorous Spanish accounts receivable desk at closing time. Several worn piles of invoices organised with treasury tags and a couple of visible red stamps saying only “PENDIENTE”; dark graphite adding machine with a strip of printed receipt and a dim red LED negative figure, cold espresso in a plain little glass. Harsh fluorescent overhead light with venetian-blind shadows, hallway beyond in cool dusk. No faces or readable personal accounts. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/impago"
+      ],
+      "references": [],
+      "file": "exec-360f8470-7447-431d-acfe-1d402589d344.png",
+      "digest": "9afe7d6855b479e09f61a7fb27f2c1439f16738a69f52fc4e342517ee77778f0",
+      "width": 1672,
+      "height": 941
+    },
+    "event-impago-2027": {
+      "key": "event-impago-2027",
+      "year": 2027,
+      "prompt": "Perform a very local photo edit on the FIRST image. Repaint only the white passenger train or trains visible in that first photograph. Keep the exact position and scale and design of every vehicle, the location, human faces, weather, foreground and background, shadows, time of day, framing, grain, depth of field, photographic aspect ratio, existing details and natural level of wear the same. Apply the 2027 cercanias colours as in the other reference photograph, which is a paint sample only. Cercanías. Vivid vermilion red sides made of long solid red capsules and touching huge solid red circles the full height of the carriage crossing behind the dark window band. Little white wedges remain by the floor and roofline where the solid red circular shapes meet. White doors and ivory white extreme cab tip with dark grey skirting, tiny white cercanías lettering. The operator is fictional. Where a company name is already legible replace it by the two small words “ten fe” in italic lowercase white, with a tiny circular broken-rail emblem to their left like in the paint sample. When the vehicle is too small for text keep it too small to read. No new signage. Do NOT move the railway vehicle or change the camera angle. First photo stays a photo of exactly that scene. No workshop background unless it exists in the first image. No unnecessary embellishments or watermarks. ",
+      "ids": [
+        "rescate/impago"
+      ],
+      "references": [
+        "event-impago",
+        "catalogue-446-2027"
+      ],
+      "file": "exec-a293acea-eca3-4305-a660-382683636330.png",
+      "digest": "b6d55b63c2e13f8efdc9413d82f364e813cf0e297b37a4ecd8dcef1b41d8430f",
+      "width": 1672,
+      "height": 941
+    },
+    "event-juzgado": {
+      "key": "event-juzgado",
+      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A believable Spanish provincial courthouse facade built of honey limestone, large glass doors and discreet bronze capital letters “JUZGADOS” mounted above entrance. Flag of Spain and Europe hanging from two simple poles; several adults beneath a line of professional news cameras and one reporter in a beige trench coat waiting to one side of the entrance. Rain on the steps. Documentary street viewpoint and reflected grey sky, no real court or case names. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/juzgado"
+      ],
+      "references": [],
+      "file": "exec-9f9ed046-2a02-477a-b457-b3158b51184b.png",
+      "digest": "23713521dd6062a81fe685c9406e5658a165f0d51970f1dfc47239e6abcf0fe8",
+      "width": 1672,
+      "height": 941
+    },
+    "event-mega-ctc": {
+      "key": "event-mega-ctc",
+      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. High architectural reportage over a vast Spanish railway centralised control room. Two shallow curved rows of desks with operators seated at pairs of real widescreen monitors facing a huge curved mosaic of LED panels. Disciplined electric-white tracks with small amber and green route occupancy strips, Iberian network overview on one panel only, luminous against black. Acoustic ceiling panels, task lighting, seated operators with headsets. Believable contemporary control office lit mainly by indirect daylight, no sci-fi holograms, actual workplaces. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/mega-ctc"
+      ],
+      "references": [],
+      "file": "exec-7c9e69e3-3582-4f2b-8e08-daafca4d1690.png",
+      "digest": "094c3649848c5756b4f9be60e69f6b4d2db5d00f63cf3e6c1b6f4ec7fa674750",
+      "width": 1672,
       "height": 941
     },
     "event-mega-estacion": {
@@ -1593,6 +1755,18 @@
       "width": 1671,
       "height": 941
     },
+    "event-mega-monumento": {
+      "key": "event-mega-monumento",
+      "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A faintly ironic small-town Castilian roundabout beneath ochre apartments and a stone church tower. On a grey stone rectangular plinth in the centre stands a life-size bronze sculpture of a 19th-century 0-3-0 steam tank engine, six spoked wheels, joining rods and stubby chimney. Dark green patinated bronze, cast highlights. A slender satin red ribbon runs in front for the opening ceremony. Low view from pavement, rosemary hedges, Portuguese-style cobbled edging. Mild late afternoon sun, lightly windswept. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/mega-monumento"
+      ],
+      "references": [],
+      "file": "exec-b840db7c-24ba-4836-9ff2-193f3016b474.png",
+      "digest": "47136aa09d635d59a857de8ba4885d301817a4e105d659446a83338a589b73fa",
+      "width": 1672,
+      "height": 941
+    },
     "event-mega-taller": {
       "key": "event-mega-taller",
       "prompt": "One new wide horizontal 16:9 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. High catwalk view over the entire cavernous maintenance complex. A wall of north-lit roof lanterns, blue steel portals and yellow travelling bridge crane. Two full-length high speed trains rest on steel rails straddling inspection pits with recessed lights; foreground underfloor wheel lathe and metal safety railings, several staff in orange overalls for scale. Stained pale concrete aisles, yellow boundaries, oil drums in storage cabinets, no train at cross-angles. The supplied existing photograph shows the correct designs, proportions and white fleet colours of the vehicle only. Create the requested entirely new scene, new location and perspective, no depot unless specifically requested. Keep the vehicle true to that model with the fine plum-purple stripe along its white sides. If the company's name is near enough to read, it must be exactly the two lowercase words “ten fe” with space, never any other operator. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
@@ -1665,6 +1839,30 @@
       "width": 1672,
       "height": 941
     },
+    "event-tech-abogados": {
+      "key": "event-tech-abogados",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Pair of Spanish lawyers in simple black barristers' gowns over contemporary formal shirts and ties, one man and one woman, walking through a crowded provincial courthouse corridor with thick cream case files tied together. Candid mid shot in profile. The woman turns mildly toward her colleague while listening, a blurred robe in near foreground. Daylight from tall windows across honey oak doors and mottled grey terrazzo. NO wigs. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-abogados"
+      ],
+      "references": [],
+      "file": "exec-2021cd5a-170a-4a3b-8305-afad1d91eb8f.png",
+      "digest": "8b70917077fabe299b27bef7603d4e97f72e21b229a4aee2f5f0f806a5c81c27",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-abono": {
+      "key": "event-tech-abono",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. The act of validating a pass at a modern Spanish suburban station. Tight insert of an adult woman's hand with short fingernails holding a matte plum plastic transit card with a small white contactless pictogram over the lit target of a brushed stainless steel validator atop the turnstile. Focus on the card touching the reader, reflected green tick icon, soft motion blur of commuters beyond it. Practical everyday design, no numbers or text in focus, no exterior vehicles. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-abono"
+      ],
+      "references": [],
+      "file": "exec-8492d5b1-7309-4877-92ed-be01e67c182c.png",
+      "digest": "1cd94fd023bd2cdc6f38f364060fd14f3c3cb221bccd82af9cc5f03824b3cd14",
+      "width": 1536,
+      "height": 1024
+    },
     "event-tech-app": {
       "key": "event-tech-app",
       "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Tight candid 50mm at threshold of an open passenger door. In-focus younger adult man from behind in an olive jacket holds his smartphone toward a uniformed ticket agent who scans the black and white QR pattern with a handheld reader. His hand realistically grips phone. View along side of a stopped white express on an open Madrid platform in soft midday sun, enough of carriage and door paint visible. No extras crowding foreground, no legible ticket data, no captions or overlays. The supplied existing photograph shows the correct designs, proportions and white fleet colours of the vehicle only. Create the requested entirely new scene, new location and perspective, no depot unless specifically requested. Keep the vehicle true to that model with the fine plum-purple stripe along its white sides. If the company's name is near enough to read, it must be exactly the two lowercase words “ten fe” with space, never any other operator. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
@@ -1695,6 +1893,18 @@
       "width": 1536,
       "height": 1024
     },
+    "event-tech-bateadora": {
+      "key": "event-tech-bateadora",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A credible bright yellow railway ballast tamping machine in the middle of track maintenance after midnight, bulky open midsection with steel tines actually lowered into the ballast flanking sleepers beneath. Two technicians in orange high visibility PPE and hard hats standing clear, floodlights on the vehicle casting warm white pools and catching a thin veil of dust. View from a safe offset at ballast height, twin bright rails heading into darkness, no additional rolling stock. Realistic industrial photograph. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-bateadora"
+      ],
+      "references": [],
+      "file": "exec-795b061f-1b7e-4286-806a-3b13a3d5a5e9.png",
+      "digest": "590f3b7b20db0324562f335e4a0d886a40233c29cc3b9b649a4f16487c3b1b0a",
+      "width": 1536,
+      "height": 1024
+    },
     "event-tech-bimodo": {
       "key": "event-tech-bimodo",
       "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Clear side three-quarter long-lens shot of a white dual-mode train on an un-electrified single-track curve across the arid rolling landscape of Aragón. Observe the dedicated windowless generator wagon ventilated with metal louvers immediately behind the power car. Small dusty exhaust haze near the generator. Low juniper scrub and vineyards, tawny cut slopes, pale distant mountains, morning sunlight. No wires or pylons anywhere. Train makes up about 65% of image width. The supplied existing photograph shows the correct designs, proportions and white fleet colours of the vehicle only. Create the requested entirely new scene, new location and perspective, no depot unless specifically requested. Keep the vehicle true to that model with the fine plum-purple stripe along its white sides. If the company's name is near enough to read, it must be exactly the two lowercase words “ten fe” with space, never any other operator. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
@@ -1722,6 +1932,30 @@
       ],
       "file": "exec-0f7c0a16-e4a3-49b1-b252-a3fb79685cff.png",
       "digest": "82bdb2b6e38aeab6179fa689bc14792322f6661eed2054f6e027cf2079ccfb3e",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-cadenciados": {
+      "key": "event-tech-cadenciados",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A large black LED departure board in the passenger hall of a sunlit Spanish intercity station. The sign is in the upper middle of the frame with “Salidas” in white and well-ordered rows of amber abbreviated times at regular 30-minute intervals and short Spanish city names, secondary fields too far to resolve. A couple of commuters crossing in front of camera with rolling cases, a pensioner with a tan satchel looks up. Geometric glazing and pale limestone floor. Exact colours of an ordinary station display, no trains visible. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-cadenciados"
+      ],
+      "references": [],
+      "file": "exec-7eca6c56-4eee-4d46-aa5e-b6e0934dc471.png",
+      "digest": "6283cf5700eabf27adacc6c97240dc9a068b65dc86a6bc84900fdaf96f5c3acf",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-contabilidad": {
+      "key": "event-tech-contabilidad",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A late-night political scandal still life seen from just above desk height. Well-worn dark wooden desk with a roll-feed adding machine, open ledger spread, paper invoices loosely tied, and a single half-open plain brown envelope with the edges of a neat stack of euro banknotes barely visible inside, no full banknote faces or serial numbers. Pool of light from one chipped green desk lamp, paper fibres and the ring of a coffee cup. Darkened building opposite in defocus. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-contabilidad"
+      ],
+      "references": [],
+      "file": "exec-5ad2dd2c-9d7f-43f2-8c19-92a144852252.png",
+      "digest": "e92e0e185e1df9ad6b0ac57d9acc24ed5ce9a57589bc8fd49c31206830ecf9d4",
       "width": 1536,
       "height": 1024
     },
@@ -1756,6 +1990,42 @@
       "width": 1536,
       "height": 1024
     },
+    "event-tech-destructora": {
+      "key": "event-tech-destructora",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. In a dark provincial administrative office after hours, a heavy duty grey office paper shredder partly open, with a transparent bin filled to the top with cross-cut paper shreds. A few bits of paper escape through the opening, one page halfway fed into the top slot. Chilly early morning light through blinds, a single green status LED, slightly ominous yet totally mundane. No legible data or branding. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-destructora"
+      ],
+      "references": [],
+      "file": "exec-faf9f541-b940-4069-a5d7-99772940a201.png",
+      "digest": "2f541ab7025d56bed00784882066e17a776760a9bde357f4040216f9df0fa9b0",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-dinamico": {
+      "key": "event-tech-dinamico",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Over the shoulder of an adult traveller in a navy jacket at a Spanish platform. An actual smartphone held in one right hand at a comfortable angle and lit by soft daylight, showing a clean cream screen with a simple purple fare history line chart, several plotted points, compact “39 €” and “Precio” as the only clearly visible labels. Realistic reflections of overhead trusses, shallow depth of field, blurred empty platform and people with backpacks in the distance. No overlay graphics or train in frame. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-dinamico"
+      ],
+      "references": [],
+      "file": "exec-dd88ef3a-6258-4ede-9341-639713dba4be.png",
+      "digest": "0a71a39e3b17ace20a0d43cb58db7c3b5c1f976bc987bd399f4fc784caef5510",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-ertms": {
+      "key": "event-tech-ertms",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Documentary cabin portrait of a modern Spanish high speed driving station, shot from behind an empty upholstered driver's seat. Through the curved front windscreen a straight empty electrified double track stretches across rolling Castilla. Grey wraparound console with two practical, flush black LC displays, the nearer one showing a realistic European ETCS DMI with a blue black circular speed scale, white tick marks and gauge at zero. Worn metal lever, small square physical pushbuttons grouped sensibly below. Early morning daylight on the console, no branding, no sci-fi overlays, no other vehicles. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-ertms"
+      ],
+      "references": [],
+      "file": "exec-db614e72-917e-4254-ad39-7040c8687fca.png",
+      "digest": "306a0650e574d67c0438d171acccc24ee845ef79f5c8119aa5c7f8d71e1f4622",
+      "width": 1536,
+      "height": 1024
+    },
     "event-tech-inauguraciones": {
       "key": "event-tech-inauguraciones",
       "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A small civic celebration in the forecourt of a provincial Spanish station with stucco walls and a Spanish flag. A smiling fictional sixty-year-old mayor with greying hair and dark suit holds oversized shiny silver ceremonial scissors to cut a long red ribbon as a municipal band of adults in matching dark navy uniforms plays brass instruments behind. A few locals lean in with phones. Wry but sympathetic local press reportage, natural summer daylight, shallow depth and no railway vehicle visible. For the appearance of the town mayor with grey hair, refer to the supplied portrait of our fictional cast member in the last reference image. Keep the same recognisable face and hair, while placing them fully naturally in the new scene and make their pose spontaneous and appropriate. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
@@ -1767,6 +2037,18 @@
       ],
       "file": "exec-27b648f7-a645-4301-83fc-aa439576dd7e.png",
       "digest": "09f1bb7e61b0c84725e7446f0a0927aa03b360b992bebac28553a118b1c7e682",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-influencers": {
+      "key": "event-tech-influencers",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Inside a modern Spanish regional passenger carriage in ordinary daylight. An adult woman travel vlogger aged about 28, navy bomber jacket, chestnut hair with simple bangs, is in the middle of casually addressing her small smartphone camera on a compact portable ring light mounted on the table. Half a smile, naturally moving hand, window seat, landscape streaks outside, amused adult passengers barely visible. A slightly off-axis candid frame from across the aisle, no exterior train or branding visible. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-influencers"
+      ],
+      "references": [],
+      "file": "exec-50ada053-cf62-4e93-a389-fc1cfdafea7c.png",
+      "digest": "f93b19ea828c07ac1aa8c98aed3f5aec074dea460fd99e2e4fffae1f5b5dbb99",
       "width": 1536,
       "height": 1024
     },
@@ -1800,6 +2082,46 @@
       "width": 1536,
       "height": 1024
     },
+    "event-tech-prensa": {
+      "key": "event-tech-prensa",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Inside a sober Madrid ministerial briefing room shortly before a conference begins. A cluster of actual wired news microphones with different plain coloured foam windscreens points up from an unoccupied pale oak lectern in sharp focus. Background: a few adults with cameras adjusting tripods and empty seats, slate blue unbranded backdrop and folded flag colours, tungsten mixed light. No logos or inscriptions. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-prensa"
+      ],
+      "references": [],
+      "file": "exec-34f78b21-3ecf-4263-8b08-137207e2c2c9.png",
+      "digest": "3fc83741ab502584638324382bcc15c02de9fefe8029f376153fb8351155802f",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-regulacion": {
+      "key": "event-tech-regulacion",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Tight behind-the-shoulder perspective of a single Spanish train dispatcher sitting in a practical regional traffic control office, one ear covered by a headset as she studies three physical black widescreen monitors mounted edge-to-edge. Believable track schematic in thin white lines on dark grey with selective red and green occupied track blocks. Fine indicator lamps and paper working timetable out of focus, bluish late evening window light on her hand. No floating data or science fiction. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-regulacion"
+      ],
+      "references": [],
+      "file": "exec-d346c8dd-cfec-4b49-a5c7-b9bcd2a1e304.png",
+      "digest": "aa4b30312b81b6200c7b5d86b228b63f590f24ea2e372b33f7a52d56eefe0775",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-regulacion-2027": {
+      "key": "event-tech-regulacion-2027",
+      "year": 2027,
+      "prompt": "Perform a very local photo edit on the FIRST image. Repaint only the white passenger train or trains visible in that first photograph. Keep the exact position and scale and design of every vehicle, the location, human faces, weather, foreground and background, shadows, time of day, framing, grain, depth of field, photographic aspect ratio, existing details and natural level of wear the same. Apply the 2027 cercanias colours as in the other reference photograph, which is a paint sample only. Cercanías. Vivid vermilion red sides made of long solid red capsules and touching huge solid red circles the full height of the carriage crossing behind the dark window band. Little white wedges remain by the floor and roofline where the solid red circular shapes meet. White doors and ivory white extreme cab tip with dark grey skirting, tiny white cercanías lettering. The operator is fictional. Where a company name is already legible replace it by the two small words “ten fe” in italic lowercase white, with a tiny circular broken-rail emblem to their left like in the paint sample. When the vehicle is too small for text keep it too small to read. No new signage. Do NOT move the railway vehicle or change the camera angle. First photo stays a photo of exactly that scene. No workshop background unless it exists in the first image. No unnecessary embellishments or watermarks. ",
+      "ids": [
+        "rescate/tech-regulacion"
+      ],
+      "references": [
+        "event-tech-regulacion",
+        "catalogue-446-2027"
+      ],
+      "file": "exec-41f6ec3d-3da4-493b-81a4-710ce5298652.png",
+      "digest": "b4ebcd58afa3c230499446188de43d8e68210708dd7a7683b79efe790f1f8c23",
+      "width": 1536,
+      "height": 1024
+    },
     "event-tech-segunda": {
       "key": "event-tech-segunda",
       "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. Two old battered 592 regional diesel sets sit idle on disconnected railway sidings in a disused provincial yard. Telegraph poles, scattered wild grasses, cracked faded paint but intact train windows, no passengers, no graffiti text. One broad three-windowed front close on the RIGHT in partial shade, roof HVAC humps visible, other train well behind it. Dry ochre August heat, 50mm reportage. The supplied existing photograph shows the correct designs, proportions and white fleet colours of the vehicle only. Create the requested entirely new scene, new location and perspective, no depot unless specifically requested. Keep the vehicle true to that model with the fine plum-purple stripe along its white sides. If the company's name is near enough to read, it must be exactly the two lowercase words “ten fe” with space, never any other operator. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
@@ -1827,6 +2149,18 @@
       ],
       "file": "exec-f001027b-38d3-4fbe-993c-fea2a90f2021.png",
       "digest": "02ac22f51ef4ac063a5f6666b52b5744f2ca7f3fa0a6021c25a025efab731f56",
+      "width": 1536,
+      "height": 1024
+    },
+    "event-tech-ultrasonidos": {
+      "key": "event-tech-ultrasonidos",
+      "prompt": "One new landscape 3:2 press photograph for a contemporary Spanish railway management game, full frame from edge to edge. A compact bright yellow two-rail ultrasonic inspection trolley with four small flanged rollers, cable reel and an instrument housing standing astride a single track in rural Castilla. A technician wearing orange high-visibility overalls and white helmet stands beside the unoccupied track checking a rugged grey tablet, looking down. Gleaming steel railheads, concrete sleepers on stone ballast, low cereal fields and thin morning shadows. No train anywhere. Visual direction: the immediacy and precision of a first-rate Spanish newspaper Sunday supplement photograph. Crisp real-world objects with subtle surface wear, natural expressive daylight or motivated practical lighting, film-like tonal response and realistic colour, believable optics and atmospheric perspective. Keep the storytelling concentrated in the middle 75 percent of the frame with room to crop a little at top and bottom. Every human is an ordinary fictional adult, quietly candid, varied faces, real clothing and skin, no recognizable public figure or stock photo poses. No titles, decorative text, border, collage, watermarks, motion graphics or game UI. No poster styling, no illustration, no artificial HDR, no CGI or oversaturation. ",
+      "ids": [
+        "rescate/tech-ultrasonidos"
+      ],
+      "references": [],
+      "file": "exec-46f20bc5-42ae-4c40-b3c7-064bf6bf0a15.png",
+      "digest": "1e482178adb31d55c1f54fc5c7a743d45afca5950dbd3dfb21294456edbeadc4",
       "width": 1536,
       "height": 1024
     },
@@ -1926,6 +2260,102 @@
       "digest": "564f9ca0640e2926a852cbb9015dabc421e8c2a0ebcc1463f1e6c82f6ab6a194",
       "width": 1672,
       "height": 941
+    },
+    "logo-bcbb": {
+      "key": "logo-bcbb",
+      "prompt": "Re-design the attached logo of a fictional railway manufacturer for a Spanish simulator. New beautifully finished custom lettering of ONLY the exact word “BCBB” on a fully TRANSPARENT background including the spaces inside all the letters. A bold red mark like a pair of angular interlocking, back-to-back letter B forms in a neat squared rail motif. Open, clean channels between red shapes. Emblem to the left of the wordmark. Beside it the letters BCBB in near-black ink, precisely four separate broad square geometric capitals with slim vertical cuts like the edges of streamlined carriages. Weight of emblem and letters should feel well balanced. Use the reference for brand memory, design a polished contemporary industrial identity with improved optical spacing and typography, strong proportions, readable on a real train or a corporate brochure even at small sizes. A flat vector style with fully opaque ink, crisp sharp letter edges and true alpha. One horizontal centred wordmark, very wide landscape format, enough clear space around all four outside edges to avoid cropping. No mockup, no paper, no drawing or textures, no extra names or slogans, no gradient, drop shadow, light effects or rounded rectangle behind. No star, trademark or copyright symbols, no logos of real companies. ",
+      "ids": [
+        "logos/bcbb-ai"
+      ],
+      "references": [
+        "assets/logos/bcbb-ai.webp"
+      ],
+      "transparent": true,
+      "trim": true,
+      "file": "exec-b9ede5da-af83-4e9c-82c6-806a75ffa5a0.png",
+      "digest": "07a8902d1bee448ccd8bf2e82d04d9347de8878b726d2efc0ed74f94f1b6cbf9",
+      "width": 2172,
+      "height": 724
+    },
+    "logo-dorfler": {
+      "key": "logo-dorfler",
+      "prompt": "Re-design the attached logo of a fictional railway manufacturer for a Spanish simulator. New beautifully finished custom lettering of ONLY the exact word “DÖRFLER” on a fully TRANSPARENT background including the spaces inside all the letters. Redraw the seven capitals D Ö R F L E R in strong upright rounded-square industrial sans, the two distinct umlaut dots above the O are large square clipped corners, letter R with a dynamic crosscut leg and slightly rounded lower terminals. Add two elegant parallel forward diagonal speed cuts in the left stroke of D as an integral part of the glyph. Ink colour is deep petrol teal (#006d7d), classic central European rail engineering. Use the reference for brand memory, design a polished contemporary industrial identity with improved optical spacing and typography, strong proportions, readable on a real train or a corporate brochure even at small sizes. A flat vector style with fully opaque ink, crisp sharp letter edges and true alpha. One horizontal centred wordmark, very wide landscape format, enough clear space around all four outside edges to avoid cropping. No mockup, no paper, no drawing or textures, no extra names or slogans, no gradient, drop shadow, light effects or rounded rectangle behind. No star, trademark or copyright symbols, no logos of real companies. ",
+      "ids": [
+        "logos/dorfler-ai"
+      ],
+      "references": [
+        "assets/logos/dorfler-ai.webp"
+      ],
+      "transparent": true,
+      "trim": true,
+      "file": "exec-32100d69-8abb-4b9c-b83c-25b060350a3c.png",
+      "digest": "b707614c3829663487a0b6e994c66669388e74f565212c246da38a66314e39fe",
+      "width": 2164,
+      "height": 727
+    },
+    "logo-kafka": {
+      "key": "logo-kafka",
+      "prompt": "Re-design the attached logo of a fictional railway manufacturer for a Spanish simulator. New beautifully finished custom lettering of ONLY the exact word “KAFKA” on a fully TRANSPARENT background including the spaces inside all the letters. Exactly five broad geometric capitals K A F K A in deep lapis blue, akin to a streamlined industrial emblem. Use two forward-sloping K diagonals and strongly triangular A forms with level horizontal crossbars and a crisp rectangular F. A single narrow horizontal line extends the lower diagonal of the first K just below all the other letters, a nod to the trajectory of a rail. Clean spaces and perfectly legible letters. No extra pictogram. Use the reference for brand memory, design a polished contemporary industrial identity with improved optical spacing and typography, strong proportions, readable on a real train or a corporate brochure even at small sizes. A flat vector style with fully opaque ink, crisp sharp letter edges and true alpha. One horizontal centred wordmark, very wide landscape format, enough clear space around all four outside edges to avoid cropping. No mockup, no paper, no drawing or textures, no extra names or slogans, no gradient, drop shadow, light effects or rounded rectangle behind. No star, trademark or copyright symbols, no logos of real companies. ",
+      "ids": [
+        "logos/kafka-ai"
+      ],
+      "references": [
+        "assets/logos/kafka-ai.webp"
+      ],
+      "transparent": true,
+      "trim": true,
+      "file": "exec-6b021b98-e3ce-497e-9eb9-adeba7c8847a.png",
+      "digest": "204a754bbadb95eef7fc8f182fbc53c03842d90d5130e5d6fc498a1a976d82c8",
+      "width": 2172,
+      "height": 724
+    },
+    "logo-malstom": {
+      "key": "logo-malstom",
+      "prompt": "Re-design the attached logo of a fictional railway manufacturer for a Spanish simulator. New beautifully finished custom lettering of ONLY the exact word “MALSTOM” on a fully TRANSPARENT background including the spaces inside all the letters. Spacious capitals in dark French navy ink. M A L S T and M are dark blue, the O is an intense vermilion red ring with a single elegant forward rising diagonal cut, like a turbine or a wheel. Baseline perfectly level. Letter A has a subtly rising crossbar, letter S optically centered. Wide contemporary engineering sans serif with precision-cut edges. No separate pictogram. Use the reference for brand memory, design a polished contemporary industrial identity with improved optical spacing and typography, strong proportions, readable on a real train or a corporate brochure even at small sizes. A flat vector style with fully opaque ink, crisp sharp letter edges and true alpha. One horizontal centred wordmark, very wide landscape format, enough clear space around all four outside edges to avoid cropping. No mockup, no paper, no drawing or textures, no extra names or slogans, no gradient, drop shadow, light effects or rounded rectangle behind. No star, trademark or copyright symbols, no logos of real companies. ",
+      "ids": [
+        "logos/malstom-ai"
+      ],
+      "references": [
+        "assets/logos/malstom-ai.webp"
+      ],
+      "transparent": true,
+      "trim": true,
+      "file": "exec-ee9f8a78-71a5-4790-9ba1-7458e61e5199.png",
+      "digest": "0b963c3cdd3ddc84318c84f4211c3ba24bbb52bc3f0d1bc1e338f0bbfeb3ce49",
+      "width": 2172,
+      "height": 724
+    },
+    "logo-schlimmens": {
+      "key": "logo-schlimmens",
+      "prompt": "Re-design the attached logo of a fictional railway manufacturer for a Spanish simulator. New beautifully finished custom lettering of ONLY the exact word “SCHLIMMENS” on a fully TRANSPARENT background including the spaces inside all the letters. Use the exact TEN capital letters S C H L I M M E N S in that order. Very bold slightly condensed sans serif of a German electronics and railway company, broad shoulders and wedge cut terminals, consistent spacing across the whole word. Upright, bright saturated sea green (#008b86). Slightly rounded lower corners on the two consecutive letter Ms. Make sure both Ms remain separate. No separate emblems. Use the reference for brand memory, design a polished contemporary industrial identity with improved optical spacing and typography, strong proportions, readable on a real train or a corporate brochure even at small sizes. A flat vector style with fully opaque ink, crisp sharp letter edges and true alpha. One horizontal centred wordmark, very wide landscape format, enough clear space around all four outside edges to avoid cropping. No mockup, no paper, no drawing or textures, no extra names or slogans, no gradient, drop shadow, light effects or rounded rectangle behind. No star, trademark or copyright symbols, no logos of real companies. ",
+      "ids": [
+        "logos/schlimmens-ai"
+      ],
+      "references": [
+        "assets/logos/schlimmens-ai.webp"
+      ],
+      "transparent": true,
+      "trim": true,
+      "file": "exec-9c682c47-659b-4dc5-bc70-09b5e59947e1.png",
+      "digest": "2677a290d5c5ac379471ea29d6d4ecc69bb729257617926b0277fd0efda12ba0",
+      "width": 2172,
+      "height": 724
+    },
+    "logo-tardo": {
+      "key": "logo-tardo",
+      "prompt": "Re-design the attached logo of a fictional railway manufacturer for a Spanish simulator. New beautifully finished custom lettering of ONLY the exact word “Tardo” on a fully TRANSPARENT background including the spaces inside all the letters. An energetic but legible red script with a large capital T flowing into lower-case a r d o like a vintage Spanish train insignia, red ink (#c80428). The top swash of the T elegantly narrows into a rightward point above the other letters to suggest velocity. Low, wide horizontal lockup. A short right-slanting cursive lowercase r followed by a proper d (bowl on the LEFT, long ascender at its RIGHT, not a b or l), then a connected o. A single continuous calligraphic line with clean open counters. Use the reference for brand memory, design a polished contemporary industrial identity with improved optical spacing and typography, strong proportions, readable on a real train or a corporate brochure even at small sizes. A flat vector style with fully opaque ink, crisp sharp letter edges and true alpha. One horizontal centred wordmark, very wide landscape format, enough clear space around all four outside edges to avoid cropping. No mockup, no paper, no drawing or textures, no extra names or slogans, no gradient, drop shadow, light effects or rounded rectangle behind. No star, trademark or copyright symbols, no logos of real companies. ",
+      "ids": [
+        "logos/tardo-ai"
+      ],
+      "references": [
+        "assets/logos/tardo-ai.webp"
+      ],
+      "transparent": true,
+      "trim": true,
+      "file": "exec-fbbe80bf-ae36-47b9-8483-93e1a94f7377.png",
+      "digest": "a5cfe2e14cec8bcec018766e48396f08f8faa85c9a18e5c456859b4b78cfb2c1",
+      "width": 2172,
+      "height": 724
     },
     "portrait-adif": {
       "key": "portrait-adif",
@@ -2118,6 +2548,398 @@
         "portrait-workshop"
       ],
       "digest": "c3d8ceae217005618e38564f440e75be0988fc968f220cbee55bcdcfe1f61516",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-av2030": {
+      "key": "salon-av2030",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. AV2030 imagined high speed train based on the physical architecture of Spanish Velaro S103 standard class, 2+2. Restrained slate-blue patterned fabric over the original cushion geometry with horizontal seams, white headrest cloths, silver chair supports, check-grey carpet, pale table bays with rounded corners, broad windows, blinds and perforated ceiling panel, long silver baggage shelves and dark ceiling monitors. Late afternoon at a high speed station with warm pale steel canopies outside, no additional train or speculative futuristic fixtures. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/av2030-actual"
+      ],
+      "references": [
+        "assets/interiores/av2030-actual.webp"
+      ],
+      "file": "exec-149ab12b-0d91-4f6b-8fcd-bb8798a50468.png",
+      "digest": "34dc5bec9a14d42b1d036789cb343534845248418f3b6429fb0ab8bfdc6aec70",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-av2030-refit": {
+      "key": "salon-av2030-refit",
+      "prompt": "Edit this exact attached fictional AV2030 cabin photograph for the refurbished view of the SAME Velaro-based concept. Lock camera, perspective and crop for a before/after slider. Keep 2+2 seat shapes, rows, each horizontal cushion seam, all arms and silver supports, white headrest covers, tables, windows and blinds, ceiling ribs and baggage shelves identical. Replace slate-blue fabric with fresh muted deep teal fine woven upholstery, keep all same cushion geometries. Renew checker-grey aisle carpet to clean uniform dark grey railway textile, clean light wall panels and tables, renew neutral-white LED output inside existing fixture housings. Keep screens dark and no added electronics or luxury furniture. No people, lettering, extra chairs, merged armrests or legs. ONE 1536x1024 3:2 landscape documentary-style photograph, no collage, label or border. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/av2030-reformado"
+      ],
+      "references": [
+        "salon-av2030"
+      ],
+      "file": "exec-cab02336-2f3a-4c68-9393-c9bb8006c83a.png",
+      "digest": "3486c8b060021b121b5cc63d1f013084b9c8ec892814dfeda4c02445ab59d89a",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-r465": {
+      "key": "salon-r465",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Civia 465 suburban commuter train. Grey moulded plastic 2+2 seat shells with separate solid grey headrests and mauve-grey woven inserts, metal seat supports, continuous open gangway, straight stainless handrails with red joints, gently curved white laminated wall panels, baggage racks, ceiling lights and a long clear aisle. Preserve the open accessible entry immediately ahead of camera. Blue morning light at a suburban Madrid station after rain, a few specks of moisture on glazing, red tiled houses out of focus beyond. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/r465-actual"
+      ],
+      "references": [
+        "assets/interiores/r465-actual.webp"
+      ],
+      "file": "exec-6e9d5666-207f-4006-b6d6-785f81e2aebe.png",
+      "digest": "d2a0f82dc057094a60b03bc663d181472e130b36efd601ac65269aba2f85e8f0",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-r465-refit": {
+      "key": "salon-r465-refit",
+      "prompt": "Edit this exact attached Civia 465 cabin photograph to show a plausible finished INTERIOR REFURBISHMENT. Pixel-aligned before/after photograph: keep the camera, crop, perspective, sunlight and shadows, all seat shapes, seat count, seat orientations, window frames, white wall shells, floor footprint, gangway and every stainless handrail in exactly the same location. Make only surface-material updates: replace each mauve-grey fabric cushion insert with fresh uniform deep burgundy woven upholstery, retain grey plastic seat shells and their separate grey headrests, renew the grey slip-resistant floor with a clean even finer texture, replace the existing ceiling light fixtures' lighting with neutral white LED without changing their housings, clean the white panels and steel. Existing blank screens remain simple dark screens. The broad foreground vestibule must stay empty and accessible. Do not redesign seats, add or remove armrests, windows, poles, seats, panels or partitions. No people, no textual graphics, no luxury rendering. Retain precise real-world joints and supports. ONE 1536x1024 landscape 3:2 documentary photograph, no collage, borders or labels. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/r465-reformado"
+      ],
+      "references": [
+        "salon-r465"
+      ],
+      "file": "exec-a951ee7c-2703-4c83-81d2-fb886f5f9f08.png",
+      "digest": "e8872da41150e4e5fddf7692fdd7fe6b5007441af34665a328080b76c0cc7e09",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-r592": {
+      "key": "salon-r592",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Spanish 592 Camello regional diesel train, 1980s. Tall reversible upholstered seats 2+2 in faded dark blue fabric without headrest cloths, raised passenger saloon behind low partitions, a straight stainless vertical pole, original aluminium tubular luggage racks, yellowed ivory ceiling with twin fluorescent fixtures and round air vents, subtly worn grey rubber flooring. Early autumn sunshine in the plains of Extremadura, pale hills far away through the windows. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/r592-actual"
+      ],
+      "references": [
+        "assets/interiores/r592-actual.webp"
+      ],
+      "file": "exec-f1fe6a62-2c48-4037-9283-74739e4749cd.png",
+      "digest": "75fd53857b6bac9d02e75d84f71fb5857fa804aafc4bfdc80537520af7571f0a",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-r592-refit": {
+      "key": "salon-r592-refit",
+      "prompt": "Edit the attached S592 Camello regional cabin photograph to show a realistic renovation of the SAME cabin. Exact before/after alignment: identical 1536x1024 camera framing, all window edges, partitions, central pole, floor junctions, reversible seat shapes, arms and row positions unchanged. Change only visible surface finishes: replace blue seat upholstery with fresh muted burgundy durable woven fabric, renew grey non-slip flooring, clean the cream wall panels, illuminate existing fluorescent fixture housings with neutral LED tubes. Retain the characteristic old Camello ceiling vents, luggage racks and open low partitions. Leave the pole, rack rods, fittings and seat frames in their exact positions. This is a modest sensible refurbishment, not a redesigned or luxury interior. Keep exterior landscape and daylight identical. No new monitors, objects, people, text, collage or labels. ONE landscape 3:2 photograph, preserve physically credible joints and supports. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/r592-reformado"
+      ],
+      "references": [
+        "salon-r592"
+      ],
+      "file": "exec-282bba1b-9a29-4b98-b6d0-be03acc0b7da.png",
+      "digest": "d6a710b77c4c659397d2d5db569953098ac39aa56daeda8ab208077750e428cd",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-r599": {
+      "key": "salon-r599",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Spanish diesel train series 599 for Media Distancia, with a pair of white table bays each surrounded by a facing group of blue high-backed seats, configuration 2+2. Pale seat frames, white headrest cloths, ivory curved walls, broad emergency windows with luminous edging, red emergency releases, overhead open baggage shelves, ceiling lights, slim central aisle, doorway into the next saloon. Pale speckled grey synthetic floor. Cool clear coastal daylight and pale-blue summer sky through glass. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/r599-actual"
+      ],
+      "references": [
+        "assets/interiores/r599-actual.webp"
+      ],
+      "file": "exec-aa93490a-0d14-4941-a55b-cb1ba6b06b14.png",
+      "digest": "c2ee08ccfeecec29c8b2d15799a747ef235d0363416e9bf3e471b8f88fd85464",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-r599-refit": {
+      "key": "salon-r599-refit",
+      "prompt": "Edit ONLY surface finishes of this exact attached Spanish mainline operator 599 cabin photograph for a plausible completed refurbishment. Maintain pixel-aligned camera/crop/perspective, same windows, doorway and saloon beyond, every seat, table, armrest and shelf in precisely its current position. Keep the white headrest cloths and cream seat shells. Reupholster the blue fabric in muted burgundy woven fabric with a small subtle texture; renew grey floor with a clean durable finely speckled charcoal-grey finish; clean panels and table laminates; change illumination in existing fixtures to neutral white LED, retain daylight and landscape. Leave emergency window edging and red emergency handles as they are. No new furniture, no seat-count or layout changes, no distorted or duplicated legs or arms, no people, no invented screen text. ONE realistic 1536x1024 landscape 3:2 photograph, no collage, border or labels. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/r599-reformado"
+      ],
+      "references": [
+        "salon-r599"
+      ],
+      "file": "exec-750b0cc4-6690-4062-9493-9d2374f5e25d.png",
+      "digest": "43aec880687a85ae3c0e0ed6be9af56ca488b6394f8d9da695b062ecae3bf26c",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-rbcbb": {
+      "key": "salon-rbcbb",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. BCBB Fuxing high-speed concept based on CR400AF second class. Offset aisle, facing the seat backs. TWO seats on the left of the aisle and THREE on the right, no other counts. Retain the warm brown speckled original fabric around the beige plastic seat backs with folded tray tables and black upright handles, plain white headrest cloths, open overhead racks, oval ceiling fixtures and LED strips. Late afternoon sunlight falling on a small patch of seat backs, fields outside the windows. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/rbcbb-actual"
+      ],
+      "references": [
+        "assets/interiores/rbcbb-actual.webp"
+      ],
+      "file": "exec-43d1e90b-91ff-4697-b5b8-58b7d980b26a.png",
+      "digest": "54d0199b5abf033fa8448d2fa021fdcc98aee2efb57c87eac9690a696eba94d7",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-rbcbb-refit": {
+      "key": "salon-rbcbb-refit",
+      "prompt": "Edit this EXACT attached Fuxing-based BCBB cabin photograph for a sensible interior refurbishment, keep pixel-aligned camera, perspective and architecture. TWO seats on LEFT, THREE on RIGHT unchanged in every row. Keep every seat shell, folding tray table, black handle, window, rack and oval ceiling fixture exactly where it is. Change brown patterned seat fabric to fresh muted deep teal railway upholstery with a very fine subtle weave; retain plain white headrest cloths and beige seat backs and tray tables. Renew the straight central aisle floor in clean charcoal-grey non-slip material. Clean wall and ceiling surfaces and maintain existing LED fixture geometry and warm-white natural illumination. Keep screens dark and blank. No new objects, no extra armrests, no missing middle seats, no merged tray/seat structures, no people, no imaginary writing. ONE realistic documentary 1536x1024 landscape 3:2 photograph, no collage, labels or borders. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/rbcbb-reformado"
+      ],
+      "references": [
+        "salon-rbcbb"
+      ],
+      "file": "exec-2c250712-be24-470c-80f4-849a5da4e458.png",
+      "digest": "862a2fc72089a887f722421775262721c773a2861ad184faf3fa2785c26a846d",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-rdorf": {
+      "key": "salon-rdorf",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Dörfler Lirio, a regional low-floor articulated train based on Stadler FLIRT. Low-floor open boarding area, rising slightly to next coach. Two wall-mounted seats on LEFT in foreground shown open, corresponding fold-up seats on RIGHT shown closed, real 2+2 seating further inside. Preserve the grey plastic shells with oval handles, dark grey woven pads, silver fixtures, train-wide rounded yellow bulkhead, glass overhead shelves and full-length ceiling light. Clear green early spring landscape with small orchards moving gently outside the windows. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/rdorf-actual"
+      ],
+      "references": [
+        "assets/interiores/rdorf-actual.webp"
+      ],
+      "file": "exec-2a006f2a-ed25-4e33-92ab-3267d852418b.png",
+      "digest": "3c4e90a95c3cbbbb414ac137bb8466bd143c30fb6e2fda851585f8f1f2cf9a72",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-rdorf-refit": {
+      "key": "salon-rdorf-refit",
+      "prompt": "Edit this EXACT attached FLIRT-based Dörfler cabin photograph for an interior refurbishment. Lock the original camera, crop and all structural geometry for a before/after slider. Keep all seats including foreground fold-up seats and their wall-mount hinges, every grey shell and oval grab handle, window frame, glass shelf, yellow bulkhead and small change in floor level in identical positions. Replace dark grey seat fabric with fresh muted deep teal woven fabric ONLY on currently upholstered cushions. Renew the light speckled grey low-floor surface with a clean even non-slip finish and retain yellow step edges. Clean the light wall panels, renew neutral LED illumination inside the existing straight central light fixture. Keep views outside unchanged and no people. No redesigned seats, additional poles, missing hinges, merged seat backs or extra armrests. ONE documentary photograph 1536x1024 landscape 3:2, no text, labels, collage or border. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/rdorf-reformado"
+      ],
+      "references": [
+        "salon-rdorf"
+      ],
+      "file": "exec-159585eb-f945-42c3-847d-54366a804017.png",
+      "digest": "8d69632431aae1add5e9a808e37a7f65f9719df4b30ebe3290349c15e7de23e3",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s100": {
+      "key": "salon-s100",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. First generation Spanish series 100 high-speed train, Turista 2+2. Mustard-yellow recliners with small separate rounded ear cushions at the headrest, plain white cloth covers, straight brown armrests, pale wood table bays, broad rectangular glazing with blinds, beige wall panels, chrome baggage rack tubes, ribbed ceiling and dark tan ceiling strips. Late afternoon Spanish light coming in low through one side, highlighting the mustard weave and the grain of the wood. Plain station platform outside, no other trains. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s100-actual"
+      ],
+      "references": [
+        "assets/interiores/s100-actual.webp"
+      ],
+      "file": "exec-f824f362-d336-40ee-9dbd-c58d6a63a3c8.png",
+      "digest": "5d283a091e11c82038efe8e6e98adbae66a6194f57f44d95f4572580cf73ea1b",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s100-refit": {
+      "key": "salon-s100-refit",
+      "prompt": "Edit this exact attached S100 AVE cabin photograph to show a completed modest refurbishment while retaining its recognizable first-generation architecture. Pixel-aligned before/after: same camera and crop, seat positions, rounded headrest wing cushions, seat controls and brown armrests, wood table edges and hinges, window frames, luggage tubes, ribbed ceiling and brown ceiling bands all unchanged. Replace mustard-yellow fabric only with fresh deep burgundy woven upholstery over the SAME cushion shapes. Keep white cloth headrest covers. Renew visible floor with a dark grey durable textile covering; clean tables and wall panels; replace lighting inside existing long light housings with neutral white LED without moving fixtures. Preserve the scene outside and reflections aligned to the windows. No new devices or furniture, no missing/extra armrests, no people or text, ONE realistic 1536x1024 landscape 3:2 photograph, no labels or collage. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s100-reformado"
+      ],
+      "references": [
+        "salon-s100"
+      ],
+      "file": "exec-f8664d0d-27cf-48d7-a206-8b7ae3ed80ad.png",
+      "digest": "503a11e4ca01fba4d7ac0843f7034217c9bbb78060c10153df705ca76485c4e4",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s103": {
+      "key": "salon-s103",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Series 103 Velaro, Spanish high speed 2+2 coach. Charcoal-black leather with horizontal stitched seams on seats, white headrest cloths, silver chair arm supports, checker-patterned brown aisle carpet, broad glass windows with blinds, grey wall shells, pale foreground table bays with rounded corners, continuous silver luggage shelves and perforated ribbed ceiling. Train standing at night. Windows have faint authentic cabin reflections and a few luminous dots from a quiet station platform outside. Warm white light from existing overhead fixtures. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s103-actual"
+      ],
+      "references": [
+        "assets/interiores/s103-actual.webp"
+      ],
+      "file": "exec-5355972a-139e-4300-a34a-52f2150a35c7.png",
+      "digest": "4cfcb73d57e5786403025157f054727bc5b26ac95bba96174c52697ad327bed8",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s103-refit": {
+      "key": "salon-s103-refit",
+      "prompt": "Show the refurbished version of this exact attached S103 Velaro interior photograph. Keep camera, crop, perspective, four seats per row in 2+2, each seat shape and horizontal cushion seam, armrest, headrest cloth, silver frame, window and blind, table edge, ceiling perforation, luggage shelf and monitor in its identical position. Change only black leather upholstery to fresh restrained burgundy leather with natural fine grain over the same existing cushion geometry; retain plain white headrest cloths. Replace brown checker aisle carpet with uniform dark grey railway-grade textile flooring, clean the panels and tables and give the existing long light fixtures a neutral-white LED output. Keep station/night view outside exactly the same. No new seats or electronics, no merged seat legs or supports, no people or typography. ONE 1536x1024 3:2 landscape photograph, precise geometry suitable for aligned before/after overlay, no labels or border. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s103-reformado"
+      ],
+      "references": [
+        "salon-s103"
+      ],
+      "file": "exec-63fb6f0e-3124-41fb-b3f7-1b202acaf294.png",
+      "digest": "75b7bf8193ccac64c6550c836152ff7ced15fe67264403b900060019f3d26193",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s106f": {
+      "key": "salon-s106f",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Fixed-gauge series 106 Avril standard class, wide body 3+2. A close oblique view of the THREE-seat side of the cabin only. Exactly two opposing banks of THREE seats each face one another across a folded table, SIX seats in total. Central backrest panels light grey, charcoal leather side bolsters, dark seat cushions and dark padded headrests. Tall handles and straight armrests, low support rails, wood-effect floor, thin folded table and integrated monitor stands, broad window and luggage shelf. Exterior view is a muted station platform in early dawn light, no train. Do not invent an aisle, rearrange the seats into pairs or unfold the table. Slightly closer to the seat nearest the lower right than in reference. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s106f-actual"
+      ],
+      "references": [
+        "assets/interiores/s106f-actual.webp"
+      ],
+      "file": "exec-28f7a477-e718-41ff-a547-d1eac979426b.png",
+      "digest": "3781ec1e36dae65e54d23ec9284b0dd8a353610b2fe2babe413ba38aca3546cd",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s106f-refit": {
+      "key": "salon-s106f-refit",
+      "prompt": "Edit this EXACT attached production S106 Avril Standard-class cabin photograph into a plausible refurbishment. Perfectly matched before/after camera, crop, perspective and all physical structures. Keep the TWO facing banks of THREE seats each visible in this real 3+2 wide-body cabin, exact seat shapes, original charcoal side bolsters and seat cushions, all metal arms and tall handles, headrest shapes, folded tables and monitor stands, low support rails, windows and ceiling fittings in identical locations. Change ONLY the light grey central upholstered backrest panels and dark padded headrest covers into fresh restrained deep burgundy leather with fine grain; keep charcoal leather sides and seat cushions. Replace the wood-look floor with a clean subtle grey non-slip railway floor, retaining all support rails and fixings. Clean wall panels and renew neutral-white LED lighting within existing fixtures. Do not add an aisle, move chairs, alter any hinged furniture, unfold tables, duplicate arms or redesign window geometry. No people or textual graphics. ONE photorealistic 1536x1024 landscape 3:2 photograph, no collage, border or labels. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s106f-reformado"
+      ],
+      "references": [
+        "salon-s106f"
+      ],
+      "file": "exec-f2f70c48-e567-4a2d-bb9c-ec6fb9aaa9d1.png",
+      "digest": "4270fd1105936b2c6293cf3b9330ae22e32ad8416da03b41c42ff3b46ad3210c",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s106v": {
+      "key": "salon-s106v",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Variable-gauge series 106 Avril standard class, wide body 3+2. Photograph of the THREE-seat half of the carriage only. Exactly two opposing banks of THREE seats each face one another across the narrow folded table unit, SIX seats in total. Central backrest panels light grey, charcoal leather side bolsters, dark seat cushions and dark padded headrests. Tall handles and straight armrests, low support rails, wood-effect floor, folded table and integrated monitor stands, broad windows and luggage shelf. Keep the table shut and central supports in place. No aisle or extra seats. Shift camera by some 30cm to the LEFT for a different perspective of the same model. Fresh spring sunlight across the floor, gently blurred green Galicia countryside outside. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s106v-actual"
+      ],
+      "references": [
+        "assets/interiores/s106v-actual.webp"
+      ],
+      "file": "exec-80e5f264-abbd-46e8-8af3-4709686f0db4.png",
+      "digest": "40c25ba4f34d846d18aae8e76342b09398cefcd4a8119896d22096f03f33a470",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s106v-refit": {
+      "key": "salon-s106v-refit",
+      "prompt": "Edit this EXACT attached production S106 Avril Standard-class cabin photograph into a plausible refurbishment. Perfectly matched before/after camera, crop, perspective and all physical structures. Keep the TWO facing banks of THREE seats each visible in this real 3+2 wide-body cabin, exact seat shapes, original charcoal side bolsters and seat cushions, all metal arms and tall handles, headrest shapes, folded tables and monitor stands, low support rails, windows and ceiling fittings in identical locations. Change ONLY the light grey central upholstered backrest panels and dark padded headrest covers into fresh restrained deep burgundy leather with fine grain; keep charcoal leather sides and seat cushions. Replace the wood-look floor with a clean subtle grey non-slip railway floor, retaining all support rails and fixings. Clean wall panels and renew neutral-white LED lighting within existing fixtures. Do not add an aisle, move chairs, alter any hinged furniture, unfold tables, duplicate arms or redesign window geometry. No people or textual graphics. ONE photorealistic 1536x1024 landscape 3:2 photograph, no collage, border or labels. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s106v-reformado"
+      ],
+      "references": [
+        "salon-s106v"
+      ],
+      "file": "exec-068c21c3-bc9e-40fb-b23f-af1e04044eb4.png",
+      "digest": "94f2d4c925ea231ec050ad6b64e0d5354d6f6888c5196a4451a5ab1405712240",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s112": {
+      "key": "salon-s112",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Series 112 Talgo Pato, SHORT Turista coach. Tall narrow denim-grey cloth reclining seats 2+2 with white antimacassars, wood laminate tables, slim inset windows and thick cream frames, subdued mottled warm brown window pillars and wooden end bulkhead around doorway. Pale strips line the blue-grey aisle. Curved cream ceiling with paired wide fluorescent light bands, low metal and glass overhead racks. A luminous early morning Spanish platform outside the windows, no train. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s112-actual"
+      ],
+      "references": [
+        "assets/interiores/s112-actual.webp"
+      ],
+      "file": "exec-78c04cec-2d16-4e9d-a1a8-b990620882c4.png",
+      "digest": "b345f5cc1dfc909b48b866653e8ceeb6079b6e2edc7aa9d8aad07e4b79abb0c6",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s112-refit": {
+      "key": "salon-s112-refit",
+      "prompt": "Edit this exact attached S112 Talgo Pato photograph for a plausible complete interior refurbishment. Keep identical camera/crop and every structural element: short 2+2 saloon, tall narrow cushion shapes, headrest cloths, rows and armrests, table edges and hinges, wooden bulkhead, mottled brown pillars, windows, gangway, racks and ceiling fixtures. Change only grey-blue upholstery to fresh muted burgundy finely woven fabric over the existing seat geometry. Keep white headrest covers. Renew floor and central aisle runner in dark grey durable textile with retained pale aisle edge strips; clean wood and panels; update the existing broad fluorescent light bands to neutral-white LED within the same housings. Maintain daylight and exterior station view. Straight physically credible chair supports and furniture joints, no added seats, screens or handles, no people or fake text. ONE aligned before/after 1536x1024 landscape 3:2 photo, no collage, labels or border. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s112-reformado"
+      ],
+      "references": [
+        "salon-s112"
+      ],
+      "file": "exec-28d1e900-3a01-46c6-9183-5e612e268729.png",
+      "digest": "3fb8ac7f3c056a10df6395b1be28a67f0829fc2fbf8f584e01c23a8929df4c44",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s120": {
+      "key": "salon-s120",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Series 120 Alvia Turista, four seats per row, 2+2. Tall royal blue seats in subtly dotted fabric with cream plastic shells and arms and plain white headrest covers, two table bays up front with metal hinges, dark mottled textile aisle carpet, large side windows, characteristic curved exposed ceiling cross ribs and long ceiling lights running parallel to windows, overhead racks and end gangway. Bright afternoon light in the Ebro valley softened by thin cloud, straw-coloured fields outside. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s120-actual"
+      ],
+      "references": [
+        "assets/interiores/s120-actual.webp"
+      ],
+      "file": "exec-19daa585-4c15-42e7-bb68-3be5b65d4a20.png",
+      "digest": "a54582afb28d60bd4a044333f55f901be0a73e33ed8aab39f87a8e6b6f409bc2",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s120-refit": {
+      "key": "salon-s120-refit",
+      "prompt": "Edit ONLY upholstery, floor and lighting of this exact attached S120 Alvia passenger-cabin photograph for the refurbished view. Retain pixel-aligned camera/crop, tall original 2+2 seat shapes, every cream armrest and shell, white cloth headrest cover, table hinge and support, window and curved ceiling rib and rack in their exact original locations. Change royal blue patterned fabric to fresh muted burgundy fine woven fabric; keep plain white headrest cloths. Renew the dark mottled aisle carpet into uniform charcoal-grey railway-grade textile flooring. Clean cream panels and tables and modernize the light output in existing side light housings to neutral white LED. Preserve the outside view and windows, don't add devices, sockets or chairs. No people, fake lettering, duplicate armrests, bent table hinges or merged legs. ONE 1536x1024 3:2 landscape documentary photograph for an aligned before/after overlay, no collage or labels. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s120-reformado"
+      ],
+      "references": [
+        "salon-s120"
+      ],
+      "file": "exec-4f9697d8-488a-4624-a044-eafb20e6af93.png",
+      "digest": "93e145359ec620735f59838dcd4c0baae60216bb933e5935e970e560aa56e6ac",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s130": {
+      "key": "salon-s130",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Series 130 Alvia, short Talgo 2+2 standard coach. Look down at the BACKS of the seats. Green-blue patterned original upholstery, cream rigid plastic seat backs with closed folding tray tables, black elastic mesh pockets below, narrow armrest pads, white headrest strips, blue-grey aisle carpet, broad glazing, see-through ribbed overhead racks and central ceiling monitor, doorway to next car visible. July midday light softened by the tints on the glass. Mediterranean scrubland through the windows. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s130-actual"
+      ],
+      "references": [
+        "assets/interiores/s130-actual.webp"
+      ],
+      "file": "exec-9afd1c67-afcd-4e8b-884a-845517074552.png",
+      "digest": "c2c51da2fe5c4ce86e4d84a8631e7a646a7a18eabea1f11b969f1f371877b762",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s130-refit": {
+      "key": "salon-s130-refit",
+      "prompt": "Edit the SAME attached S130 Alvia cabin photograph into a credible refurbished view inspired by Spanish mainline operator's documented S130/S730 programme: cloth replaced with leather, old carpet replaced with durable Flotex-type floor, lighting modernized to LED. Keep exact camera/crop, 2+2 rows, cream rigid seat-back shells and tray tables, black mesh pockets, every hinge, armrest and seat support, window edge, luggage rack, ceiling monitor and doorway in exactly the same positions. Replace ONLY green patterned upholstery and upholstered armrest pads with restrained charcoal-grey leather with fine natural grain; retain white headrest strips. Renew visible aisle floor in uniform dark grey durable textile covering, retain pale aisle-edge lines. Clean cream panels and renew neutral-white light within existing fixtures. No geometry changes, no additional seats or screens, no erased mesh pockets or invented handles, no people or lettering. ONE aligned 1536x1024 landscape 3:2 documentary photograph, no collage, labels or border. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s130-reformado"
+      ],
+      "references": [
+        "salon-s130"
+      ],
+      "file": "exec-a9272804-41d4-45c1-b6e4-b47f52c92b45.png",
+      "digest": "bc8fa596663c03e91c0855f676f2e518726882182e268625599b9e20e5c9862b",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s730": {
+      "key": "salon-s730",
+      "prompt": "Re-photograph this train cabin as a NEW premium architectural press photograph, landscape 3:2 (1536 by 1024). The attached image is a design reference for the coach interior and furniture. Take a new shot from a camera held slightly lower in that same aisle and one small step forward. Recreate the specific architecture faithfully, same walls and windows, scale and seat layout, with superior photorealism. Series 730 hybrid Talgo, short 2+2 coach. Fine turquoise-green patterned tall seat cushions with white cloth headrest covers, cream plastic shells and armrests; broad windows with some pale roller blinds partly lowered, straight blue-grey aisle carpet, ribbed overhead racks, pale curved ceiling with long rectangular light strips and a pair of monitors, distant glass door in centre. Umbrian evening light in the green rolling hills of Galicia, rain marks on exterior glass. Use a 24 mm tilt-shift lens, realistic perspective, crisp physical details. Show the real use of an unrefurbished passenger train in good service: slight seat fabric nap and compression, a few harmless scuffs at the feet of chairs near the aisle, understated signs of wear at the armrests, individual seams, hinge pins, speckled floor texture, glass glints and faint reflections. Fine gradations of light and shadows under every seat, true material colours and slight film grain. Preserve this particular cabin's distinctive seat count, table orientation and unique asymmetries. All components correctly joined, straight rails and table hinges, genuine geometry, no additional arms, chairs or accessories. Empty interior without passengers, personal items, advertising, text or logos, no visible vehicles through the windows. Existing displays dark and blank. One single documentary photograph, edge to edge, no text or game UI, no border, no illustration, no render, no artificial HDR. ",
+      "ids": [
+        "interiores/s730-actual"
+      ],
+      "references": [
+        "assets/interiores/s730-actual.webp"
+      ],
+      "file": "exec-c3a78f6b-c164-462b-845a-805569fad69f.png",
+      "digest": "0f487e3fa6eed1051fb420d1f034220598c17dab09f6bb0822b88f2eb1ba4ea4",
+      "width": 1536,
+      "height": 1024
+    },
+    "salon-s730-refit": {
+      "key": "salon-s730-refit",
+      "prompt": "Edit this EXACT attached S730 Talgo hybrid cabin photograph into a plausible refurbished view inspired by Spanish mainline operator's S730 renovation: leather upholstery similar to S106, durable Flotex-type grey floor, LED lighting. Pixel-aligned camera/crop and every seat in identical position. Retain the original 2+2 seating, all tall cushion shapes, cream shells and armrests, plain white headrest cloths, window blinds, baggage racks, monitors and gangway. Replace only turquoise patterned seat fabric with sober fresh charcoal-grey leather with a fine grain and restrained natural creases, fitting exactly the same cushions; do not redesign the seats. Renew aisle in uniform dark grey durable textile flooring with the same edge strips, clean light panels and emit neutral-white light from existing housings. Keep daylight unchanged. No added equipment, duplicate arms, malformed hinges or missing seats, no people, fake text or graphics. ONE 1536x1024 landscape 3:2 documentary photo, no collage, labels or border. Use the attached NEW photograph as an absolutely fixed registration plate for a before-after comparison, same pixel positions, same daylight and reflections. Keep real fabric weave, grain, curved forms, gentle light falloff, physical fasteners and seat supports as sharp as in the original. One edge-to-edge image only, update the surface finishes throughout the saloon and nothing else. ",
+      "ids": [
+        "interiores/s730-reformado"
+      ],
+      "references": [
+        "salon-s730"
+      ],
+      "file": "exec-d4f4fc69-6184-4645-aef9-c4a1caa70283.png",
+      "digest": "04a1353238c407c6cfe023272a665c99d728b734f475d1784d6b0f777616317b",
       "width": 1536,
       "height": 1024
     }

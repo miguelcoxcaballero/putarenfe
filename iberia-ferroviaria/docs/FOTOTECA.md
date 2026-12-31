@@ -10,11 +10,13 @@ El [plan de sustitución](../proyecto/tools/fototeca/plan.json) vincula cada rec
 | --- | ---: | ---: | --- |
 | `portraits` | 63 | 7 | Nueve personajes, siete estados de ánimo y el cambio de tren al fondo del taller |
 | `train-photos` | 25 | 25 | Fichas en el depósito común, con los dos acabados de pintura |
-| `rescate` | 67 | 24 | Campaña, desafíos, incidentes, obras, tecnologías, dos trenes conceptuales y vehículos de sustitución |
+| `rescate` | 67 | 27 | Campaña, desafíos, incidentes, obras, tecnologías, dos trenes conceptuales y vehículos de sustitución |
 | `interiores` | 28 | 0 | Catorce parejas de salón de origen y reforma |
 | `logos` | 6 | 0 | Fabricantes ficticios con transparencia |
 | `vias` | 3 | 0 | Atlas de combinaciones de vía y electrificación |
-| **Total previsto** | **192** | **56** | **248 archivos WebP** |
+| **Total** | **192** | **59** | **251 archivos WebP** |
+
+La edición se distribuye en 251 WebP a partir de 191 originales de generación. Cada retrato mide 380 × 508 px. Las escenas miden 1088 × 612 px, con una portada de campaña de 1600 × 900 px, fichas de tecnología de 912 × 608 px y vehículos de 1296 × 864 px. Las tomas en el depósito y las parejas de interiores miden 1296 × 864 px. Los logotipos miden 1024 px de ancho y los atlas de nueve vías, 1536 × 1024 px.
 
 Las ilustraciones generales de portada y los recursos de la vista tridimensional se gestionan por separado. La imagen de apertura de la campaña de rescate sí pertenece a este catálogo.
 
@@ -31,7 +33,7 @@ La [asignación por imagen](../proyecto/tools/fototeca/libreas.mjs) utiliza como
 | Regional | 2400, 2700, 449, 592, 594, 599, Dörfler |
 | Cercanías | 3600, 402, 440, 446, 450, 452, 465 |
 
-Las fichas genéricas se organizan por serie. Una 452 de este catálogo representa el acabado general de Cercanías. Las particularidades territoriales de Rodalies y Lottu se tratan en la simulación. Para los autobuses de sustitución propios se propone una adaptación del acabado Regional. En la escena del autobús de la competencia, la librea del tren sí cambia. Las firmas ajenas, la escultura de vapor, las máquinas de obras y los interiores sin librea exterior visible mantienen sus colores. La tapicería de un interior cambia al adquirir la reforma.
+Las fichas genéricas se organizan por serie. Una 452 de este catálogo representa el acabado general de Cercanías. Las particularidades territoriales de Rodalies y Lottu se tratan en la simulación. Para los autobuses de sustitución propios se propone una adaptación del acabado Regional. En la escena del autobús de la competencia, la librea del tren sí cambia. Las firmas ajenas, la escultura de vapor, las máquinas de obras y los interiores sin librea exterior visible mantienen sus colores. También se ha renovado la pintura de los trenes que aparecen al fondo de las escenas de derrota, impago y regulación de tráfico. La tapicería de un interior cambia al adquirir la reforma.
 
 ## Referencias y procedencia
 

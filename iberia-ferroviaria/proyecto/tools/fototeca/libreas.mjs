@@ -10,6 +10,7 @@ const catalogue={
 };
 const events={
   intercity:['tech-bimodo'],
+  cercanias:['fin-derrota','impago','tech-regulacion'],
   ave:['fin-victoria','mega-estacion','mega-mediterraneo','mega-taller','tech-app','tren-bcbb'],
   regional:[
     'autobus-aume','autobus-tenfe','autobus-tenfe-rescate',
