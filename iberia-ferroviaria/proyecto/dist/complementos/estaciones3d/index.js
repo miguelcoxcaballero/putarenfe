@@ -8,6 +8,7 @@
 // En cuanto sus grupos entran en una escena, el conjunto se conecta solo: aparta las luces
 // de relleno, pone la de las sondas para trenes y viajeros y toma el sol y el cielo de la
 // cadena de imagen si está en marcha. Ver LEEME.md.
+import {Marcas,banda,sello} from './marcas.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {trae,geometria,copias,reales,posiciones} from './lector.js';
 import {TallerMateriales,raiz} from './materiales.js';
@@ -153,16 +154,24 @@ class Estacion3d{
       }
     }
     this.moviles=new Map();
+    const senales=new Map();
     let i=0;
     for(const m of cab.mallas){
       const fila=this.niveles.get(String(m.nivel));
       if(!fila)continue;
       const g=capa(fila,subway(m)?'cover':m.parte);
       if(m.movil!=null&&m.movil>=0){(this.moviles.get(m.movil)||this.moviles.set(m.movil,[]).get(m.movil)).push([m,g]);continue}
-      for(const q of this.pinta(m))g.add(q);
+      for(const q of this.pinta(m)){
+        g.add(q);
+        if(this.transparente(m)&&!q.isInstancedMesh){
+          if(!senales.has(fila))senales.set(fila,[new Marcas(),capa(fila,m.parte==='base'?'base':'services')]);
+          senales.get(fila)[0].malla(q.geometry,fila.y);
+        }
+      }
       if(m.copias&&m.parte==='base')this.obstaculos(m,fila);
       if(++i%40===0){await new Promise(r=>setTimeout(r));if(signal?.aborted)return}
     }
+    for(const [marcas,g] of senales.values()){const q=banda(marcas);if(q)g.add(q)}
     for(const g of this.primero)fusionar(g);
     for(const o of cab.obstaculos||this.hoja.obstaculos||[])this.niveles.get(o.nivel)?.obstacles.push({x:o.x,z:o.z,r:o.r,height:o.height??o.alto??2.5});
     // Objetos sueltos y lo que se mueve: van aparte y no frenan la entrada.
@@ -184,12 +193,22 @@ class Estacion3d{
         if(this.cosas)(cab.moviles||[]).forEach((d,k)=>{
           const fila=this.niveles.get(String(d.nivel));
           if(!fila)return;
-          this.cosas.movil(d,{piezas:(this.moviles.get(k)||[]).map(([m,g])=>({malla:m,grupo:g,mallas:this.pinta(m)})),grupo:capa(fila,'services')});
+          this.cosas.movil(d,{piezas:(this.moviles.get(k)||[]).map(([m,g])=>({malla:m,grupo:g,mallas:this.hoja_(d,m)})),grupo:capa(fila,'services')});
         });
         this.pendiente=Promise.allSettled(espera).then(()=>{this.look?.invalidate?.()});
         this.look?.pending?.push?.(this.pendiente);
     }
     this.geo=null;
+  }
+  transparente(m){const r=this.taller.receta(m.material);return r.clase==='vidrio'&&(r.transmite??0)>.3&&!letreroDe(m)}
+  // Hoja de una puerta automática: el vidrio lleva su banda y su adhesivo, y se mueven con ella.
+  hoja_(d,m){
+    const v=this.pinta(m);
+    if(d.tipo!=='puerta'||!this.transparente(m))return v;
+    const marcas=new Marcas(),caja=v[0].geometry.boundingBox;
+    marcas.malla(v[0].geometry,0);
+    const b=banda(marcas,true);
+    return b?[...v,b,sello(caja)]:v;
   }
   // Malla del fichero → una o varias mallas de Three (instancias troceadas por zonas).
   pinta(m){
@@ -205,6 +224,7 @@ class Estacion3d{
       const claro=r.clase==='vidrio'&&(r.transmite??0)>.3;
       q.userData.estatica=!m.copias&&!panel&&!(m.movil!=null&&m.movil>=0);
       q.userData.stationPart=!panel&&!(m.movil!=null&&m.movil>=0);
+      q.userData.movil=m.movil!=null&&m.movil>=0;
       q.castShadow=m.sombra!==false&&!claro&&r.clase!=='emisor'&&!panel;q.receiveShadow=!panel;
       if(mat.userData.order)q.renderOrder=mat.userData.order;
       return q;

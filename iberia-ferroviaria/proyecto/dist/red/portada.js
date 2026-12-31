@@ -12,7 +12,7 @@ export const SCENES=[
   ['st04040','delicias','Zaragoza Delicias'],
   ['st65000','nord','València Estació del Nord'],
   ['st13200','abando','Bilbao Abando'],
-  ['st17000','chamartin','Madrid Chamartín']
+  ['st17000','chamartin','Madrid Chamartín',1]
 ];
 const media=(key,ext)=>file('red/media/portada/'+key+'.'+ext);
 const sceneImage=key=>media(key,'webp');

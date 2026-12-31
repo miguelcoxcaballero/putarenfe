@@ -395,6 +395,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       const travel=!!model.journey?.active&&model.journey.playing;
       const animate=travel||!reduced()&&settings.animate!==false;
       const changedRig=rig.tick(dt,now);
+      // Las puertas automáticas y los tornos también se abren para quien pasea.
+      camera.userData.paseante=!!rig.walk&&!rig.inside;
       const changed=nav.follow?.()||changedRig||(animate||nav.lift)&&nav.ride?.(studio?dt:dt*(pace||1));
       // On software drivers a frame can run longer than the idle debounce.
       // Keep presenting lightweight geometry while fresh gestures are queued

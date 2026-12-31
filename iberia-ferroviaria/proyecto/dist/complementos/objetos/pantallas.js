@@ -2,6 +2,7 @@
 // (complementos/pantallas/adif.js) con los trenes de la partida. Las que enseñan lo mismo
 // comparten lienzo. Los textos que no caben, el segundero y la hora del tren que sale solo
 // se mueven en las pantallas que hay cerca; el resto se redibuja cuando cambia algo.
+import {zonaDe,deZona,esDe,rotuloZona} from '../pantallas/zonas.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {departureAt,arrivalAt,upcoming,upcomingArrivals,gameName} from '../../estaciones/layout.js';
 import {tablero,via as pantallaVia,reloj,medidas,cargaLetra,LETRA,hora} from '../pantallas/adif.js';
@@ -47,9 +48,10 @@ export class Pantallas{
     const r=m.rotulo,p=m.pantalla||(r?{uso:'rotulo'}:{uso:'anuncio'}),d=s.datos||{},c=m.caja;
     const w=p.ancho||r?.ancho||(c?Math.max(c[3]-c[0],c[5]-c[2]):1.6),h=p.alto||r?.alto||(c?c[4]-c[1]:.9);
     const uso=d.uso||p.uso||'salidas',via=uso==='anden'||uso==='coche'?this.via(s,d):null;
+    const zona=uso==='salidas'||uso==='llegadas'?d.zona??p.zona??zonaDe(this.layout,s):null;
     const texto=r?{texto:d.texto??r.texto,fondo:d.fondo||r.fondo||'#12304f',letra:d.letra||r.letra||'#fff'}:null;
     const pagina=Math.max(0,Math.floor(d.pagina??p.pagina??0));
-    const k=[uso,(w/h).toFixed(2),via,uso==='anuncio'?Math.floor((s.azar||0)*4):'',texto?JSON.stringify(texto):'',d.nivel||'',pagina].join('|');
+    const k=[uso,(w/h).toFixed(2),via,uso==='anuncio'?Math.floor((s.azar||0)*4):'',texto?JSON.stringify(texto):'',d.nivel||'',pagina,zona||''].join('|');
     let q=this.hechas.get(k);
     if(!q){
       const a=limita(w/h,.2,12),max=this.calidad>1?1280:1024,W=a>=1?max:Math.round(max*a/64)*64||64,H=a>=1?Math.max(64,Math.round(max/a/8)*8):max;
@@ -58,7 +60,7 @@ export class Pantallas{
       const mat=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.FrontSide});
       mat.name=texto?'rotulo':'pantalla';mat.userData.noCast=true;
       if(texto){mat.toneMapped=true}
-      q={cv,g:cv.getContext('2d',{alpha:false}),t,mat,W,H,uso,via,pagina,texto,sitios:new Set(),n:Math.floor((s.azar||0)*4)};
+      q={cv,g:cv.getContext('2d',{alpha:false}),t,mat,W,H,uso,via,pagina,texto,zona,sitios:new Set(),n:Math.floor((s.azar||0)*4)};
       this.hechas.set(k,q);this.pinta(q);
     }
     q.sitios.add(s);
@@ -103,7 +105,7 @@ export class Pantallas{
   // Trenes que toca enseñar ahora en esta pantalla.
   contenido(q){
     const m=this.minute??0,llega=q.uso==='llegadas';
-    const v=(llega?upcomingArrivals:upcoming)(this.rows,m,120).filter(r=>falta(r,m,llega)<900);
+    const v=(llega?upcomingArrivals:upcoming)(deZona(this.rows,q.zona),m,120).filter(r=>falta(r,m,llega)<900);
     if(q.uso==='anden'||q.uso==='coche'){
       const misma=r=>String(r.platform??r.track?.n??'')===q.via;
       const trenes=v.filter(misma);
@@ -132,7 +134,7 @@ export class Pantallas{
   }
   _salidas(g,W,H,q,t){
     const modo=q.uso==='llegadas'?'llegadas':'salidas';
-    tablero(g,W,H,{modo,filas:this.contenido(q),minuto:this.ahora??0,estacion:this.nombre,fecha:this.fecha,t,
+    tablero(g,W,H,{modo,filas:this.contenido(q),minuto:this.ahora??0,estacion:this.nombre,zona:this.rows.some(r=>esDe(r,q.zona))?rotuloZona(this.layout,q.zona):'',fecha:this.fecha,t,
       cuenta:r=>falta(r,this.ahora??0,modo==='llegadas')});
   }
   _anden(g,W,H,q,t){

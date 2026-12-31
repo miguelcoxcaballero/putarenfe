@@ -7,6 +7,7 @@
 // github.com/mariomnts/pantallas-estaciones). La letra es Host Grotesk (OFL).
 //
 // No depende de three: lo usan las pantallas 3D y la ficha de la estación.
+import {RIVALES} from '../../marcas-rivales.js';
 import {drawBadge} from '../../red/galleta.js';
 
 const LOGO=["M211.6,105.9c-5.3,0-10-1.6-14.4-4.8c-5.1-3.6-7.7-8.4-7.7-14.5c0-5.3,2.2-9.8,6.5-13.5 c4.3-3.8,9.5-5.7,15.6-5.7c6.2,0,11.4,1.9,15.6,5.7c4.3,3.8,6.5,8.3,6.5,13.5c0,5.3-2.2,9.9-6.5,13.7 C223,104.1,217.7,105.9,211.6,105.9 M253.3,85.6c-0.1-7.3-4.2-13.5-12.5-18.6c-8.2-5.2-18.1-7.8-29.7-7.8c-11.7,0-21.7,2.6-30,7.9 c-8.3,5.2-12.5,11.4-12.5,18.7c0,7.4,4.1,13.7,12.4,19c8.3,5.2,18.2,7.8,29.9,7.8c7.7,0,14.9-1.2,21.5-3.6v2.3h21V85.6z","M421.8,73.7h22.9c2,0,3.6,1.7,3.6,3.7v4.1c0,2.4-2,3.7-3.6,3.7h-22.9v22.4c0,2.1-1.7,3.7-3.7,3.7h-13.7 c-2,0-3.7-1.7-3.7-3.7V61c0-9.9,8.3-20,20.3-23.8c5.8-1.8,10.6-1.8,14.3-1.8H455v5.8l-11.9,0c-3.6,0-7.5,1.4-9.8,2.4 c-8.6,4-11.5,9.3-11.5,17.8V73.7","M362.7,111.2h20.9V63.4c0-2-1.6-3.7-3.7-3.7h-13.5c-1.5,0-3.7,1.2-3.7,3.7V111.2","M373.3,40.2c-3,0-5.6,0.7-7.7,2.1c-2.1,1.4-3.1,3.1-3.1,5.1c0,2,1,3.7,3.1,5.1c2.1,1.4,4.6,2,7.6,2 c3,0,5.5-0.7,7.6-2.1c2.1-1.4,3.1-3.1,3.1-5c0-2-1-3.7-3.1-5.1C378.7,40.9,376.2,40.2,373.3,40.2","M343.4,32h-14.3c-2.3,0-3.7,1.9-3.7,3.7v26.9c-6.3-2.2-13.2-3.3-20.4-3.3c-11.7,0-21.7,2.6-30,7.9 c-8.2,5.2-12.4,11.4-12.4,18.7c0,7.3,4.2,13.6,12.5,18.9c8.3,5.2,18.3,7.7,30.1,7.7c11.6,0,21.5-2.6,29.6-7.7 c8.2-5.2,12.3-11.4,12.3-18.9V35.7C347.1,34,345.9,32,343.4,32 M320.7,99.9c-4.2,3.7-9.4,5.6-15.4,5.6c-6,0-11.2-1.9-15.5-5.6 c-4.2-3.8-6.4-8.4-6.4-13.7c0-5.3,2.1-9.9,6.4-13.6c4.3-3.8,9.4-5.7,15.4-5.7c6,0,11.2,1.9,15.4,5.7c4.3,3.7,6.5,8.3,6.5,13.6 C327.1,91.5,325,96.1,320.7,99.9z","M78,18.4c1.9,1.4,25.6,20.6,60.2,63.9c4.6,5.8,9.1,12.8,9.4,17c0.6,7.1-6.7,13.1-19.4,17.7 c-8.4,3-41.8,15.5-65.1,23.9c6.5-8.7,13.1-18.6,19.2-29.4c21.5-38,23.7-49.3,20.7-58c-2.8-8.2-8.8-7.9-10.8-7.5 c1.8-0.3,7.9,0.6,9.1,8.9c1.5,10.4-4.7,19.7-35.7,59.6c-10.1,13-20.4,24.9-30,35c-10.1,1.3-30.9,0.8-19.1-31.7 c0.8-2.1,1.6-4.3,2.4-6.5c12.5-8.2,35.2-24.2,54.6-40.6c28.8-24.4,15.7-25,15.7-25s11.4,2.2-19.6,23.5C54.3,79.8,37.8,89,25,95.7 c13.5-33.6,30.2-68.5,32.8-72.8C62.5,15.5,69.6,12.3,78,18.4"];
@@ -88,13 +89,19 @@ export function lineaDe(r){
   }
   return null;
 }
+// El logotipo de los rivales, de un solo trazo y con el dibujo de sus trenes.
+const deRival={};
+function rival(g,nombre,x,y,w,h,k){
+  const m=RIVALES[nombre],t=deRival[nombre]||=new Path2D(m.linea[0]),q=Math.min((h-13*k)/23,(w-14*k)/m.linea[1]);
+  caja(g,x,y,w,h,5*k,m.placa.color);g.save();g.translate(x+(w-m.linea[1]*q)/2,y+h/2);g.scale(q,q);g.fillStyle='#fff';g.fill(t);g.restore();
+}
 // Placa de la compañía y el producto. Cambia con la identidad de ten fe de 2027.
 export function placa(g,x,y,w,h,r,fecha){
   const p=String(r.product||''),k=h/40,nueva=String(fecha||'')>=ERA,l=lineaDe(r),cx=x+w/2;
   const local=!!(r.local||l||/cercan|rodali/i.test(p));
   g.save();g.textBaseline='alphabetic';g.textAlign='center';
-  if(/ouigo|ouioui/i.test(p)){caja(g,x,y,w,h,5*k,'#0093d0');g.fillStyle='#fff';pon(g,800,24*k);g.fillText('OuiOui',cx,y+28.5*k)}
-  else if(/iryo|yair/i.test(p)){caja(g,x,y,w,h,5*k,'#db241e');g.fillStyle='#fff';pon(g,700,28*k);g.fillText('YaIré',cx,y+28*k)}
+  if(/ouigo|ouioui/i.test(p)){rival(g,'OuiOui',x,y,w,h,k)}
+  else if(/iryo|yair/i.test(p)){rival(g,'YaIré',x,y,w,h,k)}
   else if(local&&l&&l.k[0]==='R'){
     caja(g,x,y,w,h,5*k,'#fff');caja(g,x+9*k,y+7*k,26*k,26*k,3*k,'#ef7d00');
     g.fillStyle='#fff';pon(g,800,22*k);g.fillText('R',x+22*k,y+28*k);
@@ -122,7 +129,7 @@ export function placa(g,x,y,w,h,r,fecha){
 
 // Filas: {dep, arrival, delay, destination, origin, product, number, platform, line, local, stops}
 // `minuto` con decimales; `t` en milisegundos mueve los textos. Sin `t`, todo quieto.
-export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',fecha='',t=null,compacta=false,cuenta}={}){
+export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta}={}){
   const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';
   g.fillStyle=c.vacio;g.fillRect(0,0,A,H/u);
@@ -137,7 +144,9 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',fech
   pon(g,500,29);const ws=g.measureText(ss).width,xr=A-16;g.fillText(ss,xr,Y+47);
   pon(g,500,50);const wh=g.measureText(hh).width;g.fillText(hh,xr-ws,Y+47);
   g.textAlign='center';pon(g,700,21);g.fillText('Vía',A-54,Y+75);
-  if(estacion&&!compacta){
+  if(zona&&!compacta){
+    g.textAlign='left';pon(g,700,40);justo(g,zona,xe+6,Y+54,A-16-ws-wh-30-xe);
+  }else if(estacion&&!compacta){
     // «Estación de» en fina y el nombre en negra, en dos líneas si no cabe.
     const w=A-16-ws-wh-24-xe,s='Estación de ',px=29;g.textAlign='left';
     pon(g,400,px);const w0=g.measureText(s).width;pon(g,700,px);

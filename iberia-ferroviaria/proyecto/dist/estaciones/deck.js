@@ -39,7 +39,7 @@ function build(row){
     barriers.push(p.x,p.z,dx,dz,1/len);
   }
   function read(o,ground){
-    if(!o.isMesh||o.isSkinnedMesh||o.userData.stationBatch)return;
+    if(!o.isMesh||o.isSkinnedMesh||o.userData.stationBatch||o.userData.movil)return;
     const geo=o.geometry,pos=geo.attributes.position;
     if(!pos||pos.itemSize!==3)return;
     if(!geo.boundingBox)geo.computeBoundingBox();

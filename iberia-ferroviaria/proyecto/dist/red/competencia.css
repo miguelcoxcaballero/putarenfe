@@ -30,7 +30,7 @@
 .marcas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .marcas button{display:grid;justify-items:start;gap:2px;padding:4px 0 10px;border-radius:0;border-bottom:3px solid var(--line);text-align:left}
 .marcas button[aria-pressed=true]{border-color:var(--c)}
-.marcas .brand-logo{width:112px;background:#fff;border-radius:3px;margin-bottom:7px}
+.marcas .brand-logo{width:auto!important;height:52px!important;margin-bottom:9px}
 .marcas b{font:700 19px 'Barlow Condensed',sans-serif}.marcas small{color:var(--muted);font-size:13px}
 .cuota{padding:9px 0;display:grid;gap:6px}.cuota>div{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .cuota span{color:var(--muted);white-space:nowrap}.cuota>i{display:flex;height:9px;gap:2px}.cuota u{display:block;height:100%;border-radius:1px}

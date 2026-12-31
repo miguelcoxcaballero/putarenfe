@@ -213,9 +213,9 @@ const puerta={
     return mueve(M,p,suave(s.est.a||0),{modo:'desliza',ejeDe:[izq?-1:1,0,0],recorrido:pieza==='hoja'?w*2:w});
   },
   tick(s,e,cab){
-    const q=s.est,d=datosDe(s,cab),hay=cerca(s,e.gente,{ancho:(d.ancho||2)*.5+.5,fondo:2.1});
+    const q=s.est,d=datosDe(s,cab),hay=cerca(s,e.gente,{ancho:(d.ancho||2)*.5+.7,fondo:3.1});
     q.sigue=hay?1.4:Math.max(0,(q.sigue||0)-e.dt);
-    const antes=q.a||0;q.a=e.dt?hacia(antes,q.sigue>0?1:0,e.dt/(q.sigue>0?1.1:1.9)):Number(hay);
+    const antes=q.a||0;q.a=e.dt?hacia(antes,q.sigue>0?1:0,e.dt/(q.sigue>0?.85:1.9)):Number(hay);
     return antes!==q.a;
   }
 };
