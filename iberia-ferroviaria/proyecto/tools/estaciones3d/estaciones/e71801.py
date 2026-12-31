@@ -74,7 +74,19 @@ def _tipografia(texto, negrita):
         return _GLIFOS[texto, negrita]
     f = _TIPO.get(negrita)
     if f is None or f.name not in bpy.data.fonts:
-        f = _TIPO[negrita] = bpy.data.fonts.load('/usr/share/fonts/opentype/inter/InterDisplay-%s.otf' % ('SemiBold' if negrita else 'Regular'))
+        # Misma fuente que usa el juego. La conversión de WOFF2 a TTF ocurre
+        # fuera de Git y permite construir los letreros en otra máquina.
+        import tempfile
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib.instancer import instantiateVariableFont
+        with tempfile.TemporaryDirectory() as tmp:
+            font = TTFont(os.path.join(PROY, 'dist/red/fonts/inter.woff2'))
+            instantiateVariableFont(font, {'wght':600 if negrita else 400}, inplace=True)
+            font.flavor = None
+            path = os.path.join(tmp,'Inter.ttf')
+            font.save(path)
+            f = _TIPO[negrita] = bpy.data.fonts.load(path)
+            f.pack()
     sc = bpy.data.scenes.get('tipografia') or bpy.data.scenes.new('tipografia')
     c = bpy.data.curves.new('t', 'FONT')
     c.body, c.font, c.size, c.resolution_u, c.align_x = texto, f, 1, 2, 'LEFT'

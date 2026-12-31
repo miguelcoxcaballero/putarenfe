@@ -361,6 +361,9 @@ def empaquetar(piezas, laminas=3, lado=LADO):
             bien, pone = True, []
             for k in range(n):
                 quien = [o[j] for j in range(len(o)) if cual[j] == k]
+                if not quien:
+                    bien = False
+                    break
                 w = np.concatenate([tam[i][datos[i][3]][:, 0] for i in quien])
                 h = np.concatenate([tam[i][datos[i][3]][:, 1] for i in quien])
                 gira = h > w                                  # tumbadas: los estantes llenan mejor
@@ -374,7 +377,10 @@ def empaquetar(piezas, laminas=3, lado=LADO):
             n += 1
         if bien:
             break
-        f *= .94
+        # No probar decenas de densidades que no caben siquiera por área.
+        if f < .008:
+            raise ValueError('Demasiadas islas para estas láminas de luz. Aumenta --lado o --laminas.')
+        f *= min(.94, math.sqrt(laminas * lado**2 * .89 / max(1, area.sum())))
     ocup = []
     for k, (quien, x, y, gira) in enumerate(pone):
         a = 0
@@ -385,7 +391,9 @@ def empaquetar(piezas, laminas=3, lado=LADO):
             X[q], Y[q], G[q] = x[a:a + m], y[a:a + m], gira[a:a + m]
             a += m
             I = p['I']
-            uv = (p['U'] - lo[I][:, None]) * (luz[I] * f)[:, None, None]
+            # Las islas finas reciben después las UV del bisel vecino.
+            ancla = np.where(np.isfinite(lo), lo, 0)
+            uv = (p['U'] - ancla[I][:, None]) * (luz[I] * f)[:, None, None]
             uv = np.where(G[I][:, None, None], uv[..., ::-1], uv)
             L = uv + np.stack([X[I], Y[I]], 1)[:, None] + MARGEN + .5
             fi = p['fina'] & (p['dueno'] != I)

@@ -717,11 +717,15 @@ class Malla:
         g = Grupo()
         V = np.asarray(self.V, float).reshape(-1, 3)
         for mat, F in por.items():
-            g.append(_crear(nombre if len(por) == 1 else nombre + '·' + mat, V, F, dict(k, material=mat)))
+            obj = _crear(nombre if len(por) == 1 else nombre + '·' + mat, V, F, dict(k, material=mat))
+            if obj is not None:
+                g.append(obj)
         return g
 
 
 def _crear(nombre, V, F, k):
+    if not F:
+        return None
     d = ficha_material(k['material'])
     ln = np.array([len(f[0]) for f in F], np.int32)
     li = np.fromiter((i for f in F for i in f[0]), np.int64, int(ln.sum()))
@@ -730,6 +734,15 @@ def _crear(nombre, V, F, k):
     q = np.round(V[usados] * 20000).astype(np.int64)
     _, pr, inv2 = np.unique(q, axis=0, return_index=True, return_inverse=True)
     W, li = V[usados][pr], inv2.ravel()[inv.ravel()]
+    # La soldadura a 50 μm puede convertir un remate de letra en un bucle
+    # de dos vértices. Blender 5.3 falla al asignar normales a esas caras.
+    # Quitarlas antes de crear la malla evita también UV e índices huérfanos.
+    cara = np.repeat(np.arange(len(F)),ln)
+    orden = np.lexsort((li, cara))
+    duplicadas = (li[orden[1:]] == li[orden[:-1]]) & (cara[orden[1:]] == cara[orden[:-1]])
+    if duplicadas.any() or (ln<3).any():
+        omitir = set(cara[orden[1:][duplicadas]]) | set(np.where(ln<3)[0])
+        return _crear(nombre, V, [f for i,f in enumerate(F) if i not in omitir], k)
     me = bpy.data.meshes.new(nombre)
     me.vertices.add(len(W))
     me.vertices.foreach_set('co', np.stack([W[:, 0], -W[:, 2], W[:, 1]], 1).astype(np.float32).ravel())

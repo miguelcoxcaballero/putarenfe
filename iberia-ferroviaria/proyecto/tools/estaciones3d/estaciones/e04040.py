@@ -15,6 +15,8 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import ferroviaria as F
+import viajeros as J
 import taller_est as T                                                      # noqa: E402
 from taller_est import *                                                    # noqa: E402,F403
 import numpy as np                                                          # noqa: E402
@@ -43,8 +45,12 @@ GRIS = [.40, .42, .43]
 
 
 def materiales():
-    material_propio('techo-delicias', 'pintura', color=[.50, .42, .315], rug=[.2, .33], losa=[M / 12, M / 24], junta=.012,
+    material_propio('techo-delicias', 'pintura', color=[.50, .42, .315], rug=[.2, .33], losa=[M / 12, M / 24], junta=.005,
                     rejunte=[.10, .078, .055], macro=.05, tono_losa=.035, f0=.05, media=[.49, .41, .31])
+    material_propio('junta-delicias', 'acero-pintado', color=[.081,.059,.039],
+                    rug=[.32,.54], metal=.38)
+    material_propio('aluminio-ocre', 'acero-pintado', color=[.46,.337,.187],
+                    rug=[.25,.41], metal=.52)
     material_propio('hormigon-delicias', 'hormigon', color=[1.42, 1.36, 1.22], losa=[2.42, 1.21], junta=.009,
                     rejunte=[.33, .30, .25], macro=.12, tono_losa=.05, rug=[.6, .95])
     material_propio('hormigon-oscuro', 'hormigon', color=[.62, .62, .62], losa=[2.42, 1.21], junta=.01, rejunte=[.1, .1, .1])
@@ -62,7 +68,7 @@ def materiales():
                     rejunte=[.02, .025, .025], macro=.35, tono_losa=.32)
     material_propio('chapa-cubierta', 'pintura', color=[.62, .65, .68], rug=[.35, .55], losa=[.45, 40], junta=.03,
                     rejunte=[.3, .32, .34], tono_losa=.03, media=[.6, .63, .66])
-    material_propio('policarbonato-delicias', 'policarbonato', color=[.90, .93, .95], opacidad=.5, transmite=.72)
+    material_propio('policarbonato-delicias', 'policarbonato', color=[.96, .885, .715], opacidad=.44, transmite=.65, media=[.69,.55,.365])
     material_propio('vidrio-verde', 'vidrio', color=[.62, .86, .78], opacidad=.24, transmite=.62)
     material_propio('losa-via', 'hormigon', color=[.55, .50, .43], rug=[.7, 1], macro=.3, losa=[6, 30], junta=.02, rejunte=[.08, .07, .06])
 
@@ -125,6 +131,30 @@ def lucernario():
             e = c + np.array((-.62, s * .62))
             barra(m, (c[0], .7, c[1]), (e[0], .12, e[1]), 'caja50x50')
     g += m.objeto('lucernario-estructura', material='acero-pintado', tinte=[2.0, 2.0, 1.95], luz=0, parte='cover')
+    # En la vista interior de la Film Office se distinguen los dos órdenes
+    # de lamas y los diagonales del enrejado, además de las costillas de carga.
+    r = malla('aluminio-ocre')
+    for s in (-1, 1):
+        for i in range(1, 25):
+            d = M*i/25
+            a, b = (-M+d, M), (-.12, M+s*d)
+            barra(r, (a[0],H(*a)-.29,a[1]), (b[0],H(*b)-.29,b[1]),
+                  'pletina39x79')
+        for i in range(1, 11):
+            a,b = (-M*i/11, M), (-M*i/11, M+s*(M-M*i/11-.12))
+            barra(r, (a[0],H(*a)-.398,a[1]), (b[0],H(*b)-.398,b[1]),
+                  'pletina51x116')
+        for i in range(1, 22):
+            z = M+s*i*M/22
+            h = H(0.,z)-.19
+            if h > 1.53:
+                barra(r, (-.172, h, z), (-.172, .3, z+s*M/22), 'pletina45x68')
+        for i in range(17):
+            t = (i+.5)/17
+            z = M+s*t*(M-.64)
+            barra(r, (-M*(1-t),.13,z), (-M*(1-t)+.37,.91,z-s*.32),
+                  'pletina51x54')
+    g += r.objeto('enrejado transversal del lucernario', luz=0, parte='cover')
     # Canto oscuro del hueco y fondo de la cámara
     d = malla('acero-pintado')
     for s in (-1, 1):
@@ -193,6 +223,20 @@ def cubierta():
                     c.tapa(p, LOSA + .05, True)
         t.objeto('falso-techo', uv_giro=90, uv_origen=(224.5, -52.3), luz=2.4)
         c.objeto('cubierta-chapa', luz=1, uv_giro=90)
+        # Juntas rehundidas del intradós y perfil angular que enmarca los
+        # triángulos opacos. Su relieve sigue siendo legible desde un andén.
+        juntas = malla('junta-delicias')
+        for i in range(1,24):
+            x = -M*i/24
+            juntas.caja(x-.011,x+.011,-.014,.003,x,-x,0,'+y')
+        for i in range(-11,12):
+            z = M*i/12
+            juntas.caja(-M,-abs(z),-.018,.004,z-.012,z+.012,0,'+y')
+        for s in (-1,1):
+            barra(juntas, (-M,-.028,s*M), (0,-.028,0), 'pletina69x48')
+        juntas.caja(-M,-M+.058,-.053,.009,-M,M)
+        unir = juntas.objeto('juntas del falso techo', luz=0)
+        repetir(unir, [(L(k),0,V(k,j)) for k in range(5) for j in range(1,9)])
         # Canto de la cubierta entre crujías y canalones
         r = malla('pintura')
         for k in range(1, 5):
@@ -344,7 +388,7 @@ def galeria_sur():
     """Galería volada sobre el andén 1, de un vestíbulo al otro."""
     x0, x1, z0, z1 = XI, GS, -108.6, 159.4
     with capa(nivel='P1', parte='base'):
-        solado([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], P1, material='cuarcita', giro=90, nombre='suelo-galeria-sur')
+        # El pavimento continuo se coloca en vestibulos() para evitar dos caras coplanarias.
         m = malla('hormigon-delicias')
         m.caja(x0, x1, P1 - .42, P1 - .01, z0, z1, 0, '+y')
         m.caja(x1 - .55, x1 - .12, P1 - .95, P1 - .4, z0, z1, .01, '+y')
@@ -538,7 +582,8 @@ def bordes_nave():
 
 def vestibulos():
     """Un solo suelo escalonado a +8 m: vestíbulos, galería norte y galería sur alrededor del vacío de los andenes."""
-    from shapely.geometry import box, Polygon
+    from shapely.geometry import box
+    from shapely import set_precision
     from shapely.ops import unary_union
     esc = [f for f in E.elementos if f['kind'] == 'escalator']
     planta = [box(XI, FIN_O(4) - 8, 43., POR_E(4) + 9).intersection(box(XI, FIN_O(4) - 8, L(4), POR_E(4) + 9))]
@@ -551,6 +596,7 @@ def vestibulos():
     b = bordes_nave()
     vacio = [box(x0, zo, x1, ze) for (x0, x1, ze, _), (_, _, zo, _) in zip(b[:4], b[4:])]
     vacio += [box(m[0], min(m[2:]), m[1], max(m[2:])) for m in map(muesca, esc)]
+    vacio += [F.rec(f, .026) for f in E.elementos if f['kind'] == 'lift']
     vacio = unary_union(vacio)
     vacio = vacio.buffer(.03, join_style=2).buffer(-.03, join_style=2)
     suelo = planta.difference(vacio)
@@ -559,6 +605,9 @@ def vestibulos():
         for i in range(-3, 3):
             for j in range(-8, 8):
                 q = pol.intersection(box(-13.1 + i * paso, -20.7 + j * paso, -13.1 + (i + 1) * paso, -20.7 + (j + 1) * paso))
+                # El redondeo de vértices del taller es de 0,05 mm. Un corte
+                # exactamente en una esquina puede generar dos bucles iguales.
+                q = set_precision(q, .001).simplify(.0005)
                 for g in getattr(q, 'geoms', [q]):
                     if g.geom_type == 'Polygon' and g.area > .05:
                         yield g
@@ -665,7 +714,11 @@ def frentes():
         v.objeto('vidrio-vestibulos')
 
 
-CAJAS_E = [(32.5, 43., 118., 137.), (9.5, 20., 143., 160.), (-12.3, -1.5, 160., 181.), (-34., -24.5, 184., 203.), (-56.3, -39., 200., 222.)]
+# P03, cinco casetas de dos alturas. La crujía central se estrecha entre
+# los ejes efectivos de ascensor y escalera, que difieren de los de proyecto.
+CAJAS_E = [(35.6, 46.7, 94.2, 115.3), (14.2, 24.7, 116.1, 137.4),
+           (-5.06, .23, 138.1, 159.2), (-30.5, -22.6, 160., 178.8),
+           (-51.6, -40.5, 181.4, 202.6)]
 
 
 def cajas_interiores():
@@ -673,7 +726,7 @@ def cajas_interiores():
     with capa(nivel='P1', parte='services', luz=3):
         t, v, al, r, bl = malla('panel-crema'), malla('vidrio-verde'), malla('aluminio'), malla('pintura'), malla('yeso')
         lista = [(x0, x1, z0, z1, 1) for x0, x1, z0, z1 in CAJAS_E]
-        lista += [(34., 47., -232., -217., -1), (12.5, 26., -211., -197., -1), (-9.5, 4., -189., -175., -1), (-32., -18., -167., -154., -1), (-54., -40., -144., -131., -1)]
+        lista += [(L(k+1)+.8, L(k)-1.2, PIE_O(k)+.4, PIE_O(k)+9.4, -1) for k in range(5)]
         for x0, x1, z0, z1, s in lista:
             y1 = 10.85
             cx = (x0 + x1) / 2
@@ -722,29 +775,28 @@ def torres_ascensor():
                 continue
             with marco(f['x'], f['z']):
                 m = malla('acero-negro')
-                w = 1.5
-                # cuatro caras; la puerta mira a -z (andenes) abajo y a +z arriba
+                w = 1.51
+                # Puertas a cada extremo, para el paso de la cabina del visor.
                 for sx in (-1, 1):
                     m.caja(sx * w, sx * (w - .08), 0, 14.1, -w, w, .01)
-                for sz, pu in ((-1, 0.), (1, P1)):
+                for sz in (-1, 1):
                     z = sz * w
                     zz = (z, z - sz * .08)
-                    m.caja(-w + .08, -.62, 0, 14.1, *zz, .01, '-x')
-                    m.caja(.62, w - .08, 0, 14.1, *zz, .01, '+x')
-                    for a, b in ((0, pu), (pu + 2.2, 14.1)):
+                    m.caja(-w + .08, -.8, 0, 14.1, *zz, .01, '-x')
+                    m.caja(.8, w - .08, 0, 14.1, *zz, .01, '+x')
+                    for a, b in ((2.3, P1), (P1+2.3, 14.1)):
                         if b - a > .05:
-                            m.caja(-.62, .62, a, b, *zz, .01, '-x +x')
+                            m.caja(-.8, .8, a, b, *zz, .01, '-x +x')
                 m.caja(-w, w, 14.05, 14.15, -w, w, .01)
                 m.objeto('torre-ascensor', nivel='P1')
-                s = malla('rotulo')
+                s = malla('indicador-via')
                 s.caja(-.2, .2, P1 + 2.3, P1 + 2.62, w + .005, w + .03)
                 s.caja(-.2, .2, 2.3, 2.62, -w - .03, -w - .005)
-                s.objeto('placa-ascensor', tinte=[8., .6, .5])
-                p = malla('acero-pintado')
-                p.torno([(.03, 14.1), (.03, 14.8)], -1.2, 1.2, 8)
-                p.torno([(0, 14.62), (.09, 14.66), (.12, 14.78), (.1, 14.9), (0, 14.92)], -1.2, 1.55, 10)
-                barra(p, (-1.2, 14.95, 1.2), (-1.2, 14.95, 1.55), 'tubo50:6')
-                p.objeto('camara-torre', tinte=[.4, .4, .4])
+                s.objeto('placa-ascensor', tinte=[18., .4, .45])
+                r = malla('tipografia')
+                F.texto(r, '↕', 0., P1+2.36, w+.034, .25)
+                F.texto(r, '↕', 0., 2.36, -w-.034, .25, giro=180)
+                r.objeto('pictograma de ascensor', luz=0)
 
 
 # ------------------------------------------------------------------ bloque norte
@@ -856,7 +908,19 @@ def planta_baja_norte():
         i = 0
         while z < Z1N - 6:
             w = (6.05, 9.68, 4.84, 7.26)[i % 4]
-            if i % 2:
+            if i == 3:
+                # Entrada bajo el primer cuerpo de madera de la fachada larga.
+                centro = z + w/2
+                J.puerta('P1', x-.117, P1, centro, 2.37, 2.43, -90)
+                for a,b in ((z,centro-1.23),(centro+1.23,z+w)):
+                    v.cara([(x,P1,a),(x,P1,b),(x,10.7,b),(x,10.7,a)])
+                    for u in (a,(a+b)/2,b):
+                        al.caja(x-.05,x+.05,P1,10.7,u-.04,u+.04)
+                al.caja(x-.06,x+.07,10.50,10.78,z,z+w)
+                d.cara([(x+5,P1,z),(x+5,P1,z+w),(x+5,11.,z+w),(x+5,11.,z)])
+                objeto('mostrador-info','P1',x+3.82,P1,centro,-90)
+                luz_panel(x+2.,10.79,centro,2.1,5.73,lm=9780,color=(1.,.85,.69))
+            elif i % 2:
                 v.cara([(x, P1, z), (x, P1, z + w), (x, 10.7, z + w), (x, 10.7, z)])
                 for q in np.linspace(z, z + w, max(3, round(w / 1.6) + 1)):
                     al.caja(x - .05, x + .05, P1, 10.7, q - .035, q + .035, 0, '-y')
@@ -957,46 +1021,13 @@ def fachada_norte():
 
 # ------------------------------------------------------------------ andenes y vía
 def andenes():
-    esc = [f for f in E.elementos if f['kind'] == 'stairs']
+    F.andenes('P0', 'cuarcita', 'borde-anden', .95, False, base='hormigon-oscuro')
+    from shapely.geometry import box
+    F.patio('P0', 'losa-via', box(XI, -280., 51.60, 270.))
+    F.via('P0', placa=True, suelo='losa-via')
+    postes = F.catenaria('P0', paso=43.6, alto=6.12, origen=-14.4)
+    F.mobiliario('P0', postes, maximos=5, bancos=5, secciones=True, brazo=3.92, parejas=True)
     with capa(nivel='P0', parte='rails'):
-        for a in E.andenes:
-            x0, x1 = a['x'] - a['w'] / 2, a['x'] + a['w'] / 2
-            z0, z1 = a['z'] - a['d'] / 2, a['z'] + a['d'] / 2
-            hs = [rect(f['x'], f['z'], f['w'], f['d']) for f in esc if x0 < f['x'] < x1]
-            b = .95
-            lados = []
-            for t in a['tracks']:
-                lados.append(-1 if E.vias[t]['x'] < a['x'] else 1)
-            xa, xb = x0 + (b if -1 in lados else 0), x1 - (b if 1 in lados else 0)
-            estrecho = a['w'] < 4
-            solado([(xa, z0), (xb, z0), (xb, z1), (xa, z1)], 0., material='borde-anden' if estrecho else 'cuarcita', giro=90,
-                   origen=(0, -xa), huecos=hs, nombre='suelo-anden', luz=5)
-            m = malla('borde-anden')
-            for s in set(lados):
-                u, w = (x0, xa) if s < 0 else (xb, x1)
-                m.tapa([(u, z0), (w, z0), (w, z1), (u, z1)], 0., True)
-                q = u if s < 0 else w                                     # canto de 28 cm volado sobre la pestaña
-                p = [(q, -.28, z0), (q, -.28, z1), (q, 0, z1), (q, 0, z0)]
-                m.cara(p if s < 0 else p[::-1])
-                r = q - s * .14
-                p = [(min(q, r), z0), (max(q, r), z0), (max(q, r), z1), (min(q, r), z1)]
-                m.tapa(p, -.28, False)
-            m.objeto('borde-anden', uv_giro=90, uv_origen=(0, 0), luz=5)
-            m = malla('hormigon-oscuro')
-            for s in (-1, 1):
-                q = (x0 + .14) if s < 0 else (x1 - .14)
-                p = [(q, -1.0, z0), (q, -1.0, z1), (q, -.28, z1), (q, -.28, z0)]
-                m.cara(p if s < 0 else p[::-1])
-            for z, s in ((z0, 1), (z1, -1)):
-                p = [(x1, -1.0, z), (x0, -1.0, z), (x0, 0, z), (x1, 0, z)]
-                m.cara(p if s > 0 else p[::-1])
-            m.objeto('costado-anden', luz=2)
-            # banda podotáctil
-            m = malla('podotactil')
-            for s in set(lados):
-                c = (x0 + b - .22) if s < 0 else (x1 - b + .22)
-                m.caja(c - .2, c + .2, 0, .006, z0, z1, 0, '-y -z +z')
-            m.objeto('podotactil', luz=0, tinte=[1.05, .98, .82])
         # andenes laterales bajo las galerías: existen en obra y el plano no los numera
         for x0, x1, xa, s in ((40.8, 51.6, 41.75, -1), (XI, -50.55, -51.5, 1)):
             z0, z1 = -178, 222
@@ -1010,27 +1041,6 @@ def andenes():
                 p = [(x, y0, z0), (x, y0, z1), (x, y1, z1), (x, y1, z0)]
                 m.cara(p if s < 0 else p[::-1], mat=mat)
             m.objeto('borde-lateral', uv_giro=90, luz=4)
-        # caja de vía: losa de hormigón entre andenes
-        m = malla('losa-via')
-        for i in range(12):
-            m.tapa([(-51.5, -262 + i * 43.67), (41.5, -262 + i * 43.67), (41.5, -262 + (i + 1) * 43.67), (-51.5, -262 + (i + 1) * 43.67)], -.88, True)
-        m.objeto('losa-via', luz=3, uv_giro=90)
-    with capa(nivel='P0', parte='rails', luz=0):
-        # carril de las ocho vías
-        ca, ro = malla('carril'), malla('carril-rodadura')
-        for eje in [t['x'] for t in E.vias.values()] + [-48.87]:
-            for s in (-1, 1):
-                x = eje + s * .7525
-                y = CARRIL
-                pf = [(-.075, -.172), (.075, -.172), (.075, -.158), (.012, -.14), (.01, -.05), (.036, -.036), (.036, -.004), (-.036, -.004), (-.036, -.036), (-.01, -.05), (-.012, -.14), (-.075, -.158)]
-                ca.extruir(pf, [(x, y, -262), (x, y, 262)], tapas=False)
-                ro.caja(x - .03, x + .03, y - .01, y, -262, 262, 0, '-y -z +z')
-            for z in np.arange(-233, 244, 2.4):
-                for s in (-1, 1):
-                    x = eje + s * .7525
-                    ca.caja(x - .16, x + .16, y - .2, y - .16, z - .09, z + .09, 0, '-y')
-        ca.objeto('carriles')
-        ro.objeto('rodadura')
 
 
 def bajo_vestibulos():
@@ -1112,16 +1122,7 @@ def galeria_inferior():
                 t.caja(x - .3, x + .3, y, -1.0, z0 + 2, f['z'] - f['d'] / 2 - .6, .015, '-y +y')
                 t.caja(x - .3, x + .3, y, -1.0, f['z'] - f['d'] / 2 - .6, f['z'] + f['d'] / 2, .015, '-y +y')
         t.objeto('techo-inferior', luz=3)
-        # peldaños y zancas
-        p = malla('borde-anden')
-        n = 28
-        for f in esc:
-            a = f['z'] - f['d'] / 2
-            ru = f['d'] / n
-            rh = -y / n
-            for i in range(n):
-                p.caja(f['x'] - f['w'] / 2, f['x'] + f['w'] / 2, y + rh * i - .06, y + rh * (i + 1), a + ru * i, a + ru * (i + 1) + .02, 0, '-x +x -y')
-        p.objeto('peldanos-inferior', luz=4)
+        # El visor añade los peldaños animados al cargar el plano.
         # costados del pozo y petos en el andén
         w, q = malla('hormigon-delicias'), malla('panel-crema')
         for f in esc:
@@ -1141,13 +1142,6 @@ def galeria_inferior():
                 x = f['x'] + s * (f['w'] / 2 + .9)
                 l.caja(x - .04, x + .04, -1.06, -1.02, z0 + .5, z1 - .5, 0, '+y')
         l.objeto('luz-inferior')
-        r = malla('acero-inox')
-        for f in esc:
-            a, b = f['z'] - f['d'] / 2, f['z'] + f['d'] / 2
-            for s in (-1, 1):
-                x = f['x'] + s * (f['w'] / 2 - .08)
-                barra(r, (x, y + .92, a), (x, .92, b), 'tubo45:8')
-        r.objeto('pasamanos-inferior')
 
 
 def entorno():
@@ -1173,22 +1167,262 @@ def entorno():
         t.objeto('zocalo-terreno')
 
 
+def servicios():
+    """Frentes públicos de la galería norte y recorrido de embarque sobre las vías."""
+    with capa(nivel='P1', parte='services', luz=0):
+        # Las casetas quedan entre los huecos de escaleras. Las hojas se abren al paso.
+        for k in range(4):
+            x = L(k+1)+3.
+            J.puerta('P1', x, P1, 156+M*k, 4.93, 2.56, mat='acero-negro')
+            J.puerta('P1', L(k+1), P1, -226+M*k, 4.93, 2.56, 90, 'acero-negro')
+            J.placa('Salidas  ↑', x, P1+2.61, 156+M*k+.12, 4.84, .36)
+            J.placa('Llegadas  ↑', L(k+1)-.12, P1+2.65, -226+M*k, 4.84, .41, -90)
+        objeto('mostrador-info', 'P1', 28., P1, 128., 0)
+        J.placa('i   Información', 28., P1+2.52, 126.58, 4.76, .60)
+        soportes = malla('acero-inox')
+        for x in (25.98, 30.02):
+            barra(soportes, (x, P1, 126.58), (x, P1+2.52, 126.58), 'tubo66:10')
+        soportes.objeto('pies del punto de información')
+        J.panel('P1', 17., P1+4.77, 149.7, 8.44, reloj=True, suelo=P1)
+        J.panel('P1', -16.3, P1+4.77, 178.5, 6.05, reloj=True, suelo=P1)
+        J.panel('P1', 47.15, P1+4.41, -79.63, 5.3, 0, reloj=True, suelo=P1)
+        J.panel('P1', -15.62, P1+4.7, -162.4, 5.7, 180, reloj=True, suelo=P1)
+        # Receso de billetes. Las cinco máquinas y los arcos los sirve la capa interactiva.
+        q = malla('madera-hotel')
+        q.caja(-35.33, -28.81, P1, P1+2.82, 198.48, 198.69, .024, '-y')
+        q.mat = 'acero-negro'
+        q.caja(-35.51, -28.63, P1+2.62, P1+2.89, 197.23, 198.81, .02)
+        q.objeto('paño de venta de billetes')
+        J.placa('Billetes   •   Tickets', -32.07, P1+2.43, 197.15, 6.6, .48, 180)
+        luz_panel(-32., P1+2.52, 197.61, 5.3, .46, lm=4800)
+        # P03 de OAB localiza la hilera de despachos a ambos lados de la nave.
+        for k, (xa, xb, z0, z1) in enumerate(CAJAS_E):
+            nombre = ('Atención al cliente', 'Viajeros', 'Servicios', 'Embarque', 'Sala de espera')[k]
+            J.placa(nombre, (xa+xb)/2, 10.77, z1+.36, min(xb-xa-.3, 5.44), .48)
+            if k in (0, 1, 4):
+                J.espera('P1', (xa+xb)/2, P1, z1-3.85, 2, 2)
+            luz_panel((xa+xb)/2, 10.69, z1-3.75, xb-xa-1.6, 5., lm=11500)
+        for k, etiqueta in enumerate(('Viajeros', 'Restauración', 'Información', 'Aseos', 'Servicios')):
+            J.placa(etiqueta, L(k)-10.9, 10.77, PIE_O(k)+9.78, 4.92, .48)
+        # Hotel, cafetería y escaparates. La posición de los locales procede del
+        # plano de circulación; los rótulos y el amueblamiento son interpretativos.
+        letras = malla('tipografia')
+        F.texto(letras, 'HOTEL EUROSTARS ZARAGOZA', N0-.457, 11.389, -192.05,
+                .97, ancho=13.72, giro=-90, extrude=.109)
+        for i in range(4):
+            F.texto(letras, '★', N0-.442, 11.494, -184.69+.739*i,
+                    .61, giro=-90, extrude=.091)
+        letras.caja(N0-.412,N0-.31,11.02,12.77,-203.07,-199.51,.02)
+        letras.mat='acero-negro'
+        F.texto(letras,'EUROSTARS',N0-.424,11.27,-201.29,.214,ancho=2.45,giro=-90,fino=True)
+        for i,alto in enumerate((.71,.89,.51)):
+            u=-201.56+.25*i
+            letras.caja(N0-.456,N0-.42,11.629,11.629+alto,u-.08,u+.08,.008)
+        letras.objeto('letras y estrellas del hotel')
+        # Reloj exento de dos caras, según las vistas de la galería de llegadas.
+        c = malla('acero-negro')
+        x,z = 42.64,-191.1
+        c.torno([(0.,P1+.003),(.19,P1+.003),(.19,P1+.066),(.085,P1+.095),
+                 (.085,P1+2.99),(.103,P1+3.02),(0.,P1+3.02)],x-.689,z,16)
+        c.caja(x-.71,x+.737,P1+2.907,P1+3.014,z-.037,z+.037,.012)
+        for u in (-.232,.232):
+            c.caja(x+u-.026,x+u+.026,P1+2.75,P1+2.918,z-.025,z+.025,.003)
+        c.objeto('soporte de reloj del vestíbulo')
+        J.reloj('P1',x,P1+2.248,z-.109,.578,180,'acero-inox','opalo')
+        J.reloj('P1',x,P1+2.248,z+.109,.578,0,'acero-inox','opalo')
+        luz_panel(50.4,14.4,-191.92,1.71,12.86,lm=22300,color=(1.,.82,.61))
+        J.placa('C A F É', 48.57, 10.75, 38., 6.75, .53, -90, 'nogal')
+        J.placa('Prensa   ·   Libros', 49.60, 10.75, -122., 7.4, .53, -90)
+        J.placa('Tiendas', 49.60, 10.75, -142., 6.75, .53, -90)
+        J.placa('WC   •   Aseos', 50.07, 10.54, 97., 5.2, .53, -90)
+        J.barra_cafe(50.72, P1, 41., 5.45, -90)
+        J.vitrina([(51.50, P1, 39.+1.25*j, -90) for j in range(4)], producto='bebidas')
+        J.vitrina([(51.41, P1, -148.+1.35*j, -90) for j in range(26) if j not in (4, 5, 12, 13, 14, 22)])
+        J.sillas([(47.23, P1, 31.7+2.34*j, 90) for j in range(6)] +
+                 [(50.10, P1, 31.7+2.34*j, 90) for j in range(3)])
+        for z in (-147., -136., -125., -116., 32., 40., 96.):
+            luz_panel(50.92, 10.72, z, 1.65, 5.2, lm=6100, color=(1., .78, .54))
+        for z in (-185., -160., -94., -47., 8., 65., 84.):
+            objeto('banco-vestibulo', 'P1', 44.12, P1, z, 90)
+            objeto('papelera', 'P1', 44.13, P1, z+1.6)
+        for i, (x, z) in enumerate(((24.25, 136.5), (-4.2, 168.17), (-18.7, 187.64),
+                                      (-40.55, 207.52), (25.65, -202.8), (-13.7, -163.4))):
+            J.espera('P1', x, P1, z, 2, 2, 0 if i < 4 else 180)
+        # Línea de señales sobre las escaleras, entre dos montantes de acero.
+        for f in E.elementos:
+            if f['kind'] != 'escalator':
+                continue
+            s = 1 if f['z'] > 0 else -1
+            x, z = f['x'], f['z']+s*(f['d']/2-.32)
+            a = next(a for a in E.andenes if abs(a['x']-x) < .02)
+            numeros = sorted(a['tracks'], key=lambda q: -s*E.vias[str(q)]['x'])
+            nombre = '   '.join(('↓  '+str(n) if i == 0 else str(n)+'  ↓') for i, n in enumerate(numeros))
+            J.placa('Vías    '+nombre, x, P1+2.44, z, 4.18, .46, 0 if s > 0 else 180, doble=True)
+            m = malla('acero-inox')
+            for d in (-1, 1):
+                barra(m, (x+d*2.02, P1, z), (x+d*2.02, P1+2.98, z), 'tubo74:8')
+            m.objeto('montantes de embarque')
+    with capa(nivel='P0', parte='services', luz=0):
+        m = malla('lampara')
+        # Iluminación bajo las cabeceras, separada del hueco de las escaleras.
+        for f in E.elementos:
+            if f['kind'] != 'escalator':
+                continue
+            x, z = f['x'], f['z']
+            s = 1 if z > 0 else -1
+            for d in (-1, 1):
+                u = x+d*2.67
+                m.caja(u-.09, u+.09, P1-.73, P1-.68, z-6.5, z+6.5, 0, '+y')
+            luz_panel(x, P1-.78, z+14*s, 4.6, 7., lm=17400)
+        m.objeto('luz de andén bajo el vestíbulo')
+        for f in E.elementos:
+            if f['kind'] == 'stairs':
+                J.placa('Transbordo  ↓', f['x'], .40, f['z']-f['d']/2-.22, 3.04, .52, 180)
+    with capa(nivel='N1', parte='services', luz=0):
+        m = malla('marmol-verde')
+        for z in (-49.49, -24.51):
+            m.caja(-65.95, 67.94, -4.8, -4.50, z-.04, z+.04)
+            m.caja(-65.95, 67.94, -1.65, -1.50, z-.04, z+.04)
+        m.objeto('zócalo de galería')
+        for f in E.elementos:
+            if f['kind'] != 'stairs':
+                continue
+            a = next(a for a in E.andenes if abs(a['x']-f['x']) < .02)
+            J.placa('Vías    '+'  ·  '.join(map(str, a['tracks']))+'     ↑',
+                    f['x'], -1.96, -43.68, 3.18, .52, 180, techo=-1.)
+            luz_panel(f['x'], -1.12, -46.18, 5., 4., lm=10200)
+        for x in (-39., -13., 26., 48.):
+            J.placa('Autobuses   →', x, -1.9, -46.26, 3.63, .49, -90, techo=-1.)
+        for x in (45.7, 54.9, 62.):
+            luz_panel(x, -1.18, -38., 3., 9., lm=12400)
+    # Puntos de luz indirecta de los lucernarios. No sustituyen la luz del sol.
+    with capa(nivel='P1', parte='cover', luz=0):
+        for k in (1, 3):
+            for j in (0, 2, 4, 6, 7):
+                luz_panel(L(k)-.5*M, TECHO-.34, V(k, j)+M, 8., 13.,
+                          lm=109000, color=(1., .84, .70))
+
+
+def plazas():
+    """Puentes de acceso a las cabeceras y jardín junto a la avenida de Navarra."""
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    base = E.y('N1')-1.06
+    with capa(nivel='P1', parte='cover', luz=1):
+        m = malla('hormigon-delicias')
+        caras = [box(L(k+1) if k < 4 else XE, POR_E(k)+9., L(k), 270.) for k in range(5)]
+        caras += [box(XE if k == 4 else L(k+1), -280., L(k), FIN_O(k)-8.) for k in range(5)]
+        caras += [box(N0, -280., NE+11., -237.6), box(N0, Z1N, NE+11., 270.),
+                  box(NE, Z0N, NE+11., Z1N)]
+        pol = unary_union(caras)
+        F.losa(pol, P1-.135, .94, 'hormigon-oscuro', 'asfalto', 'hormigon-oscuro',
+               'puentes de acceso a la estación', luz=1.25)
+        # Cierre de los bordes de la trinchera, con el ancho de las vías libre.
+        m.caja(XE-.31, XE, base, P1-.14, -280., FIN_O(4)-8., 0, '-y')
+        m.caja(XE-.31, XE, base, P1-.14, POR_E(4), 270., 0, '-y')
+        for z, k in ((-280., -1), (270., 1)):
+            for x0, x1 in ((XE, XI), (51.6, NE+11.)):
+                m.caja(x0, x1, base, P1-.27, z, z-k*.36, 0, '-y')
+            m.caja(XE, NE+11., P1-1.17, P1+.44, z, z-k*.28, 0)
+            for x in (-48.3, -33.75, -20.1, -7.2, 11.6, 31.7, 46.4):
+                m.caja(x-.36, x+.36, base, P1-1.1, z-k*3.5, z-k*4.4, .018)
+        m.objeto('estribos de los puentes de cabecera')
+        m = malla('pintura-vial')
+        for k in range(5):
+            for z, s in ((POR_E(k)+9, 1), (FIN_O(k)-8, -1)):
+                x = L(k)-10.9
+                for d in (-7.21, -1.23, 4.75):
+                    m.caja(x+d, x+d+3.1, P1-.134, P1-.128, z+s*4.05, z+s*4.17, 0, '-y')
+                for i in range(7):
+                    u = x-9.+i*.72
+                    m.caja(u, u+.39, P1-.134, P1-.128, z+s*.54, z+s*7.58, 0, '-y')
+                for i in (0, 1, 2, 6, 7):
+                    u = x-8.67+i*2.48
+                    objeto('bolardo', 'P1', u, P1, z-s*1.53)
+        m.objeto('marcas de parada y pasos de viajeros', luz=0)
+        # Farolas esbeltas dispuestas en línea, visibles sobre el rótulo.
+        m = malla('acero-negro')
+        m.torno([(0., 0.), (.216, 0.), (.216, .055), (.145, .092),
+                 (.116, .14), (.110, 1.25), (.086, 1.36), (.061, 10.75),
+                 (.081, 10.82), (0., 10.86)], n=12)
+        for a in (9.63, 10.48):
+            barra(m, (0., a, -.43), (0., a, .43), 'tubo65:7')
+            for s in (-1, 1):
+                v = s*.34
+                barra(m, (-.14, a+.07, v), (.26, a-.09, v), 'tubo285:10', tapas=True)
+                m.mat = 'lampara'
+                barra(m, (.266, a-.09, v), (.276, a-.094, v), 'tubo225:10', tapas=True)
+                m.mat = 'acero-negro'
+        repetir(m.objeto('farolas de la avenida', luz=0),
+                [(XE-4.33, 3.62, -60.+i*19.36) for i in range(10)])
+        for z in (-60., -21.28, 17.44, 56.16, 94.88):
+            luz_foco(XE-4.06, 14.19, z, lm=9800, hacia=(1, -.47, 0), angulo=77)
+        # Bordura baja de matas al pie del muro. Solo el ajardinamiento de estación.
+        m = malla('hierba')
+        rng = np.random.default_rng(4040)
+        for _ in range(16):
+            u, v = rng.uniform(-.53, .53), rng.uniform(-.6, .6)
+            a = rng.uniform(0, math.tau)
+            h = rng.uniform(.25, .65)
+            m.cara([(u-.17, 0, v), (u, h, v+math.sin(a)*.26), (u+.2, 0, v)])
+            m.cara([(u, 0, v-.2), (u+math.cos(a)*.24, h, v), (u, 0, v+.17)])
+        repetir(m.objeto('matas bajas', luz=0, tinte=[.49, .62, .41]),
+                [(XE-rng.uniform(5.3, 8.4), 3.2, z, rng.uniform(-57, 57),
+                  rng.uniform(.71, 1.23)) for z in np.arange(-66., 126., 1.06)])
+
+
 # ------------------------------------------------------------------ montaje
 VISTAS = [
     # id, nombre, ojo, mira, fov horizontal, foto
-    ('nave', 'La nave desde la galería sur', (-43.6, 9.75, -86), (-26.5, 11.6, 0), 66, 'https://commons.wikimedia.org/wiki/File:Zaragoza_-_Delicias_1.JPG', 'ref0'),
-    ('llegadas-nave', 'La nave hacia llegadas', (-9.6, 10.2, 38), (-6.6, 12.2, -60), 62, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-1.jpg', 'zf1'),
-    ('entre-escaleras', 'Entre las escaleras de salidas', (-27.2, 10.4, 168), (-26.0, 11.4, 60), 100, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-0.jpg', 'zf0'),
-    ('anden', 'Andén 3 hacia salidas', (5.6, 1.7, 34), (15.0, 6.6, 120), 58, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-4.jpg', 'zf4'),
-    ('anden-bancos', 'Bancos del andén', (-17.6, 1.6, 60), (-27.5, 4.4, -20), 92, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-3.jpg', 'zf3'),
-    ('hotel', 'Hotel y techo desde el vestíbulo', (18., 9.6, 128.), (49., 13.6, 40.), 98, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-8.jpg', 'zf8'),
-    ('vestibulo', 'Torres de ascensor del vestíbulo', (6., 9.6, 175.), (-30., 11., 165.), 56, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-10.jpg', 'zf10'),
-    ('techo', 'Vértice de la cubierta', (L(2) + 13, 1.7, V(2, 4)), (L(2) - 1.2, 27.6, V(2, 4) + .01), 74, 'https://static.ferrovial.com/wp-content/uploads/2020/11/13121904/cf011241-como-objeto-inteligente-1.jpg', 'fe_cf011241'),
-    ('salidas', 'Volúmenes de salidas', (-13.7, 10.0, 345), (-13.7, 17., 230), 58, 'https://ferrater.com/project/intermodal-station-zaragoza-delicias/', 'di_DEL22'),
-    ('llegadas', 'Frente de llegadas', (36., 9.7, -318), (36., 19., -250), 62, 'https://ferrater.com/project/intermodal-station-zaragoza-delicias/', 'di_DEL18'),
-    ('sur', 'Muro sur y rótulo', (-66., 5.0, -84), (-50.3, 13.5, -52), 62, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-11.jpg', 'zf11'),
-    ('ebro', 'Logias hacia el Ebro', (112., 9.6, -170), (80., 16.5, -120), 62, 'https://ferrater.com/project/intermodal-station-zaragoza-delicias/', 'di_DEL02'),
+    ('nave', 'La nave desde la galería sur', (-52.68, 9.75, -86), (-24.1, 15.71, 0), 68, 'https://commons.wikimedia.org/wiki/File:Zaragoza_-_Delicias_1.JPG', 'ref0'),
+    ('llegadas-nave', 'La nave hacia llegadas', (-10.14, 9.75, 146.2), (-12.05, 10.1, 40), 27, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-1.jpg', 'zf1'),
+    ('entre-escaleras', 'Entre las escaleras de salidas', (-26.8, 9.71, 158.3), (-26.7, 14.19, 60), 98, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-0.jpg', 'zf0'),
+    ('anden', 'Entre las vías 4 y 5 hacia salidas', (1.34, 1.7, 56), (16.7, 7., 126), 62, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-4.jpg', 'zf4'),
+    ('anden-bancos', 'Bancos del andén', (-18.5, 1.62, 18.7), (-29., 3.1, 6.6), 92, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-3.jpg', 'zf3'),
+    ('hotel', 'Hotel y techo desde el vestíbulo', (34.55, 9.68, -199.9), (51.15, 16.20, -168.2), 102, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-8.jpg', 'zf8'),
+    ('vestibulo', 'Torres de ascensor del vestíbulo', (-38.8, 9.66, 201.4), (-27.9, 12.1, 181.), 76, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-10.jpg', 'zf10'),
+    ('techo', 'Vértice de la cubierta', (7.68, 1.7, 68.), (.2, 27.6, 62.27), 86, 'https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F20.jpg', 'oab-F20'),
+    ('salidas', 'Volúmenes de salidas', (-32., 26., 652.), (-14., 20., 165.), 21.3, 'https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F04A.jpg', 'oab-F04A'),
+    ('llegadas', 'Frente de llegadas', (41.25, 10.03, -275.25), (39.5, 17.84, -250.), 66, 'https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F01.jpg', 'oab-F01'),
+    ('sur', 'Muro sur y rótulo', (-76., 6.1, -80.5), (-58., 10.6, -50.2), 66, 'https://www.zaragoza.es/cont/vistas/portal/film-office/localizaciones/img/76098-11.jpg', 'zf11'),
+    ('ebro', 'Logias hacia el Ebro', (79., 9.63, 90.), (65., 17.8, 45.), 64, 'https://ferrater.com/wp-content/uploads/2003/04/P_IF_AVE_ZARAGOZA_F05B.jpg', 'oab-F05B'),
 ]
+
+
+
+def documentar():
+    """Contraste de la planta, sección y fotos del edificio publicado por OAB."""
+    proyecto='https://ferrater.com/project/intermodal-station-zaragoza-delicias/'
+    for clave,titulo,ojo,mira,hfov,url,archivo in VISTAS:
+        # Ángulos horizontales a 16:9 convertidos al campo vertical del visor.
+        vfov=math.degrees(2*math.atan(math.tan(math.radians(hfov)/2)*9/16))
+        vista(clave,titulo,ojo,mira,round(vfov,2),url,
+              os.path.join(QA,E.codigo,'fotos',archivo+'.jpg'),
+              luces=clave not in ('salidas','llegadas','sur','ebro'))
+    planta='Medición gráfica de plantas P02 y P03 de OAB. Cifra orientativa.'
+    seccion='Medición gráfica de las secciones de OAB. Cifra orientativa.'
+    for nombre,real,modelo,nota in (
+        ('Módulo transversal',21.8,L(0)-L(1),planta),
+        ('Luz entre los apoyos de cubierta',109,L(0)-L(5),planta),
+        ('Desfase de las cabeceras contiguas',21.8,FIN_E(1)-FIN_E(0),planta),
+        ('Fondo de lucernario',21.8,M,planta),
+        ('Paso longitudinal de los arcos',43.6,V(0,1)-V(0,0),planta),
+        ('Diagonal de los arcos en planta',154,math.hypot(L(0)-L(5),V(5,0)-V(0,0)),planta),
+        ('Desnivel andén–vestíbulo',7.4,P1-E.y('P0'),'Cota de circulación del plano jugable. La diferencia se absorbe bajo el forjado.'),
+        ('Altura del techo sobre el vestíbulo',19.6,TECHO-P1,seccion),
+        ('Coronación sobre el vestíbulo',21.3,ALTO-P1,seccion),
+        ('Flecha del arco diagonal',13.4,42.3-28.9,seccion),
+        ('Cumbre del lucernario sobre el techo',8.35,CIMA,seccion),
+        ('Canto de losa de cubierta',1.3,LOSA,seccion),
+        ('Anchura del doble muro sur',3.6,XI-XE,planta),
+        ('Proyección del porche de salidas',21.4,POR_E(0)-FIN_E(0),planta),
+        ('Fondo del frente norte',18.6,NE-N0,planta),
+    ):medida(nombre,real,modelo,proyecto,nota)
+    E.notas.extend([
+        'Cinco crujías escalonadas con cuarenta lucernarios y nueve arcos diagonales según las plantas y secciones de OAB.',
+        'Se representan los ocho ejes comerciales del plano del juego. Los accesos al autobús, los locales y las plantas superiores del hotel se simplifican.',
+        'El plano de explotación fija los andenes, accesos verticales y alturas de circulación. Las cotas del edificio son lecturas gráficas del proyecto.',
+    ])
 
 
 def modela():
@@ -1196,6 +1430,8 @@ def modela():
     E.singular = True
     globals()['E'] = E
     materiales()
+    F.materiales()
+    J.materiales()
     cubierta()
     muro_sur()
     galeria_sur()
@@ -1211,11 +1447,16 @@ def modela():
     escaleras()
     galeria_inferior()
     entorno()
+    servicios()
+    plazas()
+    documentar()
     return E
 
 
-if __name__ == '__main__':
+if __name__ in ('estacion', '__main__'):
     modela()
+
+if __name__ == '__main__':
     n = {}
     for o in bpy.data.objects:
         if o.type == 'MESH':
