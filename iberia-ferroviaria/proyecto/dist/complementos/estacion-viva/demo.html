@@ -119,7 +119,7 @@ th:first-child,td:first-child{text-align:left}
 .ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:14px}
 .ficha dt{color:var(--suave);font-size:12px}
 .obra .pie{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:6px}
-.obra .pie b{font:500 18px/1.2 var(--mono)}
+.obra .pie .boton{white-space:nowrap;flex:none}.obra .pie b{font:500 18px/1.2 var(--mono)}
 .falta{font-size:13px;color:#f4d7af}
 .nohay{display:grid;gap:10px;margin-top:10px;font-size:14px}
 .nohay li{display:grid;grid-template-columns:minmax(150px,280px) 1fr;gap:4px 18px;padding-top:10px;border-top:1px solid var(--linea)}
@@ -365,7 +365,7 @@ function corte() {
       c.fillStyle = '#f4efe4'; c.beginPath(); c.moveTo(tx + th * 1.5, ty); c.lineTo(tx + L, ty); c.lineTo(tx + L, via - 1); c.lineTo(tx + 2, via - 1); c.quadraticCurveTo(tx - 1, via - th * .42, tx + th * 1.5, ty); c.fill();
       caja('#7b2150', tx + th * .5, via - th * .3, L - th * .5, 2); c.fillStyle = '#16303c'; for (let w = tx + th * 1.7; w < tx + L - 7; w += 8.5) c.fillRect(w, ty + th * .2, 5.6, th * .3); for (let w = tx + L / 4; w < tx + L - 4; w += L / 4) c.fillRect(w, ty, 1, th - 1); caja('#0b1317', tx + 4, via - 1.4, L - 6, 1.4);
     }
-    gente(Math.min(80, Math.round(p.enAnden / por * (p.trenes ? 1 : .6))), izqA + 6, via + 9, largoA - 12, and - 6, 90 + a * 97); dibuja();
+    gente(Math.min(80, Math.round(p.enAnden / por * (p.trenes ? 1 : .6))), izqA + 6, via + 4 + Math.min(11, and * .5), largoA - 12, and - 2 - Math.min(11, and * .5), 90 + a * 97); dibuja();
   }
   c.restore();
   c.font = '500 12px Figtree, sans-serif'; c.textBaseline = 'middle'; const rotulo = (t, derecha) => { const w = c.measureText(t).width, x = derecha ? ancho - w - 24 : 8; caja('#0c1c25d9', x, 8, w + 16, 22); c.fillStyle = '#fff8e7'; c.fillText(t, x + 8, 19.5); };
@@ -413,7 +413,7 @@ const VISTAS = {
     return (curso ? `<h3 style="margin-bottom:12px">En marcha</h3><div class="rejilla" style="margin-bottom:26px">${curso}</div>` : '') + `<div class="rejilla">${si.map(m => { const caro = s.caja - m.coste < -s.credito; return `<article class="tarjeta obra"><h3>${esc(m.nombre)}</h3><p class="texto">${esc(m.texto)}</p>
       <p class="efecto">${m.efecto.nombre}<b>${valorDe(m.efecto.antes, m.efecto.unidad)} → ${valorDe(m.efecto.despues, m.efecto.unidad)}</b></p>
       <dl class="ficha"><div><dt>Satisfacción</dt><dd>${signo(m.satisfaccion, num(m.satisfaccion, 1))}</dd></div><div><dt>Cada mes</dt><dd>${signo(m.balanceDia, dinero(m.balanceDia * 30.4))}</dd></div><div><dt>Se paga en</dt><dd>${paga(m.retornoMeses)}</dd></div></dl>
-      <div class="pie"><div class="dato"><b>${dinero(m.coste)}</b><small>${m.plazo} meses${m.ayuda ? `, ayuda del ${num(m.ayuda * 100)} %` : ''}</small></div><button class="boton" data-obra="${m.id}" ${!caro && s.obras.length < 3 ? '' : 'disabled'}>${caro ? 'No hay caja' : 'Encargar'}</button></div></article>`; }).join('')}</div>`
+      <div class="pie"><div class="dato"><b>${dinero(m.coste)}</b><small>${m.plazo} meses${m.ayuda ? `, ayuda del ${num(m.ayuda * 100)} %` : ''}</small></div><button class="boton" data-obra="${m.id}" ${!caro && s.obras.length < 3 ? '' : 'disabled'}>${caro ? 'No hay caja' : 'Encargar'}</button></div></article>`; }).join('')}</div>`
       + (no.length ? `<details><summary>Lo que no toca ahora (${no.length})</summary><ul class="nohay">${no.map(m => `<li><b>${esc(m.nombre)}</b><span>Falta: ${m.requisitos.filter(r => !r.cumplido).map(r => esc(r.texto.charAt(0).toLowerCase() + r.texto.slice(1))).join('; ')}.</span></li>`).join('')}</ul></details>` : '');
   },
   retos: () => `<div class="rejilla">${V.retos(s).map(r => `<article class="tarjeta obra"><p class="nota">${esc(r.cadena)}, ${r.paso} de ${r.pasos}</p><h3>${esc(r.titulo)}</h3><p class="texto">${esc(r.texto)}</p><div class="progreso"><i style="width:${Math.round(r.progreso * 100)}%"></i></div><p class="efecto">Vas por ${num(r.valor, 1)} ${r.unidad}</p><div class="pie"><div class="dato"><b>${dinero(r.recompensa.euros)}</b><small>y ${r.recompensa.reputacion === 1 ? 'un punto' : r.recompensa.reputacion + ' puntos'} de fama</small></div><button class="boton ${r.cumplido ? 'oro' : ''}" data-reto="${r.id}" ${r.cumplido ? '' : 'disabled'}>${r.cumplido ? 'Cobrar' : 'En ello'}</button></div></article>`).join('')}</div>`,

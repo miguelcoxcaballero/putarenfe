@@ -128,7 +128,13 @@ const nuevas = E.valoraciones(s, {n: 3, semilla: s.fecha, anteriores: vistas.sli
 
 `contrato` es una ayuda diaria fija que se calcula al crear la estación y cubre las pérdidas heredadas, no las nuevas. Sin ella, 20 de los 78 primeros planos quebraban sin que nadie tocara nada.
 
-Las pruebas juegan diez años con seis estrategias en ocho estaciones, y diez años sin tocar nada en todos los planos. Nadie quiebra por no hacer nada. Quien más gana no es quien más viajeros atrae. Gastar en todo acaba en deuda.
+Las pruebas juegan diez años con seis estrategias en ocho estaciones, y diez años sin tocar nada en todos los planos. Nadie quiebra por no hacer nada, y encargar siempre la obra más cara deja menos caja que elegir.
+
+Aparte, con diez de tus planos comparé otras formas de jugar. Ninguna gana en todo:
+
+- **Lo más rentable primero** es de lo que más caja deja.
+- **Lo que más gusta por euro** atrae más viajeros y más fama que lo rentable y casi siempre deja peor a los vecinos. En ocho de los diez planos acaba con menos caja que lo rentable. En Sants y en Logroño acaba con más: ahí el único freno son los vecinos, y quizá convenga apretar.
+- **No hacer obras y limpiar a fondo** deja a los vecinos más contentos y rinde bien en estaciones holgadas. En las que ya van llenas, como Valladolid, pierde viajeros.
 
 ## Lo que es dato y lo que no
 
