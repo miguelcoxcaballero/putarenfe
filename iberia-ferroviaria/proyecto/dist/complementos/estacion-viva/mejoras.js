@@ -43,7 +43,7 @@ export const MEJORAS = [
     cambio: e => ({tornos: e.tornos + paqueteTornos(e)})},
   {id: 'vestibulo', nombre: 'Ampliar el vestíbulo', familia: 'espacio', medida: 'ocupacion', maximo: 6,
     texto: 'Un 25 % más de superficie. También más techo que limpiar, iluminar y calentar.',
-    coste: (e, n) => e.vestibuloM2 * .25 * 5200 * 1.08 ** n, plazo: e => Math.round(acotar(7 + e.vestibuloM2 / 900, 7, 24)), estorbo: .16,
+    coste: (e, n) => e.vestibuloM2 * .25 * 8200 * 1.08 ** n, plazo: e => Math.round(acotar(7 + e.vestibuloM2 / 900, 7, 24)), estorbo: .16,
     requisitos: e => [], cambio: e => ({vestibuloM2: Math.round(e.vestibuloM2 * 1.25)})},
   {id: 'anden-largo', nombre: 'Alargar los andenes', familia: 'vias', medida: 'plazas', maximo: 3,
     texto: 'Caben trenes más largos: los mismos maquinistas y más gente.',
@@ -52,7 +52,7 @@ export const MEJORAS = [
     cambio: e => ({largoAnden: e.largoAnden + largoExtra(e), plazasTren: Math.round(e.plazasTren * (1 + largoExtra(e) / e.largoAnden))})},
   {id: 'via-nueva', nombre: 'Andén nuevo con dos vías', familia: 'vias', medida: 'trenes', maximo: 5,
     texto: 'La obra que de verdad añade trenes. También la que más se retrasa.',
-    coste: (e, n) => ({av: 34, mixta: 27, cercanias: 17, regional: 8, apeadero: 3}[e.tipo]) * M * 1.22 ** n, plazo: e => e.tipo === 'av' ? 28 : 22, estorbo: .07,
+    coste: (e, n) => ({av: 42, mixta: 33, cercanias: 18, regional: 8, apeadero: 3}[e.tipo]) * M * 1.22 ** n, plazo: e => e.tipo === 'av' ? 28 : 22, estorbo: .07,
     requisitos: (e, n) => [['Vías por encima del 45 % de uso en punta', e.usoVias === undefined || e.usoVias >= .45]],
     cambio: e => ({andenes: e.andenes + 1, vias: e.vias + 2})},
   {id: 'marquesina', nombre: 'Marquesinas en los andenes', familia: 'confort', medida: 'confort', maximo: 2,
@@ -119,7 +119,7 @@ export const MEJORAS = [
     requisitos: e => [['Cubierta libre', !e.solar]], cambio: () => ({solar: 1})},
   {id: 'reforma', nombre: 'Reforma integral', familia: 'espacio', medida: 'capacidad', maximo: 5,
     texto: 'Un nivel más de estación: espacio, instalaciones y una placa. Dos años viviendo entre vallas.',
-    coste: e => Math.max(vestibuloPorNivel(e.andenes, e.nivel + 1) - e.vestibuloM2, e.vestibuloM2 * .1) * 5600 + e.vestibuloM2 * 750, plazo: e => Math.round(acotar(16 + e.vestibuloM2 / 800, 14, 36)), estorbo: .26,
+    coste: e => Math.max(vestibuloPorNivel(e.andenes, e.nivel + 1) - e.vestibuloM2, e.vestibuloM2 * .1) * 8600 + e.vestibuloM2 * 1100, plazo: e => Math.round(acotar(16 + e.vestibuloM2 / 800, 14, 36)), estorbo: .26,
     requisitos: e => [['Nivel por debajo de 5', e.nivel < 5], ['Ascensores', e.ascensores >= 1 || e.nivel < 1]],
     cambio: e => ({nivel: Math.min(5, e.nivel + 1), vestibuloM2: Math.round(Math.max(vestibuloPorNivel(e.andenes, Math.min(5, e.nivel + 1)), e.vestibuloM2 * 1.1)), escaleras: e.escaleras + 1, aseos: Math.min(1, e.aseos + .25), paneles: Math.min(1, e.paneles + .34), conservacion: 100})}
 ];
@@ -141,7 +141,7 @@ const veces = (estado, id) => (estado?.hechas?.[id] || 0) + (estado?.obras || []
 export const FIJAS = ['tipo', 'nivel', 'controles', 'andenes', 'locales', 'vestibuloM2', 'vias', 'largoAnden', 'anchoAnden', 'm2Local', 'tornos', 'ritmoControl', 'escaleras', 'mecanicas', 'ascensores',
   'plazasTren', 'aparcamiento', 'bicis', 'climatizacion', 'marquesina', 'aseos', 'paneles', 'salaClub', 'fachada', 'imagen2027', 'intercambiador', 'solar'];
 /** Cuánta demanda gana la estación, a la larga, por cada punto de satisfacción. */
-export const TIRON = .0056;
+export const TIRON = .009;
 /** El intercambiador trae viajeros por sí mismo, guste o no la estación. */
 export const TIRON_INTERCAMBIADOR = .07;
 

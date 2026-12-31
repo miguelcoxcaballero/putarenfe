@@ -126,6 +126,7 @@ const CURVAS = {
 };
 /** Cuánta gente viaja según el día, frente a la media diaria del año. */
 export const DIAS = {
+  medio: {nombre: 'Día medio del año', av: 1, mixta: 1, cercanias: 1, regional: 1, apeadero: 1},
   laborable: {nombre: 'Laborable', av: 1, mixta: 1.06, cercanias: 1.18, regional: 1.1, apeadero: 1.05},
   viernes: {nombre: 'Viernes', av: 1.24, mixta: 1.18, cercanias: 1.2, regional: 1.25, apeadero: 1.2},
   sabado: {nombre: 'Sábado', av: .82, mixta: .72, cercanias: .58, regional: .75, apeadero: .8},
@@ -138,8 +139,8 @@ const cachePerfil = new Map();
  * Las 24 horas de una estación: tanto por uno del día en cada hora.
  * @returns {{tipo:string, dia:string, factor:number, total:number[], subidas:number[], bajadas:number[], trenes:number[], horaPunta:number, fraccionPunta:number}}
  */
-export function perfilHorario(tipo = 'av', dia = 'laborable') {
-  const t = Object.hasOwn(CURVAS, tipo) ? tipo : 'av', d = Object.hasOwn(DIAS, dia) ? dia : 'laborable', clave = t + '/' + d;
+export function perfilHorario(tipo = 'av', dia = 'medio') {
+  const t = Object.hasOwn(CURVAS, tipo) ? tipo : 'av', d = Object.hasOwn(DIAS, dia) ? dia : 'medio', clave = t + '/' + d;
   if (!cachePerfil.has(clave)) {
     // En puente, la salida se adelanta a media mañana; en domingo, la vuelta es por la tarde.
     const giro = (h, peso) => d === 'puente' ? peso * (1 + .55 * Math.exp(-(((h - 15.5) / 3) ** 2)))
@@ -198,7 +199,7 @@ export function completar(x = {}) {
     limpieza: finito(x.limpieza, 1, 0, 2), conservacion: finito(x.conservacion, 85, 0, 100),
     puntualidad: finito(x.puntualidad, 88, 0, 100), renta: finito(x.renta, 1, .3, 3),
     turnos: ['todos', 'medidos', 'justos'].includes(x.turnos) ? x.turnos : 'todos',
-    dia: Object.hasOwn(DIAS, x.dia) ? x.dia : 'laborable', temperatura: finito(x.temperatura, 20, -30, 50),
+    dia: Object.hasOwn(DIAS, x.dia) ? x.dia : 'medio', temperatura: finito(x.temperatura, 20, -30, 50),
     retraso: finito(x.retraso, 0, 0, 600), estorbo: finito(x.estorbo, 0, 0, .9), factorDemanda: finito(x.factorDemanda, 1, 0, 20)
   };
 }
@@ -303,7 +304,7 @@ function notas(e, h, cobertura) {
   const t = TIPOS[e.tipo];
   const calor = Math.max(0, e.temperatura - 27) * 3.4, frio = Math.max(0, 9 - e.temperatura) * 2.2;
   const intemperie = Math.min(60, (calor + frio) * (1 - .85 * e.climatizacion));
-  const confort = 4 + 2.5 * e.nivel + 9 * e.climatizacion + 7 * e.marquesina + 8 * e.aseos + 9 * e.paneles + 8 * e.limpieza + 4 * e.salaClub
+  const confort = 4 + 2.5 * e.nivel + 9 * e.climatizacion + 7 * e.marquesina + 8 * e.aseos + 9 * e.paneles + 8 * e.limpieza ** .6 + 4 * e.salaClub
     + 7 * e.fachada + 6 * e.imagen2027 + .16 * e.conservacion - intemperie - 6 * Math.max(0, e.renta - 1) - 28 * e.estorbo;
   return {
     espera: 100 * Math.exp(-((h.cola / 16) ** 1.4)),
@@ -355,10 +356,12 @@ export function costesDia(estado) {
   const c = {
     personal: 95 + m2 * .95 + e.andenes * 60,
     vigilancia: m2 * .32 + e.controles * 780 * turno,
-    limpieza: (m2 * .62 + anden * .09) * (.35 + .65 * e.limpieza),
+    limpieza: (m2 * .62 + anden * .09) * (.5 + .5 * e.limpieza ** 1.7),
     energia: (m2 * (.42 + .5 * e.climatizacion) + anden * .1) * (1 - .27 * e.solar),
     mantenimiento: m2 * .5 + anden * .22 + (e.ascensores * 38 + e.mecanicas * 46) * Math.max(1, e.andenes) + e.tornos * 14 + e.locales * 22 + e.salaClub * 900 + e.bicis * .25
   };
+  // Lo que no se cuida se repara de urgencia.
+  c.mantenimiento *= 1 + Math.max(0, 60 - e.conservacion) / 60;
   c.total = Object.values(c).reduce((a, b) => a + b, 0);
   return c;
 }
@@ -386,7 +389,7 @@ export function detallarEstacion(estado = {}, opciones = {}) {
     if (!(g > 0)) continue;
     const nota = puntuar(notas(e, x, tiendas.cobertura));
     peso += g; media += nota * g; colaMedia += x.cola * x.suben; peorNota = Math.min(peorNota, nota);
-    compra += x.suben * conversion(x.libre) + x.bajan * .16 * tiendas.abiertos;
+    compra += x.suben * conversion(x.libre) + x.bajan * .16;
   }
   const suben = porHoras.reduce((a, x) => a + x.suben, 0);
   const notaAhora = notas(e, ahora, tiendas.cobertura);
@@ -402,7 +405,8 @@ export function detallarEstacion(estado = {}, opciones = {}) {
   ingresos.total = ingresos.canon + ingresos.locales + ingresos.publicidad + ingresos.aparcamiento;
   const costes = costesDia(e), satisfaccion = conHora && !enPunta ? puntuar(notaAhora) : satisfaccionDia;
   // Servicio público: se cobra por tener abierta la estación, y más si funciona.
-  const compensacion = costes.total * t.servicioPublico * acotar(.55 + satisfaccionDia / 130, .55, 1.12);
+  // Donde hay poca gente se paga una parte mayor: para eso está.
+  const compensacion = costes.total * Math.min(.97, t.servicioPublico * (1 + .3 * Math.exp(-viajeros / 1500))) * acotar(.55 + satisfaccionDia / 130, .55, 1.12);
   const peores = {control: ahora.usoControl, vestibulo: ahora.ocupVestibulo, anden: ahora.ocupAnden, vias: ahora.usoVias / .75};
   return {
     estacion: e, hora: cuando, punta: enPunta, viajeros, servidos, capacidad: cap, capacidadDia: cap.total, cuello: cap.cuello,
@@ -504,7 +508,7 @@ export function simularDia(estado = {}, opciones = {}) {
     // Quien espera más de lo que traía de margen se queda en tierra.
     const enTierra = control * suben * (1 - 1 / (1 + Math.exp((cola - t.antelacion * .8) / 2)));
     const libre = Math.max(0, t.antelacion - .4 * cola - 5 + Math.min(40, retraso) * .6);
-    const ventas = (suben * conversion(libre) + bajan * .16 * d.comercio.abiertos) * t.gasto * d.comercio.cobertura * Math.exp(-.55 * (e.renta - 1));
+    const ventas = (suben * conversion(libre) + bajan * .16) * t.gasto * d.comercio.cobertura * Math.exp(-.55 * (e.renta - 1));
     const x = {
       minuto, hora: reloj(minuto), llegadas: Math.round(llegan), suben: Math.round(suben), bajan: Math.round(bajan), trenes, carriles: abiertos,
       cola: Math.round(fila > 1 ? fila : porMin * cola), colaMin: redondear(cola, 1), dentro: Math.round(dentro), enAnden: Math.round(enAnden),

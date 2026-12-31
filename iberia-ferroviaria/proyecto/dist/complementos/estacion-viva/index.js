@@ -2,3 +2,6 @@
 export * from './modelo.js';
 export * from './mejoras.js';
 export * from './barrio.js';
+export * from './eventos.js';
+export * from './partida.js';
+export * from './opiniones.js';
