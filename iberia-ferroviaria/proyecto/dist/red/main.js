@@ -1,14 +1,14 @@
 import {titleScreen,scenarioPicker} from './portada.js';
 import {scenario,SPEEDS} from './campanas.js';
 import {Catalogue,addDays,daysBetween} from './catalogo.js';
-import {file,clamp,coordinates,project,unproject} from './geo.js';
+import {file,clamp,coordinates,project,unproject,lengths,pointAt} from './geo.js';
 import {newBrand,poster,brandImage,STOCK} from './material.js';
 import {Atlas,STYLE_DEFAULT} from './atlas.js';
 import {Simulation,parseSave,PAYLOAD} from './partida.js';
 import {Traffic} from './circulacion.js';
 import {prefs,savePrefs,Archive,makeId,oldSave} from './memoria.js';
 import {dashboard,widgets,viewport,navActive,dock,speedsPanel,helpPanel,preferencesPanel,atlasSources,creditsPanel,calendarPanel,menuPanel,layersPanel} from './cabina.js';
-import {$,$$,web,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,saveFile,enterImage,PhotoLibrary} from './ui.js';
+import {$,$$,web,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,saveFile,enterImage,PhotoLibrary,distanceLabel} from './ui.js';
 import * as places from './paradas.js';
 import * as services from './lineas.js';
 import * as journeys from './viajes.js';
@@ -316,7 +316,19 @@ class Iberia{
     if(['people','access'].includes(this.atlas.style.layer)&&sim.purposePlan!==sim.revision)sim.insight();
     this.atlas.setData({s,net:sim.net,services:this.playback?.ref?[]:sim.ops.list,works:sim.works,region:sim.purpose.region,activity,focus:this.focus});
   }
+  describeWork(part){
+    return (part.type===1?'Túnel':'Viaducto')+' · '+distanceLabel(part.length,2);
+  }
+  showWork(pts,part){
+    const cum=lengths(pts);
+    this.atlas.marker={point:pointAt(pts,cum,cum.at(-1)*.5),label:this.describeWork(part)};
+    this.atlas.fit(pts,{maxScale:165,pitch:.93});
+  }
   tooltip(item,point){
+    if(item?.type==='civil'&&this.work?.adding!=='via'){
+      const s=item.part;
+      return this.describeWork(s)+'\\nPK '+num(s.from,2)+' – '+num(s.to,2)+' · '+num(s.max)+' m de '+(s.type===1?'cobertura':'altura');
+    }
     if(item?.type==='population'){
       const q=item.cluster,t=q.n===1?q.name:'Zona de '+q.name+' · '+num(q.n)+' núcleos';
       return t+' · '+num(q.total)+' hab.\n'+(this.atlas.style.layer==='people'?'Tendencia anual '+(q.growth>0?'+':'')+num(q.growth,2)+' %':'Acceso al tren '+num(q.access)+'/100');
@@ -338,6 +350,7 @@ class Iberia{
   select(item,pt,e){
     this.closeFloat();
     if(this.viewer||this.modalName)return;
+    if(item?.type==='civil'&&this.work?.adding!=='via')return this.showWork(item.points,item.part);
     if(this.page?.kind==='build')return design.tap(this,item,pt,e);
     if(this.page?.kind==='editor')return services.tap(this,item,pt,e);
     if(item?.type==='population'){
@@ -360,6 +373,7 @@ class Iberia{
       this.history.push({...last,scroll:$('.panel-body')?.scrollTop||0});
       if(this.history.length>12)this.history.shift();
     }
+    if(last?.kind!==kind||last?.id!==id)this.atlas.marker=null;
     if(last?.kind!==kind){
       this.stopFollow();
       if(this.playback)this.stopPlayback();
@@ -379,6 +393,7 @@ class Iberia{
     if(!this.page)return;
     this.closeFloat();this.stopFollow();this.stopPlayback();
     for(const m of modules)m.leavePanel?.(this,this.page.kind,'');
+    this.atlas.marker=null;
     this.history=[];this.page=null;this.focus={};this.expanded=false;this.folded=false;
     const sheet=$('#sheet');sheet.hidden=true;sheet.replaceChildren();
     navActive(this);this.bounds();this.data();this.updateMarkers();

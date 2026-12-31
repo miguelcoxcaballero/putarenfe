@@ -71,3 +71,32 @@ test('Las circulaciones GTFS se orientan desde el andén de salida, incluso al r
     assert.ok(total(r,2)>.5);
   }
 });
+test('Hay un eje o una estancia en estación para todos los segmentos ferroviarios publicados',async()=>{
+  const data=await leer('red/atlas/trayectos.bin');
+  assert.equal(data.links.length,2215);
+  assert.equal(data.sameStation.length,5);
+  assert.deepEqual(data.missing,[]);
+  assert.equal(data.foreignPairs.length,12);
+  assert.equal(data.igr.length,8);
+  assert.equal(cat.segment(150,153,2).g,'std');
+  assert.ok(cat.segment(150,153,2).km<16);
+  assert.equal(cat.segment(1397,1398,1).source,'GTFS');
+  assert.equal(cat.segment(35,86,2).source,'IGN IGR-RT');
+  assert.ok(cat.segment(35,86,2).km<176);
+  let dwell=0,rail=0;
+  for(let day=0;day<cat.feed.dates.length;day++)for(const r of cat.day(day).rows){
+    if(r.bus)continue;
+    for(let i=0;i<r.calls.length-4;i+=4){
+      const a=r.calls[i],b=r.calls[i+4],seg=cat.segment(a,b,r.kind);
+      assert.ok(seg,'Servicio '+r.id+' '+a+' → '+b);
+      if(seg.sameSite){
+        const p=cat.position(r,r.calls[i+2]+.01);
+        assert.ok(!p||p.waiting);
+        assert.ok(distance(coordinates(cat.byIndex[a]),coordinates(cat.byIndex[b]))<.001);
+        assert.ok(!sim.net.byId.has(seg.id));
+        dwell++;
+      }else{rail++;assert.ok(seg.km>0)}
+    }
+  }
+  assert.ok(dwell>0&&rail>100000);
+});

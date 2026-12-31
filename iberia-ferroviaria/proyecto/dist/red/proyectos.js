@@ -1,4 +1,5 @@
 import {clamp,coordinates,distance} from './geo.js';
+import {lineSlice} from './red.js';
 import {fold} from './poblacion.js';
 import {getGeometry,addDays} from './catalogo.js';
 import {jobPhase,jobDate,jobPaths,projectServices,proposed,upgradeOptions,publicJobs,PHASES} from './obras.js';
@@ -8,7 +9,9 @@ import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,c
 
 const label=job=>job.type==='public'?job.forecast?'Plan público · simulación':'Obra histórica':job.type==='track'?'Vía propia':job.type==='project'?'Proyecto cofinanciado':job.type==='upgrade'?'Mejora':'Proyecto disponible';
 const edgeName=(g,e)=>g.cat.name(e.a,g.s)+' – '+g.cat.name(e.b,g.s);
-const projectsList=g=>publicJobs(g.s).concat(g.s.jobs);
+const engineeringTypes={via:'Vía cartografiada',obra:'Obra cartografiada',propuesta:'Propuesta cartografiada',calculo:'Conexión simulada',base:'Eje de referencia'};
+const engineeringName=(g,e)=>edgeName(g,e).replaceAll('Nudo de Bergara · ','Bergara ');
+const projectsList=g=>publicJobs(g.s,g.cat).concat(g.s.jobs);
 const findJob=(g,id)=>projectsList(g).find(j=>j.id===id)||proposed(g.s,g.sim.net).find(j=>j.id===id);
 const opening=(g,j)=>date(jobDate(g.s,j));
 const target=(g,j)=>j.type==='proposal'?j.paths:jobPaths(g.sim.net,j);
@@ -49,12 +52,22 @@ function projects(g,p){
 function project(g,p){
   const {s,sim}=g,j=findJob(g,p.id);if(!j)return;
   const paths=target(g,j),pub=j.type==='public',proposed=j.type==='proposal',r=j.route;
-  const live=[];
+  const live=[],ends=(j.segments||[]).map(id=>sim.net.byId.get(id)).filter(Boolean);
+  const routes=ends.map(e=>g.cat.proposals?.[e.id]).filter(Boolean);
+  function surveyEntries(){
+    if(!ends.length)return '';
+    return `<div>${sub(routes.length?'Explorar el trazado':'Tramos')}
+      ${ends.map(e=>{
+        const route=g.cat.proposals?.[e.id];
+        if(!route)return pair(edgeName(g,e),distanceLabel(e.km));
+        return row('engineering',e.id,engineeringName(g,e),distanceLabel(route.km,2)+' · '+distanceLabel(route.tunnels)+' en túnel · '+distanceLabel(route.bridges)+' en viaducto','mountain');
+      }).join('')}</div>`;
+  }
   let footer='';
   if(proposed){
     live.push(`<p>${esc(j.description)}</p><div class="metrics three">${metric('Recorrido',distanceLabel(j.km,0))}
       ${metric('Túnel',distanceLabel(j.estimate.tunnels,0))}${metric('Viaducto',distanceLabel(j.estimate.bridges,0))}</div>`);
-    live.push(budgetDetail(j.plan),riskDetail(j.plan));
+    live.push(surveyEntries(),budgetDetail(j.plan),riskDetail(j.plan));
     footer=btn('develop','Contratar proyecto','hard-hat',j.id,'primary wide tall');
   }else{
     live.push(`<div class="stack tight">
@@ -80,8 +93,7 @@ function project(g,p){
           ${pair('Vías',r.tracks)}\n${pair('Pendiente máxima',num(r.maxGrade,1)+' ‰')}</div>`);
       }
     }
-    const ends=(j.segments||[]).map(id=>sim.net.byId.get(id)).filter(Boolean);
-    if(ends.length)live.push(`<div>${sub('Tramos')}\n${ends.map(e=>pair(edgeName(g,e),distanceLabel(e.km))).join('')}</div>`);
+    live.push(surveyEntries());
     if(j.stops?.length)live.push(`<div>${sub('Estaciones')}\n${j.stops.map(n=>j.done?row('place',n.id,n.name,Number.isFinite(n.km)?'PK '+num(n.km,1):'','map-pin'):pair(n.name,n.kind==='new'?'Nueva':'Existente')).join('')}</div>`);
     if(j.done){
       const services=projectServices(g.sim,j);
@@ -97,9 +109,41 @@ function project(g,p){
         ${!j.paused?btn('skip','Ir a la apertura','calendar-clock',jobDate(s,j),'primary tall'):''}</div>`;
     }
   }
+  const style={main:true,color:j.done?'#31b091':'#ffb643',dash:j.done?null:[7,4]};
   return {title:j.name,overline:label(j),head:ib('fit-job','Ver recorrido','scan',j.id,'small'),content:`<div class="stack">${live.join('')}</div>`,footer,
-    focus:{id:j.id,paths:[{main:true,paths,color:j.done?'#31b091':'#ffb643',dash:j.done?null:[7,4],civil:r||null}]},
+    focus:{id:j.id,paths:routes.length?ends.map(e=>({...style,paths:[getGeometry(e)],civil:g.cat.proposals[e.id]})):[{...style,paths,civil:r||null}]},
     fit:()=>g.atlas.fit(paths.flat(),{maxScale:48,pitch:.7}),after:()=>bindProfile(g,r)};
+}
+function engineering(g,p){
+  const r=g.cat.proposals?.[p.id],edge=g.sim.net.byId.get(p.id);
+  if(!r||!edge)return;
+  const survey=r.survey,qualified=survey.level==='mdt05';
+  const civil=r.structures.map((s,i)=>({...s,i})).sort((a,b)=>b.length-a.length);
+  const coverage=Object.entries(engineeringTypes).filter(([id])=>r.types[id]>.0001);
+  const profileTitle=qualified?'IGN · MDT05 cada 5 m':'Relieve del atlas';
+  const content=`<div class="stack">
+    <div class="metrics three">${metric('Longitud',distanceLabel(r.km,2))}${metric('Velocidad',num(edge.v)+' km/h')}${metric('Pendiente máx.',num(r.maxGrade,1)+' ‰')}</div>
+    <div>${sub('Perfil longitudinal') }${profile(r)}
+      ${pair('Terreno',profileTitle)}
+      ${qualified?pair('Muestras de elevación',num(survey.count)):''}
+      ${pair('Ancho de vía',gaugeSize(edge.g))}${pair('Electrificación',powerName(edge.e))}
+    </div>
+    <div>${sub('Procedencia del eje')}
+      ${coverage.map(([id,text])=>pair(text,distanceLabel(r.types[id],2))).join('')}
+      <p class="smallprint">${r.ways.length?'La planta sigue los ejes de OpenStreetMap. Se conservan las estructuras que tienen etiqueta. ':'El juego ha calculado el eje entre las cabeceras. '}La rasante, los tramos sin datos y las conexiones simuladas son estimaciones del juego.</p>
+    </div>
+    ${civil.length?`<div>${sub('Túneles y viaductos · '+num(civil.length))}
+      ${civil.length>16?'<small>Se muestran los 16 más largos.</small>':''}
+      ${civil.slice(0,16).map(s=>row('civil-section',s.i,(s.type===1?'Túnel':'Viaducto')+' · '+distanceLabel(s.length,2),
+        'PK '+num(s.from,2)+' – '+num(s.to,2)+' · '+num(s.max)+' m de '+(s.type===1?'cobertura':'altura'),s.type===1?'tunnel':'milestone')).join('')}</div>`:''}
+  </div>`;
+  return {title:engineeringName(g,edge),overline:'Cuaderno de obra',content,
+    head:ib('fit-civil','Ver todo el tramo','scan',p.id,'small'),
+    focus:{paths:[{main:true,paths:[r.pts],color:'#14977d',civil:r}]},
+    fit:()=>g.atlas.fit(r.pts,{maxScale:76,pitch:.7}),after:()=>bindProfile(g,r)};
+}
+export function leavePanel(g,kind){
+  if(g.atlas&&(kind==='engineering'||kind==='project'))g.atlas.crosshair=null;
 }
 function infra(g,p){
   const e=g.sim.net.byId.get(p.id);if(!e)return;
@@ -116,9 +160,14 @@ export function input(g,el,value,finished){
 export function tick(g,newDay,plans){
   if(newDay&&['projects','project','infra'].includes(g.page.kind)&&!document.activeElement?.matches('input,select'))g.render();
 }
-export const panels={projects,project,infra};
+export const panels={projects,project,infra,engineering};
 export const actions={
   'project-filter':(g,id)=>{g.page.tab=id;g.render(false)},
+  'fit-civil':(g,id)=>{g.atlas.marker=null;g.atlas.fit(g.cat.proposals[id].pts,{maxScale:76,pitch:.7})},
+  'civil-section':(g,id)=>{
+    const r=g.cat.proposals[g.page.id],s=r?.structures[Number(id)];
+    if(s)g.showWork(lineSlice(r,s.from,s.to),s);
+  },
   'fit-job':(g,id)=>g.atlas.fit(target(g,findJob(g,id)).flat(),{maxScale:68}),
   'pause-work':(g,id)=>{g.sim.pauseWork(id);g.changed()},
   'finish-work':(g,id)=>{g.sim.finishWork(id);g.changed()},

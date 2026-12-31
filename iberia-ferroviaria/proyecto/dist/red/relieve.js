@@ -1,5 +1,6 @@
 import {Ground,clamp,file,KM,toLon,toLat,RAD,mix} from './geo.js';
 import {rectangle,inside,grow} from './camara.js';
+import {printRelief} from './grabado.js';
 import {fetchPatch,requestFor} from './lidar.js';
 
 const make=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -51,8 +52,12 @@ async function getTile(z,x,y,signal){
   if(tiles.size>104)tiles.delete(tiles.keys().next().value);
   return bitmap;
 }
-function requestsFor(box,cam){
-  let z=clamp(Math.floor(8+Math.log2(KM*cam.scale/236)),9,18);
+export function requestsFor(box,cam,quality='normal'){
+  // Escoger el nivel más alto que cubra la ventana completa con un
+  // presupuesto acotado. Al encuadrar una garganta, la primera tesela
+  // que se recibe es la del centro, la de mayor interés para el jugador.
+  const limit=quality==='high'?42:quality==='low'?20:30;
+  let z=clamp(Math.ceil(8+Math.log2(KM*cam.scale/242)),9,18);
   let items=[];
   for(;z>=9;z--){
     items=[];
@@ -66,7 +71,7 @@ function requestsFor(box,cam){
       items.push({z,x:i,y:j,w:left,n:top,width:step,height:step,
         cost:(left+step/2-cam.x)**2+(top+step/2-cam.y)**2});
     }
-    if(items.length<=32)break;
+    if(items.length<=limit)break;
   }
   return items.sort((a,b)=>a.cost-b.cost);
 }
@@ -107,7 +112,7 @@ export class Terrain {
     return {name,box:rectangle(name),ground,img:name==='marco'?img:imageFade(img)};
   }
   async setRegion(name){
-    this.request?.abort();this.local=null;this.search=null;
+    this.cancel();this.local=null;this.ortho=null;
     this.sheet=await this.loadSheet(name);this.grid=null;
     this.cam.region=name;
     this.cam.home();
@@ -213,6 +218,10 @@ export class Terrain {
     if(this.ortho&&this.ortho.region===cam.region&&this.ortho.scale>cam.scale*.33&&this.ortho.scale<cam.scale*3.1){
       paintImage(base,this.ortho.img,this.ortho.box,box);
     }
+    if(this.style==='atlas'&&!quick&&cam.scale>1.85){
+      printRelief(base,cam,{...box,raw:(x,y)=>this.raw(x,y)},
+        {software:low,local:this.local,night:this.dark,gpu:!!this.renderer});
+    }
     // Preserve the geographic colours, then unify paper, ocean and roads.
     if(this.style!=='aerial'){
       base.globalCompositeOperation='soft-light';base.fillStyle='rgba(221,218,191,.24)';base.fillRect(0,0,w,h);
@@ -248,7 +257,8 @@ export class Terrain {
     geom.rotateX(-Math.PI/2);
     const positions=geom.getAttribute('position'),colour=new Float32Array(positions.count*3);
     const kx=g.rx/(2*1000*cam.latitudeScale),ky=g.ry/(2*1000*cam.latitudeScale);
-    const intensity=(this.style==='schematic'?.38:1)*(1-this.dark*.44);
+    const intensity=(this.style==='schematic'?.38:1)*(1-this.dark*.44)*
+      (this.style==='atlas'&&!g.quick&&cam.scale>1.85?1-.40*clamp((cam.scale-1.6)/2.75,0,1):1);
     const maxLift=clamp(7/Math.sqrt(Math.max(.9,cam.scale)),1.6,6);
     for(let j=0;j<rows;j++){
       for(let i=0;i<cols;i++){
@@ -305,7 +315,7 @@ export class Terrain {
     const view=cam.bounds();
     if(this.search&&inside(this.search.box,view)&&Math.abs(Math.log(this.search.scale/cam.scale))<.38)return;
     this.cancel();
-    const box=grow(view,.16),scale=cam.scale,region=cam.region;
+    const box=grow(view,cam.scale>14?.085:.13),scale=cam.scale,region=cam.region;
     const ctl=this.request=new AbortController(),signal=AbortSignal.any?AbortSignal.any([ctl.signal,AbortSignal.timeout(21000)]):ctl.signal;
     this.search={box,scale};
     const rect=rectangle(region);
@@ -313,18 +323,28 @@ export class Terrain {
     const center=cam.lonlat;
     const coverage=region==='canarias'||(center[0]>-9.5&&center[0]<4.55&&center[1]<44.1&&center[1]>35.0);
     if(coverage&&scale>=3.4){
-      const req=requestFor(bbox,2,648);
+      const req=requestFor(bbox,2,this.opts.quality==='high'&&!isLowPower()?1024:736);
       fetchPatch(req,signal).then(grid=>{
         if(this.disposed||signal.aborted||region!==cam.region)return;
         this.local=grid;this.events.change?.('height');
       }).catch(e=>{if(!cancelled(e)&&this.opts.diagnostics)console.warn(e)});
     }
-    const list=requestsFor(box,cam);
+    const list=requestsFor(box,cam,this.opts.quality);
     if(!list.length)return;
     const sx=256/list[0].width;
     const img=make(Math.min(3200,Math.ceil(box.width*sx)),Math.min(3200,Math.ceil(box.height*sx)));
     const ctx=img.getContext('2d',{willReadFrequently:true});
-    let active=0,ok=0;
+    let active=0,ok=0,published=0;
+    const publish=last=>{
+      if(!ok||ok===published||signal.aborted||this.disposed||region!==cam.region)return;
+      // Nunca perder el área completa si se mueve la cámara sobre una
+      // misma colección de imágenes en caché.
+      if(!last&&(published||list.length<8||ok<Math.ceil(list.length*.4)))return;
+      if(!last&&this.ortho?.z===list[0].z&&inside(this.ortho.box,view))return;
+      this.ortho={region,box,img:imageFade(img),scale,z:list[0].z,count:ok,total:list.length};
+      published=ok;
+      this.events.change?.('photo');
+    };
     const worker=async()=>{
       while(!signal.aborted&&active<list.length){
         const r=list[active++];
@@ -335,13 +355,14 @@ export class Terrain {
           const w=r.width*img.width/box.width,h=r.height*img.height/box.height;
           ctx.drawImage(source,Math.round(x),Math.round(y),Math.round(x+w)-Math.round(x),Math.round(y+h)-Math.round(y));
           ok++;
+          publish(false);
         }catch(e){if(signal.aborted)return}
       }
     };
     await Promise.all([worker(),worker(),worker(),worker()]);
     if(signal.aborted||this.disposed||!ok||region!==cam.region)return;
-    this.ortho={region,box,img:imageFade(img),scale,z:list[0].z};
-    this.events.change?.('photo');
+    publish(true);
+    if(ok<list.length)this.search=null;
   }
   cancel(){this.request?.abort();this.request=null;this.search=null}
   dispose(){

@@ -228,3 +228,67 @@ export async function fullProfile(path,progress,signal){
     return mix(a,b,clamp((t-ds[i])/(ds[i+1]-ds[i]||1),0,1));
   }};
 }
+
+// Perfil nativo PNOA. WCS devuelve rectángulos. Un corredor diagonal de
+// 100 km consultado de una vez pediría aproximadamente 1.250 millones de
+// celdas, casi todas inútiles. Seccionamos por PK con una orla de 6 m.
+// Los bloques mantienen los 2 m de muestreo en ambas direcciones.
+export function nativeRequests(path){
+  const cum=lengths(path),km=cum.at(-1),samples=Math.max(32,Math.ceil(km*500));
+  const jobs=[];
+  let bytes=0;
+  // Cada rectángulo utiliza como máximo 1.024 x 1.024 celdas.
+  // El reparto uniforme evita una última tesela de muy pocos metros.
+  const parts=Math.max(1,Math.ceil(km/1.94));
+  for(let i=0;i<parts;i++){
+    const start=Math.floor(samples*i/parts),end=Math.floor(samples*(i+1)/parts);
+    const r=patchAlong(path,cum,km*start/samples,km*end/samples,6,2,1024);
+    // Redondear el número de celdas al alza. Un ancho menor que un píxel
+    // de origen no aporta más precisión altimétrica que la fuente de 2 m.
+    const [west,south,east,north]=r.bounds;
+    const w=Math.min(1024,Math.ceil((east-west)*111195*Math.cos((north+south)*.5*RAD)/2));
+    const h=Math.min(1024,Math.ceil((north-south)*111195/2));
+    r.step=2;r.w=w;r.h=h;
+    r.url=r.url.replace(/width=\d+&height=\d+/,'width='+w+'&height='+h);
+    jobs.push({start,end,req:r});
+    bytes+=w*h*2+800;
+  }
+  return {km,cum,samples,jobs,bytes};
+}
+export function nativeEstimate(path){
+  const {jobs,bytes}=nativeRequests(path);
+  return {tiles:jobs.length,bytes};
+}
+export async function nativeProfile(path,progress,signal,get=fetchPatch){
+  const {km,cum,samples,jobs}=nativeRequests(path);
+  const heights=new Float32Array(samples+1).fill(NaN);
+  let done=0,errors=0,empty=0,hits=0;
+  // Dos consultas concurrentes. No se repiten solicitudes si el servicio
+  // está caído. Se puede cancelar sin perder la última alternativa.
+  await runJobs(jobs,2,async ({start,end,req})=>{
+    if((errors+empty)>=3&&!hits)throw Error('El IGN no tiene cobertura de detalle en esta zona.');
+    let patch;
+    try{patch=await get(req,signal)}
+    catch(error){signal?.throwIfAborted();errors++}
+    if(patch){
+      const initial=hits;
+      for(let j=start;j<=end;j++){
+        if(Number.isFinite(heights[j]))continue;
+        const xy=pointAt(path,cum,km*j/samples),h=patch.at(xy[0],xy[1]);
+        if(Number.isFinite(h)&&h>-12&&h<4200){heights[j]=h;hits++}
+      }
+      if(initial===hits)empty++;
+    }
+    progress?.(++done,jobs.length);
+  },signal);
+  if(hits<heights.length*.6)throw Error('Cobertura insuficiente en el trazado.');
+  const coverage=hits/heights.length;
+  return {step:2,count:hits,total:heights.length,coverage:Math.floor(coverage*1000)/10,
+    patches:jobs.length-empty-errors,missing:heights.length-hits,errors,
+    at(t){
+      const u=clamp(t,0,1)*samples,i=Math.floor(u),j=Math.min(samples,i+1);
+      if(u-i<1e-7)return heights[i];
+      if(j-u<1e-7)return heights[j];
+      return mix(heights[i],heights[j],u-i);
+    }};
+}

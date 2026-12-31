@@ -58,3 +58,57 @@ test('El día público de apertura de Pajares reduce el trayecto de carga',()=>{
   assert.ok(after.plan.minutes<before.plan.minutes);
   assert.ok(publicJobs(past.s).find(e=>e.id==='pajares').done);
 });
+test('Los tres lados del nudo de Bergara sólo permiten circular al abrirse la Y',()=>{
+  const past=Simulation.start(cat,{id:'free',startYear:2030},1119);
+  const links=cat.junctions.map(e=>e.id);
+  assert.deepEqual(links.sort(),['yb-o-yb-e','yb-s-yb-e','yb-s-yb-o']);
+  const youth=past.public.find(j=>j.id==='basque');
+  assert.equal(youth.segments.length,6);
+  assert.ok(youth.km>158&&youth.km<161);
+  for(const key of links)assert.equal(past.net.byId.get(key).built,false);
+  const expected=[
+    ['vit','bil','vit-ber-av','yb-s-yb-o','ber-bil-av'],
+    ['vit','don','vit-ber-av','yb-s-yb-e','ber-don-av'],
+    ['bil','don','ber-bil-av','yb-o-yb-e','ber-don-av']
+  ];
+  past.to('2030-11-30',1380);
+  assert.ok(links.every(n=>!past.net.byId.get(n).built));
+  past.to('2030-12-01',0);
+  assert.ok(links.every(n=>past.net.byId.get(n).built));
+  for(const [a,b,...route] of expected){
+    for(const reverse of [false,true]){
+      const plan=past.net.plan(reverse?[b,a]:[a,b],'s103',{prefer:route[0]});
+      assert.ok(plan.ok,a+'–'+b+' '+plan.error);
+      const segments=plan.segments.map(t=>t.edge.id);
+      assert.deepEqual(segments,reverse?route.slice().reverse():route);
+      const km=route.reduce((n,id)=>n+cat.proposals[id].km,0);
+      assert.ok(Math.abs(km-plan.km)<.01);
+    }
+  }
+});
+test('Cada tramo en estudio informa de la procedencia de su eje y mantiene sus estructuras',()=>{
+  const all=Object.values(cat.proposals);
+  assert.equal(all.length,23);
+  for(const r of all){
+    assert.ok(r.pts.length>2&&r.profile.length>2,r.id);
+    assert.ok(Math.abs(r.profile.at(-1)[0]-r.km)<.002,r.id);
+    assert.ok(Math.abs(r.spans.at(-1)[1]-r.km)<.002,r.id);
+    assert.ok(Math.abs(r.km-Object.values(r.types).reduce((a,b)=>a+b))<.003,r.id);
+    assert.ok(Math.abs(r.km-r.tunnels-r.bridges-r.surface)<.025,r.id);
+    assert.ok(r.structures.every((s,i)=>s.length>0&&s.from>=0&&s.to<=r.km+.01&&(!i||s.from>=r.structures[i-1].to-.002)),r.id);
+  }
+  assert.ok(cat.proposals['leo-pol'].tunnels>40);
+  assert.ok(cat.proposals['yb-o-yb-e'].types.obra>8.7);
+  assert.equal(cat.proposals['our-pon-av'].types.calculo,cat.proposals['our-pon-av'].km);
+});
+test('Los 23 perfiles publicados usan el servicio MDT05 a cinco metros',()=>{
+  let total=0;
+  for(const r of Object.values(cat.proposals)){
+    assert.equal(r.survey.level,'mdt05',r.id);
+    assert.equal(r.survey.step,5);
+    assert.ok(r.survey.coverage>99);
+    assert.ok(r.survey.count>r.km*195);
+    total+=r.survey.count;
+  }
+  assert.ok(total>350000);
+});

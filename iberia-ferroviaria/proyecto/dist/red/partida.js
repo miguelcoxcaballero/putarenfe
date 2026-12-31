@@ -198,7 +198,7 @@ export class Simulation{
   }
   replan(){
     const s=this.s;
-    this.net.refresh();this.public=publicJobs(s);
+    this.net.refresh();this.public=publicJobs(s,this.cat);
     this.ops=operatingPlan(this.cat,this.net,s);
     this.generateDay();
   }
@@ -376,13 +376,13 @@ export class Simulation{
     this.changed();return work;
   }
   advancePublic(id){
-    const job=publicJobs(this.s).find(j=>j.id===id&&j.forecast&&!j.done);
+    const job=publicJobs(this.s,this.cat).find(j=>j.id===id&&j.forecast&&!j.done);
     if(!job||job.remaining<=31||job.advance>=18)throw Error('No se puede adelantar más esta obra.');
     const amount=Math.min(3,Math.max(1,Math.floor(job.remaining/31)-1),18-job.advance);
     const cost=job.km*amount*.32;
     this.pay(cost,'Cofinanciación · '+job.name);
     this.s.tenfe.game.advances[id]=job.advance+amount;
-    this.changed();return publicJobs(this.s).find(j=>j.id===id);
+    this.changed();return publicJobs(this.s,this.cat).find(j=>j.id===id);
   }
   loan(amount){
     const s=this.s;
@@ -538,7 +538,7 @@ export class Simulation{
     }
     if(plansChanged)this.changed();
     else{
-      this.public=publicJobs(s);
+      this.public=publicJobs(s,this.cat);
       this.generateDay();
     }
   }

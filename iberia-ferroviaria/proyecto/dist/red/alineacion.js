@@ -194,6 +194,75 @@ function relax(points,radius){
   }
   return spline(pts,5);
 }
+// Corrección cúbica de cada acceso. El desplazamiento y la primera
+// derivada vuelven a cero donde se empalma con el trazado optimizado.
+// Limitar el giro en función del radio evita un quiebro al entrar al andén.
+function guideEnds(path,axes,radius){
+  if(!axes?.some(Boolean))return path;
+  const cum=lengths(path),len=cum.at(-1)*1000;
+  const span=Math.min(len*.47,Math.max(800,radius*1.35));
+  for(let k=0;k<2;k++){
+    const axis=axes[k];
+    if(!axis)continue;
+    const i=k?path.length-1:0,inc=k?-1:1,base=path[i];
+    const x=(path[i+inc][0]-base[0])*Math.cos(base[1]*RAD),y=path[i+inc][1]-base[1];
+    const size=Math.hypot(x,y);
+    if(!(size>1e-10))continue;
+    const nx=-y/size,ny=x/size;
+    const factor=clamp(axis[0]*nx+axis[1]*ny,-.17*span/radius,.17*span/radius);
+    for(let j=i+inc;j>0&&j<path.length-1;j+=inc){
+      const offset=(k?len-cum[j]*1000:cum[j]*1000);
+      if(offset>=span)break;
+      const d=offset*sq(1-offset/span)*factor/111195;
+      path[j]=[path[j][0]+d*nx/Math.cos(path[j][1]*RAD),path[j][1]+d*ny];
+    }
+  }
+  return path;
+}
+
+// En un corredor corto y llano varios rumbos caen en la misma celda del
+// optimizador. Se comparan entonces arcos continuos de radio admisible
+// bajo el mismo relieve y con las mismas cabeceras, a ambos lados del eje.
+function localVariants(ground,path,norm,settings,previous){
+  const cum=lengths(path),km=cum.at(-1),len=km*1000;
+  const a=path[0],b=path.at(-1),cos=Math.cos((a[1]+b[1])*.5*RAD);
+  const x=(b[0]-a[0])*cos,y=b[1]-a[1],size=Math.hypot(x,y);
+  if(size<1e-8)return path;
+  const nx=-y/size,ny=x/size;
+  const landform=path.reduce((max,p)=>Math.max(max,Math.abs((p[0]-a[0])*cos*nx+(p[1]-a[1])*ny)*111195),0);
+  const duplicate=collision(path,previous,km).length;
+  if(!duplicate&&landform>Math.min(15,len*.002))return path;
+  const count=clamp(Math.ceil(km*3),50,250);
+  const centre=sampleEvery(path,km/count,count,count).pts;
+  const alternatives=previous.map(q=>sampleEvery(q.pts,km/count,count,count).pts);
+  const t=settings.purpose,fast=t==='time';
+  const scale=Math.min(850,len*(fast?.013:t==='earth'?.055:.035),len*len/(norm.radius*24));
+  let best=Infinity,chosen=path;
+  for(const band of [1,-1,.48,-.48,1.52,-1.52,2,-2]){
+    const amplitude=scale*band;
+    const candidate=centre.map((p,i)=>{
+      if(!i||i===count)return p;
+      const wave=amplitude*sq(Math.sin(Math.PI*i/count))/111195;
+      return [p[0]+wave*nx/Math.cos(p[1]*RAD),p[1]+wave*ny];
+    });
+    if(minRadius(candidate)<norm.radius*.994)continue;
+    let score=.025*Math.abs(band);
+    let z=ground.at(...candidate[0]);
+    for(let i=1;i<=count;i++){
+      const p=candidate[i],h=ground.at(...p),slope=Math.abs(h-z)*count/km;
+      const mask=ground.flags(...p);
+      score+=(Math.min(6,sq(slope/norm.grade))*(fast?.14:1)+landCost(mask,t==='people'?.3:1))/count;
+      z=h;
+    }
+    for(const other of alternatives){
+      let gap=0;
+      for(let j=1;j<count;j++)gap=Math.max(gap,distance(candidate[j],other[j]));
+      score+=gap*1000<Math.min(.4*scale,95)?100:Math.min(2,.035*scale/(gap*1000+.01));
+    }
+    if(score<best){best=score;chosen=candidate}
+  }
+  return chosen;
+}
 export function horizontal(ground,points,norm,settings={}){
   if(points.length<2||points.length>14)throw Error('Indica los dos extremos y hasta doce puntos de paso.');
   for(const p of points){
@@ -207,6 +276,7 @@ export function horizontal(ground,points,norm,settings={}){
     path.push(...leg(ground,a,b,{...norm,...settings,anchors}));
   }
   path=relax(spline(path,5),norm.radius);
+  path=guideEnds(path,settings.axes,norm.radius);
   // A single short corner can remain below design radius after several
   // manual waypoints. Additional B-spline passes smooth the transitions.
   for(let k=0;k<7&&minRadius(path)<norm.radius*.993;k++){
@@ -217,12 +287,19 @@ export function horizontal(ground,points,norm,settings={}){
 
 function worksAt(z,rail,mask){
   const cut=z-rail;
+  if(mask&8&&cut>=5)return 1;
   if(cut>14)return 1;
   if(cut< -10||(mask&5))return 2;
   return 0;
 }
 function verticalCost(z,rail,mask){
   const cut=z-rail;
+  // En casco consolidado la ocupación a cielo abierto exige expropiar
+  // y reponer calles y conducciones. Se favorece el soterramiento.
+  if(mask&8&&!(mask&5)){
+    if(cut>14)return 2.55+Math.min(1.3,(cut-14)*.007);
+    return 2.55+Math.min(7.5,sq((14-cut)/5.5));
+  }
   if(cut>14)return 2.45+Math.min(1.45,(cut-14)*.002)+(mask&4?7:0);
   if(cut< -10||(mask&5)){
     const height=Math.max(0,-cut);
@@ -310,13 +387,18 @@ function smoothStructures(kind,step){
   }
   kind[0]=kind[kind.length-1]=0;
 }
-export function design(ground,path,norm,remote=null){
-  const radius=minRadius(path),route=sampleEvery(path,Math.min(.075,Math.max(.012,(ground.resolution||230)*.0004)),32,5700);
-  const {km,step,pts}=route,m=pts.length-1;
+export function design(ground,path,norm,remote=null,observed=null){
+  const interval=remote?.step||5;
+  // Los perfiles de 2 m pueden superar el medio millón de puntos.
+  // Muestreamos el eje sin retener otra matriz de pares en memoria.
+  const radius=minRadius(path),cumulative=lengths(path),km=cumulative.at(-1);
+  const spacing=remote?interval/1000:Math.min(.075,Math.max(.012,(ground.resolution||230)*.0004));
+  const m=clamp(Math.ceil(km/spacing),32,remote?1500000:5700);
+  const step=km/m;
   const z=new Float64Array(m+1),mask=new Uint8Array(m+1);
   let min=Infinity,max=-Infinity,sea=0,seaMax=0;
   for(let i=0;i<=m;i++){
-    const p=pts[i],e=remote?.at(i/m);
+    const p=pointAt(path,cumulative,i*step),e=remote?.at(i/m);
     z[i]=Number.isFinite(e)&&e> -12&&e<4200?e:ground.at(...p);
     mask[i]=ground.flags(...p);
     if((mask[i]&4)&&z[i]>3)mask[i]&=~4;
@@ -324,24 +406,62 @@ export function design(ground,path,norm,remote=null){
     seaMax=Math.max(seaMax,sea);
     min=Math.min(min,z[i]);max=Math.max(max,z[i]);
   }
+  // La delimitación urbana del atlas es aproximada. Se descartan
+  // manchas aisladas y se reserva distancia para las rampas de acceso.
+  if(!observed){
+    for(let i=1;i<m;i++){
+      if(!(mask[i]&2))continue;
+      let j=i+1;
+      while(j<m&&mask[j]&2)j++;
+      if((j-i)*step>=1.55){
+        const inset=Math.ceil(.24/step);
+        for(let k=i+inset;k<j-inset;k++)mask[k]|=8;
+      }
+      i=j-1;
+    }
+  }
   const average=Math.abs(z[m]-z[0])/km;
-  const rail=gradeLine(z,mask,km,norm);
+  // Un tramo existente o en construcción puede traer estructuras
+  // levantadas en cartografía. La rasante no debe intentar subir a la
+  // cumbre en mitad de un túnel cuya longitud ya conocemos.
+  let guide=z;
+  if(observed){
+    guide=z.slice();
+    for(let i=1;i<m;i++){
+      const type=observed((i-.5)*step);
+      if(type<1)continue;
+      let j=i+1;
+      while(j<m&&observed((j-.5)*step)===type)j++;
+      for(let k=i;k<j;k++)guide[k]=mix(z[i-1],z[j],(k-i+1)/(j-i+1));
+      i=j-1;
+    }
+  }
+  const rail=gradeLine(guide,mask,km,norm);
   const kind=new Uint8Array(m+1);
   for(let i=1;i<m;i++)kind[i]=worksAt(z[i],rail[i],mask[i]);
   smoothStructures(kind,step);
+  if(observed)for(let i=1;i<=m;i++){
+    const mapped=observed((i-.5)*step);
+    if(mapped>=0)kind[i]=mapped;
+  }
   let tunnels=0,bridges=0,urban=0,maxGrade=0,biggest=0,deepest=0,earth=0,structureCost=0;
   const structures=[];
+  let urbanBore=0,urbanCover=0;
   for(let i=1;i<=m;i++){
     const t=kind[i],delta=rail[i]-z[i],grade=Math.abs((rail[i]-rail[i-1])/step);
     maxGrade=Math.max(maxGrade,grade);
-    if(mask[i]&2&&t===0)urban+=step;
+    if(mask[i]&2){
+      if(t===0)urban+=step;
+      if(t===1){urbanBore+=step;structureCost+=step*14.8}
+      if(mask[i]&8)urbanCover+=step;
+    }
     if(t===0){
       const depth=Math.abs(delta);
       earth+=depth*((norm.tracks===1?8:14)+1.4*depth)*step/1000;
     }else{
       if(t===1){tunnels+=step;deepest=Math.max(deepest,-delta)}
       else{bridges+=step;biggest=Math.max(biggest,delta)}
-      if(kind[i-1]!==t)structures.push({type:t,from:round((i-1)*step,3),max:0});
+      if(kind[i-1]!==t||!structures.length)structures.push({type:t,from:round((i-1)*step,3),max:0});
       const item=structures.at(-1);
       item.to=round(i*step,3);item.max=Math.max(item.max,round(Math.abs(delta)));
       item.length=round(item.to-item.from,3);
@@ -375,11 +495,12 @@ export function design(ground,path,norm,remote=null){
   if(norm.speed>250&&norm.gauge==='ib')errors.push('Selecciona ancho estándar o mixto para superar los 250 km/h.');
   if(biggest>125)warnings.push(`El viaducto más alto salvaría ${Math.round(biggest)} m. Prueba otro paso por el valle.`);
   if(deepest>600)warnings.push(`El túnel más profundo alcanzaría ${Math.round(deepest)} m de cobertura.`);
+  if(urbanBore>.2)warnings.push(`Se proyectan ${round(urbanBore)} km de túnel urbano con un suplemento por protección de edificios y servicios.`);
   if(urban>5)warnings.push(`Se atraviesan ${round(urban)} km de suelo urbanizado.`);
   return {...norm,km:round(km,3),pts:polyline,profile,min:Math.floor(min),max:Math.ceil(max),
-    minRadius:Number.isFinite(radius)?Math.round(radius):null,maxGrade:round(maxGrade,2),gradeMean:round(average,2),
+    minRadius:radius<1e7?Math.round(radius):null,maxGrade:round(maxGrade,2),gradeMean:round(average,2),
     surface:round(km-tunnels-bridges,2),tunnels:round(tunnels,2),bridges:round(bridges,2),
-    structures,urban:round(urban,2),earth:round(earth,2),height:round(biggest),depth:round(deepest),
+    structures,urban:round(urban,2),urbanBore:round(urbanBore,2),urbanCover:round(urbanCover,2),earth:round(earth,2),height:round(biggest),depth:round(deepest),
     cost,breakdown:[round(platform),round(equipment),round(civil),round(land),round(cost-construction)],months,
     minutes:Math.max(2,Math.ceil(km/(norm.speed*.84)*60+norm.speed/90)),
     errors,warnings,valid:errors.length===0,survey:ground.survey||{level:'atlas',step:Math.round(ground.resolution||230)}};
@@ -418,13 +539,14 @@ function collision(pts,previous,len){
   return [];
 }
 export function solution(ground,points,options,towns,purpose,previous=[]){
-  const norm=standard(options),settings={purpose,towns};
+  const norm=standard(options),settings={purpose,towns,axes:options.axes};
   let path=horizontal(ground,points,norm,settings);
   const avoid=collision(path,previous,lengths(path).at(-1));
   if(avoid.length){
     const different=horizontal(ground,points,norm,{...settings,avoid});
     if(minRadius(different)>=norm.radius*.98)path=different;
   }
+  path=localVariants(ground,path,norm,settings,previous);
   return {route:annotate(design(ground,path,norm),towns,purpose),path};
 }
 export function alternatives(ground,points,options,towns){

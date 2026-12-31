@@ -112,6 +112,7 @@ export async function itinerary(g,a,minute){
   const previous=elapsed<0||elapsed>a.end-a.start;
   const step=Math.max(.033,km/46000);
   for(const {e,reverse,mode,first,last} of list){
+    if(e.sameSite){pks.push(from);continue}
     const pts=getGeometry(e),cum=lengths(pts),geoKm=cum.at(-1),to=from+e.km;
     const job=byJob.get(e.custom)||g.cat.proposals?.[e.id];
     const known=job?.profile?.length>1?modelProfile(job):null;

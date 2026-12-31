@@ -100,9 +100,24 @@ export class Camera {
   }
   pick(x,y){return unproject(this.groundAt(x,y))}
   bounds(pad=0){
-    const p=pad+this.scale*this.factor*2200*this.st;
-    return extent([this.groundAt(-pad,-p,true),this.groundAt(this.w+pad,-p,true),
-      this.groundAt(this.w+pad,this.h+p,true),this.groundAt(-pad,this.h+p,true)]);
+    let low=2200,high=2200;
+    if(this.scale>15&&this.factor*this.st>.0001){
+      // La altura que importa es la diferencia con el centro de cámara.
+      // Una ventana fija de 4.400 m desperdiciaba el detalle de una estación
+      // en terreno llano. Muestrear un collar de puntos de la misma malla.
+      const centre=this.h0/this.factor;
+      low=high=0;
+      for(let j=0;j<=4;j++)for(let i=0;i<=5;i++){
+        const [x,y]=this.groundAt((i*.26-.15)*this.w,(j*.35-.2)*this.h,true);
+        const delta=this.heightAt(x,y)-centre;
+        low=Math.max(low,-delta);high=Math.max(high,delta);
+      }
+      const margin=clamp(19500/this.scale,55,480);
+      low=low*1.35+margin;high=high*1.35+margin;
+    }
+    const a=pad+this.scale*this.factor*low*this.st,b=pad+this.scale*this.factor*high*this.st;
+    return extent([this.groundAt(-pad,-a,true),this.groundAt(this.w+pad,-a,true),
+      this.groundAt(this.w+pad,this.h+b,true),this.groundAt(-pad,this.h+b,true)]);
   }
   limit(){
     const b=rectangle(this.region);

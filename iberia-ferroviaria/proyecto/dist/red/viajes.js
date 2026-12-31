@@ -155,7 +155,7 @@ function journey(g,p){
     const n=g.cat.node(c.id,g.s),last=i===calls.length-1;
     return `<li class="stop-row" data-call="${i}"><i></i>
       <button data-do="place" data-id="${esc(c.id)}"><span><b>${esc(shortName(n.name))}</b>
-      <small>${esc(i===0?'Origen':last?'Destino':c.pick===false?'Solo bajada':c.drop===false?'Solo subida':n.code||'Parada')}</small></span>
+      <small>${esc(i===0?'Origen':last?'Destino':c.pick===false&&c.drop===false?'Punto de control':c.pick===false?'Solo bajada':c.drop===false?'Solo subida':n.code||'Parada')}</small></span>
       <em>${i?clock(c.arrival):''}${i&&!last&&c.departure!==c.arrival?' · ':''}${!i||!last&&c.departure!==c.arrival?clock(c.departure):''}</em></button>
       ${n.plan?ib('visit','Entrar en 3D','box',n.id,'small'):''}</li>`;
   }).join('');
@@ -170,6 +170,7 @@ function journey(g,p){
       ${m?`<button data-do="trip-view" data-id="${esc(a.id)}" class="model-choice">
         ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true)}<span><small>${ref?'Material estimado':'Material asignado'}</small><b>${esc(m.name)}</b></span>${icon('box',17)}</button>`:''}
       ${ref&&!rt.bus&&paths.length<calls.length-1?blurb('Hay tramos sin geometría disponible. Solo se representan los recorridos documentados.','info'):''}
+      ${ref&&calls.some(c=>c.edge?.source==='IGN IGR-RT')?blurb('El mapa usa el eje de referencia del IGN en parte del recorrido. La vía concreta puede cambiar por obras.','map'):''}
       ${rt?.bus?blurb('Este viaje se presta por carretera. No admite material ferroviario.','bus'):''}
       <div>${sub(calls.length+' paradas',ref&&!rt.bus?btn('trip-template','Usar en mi red','copy',p.id,'tiny ghost'):own&&g.sim.service(own.service.id)?btn('line',own.service.id,'route',own.service.id,'tiny ghost'):'')}
         <ol class="stop-list" style="--ink-line:${color(tint)}">${rows}</ol></div>

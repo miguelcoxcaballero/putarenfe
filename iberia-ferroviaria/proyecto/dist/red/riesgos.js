@@ -14,10 +14,12 @@ export function exposure(route,{study=false,accelerate=false}={}){
   const total=Math.max(.2,route.km);
   const relief=clamp((route.max-route.min)/1250,0,1.35);
   const underground=route.tunnels/total,bridges=route.bridges/total;
-  const survey=route.survey?.level==='mdt05'?.8:route.survey?.level==='mdt02'?.93:1;
+  const confidence=({native:.24,mdt05:.20,mdt02:.07})[route.survey?.level]||0;
+  const survey=1-confidence*clamp((route.survey?.coverage??100)/100,0,1);
+  const city=route.urban+.65*(route.urbanBore||0);
   const adjust=(study?.64:1)*(accelerate?1.32:1);
   const hazards=[
-    ['urban',.13,route.urban>.1?.02+.54*route.urban/total+.003*route.urban:0,.08,4],
+    ['urban',.13,city>.1?.02+.54*city/total+.003*city:0,.08,4],
     ['ground',.24,.018+.17*relief+.33*underground+route.earth/(total*2.8),.16,7],
     ['water',.42,route.tunnels>.05?.046+.36*underground+.00009*route.depth:0,.18,9],
     ['deck',.53,route.bridges>.05?.03+.39*bridges+.0013*route.height:0,.14,6],

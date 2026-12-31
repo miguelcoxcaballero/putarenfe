@@ -85,20 +85,20 @@ export function geometryPosition(e,p){
   e.cum??=lengths(pts);
   return pointAt(pts,e.cum,e.cum.at(-1)*clamp(p,0,1));
 }
-function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src],catalog){
+function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src,generalized],catalog){
   const g=({1:'ib',2:'std',3:'mixto',4:'met'})[gauge]||(k===2?'std':'ib');
   const e=({1:'3kv',2:'25kv',4:'other'})[power]||(g==='std'?'25kv':'no');
   const v=clamp(speed||(g==='std'?225:g==='met'?70:120),35,320);
-  return {id:simpleId(a,b,k),a:catalog.byIndex[a].id,b:catalog.byIndex[b].id,k,km,g,e,v,tunnel,bridge,gap,geom,reverse:src==='OSM-R',source:src||'OSM',gtfs:true};
+  return {id:simpleId(a,b,k),a:catalog.byIndex[a].id,b:catalog.byIndex[b].id,k,km,g,e,v,tunnel,bridge,gap,geom,reverse:src==='OSM-R',source:src||'OSM',generalized:generalized||0,gtfs:true};
 }
 export class Catalogue {
   static async load(){
-    const [feed,links,plans,towns,stats,cargo]=await Promise.all([
+    const [feed,links,plans,towns,stats,cargo,studies]=await Promise.all([
       json('red/atlas/calendario.bin').catch(()=>json('assets/renfe.json')),json('red/atlas/trayectos.bin'),
-      json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({})),json('red/atlas/logistica.bin').catch(()=>null)]);
-    return new Catalogue(feed,links,plans,towns,stats,cargo);
+      json('estaciones/planos/index.json').catch(()=>[]),Towns.get(),json('red/atlas/estaciones.json').catch(()=>({})),json('red/atlas/logistica.bin').catch(()=>null),json('red/atlas/proyectos.bin').catch(()=>null)]);
+    return new Catalogue(feed,links,plans,towns,stats,cargo,studies);
   }
-  constructor(feed,links,plans,towns,stats={},cargo=null){
+  constructor(feed,links,plans,towns,stats={},cargo=null,studies=null){
     feed=unpackCalendar(feed);
     this.stats=stats;
     this.towns=towns;this.feed=feed;this.plans=plans;this.places={};this.links=new Map();this.indexes={};this.byCode={};
@@ -153,7 +153,11 @@ export class Catalogue {
       if(!list.includes(n))list.push(n);
     };
     for(const n of this.stations)if(n.city)setCity(n,n.city);
-    this.base=[];this.preferred={};
+    this.base=[];this.preferred={};this.junctions=[];
+    this.proposals=studies?.results||{};
+    for(const [id,[lon,lat,name]] of Object.entries(studies?.nodes||{})){
+      this.places[id]={id,lon,lat,name,kind:'junction',trunk:true,count:0};
+    }
     const endpoint=(id,p,seg)=>{
       let n=id==='req'&&seg.gauge==='std'?this.byCode['03213']:nearest(p,this.stations,.6);
       if(n&&n.city&&n.city!==id&&this.byCity[id])n=null;
@@ -171,9 +175,17 @@ export class Catalogue {
       return n.id;
     };
     for(const d of I.TRAMOS){
-      const pts=I.tramoGeom(d).pts;
-      const a=endpoint(d.a,pts[0],d),b=endpoint(d.b,pts.at(-1),d);
-      this.base.push({id:d.id,a,b,pts,km:d.km,base:true,plan:d.plan,g:d.gauge,v:d.speed,e:d.elec,aa:d.a,bb:d.b});
+      const survey=this.proposals[d.id],old=I.tramoGeom(d).pts,pts=survey?.pts||old;
+      // Las cabeceras comerciales se conservan al refinar la geometría.
+      const a=survey?.a?.startsWith('yb-')?survey.a:endpoint(d.a,old[0],d);
+      const b=survey?.b?.startsWith('yb-')?survey.b:endpoint(d.b,old.at(-1),d);
+      this.base.push({id:d.id,a,b,pts,km:survey?.km||d.km,base:true,plan:d.plan,g:d.gauge,v:d.speed,e:d.elec,aa:d.a,bb:d.b,
+        tunnel:survey?.tunnels||0,bridge:survey?.bridges||0});
+    }
+    for(const r of Object.values(this.proposals)){
+      if(!r.connector)continue;
+      this.junctions.push({id:r.id,a:r.a,b:r.b,pts:r.pts,km:r.km,g:r.gauge,e:r.power,v:r.speed,plan:r.plan,
+        connector:true,base:true,tunnel:r.tunnels,bridge:r.bridges});
     }
     for(const city of this.cities){
       const first=this.preferred[city.id]||city.stations[0];
@@ -186,6 +198,12 @@ export class Catalogue {
     for(const row of links.links){
       const e=makeLink(row,this);
       this.links.set(linkKey(row[0],row[1],row[2]),e);
+    }
+    this.dwell=new Map();
+    for(const [a,b,k] of links.sameStation||[]){
+      const point=coordinates(this.byIndex[a]);
+      this.dwell.set(linkKey(a,b,k),{id:'dwell-'+a+'-'+b,a:this.byIndex[a].id,b:this.byIndex[b].id,
+        km:0,sameSite:true,gtfs:true,source:'GTFS',pts:[point,point]});
     }
     this.terminals=(cargo?.terminals||[]).map(h=>{
       const town=towns.near(coordinates(h),10)[0]?.row[5];
@@ -254,7 +272,7 @@ export class Catalogue {
     }
     return rows.sort((a,b)=>b.rank-a.rank).slice(0,limit).map(t=>t.o);
   }
-  segment(a,b,mode){return this.links.get(linkKey(a,b,mode))}
+  segment(a,b,mode){const key=linkKey(a,b,mode);return this.links.get(key)||this.dwell.get(key)}
   day(day=0){
     let result=this.dayIndexes.get(day);
     if(result){this.dayIndexes.delete(day);this.dayIndexes.set(day,result);return result}
@@ -315,6 +333,7 @@ export class Catalogue {
     const a=c[j],b=c[j+4];
     const e=this.segment(a,b,row.kind);
     if(!e)return null;
+    if(e.sameSite)return {point:e.pts[0],stop:j/4,waiting:true};
     const f=clamp((minute-c[j+2])/Math.max(1,c[j+5]-c[j+2]),0,1);
     const u=a<b?f:1-f;
     const point=geometryPosition(e,u);

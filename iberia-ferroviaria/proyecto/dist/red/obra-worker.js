@@ -1,9 +1,9 @@
 import {Ground} from './geo.js';
 import {ALTERNATIVES,solution,design,standard,annotate} from './alineacion.js';
-import {refine,fullProfile} from './lidar.js';
+import {refine,fullProfile,nativeEstimate,nativeProfile} from './lidar.js';
 import {Towns} from './poblacion.js';
 
-let terrain=null,preload=null,region=null,task=null,previous=null,townsPromise=null;
+let prepared=null,terrain=null,preload=null,region=null,task=null,previous=null,townsPromise=null;
 function getTerrain(name){
   if(name!==region){region=name;terrain=null;preload=null;previous=null}
   if(!preload)preload=Ground.get(name,true).then(g=>{
@@ -18,6 +18,32 @@ async function project(input,signal){
   const post=data=>{if(!signal.aborted)self.postMessage({id,selected,...data})};
   const check=()=>signal.throwIfAborted();
   const norm=standard(options),purpose=ALTERNATIVES[selected].id;
+  const studyKey=JSON.stringify([name,points,norm,options.axes]);
+  if(precision){
+    // Un estudio detallado mantiene la planta que se acaba de elegir.
+    // Se puede afinar cada alternativa sin perder las otras tres.
+    const current=prepared;
+    if(studyKey!==current?.key)throw Error('Recalcula las cuatro alternativas antes de solicitar el detalle.');
+    const {routes,slots,ground,towns}=current,{path}=slots[selected];
+    const original=routes[selected];
+    const native=precision===2;
+    post({stage:'detail',route:original,routes});
+    try{
+      const data=await (native?nativeProfile:fullProfile)(path,(done,total)=>post({stage:'profile',done,total}),signal);
+      check();
+      const resolved=design(ground,path,norm,data);
+      resolved.survey={...original.survey,level:native?'native':'mdt05',step:native?2:5,count:data.count,
+        patches:data.patches??ground.patches?.length,coverage:data.coverage,missing:data.missing,offline:false};
+      routes[selected]=annotate(resolved,towns,purpose);
+    }catch(error){
+      check();
+      post({stage:'done',routes,route:original,warning:'El IGN no ha podido completar el perfil. Se conserva el último cálculo.'});
+      return;
+    }
+    post({stage:'done',routes,route:routes[selected]});
+    return;
+  }
+  prepared=null;
   let base=terrain?.region===name?terrain:null;
   townsPromise??=Towns.get().catch(()=>null);
   if(!base){
@@ -35,7 +61,7 @@ async function project(input,signal){
   const towns=await townsPromise;
   check();
   const key=JSON.stringify([name,points]);
-  const usePrevious=previous?.key===key&&previous.precision>=Number(precision)&&online;
+  const usePrevious=previous?.key===key&&online;
   let ground=usePrevious?previous.ground:base;
   const slots=[],routes=[];
   // Yield between alternatives so a moving slider cancels obsolete calculations.
@@ -50,6 +76,7 @@ async function project(input,signal){
         const used=r.pts.filter(([x,y])=>soil.patches.some(p=>Number.isFinite(p.at(x,y)))).length;
         r.survey={...r.survey,coverage:Math.round(100*used/r.pts.length)};
       }
+      if(online)r.survey={...r.survey,native:nativeEstimate(slots[i].path)};
       routes[i]=r;
       if(i===selected)post({stage:'sketch',route:r});
       await new Promise(resolve=>setTimeout(resolve,0));
@@ -57,27 +84,22 @@ async function project(input,signal){
   }
   await compare(ground);
   check();
-  const done=()=>post({stage:'done',routes,route:routes[selected]});
+  const done=()=>{
+    check();
+    prepared={key:studyKey,routes,slots,ground,towns};
+    post({stage:'done',routes,route:routes[selected]});
+  };
   if(!online||routes[selected].errors.some(s=>s.includes('mar.'))){done();return}
   try{
     if(!usePrevious||routes[selected].survey.coverage<84){
       post({stage:'atlas',route:routes[selected],routes});
-      const survey=await refine(base,routes[selected],(done,total)=>post({stage:'tiles',done,total}),signal,precision);
+      const survey=await refine(base,routes[selected],(done,total)=>post({stage:'tiles',done,total}),signal);
       check();
       if(survey){
         ground=survey;
-        previous={key,ground,precision:Number(precision)};
+        previous={key,ground};
         await compare(ground);
       }else for(const r of routes)r.survey={...r.survey,offline:true};
-    }
-    if(precision){
-      const {path,route}=slots[selected];
-      post({stage:'detail',route,routes});
-      const data=await fullProfile(path,(done,total)=>post({stage:'profile',done,total}),signal);
-      check();
-      const resolved=design(ground,path,norm,data);
-      resolved.survey={...route.survey,level:'mdt05',step:5,count:data.count,coverage:data.coverage};
-      routes[selected]=annotate(resolved,towns,purpose);
     }
   }catch(error){
     check();

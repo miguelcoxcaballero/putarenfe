@@ -7,9 +7,11 @@ import {sorteo} from '../complementos/estacion-viva/modelo.js';
 import {publish,historicEdition} from './diario.js';
 import {money,initial,date,num,distanceLabel} from './ui.js';
 
-export const publicJobs=s=>I.publicWorks(s).map(job=>{
+export const publicJobs=(s,cat=null)=>I.publicWorks(s).map(job=>{
+  const segments=job.segments.concat((cat?.junctions||[]).filter(e=>e.plan===job.id).map(e=>e.id));
+  const km=segments.reduce((z,id)=>z+(cat?.proposals?.[id]?.km||I.TRAMO[id]?.km||0),0);
   const total=daysBetween(job.start,job.date),remaining=Math.max(0,daysBetween(s.date,job.date));
-  return {...job,start:job.start,due:job.date,remaining,progress:job.done?1:clamp(1-remaining/Math.max(1,total),0,.9999),totalDays:total};
+  return {...job,segments,km:km||job.km,start:job.start,due:job.date,remaining,progress:job.done?1:clamp(1-remaining/Math.max(1,total),0,.9999),totalDays:total};
 });
 const specials=['basque','almeria'];
 export const PROJECT_LIST=PROJECTS.filter(j=>!specials.includes(j.id));
@@ -87,9 +89,9 @@ export function proposed(s,net){
     const lookup=segments.map(e=>net.cat.proposals?.[e.id]).filter(Boolean);
     const resolved=lookup.length===segments.length&&lookup.length>0;
     const sum=k=>lookup.reduce((acc,r)=>acc+(r[k]||0),0);
-    const estimate={km,min:0,max:resolved?Math.max(...lookup.map(r=>r.max)):tunnels*1900,earth:km*.22,
+    const estimate={km,min:resolved?Math.min(...lookup.map(r=>r.min)):0,max:resolved?Math.max(...lookup.map(r=>r.max)):tunnels*1900,earth:resolved?sum('earth'):km*.22,
       tunnels:resolved?sum('tunnels'):km*tunnels,bridges:resolved?sum('bridges'):km*.091,urban:resolved?sum('urban'):km*.068,
-      depth:resolved?Math.max(...lookup.map(r=>r.depth)):tunnels*850,height:84,speed:300,gauge:'std',
+      depth:resolved?Math.max(...lookup.map(r=>r.depth)):tunnels*850,height:resolved?Math.max(...lookup.map(r=>r.height)):84,speed:300,gauge:'std',
       months:project.duration,cost:resolved?Math.max(cost*.78,sum('cost')):cost};
     const plan=budget(s,estimate);
     return {id:project.id,estimate,name:project.name,region:project.region,description,km,cost:plan.total,plan,segments:segments.map(t=>t.id),
@@ -171,7 +173,7 @@ export function upgradeOptions(s,net,id){
   const edge=net.byId.get(id);
   // Los corredores logísticos se solapan con otros tramos. Son itinerarios
   // completos para encaminar trenes, no contratos de plataforma modificables.
-  if(!edge||edge.built===false||edge.cargoOnly)return [];
+  if(!edge||edge.built===false||edge.cargoOnly||edge.connector)return [];
   const taken=s.jobs.some(j=>!j.done&&j.segments?.includes(id));
   if(taken)return [];
   const estimates=[

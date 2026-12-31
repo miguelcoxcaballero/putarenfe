@@ -265,6 +265,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
 }
 export function networkLines(ctx,c,v,data,style,night,quick,hits){
   const focus=data.focus||{},services=data.services||[];
+  const civil=new Set();
   const byTone=new Map(),scale=clamp(Math.pow(c.scale/.68,.21),.8,2.32);
   const emphasis=focus.id||focus.paths?.length||focus.planning;
   if(style.lines!==false){
@@ -276,7 +277,14 @@ export function networkLines(ctx,c,v,data,style,night,quick,hits){
       const track=new Path2D();let show=false;
       for(const seg of service.plan.segments){
         const p=getGeometry(seg.edge);
-        if(addPath(track,c,p,v,quick?3.3:1.04))show=true;
+        if(addPath(track,c,p,v,quick?3.3:1.04)){
+          show=true;
+          if(!quick&&c.scale>3.1&&!emphasis){
+            const r=data.net?.cat?.proposals?.[seg.edge.id]||
+              (seg.edge.custom&&data.s.jobs?.find(j=>j.id===seg.edge.custom)?.route);
+            if(r?.structures)civil.add(r);
+          }
+        }
       }
       if(show){
         group.addPath(track);
@@ -295,6 +303,7 @@ export function networkLines(ctx,c,v,data,style,night,quick,hits){
       line(ctx,path,3.15*scale,color);
       if(night)line(ctx,path,1.46*scale,'#fff5cdcc');
     }
+    for(const route of civil)structures(ctx,c,v,route,scale,false,null,true);
     ctx.restore();
   }
   if(style.jobs!==false){
@@ -310,20 +319,50 @@ export function networkLines(ctx,c,v,data,style,night,quick,hits){
     }
   }
 }
-function structures(ctx,c,v,route,scale,quick){
+function entrance(path,p,q,tunnel,size){
+  const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);
+  if(l<.05)return;
+  const u=dx/l*size,v=dy/l*size;
+  const x=p[0],y=p[1],s=tunnel?1.13:.83,w=tunnel?.64:.42;
+  path.moveTo(x-v*s-u*w,y+u*s-v*w);
+  path.lineTo(x-v*.68,y+u*.68);
+  path.lineTo(x+v*.68,y-u*.68);
+  path.lineTo(x+v*s-u*w,y-u*s-v*w);
+}
+function structures(ctx,c,v,route,scale,quick,hits=null,background=false){
   const groups=[new Path2D(),new Path2D(),new Path2D()];
+  const portals=new Path2D();
   if(!route.cachedStrokes){
-    const strokes=route.structures.map(s=>({path:lineSlice(route,s.from,s.to),type:s.type,km:s.length}));
+    const strokes=route.structures.map((s,i)=>({path:lineSlice(route,s.from,s.to),type:s.type,km:s.length,i}));
     Object.defineProperty(route,'cachedStrokes',{value:strokes,enumerable:false});
   }
   for(const s of route.cachedStrokes){
-    if(s.km*c.scale<.38)continue;
-    addPath(groups[s.type],c,s.path,v,quick?2.4:1.0);
+    const length=s.km*c.scale/c.latitudeScale;
+    if(length<(background?5:.38))continue;
+    if(!quick&&length>9){
+      const shape=new Path2D(),xy=[];
+      if(!addPath(shape,c,s.path,v,.8,false,xy))continue;
+      groups[s.type].addPath(shape);
+      if(hits)hits.push({type:'civil',path:shape,group:true,part:route.structures[s.i],points:s.path});
+      if(length>36&&c.scale>2&&xy.length>1){
+        const size=background?3.15*scale:4*scale;
+        entrance(portals,xy[0],xy[1],s.type===1,size);
+        entrance(portals,xy.at(-1),xy.at(-2),s.type===1,size);
+      }
+    }else addPath(groups[s.type],c,s.path,v,quick?2.4:1.0);
   }
-  for(const i of [1,2]){
+  if(background){
+    line(ctx,groups[1],3.7*scale,'#0e1b31a6');
+    line(ctx,groups[1],1.22*scale,'#e1d1fdde',[3*scale,2.1*scale],'butt');
+    line(ctx,groups[2],.93*scale,'#f8f5d3');
+  }else for(const i of [1,2]){
     line(ctx,groups[i],5.24*scale,black);
     line(ctx,groups[i],3.7*scale,COLORS[i]);
     if(i===1)line(ctx,groups[i],1.3*scale,'#4c3578',[2.7*scale,3.1*scale]);
+  }
+  if(!quick){
+    line(ctx,portals,3.6,'#fff6de');
+    line(ctx,portals,1.9,black);
   }
 }
 export function focusRoutes(ctx,c,v,data,night,quick,hits){
@@ -333,16 +372,16 @@ export function focusRoutes(ctx,c,v,data,night,quick,hits){
   for(const group of [...(f.paths||[])].sort((a,b)=>Number(!!a.main)-Number(!!b.main))){
     const path=geoPath(c,group.paths||[],v,quick?2.6:.8);
     const color=group.color||amber;
+    if(group.action)hits.push({type:group.action,id:group.id,path,group});
     if(group.main){
       line(ctx,path,8.4*k,'#fcf5dcd9');
       line(ctx,path,6.15*k,black);
       line(ctx,path,4*k,color,group.dash);
-      if(group.civil)structures(ctx,c,v,group.civil,k,quick);
+      if(group.civil)structures(ctx,c,v,group.civil,k,quick,hits);
     }else{
       line(ctx,path,4.6*k,'#112434cf');
       line(ctx,path,2.6*k,color,group.dash||[7*k,3*k]);
     }
-    if(group.action)hits.push({type:group.action,id:group.id,path,group});
   }
 }
 export function surveyPins(ctx,c,data,hits,space){

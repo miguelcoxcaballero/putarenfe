@@ -14,7 +14,6 @@ from scipy.sparse.csgraph import dijkstra
 TOOLS=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(TOOLS),str(TOOLS/'planos')]
 from build_timetable import encode_polyline,simplify,hav,length_km
-from catalog import CENTRE_CORRECTIONS
 from vigencias import vigencia
 DIST=TOOLS.parent/'dist'
 cache=Path(sys.argv[1])
@@ -124,8 +123,12 @@ for q in sources:
                   node=h,source=i if i<44 else None,spur=h in yards))
  print(i,name,*point,'d',round(d,2),'carga' if h in yards else 'línea' if h!=-1 else 'sin vía',flush=True)
 targets=[]
-for idx,s in enumerate(json.loads((DIST/'assets/renfe.json').read_bytes())['stations']):
- pt=CENTRE_CORRECTIONS.get(s[0],s[2:])[:2]
+# Las conexiones de andén comparten la misma lista y correcciones que
+# los viajeros. Un traslado de estación no puede dejar un ramal colgando.
+stations=json.loads(gzip.decompress((DIST/'red/atlas/calendario.bin').read_bytes()))['stations']
+corrections=json.loads(gzip.decompress((DIST/'red/atlas/trayectos.bin').read_bytes()))['corrections']
+for idx,s in enumerate(stations):
+ pt=corrections.get(s[0],s[2:])[:2]
  d,h=tree.query(np.array(pt)*scale)
  if d<=.22 and h not in yards:targets.append((int(h),idx))
 # Misma estructura para las rutas de acercamiento a la red jugable y los

@@ -110,6 +110,12 @@ export class RailNet{
       const {b,g,v,e:power}=s.infra.t[e.id];
       register({...e,built:b,g,v,e:power});
     }
+    // Las tres bifurcaciones de la Y se ponen en servicio con los
+    // ramales, sin anticipar en el grafo la fecha de apertura.
+    for(const e of cat.junctions||[]){
+      const arms=cat.base.filter(x=>x.plan===e.plan);
+      register({...e,built:arms.length>0&&arms.every(x=>s.infra.t[x.id]?.b)});
+    }
     for(const edge of cat.links.values()){
       if(edge.opens===undefined)edge.opens=affectedByHistory(edge,cat);
       if(edge.opens&&(s.date<edge.opens||edge.opens==='2023-11-29'))continue;

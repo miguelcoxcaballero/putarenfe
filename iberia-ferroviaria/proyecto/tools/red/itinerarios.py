@@ -13,6 +13,12 @@ TOOLS=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(TOOLS),str(TOOLS/'planos')]
 from build_timetable import encode_polyline,simplify,hav,length_km
 from catalog import CENTRE_CORRECTIONS
+# Las coordenadas GTFS 03412 identifican el edificio de vía convencional
+# (Callosa de Segura), no la parada de AV Callosa de Segura–Cox. Las de
+# 77003 están en el centro del municipio y no en el andén de La Florida.
+# Nodos de parada OSM 11393157285, 11393157286 y 1734683183.
+CENTRE_CORRECTIONS={**CENTRE_CORRECTIONS,
+ '03412':[-.87516305,38.13707155],'77003':[2.194264,41.5217381]}
 DEST=TOOLS.parent/'dist/red/atlas'
 CACHE=Path(sys.argv[1])/'red'
 source=(DEST/'calendario.bin').read_bytes()
@@ -29,10 +35,29 @@ for day in [gt['templates']]:
   for i in range(0,len(calls)-4,4):
    a,b=sorted([calls[i],calls[i+4]])
    if a!=b:pairs[(kind,a)].add(b)
-ways={}
-for f in sorted(CACHE.glob('*.ndjson')):
+outside='--exterior' in sys.argv
+domestic=sorted(CACHE.glob('*.ndjson'))
+files=domestic[:]
+foreign_dir=CACHE.parent/'exterior'
+if outside:
+ previous=json.loads(gzip.decompress((DEST/'trayectos.bin').read_bytes()))
+ assert previous['sha256']==hashlib.sha256(source).hexdigest()
+ foreign_files=sorted(foreign_dir.glob('*-trenes.txt'))
+ if not foreign_files:raise FileNotFoundError('Preparar los extractos con fronterizas.py')
+ files+=foreign_files
+ pairs.clear()
+ # Eliminar sólo el resultado de una pasada anterior por el extranjero.
+ # Así un segundo pase produce las mismas vías y el mismo fichero.
+ previous['links']=[r for r in previous['links'] if r[:3] not in previous.get('foreignPairs',[])]
+ for k,a,b,*reason in previous['missing']:pairs[(k,a)].add(b)
+ for a,b,k in previous.get('foreignPairs',[]):pairs[(k,a)].add(b)
+ways={}; foreign=set()
+for f in files:
  for line in f.open():
   row=json.loads(line)
+  if f.parent==foreign_dir:
+   if row[0] in ways:continue
+   foreign.add(row[0])
   ways[row[0]]=row[1:]
 def write(name,data):
  raw=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
@@ -40,7 +65,7 @@ def write(name,data):
  (DEST/(name+'.bin')).write_bytes(enc)
  print(name,len(raw),len(enc),flush=True)
 # Encode the physical lines once for background layers and inspection.
-lines=[]
+lines=[];by_way={};arc_way={};include=set()
 points,ids,edges=[],{},{}
 def node(p):
  key=tuple(p)
@@ -51,14 +76,17 @@ def node(p):
 for wid,(g,e,speed,main,ty,coords) in ways.items():
  ix=[node(p) for p in coords]
  line=[points[i]for i in ix]
- if len(line)>1:lines.append([g,e,speed,ty,encode_polyline(simplify(line,.000011))])
+ if len(line)>1:
+  saved=[g,e,speed,ty,encode_polyline(simplify(line,.000011))]
+  if wid in foreign:by_way[wid]=saved
+  else:lines.append(saved)
  for a,b in zip(ix,ix[1:]):
   if a==b:continue
   d=hav(*points[a],*points[b])
   if d<=0:continue
   edges[(a,b)]=edges[(b,a)]=(d,g,e,speed,main,ty)
+  if wid in foreign:arc_way[(a,b)]=arc_way[(b,a)]=wid
 print('nodes / arcs / station pairs',len(points),len(edges),sum(map(len,pairs.values())),flush=True)
-write('vias',lines)
 # Find candidate rail nodes near platforms. Also reconnect short extraction
 # seams between ways and opposite tracks. Connected rails retain their gauge.
 sc=np.array([85,111.2])
@@ -111,6 +139,7 @@ for kind in [0,1,2]:
    gs=collections.Counter();volts=collections.Counter();vel=collections.Counter();tunnel=0;deck=0
    for left,right in zip(path,path[1:]):
     d,g0,e0,v0,m0,t=edges[(left,right)]
+    if (left,right) in arc_way:include.add(arc_way[(left,right)])
     gs[g0]+=d;volts[e0]+=d;vel[v0]+=d
     if t==1:tunnel+=d
     if t==2:deck+=d
@@ -123,5 +152,14 @@ for kind in [0,1,2]:
  print(kind,'matched',len(out),'pending',len(missing),flush=True)
 corrections={s[0]:s[2:] for s in stations if s[0] in CENTRE_CORRECTIONS}
 result={'schema':1,'sha256':hashlib.sha256(source).hexdigest(),'corrections':corrections,'links':out,'missing':missing}
-write('trayectos',result)
+if outside:
+ lines.extend(by_way[k] for k in sorted(include))
+ result['links']=previous['links']+out
+ result['foreignPairs']=[r[:3] for r in out]
+ result['foreign']=[json.loads((foreign_dir/(f.name.split('-trenes')[0]+'.json')).read_text()) for f in foreign_files]
+ for a,b,_,_,km,*rest in out:print(stations[a][1],stations[b][1],km,rest)
+ print('Nuevas vías de Portugal y Francia',len(include))
+if '--prueba' not in sys.argv:
+ write('vias',lines)
+ write('trayectos',result)
 (CACHE/'sin-enlace.json').write_text(json.dumps([[mode,a,b,stations[a][1],stations[b][1],*reason] for mode,a,b,*reason in missing],ensure_ascii=False,indent=1))

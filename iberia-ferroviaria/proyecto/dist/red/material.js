@@ -62,7 +62,11 @@ export const MODELS=types.map(([id,name,family,gauge,power,speed,seats,price,v,y
   const energy=power==='diesel'?1.44:power==='hybrid'?1.23:.86;
   const old=year<1998;
   const lead=MODEL[id]?.lead||Math.ceil(price**.5*1.95);
-  const length=({s253:255.78,s333:259.21,r465:98.05,s450:159.4,s112:200,s130:184,s730:186,s120:107,r599:76,r592:70,s594:48,s3600:35,s2700:35,s2400:51.246,s449:98,s446:76,s440:80,s114:107,s104:107,s452:100})[id]||200;
+  // Longitud de la composición completa también usada en el visor 3D.
+  const length=({av2030:200,r465:98.05,r592:70.214,r599:75.93,s100:200.15,s103:200.32,s104:107.1,
+    s106f:201.8,s106v:201.8,s106avlo:201.8,s112:200.244,s114:107.9,s120:106.96,s130:180,
+    s2400:51.246,s253:255.78,s2700:35,s333:259.21,s334:190.46,s3600:34.8,s440:80.164,
+    s446:75.993,s449:98.06,s450:159.4,s452:100,s594:47.348,s730:186})[id]||200;
   const capacity=metropolitan[id]??seats;
   const freight=family==='freight';
   return {id,name,family,gauge,power,speed,seats,capacity,freight,teu:freight?36:0,standing:capacity-seats,price,voltages,year,description,photo,local,energy,old,lead,length};

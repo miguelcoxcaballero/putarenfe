@@ -1,6 +1,7 @@
-import {file,clamp,coordinates,distance,lengths,pointAt,regionFor,project} from './geo.js';
+import {file,clamp,coordinates,distance,lengths,pointAt,regionFor,project,mix,indexAt} from './geo.js';
 import {planPoints,lineSlice} from './red.js';
 import {ALTERNATIVES,COLORS,TYPES,standard} from './alineacion.js';
+import {approachAxes} from './accesos.js';
 import {budget} from './obras.js';
 import {finder} from './paradas.js';
 import {gaugeName,gaugeSize,powerName} from './material.js';
@@ -20,9 +21,11 @@ function stopCount(w,route){
 export function dispose(g){clearTimeout(g.workTimer);g.solver?.terminate();g.solver=null;g.work=null}
 const recalc=(g,fit=false,precision=false,delay=35)=>{
   const w=g.work;if(!w)return;
+  g.atlas.marker=null;
   clearTimeout(g.workTimer);g.solver?.postMessage({type:'cancel'});
   w.order=(g.orderId=(g.orderId||0)+1);
-  w.routes=[];w.candidate=null;w.message='';w.precision=precision;w.progress=0;
+  if(!precision){w.routes=[];w.candidate=null}
+  w.message='';w.precision=precision;w.progress=0;
   if(w.nodes.length<2){w.stage='start';return}
   w.stage='loading';
   if(fit)focus(g);
@@ -39,6 +42,7 @@ const recalc=(g,fit=false,precision=false,delay=35)=>{
     const ground=g.atlas.surface.sheet?.ground;
     const preview=ground?.region===region?ground.info():null;
     const opts=standard(w);
+    opts.axes=approachAxes(g.sim.net,w.nodes,w.gauge);
     g.solver.postMessage({id:w.order,points:coordinatesList,region,options:opts,preview,online:g.pref.online,precision,selected:w.chosen});
   },delay);
 };
@@ -46,6 +50,7 @@ function received(g,data){
   const w=g.work;
   if(!w||w.order!==data.id)return;
   const stage=data.stage;
+  if(data.warning)notice(data.warning,'warn');
   if(stage==='error'){
     w.message=data.message||'No se puede calcular esta combinación.';
   }
@@ -66,6 +71,7 @@ function received(g,data){
 }
 function focus(g){
   const w=g.work,r=routeOf(w);
+  g.atlas.marker=null;
   const pts=w.routes?.length?w.routes.flatMap(o=>o.pts):r?r.pts:w.nodes.map(coordinates);
   if(!pts.length)return g.atlas.home();
   g.atlas.fit(pts,{maxScale:106,padding:g.mobile?27:74,pitch:.6});
@@ -90,6 +96,7 @@ function focusData(g,w){
 const source=r=>{
   if(!r)return '';
   const s=r.survey||{};
+  if(s.level==='native')return 'IGN · LiDAR 2 m · '+num(s.coverage,1)+' %';
   if(s.level==='mdt05')return 'IGN · perfil 5 m · '+num(s.coverage)+' %';
   if(s.level==='mdt02')return 'IGN MDT02 · '+num(s.coverage||0)+' % del eje';
   return 'Atlas · malla de '+num(s.step||230)+' m';
@@ -98,7 +105,7 @@ function statusLine(g,w){
   if(w.nodes.length<2)return '';
   const r=routeOf(w),ready=w.stage==='done',error=w.stage==='error';
   const stage=({loading:'Leyendo el relieve…',coarse:'Primer cálculo del trazado…',sketch:'Comparando corredores…',atlas:'Afinando con datos del IGN…',tiles:'Terreno IGN · '+w.progress,
-    detail:'Obteniendo el perfil de 5 m…',profile:'Perfil IGN · '+w.progress,done:source(r),error:'No se pudo calcular'})[w.stage];
+    detail:'Perfil IGN a '+(w.precision===2?'2':'5')+' m…',profile:(w.precision===2?'LiDAR 2 m':'Perfil 5 m')+' · '+w.progress,done:source(r),error:'No se pudo calcular'})[w.stage];
   return `<span class="survey ${ready?'ready':error?'problem':'busy'}">${icon(ready?r?.survey.offline?'wifi-off':'circle-check':error?'triangle-alert':'loader-circle',15)}${esc(stage)}</span>
     ${r&&ready?ib('source-info','Detalle y resolución de los datos','info','','small'):''}`;
 }
@@ -126,9 +133,6 @@ function routeCards(g,w){
     }).join('')}
   </div>`;
 }
-const centerAlong=(r,frac)=>{
-  const cum=lengths(r.pts);return pointAt(r.pts,cum,frac*cum.at(-1));
-};
 export function profile(r,details=true){
   if(!r?.profile?.length)return '';
   const points=r.profile,w=328,h=100,x=k=>7+(k/r.km)*(w-14);
@@ -140,7 +144,7 @@ export function profile(r,details=true){
     const [k,,z,t]=points[i],p=points[i-1];
     if(rails[t]!==undefined)rails[t]+='M'+x(p[0]).toFixed(1)+' '+y(p[2]).toFixed(1)+'L'+x(k).toFixed(1)+' '+y(z).toFixed(1);
   }
-  return `<figure class="elevation"><svg class="profile-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Perfil de ${num(r.km)} kilómetros. Cotas entre ${num(low)} y ${num(high)} metros">
+  return `<figure class="elevation"><svg class="profile-svg" viewBox="0 0 ${w} ${h}" ${details?`role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${r.km}" aria-valuenow="0"`:'role="img"'} aria-label="Perfil de ${num(r.km)} kilómetros. Cotas entre ${num(low)} y ${num(high)} metros">
       ${[0,.25,.5,.75,1].map(f=>`<path d="M${x(f*r.km)} 12 V${h-10}" stroke="#cbd9d2" stroke-width=".7"/>`).join('')}
       <path d="${path(1)}L${w-7} ${h-12} L7 ${h-12}Z" fill="#c6d5bd" stroke="#68866e" stroke-width=".7" stroke-linejoin="round"/>
       <path d="${path(2)}" fill="none" stroke="#223743" stroke-linejoin="round" stroke-width="2.9"/>
@@ -150,12 +154,12 @@ export function profile(r,details=true){
       <path id="profile-cursor" d="M0 6V${h-10}" stroke="#081e29" stroke-width="1.3" opacity="0"/>
     </svg>
     <figcaption class="legend-path">${['Superficie','Túnel','Viaducto'].map((t,i)=>`<span><i style="background:${COLORS[i]}"></i>${t} <b>${num([r.surface,r.tunnels,r.bridges][i],1)} km</b></span>`).join('')}</figcaption>
-    ${details?'<output id="profile-report">Mueve el puntero por el perfil para localizar cada tramo.</output>':''}
+    ${details?'<output id="profile-report">Toca el perfil para ir al mapa. Usa las flechas para recorrer la vía.</output>':''}
     </figure>`;
 }
 const engineering=r=>`<div>${pair('Radio en planta',r.minRadius?num(r.minRadius)+' m':'Sin curva medible')}\n${pair('Pendiente máxima',num(r.maxGrade,1)+' ‰')}
   ${pair('Pendiente límite',num(r.grade)+' ‰')}\n${pair('Cota del terreno',num(r.min)+' – '+num(r.max)+' m')}
-  ${pair('Paso urbano',distanceLabel(r.urban))}\n${pair('Cobertura máxima de túnel',num(r.depth)+' m')}\n${pair('Viaducto más alto',num(r.height)+' m')}</div>`;
+  ${pair('Superficie urbana',distanceLabel(r.urban))}${r.urbanBore?pair('Túnel urbano',distanceLabel(r.urbanBore)):''}\n${pair('Cobertura máxima de túnel',num(r.depth)+' m')}\n${pair('Viaducto más alto',num(r.height)+' m')}</div>`;
 function structures(r){
   const list=r.structures.slice().sort((a,b)=>b.length-a.length);
   return list.length?`<div>${sub('Estructuras · '+list.length)}
@@ -194,9 +198,10 @@ function sourceInfo(g){
     <b>${source(r)}</b>
     <p>La red se calcula con el modelo de elevación del atlas. Si hay conexión, se solicitan teselas del MDT02 del IGN, derivado del vuelo LiDAR del PNOA, a lo largo del corredor.</p>
     ${s.level==='mdt02'?`<div>${pair('Teselas disponibles',num(s.patches))}${pair('Paso más fino',num(s.finest)+' m')}\n${pair('Cobertura del eje',num(s.coverage)+' %')}</div>`:''}
-    ${s.level==='mdt05'?pair('Muestras en el perfil',num(s.count)):''}
+    ${['native','mdt05'].includes(s.level)?pair('Muestras en el perfil',num(s.count)):''}
+    ${s.level==='native'?`<div>${pair('Recortes de MDT02',num(s.patches))}${pair('Muestras sin dato fino',num(s.missing))}</div>`:''}
     ${!g.pref.online||s.offline?blurb('No se pudo completar el detalle en línea. Las zonas sin datos finos usan la malla local del atlas.','wifi-off','warn'):''}
-    ${blurb('En corredores largos, la resolución varía con la extensión. Se refuerzan las zonas de túneles y viaductos con ventanas de 2 m. El estudio detallado también pide un perfil cada 5 m.','mountain')}
+    ${blurb('En corredores largos, la resolución varía con la extensión. Se refuerzan las zonas de túneles y viaductos con ventanas de 2 m. Puedes pedir el perfil MDT05 a 5 m o recorrer el eje entero con recortes del MDT02 a 2 m. Si faltan muestras, se usa el mejor relieve disponible en cada punto.','mountain')}
     <p class="smallprint">Son cálculos de simulación. El diseño no sustituye un proyecto de ingeniería ni un estudio geotécnico.</p></div>`);
 }
 function build(g,p){
@@ -232,7 +237,18 @@ function build(g,p){
       body.push(`<div>${sub(summaryName(r)+' · '+distanceLabel(r.km))}${profile(r)}</div>`);
       body.push(engineering(r));
       body.push(...r.warnings.map(x=>blurb(x,'triangle-alert','warn')));
-      if(g.pref.online)body.push(btn('refine','Recalcular perfil a 5 m','mountain','','wide',disabled(w.stage!=='done')));
+      if(g.pref.online){
+        const plan=r.survey.native;
+        if(w.precision&&['loading','detail','profile'].includes(w.stage)){
+          body.push(btn('stop-refine','Cancelar estudio','x','','wide'));
+        }else body.push(`<div class="stack tight">
+          ${sub('Estudiar el eje elegido')}
+          <div class="actions even">${btn('refine','Perfil a 5 m','mountain','','',disabled(w.stage!=='done'||r.survey.level==='mdt05'))}
+            ${btn('native','LiDAR a 2 m','scan','','soft',disabled(w.stage!=='done'||r.survey.level==='native'&&r.survey.coverage===100))}</div>
+          ${plan?`<small class="smallprint">El perfil LiDAR de 2 m consultará ${num(plan.tiles)} teselas del IGN, unos ${num(plan.bytes/1000000,1)} MB antes de usar la caché.</small>`:''}
+          ${r.survey.level==='native'?`<small>${num(r.survey.count)} cotas a 2 m · cobertura del ${num(r.survey.coverage,1)} %</small>`:''}
+        </div>`);
+      }
       body.push(newStops(g,w,r),structures(r));
     }else{
       body.push(field('Nombre del proyecto',`<input type="text" data-work-name id="work-name" maxlength="72" value="${esc(w.name)}" placeholder="${esc(name(w))}">`));
@@ -261,15 +277,34 @@ export function bindProfile(g,r){
   if(!svg||!r)return;
   const target=$('#profile-cursor'),report=$('#profile-report');
   const at=e=>clamp(((e.clientX-svg.getBoundingClientRect().left)/svg.getBoundingClientRect().width*328-7)/314,0,1);
-  svg.addEventListener('pointermove',e=>{
-    const v=at(e),km=r.km*v;
-    const row=r.profile.find(c=>c[0]>=km)||r.profile.at(-1);
-    target.setAttribute('transform','translate('+(7+314*v)+' 0)');target.setAttribute('opacity','1');
-    setText(report,'PK '+num(km,2)+' · Suelo '+num(row[1])+' m · Vía '+num(row[2])+' m · '+TYPES[row[3]]);
-    g.atlas.crosshair=centerAlong(r,v);g.atlas.trainFrame();
+  const cum=lengths(r.pts),indices=r.profile.map(p=>p[0]);
+  const locate=v=>pointAt(r.pts,cum,v*cum.at(-1));
+  let pos=0,keyboard=false;
+  const show=v=>{
+    pos=clamp(v,0,1);
+    const km=r.km*pos,i=indexAt(indices,km),left=r.profile[i],right=r.profile[i+1];
+    const t=clamp((km-left[0])/(right[0]-left[0]||1),0,1);
+    const reportAt=k=>num(mix(left[k],right[k],t));
+    const message='PK '+num(km,2)+' · Suelo '+reportAt(1)+' m · Vía '+reportAt(2)+' m · '+TYPES[right[3]];
+    target.setAttribute('transform','translate('+(7+314*pos)+' 0)');target.setAttribute('opacity','1');
+    svg.setAttribute('aria-valuenow',String(+km.toFixed(3)));
+    svg.setAttribute('aria-valuetext',message);
+    setText(report,message);
+    g.atlas.crosshair=locate(pos);g.atlas.trainFrame();
+  };
+  const clear=()=>{target.setAttribute('opacity','0');g.atlas.crosshair=null;g.atlas.trainFrame()};
+  svg.addEventListener('pointermove',e=>{keyboard=false;show(at(e))});
+  svg.addEventListener('pointerleave',()=>{if(!keyboard)clear()});
+  svg.addEventListener('focus',()=>show(pos));
+  svg.addEventListener('blur',()=>{keyboard=false;clear()});
+  const zoom=()=>g.atlas.center(locate(pos),Math.max(14,g.atlas.cam.scale));
+  svg.addEventListener('click',e=>{if(e.detail)show(at(e));zoom()});
+  svg.addEventListener('keydown',e=>{
+    const d=Math.min(.01,.1/r.km),keys={ArrowLeft:pos-d,ArrowRight:pos+d,ArrowUp:pos+d,ArrowDown:pos-d,Home:0,End:1,PageUp:pos+.1,PageDown:pos-.1};
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();zoom();return}
+    if(!Object.hasOwn(keys,e.key))return;
+    e.preventDefault();e.stopPropagation();keyboard=true;show(keys[e.key]);
   });
-  svg.addEventListener('pointerleave',()=>{target.setAttribute('opacity','0');g.atlas.crosshair=null;g.atlas.trainFrame()});
-  svg.addEventListener('click',e=>g.atlas.center(centerAlong(r,at(e)),Math.max(14,g.atlas.cam.scale)));
 }
 function nodeFor(g,id){
   const n=g.cat.node(id,g.s);
@@ -358,7 +393,9 @@ export function input(g,el,value,finished){
 function choose(g,index){
   const w=g.work;
   if(!w.routes[+index])return;
-  if(+index!==w.chosen){w.stops=[];w.chosen=+index;w.manual=true}
+  if(+index!==w.chosen){
+    if(w.precision&&w.stage!=='done')actions['stop-refine'](g);
+    g.atlas.marker=null;w.stops=[];w.chosen=+index;w.manual=true}
   g.render();
 }
 function toggleStation(g,id){
@@ -405,11 +442,17 @@ export const actions={
   'work-reverse':g=>{g.work.nodes.reverse();recalc(g);g.render()},
   'n-tracks':(g,id)=>{g.work.tracks=+id;recalc(g);g.render()},
   'station-work':(g,id)=>toggleStation(g,id),
-  'refine':g=>{recalc(g,false,true);g.render()},
+  'refine':g=>{recalc(g,false,1);g.render()},
+  'native':g=>{recalc(g,false,2);g.render()},
+  'stop-refine':g=>{
+    clearTimeout(g.workTimer);g.solver?.postMessage({type:'cancel'});
+    const w=g.work;w.order=g.orderId=1+(g.orderId||0);
+    w.stage='done';w.precision=false;w.progress=0;g.render();
+  },
   'alt':(g,id)=>choose(g,id),
   'structure':(g,id)=>{
     const r=g.page.kind==='build'?routeOf(g.work):g.s.jobs.find(j=>j.id===g.page.id)?.route;
-    const bridge=r?.structures[Number(id)];if(bridge)g.atlas.fit(lineSlice(r,bridge.from,bridge.to),{maxScale:130,pitch:.93});
+    const bridge=r?.structures[Number(id)];if(bridge)g.showWork(lineSlice(r,bridge.from,bridge.to),bridge);
   },
   'contract-track':authorize
 };
