@@ -79,3 +79,16 @@ test('La combinación incluye dos transbordos reales para ir de Gijón a Málaga
   const fastest=sortOptions(two,'duration');
   assert.equal(fastest[0].minutes,Math.min(...two.map(r=>r.minutes)));
 });
+test('Un tren que se vende con varios productos circula una sola vez y conserva sus paradas',()=>{
+  const {rows}=cat.day(day),seen=new Map();
+  let twice=0;
+  for(const r of rows)if(!r.section&&!r.bus&&!r.rival)for(let i=0;i<r.calls.length-4;i+=4){
+    const c=r.calls,k=[c[i],c[i+4],c[i+2],c[i+5]].join(),o=seen.get(k);
+    if(o&&(o.number===r.number||o.number.slice(-3)===r.number.slice(-3)))twice++;
+    seen.set(k,r);
+    assert.ok(c[i+2]<=c[i+5],'Paradas en orden');
+  }
+  assert.ok(twice<6,'Repetidos: '+twice);
+  // Málaga y Sevilla a Barcelona se acoplan en Córdoba: siguen siendo dos.
+  for(const n of ['03991','03941'])assert.ok(rows.some(r=>r.number===n&&!r.section));
+});

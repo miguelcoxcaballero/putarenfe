@@ -95,27 +95,44 @@ function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src,general
   const v=clamp(speed||(g==='std'?225:g==='met'?70:120),35,320);
   return {id:simpleId(a,b,k),a:catalog.byIndex[a].id,b:catalog.byIndex[b].id,k,km,g,e,v,tunnel,bridge,gap,geom,reverse:src==='OSM-R',source:src||'OSM',generalized:generalized||0,gtfs:true};
 }
-// El operador publica algunos trenes también por tramos, con el mismo número.
-// El tramo se aparta si todas sus paradas y horas están en otro más largo,
-// que se queda con los permisos de subida y bajada de los dos.
-function markSections(rows){
-  const groups=new Map();
-  for(const row of rows)if(!row.local){
-    const k=row.number+'/'+row.product;
-    groups.has(k)?groups.get(k).push(row):groups.set(k,[row]);
-  }
-  for(const list of groups.values()){
-    if(list.length<2)continue;
-    list.sort((a,b)=>b.calls.length-a.calls.length||a.i-b.i);
-    for(let n=1;n<list.length;n++)list[n].section=list.slice(0,n).some(o=>!o.section&&absorb(o,list[n].calls));
+// Un mismo tren sale varias veces en los horarios oficiales: por tramos, como
+// Media Distancia y como Cercanías, o como Intercity y como Regional a mitad de
+// camino, a veces con algún minuto de diferencia. Dos trenes no pueden coincidir
+// al minuto en casi todas sus paradas. Se queda el más largo, con las paradas y
+// los permisos de subida y bajada de los dos.
+function markSections(rows,cat){
+  const list=rows.filter(r=>!r.bus&&!r.rival),at=new Map();
+  list.sort((a,b)=>b.arr-b.dep-(a.arr-a.dep)||b.calls.length-a.calls.length||!!a.local-!!b.local||a.i-b.i);
+  for(const row of list){
+    const c=row.calls,hits=new Map();
+    for(let i=0;i<c.length-4;i+=4)for(const o of at.get(c[i]*4096+c[i+2])||[])hits.set(o,(hits.get(o)||0)+1);
+    for(const o of [...hits.keys()].sort((a,b)=>hits.get(b)-hits.get(a)||a.i-b.i))
+      if(row.section=absorb(o,row,cat))break;
+    if(!row.section)for(let i=0;i<c.length-4;i+=4){const k=c[i]*4096+c[i+2];at.has(k)?at.get(k).push(row):at.set(k,[row])}
   }
 }
-function absorb(train,part){
-  const calls=train.calls.slice(),last=part.length-4;
-  for(let i=0,j=-4;i<part.length;i+=4){
-    do j+=4;while(j<calls.length&&calls[j]!==part[i]);
-    if(j>=calls.length||calls[j+1]!==part[i+1]&&calls[j+2]!==part[i+2])return false;
-    calls[j+3]&=part[i+3]|(i?0:2)|(i<last?0:1);
+function absorb(train,row,cat){
+  const calls=train.calls.slice(),part=row.calls,last=part.length-4,extra=[];
+  // 00190 y 37090, o 13009 y 35009: el producto cambia el número, no el final.
+  const same=train.number===row.number||train.number.slice(-3)===row.number.slice(-3);
+  let hits=0,ends=0;
+  for(let i=0,j=-4;i<=last;i+=4){
+    let q=j+4;while(q<calls.length&&calls[q]!==part[i])q+=4;
+    if(q>=calls.length){extra.push(i);continue}
+    j=q;
+    if(i&&calls[q+1]===part[i+1]||i<last&&calls[q+2]===part[i+2]){hits++;if(!i||i===last)ends++}
+    calls[q+3]&=part[i+3]|(i?0:2)|(i<last?0:1);
+  }
+  const share=hits/(last/4+1);
+  if(hits<2||!(share>=(same?.34:ends===2?.6:.8)))return false;
+  for(const i of extra){
+    // Una cabecera que el otro no pisa es otra rama: dos trenes que se acoplan.
+    const branch=(!i||i===last)&&train.number!==row.number&&!(row.local&&!train.local);
+    let q=0;while(q<calls.length&&calls[q+2]<=part[i+1])q+=4;
+    if(!q||q>=calls.length||calls[q+1]<part[i+2]){if(branch)return false;continue}
+    const a=calls[q-4],x=part[i],b=calls[q],k=train.kind,one=cat.segment(a,x,k),two=cat.segment(x,b,k),all=cat.segment(a,b,k);
+    if(one&&two&&all&&one.km+two.km<all.km*1.1+1)calls.splice(q,0,x,part[i+1],part[i+2],part[i+3]|(i?0:2)|(i<last?0:1));
+    else if(branch)return false;
   }
   train.calls=calls;return true;
 }
@@ -343,7 +360,7 @@ export class Catalogue {
     });
     // La competencia comparte tablón en la semana de referencia.
     for(const r of this.rivals?.activos(this.feed.dates[day])||[])rows.push({...r,i:rows.length,day});
-    markSections(rows);
+    markSections(rows,this);
     for(const {i,calls,section} of rows)if(!section)for(let j=0;j<calls.length;j+=4)byStop[calls[j]].push([i,j]);
     for(const stop of byStop)stop.sort(([a,i],[b,j])=>rows[a].calls[i+2]-rows[b].calls[j+2]);
     result={byStop,rows,date:this.feed.dates[day]};

@@ -302,6 +302,7 @@ export function updateVisit(g){
   const minute=visitTime(g,g.s.minute);
   v.api.update({date:g.s.date,minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,minute,g.s.seed),...board(g.cat,g.sim,v.station,g.s.date,minute,g.preview?'real':'auto')});
 }
+export const near=(g,plan)=>warm(plan?.id);
 export async function visit(g,id,mode='home',train=null){
   if(!g.ready||g.viewer)return;
   const n=g.cat.node(id,g.s),plan=train?null:g.cat.plan(n?.id||id,g.s);
@@ -320,7 +321,7 @@ export async function visit(g,id,mode='home',train=null){
   g.closeViewer=close;
   const act=(action,key)=>{close();return g.run(()=>g.do(action,key))};
   g.stopFollow();g.closeFloat();if(g.modalName)g.dismiss();
-  mount.className='visitor';mount.setAttribute('role','dialog');
+  mount.className='visitor'+(train?'':' over');mount.setAttribute('role','dialog');
   mount.setAttribute('aria-label',train?'Visita al tren':plan.name);
   g.root.inert=true;document.body.append(mount);
   // El mapa sigue debajo hasta que hay estación que enseñar.
@@ -356,7 +357,7 @@ export async function visit(g,id,mode='home',train=null){
       if(view===g.viewer)await view.api?.ready;
       if(view===g.viewer){
         mount.classList.remove('arriving');stage.done();
-        setTimeout(()=>{if(view===g.viewer)g.atlas.setHidden(true)},900);
+        setTimeout(()=>{if(view===g.viewer){g.atlas.setHidden(true);mount.classList.remove('over')}},900);
       }
     }
     if(view!==g.viewer)view.api?.dispose();else g.audio?.station?.(view);

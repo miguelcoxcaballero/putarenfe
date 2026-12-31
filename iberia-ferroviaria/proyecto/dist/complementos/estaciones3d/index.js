@@ -60,6 +60,17 @@ export async function cargarEstacion3d({layout=null,look=null,date=null,minute=7
   }
 }
 
+// Deja en la caché del navegador lo que pesa de una estación antes de abrirla.
+export async function precarga(codigo){
+  const cual=await hayEstacion3d({id:codigo});
+  if(!cual)return;
+  const dir=new URL(cual+'/',aqui),v=versiones.get(cual),ruta=f=>{const u=new URL(f,dir);if(v)u.searchParams.set('v',v);return u.href};
+  const pide=f=>fetch(ruta(f)).then(r=>r.arrayBuffer());
+  materialesComunes().catch(()=>{});
+  const [ficha]=await Promise.all([json(ruta('ficha.json')),pide('geo.bin')]);
+  await Promise.all([...new Set(JSON.stringify(ficha?.luz||{}).match(/[\w./-]+\.(?:webp|bin|png|jpg)/g)||[])].filter(f=>!/reflej/.test(f)).slice(0,8).map(pide));
+}
+
 class Estacion3d{
   constructor(o){
     const {ficha,...resto}=o;Object.assign(this,resto);this.hoja=ficha||{};

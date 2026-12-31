@@ -468,7 +468,9 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
           if(dirty||again)schedule();else settleFrame();
         });
       }else{
-        if(frameNumber===1)handlers.ready?.(info());
+        // El primer cuadro no está en pantalla hasta que la gráfica compila sus
+        // materiales: hasta entonces quien llama debe dejar puesto lo que había.
+        if(frameNumber===1)waitForDrawing(gpu,aborter.signal).then(()=>{if(!disposed)handlers.ready?.(info())});
         // Sin postproceso la nitidez cede un poco antes que la fluidez.
         if(frameNumber>15&&!pipeline){
           pulse+=(dt*1000-pulse)*.06;
@@ -634,7 +636,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(pendingFocus)focus('home',{},true);
     if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
     handlers.progress?.('Ajustando la luz',.79);
-    await maxWait(Promise.allSettled([...look.pending,lights]),2400);
+    await maxWait(Promise.allSettled([...look.pending,lights]),options.embedded?420:2400);
     if(pendingFocus&&!focus(firstView,{},true)&&studio){
       // On a slow connection the lightweight train can become interactive
       // before its detailed carriage is ready. Respect a camera the user

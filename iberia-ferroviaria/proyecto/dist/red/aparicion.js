@@ -7,15 +7,15 @@ const plans=new Map();
 const read=id=>{if(!plans.has(id))plans.set(id,fetch(file('estaciones/planos/'+id+'.json')).then(r=>r.ok?r.json():null).catch(()=>null));return plans.get(id)};
 const r1=v=>Math.round(v*10)/10;
 const box=(q,extra='')=>`<rect x="${r1(-q.w/2)}" y="${r1(-q.d/2)}" width="${r1(q.w)}" height="${r1(q.d)}" transform="translate(${r1(q.x)} ${r1(q.z)}) rotate(${-(q.angle||0)})"${extra}/>`;
-// Trae el visor y el edificio antes de que hagan falta.
-let warmed=null;
+// Trae el visor y el edificio antes de que hagan falta: basta con acercarse.
+const warmed=new Set();
+let pack=null;
+export const engine=()=>pack||=Promise.all(['complementos/estaciones3d','estaciones','complementos/objetos','complementos/imagen','complementos/personas','complementos/acabados',
+  'complementos/trenes','complementos/ciudad','complementos/estaciones','complementos/jardin'].map(f=>import(file(f+'/index.js'))).concat(import(file('estaciones/renderer.js')))).catch(()=>{pack=null});
 export function warm(id){
-  if(!id||warmed===id||navigator.connection?.saveData)return;warmed=id;
-  const go=()=>{
-    read(id);import(file('estaciones/index.js')).catch(()=>{});import(file('estaciones/renderer.js')).catch(()=>{});
-    fetch(file('complementos/estaciones3d/modelos/'+id+'/ficha.json')).then(r=>{if(r.ok)fetch(file('complementos/estaciones3d/modelos/'+id+'/geo.bin'),{priority:'low'}).then(x=>x.arrayBuffer()).catch(()=>{})}).catch(()=>{});
-  };
-  (window.requestIdleCallback||setTimeout)(go,{timeout:1500});
+  if(!id||warmed.has(id)||navigator.connection?.saveData)return;warmed.add(id);
+  const go=()=>{read(id);engine().then(m=>m?.[0].precarga(id)).catch(()=>warmed.delete(id))};
+  (window.requestIdleCallback||setTimeout)(go,{timeout:500});
 }
 export function rise(mount,plan){
   const root=document.createElement('div');root.className='rise';

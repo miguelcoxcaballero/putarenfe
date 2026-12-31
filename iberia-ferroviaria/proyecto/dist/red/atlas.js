@@ -287,7 +287,16 @@ export class Atlas{
     }
     return best;
   }
+  // Avisa de la estación a la que se está acercando la vista para ir trayéndola.
+  hint(px,py){
+    const c=this.cam;
+    if(c.scale<58||!this.style.auto3d||this.data.focus?.planning)return;
+    let best=null,dist=Math.max(130,Math.min(c.w,c.h)*.45);
+    for(const p of this.cat.plans){const d=pxDist(c.screen([p.lon,p.lat]),[px,py]);if(d<dist){best=p;dist=d}}
+    if(best&&best!==this.hinted){this.hinted=best;this.events.near?.(best)}
+  }
   tryEnter(px,py){
+    this.hint(px,py);
     clearTimeout(this.enterDelay);
     const candidate=this.canEnter(px,py);
     if(!candidate)return;
