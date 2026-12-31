@@ -3,34 +3,36 @@ import {addDays} from './catalogo.js';
 import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue,dividendDue,DIVIDEND} from './partida.js';
 import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName,newBrand,brandImage} from './material.js';
 import {visit} from './paradas.js';
+import {brandLogo} from '../brands.js';
 import {$,icon,esc,ib,btn,row,tabs,sub,blurb,field,options,clock,date,money,cash,signed,pct,num,notice,metric,ratio,pair,empty,disabled,labelMonth,distanceLabel,euro,initial,signClass,toggle,saveFile,csv} from './ui.js';
 
 const count=n=>num(n)+(n===1?' unidad':' unidades');
 const families=day=>[['','Todas las familias'],...Object.keys(FAMILIES).map(k=>[k,productName({family:k},day)])];
 const trainRows=(g,p,list)=>list.map(m=>{
-  const f=g.s.fleet[m.id],eligible=g.s.unlimited||m.year<=g.sim.year;
+  const f=g.s.fleet[m.id];
   return `<button data-do="model" data-id="${m.id}" class="stock-row item">
     ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name)}<span><b>${esc(m.name)}</b>
     <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small>
-    <strong>${p.tab==='market'?(eligible?money(m.price)+' · '+labelMonth(m.lead):'A partir de '+m.year):count(f.qty)+' · '+num(g.sim.ops.free[m.id])+(g.sim.ops.free[m.id]===1?' libre':' libres')}</strong></span>${icon('chevron-right',16)}</button>`;
+    <strong>${count(f.qty)+' · '+num(g.sim.ops.free[m.id])+(g.sim.ops.free[m.id]===1?' libre':' libres')}</strong></span>${icon('chevron-right',16)}</button>`;
 }).join('');
 const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+' · '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
 function fleet(g,p){
   const {s,sim}=g;
   const tab=p.tab||'mine',q=Object.values(s.fleet).reduce((a,f)=>a+f.qty,0);
   const rented=sim.ops.list.reduce((a,l)=>a+(l.paused||l.blocked?0:l.rented),0);
-  const list=MODELS.filter(m=>(!p.family||m.family===p.family)&&(tab==='market'||s.fleet[m.id].qty));
-  const content=[tabs('fleet-tab',[['mine','En parque'],['market','Catálogo'],['orders','Pedidos']],tab)];
+  const list=MODELS.filter(m=>(!p.family||m.family===p.family)&&s.fleet[m.id].qty);
+  const content=[tabs('fleet-tab',[['mine','En parque'],['orders','Pedidos']],tab)];
+  content.push(`<button type="button" class="tp-banner" data-do="trenespop">${brandLogo('Trenespop',{decorative:true})}<span>Trenes de segunda mano y a estrenar. Regatea antes de comprar.</span></button>`);
   if(tab==='mine')content.push(`<div class="metrics three">${metric('En propiedad',num(q))}${metric('Libres',num(Object.values(sim.ops.free).reduce((a,b)=>a+b,0)))}${metric('Alquilados',num(rented))}</div>`);
   if(tab==='orders'){
-    content.push(`<div>${s.orders.map(q=>orderRow(g,q)).join('')||empty('Sin entregas pendientes','Encarga una serie nueva en el catálogo o lleva tus trenes al taller.','clipboard-list',btn('fleet-tab','Ver catálogo','train-front','market','primary'))}</div>`);
+    content.push(`<div>${s.orders.map(q=>orderRow(g,q)).join('')||empty('Sin entregas pendientes','Compra trenes en Trenes Pop o lleva los tuyos al taller.','clipboard-list',btn('trenespop','Abrir Trenes Pop','shopping-bag','','primary'))}</div>`);
     content.push(toggle('autoMaintain',s.autoMaintain,'Mantenimiento preventivo','Revisar las unidades con menos del 74 % de conservación.','session'));
   }else{
     content.push(`<select aria-label="Filtrar por familia" data-fleet="family">${options(families(s.date),p.family||'')}</select>`);
-    content.push(`<div>${trainRows(g,p,list)||empty('Sin trenes de esta familia','Consúltalos en el catálogo.','train-front',btn('fleet-tab','Catálogo','train-front','market'))}</div>`);
+    content.push(`<div>${trainRows(g,p,list)||empty('Sin trenes de esta familia','Búscalos en Trenes Pop.','train-front',btn('trenespop','Abrir Trenes Pop','shopping-bag'))}</div>`);
   }
   return {title:'Material rodante',cover:true,content:`<div class="stack">${content.join('')}</div>`,
-    footer:`<div class="actions even">${btn('compare-fleet','Libreas','palette','s103')}${btn('fleet-tab',tab==='market'?'Mi parque':'Comprar trenes','train-front',tab==='market'?'mine':'market','primary tall')}</div>`};
+    footer:`<div class="actions even">${btn('compare-fleet','Libreas','palette','s103')}${btn('trenespop','Comprar trenes','shopping-bag','','primary tall')}</div>`};
 }
 function model(g,p){
   const id=p.id,m=STOCK[id];if(!m)return;
@@ -53,7 +55,7 @@ function model(g,p){
       <div class="actions even">${btn('overhaul','Revisar','wrench',id,'',disabled(f.maintenance||f.condition>=98))}${btn('sell','Vender una','coins',id,'',disabled(!free||f.maintenance))}</div></div>`);
   if(lines.length)content.push(`<div>${sub('Líneas asignadas')}${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':count(l.need)+' · '+l.rented+' en alquiler','route')).join('')}</div>`);
   return {title:m.name,overline:productName(m,s.date),content:`<div class="stack">${content.join('')}</div>`,
-    footer:`<div class="actions even">${btn('view-train','Visitar 3D','box',id)}${btn('buy',eligible?'Comprar':'Desde '+m.year,'plus',id,'primary tall',disabled(!eligible))}</div>`};
+    footer:`<div class="actions even">${btn('view-train','Visitar 3D','box',id)}${btn('pop-ver',eligible?'Comprar':'Desde '+m.year,'plus','n-'+id,'primary tall',disabled(!eligible))}</div>`};
 }
 function compare(g,id){
   const m=STOCK[id]||STOCK.s103;

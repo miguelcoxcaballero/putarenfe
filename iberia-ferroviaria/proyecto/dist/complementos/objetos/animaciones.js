@@ -275,7 +275,8 @@ const reloj={
     if(q.meta!==meta){q.de=q.meta===undefined||Math.abs(meta-q.meta)>2?meta:q.meta;q.meta=meta;q.t=0}
     if(q.t<.5){q.t+=e.dt;const u=limita(q.t/.18),r=q.t>.18?Math.sin((q.t-.18)*42)*Math.exp(-(q.t-.18)*14)*.11:0;q.minuto=q.de+(q.meta-q.de)*(u*u)+r;vivo=true}
     else q.minuto=q.meta;
-    const g=Math.min(1,(performance.now()/1000%60)/58.5);
+    // Todas las manecillas salen de la misma hora: la del juego.
+    const g=Math.min(1,(((e.minute||0)%1+1)%1)*60/58.5);
     if(Math.abs(g-(q.segundo||0))>.0015){q.segundo=g;vivo=true}
     return vivo&&s.d<60;
   }

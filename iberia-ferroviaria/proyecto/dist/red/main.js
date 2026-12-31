@@ -17,12 +17,13 @@ import * as rail from './proyectos.js';
 import * as design from './trazado.js';
 import * as company from './empresa.js';
 import * as press from './prensa.js';
+import * as market from './trenespop.js';
 import * as direction from './direccion.js';
 import * as dispatch from './control.js';
 import * as council from './consejo.js';
 import * as audio from './sonido.js';
 
-const modules=[places,services,journeys,connections,design,rail,company,press,audio,direction,council,dispatch];
+const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;

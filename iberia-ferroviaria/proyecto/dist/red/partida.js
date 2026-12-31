@@ -438,6 +438,15 @@ export class Simulation{
     if(now)this.deliver(purchase);else s.orders.push(purchase);
     this.changed();return purchase;
   }
+  // Compra con condiciones propias: segunda mano o fabricantes de Trenes Pop.
+  encarga({model,qty,cost,due,now,condition,age,origen}){
+    const m=STOCK[model],s=this.s;
+    if(!m||!(cost>0)||!(qty>=1&&qty<=50))throw Error('Pedido no disponible.');
+    this.pay(cost,'Compra · '+qty+' × '+m.name);
+    const purchase={model,qty,due,start:s.date,cost,id:'F'+s.next++,type:'stock',condition,age,origen};
+    if(now)this.deliver(purchase);else s.orders.push(purchase);
+    this.changed();return purchase;
+  }
   overhaul(model){
     const m=STOCK[model],s=this.s,f=s.fleet[model];
     if(!m||!f?.qty||f.maintenance||f.condition>=98)throw Error('No hay una revisión pendiente.');
@@ -458,7 +467,7 @@ export class Simulation{
       f.maintenance=0;f.condition=98;
     }else{
       const k=f.qty/(f.qty+order.qty);
-      f.age*=k;f.condition=f.condition*k+99*(1-k);f.qty+=order.qty;
+      f.age=f.age*k+(order.age||0)*(1-k);f.condition=f.condition*k+(order.condition||99)*(1-k);f.qty+=order.qty;
     }
     this.emit('delivered',order);
   }

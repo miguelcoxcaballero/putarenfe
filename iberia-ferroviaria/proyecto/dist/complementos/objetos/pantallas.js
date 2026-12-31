@@ -69,8 +69,25 @@ export class Pantallas{
     if(rows!==this.rows||m!==this.minute||f!==this.fecha){this.rows=rows||[];this.minute=m;this.fecha=f;this.sucio=true}
     this.ahora=v;this.t+=dt*1000;this.reloj+=dt;
     if(this.sucio){this.sucio=false;for(const q of this.hechas.values())if(!q.fijo)this.pinta(q)}
+    // El segundero nunca se para: cada fotograma se repasa, como mucho, la pantalla
+    // visible que lleve más tiempo con un segundo viejo. Así no hay tirones.
+    let puesta=false;
+    // Va aparte de las animaciones: con gráficos ligeros o movimiento reducido también corre.
+    const real=performance.now();
+    if(ojo&&real-(this.turno||0)>(this.calidad<2?90:30)){
+      this.turno=real;const seg=Math.floor(v*60+1e-6);let mejor=null,nota=Infinity;
+      for(const q of this.hechas.values()){
+        if(!MOVIL.has(q.uso)||q.seg===seg)continue;
+        for(const s of q.sitios){
+          if(s.lod>=2)continue;
+          const d=Math.hypot(s.x-ojo.x,s.y-ojo.y,s.z-ojo.z),n=d-Math.min(30,Math.abs(seg-(q.seg??0)))*2;
+          if(d<(this.calidad<2?32:60)&&n<nota){nota=n;mejor=q}
+        }
+      }
+      if(mejor){this.pinta(mejor,this.calidad<2||QUIETO?.matches?null:this.t);puesta=true}
+    }
     // Doce imágenes por segundo y como mucho tres lienzos: los que se pueden leer.
-    if(this.calidad<2||!ojo||QUIETO?.matches||this.reloj<1/12)return false;
+    if(this.calidad<2||!ojo||QUIETO?.matches||this.reloj<1/12)return puesta;
     this.reloj=0;
     const cerca=[];
     for(const q of this.hechas.values()){
@@ -81,7 +98,7 @@ export class Pantallas{
     }
     cerca.sort((a,b)=>a[0]-b[0]);
     for(const [,q] of cerca.slice(0,3))this.pinta(q,this.t);
-    return cerca.length>0;
+    return puesta||cerca.length>0;
   }
   // Trenes que toca enseñar ahora en esta pantalla.
   contenido(q){
@@ -110,7 +127,7 @@ export class Pantallas{
   pinta(q,t=null){
     const g=q.g,{W,H}=q,p=this['_'+q.uso]||this._salidas;
     q.fijo=!!q.texto||q.uso==='plano'||q.uso==='anuncio';
-    g.setTransform(1,0,0,1,0,0);p.call(this,g,W,H,q,t);
+    g.setTransform(1,0,0,1,0,0);p.call(this,g,W,H,q,t);q.seg=Math.floor((this.ahora??0)*60+1e-6);
     q.t.needsUpdate=true;this.look?.invalidate?.();
   }
   _salidas(g,W,H,q,t){

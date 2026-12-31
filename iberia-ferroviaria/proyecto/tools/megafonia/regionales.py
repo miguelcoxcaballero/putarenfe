@@ -2,7 +2,7 @@
 
 Mismas claves que el español (voces.py), para montar los avisos en el mismo orden.
 Voces: ca_ES-upc_ona (Festcat, UPC, CC BY-SA 3.0; en valenciano, con fonética valenciana),
-eu_ES-maider (CC BY 4.0). El gallego usa la voz de es_ES-sharvard con su fonética adaptada.
+eu_ES-maider (CC BY 4.0) y gl_ES-celtia (Proxecto Nós, Apache 2.0).
 """
 import re,unicodedata
 CA='zero u dos tres quatre cinc sis set vuit nou deu onze dotze tretze catorze quinze setze disset divuit dinou'.split()
@@ -55,7 +55,7 @@ def textos(l,fin,lineas,parte,dicho=str):
           'f:abandono':'Si observen algun objecte abandonat, comuniquen-ho al personal de l\'estació.' if va else 'Si observen algun objecte abandonat, comuniquin-ho al personal de l\'estació.','f:gracias':'Moltes gràcies.'})
         for n in fin: c['d:'+clave(n)]=f'amb destinació {llano(n)},';c['o:'+clave(n)]=f'procedent de {llano(n)},'
     elif l=='gl':
-        for k,t in dict(PR,ave='ave',avant='Avánt',intercity='intersiti',euromed='euroméd').items(): c['p:'+k]=f'Tren {t},'
+        for k,t in dict(PR,intercity='intersiti').items(): c['p:'+k]=f'Tren {t},'
         c.update({'p:md':'Tren de Media Distancia,','p:regional':'Tren rexional,','p:cercanias':'Tren de Proximidade,','p:tren':'Tren,'})
         for x in lineas: a,n,b=parte(x);c['l:'+x]='Tren de Proximidade, liña '+{'C':'ce','R':'erre','RG':'erre ge','RT':'erre te','RL':'erre ele','T':'te'}[a]+' '+ngl(n)+(f' {b}' if b else '')+','
         for h in range(24): c[f'h:{h}']='efectuará a súa saída '+('á ' if h==1 else 'ás ')+ngl(h,True)+(' hora' if h==1 else ' horas')

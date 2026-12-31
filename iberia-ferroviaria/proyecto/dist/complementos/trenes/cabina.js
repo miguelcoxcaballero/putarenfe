@@ -94,7 +94,7 @@ function cuadroClasico(c,{velocidad,puertas,minuto,destino,linea,modelo,vmax,pro
   rotulo(velocidad,142,202,23,'#d7e5b3',65,'monospace');
   c.strokeStyle='#ff5a37';c.lineWidth=4;c.beginPath();c.moveTo(142,128);c.lineTo(...punto(velocidad,104));c.stroke();
   circulo(142,128,9,'#92938a');circulo(142,128,6,'#151616');
-  const reloj=Number.isFinite(minuto)?dos(Math.floor(minuto/60))+':'+dos(minuto%60):'—:—';
+  const reloj=Number.isFinite(minuto)?dos(Math.floor(minuto/60))+':'+dos(Math.floor(minuto%60)):'--:--';
   c.fillStyle='#161819';c.fillRect(284,16,349,224);
   c.fillStyle='#0e1e19';c.fillRect(296,28,325,200);
   const lcd=noche?'#efad52':'#f6c471';
@@ -163,7 +163,7 @@ function cuadro(ctx, {velocidad, puertas, minuto, destino, linea, modelo, vmax, 
     letra(texto(destino) || 'EN PRUEBAS',450,142,24,'#dfecf2','center',222);
   }
   caja(321,191,256,65,'#203044');
-  const reloj = Number.isFinite(minuto) ? dos(Math.floor(minuto/60))+':'+dos(Math.floor(minuto%60)) : '—:—';
+  const reloj = Number.isFinite(minuto) ? dos(Math.floor(minuto/60))+':'+dos(Math.floor(minuto%60)) : '--:--';
   letra(reloj,450,225,38,'#f6df9f','center');
   if(teu){mercancias(c,teu,diesel);return;}
   caja(587,0,309,42,'#263848');

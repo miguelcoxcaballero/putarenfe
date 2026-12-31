@@ -318,6 +318,7 @@ class Estacion3d{
     const ctx=b&&typeof b==='object'?b:{seconds:b,camera:c};
     if(!this.enganche)for(const g of this.primero){let o=g;while(o.parent)o=o.parent;if(o.isScene){this.conecta(o);break}}
     const cam=ctx.camera?.isCamera?ctx.camera:ctx.camera?.position?ctx.camera:null;
+    const hora=ctx?.minute??ctx?.trenes?.minute;if(Number.isFinite(hora))this.minute=hora;
     return this.cosas?.tick(dt,{...ctx,camera:cam,minute:this.minute,date:this.date,rows:this.rows})||false;
   }
   actualizar({minute=this.minute,date=this.date,rows=this.rows}={}){

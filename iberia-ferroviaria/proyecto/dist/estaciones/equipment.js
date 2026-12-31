@@ -122,7 +122,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
         look.pending.push(added);
       }
     },
-    tick(dt,camera,trenes,personas){return things.tick(dt,{camera,trenes,personas})},
+    tick(dt,camera,trenes,personas){return things.tick(dt,{camera,trenes,personas,minute:trenes?.minute})},
     update(rows,settings){things.actualizar({date:settings.date,minute:settings.minute,rows})},
     dispose(){if(closed)return;closed=true;things.dispose();palette?.dispose()}
   };

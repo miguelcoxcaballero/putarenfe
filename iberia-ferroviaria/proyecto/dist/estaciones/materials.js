@@ -84,6 +84,15 @@ class Signs {
     let width=Math.round(height*ratio);
     if(width>960){height=Math.round(height*960/width);width=960}
     const pad=4;const dw=width+2*pad,dh=height+2*pad;
+    // Un reloj cambia cada segundo: va en su propio lienzo, que se sube sin coste.
+    if(opt.style==='clock'){
+      const c=canvasOf(dw,dh),ctx=c.getContext('2d',{alpha:false}),tex=drawnTexture(c,8);
+      const p={c,ctx,tex,material:configure(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false}),'Reloj '+this.dynamic.length,{noCast:true}),x:dw,y:dh,h:0};
+      const entry={p,x:pad,y:pad,width,height,pad,opt,text:''},u=pad/dw,v=pad/dh;
+      this.pages.unshift(p);this.dynamic.push(entry);this.write(entry,String(text));
+      const result={material:p.material,uv:[[u,v],[1-u,v],[1-u,1-v],[u,1-v]]};
+      this.cache.set(key,result);return result;
+    }
     let p=this.pages.at(-1)||this.page();
     if(p.x+dw>=this.size){p.y+=p.h;p.x=2;p.h=0}
     if(p.y+dh>=this.size)p=this.page();
@@ -98,24 +107,32 @@ class Signs {
     const u=(x+.6)/this.size,v=1-(y+.6)/this.size;
     const uu=(x+width-.6)/this.size,vv=1-(y+height-.6)/this.size;
     const result={material:p.material,uv:[[u,vv],[uu,vv],[uu,v],[u,v]]};
-    if(opt.style==='clock'||opt.style==='board')this.dynamic.push({p,x,y,width,height,pad,opt,text});
+    if(opt.style==='board')this.dynamic.push({p,x,y,width,height,pad,opt,text});
     this.cache.set(key,result);
     return result;
   }
   refresh(minute,rows) {
     for(const entry of this.dynamic){
-      const {p,x,y,width,height,opt,pad}=entry;
-      const body=opt.style==='clock'?String(Math.floor(minute)):
-        boardContent(rows,minute);
-      if(body===entry.text)continue;
-      entry.text=body;
-      const g=p.ctx;
-      g.save();g.translate(x,y);
-      g.beginPath();g.rect(-pad,-pad,width+pad*2,height+pad*2);g.clip();
-      this.draw(g,width,height,body,opt,pad);
-      g.restore();
-      p.tex.needsUpdate=true;
+      if(entry.opt.style!=='clock')this.write(entry,boardContent(rows,minute));
     }
+    this.tick(minute);
+  }
+  write(entry,body){
+    const {p,x,y,width,height,opt,pad}=entry;
+    if(body===entry.text)return false;
+    entry.text=body;
+    const g=p.ctx;
+    g.save();g.translate(x,y);
+    g.beginPath();g.rect(-pad,-pad,width+pad*2,height+pad*2);g.clip();
+    this.draw(g,width,height,body,opt,pad);
+    g.restore();
+    p.tex.needsUpdate=true;
+    return true;
+  }
+  tick(minute){
+    let moved=false;const body=(Math.floor(minute*60+1e-6)/60).toFixed(4);
+    for(const entry of this.dynamic)if(entry.opt.style==='clock')moved=this.write(entry,body)||moved;
+    return moved;
   }
   draw(ctx,w,h,body,opt,pad){
     const {style='text',bg='#122a49',fg='#ffffff',band,weight=750}=opt;
@@ -132,8 +149,9 @@ class Signs {
       }
       const m=+body||0;
       const arm=(angle,len,width,c)=>{ctx.save();ctx.rotate(angle);ctx.fillStyle=c;ctx.fillRect(-R*width/2,-R*len,R*width,R*(len+.12));ctx.restore()};
-      arm(m*Math.PI/360,.51,.07,'#202329');arm(m*Math.PI/30,.8,.053,'#202329');
-      arm((m*371%60)*Math.PI/30,.78,.024,'#d12431');
+      const whole=Math.floor(m);
+      arm(whole*Math.PI/360,.51,.07,'#202329');arm(whole*Math.PI/30,.8,.053,'#202329');
+      arm((m-whole)*Math.PI*2,.78,.024,'#d12431');ctx.beginPath();ctx.arc(0,0,R*.045,0,Math.PI*2);ctx.fill();
       return;
     }
     if(style==='board'){

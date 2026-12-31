@@ -22,8 +22,19 @@ propia=PiperVoice.load(f'{VOCES}/'+{'ca':'ca_ES-upc_ona-medium','va':'ca_ES-upc_
 if LANG=='va': propia.config.espeak_voice='ca-va'
 # Tono: se sintetiza más despacio y se remuestrea, así no aparecen artefactos.
 TONO=dict(es=1.1,gl=1.1,en=1.07,ca=1.13,va=1.13,eu=1.11)[LANG]
-CFG=SynthesisConfig(speaker_id=1 if LANG in('es','gl') else None,length_scale=dict(es=1.07,gl=1.08,en=1.05,ca=1.06,va=1.06,eu=1.06)[LANG]*TONO,noise_scale=.3,noise_w_scale=.22)
+CFG=SynthesisConfig(speaker_id=1 if LANG=='es' else None,length_scale=dict(es=1.07,gl=1.08,en=1.05,ca=1.06,va=1.06,eu=1.06)[LANG]*TONO,noise_scale=.3,noise_w_scale=.22)
 SR=22050
+# Gallego: voz Celtia del Proxecto Nós (Apache 2.0, modelo VITS que lee letras, siempre en minúscula).
+if LANG=='gl':
+    import onnxruntime
+    from scipy.signal import resample_poly
+    NOS=onnxruntime.InferenceSession(f'{VOCES}/gl_ES-celtia.onnx');LETRAS=json.load(open(f'{VOCES}/gl_ES-celtia.json'))['phoneme_id_map']
+def celtia(t):
+    t=''.join(c if c in LETRAS else unicodedata.normalize('NFD',c)[0] for c in t.lower());ids=[77]
+    for c in t:
+        if c in LETRAS: ids+=[LETRAS[c],77]
+    a=NOS.run(None,{'input':np.array([ids],np.int64),'input_lengths':np.array([len(ids)],np.int64),'scales':np.array([.5,1.1*TONO,.5],np.float32)})[0].squeeze()
+    return resample_poly(a,441,320).astype(np.float32)
 def clave(s): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip()
 def dicho(n):
     s=re.sub(r'([^\s/-]+(?: [^\s/-]+)?)/[^\s-]+',r'\1',n)
@@ -77,10 +88,6 @@ if MUESTRA:
 MAPA={'θ':'s','x':'h','ɲ':'nj','ʎ':'j','ʝ':'j','β':'b','ɣ':'ɡ','ð':'d','r':'ɹ','ɾ':'ɹ','e':'ɛ','o':'ɒ','u':'uː','i':'iː','ŋ':'ŋ'}
 def fonemas(t):
     if propia: return sum(propia.phonemize(t),[])
-    if LANG=='gl' and not t.startswith(('con destino','procedente')):
-        # La equis gallega suena «sh», salvo en próximo; «unha» lleva la ene velar.
-        q=re.sub(r'(?<!pro)(?<!pró)(?<!Pró)(?<!Pro)x','ch',t).replace('unha','unga')
-        return list(''.join(sum(es.phonemize(q),[])).replace('tʃ','ʃ').replace('ŋɡ','ŋ').replace('nɡ','ŋ').replace('nɣ','ŋ').replace('ŋɣ','ŋ'))
     if isinstance(t,str): return sum((en or es).phonemize(t),[])
     if len(t)==3:
         l=lambda q:[p for p in sum(en.phonemize(q),[]) if p not in '.,']
@@ -99,7 +106,8 @@ def recorta(a):
     a=a[max(0,i[0]-330):i[-1]+880].copy();n=110;a[:n]*=np.linspace(0,1,n);a[-n:]*=np.linspace(1,0,n);return a
 sos=butter(2,90/(SR/2),'high',output='sos')
 def voz(t):
-    v=propia or en or es;f=fonemas(t);a=v.phoneme_ids_to_audio(v.phonemes_to_ids(f),syn_config=CFG)
+    if LANG=='gl': a=celtia(t)
+    else: v=propia or en or es;f=fonemas(t);a=v.phoneme_ids_to_audio(v.phonemes_to_ids(f),syn_config=CFG)
     a=np.asarray(a[0] if isinstance(a,tuple) else a,dtype=np.float32).squeeze()
     n=int(len(a)/TONO);a=np.interp(np.arange(n)*TONO,np.arange(len(a)),a).astype(np.float32);a=sosfilt(sos,a);a=recorta(a)
     r=np.sqrt(np.mean(a[np.abs(a)>.01]**2));a=np.tanh(a*(.13/max(r,1e-4))*1.02);return a

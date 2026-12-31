@@ -152,7 +152,7 @@ function escribir(ctx,{linea,destino,producto,velocidad,minuto,serie,familia,pue
     ctx.font='600 '+tam+'px Arial,sans-serif';ctx.fillStyle=color;
     ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y,ancho);
   };
-  const reloj=Number.isFinite(minuto)?dos(Math.floor(minuto/60))+':'+dos(minuto%60):'';
+  const reloj=Number.isFinite(minuto)?dos(Math.floor(minuto/60))+':'+dos(Math.floor(minuto%60)):'';
   const base=DESTINO[familia]||'#418bc9';
   box(0,0,768,174,'#0e2032');box(0,0,768,8,base);box(0,110,768,64,'#1d3345');
   if(proxima) {

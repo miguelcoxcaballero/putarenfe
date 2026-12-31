@@ -407,6 +407,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       let moving=false;
       if(model.fleet){
         moving=model.fleet.tick(dt*(pace||1),camera,animate);
+        moving=look.signs.tick(settings.minute)||moving;
       }
       if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente)return;
       if(software&&!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){

@@ -33,6 +33,8 @@ const BOTONES={
   // Dinero
   buy:[['monedas',1]],sell:[['billetes',1],['caja',1.05,.5]],'sign-purchase':FIRMA,sign:FIRMA,'place-order':FIRMA,loan:[['billetes',.95],['monedero',1,.6,.7]],repay:[['monedas',.92],['sello2',1,.45]],quote:[['recibo',1.05]],
   'money-tab':[['moneda',1.05]],'money-csv':[['recibo',.95]],overhaul:[['mecanismo',.92],['moneda',1,.6]],annual:[['cajon',.92],['hoja',1,.3]],'cash-station':[['monedas',1.05]],
+  // Trenes Pop
+  trenespop:[['madera',1.3],['madera',1.6,.09]],'pop-ver':[['foto',1.05]],'pop-fav':[['madera',1.5]],'pop-chat':[['madera',1.35],['tecla',1,.1]],'pop-oferta':[['tecla',1],['tecla',1.12,.07],['madera',1.5,.2]],'pop-acepta':[['sello2',1.1]],'pop-pagar':[['recibo',1.05]],'pop-compra':FIRMA,'pop-vende':[['billetes',1],['caja',1.05,.5]],'pop-n':[['moneda',1.1]],'pop-atras':[['madera',.95]],
   // Trenes
   'fleet-tab':[['pestillo',1.15]],'view-train':[['aire',1.1,0,.8]],model:[['foto',1],['pestillo',1,.1,.6]],'compare-fleet':[['foto',1.05],['foto',1.05,.12]],'era-train':[['foto',.95]],
   // Estaciones
