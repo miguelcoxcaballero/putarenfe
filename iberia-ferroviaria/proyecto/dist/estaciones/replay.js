@@ -35,7 +35,8 @@ export function approach(row,minute,stay=dwellTime(row),track=row.track){
   return 0;
 }
 
-const rates=[1,3,6,12];
+// Dentro de una estación el tiempo va de real a cinco veces más rápido, nunca más.
+const rates=[1,2,3,5];
 export class Replay {
   constructor(rows,settings,notify){
     this.departures=upcoming(rows,settings.minute,96).filter(r=>r.track);
@@ -43,7 +44,7 @@ export class Replay {
     this.rows=this.departures;
     this.base=settings.minute;this.notify=notify;
     this.active=false;this.running=false;
-    this.index=0;this.rate=1;this.cursor=0;this.arrival=false;
+    this.index=0;this.rate=0;this.cursor=0;this.arrival=false;
     this.timer=0;this.last=0;this.turn=now=>this.frame(now);
   }
   get state(){
@@ -114,7 +115,7 @@ export class Replay {
   }
 }
 
-const clockRates=[1,5,15,30];
+const clockRates=rates;
 const dayAt=(date,delta)=>{
   if(!delta)return date;
   const d=new Date(String(date).slice(0,10)+'T12:00:00Z');
@@ -123,6 +124,16 @@ const dayAt=(date,delta)=>{
   return d.toISOString().slice(0,10);
 };
 
+// Minuto justo antes de que entre el próximo tren o salga uno ya estacionado.
+export function nextMove(rows,minute){
+  let best=Infinity;
+  for(const row of rows){
+    if(!row.track)continue;
+    const out=clearanceAt(row,minute),at=(row.first?out-.45:out-dwellTime(row)-.4);
+    if(at>minute+.25&&at<best)best=at;
+  }
+  return best<minute+240?best:undefined;
+}
 // An independent clock for a visit. The simulation owns its own time and
 // never receives a write from here. A board provider allows midnight rollover.
 export class VisitClock{
@@ -131,6 +142,11 @@ export class VisitClock{
     this.hasProvider=typeof options.getBoard==='function';
     this.notify=notify;this.timer=0;this.last=0;this.rate=0;
     this.active=false;this.running=false;this.turn=now=>this.frame(now);
+  }
+  // Vuelve a la hora de la partida sin parar la estación.
+  reset(options){
+    this.base=options.date;this.minute=options.minute;this.running=true;this.last=0;
+    this.sync('settled');return true;
   }
   get state(){
     if(!this.active)return null;
@@ -157,11 +173,10 @@ export class VisitClock{
       case 'stop':this.dispose();this.notify(null,'stop');return true;
       case 'rate':this.rate=(this.rate+1)%clockRates.length;break;
       case 'prev':this.minute-=5;break;
-      case 'next':this.minute+=5;break;
+      case 'next':this.minute=Number.isFinite(value)?value:this.minute+5;break;
       case 'toggle':this.running=!this.running;break;
       case 'seek':
         this.minute=Math.floor(this.minute/1440)*1440+clamp(Number(value)||0,0,1)*1439;
-        this.running=false;
         break;
       default:return false;
     }

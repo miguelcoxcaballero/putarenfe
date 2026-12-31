@@ -324,7 +324,7 @@ export async function visit(g,id,mode='home',train=null){
         if(key==='change-station')return act('visit',candidate?.id||destination);
         if(key==='new-service')return act('new-line',candidate?.id);
         if(key==='timetable')return act('schedules',candidate?.id);
-      },onSelectTrain:key=>act('trip',key)};
+      },onSelectTrain:key=>act('trip',key),onTravel:key=>act('ride',key+'|'+station.id)};
     if(train)view.api=await openTrain(mount,{...identity,...train,onStation:id=>act('visit',id)});
     else{
       const getBoard=(iso,m)=>board(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');

@@ -385,6 +385,8 @@ export class Navigation {
     if(!this.inside||this.rig.animation)return false;
     const {rig,item,inside:shot}=this;
     if(!this.views().includes(shot)){
+      // El tren ya ha salido de la estación con el viajero dentro: sigue el viaje.
+      if(!this.replay&&item?.offset>40&&!item.row.freight&&this.handlers.travel?.(item.row))return false;
       if(this.boarding)return this.disembark();
       if(item?.inScene)this.focus('train',{...this.replay,train:item.row.key},true);
       else this.focus('platforms',{},true);

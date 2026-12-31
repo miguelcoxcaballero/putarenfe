@@ -234,7 +234,13 @@ export function tick(g,newDay,plans){
 export const panels={schedules,journey};
 export const actions={
   'trip':(g,id)=>g.open('journey',id),
-  'trip-view':async(g,id)=>{
+  // Se ha salido de una estación dentro del tren: el viaje sigue desde ese andén.
+  'ride':async(g,value)=>{
+    const [id,from]=value.split('|');
+    g.open('journey',id,{focus:false});
+    return actions['trip-view'](g,id,from);
+  },
+  'trip-view':async(g,id,from)=>{
     const a=details(g,id);
     if(!a?.model||a.rt?.bus)return;
     const {leg,active,t}=currentLeg(g,a);
@@ -249,7 +255,8 @@ export const actions={
     }
     if(a.points.length>1){
       const session=g.session;
-      const route=await itinerary(g,a,active?t:a.start);
+      const here=from&&a.calls.slice(0,-1).find(c=>c.id===from);
+      const route=await itinerary(g,a,here?(here.departure??here.arrival)+a.delay+.4:active?t:a.start);
       if(!g.ready||g.session!==session||g.viewer||g.page?.id!==id)return;
       if(route){
         info.recorrido=route;info.journey=true;

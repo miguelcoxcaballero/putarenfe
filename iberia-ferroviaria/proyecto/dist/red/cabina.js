@@ -1,5 +1,5 @@
 import {legend} from './demografia.js';
-import {brandImage} from './material.js';
+import {brandImage,setEra} from './material.js';
 import {SPEEDS} from './campanas.js';
 import {$,$$,icon,ib,btn,esc,num,short,date,clock,money,signed,initial,pct,setText,web,ratio,metric,sub,blurb,field,options,toggle,tabs,pair,row,empty} from './ui.js';
 import {clamp,RAD,file} from './geo.js';
@@ -7,72 +7,70 @@ import {addDays} from './catalogo.js';
 import {nextMonth} from './partida.js';
 
 export const dock=[
-  ['lines','Líneas','route','lines line editor train cargo dispatch incident-train'],
-  ['build','Construir','train-track','build'],
-  ['projects','Obras','hard-hat','projects project infra'],
+  ['lines','Líneas','route','lines line editor train cargo dispatch incident-train schedules journey connections combination'],
+  ['build','Construir','train-track','build projects project infra'],
   ['stations','Estaciones','landmark','stations place management'],
   ['fleet','Trenes','train-front','fleet model'],
-  ['schedules','Horarios','clock-3','schedules journey connections combination'],
   ['finances','Finanzas','chart-column','finances'],
   ['goals','Retos','trophy','goals guide boardroom campaign direction commissions assignment policies measure territory request-line platform annual achievements town']
 ];
-const gauge=(action,label,symbol,id)=>`<button data-do="${action}" class="readout" title="${label}">${icon(symbol,18)}<span><small>${label}</small><b id="${id}"></b></span></button>`;
+// Fichas hermanas: se cambia de una a otra desde la cabecera del panel.
+const groups=[
+  [['lines','Mis líneas'],['schedules','Horarios'],['dispatch','Centro de control']],
+  [['build','Vía nueva'],['projects','Obras']]
+];
+export function groupTabs(kind){
+  const list=groups.find(l=>l.some(([k])=>k===kind));
+  return list?`<nav class="group-tabs">${list.map(([k,label])=>`<button data-do="${k}" aria-pressed="${k===kind}">${label}</button>`).join('')}</nav>`:'';
+}
+const gauge=(action,label,symbol,id)=>`<button data-do="${action}" class="readout" title="${label}">${icon(symbol,20)}<span><small>${label}</small><b id="${id}"></b></span></button>`;
 export function dashboard(g){
   return `<section class="atlas" id="atlas"></section>
     <div class="cockpit">
       <button type="button" class="inset" id="inset" hidden data-do="area" data-id="canarias">
         <img alt="" decoding="async" src="${file('red/atlas/canarias.webp')}"><span>Canarias</span>${icon('arrow-up-right',14)}
       </button>
-      <button id="map-legend"  class="chrome" data-do="layers" hidden></button>
+      <button id="map-legend" class="chrome" data-do="layers" hidden></button>
       <div class="left-top">
         <div class="chrome brand-bar">
-          ${ib('menu','Menú de partida · Esc','menu')}
+          ${ib('menu','Menú de partida (Esc)','menu')}
           <button data-do="home" class="home-button" title="Volver a la vista nacional"><img src="${brandImage(g.s.date)}" alt="ten fe"></button>
         </div>
-        <button data-do="lookup" class="chrome atlas-search" title="Buscar ciudad o estación · F">${icon('search',18)}<span>Buscar en el mapa</span><kbd>F</kbd></button>
       </div>
       <div class="right-top">
-        <div class="chrome readings">
-          ${gauge('finances','Tesorería','wallet','balance')}
-          ${gauge('lines','Viajeros hoy','users','riders')}
-          ${gauge('dispatch','Puntualidad','timer','ontime')}
-        </div>
-        <div class="chrome latest">${ib('paper','Periódico · EL RAÍL','newspaper','','paper-btn')}
-          ${ib('music','Banda sonora','music-2','','music-trigger')}
+        <div class="chrome latest">
+          <button data-do="lookup" class="ib atlas-search" title="Buscar ciudad o estación (F)" aria-label="Buscar">${icon('search',19)}</button>
+          ${ib('paper','Periódico EL RAÍL','newspaper','','paper-btn')}
           ${ib('sound','Activar o silenciar','volume-x','','sound-trigger')}</div>
       </div>
       <div class="coach-zone" id="coach"></div>
       <div class="side-tools">
         <div class="chrome side-group">
-          ${ib('north','Orientar al norte · N','navigation','','north')}
-          ${ib('home','Ver todo el mapa · Inicio','locate')}
-          <button data-do="tilt" class="ib toggle-tilt" title="Inclinar el mapa · T">3D</button>
-        </div>
-        <div class="chrome side-group">
-          ${ib('zoom','Acercar · +','plus','1.65')}\n${ib('zoom','Alejar · −','minus','.606')}
-        </div>
-        <div class="chrome side-group">
-          ${ib('layers','Capas y relieve · M','layers-3')}\n${ib('areas','Península e islas','globe-2')}
+          ${ib('home','Ver todo el mapa (Inicio)','locate','','extra')}
+          <button data-do="tilt" class="ib toggle-tilt extra" title="Inclinar el mapa (T)">3D</button>
+          ${ib('areas','Península e islas','globe-2','','extra')}
+          ${ib('north','Orientar al norte (N)','navigation','','north')}
+          ${ib('layers','Capas y relieve (M)','layers-3')}
+          ${ib('zoom','Acercar (+)','plus','1.65')}\n${ib('zoom','Alejar (-)','minus','.606')}
         </div>
       </div>
       <div id="map-detail" hidden></div>
       <div id="follow-info" hidden></div>
       <div class="dashboard-bottom">
         <div class="chrome transport">
+          <div class="clock-controls">${ib('pause','Pausa o continuar (Espacio)','pause','','pause-btn')}</div>
           <button data-do="calendar" class="date-btn" title="Calendario y avance rápido"><span id="hud-clock">08:00</span><span id="hud-day"></span></button>
-          <div class="clock-controls">
-            ${ib('pause','Pausa o continuar · Espacio','pause','','pause-btn')}
-            <button data-do="speed-cycle" class="speed-cycle" title="Acelerar el reloj" id="speed-cycle">1×</button>
-            ${ib('speeds','Todas las velocidades','chevron-up','','speed-more small')}
-          </div>
+          <button data-do="speeds" class="speed-cycle" title="Velocidad del reloj" id="speed-cycle">1×</button>
         </div>
         <nav class="chrome dock" aria-label="Gestión ferroviaria">
-          ${dock.map(([key,label,sym])=>`<button data-do="${key}" title="${label}" class="dock-btn">${icon(sym,22)}<span>${label}</span></button>`).join('')}
+          ${dock.map(([key,label,sym])=>`<button data-do="${key}" title="${label}" class="dock-btn">${icon(sym,27)}<span>${label}</span></button>`).join('')}
         </nav>
-        <div class="more-map">
-          <div class="scale-bar"><span id="scale-value"></span><i></i></div>
-          <button data-do="sources" class="sources" title="Créditos cartográficos y fuentes">© IGN · OSM · ESA</button>
+        <div class="chrome readings">
+          ${gauge('finances','Tesorería','wallet','balance')}
+          ${gauge('lines','Viajeros hoy','users','riders')}
+          ${gauge('dispatch','Puntualidad','timer','ontime')}
         </div>
+        <div class="more-map"><div class="scale-bar"><span id="scale-value"></span><i></i></div></div>
       </div>
     </div>
     <aside id="sheet" class="sheet" hidden aria-label="Gestión de la red"></aside>
@@ -86,6 +84,7 @@ export function widgets(g,force=false){
   if(force||prev.date!==s.date){
     const brand=brandImage(s.date),img=$('.home-button img');
     if(img.src!==brand)img.src=brand;
+    setEra(s.date);
     setText(el('hud-day'),initial(date(s.date,'hud')));
     Object.assign(prev,{date:s.date});
     el('hud-day').parentNode.title=initial(date(s.date,'paper'))+' · Abrir calendario';
@@ -101,7 +100,7 @@ export function widgets(g,force=false){
   marker.classList.toggle('traffic-issues',g.sim.today.some(t=>!t.reply&&t.delay>=20&&t.start>=s.minute&&t.start-s.minute<=90));
   if(force||speed!==prev.speed){
     const toggle=$('.pause-btn');
-    toggle.innerHTML=icon(paused?'play':'pause',19);
+    toggle.innerHTML=icon(paused?'play':'pause',20);
     toggle.setAttribute('aria-pressed',String(paused));
     toggle.setAttribute('aria-label',paused?'Continuar · Espacio':'Pausa · Espacio');
     setText(el('speed-cycle'),paused?'Pausa':SPEEDS[speed].label);
@@ -109,7 +108,7 @@ export function widgets(g,force=false){
     prev.speed=speed;
   }
   if(force||prev.sound!==g.pref.sound){
-    for(const n of $$('.sound-trigger'))n.innerHTML=icon(g.pref.sound?'volume-2':'volume-x',18);
+    for(const n of $$('.sound-trigger'))n.innerHTML=icon(g.pref.sound?'volume-2':'volume-x',19);
     prev.sound=g.pref.sound;
   }
   const unseen=s.press.filter(q=>!q.read).length;
@@ -128,7 +127,7 @@ export function widgets(g,force=false){
     const q=sim.coaching;prev.goal=q?.id;prev.help=s.coach;
     el('coach').innerHTML=s.coach&&q?`<div class="chrome suggestion">
       <button data-do="guide" data-id="${q.id}" title="${esc(q.text)}">
-        <span class="coach-icon">${icon('target',22)}</span><span><small>Objetivo · +${num(q.award)} M€</small><b>${esc(q.title)}</b></span>
+        <span class="coach-icon">${icon('target',22)}</span><span><small>Objetivo, ${num(q.award)} M€ de premio</small><b>${esc(q.title)}</b></span>
         ${icon('arrow-right',16)}</button>${ib('hide-coach','Ocultar consejo','x','','small')}</div>`:'';
   }
   g.lastShown=prev;
@@ -257,8 +256,8 @@ export function atlasSources(g){
 export function creditsPanel(){
   return `<div class="stack">
     <div>${sub('Iberia Ferroviaria')}<p>Un juego de gestión de Miguel Cox Caballero. Ten fe es una compañía ficticia. Esta simulación independiente emplea nombres de lugares y datos ferroviarios públicos.</p></div>
-    <div>${sub('Arte y sonido')}<p>Fotografías recreadas con generación de imágenes y rotulación propia. Música original de Iberia Ferroviaria y voces de su reparto. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
-    <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Inter · Archivo · Manrope. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
+    <div>${sub('Arte y sonido')}<p>La portada muestra escenas de las estaciones 3D del juego. Las fotografías de trenes y retos y los retratos del reparto se han recreado con generación de imágenes. Música original de Iberia Ferroviaria y voces de su reparto. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
+    <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Barlow, Inter, Archivo y Manrope. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
     <div>${sub('Instrumentos y datos con licencia')}${[
       ['Salamander Grand Piano · Alexander Holm · CC BY 3.0','https://sfzinstruments.github.io/pianos/salamander/'],
       ['Guitarra y bajo · tonejs-instruments, Nicholaus Brosowsky · CC BY 3.0','https://github.com/nbrosowsky/tonejs-instruments'],
@@ -267,8 +266,10 @@ export function creditsPanel(){
       ['Edificios · Diputaciones Forales de Álava, Bizkaia y Gipuzkoa','https://b5m.gipuzkoa.eus/'],
       ['Edificios · Gobierno de Navarra, IDENA · CC BY 4.0','https://idena.navarra.es/'],
       ['Horarios · datos abiertos del operador ferroviario · CC BY 4.0','https://data.renfe.com/'],
+      ['Voz de megafonía en español · Sharvard corpus, Universidad de Edimburgo · CC BY 3.0','https://datashare.ed.ac.uk/handle/10283/574'],
+      ['Voz de megafonía en inglés · LibriVox · dominio público','https://librivox.org'],
       ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
-    <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a></div>
+    <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>
     <small class="smallprint">Iberia Ferroviaria 8.0.0 · ten fe</small></div>`;
 }

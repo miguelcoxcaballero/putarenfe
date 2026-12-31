@@ -383,6 +383,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       }else row.rails.visible=row.services.visible=true;
     }
   }
+  let pace=1;
   function draw(now){
     raf=0;
     if(disposed||!active||!loaded||document.hidden||busy)return;
@@ -393,16 +394,18 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       const travel=!!model.journey?.active&&model.journey.playing;
       const animate=travel||!reduced()&&settings.animate!==false;
       const changedRig=rig.tick(dt,now);
-      const changed=nav.follow?.()||changedRig||(animate||nav.lift)&&nav.ride?.(dt);
+      const changed=nav.follow?.()||changedRig||(animate||nav.lift)&&nav.ride?.(studio?dt:dt*(pace||1));
       // On software drivers a frame can run longer than the idle debounce.
       // Keep presenting lightweight geometry while fresh gestures are queued
       // and only restore full quality after the last input reached the screen.
       const gesture=now<gestureUntil||!!rig.animation||rig.moving||software&&moveVersion!==paintedMove;
       paintedMove=moveVersion;
-      if(animate)activeSeconds+=dt;
+      // La vida de la estación va al ritmo del reloj de visita; la cámara, no.
+      const life=studio?dt:dt*pace;
+      if(animate)activeSeconds+=life;
       let moving=false;
       if(model.fleet){
-        moving=model.fleet.tick(dt,camera,animate);
+        moving=model.fleet.tick(dt*(pace||1),camera,animate);
       }
       if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente)return;
       if(!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
@@ -434,7 +437,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       model.daylight?.(light.data.daylight,light.data);
       if(look.vegetation)for(const plants of look.vegetation)plants.mira(camera);
       if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
-      if(!studio)changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
+      if(!studio)changedModel=model.tick?.(animate?life:0,activeSeconds,camera);
       const select=cull?(rings,quality)=>cull(camera,height*liveScale,rig.pose.range,gesture,rings,quality):null;
       const before=performance.now();
       if(pipeline){
@@ -508,7 +511,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(nav.item)nav.item=nav.findTrain(nav.item);
     if(active)invalidate();
   }
-  function seek(minute){
+  function seek(minute,rate){
+    if(rate!==undefined)pace=rate;
     if(!model.fleet||disposed)return;
     if(Math.floor(settings.minute)!==Math.floor(minute)){
       update({minute},traffic);

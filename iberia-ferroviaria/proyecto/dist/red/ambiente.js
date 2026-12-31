@@ -62,6 +62,7 @@ export class Ambiente{
     this.timer=setInterval(()=>this.update(),225);
   }
   stop(){
+    this.pa?.calla();
     clearInterval(this.timer);this.timer=null;
     for(const {o,gain} of Object.values(this.layers)){
       smooth(gain.gain,0,this.ctx.currentTime,.065);
@@ -123,15 +124,18 @@ export class Ambiente{
       this.pulse(1140,.15,.25,.06,.12,true,210,.05);
     }else if(neutral.includes(key))this.knock(678,.109);
   }
-  station(view){this.door=null;this.lastTrain=null;this.view=view;this.chatter=0;this.start();this.update()}
-  exitStation(){this.view=null;this.door=null;this.chatter=0;this.update()}
+  station(view){
+    // La megafonía solo se carga al entrar en una estación.
+    if(!this.speakers)this.speakers=import('../complementos/megafonia/index.js').then(m=>{this.pa=new m.Megafonia(this.ctx,this.out)}).catch(()=>{this.speakers=null});
+    this.door=null;this.lastTrain=null;this.view=view;this.chatter=0;this.start();this.update()}
+  exitStation(){this.pa?.calla();this.view=null;this.door=null;this.chatter=0;this.update()}
   update(){
     const {g,ctx}=this,now=ctx.currentTime;
     if(!this.active||!g.sim||!g.ready||ctx.state!=='running'||document.hidden)return;
     const scene=g.viewer?.api?.activity?.();
     const modal=g.modalName,quiet=modal?.length?.16:g.speaker?.playing?.29:1;
     smooth(this.dry.gain,quiet,now,.14);
-    if(scene)this.interior(scene,now);
+    if(scene){this.interior(scene,now);this.pa?.tick(quiet<1&&modal?{...scene,playing:false}:scene,g.viewer.api.traffic,now)}
     else this.map(now);
     this.time=now;
   }

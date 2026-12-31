@@ -1,9 +1,9 @@
 // Public entry points for the station layer and the rolling-stock collection.
 // One mount owns one viewer. Closing aborts fetches, disarms controls and
 // releases both the GPU backend and all resources created for that view.
-import {normalTime,resolveStation,simulateTraffic} from './layout.js';
+import {normalTime,servesPassengers,resolveStation,simulateTraffic} from './layout.js';
 import {createShell} from './shell.js';
-import {Replay,VisitClock,approach} from './replay.js';
+import {Replay,VisitClock,approach,nextMove} from './replay.js';
 
 const mounts=new WeakMap();
 export function openStation(mount,options={}){return open(mount,options,false)}
@@ -39,7 +39,8 @@ async function open(mount,input,studio){
     get replay(){return playback?.state||visit?.clock.state||null},
     get root(){return root},
     get ready(){return shell?.ready},
-    info:()=>view?.info()||{engine:'canvas2d'}
+    info:()=>view?.info()||{engine:'canvas2d'},
+    get traffic(){return closed||!layout?[]:activeRows()}
   };
   // Lightweight spatial-audio snapshot. The route and visit clocks are
   // local to the viewer and never modify the running simulation.
@@ -127,7 +128,7 @@ async function open(mount,input,studio){
         beforeReplay=null;
       }
     }else{
-      view?.seek(state.minute);plan?.seek(state.minute);
+      view?.seek(state.minute,state.running?state.rate:1);plan?.seek(state.minute);
     }
     if(!state&&visit)shell.replay(visit.clock.state,'select');
     else shell.replay(state,change);
@@ -161,8 +162,9 @@ async function open(mount,input,studio){
     if(data)visit.rows=simulateTraffic(layout,visit.settings,visit.rows);
     if(refresh||change==='select'){
       view?.update(displayOptions(),visit.rows);plan?.update(displayOptions(),visit.rows);
+      view?.seek(minute,state.running?state.rate:0);
     }else{
-      view?.seek(minute);plan?.seek(minute);
+      view?.seek(minute,state.running?state.rate:0);plan?.seek(minute);
     }
     if(changed)shell.update(visit.settings,visit.rows,view?.model);
     shell.replay(state,change);
@@ -185,6 +187,12 @@ async function open(mount,input,studio){
       return playback.select(key,arrival);
     }
     if(playback?.active)return playback.command(command,value);
+    // La estación no se queda sin reloj: «volver» la pone a la hora de la partida.
+    if(command==='stop'&&visit)return visit.clock.reset(options);
+    if(command==='next'&&visit){
+      const {clock}=visit,day=Math.floor(clock.minute/1440)*1440,at=nextMove(activeRows(),clock.minute-day);
+      return clock.command('next',at===undefined?undefined:at+day);
+    }
     return visit?.clock.command(command,value)||false;
   }
   async function diagram(force=false){
@@ -302,6 +310,10 @@ async function open(mount,input,studio){
     pick(detail){shell?.pick(detail)},
     rotate(value){shell?.rotate(value)},
     frame(data){if(inPlan===(data.status?.mode==='plan'))shell?.frame(data)},
+    travel(row){
+      if(!visit?.clock.running||typeof options.onTravel!=='function'||row.id===undefined)return false;
+      queueMicrotask(()=>{if(!closed)options.onTravel(row.id)});return true;
+    },
     hide(){shell?.pick(null)},
     progress(text,amount){shell?.progress(text,amount)},
     ready(stats){shell?.loaded(stats)},
@@ -332,6 +344,8 @@ async function open(mount,input,studio){
       await Promise.race([build,shell.ready]);
     }
     if(!closed&&!inPlan&&(!view||options.focus==='plan'))await diagram(!view);
+    // La estación funciona desde que se entra: trenes, puertas y avisos a su hora.
+    if(!closed&&!studio&&options.clock!==false&&layout.tracks.some(servesPassengers))transport({command:'visit'});
     return api;
   }catch(error){
     if(closed)return api;

@@ -1,14 +1,14 @@
-import {titleScreen,scenarioPicker} from './portada.js';
+import {titleScreen,scenarioPicker,liveCover} from './portada.js';
 import {scenario,SPEEDS} from './campanas.js';
 import {Catalogue,addDays,daysBetween} from './catalogo.js';
 import {file,clamp,coordinates,project,unproject,lengths,pointAt} from './geo.js';
-import {newBrand,poster,brandImage,STOCK} from './material.js';
+import {newBrand,poster,brandImage,STOCK,setEra} from './material.js';
 import {Atlas,STYLE_DEFAULT} from './atlas.js';
 import {Simulation,parseSave,PAYLOAD} from './partida.js';
 import {Traffic} from './circulacion.js';
 import {prefs,savePrefs,Archive,makeId,oldSave} from './memoria.js';
-import {dashboard,widgets,viewport,navActive,dock,speedsPanel,helpPanel,preferencesPanel,atlasSources,creditsPanel,calendarPanel,menuPanel,layersPanel} from './cabina.js';
-import {$,$$,web,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,saveFile,enterImage,PhotoLibrary,distanceLabel} from './ui.js';
+import {dashboard,widgets,viewport,navActive,groupTabs,dock,speedsPanel,helpPanel,preferencesPanel,atlasSources,creditsPanel,calendarPanel,menuPanel,layersPanel} from './cabina.js';
+import {$,$$,web,icon,esc,prosa,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,saveFile,enterImage,PhotoLibrary,distanceLabel} from './ui.js';
 import * as places from './paradas.js';
 import * as services from './lineas.js';
 import * as journeys from './viajes.js';
@@ -77,7 +77,8 @@ class Iberia{
   title(){
     this.root.className='start';
     this.root.innerHTML=titleScreen({day:this.day,owned:this.archive.latest,music:this.pref.sound,hadLegacy:oldSave()});
-    document.title='Iberia Ferroviaria · ten fe';
+    setEra(this.day);liveCover();
+    document.title='Iberia Ferroviaria';
   }
   async start({scenario:config=null,save=null,copy=false,raw=null,preview=null}={}){
     const token=++this.session;
@@ -192,8 +193,8 @@ class Iberia{
     this.root.inert=true;
     this.overlay.innerHTML=`<div class="scrim" data-bg="close">
       <section class="modal ${width}" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
-        <header class="modal-header"><h2 id="modal-heading">${esc(title)}</h2>${ib('close-modal','Cerrar','x','','close')}</header>
-        <div class="modal-body">${content}</div>
+        <header class="modal-header"><h2 id="modal-heading">${esc(prosa(title))}</h2>${ib('close-modal','Cerrar','x','','close')}</header>
+        <div class="modal-body">${prosa(content)}</div>
       </section></div>`;
     const body=$('.modal-body');if(body)body.scrollTop=scroll;
     focusInput(opts.focus||'.modal-header .close');
@@ -221,7 +222,7 @@ class Iberia{
   floating(html){
     const n=$('#floater');if(!n)return;
     if(!n.hidden){this.closeFloat();return}
-    n.hidden=false;n.innerHTML=html;
+    n.hidden=false;n.innerHTML=prosa(html);
   }
   setSpeed(level){
     if(!this.sim)return;
@@ -420,12 +421,12 @@ class Iberia{
     this.focus=focus;this.focusedUnit=focus.unit||null;
     sheet.className='sheet panel-'+p.kind+(cover?' cover':'')+(editing?' editing':'')+(this.expanded?' expanded':'');
     sheet.hidden=false;sheet.setAttribute('aria-label',title);
-    sheet.innerHTML=`<button class="sheet-grip" title="${this.expanded?'Reducir':'Ampliar'} ficha" aria-label="${this.expanded?'Reducir':'Ampliar'} ficha" data-do="expand" aria-expanded="${!!this.expanded}"></button><header class="panel-header">
-      ${this.history.length?ib('back','Atrás','arrow-left','','before small'):''}<h2>${overline?'<small>'+esc(overline)+'</small>':''}${esc(title)}</h2>
-      ${head}
+    sheet.innerHTML=`<button class="sheet-grip" title="${this.expanded?'Reducir':'Ampliar'} ficha" aria-label="${this.expanded?'Reducir':'Ampliar'} ficha" data-do="expand" aria-expanded="${!!this.expanded}"></button>${groupTabs(p.kind)}<header class="panel-header">
+      ${this.history.length?ib('back','Atrás','arrow-left','','before small'):''}<h2>${overline?'<small>'+esc(prosa(overline))+'</small>':''}${esc(prosa(title))}</h2>
+      ${prosa(head)}
       ${ib('fold',this.folded?'Abrir ficha':'Recoger ficha',this.folded?'chevron-up':'chevron-down','','sheet-handle small')}
       ${ib('close-panel','Cerrar','x','','close small')}</header>
-      <div class="panel-body">${content}</div><div class="panel-foot">${footer}</div>`;
+      <div class="panel-body">${prosa(content)}</div><div class="panel-foot">${prosa(footer)}</div>`;
     navActive(this);
     if(scroll)$('.panel-body',sheet).scrollTop=scroll;
     if(selection){
@@ -562,7 +563,7 @@ class Iberia{
       case 'scenarios':return this.scenario();
       case 'scenario':this.launch.id=id;return this.scenario();
       case 'launch':return this.start({scenario:{...this.launch}});
-      case 'poster':this.day=id+'-01-01';this.title();return;
+      case 'enter-scene':return this.start({preview:'stations',scenario:{id:'today',teach:false}}).then(()=>this.ready&&places.visit(this,id));
       case 'saves':return this.saves();
       case 'save':if(await this.save(true))this.dismiss();return;
       case 'load':return this.start({save:id,copy:this.archive.list.find(r=>r.id===id)?.manual});
