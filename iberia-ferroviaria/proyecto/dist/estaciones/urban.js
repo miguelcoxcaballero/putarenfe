@@ -238,9 +238,11 @@ export function passingMap(layout,y){
 }
 
 function cityMaterial(layout,look,span){
-  const paper=drawnTexture(cartography(layout,span,look.detailed),look.detailed?8:4);
+  // Dos planos de 4096 ocupan 160 MB de vídeo: en pantallas táctiles basta la mitad de lado.
+  const fine=look.detailed&&!globalThis.matchMedia?.('(pointer:coarse)').matches;
+  const paper=drawnTexture(cartography(layout,span,fine),look.detailed?8:4);
   if(!look.textures)return new T.MeshStandardMaterial({roughness:1,metalness:0,map:paper});
-  const {map:urban,extent}=paving(layout,look.detailed);
+  const {map:urban,extent}=paving(layout,fine);
   const S=T.TSL,material=new T.MeshStandardNodeMaterial({roughness:1,metalness:0,map:paper});
   const wet=S.uniform(0),uv=S.uv(),scale=S.vec2(span/extent.w,span/extent.d);
   const metric=uv.sub(.5).mul(scale).add(.5);

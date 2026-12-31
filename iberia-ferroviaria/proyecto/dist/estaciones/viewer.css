@@ -787,7 +787,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
   }
   .tools .time strong { font-size:15px; color:#dffbf3 }
   .tools .rule { display:none }
-  .context { max-width:calc(100% - 185px); top:calc(var(--top) + 74px); line-height:1.2 }
+  .context { max-width:calc(100% - 218px); top:calc(var(--top) + 74px); line-height:1.2 }
   .tools .primary { margin-left:2px; width:36px; height:36px }
   .tools .icon-btn { width:33px; height:35px }
   .drawer { top:calc(var(--top) + 123px); max-height:calc(100% - var(--top) - var(--bottom) - 123px) }

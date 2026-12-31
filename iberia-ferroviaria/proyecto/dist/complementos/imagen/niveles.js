@@ -20,7 +20,9 @@ export class Niveles{
   get muestras(){return MUESTRAS[this.n]}
   fija(n){this.auto=n==='auto'||n===undefined||n===null;if(!this.auto)this.n=limita(Math.round(n),0,3);this.lista=[];return this.n}
   escala(w,h){
-    const d=Math.min(globalThis.devicePixelRatio||1,2),pedida=this.n>2?Math.min(d,FACTOR[3]):Math.min(d,1)*FACTOR[this.n];
+    const d=Math.min(globalThis.devicePixelRatio||1,2);
+    // En un teléfono hay pocos puntos CSS y mucha densidad: a 0,78 se veía borroso y sobraba presupuesto.
+    const fina=this.gpu.compact&&d>1&&this.n>0?1.5:1,pedida=this.n>2?Math.min(d,FACTOR[3]):Math.min(d,1)*FACTOR[this.n]*fina;
     this.k=Math.min(pedida,Math.sqrt(TOPE[this.n]/(w*h)));
     return this.k;
   }

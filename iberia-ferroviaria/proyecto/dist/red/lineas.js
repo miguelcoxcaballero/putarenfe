@@ -149,7 +149,14 @@ export function newLine(g,stations=[],base=null,{prefer=null,reset=false,manual=
   if(prefer)draft.prefer=prefer;
   g.line={draft,manual:manual||!!base,tab:'route',automatic:!base?.fare,choices:[],snapshot:null};
   refreshDraft(g,true);
+  g.line.opened=JSON.stringify(draft);
   g.open('editor',draft.id||'',{reset});
+}
+// Cerrar la ficha no guarda el borrador, pero deja volver a él.
+export function leavePanel(g,kind,next){
+  const a=g.line;
+  if(kind==='editor'&&!next&&a?.draft.stations.length>1&&JSON.stringify(a.draft)!==a.opened)
+    notice(a.draft.id?'Has cerrado la línea sin guardar los cambios.':'Has cerrado la línea nueva sin inaugurarla.','info','resume-line','Recuperar',9000);
 }
 function refreshDraft(g,routing=false){
   const a=g.line,d=a.draft;
@@ -399,6 +406,7 @@ export const panels={editor,line,lines};
 export const actions={
   ...meshActions(updateDraft),
   'board-at':boardAt,
+  'resume-line':g=>{if(g.line)g.open('editor',g.line.draft.id||'')},
   'new-line':(g,id)=>newLine(g,id?[id]:[]),
   'freight-line':(g,id)=>{
     const [ids,kind,model]=id.split('|');
