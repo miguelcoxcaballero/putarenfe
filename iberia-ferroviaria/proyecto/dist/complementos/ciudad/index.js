@@ -98,7 +98,7 @@ function zonaEstacion(layout){
 }
 
 function extruir(datos,layout,look,y,excluir){
-  const posiciones=[],normales=[],tintas=[],caras=[],dentro=zonaEstacion(layout);
+  const posiciones=[],normales=[],tintas=[],caras=[],bloque=[],dentro=zonaEstacion(layout);
   const techo=new T.Color(0xe4e3d9),muro=new T.Color(0xc0c7ca),hito=new T.Color(0xdedbc9);
   const {x:ox,z:oz}=layout.bounds,radio=look.software?438:790;
   let contador=0;
@@ -143,6 +143,9 @@ function extruir(datos,layout,look,y,excluir){
         a=b;
       }
     }
+    // Centro, radio y altura del edificio en cada vértice: con eso se aparta entero.
+    let r=0;for(const p of contorno)r=Math.max(r,Math.hypot(p.x-x,p.y-z));
+    for(let k=posiciones.length/3-t;k--;)bloque.push(x,z,Math.min(r,70),h);
     contador++;
   }
   if(!contador)return null;
@@ -150,17 +153,43 @@ function extruir(datos,layout,look,y,excluir){
   g.setAttribute('position',new T.Float32BufferAttribute(posiciones,3));
   g.setAttribute('normal',new T.BufferAttribute(new Int8Array(normales),4,true));
   g.setAttribute('color',new T.BufferAttribute(new Uint8Array(tintas),4,true));
+  g.setAttribute('bloque',new T.Float32BufferAttribute(bloque,4));
   g.setIndex(caras);g.computeBoundingBox();g.computeBoundingSphere();
-  const material=new T.MeshStandardMaterial({roughness:1,metalness:0,vertexColors:true});
+  const material=new (T.MeshStandardNodeMaterial||T.MeshStandardMaterial)({roughness:1,metalness:0,vertexColors:true});
   material.name='Cartografía de relieve';
   const malla=new T.Mesh(g,material);
   malla.name='Volúmenes urbanos';malla.position.y=y;malla.receiveShadow=true;
   // El relieve circundante no debe ocultar la estación en el mapa de sombras.
   malla.castShadow=false;
+  if(T.TSL&&T.MeshStandardNodeMaterial)aparta(malla,material,y);
   const grupo=new T.Group();
   grupo.name='Maqueta de ciudad';grupo.add(malla);
   grupo.userData.cantidad=contador;grupo.userData.hitos=datos.hitos;
   return grupo;
+}
+
+// Los edificios que quedan entre la cámara y lo que se mira bajan hasta el suelo.
+function aparta(malla,material,suelo){
+  const {uniform,attribute,positionLocal,smoothstep,mix,vec3,float}=T.TSL;
+  const ojo=uniform(new T.Vector3()),mira=uniform(new T.Vector3()),activo=uniform(0);
+  const b=attribute('bloque','vec4'),v=mira.xz.sub(ojo.xz),L=v.length().max(1),d=v.div(L),q=b.xy.sub(ojo.xz);
+  const largo=q.dot(d),t=largo.div(L),lado=q.x.mul(d.y).sub(q.y.mul(d.x)).abs().sub(b.z);
+  // La franja se abre hacia el objetivo, como el propio encuadre.
+  const ancho=t.clamp(0,1).mul(38).add(7),visual=mix(ojo.y,mira.y,t.clamp(0,1));
+  const estorba=smoothstep(ancho.add(16),ancho,lado).mul(smoothstep(b.z.negate().sub(12),b.z.negate(),largo)).mul(smoothstep(.93,.8,t))
+    .mul(smoothstep(visual.sub(9),visual.sub(2),b.w)).mul(activo);
+  material.positionNode=vec3(positionLocal.x,mix(positionLocal.y,positionLocal.y.min(float(.5)),estorba),positionLocal.z);
+  const f=new T.Vector3(),centro=malla.geometry.boundingSphere.center;
+  malla.onBeforeRender=(r,s,camara)=>{
+    if(!camara.isPerspectiveCamera||camara.fov===90)return;
+    ojo.value.setFromMatrixPosition(camara.matrixWorld);ojo.value.y-=suelo;
+    f.set(0,0,-1).transformDirection(camara.matrixWorld);
+    const hasta=Math.hypot(ojo.value.x-centro.x,ojo.value.z-centro.z);
+    const k=f.y<-.02?Math.min((ojo.value.y-6)/-f.y,hasta*1.1+40):hasta;
+    mira.value.copy(ojo.value).addScaledVector(f,Math.max(k,5));
+    // A pie de calle la ciudad se queda como está.
+    activo.value=ojo.value.y>6?1:0;
+  };
 }
 
 export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excluir}={}){

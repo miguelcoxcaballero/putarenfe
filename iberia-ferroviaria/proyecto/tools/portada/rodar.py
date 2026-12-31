@@ -253,6 +253,6 @@ if __name__ == '__main__':
     if q == 'claves': claves(c)
     elif q == 'pasos': pasos(c)
     elif q == 'gente': gente(c)
-    elif q == 'montar': import montar; montar.monta(c)
+    elif q == 'montar': import montar; montar.monta(c, *map(int, sys.argv[3:5]))
     elif q == 'prueba':
         fs = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [c.N // 2]; tam = (640, 360); claves(c, fs, tam, int(os.environ.get('M', 16)), int(os.environ.get('HILOS', 3)), c.c.get('gente') != 0); import montar; [montar.muestra(c, f, tam) for f in fs]

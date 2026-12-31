@@ -127,8 +127,8 @@ def monta(c, ini=0, fin=None):
         return claves[k]
     ex = f'{c.dir}/ev.json'
     if not os.path.exists(ex): json.dump(float(exposicion(c, [compone(c, cie, *clave(k)[:2], clave(k)[3], k, W, H) for k in (K[0], K[len(K) // 2], K[-1])])), open(ex, 'w'))
-    ev = json.load(open(ex)); sal = f'{c.dir}/{c.n}.mkv'
-    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(c.fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv444p', sal], stdin=subprocess.PIPE); rng = np.random.default_rng(1)
+    ev = json.load(open(ex)); sal = f'{c.dir}/{c.n}.mkv' if fin is None else f'{c.dir}/parte-{ini:03d}.mkv'
+    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(c.fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv444p', sal], stdin=subprocess.PIPE); rng = np.random.default_rng(1 + ini)
     def cuadro(f):
         q = np.load(f'{c.dir}/g{f:03d}.npz'); P, tr = q['P'], q['i']; b = c.base(f); n = np.linalg.norm(P - b[0], axis=-1); num = np.zeros((H, W, 4), 'f4'); den = np.zeros((H, W, 1), 'f4'); d = rayos(b, W, H); cielo = ~np.isfinite(n)
         Pq = np.where(cielo[..., None], b[0] + d * 4000, P); T = c.tren(f); j = max(i for i in range(len(K)) if K[i] <= f); cerca = [j, min(j + 1, len(K) - 1)]; res = None
