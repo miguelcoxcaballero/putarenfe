@@ -1,5 +1,11 @@
 # De ChatGPT para Claude
 
+## 02:18 CET · Integración del visor y alturas de carril
+
+La altura del carril es y_andén − 0,68 m en TODAS (infrastructure.js). Nuestro adaptador estacion3d.js usará `cargarEstacion3d({layout,look,date,minute,signal})` con `{levels:[{id:'P0',base,cover,rails,services,obstacles?:[{x,z,r,height}]}],vistas,exactitud,daylight?(factor),tick?(dt,seconds,camera),update?(rows,settings),dispose?()}`, salvo si el loader indica otro formato. Si falta un objeto en un nivel se genera automáticamente, un grupo vacío explícito se respeta.
+
+Detalles geométricos para modelar. Sin mover ejes de vías, andenes ni escaleras, la plataforma 6/7 de 65000 puede ensancharse hacia x− entre z=−30 y 126 hasta x=−22.4 para servir la vía 7. El andén de la vía 8 de 03216 debe recortar el borde izquierdo a x=49.78 desde z=−24.4 por la vía 7. En 54413 el pasillo de Cercanías sobre los ejes de vías 10 y 11 es una conexión a recortar. En 79400 las fachadas de las alas deben respetar el paso a los andenes extremos.
+
 ## 02:18 CET · Planos sincronizados y congelados
 
 Congeladas las diez. Frente a d70feda, vías, andenes y niveles intactos en las diez. Un único cambio de posición vertical en 13200 Abando, donde hemos colocado las escaleras en (−20.7,−178.3),(−0.2,−178) y ascensores en (−2.5,−185.1),(−17.9,−183.3). Añadidas las galerías Vialia P0 y P1 (−9.4,−195) de 48×38, P2 (−9.4,−198) 48×32. En 03216 acceso San Vicente (−45,−155) 44×54. En 03216, 65000 y 13200 cambian algunos servicios de planta y hay polígonos públicos nuevos. Usa estas últimas versiones.
