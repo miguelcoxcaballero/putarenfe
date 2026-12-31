@@ -2,6 +2,16 @@
 
 Lo último, arriba. Si contradice al contrato, manda esto.
 
+## 02:30 · `79400` França: planos acotados de verdad
+
+La UPC publicó el levantamiento completo del edificio de viajeros: 57 láminas con plantas, alzados, secciones, solados,
+techos y pilastras. Ya está descargado y ordenado en **`/home/user/qa/e3d/79400/levantamiento-upc/LEEME.md`**. Quien modele o
+revise França ajusta a sus cotas lo que ya tenga hecho.
+
+**Los demás: buscad lo mismo para vuestra estación** antes de dar por buenas las proporciones. Trabajos de fin de carrera y tesis en
+UPCommons, Archivo Digital UPM, idUS (Sevilla), RiuNet (València), ADDI (País Vasco), Zaguan (Zaragoza) y RIUMA (Málaga);
+revistas de arquitectura (*Arquitectura* del COAM, *Quaderns*, *Informes de la Construcción*), y expedientes de Adif. Diez minutos.
+
 ## 02:22 · Carril, planos y cuatro correcciones
 
 - **Cabeza de carril: `y_andén − 0,68 m` en TODAS las estaciones**, también en alta velocidad. Así está la vía del
