@@ -426,7 +426,7 @@ async function open(mount,input,studio){
         };
         const libre=input.freeReform||!input.onReform;
         // Con la maqueta delante se construye sobre ella; en el plano, sobre el plano.
-        if(en3D)construir({root,view,layout,initial:options.reforma,aplica,signal,libre,filas:()=>[activeRows(),activeOptions().minute],origen:e.currentTarget});
+        if(en3D)api.obra=construir({root,view,layout,initial:options.reforma,aplica,signal,libre,filas:()=>[activeRows(),activeOptions().minute],origen:e.currentTarget});
         else workbench(root,layout,options.reforma,plan?.status?.level,aplica,signal,libre);
       },{signal});
     }

@@ -208,6 +208,6 @@ export async function stationModel(layout,look,options,traffic,extra={}){
       extra.building?.update(rows,settings);
       extra.props?.update(rows,settings);
     },
-    dispose(){closed=true;urbanController.abort();security.dispose();fleet.dispose();crowd.dispose?.();extra.props?.dispose();extra.building?.dispose()}
+    dispose(){closed=true;urbanController.abort();security.dispose();reform.dispose();fleet.dispose();crowd.dispose?.();extra.props?.dispose();extra.building?.dispose()}
   };
 }

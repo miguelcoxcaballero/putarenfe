@@ -3,6 +3,7 @@
 // state, so a proposed edit can be tested before it replaces the live model.
 import {rad} from './layout.js';
 import {initialDistricts,MODULE_WIDTH,forward} from './recintos.js';
+import {Mancha} from './salas.js';
 
 const plans=new WeakMap(),original=new WeakMap();
 const walls=new Set(['wall','glass','window','partition']);
@@ -52,6 +53,16 @@ function interval(r,a,b,pad=0){
   return [lo,hi];
 }
 
+// Una zona es un rectángulo o una mancha de celdas: la sala entera que se llenó de un toque.
+const manchas=new WeakMap();
+function zona(z){
+  if(!z.celdas)return box(z);
+  let m=manchas.get(z.celdas);if(!m)manchas.set(z.celdas,m=new Mancha(z));
+  return {...box({...z,x:m.x,z:m.z,w:m.w,d:m.d,angle:0}),m};
+}
+const cubre=(r,x,z,pad=0)=>r.m?r.m.dentro(x,z):inside(r,x,z,pad);
+const corta=(r,a,b)=>r.m?r.m.cortes(a,b):interval(r,a,b);
+
 function overlaps(a,b){
   const c=Math.abs(a.c*b.c+a.s*b.s),s=Math.abs(a.c*b.s-a.s*b.c);
   const x=b.x-a.x,z=b.z-a.z;
@@ -71,7 +82,7 @@ function classify(zones){
   // The paint stack is ordered. Erasing a stripe is just another stroke,
   // including when it cuts through a factory district or overlaps several.
   return (x,z)=>{
-    for(let i=zones.length-1;i>=0;i--)if(inside(zones[i],x,z))return zones[i].secure!==false;
+    for(let i=zones.length-1;i>=0;i--)if(cubre(zones[i],x,z))return zones[i].secure!==false;
     return false;
   };
 }
@@ -80,10 +91,10 @@ function perimeters(level,zones,floors,secure,gates,solids){
   const borders=[],partitions=solids.filter(r=>walls.has(r.kind));
   const openings=gates.filter(g=>g.active);
   const cutters=[...zones,...floors,...partitions,...openings];
-  function edge(a,b,angle,index){
+  function edge(a,b,angle,index,cerrado=false){
     const cuts=[];
     for(const r of cutters){
-      const cut=interval(r,a,b);
+      const cut=corta(r,a,b);
       if(cut)cuts.push(...cut);
     }
     const ordered=pieces(cuts);
@@ -93,7 +104,7 @@ function perimeters(level,zones,floors,secure,gates,solids){
       if(!onFloor(floors,p.x,p.z))continue;
       // The top stroke owns collinear sides. Avoid doubled glass at seams.
       let hidden=false;
-      for(let j=index+1;j<zones.length;j++)if(inside(zones[j],p.x,p.z,EPS)){hidden=true;break}
+      for(let j=index+1;j<zones.length;j++)if(cubre(zones[j],p.x,p.z,EPS)){hidden=true;break}
       if(hidden)continue;
       const dx=.0001*Math.sin(rad(angle)),dz=.0001*Math.cos(rad(angle));
       const behind=secure(p.x-dx,p.z-dz),ahead=secure(p.x+dx,p.z+dz);
@@ -101,7 +112,7 @@ function perimeters(level,zones,floors,secure,gates,solids){
       const g=openings.find(g=>inside(g,p.x,p.z,EPS)&&
         Math.abs((p.x-g.x)*g.s+(p.z-g.z)*g.c)<=contact+EPS);
       const wall=partitions.some(r=>inside(r,p.x,p.z,.001));
-      const kind=wall?'wall':g?.kind||'glass',id=g?.id;
+      const kind=wall?'wall':g?.kind||(cerrado?'wall':'glass'),id=g?.id;
       const start=lerp(a,b,lo),end=lerp(a,b,hi);
       const normal=heading(angle+(ahead?0:180));
       if(previous&&previous.kind===kind&&previous.id===id&&previous.angle===normal&&same(previous.b,start)){
@@ -113,6 +124,7 @@ function perimeters(level,zones,floors,secure,gates,solids){
     }
   }
   zones.forEach((r,i)=>{
+    if(r.m){for(const t of r.m.tramos)edge(t.a,t.b,t.angle,i,!t.abierto);return}
     const u=r.w*.5,v=r.d*.5;
     const a=forward(r,-u,-v),b=forward(r,u,-v),c=forward(r,u,v),d=forward(r,-u,v);
     edge(a,b,r.angle,i);edge(b,c,r.angle+90,i);
@@ -156,7 +168,7 @@ function onLevel(l,base,edits,removed){
   const id=l.id;
   const here=f=>String(f.level)===id;
   const list=k=>(Array.isArray(edits[k])?edits[k]:[]).filter(f=>f&&here(f));
-  const zones=[...base.zones.filter(here),...list('zones')].filter(valid).map(box);
+  const zones=[...base.zones.filter(here),...list('zones')].filter(valid).map(zona);
   const solids=list('solids').filter(valid).map(box);
   const secure=classify(zones);
   const floors=[...l.halls.filter(h=>h.style!=='sants-hotel'),...l.platforms,...l.aprons||[]].map(box);
@@ -185,7 +197,7 @@ function onLevel(l,base,edits,removed){
     if(!zones.length)return true;
     const cuts=[];
     for(const r of zones){
-      const cut=interval(r,a,b);
+      const cut=corta(r,a,b);
       if(cut)cuts.push(...cut);
     }
     if(!cuts.length)return true;

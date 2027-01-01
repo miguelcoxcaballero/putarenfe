@@ -1255,6 +1255,12 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .o3-foto svg { width:34px; height:34px }
 .o3-fichas b { font-weight:600; white-space:nowrap }
 .o3-fichas small { color:var(--suave); font-size:13px; font-variant-numeric:tabular-nums }
+/* Suelos: la muestra ocupa la ficha y el tamaño del pincel va delante, siempre a la vista. */
+.o3-suelo .o3-foto img { object-fit:cover; border-radius:7px }
+.o3-suelo b,.o3-suelo small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.o3-pincel { position:sticky; left:-12px; z-index:2; flex:0 0 auto; display:grid; grid-template-columns:1fr 1fr; gap:4px; align-content:center; padding:0 10px 0 12px; margin-left:-12px; background:#fffffffa }
+.o3-fichas .o3-pincel button { display:block; flex:none; height:44px; padding:0 12px; border-radius:8px; font-weight:600; white-space:nowrap }
+.o3-fichas .o3-pincel [aria-pressed=true] { background:#a3127a; color:#fff }
 .o3-modos { display:flex; align-items:center; gap:2px; padding:0 14px; border-left:1px solid var(--linea) }
 .o3-modos button { width:72px; height:76px; display:grid; place-items:center; align-content:center; gap:7px; border-radius:10px; font-weight:600 }
 .o3-modos button:hover { background:#f8f2f6 }

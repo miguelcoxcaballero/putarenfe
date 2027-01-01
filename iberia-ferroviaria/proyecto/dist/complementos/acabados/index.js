@@ -48,6 +48,15 @@ class Vestidor{
     if(m){m.name=r.nombre;this.hechos.set(r.id,m)}
     return m;
   }
+  // Pavimento del muestrario del modo construir, con la ficha que usan los modelos a medida.
+  propio(id,f){
+    if(this.hechos.has(id))return this.hechos.get(id);
+    const n=f.mapas||'',r={id,nombre:'Pavimento nuevo',c:f.tex||null,n:f.tex&&n.includes('n')?f.tex:null,o:f.tex&&n.includes('o')?f.tex:null,lado:f.lado||1,losa:f.losa,traba:f.traba||0,
+      junta:f.junta??.003,bisel:.003,canto:.3,rejunte:f.rejunte||[.2,.2,.2],rug:f.rug||[.4,.7],color:f.color,f0:f.f0,relieve:f.relieve??1,macro:f.macro??.05,tinte:f.tono_losa??.03,pisado:f.pisado??.08,sucio:f.sucio??.15};
+    const m=this.nivel?this.fisico(r):this.sencillo(r);
+    if(m){m.name='Pavimento nuevo';this.hechos.set(id,m)}
+    return m;
+  }
   // Equipos sin aceleración: solo el color, con el sombreado barato de siempre.
   sencillo(r){
     if(!r.c||r.gris!=null)return null;

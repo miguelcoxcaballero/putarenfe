@@ -113,3 +113,23 @@ assert.equal(stockItems(tienda,floor,edits).length,0);
 assert.equal(bill(empty(),edits),1184+20+3*92);
 applyStock(tienda,empty());
 assert.ok(!original.retired&&!papelera.retired);
+
+// Salas llenas de un toque y suelos pintados.
+{
+  const {Salas,Mancha,PASO}=await import('../../dist/estaciones/salas.js');
+  const {celdasDe,tramosDe,cost,PINTAR,RESTAURAR}=await import('../../dist/estaciones/reformas.js');
+  const caja=(x0,z0,x1,z1)=>[x0,z0,x1,z0,x1,z0,x1,z1,x1,z1,x0,z1,x0,z1,x0,z0];
+  // Vestíbulo de 20 × 10 partido por un tabique con una puerta de dos metros.
+  const s=new Salas({losas:[{x:0,z:0,w:20,d:10,clase:1}],barreras:[caja(-9.9,-4.9,9.9,4.9),[2,-4.9,2,-1],[2,1,2,4.9]]});
+  const a=s.sala(-5,0),b=s.sala(6,0);assert(a&&b&&a!==b,'la puerta cierra la sala');
+  const m=s.mancha(a);assert(m.area>105&&m.area<125);assert.equal(m.abierto.length,0);
+  const q=new Mancha(m);assert(q.dentro(-5,0)&&!q.dentro(6,0));assert.equal(q.cortes({x:-5,z:0},{x:6,z:0}).length,1);
+  // Dos losas contiguas de distinta clase: el borde queda abierto y se cierra con vidrio.
+  const t=new Salas({losas:[{x:0,z:0,w:8,d:8,clase:1},{x:8,z:0,w:8,d:8,clase:2}]}),n=t.mancha(t.sala(0,0));assert(n.abierto.length>=4);
+  const suelos=[{level:'P0',suelo:'s-roble',ret:[0,0,.5,.5,0],t:[0,0,4,0,1,4]}];
+  assert.deepEqual(tramosDe(celdasDe(suelos)),suelos);
+  const vacio={items:[],removed:[]},con={...vacio,suelos};
+  assert.equal(bill(vacio,con),Math.round(2*PINTAR));assert.equal(bill(con,vacio),Math.round(2*RESTAURAR));assert.equal(bill(con,con),0);
+  assert.equal(cost({kind:'secure',celdas:[0,0,4,4],w:9,d:9}),6);
+  assert.equal(PASO,.25);
+}

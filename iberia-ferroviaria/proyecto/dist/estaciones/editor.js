@@ -1,5 +1,6 @@
 import {stockItems} from './mobiliario.js';
 import {tools,clean,hit,isFloor,isZone,isGate,cost,bill,preview,fitGate,fitDoor,builtPieces,placementProblem} from './reformas.js';
+import {PASO} from './salas.js';
 import {rad,clamp,trackInk} from './layout.js';
 
 const euros=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'})+' €';
@@ -7,9 +8,9 @@ const snap=x=>Math.round(x*4)/4;
 export const groups=[
   ['Distribución',['wall','window','door']],
   ['Acabados',['tile','stone','wood']],
-  ['Equipamiento',['seat','planter','board','clock']],
-  ['Servicios',['dispenser','bin','rope']],
-  ['Accesos',['secure','public','check','exit']]
+  ['Equipamiento',['seat','banco','mural','monitor','vertical','board','clock','planter']],
+  ['Servicios',['dispenser','retardies','info','embarque','bin','rope','bolardo']],
+  ['Accesos',['secure','check','exit']]
 ];
 export const symbols={
   wall:'M3 16 17 2l4 4L7 20H3z M3 16l4 4M10 9l4 4',window:'M3 3h18v18H3zM10 3v18M14 3v18M3 12h18',
@@ -18,6 +19,14 @@ export const symbols={
   seat:'M4 14V6q0-2 2-2h12q2 0 2 2v8M2 14h20v4H2zM5 18v3M19 18v3M12 4v10',
   planter:'M12 15V8C9 3 6 3 3 4q0 7 9 8M12 11Q12 2 21 3q0 8-9 8M5 15h14l-2 6H7z',
   board:'M2 4h20v13H2zM12 17v4M7 21h10M6 8h3M12 8h6M6 12h3M12 12h6',
+  mural:'M2 5h20v12H2zM6 9h3M12 9h6M6 13h3M12 13h6',
+  vertical:'M7 2h10v17H7zM5 22h14M10 6h4M10 9h4M10 12h4',
+  monitor:'M7 2v4M17 2v4M2 6h20v12H2zM6 10h3M12 10h6M6 14h3M12 14h6',
+  banco:'M2 12h20v3H2zM5 15v6M19 15v6M2 7h20v3H2z',
+  retardies:'M5 21V3h14v18zM8 6h8v6H8zM8 16h8',
+  info:'M12 3a9 9 0 1 1-.01 0M12 11v6M12 7v.5',
+  embarque:'M3 11h18v10H3zM8 11V5h8v6M6 15h12',
+  bolardo:'M9 21V6q0-3 3-3t3 3v15zM6 21h12M9 9h6',
   clock:'M12 3a9 9 0 1 1-.01 0M12 7v5l3 2',
   dispenser:'M5 21V3h14v18zM8 6h8v6H8zM8 15h4M15 15h1M9 18h6',
   bin:'M4 5h16M8 5V3h8v2M6 5l1 16h10l1-16M10 9v8m4-8v8',
@@ -169,7 +178,10 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
       g.rect(-r.w/2,-r.d/2,r.w,r.d);g.restore();
     }
     g.clip();
-    for(const z of layer.zones)box(z,z.secure===false?'#364952':'#269678',null,z.secure===false?.96:.44);
+    for(const z of layer.zones){
+      const c=z.secure===false?'#364952':'#269678',o=z.secure===false?.96:.44;if(!z.celdas){box(z,c,null,o);continue}
+      g.globalAlpha=o;g.fillStyle=c;for(let i=0;i<z.celdas.length;i+=4)g.fillRect(z.celdas[i]*PASO,z.celdas[i+1]*PASO,z.celdas[i+2]*PASO,z.celdas[i+3]*PASO);g.globalAlpha=1;
+    }
     g.restore();
     for(const e of layer.borders)line(e.a.x,e.a.z,e.b.x,e.b.z,'#79efd1',2);
     for(const f of l.features){
@@ -315,7 +327,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
       const reason=problem(r,piece?.id);
       if(reason){note.textContent=reason;paint();return}
       if(state.items.length>=320&&(!piece||piece.original)){note.textContent='Has alcanzado el límite de 320 piezas.';paint();return}
-      const next={items:state.items.filter(q=>q.id!==piece?.id).concat(r),removed:piece?.original?[...state.removed,piece.id]:state.removed};
+      const next={...state,items:state.items.filter(q=>q.id!==piece?.id).concat(r),removed:piece?.original?[...state.removed,piece.id]:state.removed};
       focus=r.id;change(next);
       if(isGate(r.kind)){
         const gate=layer.gates.find(g=>g.id===r.id);
@@ -349,12 +361,12 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
       if(fixed){
         if(state.items.length>=320){note.textContent='Has alcanzado el límite de 320 piezas.';return}
         const id='s'+Date.now().toString(36);
-        change({items:[...state.items,{...fixed,id,angle:(fixed.angle+90)%360}],removed:[...state.removed,fixed.id]});
+        change({...state,items:[...state.items,{...fixed,id,angle:(fixed.angle+90)%360}],removed:[...state.removed,fixed.id]});
         focus=id;
       }else if(selected)change({...state,items:state.items.map(i=>i.id===focus?{...i,angle:(i.angle+90)%360}:i)});
       else note.textContent='Orientación '+angle+'°';
     }
-    if(k==='reset')change({items:state.items.filter(q=>!visible(q)),removed:state.removed.filter(s=>s.split(':')[1]!==l.id)});
+    if(k==='reset')change({suelos:(state.suelos||[]).filter(q=>!visible(q)),items:state.items.filter(q=>!visible(q)),removed:state.removed.filter(s=>s.split(':')[1]!==l.id)});
     if(k==='undo'&&past.length){future.push(state);state=past.pop();refresh()}
     if(k==='redo'&&future.length){past.push(state);state=future.pop();refresh()}
     if(k==='apply'){

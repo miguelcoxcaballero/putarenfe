@@ -45,8 +45,8 @@
     },
     {
       "url": "proyecto/dist/red/asignacion.js",
-      "bytes": 5827,
-      "sha256": "977363b90bcee9910cc4b40a93a6095c6c3ea9a1b0ffb60e62550958c2afc2d5"
+      "bytes": 6327,
+      "sha256": "c2ed90650edfe1363e4e6d9f965ead092813019a385f104f1ea5ec4794b209ea"
     },
     {
       "url": "proyecto/dist/red/atlas/calendario.bin",
@@ -3765,8 +3765,8 @@
     },
     {
       "url": "proyecto/dist/red/circulacion.js",
-      "bytes": 19442,
-      "sha256": "ae3d54df8a209c8b204cbc8cef0877826f218db21df9c6e8c853e32ca204b722"
+      "bytes": 19430,
+      "sha256": "3ecfda7b8c5adf266fb133c9aaa87ca095b55f733fd61ae6b347e2a46d6ee5de"
     },
     {
       "url": "proyecto/dist/red/clics.js",
@@ -4085,8 +4085,8 @@
     },
     {
       "url": "proyecto/dist/red/material.js",
-      "bytes": 10359,
-      "sha256": "5424d7bdafb2472cbb149a8da37547a77dbfce1383631e4837bd55a9dc53ae9c"
+      "bytes": 10510,
+      "sha256": "9d3704d852a8ea4dfac327cc445a508094678bd3a39ef4f5990be407a5c05a46"
     },
     {
       "url": "proyecto/dist/red/media/anden-2027.webp",
@@ -4520,8 +4520,8 @@
     },
     {
       "url": "proyecto/dist/red/operaciones.js",
-      "bytes": 14308,
-      "sha256": "05bfff7af232471327f380fca3a69af738066aa3a78d75478192db74fdd442e5"
+      "bytes": 14313,
+      "sha256": "1afc3177509303ae1f872bd8b9c70eee98843709766f44cb249f170d1e10c828"
     },
     {
       "url": "proyecto/dist/red/paneles.css",
@@ -4535,8 +4535,8 @@
     },
     {
       "url": "proyecto/dist/red/partida.js",
-      "bytes": 41667,
-      "sha256": "463ebfdeaa8b462fc6744a76253d3aead08ee7799f9902fd1a9b4dd33a6ade40"
+      "bytes": 41688,
+      "sha256": "a9472b409c1183a6302cc5676919755423b8493df07fe95ebfea582cf7c72840"
     },
     {
       "url": "proyecto/dist/red/poblacion.js",
@@ -4780,8 +4780,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/architecture.js",
-      "bytes": 10578,
-      "sha256": "9ce5a20ed513b94f60241878ded4028b2f273512f4f8f79c83cec86caa7fb0cb"
+      "bytes": 10595,
+      "sha256": "37a6b17cf7e79a22283c124d80c9b6cfc6be44cc111f1a4f2b3a1273ecd1f09b"
     },
     {
       "url": "proyecto/dist/estaciones/blueprint.js",
@@ -4809,6 +4809,11 @@
       "sha256": "44c174f0102624eb45e755e9cd4b0bc183d2d0b7fae3c367c5859e8412215411"
     },
     {
+      "url": "proyecto/dist/estaciones/catalogo/banco.webp",
+      "bytes": 12462,
+      "sha256": "d43e2ce02248a25433513a186f275ce8d27b43d081f3d804718af0b8fe9717e7"
+    },
+    {
       "url": "proyecto/dist/estaciones/catalogo/bin.webp",
       "bytes": 11556,
       "sha256": "ae517c75c931b9420505226fe1caba320d62d3fe43d39a9d6fc8a3cdda596a30"
@@ -4817,6 +4822,11 @@
       "url": "proyecto/dist/estaciones/catalogo/board.webp",
       "bytes": 17014,
       "sha256": "37c1759c95b6f05517de1b3a1e84b8dcfedd1eb65c4f67ef2971ea617eb794b1"
+    },
+    {
+      "url": "proyecto/dist/estaciones/catalogo/bolardo.webp",
+      "bytes": 1584,
+      "sha256": "78d30df2470354f2f45bfd59fc07f40e1e28e86fe04e707901580be03114b48b"
     },
     {
       "url": "proyecto/dist/estaciones/catalogo/check.webp",
@@ -4839,9 +4849,29 @@
       "sha256": "d1f0da4bec51ce038632cc0e8e6ab0cd8960dda8ce5782af21eddfe5ab175607"
     },
     {
+      "url": "proyecto/dist/estaciones/catalogo/embarque.webp",
+      "bytes": 9092,
+      "sha256": "759c21c953ee0dcb008a45d24a40e291a8b8ab0c04b2e8a83bc59de8ceabe470"
+    },
+    {
       "url": "proyecto/dist/estaciones/catalogo/exit.webp",
       "bytes": 15922,
       "sha256": "262d90c2ddc12462331c8fa88d86eca4bb1e9eeabde6fcfaa1d418c68f64b229"
+    },
+    {
+      "url": "proyecto/dist/estaciones/catalogo/info.webp",
+      "bytes": 8246,
+      "sha256": "3a6a25ec3dbe5cb6b55fd074078584dd9bd9bd14cfe9cb174f94794701faca9a"
+    },
+    {
+      "url": "proyecto/dist/estaciones/catalogo/monitor.webp",
+      "bytes": 6134,
+      "sha256": "06850d2b6451e1e54dfc3a22287b643d209fb29a79f57f7b32689c61c66bf0e0"
+    },
+    {
+      "url": "proyecto/dist/estaciones/catalogo/mural.webp",
+      "bytes": 9662,
+      "sha256": "d5a950586dd78b017f28d49b1bbacba7e2c1335ddd9dd143b0639caa0aaa09df"
     },
     {
       "url": "proyecto/dist/estaciones/catalogo/planter.webp",
@@ -4852,6 +4882,11 @@
       "url": "proyecto/dist/estaciones/catalogo/public.webp",
       "bytes": 11784,
       "sha256": "6d3d069c0d4753e558707c2db6f6bec64e66ea0a604a86e3c7b26da096c69a74"
+    },
+    {
+      "url": "proyecto/dist/estaciones/catalogo/retardies.webp",
+      "bytes": 4064,
+      "sha256": "e15a930c090bc3523f8a417f620bd0282763ee287aa61dc391b10857470a091c"
     },
     {
       "url": "proyecto/dist/estaciones/catalogo/rope.webp",
@@ -4879,6 +4914,11 @@
       "sha256": "9d8319dacb2eb60a312fc15eb3d867050332865aa01b9743e73746a0a89236e6"
     },
     {
+      "url": "proyecto/dist/estaciones/catalogo/vertical.webp",
+      "bytes": 3254,
+      "sha256": "9a77510703692fe0a969be2e6efd6b85b4417d388cd307aeedf35ac16cf1d6ad"
+    },
+    {
       "url": "proyecto/dist/estaciones/catalogo/wall.webp",
       "bytes": 10088,
       "sha256": "6ba879e545d73ec130e57c8360ef17f06694f689c0bb76b409568a8aec515baf"
@@ -4900,8 +4940,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/construir.js",
-      "bytes": 19321,
-      "sha256": "acfcab912078e234495bcd91e3a1a1b10746b0934ddf56cd19b24b622e249d84"
+      "bytes": 32171,
+      "sha256": "68ed0802e77f88a92b89881430876ac5c438456d6969efc1bf43e85d0155f002"
     },
     {
       "url": "proyecto/dist/estaciones/control3d.js",
@@ -4935,8 +4975,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/editor.js",
-      "bytes": 19534,
-      "sha256": "1758b9dc30a9d67db1b86a4bd933ae20a369db595876c52043647bff02e4252b"
+      "bytes": 20355,
+      "sha256": "f4c0c13ce7a182350ec344b65824f65de06fa44b127649558edbbe37dc21df83"
     },
     {
       "url": "proyecto/dist/estaciones/eje.js",
@@ -4995,8 +5035,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/index.js",
-      "bytes": 21072,
-      "sha256": "1fd0e93f29f36a7367f5e4eebecdbe5279e25c43da75cc13b07b8ef63939ccd4"
+      "bytes": 21081,
+      "sha256": "7c38e7cee457dc8019d4861b31b955014436a9071f1d412800d61c2a04855419"
     },
     {
       "url": "proyecto/dist/estaciones/infrastructure.js",
@@ -6119,6 +6159,11 @@
       "sha256": "53620e4df5867f62232a8e748ba65ce62bc7fdf787a8339df5cf81f5ce6e02f3"
     },
     {
+      "url": "proyecto/dist/estaciones/planta.js",
+      "bytes": 6922,
+      "sha256": "76cd73e4abcb82b2142a6715de5bdb93e4d15035232c5738028e69fca6501dbb"
+    },
+    {
       "url": "proyecto/dist/estaciones/playa.js",
       "bytes": 2767,
       "sha256": "1aae309b73582dd19eef23f4f3b5726b0d948c6b928608c8a97ea1aa3ef404f7"
@@ -6945,13 +6990,13 @@
     },
     {
       "url": "proyecto/dist/estaciones/reforma3d.js",
-      "bytes": 6375,
-      "sha256": "a65dd4f7c571eac030b38b7f715f84ad59c97821afed3a52936d40976c4a3e2f"
+      "bytes": 7875,
+      "sha256": "e4058096bd93466b5c3dc4cf614ee7220a2ab9483332ad738af78752610d6156"
     },
     {
       "url": "proyecto/dist/estaciones/reformas.js",
-      "bytes": 8172,
-      "sha256": "692f29f15123148b1d5ff9063d546e37a6ccf5d3718cad100b4874120be6789c"
+      "bytes": 11823,
+      "sha256": "e97eac32ecb49029fb028ac63bfccde244c4cc2a133286db2488e1f1d992c240"
     },
     {
       "url": "proyecto/dist/estaciones/renderer.js",
@@ -6984,9 +7029,14 @@
       "sha256": "51b637e5d6a3d7ba086aa7d24bfb0e00cf09ed69a5e24c6913965f33f02bf6c8"
     },
     {
+      "url": "proyecto/dist/estaciones/salas.js",
+      "bytes": 9901,
+      "sha256": "0aaec564da645fdc08ac57023c8ce06911792d90a7c261667105cbfec35516c6"
+    },
+    {
       "url": "proyecto/dist/estaciones/seguridad.js",
-      "bytes": 10560,
-      "sha256": "d50bddc90de7efb68862c0506901e60d5d9556a2b61160d7c829f843c81f4e8b"
+      "bytes": 11136,
+      "sha256": "0d8043792cc4f7433c9b1276187a5e9e6175cf8814b5e4fc5fb73d1112dccd6c"
     },
     {
       "url": "proyecto/dist/estaciones/shell.js",
@@ -7007,6 +7057,11 @@
       "url": "proyecto/dist/estaciones/subsuelo.js",
       "bytes": 9527,
       "sha256": "ebdce203c39a68594c312858ff67a7accd694bdbf336de2493633f0ea77b536d"
+    },
+    {
+      "url": "proyecto/dist/estaciones/suelos3d.js",
+      "bytes": 7063,
+      "sha256": "7ca7c6a9ae936c953a21db0edd33ca8d05d482880fa95f115a7fa817521523c0"
     },
     {
       "url": "proyecto/dist/estaciones/survey.js",
@@ -7160,8 +7215,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/viewer.css",
-      "bytes": 75057,
-      "sha256": "3bbaf688bdde0f8e10de47bb97a434c0e5986a13f3a510db485018d54820b48e"
+      "bytes": 75737,
+      "sha256": "c520798d0f915b9c6c009f74045abdd84ff1537cf8883db45d480fa89b2ee803"
     },
     {
       "url": "proyecto/dist/estaciones/visibility.js",
@@ -7179,14 +7234,19 @@
       "sha256": "149496a5c8bdf4e166ae60a49413e93eaf841bdca1f6eecab35e5d9d2203b4f1"
     },
     {
+      "url": "proyecto/dist/estaciones/zonas.js",
+      "bytes": 1327,
+      "sha256": "f289f5343846b189fe98ca8079bab3bc4fbb841d4a4cf1cbe6dd734fa07fe3f9"
+    },
+    {
       "url": "proyecto/dist/complementos/acabados/eleccion.js",
       "bytes": 3871,
       "sha256": "4d942b776c264d1e5511106443506a6d179e625b15cf8f3dcda74e800e67d7af"
     },
     {
       "url": "proyecto/dist/complementos/acabados/index.js",
-      "bytes": 5053,
-      "sha256": "ce7f444cb491304df223710d17f8a7d22342e9f5213ac2e197277823f35829e0"
+      "bytes": 5758,
+      "sha256": "bcf78c1920bb48918d1773b97b637e4e6c2981116cc4d38464ab7b298eedf753"
     },
     {
       "url": "proyecto/dist/complementos/acabados/recetas.js",
@@ -8210,8 +8270,8 @@
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/materiales.js",
-      "bytes": 17430,
-      "sha256": "1aefd5e545d1ce8aaf0feafd13157b5850293ec522ee79e8a1d423e09c7e0d01"
+      "bytes": 17443,
+      "sha256": "c407e31965ca8c2e8a9857e911c04ae9a9594b4682d14b2c747f58b623164417"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/materiales.json",
@@ -9232,6 +9292,306 @@
       "url": "proyecto/dist/complementos/proposito/pulso.js",
       "bytes": 66412,
       "sha256": "44934715eeff2e3e5122c1adc131908a72da407435e107d610bceb8ca6276198"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/03216-js-anden.webp",
+      "bytes": 5392,
+      "sha256": "457cace9e138351ec458ac94225291e0c50613401248b728333b7efd002738f7"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/03216-js-losa.webp",
+      "bytes": 4778,
+      "sha256": "49ab8d5798919dec8e3126b3d396088fc9fd3752f8d290a97bc196bc6a4a065a"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/03216-js-porche.webp",
+      "bytes": 6008,
+      "sha256": "585a084fc8a9f521262a085e4fd12aba3188d6e462348e55a84b2c1a60b9ccb5"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/04040-cuarcita.webp",
+      "bytes": 7044,
+      "sha256": "c009697c525c7c5b285e705e8ca0cd6d1ab20c856e2900ceb3e72eb47b61f065"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/13200-ab-anden.webp",
+      "bytes": 6544,
+      "sha256": "5207a272ed95402c05ef4a3afb5ebe4581be94d7a74c5ad5bb2a27ed4a7a9966"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/13200-ab-fondo.webp",
+      "bytes": 6444,
+      "sha256": "466284f4685139289e399d420bc57e9dcb8234dc2df09561c3f44ff7717f55b7"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/13200-ab-plaza.webp",
+      "bytes": 5520,
+      "sha256": "73bdbe8749aa7f583c0093e256d84228439ee494b34ddd00777e9a6c6b635126"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/13200-ab-recinto.webp",
+      "bytes": 7034,
+      "sha256": "f2d7d5401dab62c2d9ce20d68d951d3767711c72d1429f68317274c3e753ee73"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/13200-ab-taracea.webp",
+      "bytes": 516,
+      "sha256": "aa1d4d8b81aef52a05cdc80e23a5b93349746543ffe31d72a7fea54733d5b1a1"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-garbancillo.webp",
+      "bytes": 1318,
+      "sha256": "6c5be84b298ecbb90a13b774e4e87bfb302e28e943e7125c8e596441f2c8bc75"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-pavimento-claro.webp",
+      "bytes": 7852,
+      "sha256": "3504aed56755a1a73987052edb1af7d0e8e3b8e882a8b9f124a526ec4f1c3399"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-pavimento-oscuro.webp",
+      "bytes": 5526,
+      "sha256": "d5cf3533108bba457d486fe2705ecd7ced3f199653db158f39ff9ca8f17067a8"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-piedra-clara.webp",
+      "bytes": 8988,
+      "sha256": "d0bac5d2f199fbeb394cd7a81f8394075323ca1d6e26ede568d9162c8ad73f64"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-piedra-pasarela.webp",
+      "bytes": 9196,
+      "sha256": "651a6c62be6d797ac1c570152c084ec9de599ae7c36eb580f2e85443f8f648ac"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-suelo-cercanias.webp",
+      "bytes": 8046,
+      "sha256": "ef661a3d25012b542fe34f40c15b3421b6e999eda8dbc58da9ed87f558bb5e88"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-suelo-rojo.webp",
+      "bytes": 870,
+      "sha256": "f300a11c03de790ef32bdc6303941492f74cb3c8d535b86c5d32864a2249f532"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-terrazo-ave.webp",
+      "bytes": 7598,
+      "sha256": "17fc6e9a9f8a74b1d147e194b5f032ccbd6d2eee511086a54e66760459468db5"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/17000-terrazo-pasillo.webp",
+      "bytes": 7730,
+      "sha256": "2d96e03575e3c26b0d0598f222404e8870aeae6664ffa62b092d37b4c8f55c53"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/51003-adoquin.webp",
+      "bytes": 7976,
+      "sha256": "9a2c7d3a23241c82418de8d77244ee9022c859ab695541c82ebd7467c5fab085"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/51003-sj-anden.webp",
+      "bytes": 6896,
+      "sha256": "6d5fde6fa11a8009a31ef3aa0b1f6a68ae1a98310a7d44bf426c80b8022ad1cf"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/51003-sj-vestibulo.webp",
+      "bytes": 6792,
+      "sha256": "b89cd58b10fd83fd407815a64c3b59fb8bf80a28ce0c02f6fa52a8e39f3e6e9b"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/54413-mz-anden.webp",
+      "bytes": 5818,
+      "sha256": "6c4ea4cade5f790ec7d940c7cf8a5f3cc2a00001aaa9a2ad3aa286d5f7e1867b"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/54413-mz-gris.webp",
+      "bytes": 6370,
+      "sha256": "cdea566e4c1d8f1d81d83ef48faeb22c6a3a2d1cb2576bda414eaef8ca06c93f"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/54413-mz-losa.webp",
+      "bytes": 5550,
+      "sha256": "308cca178c999a2afbd2fb68d4ba7f1fb209e0efa700858bf9dc478be3bb95cf"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/54413-mz-marfil.webp",
+      "bytes": 7608,
+      "sha256": "d5cbcf5d00b72ad4bab91745af5fa9d39fbe23da3a7dc1314e1b2147dbb6c1a5"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/54413-mz-plaza.webp",
+      "bytes": 6504,
+      "sha256": "85eadaffb5a96fbfe824b4167d3cded98bec83b0ade792f743c5de5f7e0702f8"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/54413-mz-rosa.webp",
+      "bytes": 3740,
+      "sha256": "43fb70cae4492f24103483ed6d991bae4d42b96375d1b1acb13cfb9ffa8d4bd0"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/54413-mz-verde.webp",
+      "bytes": 2298,
+      "sha256": "0e7f7b0d4c16faf6072ca7759aed382af2736e8894dfd05de4a739d19ee50791"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/60000-solado-exterior.webp",
+      "bytes": 8360,
+      "sha256": "a0aa3a1c680843ce09e92ec62ec16cc5c1a68b3617c5ac666bece35dacad0d54"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/60000-suelo-anden.webp",
+      "bytes": 4920,
+      "sha256": "1f2d78d156041fa685b2da1bfc93e827267e1fee33196834a5106f1eb23c4690"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/60000-suelo-nave.webp",
+      "bytes": 6876,
+      "sha256": "3ad9d2dbd5ec4ffd77ba2299d8e22509473a5b116e514a0fec968d60a4883185"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/60000-suelo-vestibulo.webp",
+      "bytes": 7292,
+      "sha256": "971bba474eac80d5f58dcf79e704c89ee199ddc2218629bcaeb4b6960ce5a2e3"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/65000-nord-gris.webp",
+      "bytes": 1224,
+      "sha256": "40ebfb3587cfe62a0f0338b94b84c6ace866b5b72bf4c413026934598d9f2e71"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/65000-nord-mosaico.webp",
+      "bytes": 1050,
+      "sha256": "f4ce47838426519eeda117ceb7817ec6a2b1873995a02f92f0ebe0932ae02816"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/65000-nord-pavimento.webp",
+      "bytes": 7910,
+      "sha256": "75ba6223619d3a5790a1cae9bf2936d87f93d842b078a1ee00426716c05c6f8a"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/65000-nord-piedra.webp",
+      "bytes": 8550,
+      "sha256": "23249d103c8b979d26c847ef6feecc3a4a718fadf145629f93c5c433b6b6d952"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/71801-crema-sants.webp",
+      "bytes": 1394,
+      "sha256": "aaa7d0778eda4df03428acd302b31036edcbb6d4a0225ddafbd0b389ee3b1091"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/71801-goma.webp",
+      "bytes": 168,
+      "sha256": "0be8c394243405fa0ecebf57f497e005c5afdf9024df4ef081b4a84ba9a00f4a"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/71801-moqueta.webp",
+      "bytes": 160,
+      "sha256": "a911712069d4d15998fee8ef29c9da909b9a95eb0e975cc68d8002ec5b70dd95"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/71801-plaza-sants.webp",
+      "bytes": 1256,
+      "sha256": "857ab8972cc5da3c111a06cc8db8d346ac7bbdeaaff8b2ec85d7c8f6291074e9"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/71801-rojo-sants.webp",
+      "bytes": 6774,
+      "sha256": "9ccabdf3d8b8bb47dcd7f3a6d69ec279b19a9d093d92f0ccfd37901d10d805eb"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/71801-terrazo-anden.webp",
+      "bytes": 6802,
+      "sha256": "0c0abb9f65fb66ad5ea49f499df6deca1cad29d0a761f83dfdfb6457b562198d"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/79400-fr-anden.webp",
+      "bytes": 6970,
+      "sha256": "cc51045772940d9238b87f3ba7fac700a9248daba636a73aafa0ade646523076"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/79400-fr-basalto.webp",
+      "bytes": 2372,
+      "sha256": "a0e39bf7cef5858005fffa0abe0d4a3e546aa4da8d98f1ebb5719e1c7d2e10d4"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/79400-fr-hueso.webp",
+      "bytes": 7530,
+      "sha256": "456ff982ca4702f3cd43513c76fa9a109b671dfd8311562c81f5544086ac874a"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/79400-fr-marmol.webp",
+      "bytes": 1274,
+      "sha256": "018510cb8922a549869a592025b07f97dde0b735f774684777cb5bfa29c36fe1"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/79400-fr-verde.webp",
+      "bytes": 5458,
+      "sha256": "faebeaa49a2878371ac86ba781eb730cd2ca085d7e753a8d89f09d602f1735af"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/92102-to-acera.webp",
+      "bytes": 7820,
+      "sha256": "dc19c9864d4d8e4a57593c76e6b00b036990b3486b87ea6cdc97275677a80d35"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/92102-to-barro.webp",
+      "bytes": 7136,
+      "sha256": "3dbe62ffd75858c74b9600a8162ae35fed5d7d672ce58e220e5b269d57b4c4af"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/92102-to-borde.webp",
+      "bytes": 9022,
+      "sha256": "a7e39c7598e5fc4414cd763344fae204fa57c94b8d7115c377140f1f747e9bfd"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/catalogo.json",
+      "bytes": 20020,
+      "sha256": "9132a15b99ca4ec91ff0b37072c4f7726bd7dc7ee0d9179a1a91d62cf5034538"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-asfalto.webp",
+      "bytes": 1960,
+      "sha256": "0298577703dfbca6965a7f24c04f4875be5c8f36431b4a4f27269fef2e1dc98e"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-granito-pulido.webp",
+      "bytes": 8754,
+      "sha256": "0271ae76e1f0787a408557f7d0b46661781e04a6733d05439e4dc4b7bd95516a"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-granito.webp",
+      "bytes": 8680,
+      "sha256": "9ec060f58453cadc9278fbc50e9cdd05833648d293bb24d4de38a9cf7f78f3fa"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-hormigon.webp",
+      "bytes": 1522,
+      "sha256": "98e475f5aa2ba00cd50bebd81f3719a206b814461683de67a2dafcbaf4311316"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-marmol-crema.webp",
+      "bytes": 1482,
+      "sha256": "7cbf51612c073bf3ca2f6f792eeee2b395b72799573bc02869e8173b8e902801"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-marmol-rojo.webp",
+      "bytes": 7014,
+      "sha256": "5757181ca93289a2e4c0f11f419388840748b62f3f3d310f3092b95aa5721dbf"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-podotactil.webp",
+      "bytes": 2126,
+      "sha256": "a4b0e5979ecfb125729593fb5af759fec950651962a0dd2c3f9a55d676a0632a"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-roble.webp",
+      "bytes": 2130,
+      "sha256": "86b36cfebec082c0d28a21ac6d8ed8b313baf7ee23913f677b6cb41ac02a213a"
+    },
+    {
+      "url": "proyecto/dist/complementos/suelos/s-terrazo.webp",
+      "bytes": 7878,
+      "sha256": "9fb2eb9aebcb5970f2e024f5902465b576e86e1e307c1baeaf584d7f26f65aa0"
     },
     {
       "url": "proyecto/dist/complementos/trenes/cabina.js",

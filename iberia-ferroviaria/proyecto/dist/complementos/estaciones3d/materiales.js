@@ -257,7 +257,7 @@ export class TallerMateriales{
     if(r0.clase==='emisor')m=this.emisor(r0,pide);
     else m=this.obra(r0,pide);
     m.name=r0.clase==='emisor'?'light':pide.material;
-    this.hechos.set(k,m);
+    m._pide=pide;this.hechos.set(k,m);
     return m;
   }
   emisor(r,pide){
