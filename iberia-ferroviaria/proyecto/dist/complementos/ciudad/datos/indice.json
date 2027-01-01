@@ -2228,6 +2228,30 @@
    "nivel": 0,
    "retirados": 59
   },
+  "60600": {
+   "archivo": "60600.bin",
+   "ciudad": "alb",
+   "nombre": "Albacete-Los Llanos",
+   "bytes": 40034,
+   "edificios": 1395,
+   "vertices": 15352,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "osm-plantas": 5,
+    "estimada": 14,
+    "catastro": 1376
+   },
+   "catastro": 0.75,
+   "arboles": {
+    "osm": 1168,
+    "sembrados": 1025
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 26
+  },
   "60900": {
    "archivo": "60900.bin",
    "ciudad": "enc",
@@ -2275,6 +2299,31 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 12
+  },
+  "61200": {
+   "archivo": "61200.bin",
+   "ciudad": "mur",
+   "nombre": "Murcia del Carmen",
+   "bytes": 82375,
+   "edificios": 3550,
+   "vertices": 39126,
+   "reales": 98,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "estimada": 54,
+    "osm-plantas": 2,
+    "catastro": 3488,
+    "osm-altura": 6
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1048,
+    "sembrados": 680
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 15
   },
   "62109": {
    "archivo": "62109.bin",
