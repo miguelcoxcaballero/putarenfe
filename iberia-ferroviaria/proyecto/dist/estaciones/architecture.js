@@ -30,9 +30,9 @@ function variant(fn,...args){
 function room(base,cover,layout,rect,index,options,extra) {
   base.estilo=cover.estilo=rect.style||layout.style;
   hallFloor(base,layout,rect,index);
-  if(variant(extra.specialHall,base,cover,layout,rect,options.minute))return;
   const propia=fachadaPropia(layout,rect);
-  if(propia)return propia(base,cover,layout,rect,options.minute);
+  if(propia&&propia(base,cover,layout,rect,options.minute)!==false)return;
+  if(variant(extra.specialHall,base,cover,layout,rect,options.minute))return;
   switch(rect.style){
     case 'atocha-historic':historicNave(base,cover,rect,options.minute,layout.byId.get(rect.level));break;
     case 'classic':case 'campo-grande':case 'murcia':case 'toledo':
