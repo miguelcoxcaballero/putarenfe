@@ -47,11 +47,15 @@ export function cargoMarket(r,p,cat,s){
   const price=clamp(Math.exp(-1.26*(r.fare/target-1)),.05,1.74);
   const speed=clamp((p.km*60/Math.max(1,p.minutes)/67)**.47,.45,1.18);
   const access=clamp(1-Math.max(0,120-p.km)/180,.35,1)*clamp(1-(p.km-400)/1700,.45,1.12);
-  const supplyIndex=Math.max(supply(first,r.cargo),supply(last,r.cargo));
+  const one=supply(first,r.cargo),two=supply(last,r.cargo);
+  const supplyIndex=Math.max(one,two);
+  // La carga no sale igual de las dos puntas: cuanto más desiguales, más vagones vuelven vacíos.
+  const rich=one*(first.trains||3)**.5,poor=two*(last.trains||3)**.5;
+  const balance=.5+.5*(Math.min(rich,poor)/Math.max(rich,poor))**.8;
   const priority=Math.max(.02,Math.min(3.2,(r.count*.5)**.38)*speed*price);
   const strength=s.difficulty==='easy'?1.14:s.difficulty==='hard'?.89:1;
-  const teus=2*36*(.38+.38*capacity)*group.index*demandFactor*price*speed*access*supplyIndex*strength;
-  return [{priority,key,teus:Math.max(0,Math.round(teus))}];
+  const teus=2*36*(.38+.38*capacity)*group.index*demandFactor*price*speed*access*supplyIndex*strength*.8;
+  return [{priority,key,teus:Math.max(0,Math.round(teus)),balance}];
 }
 export function cargoLoad(r,s,byOd,trips,dailyLease){
   const p=r.plan,m=STOCK[r.model],container=commodity(r.cargo);
@@ -60,7 +64,7 @@ export function cargoLoad(r,s,byOd,trips,dailyLease){
   const condition=s.fleet[m.id]?.condition||94;
   const switching=p.segments.reduce((sum,z)=>sum+(z.edge.shunt||0),0);
   const regularity=clamp(.967-(100-condition)*.00146-p.km*.000058-p.stops.length*.008+(s.effects?.puntualidad||0)/100,.58,.991);
-  const teu=Math.min(available,Math.round(potential*(.72+.28*regularity)));
+  const teu=Math.min(Math.round(available*(q.balance??1)),Math.round(potential*(.72+.28*regularity)));
   const tons=teu*container.mass,occupancy=teu/available;
   const trainKm=p.km*trips;
   const access=trainKm*1.38;
@@ -71,13 +75,15 @@ export function cargoLoad(r,s,byOd,trips,dailyLease){
   const loading=teu*container.handling*2;
   const staff=trips*(Math.ceil(p.minutes/60)*92+p.stops.length*62);
   const lease=r.rented*dailyLease(m);
-  const fixed=r.activeFleet*177+lease;
+  // Doce plataformas Sgnss por composición, en alquiler, y el acceso a la terminal en cada punta.
+  const wagons=r.activeFleet*12*34,yards=trips*2*165;
+  const fixed=r.activeFleet*177+lease+wagons+yards;
   const costs=(energy+access+wear+shunting+loading+staff)*clamp(s.effects?.costeOperacion||1,.72,1.38)+fixed;
   const income=teu*r.fare;
   return {freight:true,teu,teuCapacity:available,tonnes:tons,tonneKm:tons*p.km,
     passengers:0,passengerKm:0,grant:0,capacity:0,seats:0,trips,trainKm,
     costs:costs/1e6,income:income/1e6,profit:(income-costs)/1e6,wear:wear/1e6,energy:energy/1e6,access:access/1e6,
-    lease:lease/1e6,fixed:fixed/1e6,shunting:shunting/1e6,loading:loading/1e6,
+    lease:lease/1e6,fixed:fixed/1e6,shunting:shunting/1e6,loading:loading/1e6,wagons:(wagons+yards)/1e6,balance:q.balance??1,
     occupancy,peak:occupancy,potential,denied:Math.max(0,potential-teu),regularity,satisfaction:Math.round(100*regularity),
     stops:p.stops.map(()=>0),loads:p.segments.map(()=>0)};
 }

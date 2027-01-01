@@ -127,3 +127,12 @@ test('Una vía propia a Motril puede iniciar su primer mercancías al inaugurars
   assert.equal(STOCK[l.model].teu,36);
   assert.ok(l.stats.tonnes>0);
 });
+test('La carga paga vagones y terminales, y los corredores cortos o desiguales rinden menos',()=>{
+  const sim=fresh(),quote=(ids,cargo)=>sim.quote(cargoDraft(sim,ids,'s333',cargo)).stats;
+  const good=quote(['mg1','mg23'],'general'),short=quote(['mg35','mg2'],'auto'),uneven=quote(['mg14','mg49'],'heavy');
+  assert.ok(good.wagons>0&&good.profit>0);
+  assert.ok(good.profit/good.income<.5);
+  assert.ok(short.profit<0);
+  assert.ok(uneven.balance<.9&&uneven.occupancy<=uneven.balance+.01);
+  for(const q of [good,short,uneven])assert.ok(q.costs>=q.energy+q.access+q.lease+q.loading+q.shunting+q.wagons);
+});

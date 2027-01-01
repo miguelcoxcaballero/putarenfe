@@ -9,7 +9,7 @@ const industries=[
   ['mg2,mg22','Morrot – Zaragoza PLAZA','general'],
   ['mg0,mg22','Algeciras – Zaragoza PLAZA','cold'],
   ['mg3,mg44','Bilbao – Vicálvaro','heavy'],
-  ['mg35,mg2','Martorell – Morrot','auto'],
+  ['mg35,mg44','Martorell – Vicálvaro','auto'],
   ['mg14,mg49','El Musel – León','heavy'],
   ['mg38,mg16','Valladolid – Santander','auto'],
   ['mg27,mg1','Bobadilla – València','cold'],

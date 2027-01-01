@@ -123,10 +123,12 @@ function line(g,p){
       <div>${sub('Presupuesto diario')}
 ${pair('Portes',money(q.income))}${pair('Manipulación',money(-q.loading))}
       ${q.shunting?pair('Maniobras contratadas',money(-q.shunting)):''}${pair('Energía',money(-q.energy))}${pair('Canon de vía',money(-q.access))}
-      ${pair('Mantenimiento y personal',money(-(q.costs-q.energy-q.access-q.lease-q.loading-q.shunting)))}${pair('Alquiler',money(-q.lease))}${pair('Resultado diario',signed(q.profit),signClass(q.profit))}</div>
+      ${pair('Vagones y terminales',money(-(q.wagons||0)))}
+      ${pair('Mantenimiento y personal',money(-(q.costs-q.energy-q.access-q.lease-q.loading-q.shunting-(q.wagons||0))))}${pair('Alquiler',money(-q.lease))}${pair('Resultado diario',signed(q.profit),signClass(q.profit))}</div>
       <div>${sub('Este mes')}
 ${pair('Circulaciones',num(r?.trips||0))}${pair('Carga neta',num(r?.tonnes||0)+' t')}
         ${pair('Contenedores equivalentes',num(r?.teu||0)+' TEU')}${pair('Resultado',signed((r?.income||0)-(r?.expenses||0)))}</div>`);
+    if(q.balance<.9)stats.push(blurb('Una punta carga bastante más que la otra, así que parte de los vagones vuelve vacía. Entre terminales parecidas el tren se aprovecha mejor.','container'));
     if(q.denied)stats.push(blurb('Quedan '+num(q.denied)+' TEU diarios sin atender. Valora añadir una salida.','container'));
   }else if(q){
     const r=g.s.month.byLine[l.id];
