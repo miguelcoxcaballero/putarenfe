@@ -2,6 +2,8 @@
 import json, math, os, struct
 import numpy as np
 
+VEL = float(os.environ.get('VEL', 1))
+
 
 class Gente:
     def __init__(s, bpy, t, clip):
@@ -60,8 +62,13 @@ class Gente:
         T = f / s.clip.fps; pies = []
         for p in s.p:
             q = p['c']['gestos'][p['g']]; n = q['n']; fa = ((T * p['ve'] / (q['S'] * p['k']) if p['ve'] else T / q['seg']) + p['f']) % 1 * n; i = int(fa) % n; j = (i + 1) % n; a = fa - int(fa); e = lambda k: np.concatenate([s.v(q['fr'][k]['p'], p['c']['n'])] + ([s.v(q['fr'][k]['m'], p['c']['mn'])] if p['mal'] else []))
-            v = (e(i) * (1 - a) + e(j) * a) * p['k']; c, sn = math.cos(p['giro']), math.sin(p['giro']); x = p['x'] + np.array([sn, c]) * p['ve'] * T; X = v[:, 0] * c + v[:, 2] * sn + x[0]; Z = -v[:, 0] * sn + v[:, 2] * c + x[1]; p['o'].data.vertices.foreach_set('co', np.stack([X, -Z, v[:, 1] + p['y']], 1).astype('f4').ravel()); p['o'].data.update(); pies.append((x[0], p['y'], x[1])); p['V'] = np.stack([X, v[:, 1] + p['y'], Z], 1)
+            v = (e(i) * (1 - a) + e(j) * a) * p['k']; c, sn = math.cos(p['giro']), math.sin(p['giro']); x = p['x'] + np.array([sn, c]) * p['ve'] * T; X = v[:, 0] * c + v[:, 2] * sn + x[0]; Z = -v[:, 0] * sn + v[:, 2] * c + x[1]; p['o'].data.vertices.foreach_set('co', np.stack([X, -Z, v[:, 1] + p['y']], 1).astype('f4').ravel()); s.veloz(p, q, n, i, j, e, c, sn); p['o'].data.update(); pies.append((x[0], p['y'], x[1])); p['V'] = np.stack([X, v[:, 1] + p['y'], Z], 1)
         return np.array(pies, 'f4').reshape(-1, 3)
+
+    def veloz(s, p, q, n, i, j, e, c, sn):
+        """Velocidad de cada vértice, para que Cycles los emborrone mientras el obturador está abierto."""
+        r = (p['ve'] / (q['S'] * p['k']) if p['ve'] else 1 / q['seg']) * n; w = (e(j) - e(i)) * p['k'] * r; x, z = w[:, 0] * c + w[:, 2] * sn + sn * p['ve'], -w[:, 0] * sn + w[:, 2] * c + c * p['ve']
+        at = p['o'].data.attributes; u = at.get('velocity') or at.new('velocity', 'FLOAT_VECTOR', 'POINT'); u.data.foreach_set('vector', (np.stack([x, -z, w[:, 1]], 1) * VEL).astype('f4').ravel())
 
     def sombra(s, dsol, res=.03):
         """Mapa de sombra: qué tapan los viajeros vistos desde el sol. Devuelve ejes, origen y rejilla."""
