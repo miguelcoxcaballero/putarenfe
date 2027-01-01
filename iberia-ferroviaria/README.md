@@ -1,4 +1,4 @@
-# Iberia Ferroviaria · Ten fe 8.3
+# Iberia Ferroviaria · Ten fe 8.3.1
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Sala de diálogos](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) · [Edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
 
@@ -26,6 +26,8 @@ En **Ver en el mapa**, elige **Comparar con Directa**. La equilibrada va en nara
 En **Trazado** se puede dar prioridad a adquirir suelo, soterrar la línea o rodear los núcleos. **Perfil y vía** muestra la geometría y los límites de velocidad. En **Presupuesto** se contrata la obra, con su anticipo y el riesgo de sobrecostes. Consulta la [metodología de suelo y expropiaciones](docs/SUELO.md) y el [cálculo de los empalmes](proyecto/tools/red/VIABILIDAD.md).
 
 ## Visitar y reformar estaciones
+
+Las calles, parques, cursos de agua y vías de superficie continúan alrededor de cada estación mediante cartografía de OpenStreetMap. El juego trae solo la hoja del barrio al que te acercas y la reutiliza al entrar. Si tienes activado el ahorro de datos en el navegador, conserva el plano local de la estación. Consulta los [datos y pruebas del atlas](proyecto/tools/red/ATLAS.md).
 
 El exterior del atlas parte de los mismos planos y piezas que se abren al llegar. En los edificios con malla propia se conserva una versión reducida de la fachada. En las estaciones subterráneas aparecen las bocas de calle y los ascensores. En los apeaderos al aire libre se ven el andén y su alumbrado. El grado de detalle depende de cada plano.
 

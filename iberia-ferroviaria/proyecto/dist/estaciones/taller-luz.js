@@ -245,6 +245,15 @@ function paintTrain(optics,lighting){
       const base=initial.get(o.material)||o.material;
       if(!base||!['Tren carroceria','Tren vidrio'].includes(base.name))continue;
       if(!on){o.material=base;continue}
+      // En la 253 la luna es casi vertical. La fuente del portón se
+      // reflejaba dos veces, tapando hasta las escobillas. Conservamos
+      // el reflejo de la nave calculado desde la posición de la cámara.
+      if(base.name==='Tren vidrio'&&train.userData.model==='s253'&&!coated.has(base)){
+        const paint=new T.MeshBasicNodeMaterial({name:base.name,transparent:true,
+          opacity:.981,depthWrite:base.depthWrite,side:base.side});
+        paint.colorNode=T.TSL.vec3(.007,.013,.024).add(reflection(...optics,'glass').mul(lighting.mul(.41)));
+        coated.set(base,paint);initial.set(paint,base);
+      }
       if(!coated.has(base)){
         const glass=base.name==='Tren vidrio';
         const paint=base.isMeshPhysicalMaterial?new T.MeshPhysicalNodeMaterial():new T.MeshStandardNodeMaterial();

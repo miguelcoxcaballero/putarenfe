@@ -81,6 +81,23 @@ export async function leerDatos(datos) {
   return decodificar(await inflar(datos));
 }
 
+// El parabrisas de la TRAXX lleva un marco de geometría propia. En la
+// lámina de mercancías de 2027, la zona gris es algo más ancha que el
+// marco y se filtra por la costura lateral. Prolongar el blanco del testero
+// en los hombros, como en tools/trenes3d/fotografia/rodaje.py.
+export function encajarMarco(ficha,nivel){
+  if(ficha?.id!=='s253'||ficha.lamina?.[0]!==4096)return;
+  const alto=ficha.lamina[1];
+  for(const g of nivel.mallas.cabeza||[]){
+    if(g.clase!=='carroceria'||!g.uv)continue;
+    for(let i=0,u=0;i<g.pos.length;i+=3,u+=2){
+      const x=g.pos[i];
+      if(g.uv[u]*4096>3584&&g.uv[u+1]*alto<512&&Math.abs(x)>.89&&g.pos[i+1]>2.16&&g.pos[i+2]<1.7)
+        g.uv[u]=(3840-1.48*128*Math.sign(x))/4096;
+    }
+  }
+}
+
 // Un solo lector para toda la flota. La descompresión y la reconstrucción
 // de posiciones y normales no tienen por qué interrumpir la cámara.
 let obrero, cierre, numero=0, disponible=true, completadas=0;

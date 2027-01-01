@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "8.3.0",
+  "version": "8.3.1",
   "classicVersion": "7.0.1",
   "liveFiles": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "url": "proyecto/dist/red/album.js",
-      "bytes": 11918,
-      "sha256": "c6ecf6fbbf6df1e051cfcd841a4671e8403bc74cb3ddd1379ee64df64f21d3dc"
+      "bytes": 12539,
+      "sha256": "60d43c81460fc4470a391cd0546918d5f4b67fad1233250c85b5c312583dffa3"
     },
     {
       "url": "proyecto/dist/red/alineacion.js",
@@ -35,8 +35,8 @@
     },
     {
       "url": "proyecto/dist/red/aparicion.js",
-      "bytes": 21672,
-      "sha256": "34cd4ec324d4ca62f43402fca10043211210177d06209b77ffa2ff42f4d35557"
+      "bytes": 23603,
+      "sha256": "b2a1c9a6bdf4471ebe98deba8db430798b567c6335ac153831a3c3ab3b312d62"
     },
     {
       "url": "proyecto/dist/red/atlas/calendario.bin",
@@ -1729,6 +1729,791 @@
       "sha256": "b0241a901b4c274b3a6181b94dc6d2d707bdcc37be3f3b2f5bf50aacb593e0b2"
     },
     {
+      "url": "proyecto/dist/red/atlas/calles/periferia/02003.webp",
+      "bytes": 11718,
+      "sha256": "a2195ecc780953f58ff1e2cb84be812894f562c225a377db3dbc6e9ff883598a"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/02030.webp",
+      "bytes": 38796,
+      "sha256": "be455cee3e8acac9c2f1475480ba00fc5e1f80a629d3fb92df63320e4b922d5d"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/03100.webp",
+      "bytes": 70580,
+      "sha256": "d44a07f3ba6816253e3a654c3a6cf6f04af3eafbd7691cc1cebe6a85736aee9b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/03208.webp",
+      "bytes": 21644,
+      "sha256": "3a6574144731439aba029f773f2faff8f9a08b2ce708c83b31a9fba2624b6f32"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/03213.webp",
+      "bytes": 28100,
+      "sha256": "1da236ed756fafe602752bdfbdd66afdd6160c01050cfded831d5c233c15076e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/03216.webp",
+      "bytes": 167534,
+      "sha256": "78435c446b4ec562ede056544269da5bd36aeace348b39ba6825581488fa4509"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/03410.webp",
+      "bytes": 56966,
+      "sha256": "4feb0df768937cc1e26c8fec6f12447463749aec2b1d1e6a31cbf70ee3e3bf54"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/04007.webp",
+      "bytes": 23658,
+      "sha256": "6888d429d33f6c997f327c7bf5174d7cd858c91d50b6e197ce7fee5e331c1b46"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/04040.webp",
+      "bytes": 129788,
+      "sha256": "db33802ae56c4b30c91f00973a09191321045aab1c99152389fc871ff7d7cc94"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/04104.webp",
+      "bytes": 34474,
+      "sha256": "8441a53c256b930039232da5300cef3d4aa051993a2d95372fe569be852e0699"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/04307.webp",
+      "bytes": 48694,
+      "sha256": "1a45e03f50688577d865b949194b95c05334378e318253f866a7fe9055c8972f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05000.webp",
+      "bytes": 148364,
+      "sha256": "90c87afa6a3fdcc34329bc0a6e91f759efe2054e0596ddde7ec798a60a3ccec6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05203.webp",
+      "bytes": 113510,
+      "sha256": "db9040318b0a825b749161e9765b2d5cabfb2ad4b2b0ae612da98d819045186e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05221.webp",
+      "bytes": 85796,
+      "sha256": "7c5feae920da5f78bd60d62fea5e3aa7ee7c293903353cd929897fdd16c3d469"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05300.webp",
+      "bytes": 109000,
+      "sha256": "854c042efb96a3715dad6e58acc7b6e7ce8b7acc313239b38b756d7c6fb061b5"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05301.webp",
+      "bytes": 98942,
+      "sha256": "9dd57b4ca9db0ac2d73085ff7b0b72e84f81561a792eb07a992b66e0318b155b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05451.webp",
+      "bytes": 128368,
+      "sha256": "ef852330c9282ab76c3d520ad19b237d69f8e7f16de5a3df90a9798745fc25b6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05778.webp",
+      "bytes": 133768,
+      "sha256": "b641ab66bd99bb25223b435222bc5cdc7de574c1f0669be96f5c08c29f01bd50"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05801.webp",
+      "bytes": 113660,
+      "sha256": "447fe345d8dec9e0945b88b7ea43e99fb5def9def34189eb48996052285684c9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/05951.webp",
+      "bytes": 86178,
+      "sha256": "490cbae0f6d7e5f614907a187e35ec01b7300b19e6c364d1519315791e37eef6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/06005.webp",
+      "bytes": 67768,
+      "sha256": "0e75bc0d1b5117910d87a2e89a6c9c2121e0bbce5f7d358c955994f3ffb31629"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/06006.webp",
+      "bytes": 72354,
+      "sha256": "1bb262d0b77caca484459dfce9e7dbcfd4b8c7b960fe5014948e60f5d8ea37f0"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/08004.webp",
+      "bytes": 42610,
+      "sha256": "4ef3bb0f9137e0fc7af98735e412f0add38f44bd409a7445c5b57edb85d2c05e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/08223.webp",
+      "bytes": 97364,
+      "sha256": "589fa0df470eac843cceba7fae7f2016eabc1ccb25ad7163ee12f532f51d61c9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/08240.webp",
+      "bytes": 30026,
+      "sha256": "4f4866d4b2f3b19c0a04f6877c53702a576c189afec38570f51e02e579dc23b3"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/10000.webp",
+      "bytes": 149048,
+      "sha256": "1e226e5274d3e236cb8453c7476cc5588fefa48ccee28def347c5caf12d39225"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/10400.webp",
+      "bytes": 92900,
+      "sha256": "a5166f2b738986a19abc3996abddb5ecc545100117f46d147f49a7d6a1d08572"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/10500.webp",
+      "bytes": 49114,
+      "sha256": "0e5d15105403b8f671b147d52190911b91376223486849dd0f8dc5f432ebe700"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/10600.webp",
+      "bytes": 152670,
+      "sha256": "9f8a3b221feb937a19ccdb92baec5efa0369ba4df8b9b16827708ebb7361f473"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/10610.webp",
+      "bytes": 102008,
+      "sha256": "f26f55e8d4838b3a9345d4a21253f7983f5d61e7262e0d4df47ae36a331e0752"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11014.webp",
+      "bytes": 79888,
+      "sha256": "168efdcf2c5c55b5c2cf9b562793a4eb27ef53327e592d4b1a051ffe9ece1ab8"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11200.webp",
+      "bytes": 71866,
+      "sha256": "862bee31e7a66041e7a3e857580bb464c3ee1f0c272985110e333cec23722640"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11208.webp",
+      "bytes": 110618,
+      "sha256": "90c8d8769e5c2a155af426c4d622a8f384108d62fc14eb96ab4421ba94a08a9c"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11510.webp",
+      "bytes": 129680,
+      "sha256": "d8c1b55d2fd401111c77c58fbae012650977d685dd7512f29ab7906fa4c3b0cd"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11511.webp",
+      "bytes": 105632,
+      "sha256": "07c6e884fba67f18a64d8ed8984b831d0dd76b19794eb2f11049ae5bca3b2716"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11512.webp",
+      "bytes": 89120,
+      "sha256": "a4a91c192b4804c618d678c846c4590478f71fc9ec0adf108c1f28133ccf3653"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11513.webp",
+      "bytes": 97362,
+      "sha256": "36d1e9bd3aa68689fe07477ea6407580c67e9db269d3f897b7e36876d75f5f3e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/11600.webp",
+      "bytes": 104876,
+      "sha256": "824e55919e76bc273d1f867e3c23ee83046ea88fda9527a64482099bd4fb4361"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/12100.webp",
+      "bytes": 73314,
+      "sha256": "f64b45c5779fff426e7a2dc64233410acdac114386e2b641d3eba14e64b991b9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/13119.webp",
+      "bytes": 90162,
+      "sha256": "c8f138c84a3334dc05b71d764e1082751c8b1edee9c4ba51653539268beb446f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/13200.webp",
+      "bytes": 129546,
+      "sha256": "614b837ee727d189d674ffbf537bf64a8879ce6ff3f842f904468b2bd55db25b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/13205.webp",
+      "bytes": 122612,
+      "sha256": "dcadfb42ef71fb3730a117a142dbc5599e55dde2714db6beac4b6cc830811ab7"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/13206.webp",
+      "bytes": 121392,
+      "sha256": "ca954c758c1c97a013255adb6f469db783967e7c476282b61230c3b5a78047cf"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/13207.webp",
+      "bytes": 125826,
+      "sha256": "396463578310eca29c8c96b74c99c9674f1746253d3cdda5903c5a3f2937414b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/13208.webp",
+      "bytes": 119678,
+      "sha256": "a432547bb350cdd15ba77020f5bf18cea9c744cdd75c31799249d9e28a43c801"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/14100.webp",
+      "bytes": 70690,
+      "sha256": "66c9332ee9db517513cda73366f93ec4f044c4101523a9e894d3070cc6f55b83"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/14223.webp",
+      "bytes": 92148,
+      "sha256": "09f96dd732f164208d132810f240d4e6cbd846123461b2c8007c070df2e57e96"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/14230.webp",
+      "bytes": 106208,
+      "sha256": "113e4319358333c646252d16efd9415a298a7cc24bd37ccf9b5e0d54d5e3fbb3"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/15100.webp",
+      "bytes": 124196,
+      "sha256": "561099182a3893a4398c7f98b103fa06ffe54231834889bb691a5730f76e1b7b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/15211.webp",
+      "bytes": 126840,
+      "sha256": "66d5c1968a4ec5af78079a11f05fb46d7d08d52922be651611f7ef3d47769e7d"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/15217.webp",
+      "bytes": 99446,
+      "sha256": "e4f08fb96ad14f7f68916fc20e989a815bde5114ce6626d2089d385a03175013"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/15218.webp",
+      "bytes": 125808,
+      "sha256": "fb6196fdec9dd2d354f6b6666f7a7b6a2fe2099070a81a65fe2f79d645f2d11e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/15400.webp",
+      "bytes": 70202,
+      "sha256": "f6abf36ada9b45d500e3c5b906e6980bbf48af8935adc9c35b2e667f3a9a5e03"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/15401.webp",
+      "bytes": 101464,
+      "sha256": "a9c0e8dcf1335002ec7b520b71451f635e4e6105c2b08251e87fc9dff5c9e784"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/15410.webp",
+      "bytes": 115586,
+      "sha256": "affba03eebc29f7b798dc17748e965f245143b9799b937ebb5b1273f499d7d0f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/16401.webp",
+      "bytes": 83700,
+      "sha256": "cf72d0703dc055a74f55cc4389bee35fdd3fa0b08f56fb50e8d5daa1b2596cfe"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/16403.webp",
+      "bytes": 83814,
+      "sha256": "f6e6eb2c412712358e477f525889fd961a4b85b8a4862a1712e971926f5e71cb"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/17000.webp",
+      "bytes": 187526,
+      "sha256": "869353bc22a08e3e2d4ca74b7cf9fd03805695127d9d2c5e18ac39f09bd59a22"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/18000.webp",
+      "bytes": 196286,
+      "sha256": "62939b09b41fffdca6b401809a301253b513d8183182cf1eb2ce8d2900ff86b2"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/18001.webp",
+      "bytes": 192468,
+      "sha256": "ebc9288e835be99f5fc68f6a0eabb9c599200d13364b26cfd879dd3372aafdc9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/18002.webp",
+      "bytes": 201978,
+      "sha256": "aa24baaf01349f0a0d36ae42abb154ac7c3e0889607168f20417315628c116f9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/18101.webp",
+      "bytes": 182798,
+      "sha256": "c956e172d5a9df3120843e7a119b3ffe3a16e5f42e1e24964a6933df522635e6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/20200.webp",
+      "bytes": 78876,
+      "sha256": "0b07540089fda50971ab4b579fb118246dd70ac3dde7597a61cd861fe56bd43d"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/20309.webp",
+      "bytes": 115294,
+      "sha256": "e86510560fcb74646f4e679c55bb188550c353d5b7176240487a8911752446c4"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/20410.webp",
+      "bytes": 116550,
+      "sha256": "93e2cae69a47f6e4adf20775590ac1868a489281810094c873d5f680343d75f4"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/21010.webp",
+      "bytes": 96364,
+      "sha256": "c20b0e4bcb964401f377430fb5cdbdc82528329a73b4a69e873fd4db08f83be6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/22100.webp",
+      "bytes": 97168,
+      "sha256": "1697d7e71b0b6e75106eef89140e09483db9a9995b6325038975ddd33e000907"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/22308.webp",
+      "bytes": 87348,
+      "sha256": "0dff370a4f8cc68280947f38e59c5618ff5a3135a6143f9ba66460899dc9191f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/23004.webp",
+      "bytes": 86618,
+      "sha256": "04a2a9e07e45b5ccbd1f2cecbfd7c391c1262623fb68e5a4b042491aacc9296d"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/23018.webp",
+      "bytes": 84244,
+      "sha256": "99309c9755a10867804adc2fb0b9d7d17e40c9786ef7519821e756f1f77edd12"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/30002.webp",
+      "bytes": 53438,
+      "sha256": "b6da562f136bf9fcc82223dee73c83e2db28eabef50a1e5426fc19c913f1995d"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/30100.webp",
+      "bytes": 102302,
+      "sha256": "8dd56913e49ef1a872c8e3ef95c616f1108343aaa38aa012f7b593240a766b80"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/30110.webp",
+      "bytes": 119112,
+      "sha256": "e3eb6f1a6c08cc579dfac6f4b6252acd47e523a53cefc8bc3e5c829df3459ab6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/30200.webp",
+      "bytes": 69236,
+      "sha256": "bf877c7cf49750657c240b9d49ff22cdeda4c297015abd18dfa24274b072f2de"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/31400.webp",
+      "bytes": 109640,
+      "sha256": "fa75de3900d657e5accc214a3de7f1842f0653e4a584ee78212edb0ca49a3cf4"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/31412.webp",
+      "bytes": 123424,
+      "sha256": "0d004e6706e90474787c033045d59495853e7214eb9054c6838622ed2adfbd20"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/35200.webp",
+      "bytes": 71698,
+      "sha256": "cb75ece9bed15b9b50fe1067567cbda5b764b2842ef59ca12c217f54062296f2"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/35400.webp",
+      "bytes": 88088,
+      "sha256": "e9f4da55c949a613e861e474360772da3a0790eb88cca64576cd4fdefba48998"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/35609.webp",
+      "bytes": 189272,
+      "sha256": "f7cc4b097b696e47d92cdd5c47f6c11bd05c91e6dc8f98cd18ecb227484fea3b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/37001.webp",
+      "bytes": 117730,
+      "sha256": "c984d9c37eb01c5611d813ef2cf58b8b70e9d275eff58d3f2d32ee6f25382dec"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/37200.webp",
+      "bytes": 71064,
+      "sha256": "7ad955a1ceacd1e9f81f1cd5a583bd0562b0fec2cc7b77c76d441ce0f42ec07a"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/37300.webp",
+      "bytes": 69392,
+      "sha256": "02072a7d68af94c08a9f25656ad456951c464009d85517270a797f8aa70211f9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/37500.webp",
+      "bytes": 91492,
+      "sha256": "cd67c19cc2aa9c47aebca07c3de473bbb640934a8f051053b9fd8ffa3eb26afb"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/37606.webp",
+      "bytes": 95424,
+      "sha256": "7c9e0aedcc449c8ca3e00b23ff7da9629f1214c0cd253d90fd53e72e0b2f0eaf"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/43019.webp",
+      "bytes": 78992,
+      "sha256": "fba30611987f870cab561a6e7c042644b132731a1ae613fa1f493612c7d5a31d"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/50300.webp",
+      "bytes": 20504,
+      "sha256": "f1669129bbce0711db4ad1126aa2fb434db4585776f1e5ab02c6e59eba50f42a"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/50417.webp",
+      "bytes": 52034,
+      "sha256": "0c9ea0afc27eee20215cac61ea50b5001757e48f58949883feada20cb0642482"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/50500.webp",
+      "bytes": 140816,
+      "sha256": "b10ef639a758ab7c6770ce18641f4d916a5ef7847e2d7622997376181019e275"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51003.webp",
+      "bytes": 181314,
+      "sha256": "9cadad0a765ca40895c35f15a7bd51800dfe7da25f770c5fc5728d6519321f37"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51010.webp",
+      "bytes": 109278,
+      "sha256": "c59cffec35fd199068fc5817bf1941cfad14fede5c90974e8194224fb8bacc0f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51050.webp",
+      "bytes": 88328,
+      "sha256": "8bd9331bb2cb2013ab32e5d8c2ca04d80cac14ab05ca3fc9e0bb8b3e000eb425"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51051.webp",
+      "bytes": 71530,
+      "sha256": "32c8172df425ee20ffd2af32e6039715d84772a5960a3e4c95b4c8abdac0197f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51100.webp",
+      "bytes": 171974,
+      "sha256": "b5f3111dc3912656a628f9282a91dcd65913747911fe3a789a9a389eae667f51"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51110.webp",
+      "bytes": 134638,
+      "sha256": "e418d9f1693514feccff58bfa93bdef67b15989c54f863e4cc941eeece6d0000"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51300.webp",
+      "bytes": 142132,
+      "sha256": "380a3c324ab3c8a6f2cf5900ce44ce755637c34910bcbf88ff4a36dd036b31e9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51404.webp",
+      "bytes": 39732,
+      "sha256": "e486c8ba7476ad1199df95cde7afae5ee3e640f730015f3f17bbb490ed523149"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51405.webp",
+      "bytes": 38348,
+      "sha256": "e95d2bb7f588535f62dbee3089050e547840b26366e6063916caa3f9859a8ac7"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51407.webp",
+      "bytes": 25612,
+      "sha256": "b78b5a70205931ffca9eab2d293fe3b804f214fce0c5f31379e9e44a60d1c65b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51409.webp",
+      "bytes": 33960,
+      "sha256": "45124ac4ca7a5233b3fad6e4e1777f3c60afb2d933b0bc14334bae27969481a8"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/51414.webp",
+      "bytes": 42642,
+      "sha256": "1dacf9c9c29099acf015e29459ff67d2c3b1bb4b0870cce329c7e27d4e71415e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/54412.webp",
+      "bytes": 121580,
+      "sha256": "127aeeefe0fdde4a25609fc8659708f79a3e0f967de1a8353a603d08941b7c23"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/54413.webp",
+      "bytes": 143962,
+      "sha256": "9f0c8d2e4491a22ba8fae6bca39a2f82d9c3242792803d5a58c5181bad848e42"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/54500.webp",
+      "bytes": 141724,
+      "sha256": "a8338c04cc83f3e5b6e43a287ca72974b73c469933f7b39391e71093f3624965"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/54501.webp",
+      "bytes": 156734,
+      "sha256": "38ae3f7cfcfa33cf18d91d2363e3505c3a27589da9bf70751a3540ab5843181a"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/54517.webp",
+      "bytes": 140102,
+      "sha256": "2bae73eb6f6fff609c6b49ee814332df77db46e4a5cf94be797d5bf56bf2753b"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/55007.webp",
+      "bytes": 50084,
+      "sha256": "8a28280898a6f8fcace81af4ea05162061a98edf6c1b86df5d6ae82dceedbb29"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/55020.webp",
+      "bytes": 80272,
+      "sha256": "901f9366e64ac74217e5b13fa4af8411aa41604dcf8d37a481c739d0016d4891"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/56310.webp",
+      "bytes": 64520,
+      "sha256": "ff4f911e94d25d0e1cf0ab2068e4df57f4654f5577abf5cdb88c705422379e89"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/56312.webp",
+      "bytes": 106502,
+      "sha256": "f0abd542a65000dbe7ef629facc1d7d7d00cf0d56ff33bd1bb9865beafe7068a"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/60000.webp",
+      "bytes": 196024,
+      "sha256": "d72fd18b68c57cea03b2263618adc58910d50c10bb75ed4af93b2a2be6bc0ff4"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/60100.webp",
+      "bytes": 126880,
+      "sha256": "db950cee2e17df1eecda41687053a0bcab88d01387d2aabef7b64d91998232d9"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/60400.webp",
+      "bytes": 59482,
+      "sha256": "11dd1ff275619851374837e1421acaa8173b1dc25f2e2db441965b7ccc139b52"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/60600.webp",
+      "bytes": 92500,
+      "sha256": "87ac75602470819430fe5077b3daccab57b21d93808196b96537a7def2a5f771"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/60900.webp",
+      "bytes": 16098,
+      "sha256": "8c98406171148fd12a60948d6615668f362e5b8c3223cde48538f095ee228a36"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/60911.webp",
+      "bytes": 118450,
+      "sha256": "76d54ca6783efba9ca21bb4cb3b4c030520575a38129dfcd5f35b882cf678a46"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/61200.webp",
+      "bytes": 121788,
+      "sha256": "4bd85411e63b98a8235848b84e75e331ac1b78a58f70be7ebd9f4514f9c247fc"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/61307.webp",
+      "bytes": 84096,
+      "sha256": "23aa7703e6ecabc0f28378a7ebd723422f9981779081e1fda37c543fb3cd93a4"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/62102.webp",
+      "bytes": 116298,
+      "sha256": "e172c112df222507997e89e0b5d13ecf833e1d1c747ca75a2029a7c8c497d8f5"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/62103.webp",
+      "bytes": 116542,
+      "sha256": "8329c385afc225b00c4ac77011e2a9535f5c88a8c5e5eef95bc5e9545c32026e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/62109.webp",
+      "bytes": 66958,
+      "sha256": "86fa45f80ca79457e10aed47d3248fdccaba686a85503ccc2aa121c3bb64cd93"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/64100.webp",
+      "bytes": 53830,
+      "sha256": "86a1d4ef62005a36319955e0f191e1e491c1d5121a2836cda36c125b78dbd23f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/65000.webp",
+      "bytes": 170726,
+      "sha256": "b719d216cf13d5cf783ef2a99492733f2ff62b192771f7c51d72935f048ab9b3"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/65002.webp",
+      "bytes": 130696,
+      "sha256": "1372da50f4c192c6d2b81d31502650acf2ef50cf56b0d29810ad3168b595a167"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/65003.webp",
+      "bytes": 105054,
+      "sha256": "e9e3ecd39eab85c4a4e9c4b1dd88607b5f723f80ebf3cc3ee4f8b2f3ef63badd"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/65200.webp",
+      "bytes": 72912,
+      "sha256": "3386606ab1417a640b17a733d7642b9413d214b03d0126a5e3975eb6ae70ba59"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/65300.webp",
+      "bytes": 100934,
+      "sha256": "1e76eec4609ac112c696a4505991f1694bcc46b3e53b200fa1ccc99a10423bad"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/66202.webp",
+      "bytes": 51144,
+      "sha256": "389259de6b7a111bd79c63dd63a17be778b77566b9d7bd483b7723d1d019acff"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/66212.webp",
+      "bytes": 123312,
+      "sha256": "2a69b0e54db6e2eaa43f6d2351de9ea4a01e10c4eec6f079ecfe49cd7524a5c7"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/67200.webp",
+      "bytes": 54292,
+      "sha256": "f0470c81dde728072e8d1a46094d509e2ceba516812386ce1c1235329600f75e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/70002.webp",
+      "bytes": 176656,
+      "sha256": "bb1ac729df07c96793055bd1bd1592b724c9025614c64dd963fe0074cc22760e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/70200.webp",
+      "bytes": 75272,
+      "sha256": "71e9c70bfd4f89325df8a75e6f3b4d696b43cdae97c5b6afc252ae0b90e224bf"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/70600.webp",
+      "bytes": 36790,
+      "sha256": "610a57f2365b8e552f7943f581e2ae4d3d69530009bf0bac9cdf18eef06e7ad1"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/70806.webp",
+      "bytes": 156228,
+      "sha256": "db0904881d3573ede6e0e7e49a2c6c5ccdfa7eaed54d0fe1896b7650e38b5b83"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/70807.webp",
+      "bytes": 155602,
+      "sha256": "8a7caa38875b5c73216143d11e112351b4d95e3d7291a274d729830c59f7052a"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/71100.webp",
+      "bytes": 102124,
+      "sha256": "6a8de70c25720dc2e6bf41a805f4af285e932308ab128572212692b9fdb6d2ad"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/71500.webp",
+      "bytes": 64038,
+      "sha256": "090e96194c4c3179fff9f017317e99610c8e54ffd51eef09aba07785ec946e60"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/71801.webp",
+      "bytes": 175044,
+      "sha256": "71efb8a954a3c715acef5d1668d79483f21f08e430a5bfa70f6cbf0bd1dc45ca"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/71802.webp",
+      "bytes": 163050,
+      "sha256": "1d76f8a50eb8168c40c2093470db9a2befa93ae27b004cee6ba689d9f63e2080"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/74200.webp",
+      "bytes": 71908,
+      "sha256": "ef1331734ef334e5726d99f935a4223dde0c0c034a0bfbcf5cc84beebd299fd4"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/78400.webp",
+      "bytes": 103236,
+      "sha256": "1dca5b258b800ea3576b3d499baf123370c3d2a6e5abb867ee0f8ef8d17ed492"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/78801.webp",
+      "bytes": 112442,
+      "sha256": "e97c2f932cbeb22ee9a147d9c883c4c75409588b959e56f5ab1ecc013d2a1660"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/78802.webp",
+      "bytes": 170646,
+      "sha256": "aa93f10594728502051ff73669203038186ad6202cd64256c4b82bf511bdee1f"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/78804.webp",
+      "bytes": 150922,
+      "sha256": "da5c87de43b4ed9b23b6b2fb1bbffaba605f07ed4ebee9449fa1eb0123d422e7"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/78805.webp",
+      "bytes": 166996,
+      "sha256": "561520b4f2540f42e82f1a334076c8784c4b40e4095c4428ef1d77d307cef7c6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/78806.webp",
+      "bytes": 183910,
+      "sha256": "d5af5f5f1f07f7bd069483f6be2e34c95b3acb3fd7af3989683ab980df0ddc62"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/79004.webp",
+      "bytes": 177458,
+      "sha256": "cdd14f36e18c43a89284637416a7660d87c899b7045ed44821e7de7086fbd7cc"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/79009.webp",
+      "bytes": 157062,
+      "sha256": "6afd606aff1241c588993fd69be3bf3d795dac5c1ce0efce285a9e036fc90140"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/79300.webp",
+      "bytes": 98150,
+      "sha256": "aabbed22385e87b7d968c867321365f7f86c66f3b4707465b577a366ab959af0"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/79309.webp",
+      "bytes": 70440,
+      "sha256": "272a068b062f625e0f63d0867b19d0601e80d05cbad3a6e37daac13a25034613"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/79400.webp",
+      "bytes": 112070,
+      "sha256": "f8301e034fbf841336bafe0009cf47a301c454ed9c721842c3961d6420298ea6"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/80100.webp",
+      "bytes": 113508,
+      "sha256": "7a1979b1f7749490b81f94b1e39fe9d94811c67d21e2d5cb9cb8f07bffca584e"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/81100.webp",
+      "bytes": 123558,
+      "sha256": "b8eb55a9c743e5c062ef4a39e366ff3d3e00c2b2090a8fd07210c50b924c17b3"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/82100.webp",
+      "bytes": 51108,
+      "sha256": "94eaa6c1858d8564a800366acb7ea1b93c2b6e455ba02001ed778b74447a3190"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/92102.webp",
+      "bytes": 66520,
+      "sha256": "34d9ebcf0ca67c491f7ebc9fc8e03602867d46643e732413dc742bee162e8767"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/97201.webp",
+      "bytes": 168108,
+      "sha256": "5fa0f866de04b1e96fb37733d1f9054cbe5f94a6661cacfc63ab82ef647c1164"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/98305.webp",
+      "bytes": 55246,
+      "sha256": "9919e2eba0ee2cbce3ffd65c1ec94efa869c6d90f25d32b9a55da443b681f323"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/index.json",
+      "bytes": 21917,
+      "sha256": "3490d6b4cd4350136e153450cb87cc373eaf9a8a02814199406cda747ab46fea"
+    },
+    {
       "url": "proyecto/dist/red/atlas/canarias-terreno.bin",
       "bytes": 521831,
       "sha256": "19ab1bc50a4db1bd3e1db3421282b7ab50c4c7f96cab4ab4a463ed16442d0025"
@@ -1840,8 +2625,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/17000.bin",
-      "bytes": 132947,
-      "sha256": "91bc5633d9a19f5da6c7ccdc19cf7be4d19a487d936aec7f4edbc5652c845ea5"
+      "bytes": 132690,
+      "sha256": "9dfe5fe2c796691ac0d8474f081ab5f9b435df76eb2a4bb2210fbd574286b2c4"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/51003.bin",
@@ -2716,12 +3501,12 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/indice.json",
       "bytes": 21896,
-      "sha256": "7a320534eb3b318c42441e05bf66e84c47e81c7207cbe10f608b43dd105d5558"
+      "sha256": "2ff2a46f808aee6335cdb7af35e0b763b5ff8de5b7030c39cf9044d79015d821"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/indice.json",
-      "bytes": 2113,
-      "sha256": "0658ecac6c603cd76864fb14065ce3fb9ac4ec54af158a7d6051c0dc25538964"
+      "bytes": 2134,
+      "sha256": "37f7425cb1c72884d675cff9c72e5e94c39c3653cd3ff5810a44f1b3eda49cf7"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/03216-despues.bin",
@@ -2864,6 +3649,11 @@
       "sha256": "b58ac161ce716c709af8a1257f1e14bc89d187c5751aee61b4daa9554b0bc9ec"
     },
     {
+      "url": "proyecto/dist/red/barrio.js",
+      "bytes": 2416,
+      "sha256": "8206a3b181ed22e296e6da43b598fdbc657ae8204a9b69a2eb4d8544fdb3be47"
+    },
+    {
       "url": "proyecto/dist/red/barrios.js",
       "bytes": 9088,
       "sha256": "c087612fd69870f009661fa7bbeb4939b495557c6a276a9ca0e05d44a3884bf1"
@@ -2876,7 +3666,7 @@
     {
       "url": "proyecto/dist/red/cabina.js",
       "bytes": 22162,
-      "sha256": "807f2f4ff6fe108e4409a2e62ccc268358b649cda245919963286e052a33807b"
+      "sha256": "cc8992b9f8a9aafaf94644ac514116a1687c87dc6ff1a915d7db3cdb73fe8ee8"
     },
     {
       "url": "proyecto/dist/red/calcografia-worker.js",
@@ -3175,8 +3965,8 @@
     },
     {
       "url": "proyecto/dist/red/index.html",
-      "bytes": 1149,
-      "sha256": "2b8b2f959f07f1f79f99f591cb82624023340fe84c7d2b31f7fccf71fc9dd73f"
+      "bytes": 1893,
+      "sha256": "cfb7787985f675c9836582c0876710f65a37ac08e354b2342e314a5fb960e556"
     },
     {
       "url": "proyecto/dist/red/lidar.js",
@@ -3195,8 +3985,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 39476,
-      "sha256": "99fa9588465f01f5ab806d24dd06371cd078b645903466125a39969dbc9188bf"
+      "bytes": 39482,
+      "sha256": "a708b3ccff3f483aa20f50c2824db8535a520e05f765bfee998f78ea29accdcb"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -3210,18 +4000,18 @@
     },
     {
       "url": "proyecto/dist/red/maqueta-cpu.js",
-      "bytes": 3915,
-      "sha256": "776c417d8cbde1490b98a3154cfebab9c7940868df1854d851bcda7bca1c1c3c"
+      "bytes": 4029,
+      "sha256": "fea1b3d155bac59dcd84a6c8e655b9497212dfcd2d7c12695549867a1b3579bf"
     },
     {
       "url": "proyecto/dist/red/maqueta-worker.js",
-      "bytes": 566,
-      "sha256": "2e72477092e4519579c5fe87039211f97eb53118170b28fd79e5f6e1de8114fa"
+      "bytes": 635,
+      "sha256": "c2ff24523025d465ee94a8b7ac7121ecbc8e5bfa066e0174c415b7a56d2692af"
     },
     {
       "url": "proyecto/dist/red/maqueta.js",
-      "bytes": 12509,
-      "sha256": "0064c3ada96c0f9d34e744cd8196d76f6d1f67b1ad2794fa0d2d3388729b6ed3"
+      "bytes": 15061,
+      "sha256": "4849a6110963033e43af6779873c9af4cd5b3a7186a3125cf2dcf1ca0e760fa2"
     },
     {
       "url": "proyecto/dist/red/material.js",
@@ -3375,8 +4165,8 @@
     },
     {
       "url": "proyecto/dist/red/movimiento.js",
-      "bytes": 2364,
-      "sha256": "c869263181bef924614e4b2b8e5370de712bfeae450c3f9190d0b1d642ff5e0e"
+      "bytes": 3565,
+      "sha256": "db70a4f501b98e1d943ce4455a0518115b5445dba9373c0a3454a40e60f8e5b3"
     },
     {
       "url": "proyecto/dist/red/nocturnos.js",
@@ -3445,8 +4235,8 @@
     },
     {
       "url": "proyecto/dist/red/raster-urbano.js",
-      "bytes": 5985,
-      "sha256": "3720f7a4a216b234c62a7ee32e537b8107125b2a262b523642131fffff635649"
+      "bytes": 7269,
+      "sha256": "09a2f763c3fd6d28250650cc3882281b22b49b08e5e7abca403de00c8e187efb"
     },
     {
       "url": "proyecto/dist/red/recorrido.js",
@@ -3475,8 +4265,8 @@
     },
     {
       "url": "proyecto/dist/red/relieve-urbano.js",
-      "bytes": 10165,
-      "sha256": "f587380e7552f0bb51b1b83349b6fdbcb8a2842c66f4217ca3bff6f3d7cdd3d2"
+      "bytes": 11116,
+      "sha256": "1b44255303e1c84748385a55311f57cbcfc79506b0f5381da2a276cb0d5e9489"
     },
     {
       "url": "proyecto/dist/red/relieve-worker.js",
@@ -3485,8 +4275,8 @@
     },
     {
       "url": "proyecto/dist/red/relieve.js",
-      "bytes": 23090,
-      "sha256": "a262e4d7869878b8a2cdf104355874e6731517a6a0ff8eac4d5ce618aba88a13"
+      "bytes": 22726,
+      "sha256": "011f7dbe23aa8e1f73ec77ea1be288ca116807624a7c0cd45fba74cc073564fb"
     },
     {
       "url": "proyecto/dist/red/reparto.js",
@@ -3519,9 +4309,14 @@
       "sha256": "f3863649434ea06a03519ea2e5dfb2834072573e7b6245fab850cca08e1d7b4a"
     },
     {
+      "url": "proyecto/dist/red/sombras-urbanas.js",
+      "bytes": 2372,
+      "sha256": "dd8c4bb8f2a4a292f533d05b1857b5a6a11e42e988d30a1f77b4eb3ec1304eab"
+    },
+    {
       "url": "proyecto/dist/red/sonido.js",
-      "bytes": 8577,
-      "sha256": "fd69a138d22b95c8387868f81162d39c887b7d7be8811f748a09a47b58d039dd"
+      "bytes": 9279,
+      "sha256": "d2982343afbe26c68bc255b4bdd35d668aedf0f1037bc97188e22259b3a49370"
     },
     {
       "url": "proyecto/dist/red/sonidos/botones.json",
@@ -3565,8 +4360,8 @@
     },
     {
       "url": "proyecto/dist/red/tinta.js",
-      "bytes": 12340,
-      "sha256": "36a4e780dcda657ce1cee83656932fe33a63ae6c70f23459dde7a140132a2bfe"
+      "bytes": 12990,
+      "sha256": "cfd076c096b25bee35c28f2eded127a26c88e6cb448be144a56f1872d3f92d7e"
     },
     {
       "url": "proyecto/dist/red/titular.js",
@@ -3591,7 +4386,7 @@
     {
       "url": "proyecto/dist/red/ui.js",
       "bytes": 10187,
-      "sha256": "ce6435660f625f5d1c0e2fb957bcfc6263d0ad0d378c0da0a07efc1ba2163c5b"
+      "sha256": "1b7a417bcd25bc8435c878062fc226745c38af6a1fb521b393af17e24341bddb"
     },
     {
       "url": "proyecto/dist/red/viabilidad.css",
@@ -3615,8 +4410,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/architecture.js",
-      "bytes": 10373,
-      "sha256": "33074f5e875def283e0d801857f15ad21417e28339d5614a90e9351b2563ea17"
+      "bytes": 10417,
+      "sha256": "9d7d5f033e02fbfaf69e3fc0533510c3e06f55fce9d1de126bb0e9126b02006f"
     },
     {
       "url": "proyecto/dist/estaciones/blueprint.js",
@@ -5745,8 +6540,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/taller-luz.js",
-      "bytes": 26535,
-      "sha256": "752a50dada76f245f4fc1b0f15eaf03458201d0393ff06116f0ad1f55806ed09"
+      "bytes": 27163,
+      "sha256": "b1736f9243f2a307222933e9d363774ccddb7bef3c3229541bcbc825f1795b7d"
     },
     {
       "url": "proyecto/dist/estaciones/taller-vistas.js",
@@ -5870,8 +6665,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/urban.js",
-      "bytes": 21951,
-      "sha256": "c093fae0dfee96528f52ffb5fc46d055bb919b28239bcf0c535a0d78eb4665f5"
+      "bytes": 23308,
+      "sha256": "fd6535ca01bd27cc17fa5364e162e502ff1f6a7ac083f6a635a926e677e6084b"
     },
     {
       "url": "proyecto/dist/estaciones/vecina.js",
@@ -6810,8 +7605,8 @@
     },
     {
       "url": "proyecto/dist/complementos/ciudad/index.js",
-      "bytes": 10567,
-      "sha256": "8861666d0cd8972211cc8ff599538ea3025af056eadb989702410b8e90110260"
+      "bytes": 12039,
+      "sha256": "67263c89021eed7246cfe972112503f44c83f1139e30c1e9143dde27027b69d7"
     },
     {
       "url": "proyecto/dist/complementos/estacion-viva/LEEME.md",
@@ -7510,8 +8305,8 @@
     },
     {
       "url": "proyecto/dist/complementos/jardin/calle.js",
-      "bytes": 18474,
-      "sha256": "e08d735730dc99fbe0714c637e368708ba2bbb53b224c4cd2ba22381478b8f68"
+      "bytes": 19144,
+      "sha256": "2d54efe94662e4b56a16faf1e7ae3f4bc7e34d5da9d6fc1dc9461fdf9b388145"
     },
     {
       "url": "proyecto/dist/complementos/jardin/campo.js",
@@ -8170,13 +8965,13 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/index.js",
-      "bytes": 48835,
-      "sha256": "cee730b134144318cb3a68f029bf123360e6248ec79070069237252261ca1a14"
+      "bytes": 48876,
+      "sha256": "5c25baa3eb41b02548b133a29f025fe99300e3676222cd043f081a86017c4d0f"
     },
     {
       "url": "proyecto/dist/complementos/trenes/malla.js",
-      "bytes": 6769,
-      "sha256": "c72fd5cc27e40804fbf060978d7c6bd0059207030513da6b22117c93b04e029a"
+      "bytes": 7510,
+      "sha256": "580d4129569b16e6402949087590cbb2237b1038f54d481eb6dd1095bf69c3e8"
     },
     {
       "url": "proyecto/dist/complementos/trenes/marcos.js",
@@ -10977,8 +11772,8 @@
   "systemVoiceFallback": false,
   "live": {
     "url": "index.html",
-    "bytes": 1182,
-    "sha256": "e43c39e45476611ce6cfe7a15b5d3bf2a49101df3efc35f5c62660251d6eee30"
+    "bytes": 1926,
+    "sha256": "c18b230046272f3145c795afd9f8f57c6e33e29a90fd22bec42a0489a83da58f"
   },
   "editedTakes": 545,
   "webPlayback": "Whole edited performances, original cast, native playback rate",

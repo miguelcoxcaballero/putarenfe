@@ -1,6 +1,7 @@
 // El mapa y el visor comparten plano, geometría urbana y sistema de coordenadas.
 // No se detiene el mapa ni se cede la entrada hasta que hay un primer cuadro.
 import {file,clamp,project,mix} from './geo.js';
+import {District} from './barrio.js';
 import {Survey,threshold,smooth} from './enlace.js';
 import {resolveStation,simulateTraffic,stationName} from '../estaciones/layout.js';
 import {faseDe} from '../estaciones/obras.js';
@@ -52,12 +53,13 @@ const now=()=>performance.now();
 // solicitar una estación cancelada mientras siga bajo el cursor.
 export class Approach {
   constructor(atlas){
-    this.atlas=atlas;this.tile=null;this.entry=null;this.compact=justa();
+    this.district=new District();this.atlas=atlas;this.tile=null;this.entry=null;this.compact=justa();
     const el=this.canvas=document.createElement('canvas');
     el.className='urban-relief';el.setAttribute('aria-hidden','true');
     el.width=el.height=1;el.hidden=true;atlas.canvas.canvas.before(el);
   }
   clear(){
+    if(this.tile)this.district.cancel();
     this.tile?.ctrl.abort();this.tile?.warm?.abort();this.tile=null;
     this.atlas.refreshInk=true;
     this.canvas.hidden=true;
@@ -72,7 +74,7 @@ export class Approach {
     a.ink.opacity();
   }
   dispose(){
-    this.clear();this.scene?.dispose();this.canvas.remove();
+    this.district.dispose();this.clear();this.scene?.dispose();this.canvas.remove();
     this.entry?.abort.abort();this.entry=null;
   }
   // Descarga una única zona. El plano y la playa se reutilizan en openStation.
@@ -83,12 +85,20 @@ export class Approach {
     const ctrl=new AbortController(),{signal}=ctrl;
     const t=this.tile={id:plan.id,plan,ctrl};
     const fail=e=>{if(!signal.aborted)console.warn('Entorno de '+plan.name,e.message)};
+    t.periphery=this.district.seek(plan.id);
     const modules=pieces();
     t.plano=resolveStation({station:plan.id,date},signal);
     t.plano.then(({layout})=>{
       if(signal.aborted)return;
       t.obra=layout.obra;t.fase=layout.fase;
       t.survey=new Survey(layout);
+      // El visor puede empezar antes que la maqueta. Los dos reciben la
+      // misma hoja aunque termine de llegar con la cámara ya en vuelo.
+      if(!this.district.attach(layout,t.survey)&&t.periphery){
+        const ready=t.periphery.ready.then(()=>!signal.aborted&&this.district.attach(layout,t.survey));
+        Object.defineProperty(layout,'districtReady',{value:ready,configurable:true});
+        ready.finally(()=>{delete layout.districtReady});
+      }
       if(this.entry?.tile===t)this.fly(this.entry);
     }).catch(()=>{});
     // El volumen y el barrio pueden terminar en cualquier orden.
@@ -123,6 +133,13 @@ export class Approach {
       }
       const scene=this.scene;
       scene.paper(layout,t.survey);
+      layout.districtReady?.then(async painted=>{
+        if(!painted||signal.aborted)return;
+        // Deja responder a la rueda aun si el papel ha tardado en llegar.
+        await respira(signal);
+        if(signal.aborted||!layout.district?.image.width)return;
+        scene.replacePaper(layout,t.survey);this.refresh();
+      }).catch(fail);
       await respira(signal);if(signal.aborted)return;
       scene.batch('yard',m.yard(layout));
       t.start=now();this.atlas.schedule();
@@ -144,6 +161,11 @@ export class Approach {
         await respira(signal);if(signal.aborted)return;
         scene.batch('city',block);t.blocks=block.count;t.city=now();this.refresh();
       };
+      const trees=async()=>{
+        const group=await m.grove(layout,t.relieve,scene.compact,signal,date);
+        if(signal.aborted||!group)return;
+        scene.batch('trees',group);t.trees=group.count;t.groveAt=now();this.refresh();
+      };
       const pair=async()=>{
         if(!t.vecina)return;
         const twin=await t.vecina;
@@ -160,7 +182,7 @@ export class Approach {
         scene.batch('trains',train);t.trains=train.indices.length;this.refresh();
       };
       if(t.board)t.stock(t.board);
-      await Promise.all([station(),city(),pair(),works()]);
+      await Promise.all([station(),city(),pair(),works(),trees().catch(fail)]);
       if(!signal.aborted)t.complete=true;
     }).catch(fail);
     return t;
@@ -171,11 +193,16 @@ export class Approach {
     const a=this.atlas,c=a.cam,gate=threshold(c);
     if(!a.style.auto3d||a.data.focus?.planning||c.scale<Math.min(62,gate*.31)){
       if(this.tile)this.clear();
+      if(c.scale>18&&a.style.auto3d&&!a.data.focus?.planning){
+        const plan=a.closest(...(this.cursor||[c.cx,c.cy]),Math.min(246,c.w*.42));
+        this.district.seek(plan?.id);
+      }else this.district.cancel();
       this.skip=null;return;
     }
     const focus=this.cursor||[c.cx,c.cy];
     const plan=a.closest(...focus,Math.max(145,Math.min(c.w,c.h)*.39));
     if(!plan){
+      this.district.cancel();
       if(this.tile)this.clear();
       this.skip=null;return;
     }
@@ -211,6 +238,7 @@ export class Approach {
       sun,
       yard:k(age/490),
       city:t.city?k((time-t.city)/925)*(.26+.74*fade):0,
+      trees:t.groveAt?k((time-t.groveAt)/780)*(.26+.74*fade):0,
       station:t.station?k((time-t.station)/990)*(.52+.48*fade):0
     };
     const dark=sun?mix(a.surface.dark,sun.night,smooth(phase)):a.surface.dark;
@@ -218,21 +246,25 @@ export class Approach {
       this.refresh();
       return t.drawnPhase===1&&phase===1;
     }
-    const shown=this.scene.visiblePhase??phase;
+    // Sólo ocultamos el mapa cuando la cámara y el fotograma coinciden.
+    // El gesto de salida recupera la cartografía ya en el primer cuadro,
+    // aunque la maqueta aún conserve la perspectiva de la visita.
+    const shown=Math.min(phase,this.scene.visiblePhase??phase);
     const alpha=k(age/360)*Math.max(fade,shown);
     this.canvas.hidden=false;
     this.canvas.style.opacity=alpha.toFixed(3);
-    this.ink(1-smooth(shown*1.14));
+    this.ink(1-smooth(shown*1.14)*(1-(this.scene.exposed||0)));
     t.drawnPhase=this.scene.pending?Math.min(shown,.999):shown;
-    if(this.scene.pending||!reduced()&&(age<500||t.city&&time-t.city<930||t.station&&time-t.station<995))this.refresh();
-    return shown>.998&&alpha>.997;
+    if(this.scene.pending||!reduced()&&(age<500||t.city&&time-t.city<930||
+        t.groveAt&&time-t.groveAt<785||t.station&&time-t.station<995))this.refresh();
+    return shown>.998&&alpha>.997&&!this.scene.exposed;
   }
   // Recorta sólo la infraestructura de la tinta. Los nombres, los hitos y
   // los trenes se siguen pintando encima en su propia posición geográfica.
   cut(ctx,c){
     const t=this.tile;if(!t?.start)return;
     const s=t.survey,{x,z}=s.bounds,[u,v]=c.xy(...s.map(x,z));
-    const r=this.scene.span*c.scale/s.k;
+    const r=Math.min(1950,this.scene.span)*c.scale/s.k;
     const opacity=smooth((c.scale-Math.min(60,threshold(c)*.30))/(threshold(c)*.63));
     if(!opacity)return;
     ctx.save();ctx.translate(u,v);ctx.scale(1,c.ct);
@@ -417,7 +449,7 @@ export class Approach {
   }
   end(back={}){
     const e=this.entry;if(!e)return;
-    this.entry=null;e.abort.abort();
+    this.entry=null;e.abort.abort();this.district.cancel();
     if(!e.tile.complete)e.tile.ctrl.abort();
     e.tile.warm?.abort();e.tile.warm=null;e.back.remove();
     const a=this.atlas,c=a.cam,root=a.el.parentElement;

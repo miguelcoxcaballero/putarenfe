@@ -12,7 +12,7 @@
 import {justa,prudente,suelta} from '../memoria.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {familyOf, newLook} from '../../estaciones/liveries.js';
-import {leerMalla, unir} from './malla.js';
+import {leerMalla, unir, encajarMarco} from './malla.js';
 import {montarCabinas, vistasInteriores} from './cabina.js';
 import {montarIndicadores} from './teleindicador.js';
 import {montarPaneles,montarDirectorio,numerar} from './paneles.js';
@@ -114,6 +114,7 @@ const cargarFicha = m => unaVez(m, 'ficha', async () => {
 });
 const cargarNivel = (m, nivel) => unaVez(m, nivel, async () => {
   const d = await leerMalla(new URL(`${m.id}/${nivel}.malla`, BASE));
+  encajarMarco(m.ficha,d);
   prepararMatrices(d);
   return m.niveles[nivel] = d;
 });

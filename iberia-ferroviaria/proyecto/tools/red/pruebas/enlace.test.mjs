@@ -33,7 +33,19 @@ test('La silueta que se ve desde el aire procede de la revisión instalada del e
     assert.equal(item.fuente,models[id].sha256,'Regenerar con node tools/red/volumenes.mjs '+id);
     assert.equal(item.bytes,data.length,id);
     assert.equal(item.revision,createHash('sha256').update(data).digest('hex').slice(0,12),id);
-    const mesh=outline(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
+    const buf=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length);
+    const mesh=outline(buf,item.laminas);
+    if(item.laminas){
+      assert(item.laminas>0&&item.laminas<=item.cara);
+      const {vertices:v}=mesh,base=outline(buf).vertices;
+      let paños=0;
+      for(let i=0;i<v.length;i+=5){
+        assert(v[i+3]>=0&&v[i+3]<=0xffffff);
+        for(const offset of [0,1,2,4])assert.equal(v[i+offset],base[i+offset]);
+        if(i%15===0&&v[i+3]!==v[i+8])paños++;
+      }
+      assert(paños>0,'Falta la modulación de los paños de cubierta de '+id);
+    }
     assert.equal(mesh.indices.length,3*item.cara,id);
     geometry(mesh,id);
   }

@@ -44,8 +44,11 @@ function way(pts,close=false) {
   if(close)path.closePath();
   return path;
 }
-export function cartography(layout,span,detailed,n=detailed?4096:2048){
-  const canvas=canvasOf(n,n);
+export function paperSpan(layout){
+  const {w,d}=layout.bounds;
+  return Math.max(layout.district?.image.width||layout.districtReady?3670:1550,Math.max(w,d)*2.65);
+}
+export function cartography(layout,span,detailed,n=detailed?4096:2048,canvas=canvasOf(n,n)){
   const c=canvas.getContext('2d',{alpha:false,willReadFrequently:n<2048});
   const center=layout.bounds, random=seeded(layout.id+'-cartografía');
   const {roads=[],blocks=[],parks=[],water=[],rails=[]}=layout.urban;
@@ -53,6 +56,19 @@ export function cartography(layout,span,detailed,n=detailed?4096:2048){
   c.fillStyle=p.paper;c.fillRect(0,0,n,n);
   c.save();
   project(c,center,{w:span,d:span},n,n);
+  // Mantener la precisión de las calles y portales en el núcleo y
+  // prolongar la red viaria más allá del recorte de los edificios.
+  const area=layout.district;
+  if(area?.image.width){
+    const edge=area.span*.5;
+    c.save();c.globalAlpha=.91;
+    c.drawImage(area.image,-edge,-edge,area.span,area.span);
+    const inner=clamp(Math.max(center.w,center.d)*.44,180,368);
+    const fade=c.createRadialGradient(center.x,center.z,inner*.67,center.x,center.z,inner*1.52);
+    fade.addColorStop(0,p.paper);fade.addColorStop(1,'#e3e3da00');c.fillStyle=fade;
+    c.globalAlpha=1;c.fillRect(center.x-span*.5,center.z-span*.5,span,span);
+    c.restore();
+  }
   function stroke(path,col,w,a=1){
     c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=w;c.stroke(path);c.globalAlpha=1;
   }
@@ -256,6 +272,20 @@ function cityMaterial(layout,look,span){
   // Dos planos de 4096 ocupan 160 MB de vídeo: en pantallas táctiles basta la mitad de lado.
   const fine=look.detailed&&!globalThis.matchMedia?.('(pointer:coarse)').matches;
   const paper=drawnTexture(cartography(layout,span,fine),look.detailed?8:4);
+  if(layout.districtReady){
+    let active=true;
+    paper.addEventListener('dispose',()=>{active=false});
+    layout.districtReady.then(ready=>{
+      if(!ready||!active||look.disposed)return;
+      const finish=()=>{
+        if(!active||look.disposed||!layout.district?.image.width)return;
+        cartography(layout,span,fine,paper.image.width,paper.image);
+        paper.needsUpdate=true;look.invalidate();
+      };
+      if(globalThis.requestIdleCallback)requestIdleCallback(finish,{timeout:850});
+      else requestAnimationFrame(finish);
+    });
+  }
   if(!look.textures)return new T.MeshStandardMaterial({roughness:1,metalness:0,map:paper});
   const {map:urban,extent}=paving(layout,fine);
   const S=T.TSL,material=new T.MeshStandardNodeMaterial({roughness:1,metalness:0,map:paper});
@@ -367,7 +397,7 @@ function pavement(span,cx,cz,holes){
 
 export function buildTable(layout,look,building) {
   const {x,z,w,d}=layout.bounds;
-  const span=Math.max(1550,Math.max(w,d)*2.65);
+  const span=paperSpan(layout);
   const {street,holes,cuts,portals}=surfacePlan(layout),base=street;
 
   const plane=new T.Mesh(pavement(span,x,z,holes),cityMaterial(layout,look,span));

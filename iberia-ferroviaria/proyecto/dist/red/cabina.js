@@ -269,5 +269,5 @@ export function creditsPanel(){
       ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>
-    <small class="smallprint">Iberia Ferroviaria 8.3.0 · ten fe</small></div>`;
+    <small class="smallprint">Iberia Ferroviaria 8.3.1 · ten fe</small></div>`;
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Camera} from '../../../dist/red/camara.js';
-import {Glide,WheelMotion,cssMatrix,drift,registration} from '../../../dist/red/movimiento.js';
+import {Glide,WheelMotion,cssMatrix,drift,registration,marginNeeded,carryTown} from '../../../dist/red/movimiento.js';
 import {capture} from '../../../dist/red/fotograma.js';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -14,6 +14,24 @@ const fresh=(w=1220,h=782,scale=50)=>{
   c.assign(c.target([[-3.6896,40.405]],{pitch:.73,bearing:-.42,scale}));
   return c;
 };
+test('Un cuadro tardío de estación no deja un rectángulo al volver al atlas',()=>{
+  const c=fresh(),frame=registration(c),style={},scene={canvas:{style}};
+  eq(marginNeeded(drift(frame,c),c),0);
+  eq(marginNeeded([1,0,0,1,16,-24],c),24);
+  assert.equal(marginNeeded([1,1,1,1,0,0],c),Infinity);
+  c.zoomAt(c.cx,c.cy,.33);
+  carryTown(scene,c,frame);
+  assert.equal(scene.exposed,1);
+  assert.match(style.maskImage,/linear-gradient/);
+  assert.equal(style.maskComposite,'intersect');
+  assert.match(style.transform,/matrix/);
+  carryTown(scene);
+  assert.deepEqual([style.transform,style.maskImage,style.maskComposite,scene.exposed],['','','',0]);
+  c.zoomAt(c.cx,c.cy,5);
+  carryTown(scene,c,frame);
+  assert.equal(scene.exposed,0);
+  assert.equal(style.maskImage,'');
+});
 test('Rueda y trackpad conservan todos los impulsos a 30, 60, 120 y 144 Hz',()=>{
   for(const hz of [30,60,120,144]){
     const c=fresh(),step=1000/hz,wheel=new WheelMotion(-step),start=c.state(),aim=[400,309];

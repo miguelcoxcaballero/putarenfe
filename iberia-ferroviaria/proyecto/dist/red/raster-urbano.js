@@ -1,6 +1,7 @@
 // Rasterizador de la vista del barrio para equipos sin aceleración 3D.
 import {focal,smooth} from './enlace.js';
 import {clamp} from './geo.js';
+import {shadeMap,shadeTable} from './sombras-urbanas.js';
 
 function image(width,height){
   const pixels=new ImageData(width,height);
@@ -9,6 +10,9 @@ function image(width,height){
 const rgba=(r,g,b,a)=>r|(g<<8)|(b<<16)|(a<<24);
 
 export class Raster {
+  setPaper(span,paper){
+    this.span=span;this.paperMap=paper;
+  }
   constructor(canvas,survey,span,paper){
     this.canvas=canvas;this.survey=survey;this.span=span;this.paperMap=paper;
     this.ctx=canvas.getContext('2d',{alpha:true});
@@ -16,13 +20,15 @@ export class Raster {
   }
   batch(name,data){
     if(!data)return;
+    if(name!=='trains'&&name!=='yard')this.shadow=null;
     const {vertices,indices}=data;
     this.batches.set(name,{vertices,indices,xyz:new Float32Array(vertices.length/5*3)});
   }
   draw(c,phase,light,growth){
     const s=this.survey;if(!s)return true;
     const busy=phase>0&&phase<1||c.moving;
-    const scale=Math.min(1.13,Math.sqrt((busy?258000:865000)/(c.w*c.h)));
+    const worker=typeof document==='undefined';
+    const scale=Math.min(worker?1.58:1.13,Math.sqrt((busy?258000:worker?1260000:865000)/(c.w*c.h)));
     const cv=this.canvas,width=Math.round(c.w*scale),height=Math.round(c.h*scale);
     if(!this.frame||width!==cv.width||height!==cv.height){
       cv.width=width;cv.height=height;this.frame=image(width,height);
@@ -32,12 +38,18 @@ export class Raster {
     const cx=c.cx*scale,cy=(c.cy-(c.heightAt(...s.map(x,z))*c.factor-c.h0)*c.st*c.scale*(1-phase))*scale;
     const cs=Math.cos(p.yaw),sn=Math.sin(p.yaw),ct=Math.cos(p.tilt),st=Math.sin(p.tilt);
     const blend=smooth(phase),edge=1-smooth((phase-.08)/.9);
-    const n=1/this.span,step=1024*n;
+    const n=1/Math.min(1950,this.span),step=1024/this.span;
     const tex=this.paperMap,shade=(.86+.125*phase),day=clamp(1-light,0,1);
     const value=1+((growth.sun?.exposure??1)-1)*blend,gold=(growth.sun?.warm??0)*blend;
     const r=1-.132*blend*day,g=1-.113*blend*day,b=1-.056*blend*day;
     const red=shade*(day*.82+.18)*value*(1+.075*gold)*r,green=shade*(day*.734+.266)*value*(1-.018*gold)*g;
     const blue=shade*(day*.63+.37)*value*(1-.125*gold)*b,night=1-day;
+    const sun=growth.sun;
+    if(worker&&!busy&&phase>.5&&day>.06&&(growth.city>.25||growth.station>.25)){
+      this.shadow=shadeMap(this.batches,s,sun,this.shadow);
+    }
+    const field=this.shadow?.field,stepShadow=this.shadow?.scale;
+    const shades=field&&day>.06&&blend>0&&shadeTable(growth.city,growth.station,.238*blend*day);
     // Se invierte la homografía una vez por fila de píxeles. En esa fila la
     // profundidad del plano horizontal es constante incluso en perspectiva.
     for(let j=0,k=0;j<height;j++){
@@ -48,7 +60,13 @@ export class Raster {
       for(let i=0;i<width;i++,k++,u+=dx,v+=dz){
         const off=(clamp(512+u*step|0,0,1023)+(clamp(512+v*step|0,0,1023)<<10))<<2;
         const alpha=edge?255*(1-edge*smooth(((u*u+v*v)*n*n-.072)/.164)):255;
-        ink[k]=rgba(tex[off]*red+8*night,tex[off+1]*green+11*night,tex[off+2]*blue+20*night,alpha);
+        let tint=0;
+        if(shades){
+          const a=512+u*stepShadow|0,b=512+v*stepShadow|0;
+          if((a|b)>>>10===0)tint=shades[field[(b<<10)+a]];
+        }
+        ink[k]=rgba(tex[off]*red*(1-tint)+8*night,tex[off+1]*green*(1-.91*tint)+11*night,
+          tex[off+2]*blue*(1-.74*tint)+20*night,alpha);
         depth[k]=back;
       }
     }
@@ -56,7 +74,7 @@ export class Raster {
       for(let i=0,k=0;i<vertices.length;i+=5,k+=3){
         const x=vertices[i]-p.x,z=vertices[i+2]-p.z,group=vertices[i+4],part=group|0;
         const high=Math.max(.027,vertices[i+1]-s.floor);
-        const progress=part===3?smooth((growth.city-.34*(group-3))/.54):
+        const progress=part===3||part===7?smooth(((part===3?growth.city:growth.trees)-.34*(group-part))/.54):
           part===4?smooth((growth.station-.21*(group-4))/.67):part===2?smooth(growth.yard*2):1;
         const y=high*progress,along=x*sn+z*cs,forward=along*ct+y*st;
         const w=p.range-blend*forward;
@@ -87,6 +105,9 @@ export class Raster {
       const rgb=part===6?rgba(243,45,21,0):rgba((color>>16)*(1-.82*night)*shade*(1+.075*gold)*red+night*(9+light*250)+warm,
         (color>>8&255)*(1-.73*night)*shade*(1-.018*gold)*green+night*(11+light*180)+warm*.76,
         (color&255)*(1-.63*night)*shade*(1-.125*gold)*blue+20*night+warm*.46,0);
+      const g1=part===4?(v[idx[k+1]*5+3]&255)-(color&255):0;
+      const g2=part===4?(v[idx[k+2]*5+3]&255)-(color&255):0;
+      const metal=g1||g2;
       const m=vy/det,l=-uy/det,uz=xyz[b+2]-z,vz=xyz[c+2]-z;
       for(let j=top;j<=bottom;j++){
         // Las vías son cintas muy largas y estrechas. Limita la búsqueda
@@ -108,7 +129,13 @@ export class Raster {
           if(u<-.00001||r<-.00001||u+r>1.00001)continue;
           const d=z+uz*u+vz*r;
           if(d<depth[at])continue;
-          ink[at]=(ink[at]&0xff000000)|rgb;depth[at]=d;
+          let paint=rgb;
+          if(metal){
+            const reflect=Math.round((u*g1+r*g2)*shade*(1-night*.72));
+            paint=rgba(clamp((rgb&255)+reflect,0,255),clamp((rgb>>8&255)+reflect,0,255),clamp((rgb>>16&255)+reflect,0,255),0);
+          }
+          ink[at]=(ink[at]&0xff000000)|paint;
+          depth[at]=d;
         }
       }
     }

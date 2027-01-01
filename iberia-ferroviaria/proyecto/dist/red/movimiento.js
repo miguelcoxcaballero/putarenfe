@@ -61,3 +61,31 @@ export function cssMatrix(m,pad,sx=1,sy=1){
   const [a,b,c,d,e,f]=m;
   return 'matrix('+[a*sx,b*sx,c*sy,d*sy,e+pad*(1-a-c),f+pad*(1-b-d)].map(q=>Math.round(q*1e6)/1e6).join(',')+')';
 }
+// Margen que falta en las cuatro esquinas de pantalla, en píxeles del
+// fotograma original. Si es negativo aún hay papel de sobra al girar.
+export function marginNeeded(m,c){
+  if(!m)return Infinity;
+  const [a,b,u,v,x,y]=m,d=a*v-b*u;
+  if(Math.abs(d)<1e-10)return Infinity;
+  let gap=-Infinity;
+  for(const i of [0,c.w])for(const j of [0,c.h]){
+    const p=((i-x)*v-(j-y)*u)/d,q=((j-y)*a-(i-x)*b)/d;
+    gap=Math.max(gap,-p,p-c.w,-q,q-c.h);
+  }
+  return gap;
+}
+// Al alejar la cámara, la última vista del edificio puede ser menor que
+// la pantalla. Su borde se disuelve en las calles sin esperar al dibujante.
+export function carryTown(scene,c,last){
+  const style=scene.canvas.style;
+  const m=last&&drift(last,c);
+  style.transform=m?cssMatrix(m,0):'';
+  const gap=m?marginNeeded(m,c):0;
+  const edge=gap>.25?Math.round(clamp(2+gap*1.35,6,Math.min(c.w,c.h)*.28)):0;
+  scene.exposed=edge?clamp(gap/(.12*Math.min(c.w,c.h)),0,1):0;
+  if(edge===scene.edge)return;
+  scene.edge=edge;
+  style.maskImage=edge?['right','bottom'].map(dir=>
+    `linear-gradient(to ${dir},transparent,#000 ${edge}px,#000 calc(100% - ${edge}px),transparent)`).join(','):'';
+  style.maskComposite=edge?'intersect':'';
+}

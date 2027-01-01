@@ -1,9 +1,9 @@
 // Adaptadores sin WebGL 2 o con rasterización por software. El mismo lote
 // de triángulos se proyecta en una imagen con profundidad. La cámara no espera
 // a los píxeles. En cada entrega vemos la proyección correspondiente al gesto.
-import {cartography} from '../estaciones/urban.js';
+import {cartography,paperSpan} from '../estaciones/urban.js';
 import {capture} from './fotograma.js';
-import {drift,cssMatrix} from './movimiento.js';
+import {carryTown} from './movimiento.js';
 import {Raster} from './raster-urbano.js';
 
 export class CanvasTown {
@@ -17,18 +17,23 @@ export class CanvasTown {
     this.worker?.terminate();this.worker=null;
     this.bitmap?.close();this.bitmap=null;
     this.canvas.width=this.canvas.height=1;
-    this.canvas.style.transform='';
+    carryTown(this);
     this.paperMap=this.survey=this.raster=this.last=this.running=null;
     this.visiblePhase=undefined;this.pending=false;
     this.batches.clear();this.revision++;
   }
   dispose(){this.clear();this.canvas.remove()}
-  paper(layout,survey){
-    const {w,d}=layout.bounds;
-    this.survey=survey;this.span=Math.max(1550,Math.max(w,d)*2.65);
+  replacePaper(layout,survey){
+    this.survey=survey;this.span=paperSpan(layout);
     const map=cartography(layout,this.span,false,1024);
     this.paperMap=map.getContext('2d').getImageData(0,0,1024,1024).data;
     map.width=map.height=1;
+    this.revision++;
+    if(this.raster)this.raster.setPaper(this.span,this.paperMap);
+    this.worker?.postMessage({replace:true,paper:this.paperMap,span:this.span});
+  }
+  paper(layout,survey){
+    this.replacePaper(layout,survey);
     if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||this.failed)return;
     try{
       const worker=this.worker=new Worker(new URL('./maqueta-worker.js',import.meta.url),{type:'module'});
@@ -43,7 +48,7 @@ export class CanvasTown {
   fallback(){
     this.worker?.terminate();this.worker=this.running=null;
     this.bitmap?.close();this.bitmap=null;
-    this.failed=true;this.canvas.style.transform='';
+    this.failed=true;carryTown(this);
     this.last=null;this.pending=false;
   }
   batch(name,data){
@@ -56,7 +61,7 @@ export class CanvasTown {
   draw(c,phase,light,growth,moving=false){
     const s=this.survey;if(!s)return true;
     const mark=[this.revision,c.w,c.h,c.scale,c.x,c.y,c.pitch,c.bearing,c.cx,c.cy,c.h0,phase,light,
-      growth.city,growth.station,growth.yard,moving];
+      growth.city,growth.station,growth.yard,growth.trees,moving];
     if(this.bitmap){
       const bitmap=this.bitmap;this.bitmap=null;
       if(this.canvas.width!==bitmap.width||this.canvas.height!==bitmap.height){
@@ -68,7 +73,7 @@ export class CanvasTown {
     }
     const last=this.last;
     if(last&&mark.every((q,i)=>last.mark[i]===q)){
-      this.canvas.style.transform='';this.visiblePhase=phase;
+      carryTown(this);this.visiblePhase=phase;
       this.pending=!!this.running;
       return true;
     }
@@ -88,8 +93,7 @@ export class CanvasTown {
     }
     this.pending=true;
     if(!last)return false;
-    const m=drift(last.camera,c);
-    this.canvas.style.transform=m?cssMatrix(m,0):'';
+    carryTown(this,c,last.camera);
     this.visiblePhase=last.phase;
     return true;
   }

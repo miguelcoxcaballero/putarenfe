@@ -187,11 +187,11 @@ async function archivoDe(id){
   return q?q.estaciones?.[id]?.archivo||null:id+'.bin';
 }
 // Árboles reales de OpenStreetMap, si la maqueta de la ciudad los trae.
-async function reales(layout){
+async function reales(layout,signal){
   try{
     if(typeof DecompressionStream!=='function'||!layout.id)return null;
     const f=await archivoDe(layout.id);if(!f)return null;
-    const r=await fetch(new URL('../ciudad/datos/'+f,import.meta.url));if(!r.ok)return null;
+    const r=await fetch(new URL('../ciudad/datos/'+f,import.meta.url),{signal});if(!r.ok)return null;
     const b=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     if(b[0]!==84||b[1]!==70||b[2]!==67||b[3]!==49)return null;
     const L=new DataView(b.buffer).getUint32(4,true),cab=JSON.parse(new TextDecoder().decode(b.subarray(8,8+L))),col=k=>{const [d,n]=cab.columnas[k]||[0,0];return b.subarray(8+L+d,8+L+d+n)};
@@ -227,10 +227,17 @@ function inventados(layout,libre,r,mezclaE,R,tope){
   return res.filter(q=>q.d<R).sort((a,b)=>a.d-b.d).slice(0,tope);
 }
 // Arbolado alrededor de la estación. Devuelve un grupo o null si no hay calles ni parques en el plano.
-export async function plantarArbolado({layout,look,y=layout.bottom-1.025,date,tope,excluir}={}){
-  const r=seeded('arbolado'+layout.id),m=especies(layout),R=look.detailed?620:340,libre=ocupacion(layout,R);
+const plantaciones=new WeakMap();
+export async function situarArbolado({layout,look,tope,excluir,relieve,signal,compartir=false}={}){
+  const capa=await relieve;
+  if(signal?.aborted)return null;
+  const R=look.detailed?620:340;
   tope??=look.software?260:look.detailed?2600:800;
-  let puntos=await reales(layout);
+  const prev=capa&&compartir&&plantaciones.get(capa);
+  if(prev&&prev.layout===layout&&prev.R===R&&prev.tope===tope)return prev.result;
+  const r=seeded('arbolado'+layout.id),m=especies(layout),libre=ocupacion(layout,R);
+  let puntos=capa?.datos?.cab?capa.datos.arboles:await reales(layout,signal);
+  if(signal?.aborted)return null;
   const medidos=!!puntos;
   if(puntos)puntos=puntos.filter(p=>!libre(p.x,p.z,true)).map(p=>{
     const e=p.porte===3?'arbusto':p.porte===2?'datilera':p.porte===1?'cipres':p.alto&&p.alto<6?m.bajo:elige(r,m.calle.filter(q=>q!=='datilera'));
@@ -238,7 +245,16 @@ export async function plantarArbolado({layout,look,y=layout.bottom-1.025,date,to
   }).sort((a,b)=>a.d-b.d).slice(0,tope);
   else puntos=inventados(layout,libre,r,m,R*.95,tope);
   if(excluir)puntos=puntos.filter(p=>!excluir(p.x,p.z));
-  if(!puntos.length)return null;
+  const result=puntos.length?{puntos,medidos}:null;
+  if(capa&&compartir)plantaciones.set(capa,{layout,R,tope,result});
+  return result;
+}
+
+export async function plantarArbolado(opts={}){
+  const {layout,look,y=layout.bottom-1.025,date,signal}=opts;
+  const vista=await situarArbolado(opts);
+  if(!vista||signal?.aborted)return null;
+  const {puntos,medidos}=vista;
   // Con la cámara bajo techo solo interesan los árboles que se ven por los cristales.
   const salas=layout.halls.map(h=>({...h,c:cos(rad(h.angle||0)),s:sin(rad(h.angle||0))}));
   const interior=c=>{for(const h of salas){const dx=c[0]-h.x,dz=c[2]-h.z;if(Math.abs(h.c*dx-h.s*dz)<h.w/2&&Math.abs(h.s*dx+h.c*dz)<h.d/2&&c[1]<h.y+h.h&&c[1]>h.y-1)return 150}return Infinity};

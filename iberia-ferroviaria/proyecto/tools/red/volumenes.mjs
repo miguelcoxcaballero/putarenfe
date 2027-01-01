@@ -57,19 +57,28 @@ function bake(id){
         const values=[(r>>3)<<11|(g>>2)<<5|(b1>>3)];
         for(const i of [a,b,c])values.push(Math.round(pos[i]*20),Math.round(pos[i+1]*20),Math.round(pos[i+2]*20));
         if(!values.every(Number.isFinite)||values.slice(1).some(v=>Math.abs(v)>32767))throw Error('Vértice fuera del volumen de '+id);
-        faces.push({importance,values});
+        // Conservar el acabado de los paños de cubierta al llegar a la
+        // marquesina. La superficie ya está dividida en módulos en TFE1.
+        const chapa=m.material==='chapa-marquesina'&&ny>area*1.98&&area>1;
+        faces.push({importance,values,chapa});
       }
     }
     g.dispose();
   }
   faces.sort((a,b)=>b.importance-a.importance);
-  const count=Math.min(faces.length,18500);
+  const total=faces.length,count=Math.min(total,18500);
+  // Un único contador permite compartir el decodificador IFV1 entre
+  // edificios. Se conserva la misma selección de caras y coordenadas.
+  faces.length=count;
+  const laminas=faces.reduce((n,f)=>n+Number(f.chapa),0);
+  if(laminas)faces.sort((a,b)=>a.chapa-b.chapa);
   const raw=Buffer.alloc(8+20*count);raw.write('IFV1');raw.writeUInt32LE(count,4);
   for(let i=0;i<count;i++)for(let k=0;k<10;k++)raw.writeUInt16LE(faces[i].values[k]&65535,8+i*20+k*2);
   const tile=gzipSync(raw,{level:9});
   index[id]={fuente:models[id].sha256,cara:count,bytes:tile.length,revision:createHash('sha256').update(tile).digest('hex').slice(0,12)};
+  if(laminas)index[id].laminas=laminas;
   fs.writeFileSync(out+id+'.bin',tile);
-  console.log(id,faces.length,'→',count,tile.length,'B');
+  console.log(id,total,'→',count,tile.length,'B');
 }
 const fingerprint=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,12);
 for(const id of filter.length?filter:Object.keys(models).sort()){

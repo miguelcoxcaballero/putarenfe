@@ -35,7 +35,7 @@ async function volume(id,signal,group='',phase){
   const r=await fetch(file(root+id+'.bin')+'?v='+rows[id].revision,{signal});
   if(!r.ok||signal.aborted)return;
   const datos=await descomprime(r);await respira(signal);
-  return outline(datos);
+  return outline(datos,rows[id].laminas);
 }
 // Hay edificios con sólo una planta de taller. La parte construida por el
 // visor de forma procedural se superpone únicamente donde éste la utiliza.
@@ -100,7 +100,7 @@ class Mesh {
 }
 
 // IFV1 conserva las caras del modelo completo en pasos de 5 cm.
-export function outline(buf){
+export function outline(buf,laminas=0){
   const h=new DataView(buf),n=h.getUint32(4,true);
   if(h.getUint32(0)!==0x49465631||buf.byteLength!==8+n*20)throw Error('Volumen de estación incompleto');
   const g=new Mesh(n*3);
@@ -112,9 +112,21 @@ export function outline(buf){
       j+=6;z+=h.getInt16(j,true)/60;y=Math.max(y,h.getInt16(j-2,true)/20);
     }
     const order=4+clamp(.19+z/1600+y/75,0,.81);
+    const start=10+i*20;
+    // Reflejo del cielo en la chapa. Se interpola entre los
+    // bordes medidos del paño, igual en las dos caras de cada rectángulo.
+    let x0,x1,z0,z1,roll=0;
+    if(i>=n-laminas){
+      const x=[0,6,12].map(k=>h.getInt16(start+k,true));
+      const z=[4,10,16].map(k=>h.getInt16(start+k,true));
+      x0=Math.min(...x);x1=Math.max(...x);z0=Math.min(...z);z1=Math.max(...z);
+      if(x0!==x1&&z1!==z0)roll=.89+.041*Math.cos((z0+z1)*.063+(x0+x1)*.22);
+    }
     for(let k=0;k<3;k++){
-      const t=10+i*20+k*6;
-      g.vertex(h.getInt16(t,true)/20,h.getInt16(t+2,true)/20,h.getInt16(t+4,true)/20,color,order);
+      const t=start+k*6,x=h.getInt16(t,true),z=h.getInt16(t+4,true);
+      const shine=roll&&roll+.46*(x-x0)/(x1-x0)+.073*(z-z0)/(z1-z0);
+      const paint=roll?shade(color,Math.min(shine,255/Math.max(color>>16,color>>8&255,color&255,1))):color;
+      g.vertex(x/20,h.getInt16(t+2,true)/20,z/20,paint,order);
     }
     g.triangle(i*3,i*3+1,i*3+2);
   }
@@ -123,7 +135,7 @@ export function outline(buf){
 
 export async function blocks(layout,relieve,compact,signal){
   const floor=streetLevel(layout);
-  const city=await crearCiudad({layout,look:{software:compact},relieve,y:floor,signal,excluir:portalClearance(layout)});
+  const city=await crearCiudad({layout,look:{software:compact},relieve,y:floor,signal,compartir:true,excluir:portalClearance(layout)});
   if(!city)return;
   await respira(signal);
   const mesh=city.children[0],geom=mesh.geometry;
@@ -140,6 +152,41 @@ export async function blocks(layout,relieve,compact,signal){
     }
     return {vertices:g.vertices,indices:geom.index.array,count:city.userData.cantidad};
   }finally{geom.dispose();mesh.material.dispose()}
+}
+
+// La posición y el porte se calculan con el mismo código que usa la visita.
+// Durante el vuelo basta una copa ligera, sin hojas, ramas ni texturas.
+export async function grove(layout,relieve,compact,signal,date){
+  const {situarArbolado,epocaDe}=await import('../complementos/jardin/calle.js');
+  await respira(signal);
+  if(signal.aborted)return;
+  const view=await situarArbolado({layout,look:{software:compact},relieve,compartir:true,excluir:portalClearance(layout),signal});
+  if(!view||signal.aborted)return;
+  const g=crowns(view.puntos,layout.bounds,streetLevel(layout),epocaDe(date));
+  return {...g,count:view.puntos.length,measured:view.medidos};
+}
+
+export function crowns(points,bounds,ground,season){
+  const g=new Mesh(Math.max(8,points.length*8)),sides=6;
+  for(const {x,z,alto,especie} of points){
+    const h=clamp(alto||7,1.4,22);
+    const leaf=especie==='platano'||especie==='tilo';
+    const bare=leaf&&season==='invierno',autumn=leaf&&season==='otono';
+    const radius=especie==='cipres'?h*.105:especie==='datilera'?Math.min(3.1,h*.27):
+      especie==='arbusto'?h*.63:clamp(h*(bare?.178:.326),.64,4.7);
+    const base=especie==='cipres'||especie==='arbusto'?.08:especie==='datilera'?.73:.32;
+    const k=7+clamp(.00102*Math.hypot(x-bounds.x,z-bounds.z)+.12*Math.sin(.53*x+.6*z),.01,.92);
+    const tip=bare?0x8e836a:autumn?0xbd8b46:season==='primavera'?0x88aa65:0x68884e;
+    const mid=bare?0x71664f:autumn?0x967243:0x54733f;
+    const top=g.vertex(x,ground+h,z,tip,k),bottom=g.vertex(x,ground+h*base,z,0x35442d,k);
+    for(let i=0;i<sides;i++){
+      const a=i*Math.PI*2/sides+x+z;
+      g.vertex(x+Math.cos(a)*radius,ground+h*(.5+.5*base),z+Math.sin(a)*radius,mid,k);
+      const p=bottom+i+1,q=bottom+1+(i+1)%sides;
+      g.triangle(top,p,q);g.triangle(bottom,q,p);
+    }
+  }
+  return g.finish();
 }
 
 // Los polígonos están en decímetros en playa.v y las vías del plano en
@@ -160,9 +207,9 @@ export function yard(layout,lines=layout.playa){
       if(elevated){
         for(const t of [-2.32,2.32])g.panel(a(t,-2),a(t,-.91),b(t,-.91),b(t,-2),0x837c70,1);
       }
-      strip(0,2.32,-.925,old?0xb7af97:0xa8a297);
-      if(!old)strip(0,1.42,-.814,0x897f71);
-      for(const x of offsets)strip(x,.19,-.681,0x494848);
+      strip(0,old?2.32:1.88,-.925,old?0xb7af97:0x807d77);
+      if(!old)strip(0,1.51,-.814,0x605e5a);
+      for(const x of offsets)strip(x,.2,-.681,0x353639);
     }
   };
   const above=layout.tracks.filter(t=>t.y>=floor-.3);

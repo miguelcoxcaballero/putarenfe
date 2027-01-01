@@ -9,6 +9,18 @@
 <link rel="icon" href="media/simbolo.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/barlow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// La música de la portada no espera al juego: se pide ya y suena al abrir o con el primer toque.
+(function(){
+  var o={};try{o=JSON.parse(localStorage.getItem('iberia-8-options'))||{}}catch(e){}
+  if(o.sound===false)return;
+  var a=window.TENFE_PRIMERA=new Audio(),g=['pointerdown','pointerup','touchend','click','keydown'];
+  a.preload='auto';a.volume=(o.music==null?.34:+o.music)||0;a.src=new URL('../assets/musica/anden1.mp3?v=31342bb98bdb',document.baseURI).href;
+  function toca(){if(window.TENFE_PRIMERA===a){var p=a.play();if(p)p.then(quita,function(){})}else quita()}
+  function quita(){g.forEach(function(n){removeEventListener(n,toca,true)})}
+  g.forEach(function(n){addEventListener(n,toca,true)});toca();
+})();
+</script>
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="tema.css">
 <link rel="stylesheet" href="trenespop.css">

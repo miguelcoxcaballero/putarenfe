@@ -2,7 +2,9 @@ import {Survey} from './enlace.js';
 import {Raster} from './raster-urbano.js';
 let raster;
 onmessage=({data})=>{
-  if(data.paper){
+  if(data.replace){
+    raster.setPaper(data.span,data.paper);
+  }else if(data.paper){
     const s=Object.setPrototypeOf(data.survey,Survey.prototype);
     raster=new Raster(new OffscreenCanvas(1,1),s,data.span,data.paper);
   }else if(data.batch){

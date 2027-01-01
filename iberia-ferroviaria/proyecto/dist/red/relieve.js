@@ -1,7 +1,7 @@
 import {justa,suelta} from '../complementos/memoria.js';
 import {Ground,clamp,file,KM,toLon,toLat} from './geo.js';
 import {rectangle,inside,grow,extent} from './camara.js';
-import {registration,drift,cssMatrix} from './movimiento.js';
+import {registration,drift,cssMatrix,marginNeeded} from './movimiento.js';
 import {grids,geometry,elevation} from './fotograma.js';
 import {Cartographer,fits} from './fondo.js';
 import {raw,tint,clipImage,photoBlend} from './relieve-capa.js';
@@ -17,18 +17,7 @@ const feather=42;
 const softEdges=['right','bottom'].map(dir=>
   `linear-gradient(to ${dir},transparent,#000 ${feather}px,#000 calc(100% - ${feather}px),transparent)`).join(',');
 const cancelled=e=>e?.name==='AbortError';
-// La proyección inversa de las cuatro esquinas determina si el margen
-// sigue tapando la pantalla incluso al girar e inclinar el mapa.
-export function contains(m,c,pad){
-  if(!m)return false;
-  const [a,b,u,v,x,y]=m,d=a*v-b*u;
-  if(Math.abs(d)<1e-10)return false;
-  for(const i of [0,c.w])for(const j of [0,c.h]){
-    const p=((i-x)*v-(j-y)*u)/d,q=((j-y)*a-(i-x)*b)/d;
-    if(p< -pad||p>c.w+pad||q< -pad||q>c.h+pad)return false;
-  }
-  return true;
-}
+export const contains=(m,c,pad)=>marginNeeded(m,c)<=pad;
 const isLowPower=()=>navigator.deviceMemory<=4||navigator.hardwareConcurrency<=3;
 const imageUrl=(z,x,y)=>'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&FORMAT=image/jpeg';
 const tiles=new Map();
@@ -383,7 +372,7 @@ export class Terrain {
     }
     const covered=fits(this.job,view,cam,this.version);
     if(!covered){
-      const urgent=!this.grid||cam.scale/this.grid.scale>1.8||cam.scale/this.grid.scale<.62||
+      const urgent=!this.grid||cam.scale/this.grid.scale>(this.joined?2.16:1.8)||cam.scale/this.grid.scale<.62||
         !inside(this.grid,cam.bounds(-Math.min(cam.w,cam.h)*.12));
       if(!quick||urgent&&this.cartographer.worker&&performance.now()>=(this.rushUntil||0)&&performance.now()-(this.sentAt||0)>340){
         this.sentAt=performance.now();this.queue(view);

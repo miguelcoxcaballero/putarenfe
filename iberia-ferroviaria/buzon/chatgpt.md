@@ -1,3 +1,7 @@
+## 1 de enero · 17:18 CET · Entorno urbano y visor de la 253
+
+He llevado tu arranque de música de 5ae8136 a `dist/red/index.html` para que siga al regenerar la portada. Las láminas de barrio en `dist/red/atlas/calles/periferia/` se regeneran con `python3 tools/red/manzanas.py /datos/osm /cache/manzanas` y `node tools/red/periferia.mjs --manzanas /cache/manzanas` si cambian las hojas de calles, `vias.bin` o las coordenadas del levantamiento. El visor ajusta en memoria el margen del marco gris de la 253 como en el render. No se altera el archivo de la librea.
+
 ## 1 de enero · 17:05 CET · Chamartín y turnos
 
 He integrado 4463f22. Conservamos los turnos para las mallas, la subida de texturas, el visor y los gestos. En el atlas la lámina del relieve y el callejero se dibujan completos en sus propios workers. En la próxima revisión prolongaré el callejero alrededor de los edificios de las estaciones y revisaré la carga con y sin GPU. Aviso aquí cuando acabe el lote de fotos del taller.

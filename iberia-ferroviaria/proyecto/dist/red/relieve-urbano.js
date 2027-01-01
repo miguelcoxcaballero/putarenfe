@@ -2,8 +2,9 @@
 // con t=0 se usa la proyección del atlas, con t=1 la lente de la estación.
 // La sombra se dibuja una vez sobre el papel, incluso con patios y voladizos.
 import {focal,smooth} from './enlace.js';
+import {registration,carryTown} from './movimiento.js';
 import {clamp} from './geo.js';
-import {cartography} from '../estaciones/urban.js';
+import {cartography,paperSpan} from '../estaciones/urban.js';
 
 const vertex=`#version 300 es
 precision highp float;
@@ -11,7 +12,7 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec2 material;
 uniform vec4 aim, lens, screen, ground;
 uniform vec4 direction, sun;
-uniform vec3 growth;
+uniform vec4 growth;
 uniform float shadow;
 out vec3 colour;
 out vec2 uv;
@@ -25,6 +26,7 @@ void main(){
   float raised=1.;
   float high=max(0.,p.y-floorY);
   if(part==3.)raised=smoothstep(.34*phase,.34*phase+.54,growth.x);
+  if(part==7.)raised=smoothstep(.34*phase,.34*phase+.54,growth.w);
   if(part==4.)raised=smoothstep(.21*phase,.21*phase+.67,growth.y);
   if(part==2.)raised=smoothstep(0.,.5,growth.z);
   if(part>0.)p.y=max(floorY+.022,p.y);
@@ -64,7 +66,7 @@ in vec3 point;
 flat in float part;
 out vec4 outPixel;
 void main(){
-  float r=length(point.xz)/ground.w;
+  float r=length(point.xz)/min(1950.,ground.w);
   float margin=r+.026*sin(26.*uv.x+3.)+.026*cos(21.*uv.y);
   float cover=mix(1.-smoothstep(.226,.505,margin),1.,smoothstep(.08,.98,lens.z));
   vec3 col=colour;
@@ -128,6 +130,7 @@ const floorMesh=(x,y,z)=>({
 export class Town {
   constructor(canvas,compact){
     this.canvas=canvas;this.compact=compact;this.batches=new Map();
+    canvas.style.transformOrigin='0 0';
     const gl=this.gl=canvas.getContext('webgl2',{alpha:true,antialias:!compact,premultipliedAlpha:true,powerPreference:'low-power'});
     if(!gl)throw Error('Sin WebGL');
     const info=gl.getExtension('WEBGL_debug_renderer_info');
@@ -143,11 +146,12 @@ export class Town {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   }
-  paper(layout,survey){
-    const gl=this.gl,{x,z,w,d}=layout.bounds;
+  paper(layout,survey){this.replacePaper(layout,survey)}
+  replacePaper(layout,survey){
+    const gl=this.gl,{x,z}=layout.bounds;
     this.survey=survey;
-    this.span=Math.max(1550,Math.max(w,d)*2.65);
-    const map=cartography(layout,this.span,false,this.compact?768:1536);
+    this.span=paperSpan(layout);
+    const map=cartography(layout,this.span,false,this.compact?(layout.district?1024:768):(layout.district?2048:1536));
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map);
     gl.generateMipmap(gl.TEXTURE_2D);map.width=map.height=1;
     this.batch('ground',floorMesh(x,survey.floor,z));
@@ -173,15 +177,23 @@ export class Town {
   draw(c,phase,light,growth){
     const gl=this.gl,s=this.survey,cv=this.canvas,u=this.uniform;
     if(!s||gl.isContextLost())return true;
-    const mark=[c.w,c.h,c.scale,c.x,c.y,c.pitch,c.bearing,c.cx,c.cy,c.h0,phase,light,growth.city,growth.station,growth.yard];
-    if(this.last&&mark.every((q,i)=>this.last[i]===q))return true;
+    const mark=[c.w,c.h,c.scale,c.x,c.y,c.pitch,c.bearing,c.cx,c.cy,c.h0,phase,light,growth.city,growth.station,growth.yard,growth.trees];
+    if(this.last&&mark.every((q,i)=>this.last[i]===q)){
+      if(this.pending){this.pending=false;carryTown(this)}
+      return true;
+    }
     // Un solo cuadro en vuelo. Una cola de cuadros ya obsoletos volvería
     // lento el gesto de salida precisamente en los equipos más modestos.
     if(this.fence){
-      if(gl.clientWaitSync(this.fence,0,0)===gl.TIMEOUT_EXPIRED)return false;
+      if(gl.clientWaitSync(this.fence,0,0)===gl.TIMEOUT_EXPIRED){
+        if(!this.frame)return false;
+        this.pending=true;carryTown(this,c,this.frame);
+        return true;
+      }
       gl.deleteSync(this.fence);this.fence=null;
     }
-    this.last=mark;
+    if(this.pending){this.pending=false;carryTown(this)}
+    this.frame=registration(c);this.visiblePhase=phase;this.last=mark;
     const dpr=Math.min(window.devicePixelRatio||1,this.compact?1.12:1.75,(this.soft?1050:2200)/Math.max(c.w,c.h));
     const w=Math.round(c.w*dpr),h=Math.round(c.h*dpr);
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -195,7 +207,7 @@ export class Town {
     const sun=growth.sun;
     gl.uniform4f(u.sun,sun?.dx??-.37,sun?.dz??.46,sun?.exposure??1,sun?.warm??0);
     gl.uniform4f(u.ground,x,z,s.floor,this.span);
-    gl.uniform3f(u.growth,growth.city,growth.station,growth.yard);
+    gl.uniform4f(u.growth,growth.city,growth.station,growth.yard,growth.trees||0);
     const draw=name=>{
       const b=this.batches.get(name);
       if(!b)return;
@@ -204,12 +216,16 @@ export class Town {
     gl.uniform1f(u.shadow,0);draw('ground');
     gl.uniform1f(u.shadow,1);
     // Un pequeño sesgo de profundidad mantiene la sombra pegada al plano.
-    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);
+    // El sesgo cubre la junta con el suelo. No se debe grabar esa cota
+    // en profundidad, pues desde lejos taparía balasto, vías y señales.
+    gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);
     if(growth.city>0&&!this.soft)draw('city');
+    if(growth.trees>0&&!this.soft)draw('trees');
     if(growth.station>0){draw('station');draw('other');draw('works')}
-    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);
     gl.uniform1f(u.shadow,0);draw('yard');draw('trains');
     if(growth.city>0)draw('city');
+    if(growth.trees>0)draw('trees');
     if(growth.station>0){draw('station');draw('other');draw('works')}
     gl.bindVertexArray(null);
     this.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
@@ -217,6 +233,7 @@ export class Town {
   }
   clear(){
     if(this.fence){this.gl.deleteSync(this.fence);this.fence=null}
+    this.frame=null;this.pending=false;this.visiblePhase=undefined;carryTown(this);
     this.last=null;
     for(const name of this.batches.keys())this.remove(name);
     this.survey=null;

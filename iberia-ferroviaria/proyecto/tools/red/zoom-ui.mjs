@@ -1,5 +1,8 @@
 // Desde proyecto, servir .. por HTTP. node tools/red/zoom-ui.mjs
 // MOTOR=webgl o MOTOR=webgpu para la prueba completa con el visor.
+// PAPEL_TARDE=1 aplaza el exterior del callejero hasta terminar el vuelo.
+// SALIDA_TARDE=1 simula un trabajador de la maqueta ocupado al retroceder.
+// GL_URBANO=1 prueba la escena WebGL incluso usando SwiftShader en la máquina de pruebas.
 // PRUEBAS=/ruta guarda capturas del atlas, del acercamiento y de la vuelta.
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
@@ -54,12 +57,24 @@ async function run(mobile){
   try{
     await page.goto(url);
     await page.waitForFunction(()=>window.iberia?.pref);
-    await page.evaluate(()=>{
-      Object.assign(iberia.pref,{sound:false,online:false,graphics:'flat'});
+    await page.evaluate(graphics=>{
+      Object.assign(iberia.pref,{sound:false,online:false,graphics});
       // Un único plano deliberadamente retenido comprueba que la propia
       // solicitud queda cancelada antes de recibir siquiera el edificio.
       const real=window.fetch;
       window.fetch=function(resource,opts){
+        if(window.holdArea&&String(resource).includes('/periferia/'+window.holdArea+'.webp')){
+          return new Promise((resolve,reject)=>{
+            const stop=()=>reject(opts.signal.reason);
+            if(opts.signal.aborted){stop();return}
+            opts.signal.addEventListener('abort',stop,{once:true});
+            window.resumeArea=()=>{
+              window.holdArea=null;
+              opts.signal.removeEventListener('abort',stop);
+              resolve(real.call(window,resource,opts));
+            };
+          });
+        }
         if(window.hold&&String(resource).includes('/planos/'+window.hold+'.json')){
           window.started=true;
           return new Promise((resolve,reject)=>{
@@ -69,13 +84,26 @@ async function run(mobile){
         }
         return real.call(this,resource,opts);
       };
-    });
+    },engine==='cpu'?'flat':engine);
     await click('scenarios');await click('scenario','free');await click('launch');
     await page.waitForFunction(()=>window.iberia.ready);
     await page.evaluate(engine=>{
       iberia.closePage();iberia.speed=0;iberia.s.minute=690;iberia.time=690;iberia.pref.graphics=engine==='cpu'?'auto':engine;
       iberia.atlas.setStyle({light:'day',auto3d:true});window.hold='04040';
     },engine);
+    if(engine!=='cpu'){
+      const actual=await page.evaluate(()=>iberia.atlas.surface.engine);
+      assert.equal(actual,engine==='webgpu'?'WebGPU':'WebGL 2','Motor del atlas');
+    }
+    if(process.env.GL_URBANO){
+      await page.evaluate(async()=>{
+        const app=iberia.atlas.approach;
+        const {Town}=await import('./relieve-urbano.js');
+        if(app.scene)throw Error('La escena ya está iniciada');
+        app.scene=new Town(app.canvas,app.compact);
+        app.scene.soft=false;
+      });
+    }
     const [x,y]=await fly('04040');
     await page.waitForFunction(()=>window.started);
     const touch=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:d?[{id:1,x:x-d,y},{id:2,x:x+d,y}]:[]});
@@ -91,7 +119,12 @@ async function run(mobile){
     }else await page.mouse.wheel(0,95);
     await cancel();await mark('cancelado');
     assert.equal(await page.evaluate(()=>iberia.atlas.approach.tile?.ctrl.signal.aborted),true);
-    await page.evaluate(()=>{window.hold=null;iberia.atlas.setStyle({auto3d:false})});
+    const code=process.env.ESTACION||(engine==='cpu'?'60000':'17000');
+    const late=!!process.env.PAPEL_TARDE;
+    await page.evaluate(id=>{
+      window.hold=null;window.holdArea=id;
+      iberia.atlas.setStyle({auto3d:false});
+    },late?code:null);
     await fly('60000');
     await page.evaluate(()=>iberia.atlas.zoom(1.9));
     await page.waitForTimeout(300);
@@ -101,13 +134,20 @@ async function run(mobile){
     });
     assert.equal(await page.evaluate(()=>!!iberia.viewer),false);
     await page.evaluate(()=>{iberia.atlas.data.focus.planning=false});
-    const code=process.env.ESTACION||(engine==='cpu'?'60000':'17000');
     const point=await fly(code);
     await page.waitForFunction(id=>{
       const t=iberia.atlas.approach.tile;
       return t?.id===id&&t.start&&t.station&&t.complete&&t.blocks&&(id!=='60000'||t.pair==='18000')&&
         (!['60000','17000','61200'].includes(id)||t.works===t.fase);
     },code);
+    if(['60000','17000','71801'].includes(code)){
+      const {blocks,trees}=await page.evaluate(()=>{
+        const {blocks,trees}=iberia.atlas.approach.tile;
+        return {blocks,trees};
+      });
+      assert.ok(trees>0,'Falta el arbolado de '+code);
+      console.log(code,blocks,'edificios',trees,'árboles');
+    }
     await page.waitForTimeout(950);
     await page.waitForFunction(()=>!iberia.atlas.ink.veil&&!iberia.atlas.ink.fade&&!iberia.atlas.ink.job);
     // Los rótulos del mapa se desplazan para no solaparse, sobre todo
@@ -127,6 +167,23 @@ async function run(mobile){
       return iberia.viewer?.plan?.id===id&&e?.done&&e.tile.drawnPhase===1;
     },code,{timeout:30000});
     await mark('entrada');
+    if(late){
+      const state=await page.evaluate(async()=>{
+        const a=iberia.atlas,scene=a.approach.scene;
+        const layout=(await a.approach.entry.tile.plano).layout;
+        if(!window.resumeArea||!layout.districtReady||layout.district)throw Error('Estado del barrio retenido '+JSON.stringify({
+          waiting:!!window.resumeArea,ready:!!layout.districtReady,current:layout.district?.id,
+          loading:a.approach.district.loading?.id,tile:a.approach.tile?.id
+        }));
+        const replace=scene.replacePaper.bind(scene);
+        scene.replacePaper=(...args)=>{replace(...args);window.paintedArea=true};
+        window.resumeArea();
+        return a.cam.state();
+      });
+      await page.waitForFunction(()=>window.paintedArea&&iberia.atlas.approach.entry?.tile.drawnPhase===1);
+      assert.deepEqual(await page.evaluate(()=>iberia.atlas.cam.state()),state);
+      await mark('periferia');
+    }
     if(engine==='cpu'){
       await page.waitForSelector('.atlas-return .btn');
       assert.equal(await page.locator('.rise').count(),0);
@@ -193,6 +250,17 @@ async function run(mobile){
       await page.evaluate(()=>iberia.viewer.api.ready);
       await mark('fase-'+target);
     }
+    if(process.env.SALIDA_TARDE){
+      await page.evaluate(()=>{
+        const scene=iberia.atlas.approach.scene,w=scene.worker;
+        if(!w)throw Error('La prueba de salida necesita el trabajador de la maqueta');
+        const send=w.postMessage;
+        w.postMessage=function(...args){
+          if(!args[0]?.camera)return send.apply(w,args);
+          window.enviarSalida=()=>{w.postMessage=send;send.apply(w,args)};
+        };
+      });
+    }
     await page.mouse.move(viewport.width*.5,viewport.height*.5);
     for(let i=0;i<8;i++){
       await page.mouse.wheel(0,162);
@@ -200,6 +268,21 @@ async function run(mobile){
       if(await page.evaluate(()=>!iberia.viewer))break;
     }
     await cancel();await mark('salida');
+    if(process.env.SALIDA_TARDE){
+      await page.waitForFunction(()=>window.enviarSalida&&!iberia.atlas.drawFrame);
+      const state=await page.evaluate(()=>{
+        const a=iberia.atlas,el=a.approach.canvas;
+        return {labels:+getComputedStyle(a.top.canvas).opacity,scale:a.cam.scale,
+          phase:a.approach.scene.visiblePhase,covered:el.hidden||el.style.maskImage!=='',
+          width:el.getBoundingClientRect().width,viewport:a.cam.w};
+      });
+      console.log('Salida retenida',JSON.stringify(state));
+      assert.equal(state.labels,1,'Las vías y los indicadores se han quedado ocultos');
+      if(state.width<state.viewport-.5)assert.ok(state.covered,'Se ve el borde de la maqueta');
+      await page.evaluate(()=>window.enviarSalida());
+      await page.waitForFunction(()=>!iberia.atlas.approach.scene.pending);
+      await mark('salida-reanudada');
+    }
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(()=>!!iberia.viewer),false);
   }catch(error){

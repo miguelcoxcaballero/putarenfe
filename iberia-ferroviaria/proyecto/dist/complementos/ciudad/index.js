@@ -29,8 +29,8 @@ export function leerRelieve(buf,layout){
   const vista=new DataView(buf);
   if(vista.getUint32(0)!==0x54464331)throw Error('No es una capa de relieve TFC1');
   const n=vista.getUint32(4,true),cab=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n)));
-  const columna=nombre=>{
-    const [offset,size]=cab.columnas['ed.'+nombre]||[0,0];
+  const columna=(nombre,prefix='ed.')=>{
+    const [offset,size]=cab.columnas[prefix+nombre]||[0,0];
     return new Uint8Array(buf,8+n+offset,size);
   };
   const contornos=enteros(columna('anillos')),vertices=enteros(columna('vertices'));
@@ -63,7 +63,19 @@ export function leerRelieve(buf,layout){
     const v=local(h.e,h.n);
     return {x:v.x,y:h.alto,z:v.y,nombre:h.nombre,tipo:h.tipo};
   });
-  return {edificios,hitos,cab};
+  // El arbolado comparte la referencia y la compresión de la manzana.
+  // Guardar las posiciones evita volver a descargar el TFC1 al abrirla.
+  const forma=columna('forma','arb.'),arboles=[];
+  if(forma.length>40){
+    const pares=enteros(columna('xy','arb.'));
+    let e=0,n=0;
+    for(let i=0;i<forma.length&&i*2+1<pares.length;i++){
+      e+=delta(pares[i*2]);n+=delta(pares[i*2+1]);
+      const {x,y}=local(e*paso,n*paso);
+      arboles.push({x,z:y,alto:(forma[i]&63)/2,porte:forma[i]>>6});
+    }
+  }
+  return {edificios,hitos,cab,arboles:arboles.length>40?arboles:null};
 }
 
 function desdePlanta(layout){
@@ -98,7 +110,7 @@ function zonaEstacion(layout){
   };
 }
 
-async function extruir(datos,layout,look,y,excluir,signal){
+async function extruir(datos,layout,look,excluir,signal){
   const posiciones=[],normales=[],tintas=[],caras=[],bloque=[],dentro=zonaEstacion(layout);
   const techo=new T.Color(0xe4e3d9),muro=new T.Color(0xc0c7ca),hito=new T.Color(0xdedbc9);
   const {x:ox,z:oz}=layout.bounds,radio=look.software?438:790;
@@ -152,12 +164,20 @@ async function extruir(datos,layout,look,y,excluir,signal){
     contador++;
   }
   if(!contador)return null;
+  const index=posiciones.length/3>=65535?new Uint32Array(caras):new Uint16Array(caras);
+  return {contador,index,p:new Float32Array(posiciones),n:new Int8Array(normales),
+    color:new Uint8Array(tintas),bloque:new Float32Array(bloque)};
+}
+
+// Los dos motores comparten sólo los datos de posición, color e índices.
+// Cada uno crea y libera sus propios recursos, materiales y cámara.
+function montar(buf,datos,y){
   const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(posiciones,3));
-  g.setAttribute('normal',new T.BufferAttribute(new Int8Array(normales),4,true));
-  g.setAttribute('color',new T.BufferAttribute(new Uint8Array(tintas),4,true));
-  g.setAttribute('bloque',new T.Float32BufferAttribute(bloque,4));
-  g.setIndex(caras);g.computeBoundingBox();g.computeBoundingSphere();
+  g.setAttribute('position',new T.BufferAttribute(buf.p,3));
+  g.setAttribute('normal',new T.BufferAttribute(buf.n,4,true));
+  g.setAttribute('color',new T.BufferAttribute(buf.color,4,true));
+  g.setAttribute('bloque',new T.BufferAttribute(buf.bloque,4));
+  g.setIndex(new T.BufferAttribute(buf.index,1));g.computeBoundingBox();g.computeBoundingSphere();
   const material=new (T.MeshStandardNodeMaterial||T.MeshStandardMaterial)({roughness:1,metalness:0,vertexColors:true});
   material.name='Cartografía de relieve';
   const malla=new T.Mesh(g,material);
@@ -167,7 +187,7 @@ async function extruir(datos,layout,look,y,excluir,signal){
   if(T.TSL&&T.MeshStandardNodeMaterial)aparta(malla,material,y);
   const grupo=new T.Group();
   grupo.name='Maqueta de ciudad';grupo.add(malla);
-  grupo.userData.cantidad=contador;grupo.userData.hitos=datos.hitos;
+  grupo.userData.cantidad=buf.contador;grupo.userData.hitos=datos.hitos;
   return grupo;
 }
 
@@ -212,12 +232,23 @@ export async function leerCiudad(layout,signal){
   return {datos,idx,fila};
 }
 
-export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excluir,relieve}={}){
+const trazados=new WeakMap();
+export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excluir,relieve,compartir=false}={}){
   const capa=await relieve||await leerCiudad(layout,signal);
   if(!capa||signal?.aborted)return null;
   const {datos,idx,fila}=capa;
-  const grupo=await extruir(datos,layout,look,y,excluir,signal);
-  if(!grupo)return null;
+  // Sólo la pareja atlas/visita usa la misma exclusión de bocas. Un cambio
+  // de planta, de fase o de radio obliga a levantar los polígonos de nuevo.
+  const prev=compartir&&trazados.get(capa),corto=!!look.software;
+  let buf;
+  if(prev&&prev.layout===layout&&prev.corto===corto)buf=await prev.task;
+  if(!buf&&!signal?.aborted){
+    const task=extruir(datos,layout,look,excluir,signal);
+    if(compartir)trazados.set(capa,{layout,corto,task});
+    buf=await task;
+  }
+  if(!buf||signal?.aborted)return null;
+  const grupo=montar(buf,datos,y);
   const fuentes=datos.cab?[...datos.cab.fuentes,'conjunto']:['osm'];
   grupo.userData.fuentes=fuentes.filter(n=>n!=='osm').map(n=>idx?.licencias?.[n]).filter(Boolean)
     .map(d=>({title:d.titulo,url:d.url,scope:d.texto}));

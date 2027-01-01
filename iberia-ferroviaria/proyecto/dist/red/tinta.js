@@ -94,11 +94,20 @@ export class Ink {
     const pan=Math.max(Math.abs(dx),Math.abs(dy))/Math.max(.5,z);
     // Al acercar, el papel ya cubre la pantalla. Reservar la guía para los
     // cambios de escala grandes evita componer dos mapas en un gesto corto.
-    const zoom=z>=1?(Math.log(z)-.565)/.325:(-Math.log(z)-.316)/.326;
+    const bound=a.surface.joined?.733:.565;
+    const zoom=z>=1?(Math.log(z)-bound)/.325:(-Math.log(z)-.316)/.326;
     this.strength=clamp(Math.max(zoom,(pan-this.pad*.83)/Math.max(58,this.pad*.52)),0,1);
     if(this.strength)this.finish();
     this.guide();
-    a.canvas.canvas.style.transform=this.veil>=1?'':cssMatrix(m,this.pad);
+    // Durante una traslación pura se puede copiar píxel a píxel. Usar
+    // el píxel físico más cercano evita que el texto oscile entre nítido
+    // y borroso. No se redondean la cámara, los giros o la escala.
+    let tx;
+    if(a.surface.joined&&Math.abs(m[0]-1)+Math.abs(m[3]-1)+Math.abs(m[1])+Math.abs(m[2])<1e-7){
+      const ratio=window.devicePixelRatio||1;
+      tx='translate('+Math.round(m[4]*ratio)/ratio+'px,'+Math.round(m[5]*ratio)/ratio+'px)';
+    }else tx=cssMatrix(m,this.pad);
+    a.canvas.canvas.style.transform=this.veil>=1?'':tx;
     a.moved=m;
     if(this.fade){
       const old=drift(this.fade.key,a.cam);
@@ -108,12 +117,13 @@ export class Ink {
   }
   need(){
     const a=this.a,c=a.cam,m=a.moved;
-    if(!m||a.refreshInk&&time()-a.inkAt>235)return true;
+    const joined=!!a.surface.joined;
+    if(!m||a.refreshInk&&time()-a.inkAt>(joined?422:235))return true;
     const [u,v,,t]=m;
     // Cuánto margen se ve de verdad. Trasladar una lámina dentro de su orla
     // no exige volver a colocar las etiquetas. Ampliar no descubre bordes.
-    const scale=Math.hypot(u,v),guard=Math.min(56,this.pad*.42);
-    return scale<.796||scale>1.58||Math.abs(v)>.094||Math.abs(t/scale-1)>.143||
+    const scale=Math.hypot(u,v),guard=Math.min(joined?30:56,this.pad*.42);
+    return scale<(joined?.738:.796)||scale>(joined?1.86:1.58)||Math.abs(v)>.094||Math.abs(t/scale-1)>.143||
       !contains(m,c,this.pad-guard);
   }
   request(quick=true){
@@ -166,7 +176,7 @@ export class Ink {
       if(a.refreshInk||moved&&this.need()||!a.quick&&(quick||moved))a.schedule();
     };
     this.back.save();
-    if(quick&&!this.press.worker)job.handle=idle(step);
+    if(quick&&(!this.press.worker||a.surface.joined&&!this.veil))job.handle=idle(step);
     else step();
   }
   draw(){
