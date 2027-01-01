@@ -39,6 +39,11 @@
       "sha256": "251935d342bf15ec28bf2693805ce976f385b726734f4f7922781c576c4aec9f"
     },
     {
+      "url": "proyecto/dist/red/asignacion.js",
+      "bytes": 5827,
+      "sha256": "977363b90bcee9910cc4b40a93a6095c6c3ea9a1b0ffb60e62550958c2afc2d5"
+    },
+    {
       "url": "proyecto/dist/red/atlas/calendario.bin",
       "bytes": 644084,
       "sha256": "b9b6752aab7386e1f36cb3a48da6192c01b32679c5cb185e6019c3c551052822"
@@ -3740,8 +3745,8 @@
     },
     {
       "url": "proyecto/dist/red/carga.js",
-      "bytes": 11218,
-      "sha256": "9967d6adaf3a958a68e91fcc96fa765466189fc3c09bf56c5fb2f3f9afece14b"
+      "bytes": 12037,
+      "sha256": "93b3412b348b3ef89856df4083b67d4be21f4c65da068015d4da93ef441d5d9d"
     },
     {
       "url": "proyecto/dist/red/carta.js",
@@ -3755,8 +3760,8 @@
     },
     {
       "url": "proyecto/dist/red/circulacion.js",
-      "bytes": 19434,
-      "sha256": "c3219e60dcb74d9681aa5f012f832791def19e3d95fc5b6a1a65dd36ae8f6329"
+      "bytes": 19442,
+      "sha256": "ae3d54df8a209c8b204cbc8cef0877826f218db21df9c6e8c853e32ca204b722"
     },
     {
       "url": "proyecto/dist/red/clics.js",
@@ -4025,8 +4030,8 @@
     },
     {
       "url": "proyecto/dist/red/index.html",
-      "bytes": 1937,
-      "sha256": "5f1c566089023dff8c22e9afba235577846075ed446235025f0e25dd0e05e4a6"
+      "bytes": 1978,
+      "sha256": "41eb977c62d62b5875b001958c5498bc3bf1a03350e93c0e56df3b8046f05a91"
     },
     {
       "url": "proyecto/dist/red/lidar.js",
@@ -4045,8 +4050,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 40732,
-      "sha256": "a50fbe79a90e682da04ea568330c4c6995b616f8c2f428666ed716a2900d3372"
+      "bytes": 40792,
+      "sha256": "b0826da14cde058558a7a02c286a39062e70c1111eb42ea0053afe5068705f8d"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -4075,8 +4080,8 @@
     },
     {
       "url": "proyecto/dist/red/material.js",
-      "bytes": 11014,
-      "sha256": "ab03aced7521fc0f1fc98a13c4ff0cf628c602e7d9c88598271819ee1858630f"
+      "bytes": 10359,
+      "sha256": "5424d7bdafb2472cbb149a8da37547a77dbfce1383631e4837bd55a9dc53ae9c"
     },
     {
       "url": "proyecto/dist/red/media/anden-2027.webp",
@@ -4730,8 +4735,8 @@
     },
     {
       "url": "proyecto/dist/red/viajes.js",
-      "bytes": 19543,
-      "sha256": "1906dbfa755ac5ce27327ddd23827cfc10363a87d063413e52d36f8ac441f195"
+      "bytes": 19552,
+      "sha256": "a09a1ea2c58e2a3fe3935673739c30576ba2bf8fa94c3782782d098b3a381280"
     },
     {
       "url": "proyecto/dist/red/voces.js",
@@ -5010,8 +5015,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/liveries.js",
-      "bytes": 15278,
-      "sha256": "261018957e4faa6154710fbd42de70ff0dce29e72f5319a617e0d5e27a7412cc"
+      "bytes": 15354,
+      "sha256": "abac8dc3b2011a45dde88e6547c245e0443946ff77e60c7e2baecd5358688820"
     },
     {
       "url": "proyecto/dist/estaciones/local-map.js",

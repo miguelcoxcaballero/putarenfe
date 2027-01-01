@@ -4,8 +4,18 @@
 import {esc} from './ui.js';
 import {getLocal} from './memoria.js';
 
+// Tiempo mínimo a la vista: con menos, la escena no llega a entenderse.
+const VER=2600;
 export const ESCENAS=['relieve','billete','paletas'];
 const CLAVE='iberia-8-carga';
+// Sin su hoja de estilos la escena existe pero no se ve. Si la página no la trae, se pone aquí.
+const hoja=()=>{
+  if([...document.querySelectorAll('link[rel=stylesheet]')].some(l=>/\/carga\.css/.test(l.href)))return;
+  const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('./carga.css',import.meta.url).href;document.head.append(l);
+};
+// Con las animaciones del sistema apagadas la escena se sigue viendo: dice cuánto falta. Solo se
+// quitan los fundidos.
+const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let lista=null;
 const turno=()=>{
   const u=getLocal(CLAVE,{})||{},n=((u.n??-1)+1)|0;
@@ -49,7 +59,7 @@ const medida=()=>{const d=Math.min(devicePixelRatio||1,innerWidth*innerHeight>9e
 // Nada más salir la portada se deja lista la próxima escena: imágenes descargadas y primer cuadro
 // ya pintado en su propio lienzo. Al abrir la partida solo hay que colgar ese lienzo en la página.
 export function precarga(iso='2027-01-01'){
-  if(lista||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  hoja();if(lista)return;
   const t=turno(),cv=document.createElement('canvas');lista={...t,cv,motor:motor()};
   cv.setAttribute('aria-hidden','true');
   const o=lista.motor.hilo?cv.transferControlToOffscreen():cv;
@@ -57,14 +67,14 @@ export function precarga(iso='2027-01-01'){
 }
 
 export function abreCarga(overlay,{nombre='Iberia Ferroviaria',fecha='',paso='Preparando la red',iso='2027-01-01',volumen=0}={}){
-  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  hoja();
   overlay.innerHTML=`<div class="carga" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Abriendo la partida">
     <div class="carga-pie"><div class="carga-titulo"><b>${esc(nombre)}</b><span>${esc(fecha)}</span></div>
       <div class="carga-via"><i></i><em></em></div><p class="carga-paso">${esc(paso)}</p></div></div>`;
   const caja=overlay.firstElementChild,via=caja.querySelector('.carga-via'),texto=caja.querySelector('.carga-paso');
   let m=null,calla=null,vivo=true,p=0,inicio=performance.now();
   const talla=()=>m?.manda({que:'talla',...medida()});
-  if(!quieto){
+  {
     if(!lista)precarga(iso);
     m=lista?.motor;const t=lista;lista=null;
     if(m){
@@ -92,13 +102,18 @@ export function abreCarga(overlay,{nombre='Iberia Ferroviaria',fecha='',paso='Pr
     async fin(){
       if(!vivo)return;
       // Si carga enseguida, la escena corre más deprisa pero se llega a ver; si no llegó a estar, no se espera.
-      const ver=m?.lista?1500-(performance.now()-inicio):0;
+      const ver=m?.lista?VER-(performance.now()-inicio):0;
       if(ver>0){avanza(.86);await new Promise(r=>setTimeout(r,ver))}
       avanza(1,'En marcha');
       await new Promise(r=>setTimeout(r,m?.lista?1050:60));
       caja.classList.add('sale');
-      await new Promise(r=>setTimeout(r,quieto?60:420));
+      await new Promise(r=>setTimeout(r,quieto()?60:420));
       limpia();caja.remove();
+    },
+    // Abrir la partida ocupa la página y la gráfica: antes de empezar, la escena tiene que estar a la vista.
+    async visible(){
+      if(m&&!m.lista)await Promise.race([m.pronta,new Promise(r=>setTimeout(r,1200))]);
+      for(let i=0;i<3;i++)await new Promise(r=>{requestAnimationFrame(()=>setTimeout(r,0));setTimeout(r,120)});
     },
     // Deja pintar un cuadro entre dos tareas largas.
     respira:()=>new Promise(r=>{requestAnimationFrame(()=>setTimeout(r,0));setTimeout(r,80)}),
@@ -123,7 +138,7 @@ export function obraDe(lat,lon,vistas=[]){
 let faja=null,traidas=false;
 const medidaFaja=()=>{const d=Math.min(devicePixelRatio||1,1.5);return {W:Math.round(innerWidth*d),H:Math.round(Math.max(210,innerHeight*.5)*d),d}};
 export function preparaFaja(){
-  if(faja||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  hoja();if(faja)return;
   const u=getLocal(CLAVE+'-faja',{})||{},n=((u.n??0)+1)|0,cv=document.createElement('canvas'),m=motor(),escena=ESCENAS[n%ESCENAS.length];
   guarda('-faja',{...u,n});
   const o=m.hilo?cv.transferControlToOffscreen():cv;cv.setAttribute('aria-hidden','true');faja={cv,motor:m,escena};

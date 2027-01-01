@@ -15,3 +15,7 @@ test('la ventanilla tiene sus tres paisajes completos',()=>{
   const b=new URL('media/carga/ventanilla/',R);for(const s of ['norte','dehesa','pinar'])for(const c of ['cielo','a','b','c','d','e'])assert.ok(existsSync(new URL(`${s}-${c}.webp`,b)),s+c);
   for(const f of ['interior.webp','noche.webp','interior.json'])assert.ok(existsSync(new URL(f,b)),f);
 });
+test('las dos páginas traen los estilos de las pantallas de carga',()=>{
+  for(const f of ['../../../../index.html','../../../dist/red/index.html'])
+    assert.match(readFileSync(new URL(f,import.meta.url),'utf8'),/<link rel="stylesheet" href="carga\.css">/,f);
+});

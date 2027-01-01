@@ -76,7 +76,8 @@ export function familyOf(product,model=''){
   if(/ouigo|ouioui/.test(name)||model==='ouigo')return 'ouigo';
   if(/iryo|yair/.test(name)||model==='iryo')return 'iryo';
   if(model==='s253'||model==='s333'||/mercanc[ií]as|freight/.test(name))return 'mercancias';
-  if(/rodali|retardi/.test(name))return 'rodalies';
+  // R1, R2, RG1, RT2, RL4: las líneas catalanas visten de Retardies.
+  if(/rodali|retardi|^r[gtl]?\d/.test(name))return 'rodalies';
   if(/lottu/.test(name))return 'lottu';
   if(/avlo|avmi/.test(name)||/avlo/.test(model))return 'avlo';
   if(/avant/.test(name))return 'avant';
@@ -84,7 +85,7 @@ export function familyOf(product,model=''){
   // en un servicio de Cercanías siga llevando los colores de su núcleo.
   if(model==='s440'&&/regional|media|^md\b|^re\b/.test(name))return 'regional';
   if(/cercan|^c\d+/.test(name)||/^(r465|s44[06]|s45[02])$/.test(model))return 'cercanias';
-  if(/regional|proximidad|media|^md\b|^re\b|^r\d+/.test(name)||/^(r59|s449|s2|s36)/.test(model))return 'regional';
+  if(/regional|proximidad|media|^md\b|^re\b/.test(name)||/^(r59|s449|s2|s36)/.test(model))return 'regional';
   if(/alvia|intercity|talgo|largo/.test(name)||/^(s12|s13|s73)/.test(model))return 'intercity';
   return 'ave';
 }

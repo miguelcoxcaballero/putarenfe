@@ -100,6 +100,7 @@ class Iberia{
     this.modalName='loading';
     this.root.inert=true;
     try{
+      await carga.visible();if(this.session!==token)return;
       const data=await Promise.all([this.catalogue().then(c=>{carga.avanza(.34,'Poniendo los trenes en hora');return c}),save?this.archive.read(save):raw]);
       await carga.respira();
       if(this.session!==token)return;

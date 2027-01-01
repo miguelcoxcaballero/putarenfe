@@ -118,7 +118,7 @@ export function input(g,el,value,finished){
 function details(g,id){
   const rt=g.cat.journey(id),own=rt?null:trainDuty(g.sim,id);
   if(!rt&&!own)return;
-  const calls=rt?callRows(g.cat,rt):own.calls,model=rt?fromSchedule(rt,g.cat):own.model;
+  const calls=rt?callRows(g.cat,rt):own.calls,model=rt?fromSchedule(rt,g.cat,g.s.date):own.model;
   const ref=!!rt,start=rt?rt.dep:own.start,end=rt?rt.arr:own.end,number=rt?rt.number:own.number;
   const product=rt?brand(g,rt):own.product;
   const tint=ref?colorFor(model,g.s.date):own.service.color;

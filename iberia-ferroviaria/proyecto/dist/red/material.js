@@ -1,3 +1,4 @@
+import {serieDe} from './asignacion.js';
 import {MODEL} from '../data.js';
 import {file,clamp} from './geo.js';
 import {MARCAS} from './rivales.js';
@@ -89,23 +90,10 @@ export function colorFor(id,date){
   const m=STOCK[id];
   return m?trainColor(m,date):'#594c88';
 }
-export function fromSchedule(row,catalogue){
-  const l=row.product;
+export function fromSchedule(row,catalogue,date=''){
   if(row.bus)return 'bus';
   if(row.rival)return row.rival;
-  if(l==='AVLO')return 's106avlo';
-  if(l==='AVE Euromed')return 's106v';
-  if(l.startsWith('AVANT'))return +row.number%2?'s104':'s114';
-  if(l==='Intercity'){
-    return /Cartagena|Galicia|Extremadura|Badajoz|Lugo|Almería|Ferrol|Algeciras/.test(row.from.name+row.to.name)?'s730':+row.number%2?'s130':'s120';
-  }
-  if(l==='AVE'){
-    return /Vigo|Coruña|Asturias|Oviedo|Gijón/.test(row.from.name+row.to.name)?'s106v':['s103','s112','s106f','s100'][Number.parseInt(row.number,10)%4]||'s103';
-  }
-  const link=catalogue.segment(row.calls[0],row.calls[4],row.kind);
-  if(link?.g==='met')return link.e==='no'?'s2700':'s3600';
-  if(row.local)return +row.number%7===1?'s446':'r465';
-  return link?.e==='no'?'r599':'s449';
+  return serieDe(row,catalogue,date);
 }
 export function rowProduct(row,date){
   if(row.bus)return 'Autobús';

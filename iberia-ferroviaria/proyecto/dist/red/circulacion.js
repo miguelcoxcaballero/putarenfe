@@ -44,7 +44,7 @@ function publishedCalls(cat,id,day,minute,limit,showArrivals){
     for(const entry of calls){
       const {row,j}=entry;
       if(row.bus||row.rival)continue;
-      const model=fromSchedule(row,cat),c=row.calls,arrival=c[j+1]+offset,dep=c[j+2]+offset;
+      const model=fromSchedule(row,cat,iso),c=row.calls,arrival=c[j+1]+offset,dep=c[j+2]+offset;
       items.push({id:row.id,number:row.number,model,product:rowProduct(row,addDays(day,Math.floor((showArrivals?arrival:dep)/1440))),
         dep,arrival,first:j===0,last:j===c.length-4,destination:shortName(row.to.name),station:entry.station.id,
         line:row.local?row.product:'',origin:shortName(row.from.name),local:!!row.local,reference,day:iso,delay:0,...sentidos(cat,row,j),
@@ -305,7 +305,7 @@ export class Traffic{
     if(row.arr>=1440&&t<row.arr-1440)t+=1440;
     const position=this.cat.position(row,selected?clamp(t,row.dep,row.arr):t);
     if(!position)return null;
-    const product=rowProduct(row,day),id=row.id,model=fromSchedule(row,this.cat),m=STOCK[model];
+    const product=rowProduct(row,day),id=row.id,model=fromSchedule(row,this.cat,day),m=STOCK[model];
     return {id,selected,rival:row.rival,number:row.number,label:product+' '+row.number,product,ref:true,row,position,
       color:colorFor(model,day),model,meters:m?.length,local:!!row.local,
       intercity:['regional','intercity'].includes(m?.family),date:day,elapsed:t-row.dep,waiting:t<row.dep||t>row.arr};
