@@ -260,5 +260,6 @@ export async function plantarArbolado(opts={}){
   const interior=c=>{for(const h of salas){const dx=c[0]-h.x,dz=c[2]-h.z;if(Math.abs(h.c*dx-h.s*dz)<h.w/2&&Math.abs(h.s*dx+h.c*dz)<h.d/2&&c[1]<h.y+h.h&&c[1]>h.y-1)return 150}return Infinity};
   const g=arboleda({look,y,puntos,fecha:date,nombre:'Arbolado de '+layout.name,interior});
   g.userData.medidos=medidos;
+  await look.jardinAtlas?.listo;
   return g;
 }

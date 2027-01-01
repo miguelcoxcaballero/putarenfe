@@ -4,6 +4,7 @@ import * as T from '../../estaciones/vendor/three.js';
 import {footprint,centers} from '../../estaciones/geometry.js';
 import {seeded} from '../../estaciones/layout.js';
 import {bench,signBox} from '../../estaciones/infrastructure.js';
+import {respira} from '../turno.js';
 import {Campo} from './campo.js';
 import {mantillo,agua} from './materiales.js';
 import {tubo,Malla,geometria,tinta} from './malla.js';
@@ -220,12 +221,15 @@ function roca(m,r,x,y,z,s){
 export function jardin(b,r0){
   const r=seeded('atocha'+Math.round(r0.x)),{w,d}=r0,look=b.look;
   const campo=new Campo(look,{nombre:'Jardín tropical'});
+  // Los muretes, la tierra y el estanque entran con el edificio; las plantas, en cuanto se ve la estación.
+  const luego=look.software||look.abierto||!look.alAbrir?null:[];
   footprint(b,r0,()=>{
     const bancal=(x,z,bw,bd,o={})=>{
       murete(b,x,z,bw,bd);
       const cota=terreno(look,b.group,x,z,bw,bd,b.transform,r);
       if(look.detailed)riego(b,x,z,bw,bd,cota,r);
-      plantacion(campo,b,r,{x,z,w:bw,d:bd,cota,...o});
+      const ancla={transform:b.transform,detailed:b.detailed},planta=()=>plantacion(campo,ancla,r,{x,z,w:bw,d:bd,cota,...o});
+      if(luego)luego.push(planta);else planta();
       if(o.reja)reja(b,x,z,bw,bd,o.reja);
     };
     if(w<16||d<35){bancal(0,0,w,d);return}
@@ -254,6 +258,11 @@ export function jardin(b,r0){
       for(const q of [-1,1])b.box(q*1.344,.47,z,.087,.943,.086,0x29443c,'metal');
     }
   });
-  b.group.add(campo.termina());
+  b.group.add(campo.grupo);
+  if(!luego)campo.termina();
+  else look.alAbrir.push(async ()=>{
+    for(const planta of luego){await respira();planta()}
+    await respira();campo.termina();look.invalidate?.();
+  });
   return campo;
 }

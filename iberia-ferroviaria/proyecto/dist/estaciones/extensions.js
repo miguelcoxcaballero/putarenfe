@@ -15,6 +15,8 @@ const modules={
   acabados:()=>import('../complementos/acabados/index.js'),
   imagen:()=>import('../complementos/imagen/index.js')
 };
+// Trae los complementos sin montarlos.
+export const calienta=()=>Promise.allSettled(Object.values(modules).map(f=>f()));
 export async function extensions(options={},layout){
   const flags={...available,...options.extensions};
   const studio=layout?.tier==='studio';

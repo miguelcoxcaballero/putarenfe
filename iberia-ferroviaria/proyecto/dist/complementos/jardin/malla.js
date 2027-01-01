@@ -8,13 +8,9 @@ export const TAU=PI*2;
 export const mezcla=(a,b,t)=>a+(b-a)*t;
 export const limita=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 
-// --- Atlas de 4 × 7 losetas. El dibujo de cada una está en texturas.js.
-export const LOSETAS={ancha:0,platano:1,foliolo:2,pinna:3,monstera:4,calatea:5,tallo:6,anillado:7,
-  fibra:8,corteza:9,camuflaje:10,petalo:11,ramaHoja:12,ramaAguja:13,ramaEscama:14,ramaMenuda:15,
-  peine:16,peineHelecho:17,ramaTilo:18,ramaFicus:19,
-  peineLejos:20,ramaNaranjo:21,peineAncho:22,yagua:23,
-  ramaDesnuda:24,ramaPlatano:25};
-export const COLUMNAS=4,FILAS=7;
+// --- Atlas de 4 × 7 losetas. El dibujo de cada una está en hojas.js.
+import {LOSETAS,COLUMNAS,FILAS} from './hojas.js';
+export {LOSETAS,COLUMNAS,FILAS};
 const ORILLA=.012;
 // [u0, v0, ancho, alto] de la loseta dentro del atlas.
 export function loseta(nombre){

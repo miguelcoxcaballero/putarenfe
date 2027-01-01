@@ -74,11 +74,11 @@ export async function cargarEstacion3d({layout=null,look=null,date=null,minute=7
 
 const deLuz=f=>[...new Set(JSON.stringify(f?.luz||{}).match(/[\w./-]+\.(?:webp|bin|png|jpg)/g)||[])].filter(a=>!/reflej/.test(a)).slice(0,8);
 // Deja en la caché del navegador lo que pesa de una estación antes de abrirla.
-export async function precarga(codigo,signal){
+export async function precarga(codigo,signal,priority='low'){
   const cual=await hayEstacion3d({id:codigo});
   if(!cual||signal?.aborted)return;
   const dir=new URL(cual+'/',aqui),v=versiones.get(cual),ruta=f=>{const u=new URL(f,dir);if(v)u.searchParams.set('v',v);return u.href};
-  const pide=f=>fetch(ruta(f),{signal,priority:'low'}).then(r=>r.arrayBuffer());
+  const pide=f=>fetch(ruta(f),{signal,priority}).then(r=>r.arrayBuffer());
   materialesComunes().catch(()=>{});
   const [ficha]=await Promise.all([json(ruta('ficha.json'),signal),pide('geo.bin')]);
   await Promise.all(deLuz(ficha).map(pide));

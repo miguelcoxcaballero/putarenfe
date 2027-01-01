@@ -18,6 +18,15 @@ const mounts=new WeakMap();
 export function openStation(mount,options={}){return open(mount,options,false)}
 export function openTrain(mount,options={}){return open(mount,options,true)}
 
+// El visor, sus complementos y el modelo del edificio se piden nada más entrar, a la vez que el
+// plano. En fila india la red se llevaba más de la mitad de la espera.
+function adelanta(codigo,signal){
+  const callado=()=>{};
+  import('./renderer.js').catch(callado);
+  import('./extensions.js').then(m=>m.calienta()).catch(callado);
+  if(codigo)import('../complementos/estaciones3d/index.js').then(m=>m.precarga(String(codigo),signal,'high')).catch(callado);
+}
+
 async function open(mount,input,studio){
   if(!mount?.appendChild)throw TypeError('Hace falta un elemento para el visor.');
   mounts.get(mount)?.dispose();
@@ -29,6 +38,7 @@ async function open(mount,input,studio){
   const previous=document.activeElement;
   let view=null,plan=null,layout,siblings=[],rows=[],shell;
   let options={date:'2025-01-01',source:'simulated',...input,minute:normalTime(input.minute)};
+  if(!studio&&options.engine!=='canvas2d')adelanta(options.station,signal);
   let closed=false,inPlan=false,latest=null,replacing=false,busy=null,parked=false;
   let playback=null,beforeReplay=null,visit=null,seekTimer=0;
   let rotaciones=null,guion=null,trazado=null;

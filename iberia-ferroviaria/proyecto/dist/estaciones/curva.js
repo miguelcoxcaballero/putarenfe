@@ -67,14 +67,23 @@ function engancha(){
 export function trocea(g,tramo,matriz=null){
   const P=g.attributes.position;if(!P)return g;
   const m=matriz?.elements,Z=(x,y,z)=>m?m[2]*x+m[6]*y+m[10]*z:z;
-  const ix=g.index?g.index.array:Uint32Array.from({length:P.count},(_,i)=>i),z=Array.from({length:P.count},(_,i)=>Z(P.getX(i),P.getY(i),P.getZ(i)));
+  const n0=P.count,p=P.array,pn=P.itemSize,crudo=!P.isInterleavedBufferAttribute&&!P.normalized;
+  let ix=g.index?.array;if(!ix){ix=new Uint32Array(n0);for(let i=0;i<n0;i++)ix[i]=i}
+  let z=new Float64Array(n0);
+  if(crudo)for(let i=0,o=0;i<n0;i++,o+=pn)z[i]=m?m[2]*p[o]+m[6]*p[o+1]+m[10]*p[o+2]:p[o+2];
+  else for(let i=0;i<n0;i++)z[i]=Z(P.getX(i),P.getY(i),P.getZ(i));
   let hace=false;
   for(let i=0;i<ix.length&&!hace;i+=3){const a=z[ix[i]],b=z[ix[i+1]],c=z[ix[i+2]];hace=Math.max(a,b,c)-Math.min(a,b,c)>tramo}
   if(!hace)return g;
-  const at=Object.entries(g.attributes).map(([k,a])=>({k,a,n:a.itemSize,v:Array.from(a.array)})),corte=new Map(),sale=[];
+  // Listas que crecen al doble: con mallas de cien mil vértices las corrientes salen caras.
+  let hay=n0,cabe=n0*2;
+  const crece=(v,k)=>{const r=new v.constructor(k);r.set(v);return r};
+  z=crece(z,cabe);
+  const at=Object.entries(g.attributes).map(([k,a])=>{const v=new Float32Array(cabe*a.itemSize);v.set(a.array.subarray(0,n0*a.itemSize));return {k,a,n:a.itemSize,v}}),corte=new Map(),sale=[];
   const medio=(a,b)=>{
     const k=a<b?a*67108864+b:b*67108864+a;let i=corte.get(k);if(i!==undefined)return i;
-    i=z.length;z.push((z[a]+z[b])/2);for(const {n,v} of at)for(let j=0;j<n;j++)v.push((v[a*n+j]+v[b*n+j])/2);
+    if(hay===cabe){cabe*=2;z=crece(z,cabe);for(const q of at)q.v=crece(q.v,cabe*q.n)}
+    i=hay++;z[i]=(z[a]+z[b])/2;for(const {n,v} of at)for(let j=0;j<n;j++)v[i*n+j]=(v[a*n+j]+v[b*n+j])/2;
     corte.set(k,i);return i;
   };
   const pila=[];
@@ -90,8 +99,12 @@ export function trocea(g,tramo,matriz=null){
     }
   }
   const r=new T.BufferGeometry();
-  for(const {k,a,n,v} of at)r.setAttribute(k,new T.BufferAttribute(new a.array.constructor(a.array.constructor===Float32Array?v:v.map(Math.round)),n,a.normalized));
-  r.setIndex(new T.BufferAttribute(z.length>65535?Uint32Array.from(sale):Uint16Array.from(sale),1));
+  for(const {k,a,n,v} of at){
+    const C=a.array.constructor,fin=hay*n;let q;
+    if(C===Float32Array)q=v.slice(0,fin);else{q=new C(fin);for(let i=0;i<fin;i++)q[i]=Math.round(v[i])}
+    r.setAttribute(k,new T.BufferAttribute(q,n,a.normalized));
+  }
+  r.setIndex(new T.BufferAttribute(hay>65535?Uint32Array.from(sale):Uint16Array.from(sale),1));
   Object.assign(r.userData,g.userData);r.computeBoundingBox();r.computeBoundingSphere();
   return r;
 }

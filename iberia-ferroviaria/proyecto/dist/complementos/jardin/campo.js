@@ -76,6 +76,9 @@ export class Campo{
       this.vigia();
       this.reparte(null);
     }
+    // Las plantas salen cuando sus hojas están pintadas; entre tanto no tapan nada.
+    const hojas=look.jardinAtlas;
+    if(hojas&&!hojas.puesto&&!this.calle){grupo.visible=false;hojas.listo.then(()=>{grupo.visible=true;look.invalidate?.()})}
     return grupo;
   }
   vigia(){

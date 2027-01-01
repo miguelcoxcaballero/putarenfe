@@ -292,6 +292,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   let moveVersion=0,paintedMove=0,vecina=null,citaVecina=0;
   let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
   const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
+  look.alAbrir=[];
   const light=lighting(scene,layout,look,gpu,studio);
   const weather=precipitation(scene,layout,gpu);
   let particles=0;
@@ -735,6 +736,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     listoYa=true;
     plazoEntrada=performance.now()+1500;
     loaded=true;invalidate();
+    look.abierto=true;for(const f of look.alAbrir.splice(0))Promise.resolve().then(f).catch(error=>extra.issue?.('jardin',error));
     // La estación de al lado entra cuando esta ya está vestida.
     if(!studio&&PAREJAS[layout.id]){
       const busca=()=>{
