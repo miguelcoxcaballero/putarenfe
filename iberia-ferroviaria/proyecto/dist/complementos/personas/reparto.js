@@ -41,6 +41,7 @@ const varia=(r,c,q=.09)=>{let s=0;const k=1+(r()-.5)*q*2;for(const b of [16,8,0]
 export class Vestuario{
   constructor(modelos,fecha='',luz=1){
     this.idx=Object.fromEntries(modelos.cuerpos.map((c,i)=>[c.nombre,i]));this.cuerpos=modelos.cuerpos;
+    this.fecha=fecha;
     const mes=Number(String(fecha).slice(5,7))||5;
     this.calor=mes>5&&mes<10?1:mes===5||mes===10?.5:0;
     this.uniforme=String(fecha)>='2027-01-01'?UNIFORME.nueva:UNIFORME.antes;
@@ -79,6 +80,13 @@ export class Vestuario{
     p.andar=p.silla?'rodar':p.carrito?'carrito':p.baston?'bastonAndar':p.maleta?'andarMaleta':g<.25||x.lento?'pasear':'andar';
     p.v={rodar:.98,carrito:.92,bastonAndar:.56,andarMaleta:1.22,pasear:.94,andar:1.33}[p.andar]*(.93+r()*.16)*(nombre==='nino'?.82:1);
     p.correr=p.maleta?'correrMaleta':'correr';p.vCorrer=p.maleta?2.75:3.3;
+    return p;
+  }
+  // Misma persona con otro cuerpo: el personal cambia de un tren a otro.
+  cambia(p,nombre){
+    const i=this.idx[nombre],c=this.cuerpos[i];
+    Object.assign(p,{nombre,i,cuerpo:c,rasgos:RASGOS[nombre],columna:i*56,zancada:c.kp*p.escala,
+      maleta:null,mochila:false,bolso:false,silla:false,carrito:false,baston:false,movil:false,marcas:0});
     return p;
   }
   // Gestos de espera que le van a esta persona, en orden barajado.

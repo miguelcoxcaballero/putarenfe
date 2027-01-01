@@ -462,7 +462,8 @@ export const GESTOS=[
   D('movilSentado',movilSentado,24,6.2),D('sentarse',sentarse,16,1.35,0,true),D('esperarMaleta',esperarMaleta,44,7.7),
   D('escalera',escalera,40,7),D('andar',andar,32,0,1.46),D('pasear',pasear,32,0,1.16),D('andarMaleta',andarMaleta,32,0,1.38),
   D('correr',correr,24,0,2.35),D('correrMaleta',correrMaleta,24,0,2.05),D('carrito',carrito,32,0,1.22),
-  D('bastonAndar',bastonAndar,32,0,.86),D('bastonEsperar',bastonEsperar,40,8.2),D('rodar',rodar,32,0,1.05),D('rodarParado',rodarParado,40,8.6)
+  D('bastonAndar',bastonAndar,32,0,.86),D('bastonEsperar',bastonEsperar,40,8.2),D('rodar',rodar,32,0,1.05),D('rodarParado',rodarParado,40,8.6),
+  D('escanear',escanear,48,4.4)
 ];
 {let f=0;for(const g of GESTOS){g.fila=f;f+=g.n}}
 export const FILAS=GESTOS.at(-1).fila+GESTOS.at(-1).n;
@@ -502,6 +503,17 @@ function inspeccion(c,t){
   p.mano('D',[-.27*c.k,c.J[0][1]+.05+.25*u,.18+.21*u],uni([.84,-.23,.14]),uni([.5,.1,-.8]),.88,[-1,-1,-.34]);
   p.objeto('objeto',p.palma('D'),giroMarcos([[1,0,0],[0,1,0],[0,0,1]],marco([.08,-.75+.88*u,.68],[1,0,0])));
   p.colgar('I',.05,.03,.22,.33,.13);PIES(p,c,{peso:.26-u*.55});return p;
+}
+
+// Pasa un billete por el lector: lo acerca, espera el pitido, mira la pantalla y da paso.
+function escanear(c,t){
+  const u=lazo(t,[.15,1,1,.25,0,0,0,.05]),pasa=lazo(t,[0,0,0,0,.5,1,.55,0]),w=lazo(t,[.5,.4,.3,.5,.1,-.3]);
+  const p=deReposo(c,t,{peso:w,mira:[.10-.34*pasa,.30+.12*u-.34*pasa],lean:.03+.09*u});
+  const m=[-.085*c.k-.02*u,c.hombro-.27*c.k-.05*u,c.J[2][2]+(.27+.17*u)*c.k];
+  p.mano('D',m,uni([.20,.42,.80]),uni([.45,.30,-.60]),.55,[-.85,-1,-.25]);
+  p.objeto('objeto',mas(p.palma('D'),[.012,.03,.022]),giroMarcos([[1,0,0],[0,1,0],[0,0,1]],marco(uni([.06,.72,.62]),uni([.04,.62,-.72]))));
+  p.mano('I',[mezcla(.13,.34,pasa)*c.k,c.hombro-(.33-.08*pasa)*c.k,c.J[2][2]+mezcla(.24,.34,pasa)*c.k],uni([mezcla(-.5,.55,pasa),.25,.75]),uni([mezcla(-.3,-.1,pasa),.9,-.2]),.28-.12*pasa,[.9,-1,-.3]);
+  PIES(p,c,{peso:w});return p;
 }
 
 function bulto(c,t){

@@ -1028,6 +1028,26 @@ export async function cargarTren(opciones) {
   } finally {m.pendientes--;descansar(m);}
 }
 
+// Puertas de una composición con solo su ficha, antes de traer el modelo: así quien
+// espera en el andén ya se coloca en el sitio exacto.
+const puertasFicha=new Map();
+cargarTren.puertas=async opciones=>{
+  await listo;
+  const clave=[opciones.modelo,opciones.producto,opciones.coches].join('|');
+  if(!puertasFicha.has(clave))puertasFicha.set(clave,(async()=>{
+    let p=preparar(opciones);if(!p)return null;
+    if(!p.m.ficha){await cargarFicha(p.m);p=preparar(opciones)}
+    const f=p.ficha,porId=new Map(f.vehiculos.map(v=>[v.id,v]));let z=0;
+    const coches=p.formacion.map((c,i,F)=>{
+      const v=porId.get(c.vehiculo),r={v,z0:z,z1:z+v.largo,girado:!!c.girado};
+      z=r.z1+(i<F.length-1?c.hueco??f.separacion??.5:0);return r;
+    });
+    const lado=l=>entradas(coches,l).map(q=>({z:q.z,y:q.y}));
+    return {derecho:lado('derecho'),izquierdo:lado('izquierdo'),largo:z};
+  })().catch(()=>null));
+  return puertasFicha.get(clave);
+};
+
 // Trae a memoria lo que haga falta sin crear objetos. lista = opciones de cargarTren.
 export async function precargar(lista) {
   await listo;

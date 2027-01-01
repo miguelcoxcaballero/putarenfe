@@ -6,7 +6,7 @@
 import * as T from '../../estaciones/vendor/three.js';
 import {respira} from '../turno.js';
 import {medir,hornear,GESTO} from './animacion.js';
-import {cargarModelos,detector,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
+import {cargarModelos,detector,terminal,gorra,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
 import {Vestuario} from './reparto.js';
 import {Conducta,afluencia} from './conducta.js';
 import {Crowd as Sencilla} from '../../estaciones/people.js';
@@ -58,9 +58,11 @@ export class Crowd{
     this.cuerpos=m.cuerpos.map(c=>c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2)));
     this.atrezo=Object.fromEntries(m.atrezo.map(c=>[c.nombre,c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2))]));
     this.atrezo.detector=[lote('Detector manual',detector(),true)];
+    this.atrezo.terminal=[lote('Lector de billetes',terminal(),false)];
+    this.gorras=new Map(m.cuerpos.flatMap((c,i)=>/^(azafata|ejecutivo)$/.test(c.nombre)?[[i,lote('Gorra · '+c.nombre,gorra(c),this.sombras)]]:[]));
     this.contacto=new Lote('Viajeros · contacto',mallaSombra(),mats.sombra,false);
     this.contacto.malla.receiveShadow=false;this.contacto.malla.renderOrder=2;this.group.add(this.contacto.malla);
-    this.lotes=[...this.cuerpos.flat(),...Object.values(this.atrezo).flat(),this.contacto];
+    this.lotes=[...this.cuerpos.flat(),...Object.values(this.atrezo).flat(),...this.gorras.values(),this.contacto];
     this.replan();
   }
   posiciones(){return this.reserva?.posiciones()||this.actual}
@@ -114,6 +116,8 @@ export class Crowd{
       if(p.carrito)atrezo.carrito[n].poner(E,p,p.acento,0);
       if(n<2){
         if(p.detector)atrezo.detector[0].poner(E,p,0xf3b332,0);
+        if(p.terminal&&E.gesto==='escanear')atrezo.terminal[0].poner(E,p,0x8fe3f2,0);
+        if(p.gorra)this.gorras.get(p.i)?.poner(E,{...p,abrigo:p.tGorra},p.acento,0);
         if(p.baston)atrezo.baston[n].poner(E,p,p.acento,0);
         else if(E.gesto==='movil'||E.gesto==='movilSentado')atrezo.movil[n].poner(E,p,p.acento,0);
         if(h>.035)this.contacto.poner(E,p,0,0);

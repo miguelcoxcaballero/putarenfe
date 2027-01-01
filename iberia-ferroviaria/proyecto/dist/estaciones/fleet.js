@@ -178,6 +178,9 @@ export class Fleet {
         entry.group=makeTrain(this.look,entry.stock,this.look.detailed?1:0);
         this.group.add(entry.group);
         this.lastProbe.x=1e6;
+        const nuevo=entry,{stock,row}=entry;
+        this.cargarTren?.puertas?.({modelo:stock.v.model,producto:row.product,fecha:this.date,coches:stock.count})
+          .then(p=>{if(p&&p.largo<=nuevo.track.z1-nuevo.track.z0+8)nuevo.puertasFicha=p});
       }
       if(!old||this.replayKey||options.visiting)entry.group.position.set(entry.x,entry.y,entry.z);
       entry.group.userData.entry=entry;

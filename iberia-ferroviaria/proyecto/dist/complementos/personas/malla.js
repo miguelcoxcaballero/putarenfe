@@ -177,6 +177,37 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
 }
 
 // Accesorio articulado en la misma ranura de mano que el teléfono.
+function rigida(piezas,hueso){
+  const pos=[],nor=[],uv=[],hu=[],pe=[],ix=[];
+  for(const [g,zona] of piezas){
+    const k=pos.length/3,a=g.attributes;
+    pos.push(...a.position.array);nor.push(...a.normal.array);for(const i of g.index.array)ix.push(k+i);
+    for(let i=0;i<a.position.count;i++){uv.push(.001,.001);hu.push(hueso,hueso,hueso,zona);pe.push(255,0,0,0)}
+    g.dispose();
+  }
+  return {ix:new Uint16Array(ix),tri:ix.length/3,at:{
+    position:new T.BufferAttribute(new Float32Array(pos),3),normal:new T.BufferAttribute(new Float32Array(nor),3),
+    uv:new T.BufferAttribute(new Float32Array(uv),2),hueso:new T.BufferAttribute(new Uint8Array(hu),4,true),
+    peso:new T.BufferAttribute(new Uint8Array(pe),4,true)}};
+}
+// Lector de billetes: carcasa, pantalla encendida, teclas y correa.
+export function terminal(){
+  const c=(x,y,z,w,h,d)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
+  return rigida([[c(0,.02,0,.078,.168,.019),6],[c(0,.045,.0102,.064,.092,.0016),7],[c(0,-.032,.0102,.05,.022,.0016),3],
+    [c(0,.109,-.006,.066,.018,.032),6],[c(.041,.03,0,.004,.05,.012),7]],24);
+}
+// Gorra de plato a la medida de cada cabeza (reposo del propio cuerpo).
+export function gorra(cuerpo){
+  const a=cuerpo.niveles[0].at,P=a.position.array,Z=a.hueso.array,pts=[];let y1=-9;
+  for(let i=0;i<P.length/3;i++)if(Z[i*4]===4&&P[i*3+1]>y1)y1=P[i*3+1];
+  for(let i=0;i<P.length/3;i++)if(Z[i*4]===4&&P[i*3+1]>y1-.085&&P[i*3+1]<y1-.035)pts.push(i*3);
+  let x0=9,x1=-9,z0=9,z1=-9;for(const i of pts){x0=Math.min(x0,P[i]);x1=Math.max(x1,P[i]);z0=Math.min(z0,P[i+2]);z1=Math.max(z1,P[i+2])}
+  const rx=Math.max(.078,(x1-x0)*.5+.006),rz=Math.max(.095,(z1-z0)*.5+.006),cx=(x0+x1)*.5,cz=(z0+z1)*.5,y=y1-.062;
+  const aro=(r0,r1,h,o)=>new T.CylinderGeometry(r1,r0,h,26,1).scale(rx,1,rz).rotateX(-.10).translate(cx,y+o,cz-o*.1);
+  const visera=new T.CylinderGeometry(1,1,.005,20,1,false,-1.12,2.24).scale(rx*1.0,1,rz*1.34).rotateX(.34).translate(cx,y-.003,cz+.004);
+  return rigida([[aro(1.02,1.03,.046,.018),7],[aro(1.035,1.24,.030,.056),3],[aro(1.24,1.10,.018,.080),3],[visera,6],
+    [new T.BoxGeometry(.026,.022,.006).translate(cx,y+.022,cz+rz*1.045),4]],4);
+}
 export function detector(){
   const pos=[],nor=[],uv=[],hu=[],pe=[],ix=[];
   function pieza(x,y,z,w,h,d,color){

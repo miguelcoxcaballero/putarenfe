@@ -4925,8 +4925,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/fleet.js",
-      "bytes": 20107,
-      "sha256": "3e314f3fe483ac544ac6e01fde8a80dafef1d6c7ac446e523640154a1a1af6cb"
+      "bytes": 20358,
+      "sha256": "f201e40a01fa8eb1338e1dfaaee14425a4f7bbb5d92115f8532f74a1ebde69ed"
     },
     {
       "url": "proyecto/dist/estaciones/garden.js",
@@ -9080,13 +9080,13 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/animacion.js",
-      "bytes": 27898,
-      "sha256": "fce921ad1e03edfea751bdb1d7638d12fcd2591bbfebf5d12acf9fca2d95ab66"
+      "bytes": 28770,
+      "sha256": "1f0b28d7e81926fd21c325423535d2b052a0d9c192de40d07612ef7ede2cf117"
     },
     {
       "url": "proyecto/dist/complementos/personas/conducta.js",
-      "bytes": 34850,
-      "sha256": "d68e97fcd490469f44470675a38d7124b715dcfa1240339c5708a8cfe71b2d33"
+      "bytes": 41777,
+      "sha256": "acdbf8d57d47d6185a95304c3012d4880eee625270915f588b7c28d9fc9349a1"
     },
     {
       "url": "proyecto/dist/complementos/personas/guion.js",
@@ -9095,18 +9095,23 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/index.js",
-      "bytes": 7805,
-      "sha256": "efe563dacc2cb3b1cd2bb2fd59dbf29e2468e53ac4367e0f3c6053db12cb8de3"
+      "bytes": 8236,
+      "sha256": "c3537b19020bddf3d1ed60e4bd0d697fd6faac69b61eb9fdeddf7dc3ca190f4a"
     },
     {
       "url": "proyecto/dist/complementos/personas/malla.js",
-      "bytes": 11878,
-      "sha256": "68d7c9a89e7a6493ecbcab69f386937ebacedf13d8c8f5198333d2ac34b64e43"
+      "bytes": 14033,
+      "sha256": "77db3de3eb4b36882b12806090647ba794dfb912b060483bbd47fa572210ed03"
     },
     {
       "url": "proyecto/dist/complementos/personas/reparto.js",
-      "bytes": 6568,
-      "sha256": "ff9367556c4e92e96e15ff469b71f3389d7026dcba87e1c58a255cd19f640e8b"
+      "bytes": 6954,
+      "sha256": "6ee3a7facc51d4ccf6847e0f65d5fe808ceff7e27d520f3871a929ed42ec436f"
+    },
+    {
+      "url": "proyecto/dist/complementos/personas/tripulacion.js",
+      "bytes": 6993,
+      "sha256": "9e221579c45fbf377d3f45b2720f11d66018f8286080b8d33edf2c95df1a843d"
     },
     {
       "url": "proyecto/dist/complementos/personas/viajeros-color.webp",
@@ -9405,8 +9410,8 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/index.js",
-      "bytes": 50331,
-      "sha256": "cf3b82d0b2fd9cdd1d4cca1c4f4a9abc63c5019c7f2587fdcd04cd81cf4efebb"
+      "bytes": 51279,
+      "sha256": "3664ae43a97d601f68a8e4f87c182ca124fb97cb59c7a3f170a2e98cba110ad7"
     },
     {
       "url": "proyecto/dist/complementos/trenes/malla.js",
