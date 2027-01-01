@@ -465,6 +465,30 @@
    "nivel": 0,
    "retirados": 8
   },
+  "06005": {
+   "archivo": "06005.bin",
+   "ciudad": "lor",
+   "nombre": "Lorca-San Diego",
+   "bytes": 42581,
+   "edificios": 1868,
+   "vertices": 17199,
+   "reales": 97,
+   "realesSuperficie": 92,
+   "fuentes": {
+    "estimada": 52,
+    "catastro": 1809,
+    "osm-altura": 7
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 111,
+    "sembrados": 1453
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 1
+  },
   "06006": {
    "archivo": "06006.bin",
    "ciudad": "lor",
@@ -610,6 +634,30 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 6
+  },
+  "10500": {
+   "archivo": "10500.bin",
+   "ciudad": "med",
+   "nombre": "Medina del Campo",
+   "bytes": 22265,
+   "edificios": 768,
+   "vertices": 8331,
+   "reales": 98,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "estimada": 18,
+    "osm-plantas": 7,
+    "catastro": 743
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 236,
+    "sembrados": 585
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 4
   },
   "10600": {
    "archivo": "10600.bin",
@@ -858,6 +906,29 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 9
+  },
+  "12100": {
+   "archivo": "12100.bin",
+   "ciudad": "seg",
+   "nombre": "Segovia",
+   "bytes": 32417,
+   "edificios": 1042,
+   "vertices": 11320,
+   "reales": 98,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "estimada": 25,
+    "catastro": 1017
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 358,
+    "sembrados": 1608
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 8
   },
   "13119": {
    "archivo": "13119.bin",
@@ -1174,6 +1245,31 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 1
+  },
+  "15400": {
+   "archivo": "15400.bin",
+   "ciudad": "gij",
+   "nombre": "Veriña",
+   "bytes": 15256,
+   "edificios": 133,
+   "vertices": 815,
+   "reales": 92,
+   "realesSuperficie": 92,
+   "fuentes": {
+    "osm-altura": 1,
+    "osm-plantas": 42,
+    "estimada": 11,
+    "catastro": 79
+   },
+   "catastro": 0.25,
+   "arboles": {
+    "osm": 0,
+    "sembrados": 3000
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 2
   },
   "15410": {
    "archivo": "15410.bin",
