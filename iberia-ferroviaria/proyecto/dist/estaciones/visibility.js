@@ -149,7 +149,7 @@ export function selectiveDrawing(model,{software=true,sun=null,hdr=false}={}){
       const dist=Math.hypot(entry.x-camera.position.x,Math.max(0,
         z-camera.position.z,camera.position.z-z-entry.stock.length));
       g.visible=entry.exposed!==false&&entry.inScene&&dist<depth;
-      if(!g.visible||g.userData.addon)continue;
+      if(!g.visible||g.userData.addon||g.userData.ligero)continue;
       let layer=trainBatches.get(g);
       if(!layer){
         layer=staticGroup(g,g,minimum);
