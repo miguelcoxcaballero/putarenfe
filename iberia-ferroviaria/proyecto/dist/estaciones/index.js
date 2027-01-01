@@ -1,6 +1,7 @@
 // Public entry points for the station layer and the rolling-stock collection.
 // One mount owns one viewer. Closing aborts fetches, disarms controls and
 // releases both the GPU backend and all resources created for that view.
+import {aprieta} from '../complementos/memoria.js';
 import {PAREJAS} from './parejas.js';
 import {normalTime,servesPassengers,resolveStation,simulateTraffic} from './layout.js';
 import {Rotaciones} from './rotacion.js';
@@ -133,7 +134,7 @@ async function open(mount,input,studio){
       minute:state?.minute??activeOptions().minute,replayKey:state?.row.key??null};
   }
   function snapshot(){
-    return view&&{status:view.status,pose:{...view.rig.pose}};
+    return view&&{status:view.status,pose:{...view.rig.pose},journey:!!view.model?.journey?.active};
   }
   function restore(saved){
     if(!view||!saved)return;
@@ -276,38 +277,54 @@ async function open(mount,input,studio){
       view.visibility(false);shell.allow3D();
     }else restore(previousView);
   }
+  // Si la gráfica se queda sin memoria la estación se rehace en 3D, cada vez con menos peso.
+  // El plano queda solo para equipos sin gráfica, y aun así se vuelve a probar.
+  let caidas=0,ultimaCaida=0,otraCaida=null,vuelta=0,vueltas=0;
   async function replace3D(changes={},error=null){
-    if(closed||replacing)return;
-    replacing=true;
+    if(closed)return;
+    if(replacing){if(error)otraCaida=error;return}
+    replacing=true;clearTimeout(vuelta);
     try{
-      const current=view;
-      const saved=snapshot();
-      view=null;
-      current?.dispose();
-      if(error)input.onRendererIssue?.(error);
-      const canRetry=!error||current?.engine==='webgpu'||current?.detailed||
-        (!current&&options.engine!=='webgl2'&&navigator.gpu&&window.isSecureContext);
-      if(canRetry){
-        options={...options,...changes,...(studio?{journey:!!current?.model?.journey?.active}:{})};
+      const saved=snapshot()||salvado;
+      const suelta3D=()=>{const v=view;view=null;v?.dispose()};
+      suelta3D();
+      for(;;){
+        if(error){
+          input.onRendererIssue?.(error);
+          if(performance.now()-ultimaCaida>90000)caidas=0;
+          caidas++;ultimaCaida=performance.now();
+          if(caidas>5)break;
+          aprieta();
+          changes={engine:caidas<2?options.engine:'webgl2',quality:caidas>1?'low':options.quality};
+          shell.resetCanvas();shell.recupera();
+          // El navegador tarda un momento en devolver la memoria de la vista caída.
+          await new Promise(r=>setTimeout(r,[250,900,2000,3500,5000][caidas-1]));
+          if(closed)return;
+        }else shell.resetCanvas();
+        options={...options,...changes,...(studio?{journey:!!saved?.journey}:{})};
         if(visit)visit.settings={...visit.settings,...changes};
-        shell.resetCanvas();
+        otraCaida=null;
         try{
           await create3D(saved);
-          if(!closed&&inPlan){view.visibility(false);shell.mode(true,false);shell.loaded({engine:'canvas2d'})}
+          if(closed)return;
+          if(otraCaida)throw otraCaida;
+          if(inPlan){view.visibility(false);shell.mode(true,false);shell.loaded({engine:'canvas2d'})}
           return;
         }catch(failure){
           if(closed)return;
-          input.onRendererIssue?.(failure);error=failure;
-          view?.dispose();view=null;
+          error=failure;suelta3D();
         }
       }
+      salvado=saved;
       shell.issue(error);
       shell.engine('canvas2d',null);
       await diagram(true);
+      if(vueltas++<2)vuelta=setTimeout(()=>{if(!closed&&!view){caidas=3;inPlan=false;shell.mode(false,false);replace3D({engine:'webgl2',quality:'low'})}},20000);
     }catch(error){
       if(!closed)shell.issue(error,true);
     }finally{replacing=false}
   }
+  let salvado=null;
   function focus(name,detail={},instant=false){
     if(closed)return false;
     if(name==='plan')return diagram();
@@ -373,7 +390,7 @@ async function open(mount,input,studio){
     ready(stats){shell?.loaded(stats)},
     issue(error){
       if(closed)return;
-      replace3D({engine:'webgl2',quality:'low'},error);
+      replace3D({},error);
     }
   };
   if(input.signal?.aborted)throw input.signal.reason||new DOMException('Cancelado','AbortError');
@@ -436,7 +453,7 @@ async function open(mount,input,studio){
     rows=reparte(options);
     shell.populate(layout,siblings,options,rows);
     if(options.engine!=='canvas2d'){
-      const build=create3D().catch(error=>replace3D({engine:'webgl2',quality:'low'},error));
+      const build=create3D().catch(error=>replace3D({},error));
       // A 2D plan is usable without waiting for textures or shader compilation.
       if(options.focus==='plan')await diagram();
       await Promise.race([build,shell.ready]);

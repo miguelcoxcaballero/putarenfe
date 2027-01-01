@@ -74,7 +74,7 @@ export class Lote{
     if(this.n===this.cap)this.crecer(this.cap*2);
     const o=this.n++*16,A=this.d.array;
     A[o]=E.x;A[o+1]=E.y;A[o+2]=E.z;A[o+3]=E.yaw;
-    A[o+4]=E.f0+E.f1*2048+capa*4194304;A[o+5]=E.m;A[o+6]=p.escala;A[o+7]=p.columna;
+    A[o+4]=E.f0+E.f1*2048;A[o+5]=E.m;A[o+6]=p.escala+capa*4;A[o+7]=p.columna;
     A[o+8]=p.piel;A[o+9]=p.pelo;A[o+10]=p.abrigo;A[o+11]=p.camisa;
     A[o+12]=p.pantalon;A[o+13]=p.zapato;A[o+14]=acento;A[o+15]=marcas*2+E.v;
    }
@@ -120,8 +120,14 @@ export const compatible=()=>!!(T.TSL&&T.MeshStandardNodeMaterial&&T.MeshBasicNod
 
 // Atlas de color: multiplica el tinte de cada zona. .3185 = blanco del atlas (0,6 en sRGB) en lineal.
 const BLANCO=.3185;
-// Capas del contorno: cuánto sobresalen del cuerpo, en metros.
-export const CAPAS=3;const SALE=.0055;
+// Suavidad de la gente: [metros que encoge el cuerpo macizo, metros que sobresale la última
+// capa, número de capas, cuánto se ablanda la textura].
+const SUAVIDAD=[[0,.0165,3,2.2],[.004,.018,4,2.6],[.008,.028,5,3.2],[.012,.042,6,3.8],[.016,.06,7,4.4]];
+const [DENTRO,FUERA,CAPAS,BLANDO]=SUAVIDAD[(globalThis.iberiaSuavidad??4)-1];
+export {CAPAS};
+// Opacidad de cada capa para que, sumadas, el contorno caiga en curva suave de dentro afuera.
+const CUBRE=i=>{const t=(CAPAS-i)/(CAPAS+1);return t*t*(3-2*t)};
+const OPACA=Array.from({length:CAPAS},(_,i)=>1-(1-CUBRE(i))/(1-CUBRE(i+1)));
 export function crearMateriales({movimiento,color,relieve,detalle}){
   const {Fn,attribute,textureLoad,texture,uv,vec2,vec3,vec4,ivec2,int,float,mix,floor,mod,varying,normalLocal,cross,dot,normalize,select,sin,cos,normalMap,screenCoordinate,fract,smoothstep,length,pow}=T.TSL;
   const i0=attribute('i0','vec4'),i1=attribute('i1','vec4'),i2=attribute('i2','vec4'),i3=attribute('i3','vec4');
@@ -129,7 +135,7 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
   const rota=(q,v)=>v.add(cross(q.xyz,cross(q.xyz,v).add(v.mul(q.w))).mul(2));
   // Esqueleto: tres huesos por vértice, dos fotogramas mezclados.
   const mover=(sombra,capa)=>Fn(()=>{
-    const f0=mod(i1.x,2048).add(.5).toInt().toVar(),f1=floor(mod(i1.x,4194304).div(2048)).add(.5).toInt().toVar(),m=i1.y,col=i1.w.add(.5).toInt().toVar();
+    const f0=mod(i1.x,2048).add(.5).toInt().toVar(),f1=floor(i1.x.div(2048)).add(.5).toInt().toVar(),m=i1.y,col=i1.w.add(.5).toInt().toVar();
     const p=attribute('position','vec3'),n=attribute('normal','vec3'),P=vec3(0).toVar();
     let N=null;            // sin variable propia: el compilador de nodos descartaría sus sumas por «no leídas»
     for(const [h,w] of (sombra?[[hu.x,pe.x]]:[[hu.x,pe.x],[hu.y,pe.y],[hu.z,pe.z]])){
@@ -151,10 +157,10 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
       const z=hu.w.mul(255),k=floor(i3.w.div(2)).toVar();
       P.mulAssign(select(z.greaterThan(8.5),select(k.greaterThan(1.5),float(1),float(0)),select(z.greaterThan(7.5),select(mod(k,2).greaterThan(.5),float(1),float(0)),float(1))));
     }
-    if(capa)P.addAssign(normalize(N).mul(floor(i1.x.div(4194304)).add(1).mul(SALE)));
+    if(!sombra)P.addAssign(normalize(N).mul(capa?floor(i1.z.div(4)).add(1).mul((DENTRO+FUERA)/CAPAS).sub(DENTRO):float(-DENTRO)));
     const s=sin(i0.w),c=cos(i0.w),g=v=>vec3(v.x.mul(c).add(v.z.mul(s)),v.y,v.z.mul(c).sub(v.x.mul(s)));
     if(!sombra)normalLocal.assign(normalize(g(N)));
-    return g(P.mul(i1.z)).add(i0.xyz);
+    return g(P.mul(mod(i1.z,4))).add(i0.xyz);
   })();
   const zona=hu.w.mul(255);
   const tinte=Fn(()=>{
@@ -174,13 +180,13 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
     m.colorNode=vec4(vT.mul(texture(color,uv()).bias(blando).rgb).div(BLANCO),1);
     return m;
   };
-  const cuerpo=viste(new T.MeshStandardNodeMaterial({metalness:0,roughness:.8}),mover(false),.7);cuerpo.name='Viajeros';
+  const cuerpo=viste(new T.MeshStandardNodeMaterial({metalness:0,roughness:.8}),mover(false),BLANDO*.45);cuerpo.name='Viajeros';
   if(detalle&&relieve){const r=texture(relieve,uv()).xy.mul(2).sub(1);cuerpo.normalNode=normalMap(vec3(r,float(1).sub(dot(r,r)).max(.04).sqrt()).mul(.5).add(.5),vec2(.7,.7))}
   // Aparición y desaparición por tramado.
   cuerpo.maskNode=fund.greaterThan(trama.mul(.985));
-  const borde=viste(new T.MeshStandardNodeMaterial({metalness:0,roughness:.8,transparent:true,depthWrite:false}),mover(false,true),2.2);borde.name='Viajeros · contorno';
+  const borde=viste(new T.MeshStandardNodeMaterial({metalness:0,roughness:.8,transparent:true,depthWrite:false}),mover(false,true),BLANDO);borde.name='Viajeros · contorno';
   const filo=dot(normalize(normalViewGeometry),positionViewDirection).abs();
-  borde.opacityNode=smoothstep(.02,.62,filo).mul(varying(float(.62).sub(floor(i1.x.div(4194304)).mul(.15)),'vCapa')).mul(fund);
+  borde.opacityNode=smoothstep(0,.5,filo).mul(varying(OPACA.reduceRight((q,a,i)=>select(floor(i1.z.div(4)).lessThan(i+.5),float(a),q),float(0)),'vCapa')).mul(fund);
   cuerpo.userData.borde=borde;cuerpo.addEventListener('dispose',()=>borde.dispose());
   const s=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,color:0});
   s.name='Viajeros · contacto';s.polygonOffset=true;s.polygonOffsetFactor=-1;s.polygonOffsetUnits=-2;

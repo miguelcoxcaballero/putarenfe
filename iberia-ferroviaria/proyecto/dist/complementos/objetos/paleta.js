@@ -1,5 +1,6 @@
 // En estaciones sin iluminación precalculada, la lámina de materiales recibe
 // el cielo y las sombras de la escena. El mapa ORM es común a todos los usos.
+import {ajusta} from '../memoria.js';
 import * as T from '../../estaciones/vendor/three.js';
 
 const recetas={
@@ -21,6 +22,7 @@ export class Paleta {
     const carga=new Promise(resolve=>{fin=resolve});
     this.look?.pending?.push(carga);
     const mapa=new T.TextureLoader().load(url,t=>{
+      ajusta(t);
       if(this.cerrada)t.dispose();
       else this.look?.invalidate?.();
       fin();

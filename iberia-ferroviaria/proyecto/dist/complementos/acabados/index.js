@@ -1,7 +1,8 @@
 // Acabados del visor de estaciones: suelos, muros, techos, metales y vidrio con textura
 // física propia, medida en metros. Se engancha a la clase Look de estaciones/materials.js.
 //
-//   import {vestir} from '../complementos/acabados/index.js';
+//   import {ajusta} from '../memoria.js';
+import {vestir} from '../complementos/acabados/index.js';
 //   look.acabados=vestir(look,{compacto});     // null si el equipo no da: Look sigue como estaba
 //   look.acabados.elige('paint',0xb7b5ac,lote) // [acabado, tinte] de una pieza del visor
 //   look.acabados.material('terrazo')          // material o null
@@ -33,6 +34,7 @@ class Vestidor{
     let listo;
     this.look.pending?.push(new Promise(r=>{listo=r}));
     const t=new T.TextureLoader().load(new URL(archivo+'.webp',base).href,()=>{
+      ajusta(t);
       if(this.muerto)t.dispose();else this.look.invalidate?.();listo();
     },undefined,()=>listo());
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;

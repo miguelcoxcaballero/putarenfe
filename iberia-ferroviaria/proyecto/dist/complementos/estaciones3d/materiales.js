@@ -5,6 +5,7 @@
 //
 // La luz indirecta sale horneada: del mapa de luz, o de las sondas si la malla no lo lleva.
 // De la escena solo se toman el sol y los focos marcados con userData.dinamica.
+import {ajusta} from '../memoria.js';
 import {posicionPlano} from '../../estaciones/curva.js';
 import * as T from '../../estaciones/vendor/three.js';
 
@@ -236,7 +237,7 @@ export class TallerMateriales{
     const url=new URL(nombre+'.webp',base).href;
     if(this.mapas.has(url))return this.mapas.get(url);
     let listo;const espera=new Promise(r=>{listo=r});this.pendientes.push(espera);this.look?.pending?.push?.(espera);
-    const t=new T.TextureLoader().load(url,()=>{this.look?.invalidate?.();listo()},undefined,()=>{t.falta=true;t.image=blanco();t.needsUpdate=true;this.look?.invalidate?.();listo()});
+    const t=new T.TextureLoader().load(url,()=>{ajusta(t);this.look?.invalidate?.();listo()},undefined,()=>{t.falta=true;t.image=blanco();t.needsUpdate=true;this.look?.invalidate?.();listo()});
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
     if(srgb)t.colorSpace=T.SRGBColorSpace;
     this.mapas.set(url,t);

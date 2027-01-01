@@ -433,12 +433,12 @@ export function createShell(root,route,studio,signal){
     (isPlan?planCanvas:canvas).focus({preventScroll:true});
     resolveReady(info);
   }
+  function recupera(){progress('Aligerando la vista',.4)}
   function issue(error,fatal=false){
     if(fatal){
       progress('No se pudo abrir la estación.',1);return;
     }
     el('load-text').textContent='Abriendo el plano interactivo';
-    if(loaded)note('Se ha abierto el plano 2D para mantener la navegación disponible.');
   }
   function showLine(trip,active){
     const clock=active&&!isPlan&&trip.clock;
@@ -1256,5 +1256,5 @@ export function createShell(root,route,studio,signal){
   on(window,'keyup',e=>route('keyup',e.code),signal);
   function dispose(){clearTimeout(noticeTimer);resolveReady({disposed:true})}
   return {get canvas(){return canvas},planCanvas,styles,get ready(){return ready},resetCanvas,populate,engine,allow3D,mode,status,update,replay,pick,frame,rotate,
-    progress,loaded:loadedView,issue,dispose};
+    progress,loaded:loadedView,issue,recupera,dispose};
 }

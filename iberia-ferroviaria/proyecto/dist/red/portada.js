@@ -59,6 +59,14 @@ export function liveCover(){
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,ligero=still||navigator.connection?.saveData;
   const calidad=Math.min(innerWidth,innerHeight)*Math.min(devicePixelRatio,2)<900?'-m':'';
   let turn=0,actual=scene.firstElementChild;
+  // Al entrar en la partida, el vídeo suelta sus fotogramas: eran casi 90 MB.
+  const fuera=new MutationObserver(()=>{
+    if(root.isConnected)return;
+    fuera.disconnect();clearTimeout(coverTimer);turn++;
+    for(const v of root.querySelectorAll('video')){v.ontimeupdate=null;v.pause();v.removeAttribute('src');v.load()}
+    for(const i of root.querySelectorAll('img'))i.removeAttribute('src');
+  });
+  fuera.observe(document.body,{childList:true,subtree:true});
   const later=ms=>{clearTimeout(coverTimer);if(!still)coverTimer=setTimeout(()=>show((first+1)%SCENES.length),ms)};
   // El vídeo empieza oculto sobre su primer fotograma y se destapa cuando ya se mueve.
   const pon=(capa,n)=>{

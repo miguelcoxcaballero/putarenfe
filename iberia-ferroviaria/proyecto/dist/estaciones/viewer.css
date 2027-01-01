@@ -1277,3 +1277,5 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .o3-nota { bottom:calc(236px + env(safe-area-inset-bottom,0px)); font-size:13px; width:max-content }
 }
 @media (prefers-reduced-motion:reduce) { .obra3d *,.obra3d::before,#space { transition:none!important; animation:none!important } }
+/* Ventanas medianas: las vistas empiezan donde acaba el reloj. */
+@container (min-width:781px) and (max-width:1070px) { .station .dock { padding-left:222px; box-sizing:border-box } .station .dock .tabs { flex:1; display:flex; min-width:0 } .station .dock .tab { flex:1; min-width:0; padding-inline:2px } .station .dock .construir { flex:0 0 84px } }

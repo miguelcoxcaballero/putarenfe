@@ -12,6 +12,7 @@ import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
 import {Revelado} from './revelado.js';
+import {aprieta,presupuesto} from '../complementos/memoria.js';
 import {respira,quieto,toca} from '../complementos/turno.js';
 import {traerVecina} from './vecina.js';
 import {PAREJAS} from './parejas.js';
@@ -227,6 +228,13 @@ function waitForDrawing(device,signal){
   });
 }
 
+// Los nodos comunes de la librería apuntan al último material que dibujaron, y ese material a toda la
+// estación. Se apuntan aquí para soltarlos al salir.
+const comunes=new Set(),refMaterial=T.TSL.materialReference?.('roughness','float')?.constructor?.prototype;
+if(refMaterial?.isMaterialReferenceNode||refMaterial?.updateReference){
+  const antes=refMaterial.updateReference;
+  refMaterial.updateReference=function(e){if(this.material===null)comunes.add(this);return antes.call(this,e)};
+}
 function releaseDevice(device){
   const {renderer,context}=device;
   // three guarda en el módulo una referencia al último renderer: sin soltar sus avisos,
@@ -234,6 +242,24 @@ function releaseDevice(device){
   renderer.onDeviceLost=renderer.onError=()=>{};
   try{renderer.dispose()}catch{}
   if(context&&!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext();
+  // Ese último renderer arrastra el lienzo, y el lienzo la estación entera con sus trenes y su gente.
+  // Cuando ya no queda nada en marcha se le vacían los bolsillos.
+  setTimeout(()=>{
+    const b=renderer.backend;
+    const vacia=(o,hondo)=>{
+      for(const k of Object.keys(o)){
+        const v=o[k];
+        if(!v||typeof v!=='object'||k==='info'||k==='backend')continue;
+        if(hondo&&/^_|^(bindings|nodes|textures|pipelines|attributes|geometries|objects)$/.test(k)&&Object.getPrototypeOf(v)!==Object.prototype)vacia(v,false);
+        try{o[k]=null}catch{}
+      }
+    };
+    if(b)vacia(b,false);vacia(renderer,true);
+    if(b){b.parameters={};b.renderer=null}
+    for(const n of comunes)n.reference=null;
+    comunes.clear();
+    device.renderer=device.context=null;
+  },2500);
 }
 
 export async function makeView(canvas,options,layout,traffic,handlers,signal){
@@ -241,6 +267,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   const extraPromise=extensions(options,layout);
   const gpu=await device(canvas,options,signal);
   const {renderer,slow,software,engine,detailed,compact}=gpu;
+  // Quedarse sin gráfica se trata como tal; un fallo suelto de dibujo, no.
+  let perdida=null,listoYa=false,malos=0;
+  const cae=razon=>{
+    const e=Object.assign(Error('La gráfica se ha quedado sin memoria'),{memoria:true,razon});
+    if(!listoYa)perdida=e;else if(!disposed&&active){active=false;handlers.issue?.(e)}
+  };
+  renderer.onDeviceLost=cae;
+  renderer.onError=e=>{if(/OutOfMemory/i.test(e?.type))cae(e);else console.warn('Gráfica:',e?.message||e)};
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(43,1,.075,7600);
@@ -304,7 +338,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       drawCalls,triangles,
       scale:liveScale,width,height,bakedParts:building?.partCount||0,lightMaps:!!building?.baked,
       objects:(props?.count||0)+(building?.count||0),
-      image:pipeline?.info()??null};
+      memoria:Math.round(renderer.info.memory.total/1048576),image:pipeline?.info()??null};
   }
   function resize(){
     if(disposed||canvas.hidden)return;
@@ -457,7 +491,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       revelado?.avanza();
       ({drawCalls,triangles}=renderer.info.render);
       lastCost=performance.now()-before;
-      frameNumber++;
+      frameNumber++;malos=0;
+      if(frameNumber%90===0)vigila();
       handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
         status:nav.status,stats:info()});
       if(moved&&!gesture)moved=false;
@@ -485,8 +520,19 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         else settleFrame();
       }
     }catch(error){
-      if(!disposed){active=false;handlers.issue?.(error)}
+      // Un cuadro malo se repite; si no hay manera, se rehace la vista.
+      if(!disposed){busy=false;if(++malos<4){dirty=true;setTimeout(schedule,200)}else{active=false;handlers.issue?.(error)}}
     }
+  }
+  // La memoria de la gráfica se mira cada pocos segundos: si pasa del presupuesto se recorta
+  // resolución interna y sombras antes de que el navegador cierre la vista.
+  const tope=presupuesto();let recorte=0;
+  function vigila(){
+    const mb=renderer.info.memory.total/1048576;
+    if(mb<tope||recorte>2)return;
+    recorte++;aprieta(false);
+    if(pipeline?.niveles&&pipeline.niveles.max>0){const n=pipeline.niveles;n.max--;if(n.n>n.max){n.n=n.max;dimensions(false)}}
+    dirty=true;
   }
   function dispose(){
     if(disposed)return;
@@ -676,7 +722,6 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     applyLight();
     resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);
     document.addEventListener('visibilitychange',()=>{lastTime=0;invalidate()},{signal:aborter.signal});
-    renderer.onDeviceLost=reason=>{if(!disposed)handlers.issue?.(reason)};
     // Mientras se ve la maqueta del mapa, los materiales que llenan el encuadre y los
     // pases de imagen se compilan a trozos. El primer cuadro sale ya vestido.
     if(entrada&&!software){
@@ -686,6 +731,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     }else if(pipeline){
       scene.background=null;await maxWait(pipeline.preparaPases(),4000);abort(signal);
     }
+    if(perdida)throw perdida;
+    listoYa=true;
     plazoEntrada=performance.now()+1500;
     loaded=true;invalidate();
     // La estación de al lado entra cuando esta ya está vestida.

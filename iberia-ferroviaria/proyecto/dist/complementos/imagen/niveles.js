@@ -7,13 +7,13 @@
 //   2  media     oclusión, reflejos y haces a media resolución; hasta 1080p reales
 //   3  alta      más muestras; hasta la densidad de la pantalla
 import {limita} from './nucleo.js';
-import {prudente} from '../memoria.js';
+import {aprieto} from '../memoria.js';
 const TOPE=[1150000,1650000,2300000,3700000],FACTOR=[.82,.92,1,1.5],MUESTRAS=[10,14,18,22];
 
 export class Niveles{
   constructor(gpu,nivel){
     this.gpu=gpu;this.auto=!Number.isFinite(nivel);
-    this.max=prudente()?1:gpu.compact?2:3;
+    this.max=Math.min(gpu.compact?2:3,[3,3,1,0][aprieto()]);
     this.n=this.auto?gpu.full?3:gpu.compact?1:gpu.slow?0:2:limita(Math.round(nivel),0,3);
     this.ms=0;this.lista=[];this.fallos=[0,0,0,0];this.ultimo=0;this.sigue=0;this.k=1;
     // Lo que tarda la pantalla en pedir otra imagen: 16,7 ms a 60 Hz, 8,3 a 120.

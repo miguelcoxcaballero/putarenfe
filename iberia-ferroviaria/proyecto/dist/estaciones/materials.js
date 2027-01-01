@@ -1,3 +1,4 @@
+import {ajusta} from '../complementos/memoria.js';
 import * as T from './vendor/three.js';
 import {shapeGeometry} from './geometry.js';
 import {clamp,clock,upcoming} from './layout.js';
@@ -320,7 +321,7 @@ export class Look {
     const load=async (suffix,field) => {
       const url=new URL(asset+'_'+suffix+'_1k.jpg',textureBase);
       try{
-        const t=await loader.loadAsync(url.href);
+        const t=ajusta(await loader.loadAsync(url.href));
         if(this.disposed){t.dispose();return}
         t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/size,1/size);
         t.anisotropy=8;

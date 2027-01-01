@@ -10,7 +10,7 @@
 // cadena de imagen si está en marcha. Ver LEEME.md.
 import {curvaActiva,trocea} from '../../estaciones/curva.js';
 import {planoParodia} from '../../estaciones/parodia.js';
-import {suelta} from '../memoria.js';
+import {ladoMax,suelta} from '../memoria.js';
 import {respira} from '../turno.js';
 import {Marcas,banda,sello} from './marcas.js';
 export {senalar} from './marcas.js';
@@ -100,7 +100,8 @@ class Estacion3d{
         const r=await fetch(this.ruta(a),{signal});if(!r.ok)return null;
         const op={imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'};
         let im=await createImageBitmap(await r.blob(),op);
-        if(!alto&&im.width>1024){const q=await createImageBitmap(im,{resizeWidth:1024,resizeHeight:1024,resizeQuality:'medium',premultiplyAlpha:'none',colorSpaceConversion:'none'});im.close();im=q}
+        const tope=alto?ladoMax():1024,k=tope/Math.max(im.width,im.height);
+        if(k<1){const q=await createImageBitmap(im,{resizeWidth:Math.round(im.width*k),resizeHeight:Math.round(im.height*k),resizeQuality:'medium',premultiplyAlpha:'none',colorSpaceConversion:'none'});im.close();im=q}
         const t=new T.Texture(im);
         t.flipY=false;t.channel=1;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;
         t.anisotropy=4;t.needsUpdate=true;

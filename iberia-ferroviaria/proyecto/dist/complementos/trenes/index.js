@@ -9,7 +9,7 @@
 //   tren.userData.cambiarVia({ancho:1435, tension:25000});  // mm y V, 0 sin catenaria
 //   tren.userData.pantografo(0..1); .luces({cabeza, cola, interior, cabina}); .limpiar(0..1); .noche(si)
 //   tren.userData.liberar();
-import {justa,prudente,suelta} from '../memoria.js';
+import {justa,ladoMax,suelta} from '../memoria.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {familyOf, newLook} from '../../estaciones/liveries.js';
 import {leerMalla, unir, encajarMarco} from './malla.js';
@@ -31,7 +31,13 @@ const NIVELES = ['cerca', 'medio', 'lejano'];
 const ALCANCE = {2: [33, 176], 1: [20, 118], 0: [0, 96]};
 const LAMINA = {2: 4096, 1: 2048, 0: 1024};
 // Una librea a 4096 ocupa 140 MB entre copia y gráfica: con seis trenes en los andenes, una tableta se cierra.
-const anchoLamina = c => Math.min(LAMINA[c], prudente() ? 1024 : justa() ? 2048 : 4096);
+// Solo dos trenes a la vez la llevan entera; los demás, a la mitad, que a unos metros no se distingue.
+const enteras = () => {let n=0;for(const m of modelos.values())for(const k of m.esperas.keys())if(k.endsWith('@4096'))n++;return n};
+const anchoLamina = (c, m, librea) => {
+  const w = Math.min(LAMINA[c], ladoMax());
+  if (w < 4096 || m.esperas.has(`${librea}@4096`)) return w;
+  return m.esperas.has(`${librea}@2048`) || enteras() > 1 ? 2048 : w;
+};
 
 let indice = {};
 export const listo = fetch(new URL('indice.json', BASE)).then(r => r.ok ? r.json() : {}, () => ({})).then(i => indice = i).catch(() => ({}));
@@ -922,7 +928,7 @@ function preparar({modelo, producto, fecha, coches, calidad = 2, look, nivel, an
   const ficha = variante ? {...m.ficha,...variante} : m.ficha;
   const formacion = formacionDe(ficha, coches);
   return {m, ficha, librea, calidad, anchoVia, tension, linea, destino, fecha, ocupacion, carga, servicio, cabinaCola,
-    ancho: anchoLamina(look && look.detailed === false ? Math.min(1, calidad) : calidad), niveles, formacion, look, nivel, producto, modelo};
+    ancho: anchoLamina(look && look.detailed === false ? Math.min(1, calidad) : calidad, m, librea), niveles, formacion, look, nivel, producto, modelo};
 }
 
 // Sincrónico: devuelve el tren si todo está ya en memoria; si no, null.
