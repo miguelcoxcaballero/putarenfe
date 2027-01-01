@@ -122,7 +122,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
   function loadContext(){
     if(!extra.crearCiudad||started||closed)return;
     started=true;
-    const input={layout,look,excluir:portalClearance(layout),y:table.userData.street,date:options.date,signal:urbanController.signal};
+    const input={layout,look,relieve:options.entrada?.relieve,excluir:portalClearance(layout),y:table.userData.street,date:options.date,signal:urbanController.signal};
     Promise.resolve().then(()=>extra.crearCiudad(input))
       .then(city=>{
         if(!city?.isObject3D)return;

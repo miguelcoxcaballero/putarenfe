@@ -31,6 +31,14 @@ async function open(mount,input,studio){
   const api={
     dispose,focus,update,close,activity,
     get engine(){return view?.engine||'canvas2d'},
+    // Alineación entre el primer fotograma y el último gesto sobre el atlas.
+    align(pose){
+      if(!input.entrada||closed||inPlan||!view||!pose)return;
+      const rig=view.rig;
+      if(Object.keys(pose).every(k=>Math.abs(pose[k]-rig.pose[k])<1e-6))return;
+      rig.zoomMax=Math.max(rig.zoomMax,pose.range*1.6);
+      rig.go(pose,{instant:true});return true;
+    },
     get mode(){return inPlan?'plan':view?.status?.mode},
     get status(){return (inPlan?plan:view)?.status||latest},
     get layout(){return layout},
@@ -340,7 +348,8 @@ async function open(mount,input,studio){
     if(studio){
       const {studioLayout}=await import('./studio.js');
       layout=studioLayout(options);
-    }else({layout,siblings}=await resolveStation(options,signal));
+    }else({layout,siblings}=await (options.entrada?.plano||resolveStation(options,signal)));
+    if(closed)return api;
     if(!studio){
       const key='tenfe.reformas.1.'+layout.id;
       let saved=input.reforma;

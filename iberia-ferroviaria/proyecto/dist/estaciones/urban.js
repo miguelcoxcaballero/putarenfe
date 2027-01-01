@@ -44,8 +44,7 @@ function way(pts,close=false) {
   if(close)path.closePath();
   return path;
 }
-export function cartography(layout,span,detailed){
-  const n=detailed?4096:2048;
+export function cartography(layout,span,detailed,n=detailed?4096:2048){
   const canvas=canvasOf(n,n);
   const c=canvas.getContext('2d',{alpha:false});
   const center=layout.bounds, random=seeded(layout.id+'-cartografía');

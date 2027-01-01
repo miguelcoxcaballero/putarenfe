@@ -1,3 +1,5 @@
+import {Approach} from './aparicion.js';
+import {threshold} from './enlace.js';
 import {communityLayer} from './demografia.js';
 import {Streets} from './barrios.js';
 import {Camera} from './camara.js';
@@ -38,6 +40,7 @@ export class Atlas{
       engine:engine=>events.engine?.(engine),
       change:what=>{this.detailDirty=true;this.schedule()},
     });
+    this.approach=new Approach(this);
     this.overlay=document.createElement('div');this.overlay.className='map-tip';this.overlay.hidden=true;
     el.append(this.overlay);
     el.setAttribute('role','application');el.setAttribute('tabindex','0');
@@ -160,6 +163,7 @@ export class Atlas{
   }
   draw(){
     if(!this.ready||this.disposed||this.hidden)return;
+    if(this.approach.draw())return;
     const gliding=now()-(this.gliding||-1e4)<400,only=this.carryOnly;this.carryOnly=undefined;
     if(this.detailDirty||this.dirty){
       this.surface.paint(this.detailDirty,this.quick||gliding&&this.fastGlide);
@@ -215,7 +219,7 @@ export class Atlas{
     this.loadDetails();this.events.settle?.(this.cam);
   }
   loadDetails(){
-    if(!this.ready||this.hidden||this.disposed)return;
+    if(!this.ready||this.hidden||this.disposed||this.approach.entry)return;
     this.surface.detail().catch(()=>{});
     this.streets.load(this.cam,()=>this.schedule()).catch(()=>{});
     if(this.cam.scale>=3.45&&!this.painter.rails)this.painter.railDetails().then(()=>this.schedule());
@@ -231,7 +235,7 @@ export class Atlas{
   }
   interrupt(){
     if(this.animation)cancelAnimationFrame(this.animation);
-    this.animation=0;clearTimeout(this.timer);clearTimeout(this.enterDelay);
+    this.animation=0;clearTimeout(this.timer);this.approach.interrupt();
     this.overlay.hidden=true;
   }
   async region(id,reset=true){
@@ -276,10 +280,9 @@ export class Atlas{
       this.fit(node.stations.map(coordinates),{maxScale:94});
     }else this.center(coordinates(node),scale??(node.plan?145:Math.max(c.scale,14)));
   }
-  canEnter(px,py){
-    if(!this.style.auto3d||this.data.focus?.planning||this.enterLock||this.cam.scale<173)return null;
+  closest(px,py,dist){
     const c=this.cam;
-    let best=null,dist=Math.max(68,Math.min(c.w,c.h)*.24);
+    let best=null;
     for(const p of this.cat.plans){
       const screen=c.screen([p.lon,p.lat]);
       const d=pxDist(screen,[px,py]);
@@ -287,32 +290,29 @@ export class Atlas{
     }
     return best;
   }
-  // Avisa de la estación a la que se está acercando la vista para ir trayéndola.
-  hint(px,py){
-    const c=this.cam;
-    if(c.scale<58||!this.style.auto3d||this.data.focus?.planning)return;
-    let best=null,dist=Math.max(130,Math.min(c.w,c.h)*.45);
-    for(const p of this.cat.plans){const d=pxDist(c.screen([p.lon,p.lat]),[px,py]);if(d<dist){best=p;dist=d}}
-    if(best&&best!==this.hinted){this.hinted=best;this.events.near?.(best)}
-  }
   tryEnter(px,py){
-    this.hint(px,py);
-    clearTimeout(this.enterDelay);
-    const candidate=this.canEnter(px,py);
-    if(!candidate)return;
-    this.enterDelay=setTimeout(()=>{
-      if(!this.disposed&&!this.hidden&&this.canEnter(px,py)?.id===candidate.id){
-        this.enterLock=true;this.events.visit?.(candidate);
-      }
-    },315);
+    const c=this.cam;
+    this.approach.cursor=[px,py];this.approach.skip=null;
+    if(!this.style.auto3d||this.data.focus?.planning||this.approach.entry||c.scale<threshold(c))return;
+    const candidate=this.closest(px,py,Math.max(68,Math.min(c.w,c.h)*.24));
+    if(candidate)this.events.visit?.(candidate,'atlas');
   }
   zoom(mult,px=this.cam.cx,py=this.cam.cy){
+    if(this.approach.zoom(mult))return;
     this.interrupt();
     this.events.manual?.();
     this.cam.zoomAt(px,py,mult);
-    if(mult<1)this.enterLock=false;
+    if(mult<1){this.enterLock=false;this.approach.cursor=[px,py]}
     this.change();
     if(mult>1)this.tryEnter(px,py);
+  }
+  adopt(pointers){
+    this.pointer.clear();this.click=null;
+    for(const [id,p] of pointers){
+      try{this.el.setPointerCapture(id);this.pointer.set(id,[p.x,p.y])}catch{}
+    }
+    const [a,b]=this.pointer.values();
+    this.pinch=b?{center:center(a,b),dist:pxDist(a,b)}:null;
   }
   north(){this.animate({...this.cam.state(),bearing:Math.round(this.cam.bearing/(2*Math.PI))*Math.PI*2},300,()=>{this.cam.bearing=0;this.cam.update()})}
   tilt(d){this.animate({...this.cam.state(),pitch:d==null?(this.cam.pitch>=50*RAD?0:this.cam.pitch<17*RAD?28*RAD:54*RAD):d*RAD},255)}
@@ -357,7 +357,7 @@ export class Atlas{
       if(this.hidden||!this.ready||this.disposed)return;
       const p=coords(e);
       if(!this.pointer.has(e.pointerId)){
-        if(e.pointerType==='mouse'&&!this.pointer.size)this.hint(...p);
+        if(!this.approach.entry&&e.pointerType==='mouse'&&!this.pointer.size)this.hint(...p);
         return;
       }
       const prev=this.pointer.get(e.pointerId);
@@ -367,14 +367,21 @@ export class Atlas{
         const [a,b]=this.pointer.values();
         const cen=center(a,b),d=pxDist(a,b);
         if(this.pinch){
+          const mult=d/Math.max(1,this.pinch.dist);
+          if(this.approach.zoom(mult)){
+            this.pinch={center:cen,dist:d};return;
+          }
+          this.interrupt();
           c.move(cen[0]-this.pinch.center[0],cen[1]-this.pinch.center[1]);
-          c.zoomAt(...cen,d/Math.max(1,this.pinch.dist));
+          c.zoomAt(...cen,mult);
           if(d>this.pinch.dist)this.tryEnter(...cen);else this.enterLock=false;
         }
         this.pinch={center:cen,dist:d};this.change();return;
       }
+      if(this.approach.entry)return;
       if(this.click&&pxDist(this.click.p,p)<4)return;
       if(this.click){this.click=null;this.events.manual?.()}
+      this.approach.cursor=null;
       const dx=p[0]-prev[0],dy=p[1]-prev[1];
       if(this.adjust){
         c.bearing-=dx*.006;c.pitch+=dy*.0045;c.update();
@@ -383,10 +390,11 @@ export class Atlas{
     };
     on('pointerdown',e=>{
       if(this.hidden||!this.ready||e.button>2)return;
-      this.interrupt();el.setPointerCapture(e.pointerId);
+      if(!this.approach.entry)this.interrupt();
+      el.setPointerCapture(e.pointerId);
       const p=coords(e);this.pointer.set(e.pointerId,p);
       this.adjust=e.button===2||e.button===1||e.shiftKey;
-      this.click=this.pointer.size===1&&e.button===0?{p,time:performance.now()}:null;
+      this.click=!this.approach.entry&&this.pointer.size===1&&e.button===0?{p,time:performance.now()}:null;
       if(this.pointer.size===2){
         this.events.manual?.();
         const [a,b]=this.pointer.values();
@@ -411,21 +419,21 @@ export class Atlas{
           this.lastTap={time:at,p};
           this.events.select?.(item,pt,e);
         }
-      }else this.settle();
+      }else if(!this.approach.entry)this.settle();
       this.click=null;
     };
-    on('pointercancel',up);on('pointerup',up);
+    on('pointercancel',up);on('pointerup',up);on('lostpointercapture',up);
     on('pointerleave',()=>{this.overlay.hidden=true;this.events.pointer?.(null)});
     on('wheel',e=>{
       if(this.hidden||!this.ready)return;
       e.preventDefault();
       const p=coords(e),dy=e.deltaY*(e.deltaMode===1?20:1);
-      if(e.shiftKey){this.interrupt();c.pitch+=dy*.003;c.update();this.change()}
+      if(e.shiftKey&&!this.approach.entry){this.interrupt();c.pitch+=dy*.003;c.update();this.change()}
       else this.zoom(Math.exp(-clamp(dy,-300,300)*(e.ctrlKey?.009:.00254)),...p);
     },{passive:false});
     on('contextmenu',e=>e.preventDefault());
     on('keydown',e=>{
-      if(this.hidden||e.altKey||e.ctrlKey||e.metaKey||!this.ready)return;
+      if(this.hidden||this.approach.entry||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||!this.ready)return;
       const move=([x,y])=>{this.interrupt();c.move(x,y);this.change()};
       const actions={'+':()=>this.zoom(1.46),'=':()=>this.zoom(1.46),'-':()=>this.zoom(1/1.46),
         Home:()=>this.home(),ArrowLeft:()=>move([55,0]),ArrowRight:()=>move([-55,0]),
@@ -437,7 +445,7 @@ export class Atlas{
   dispose(){
     this.disposed=true;this.interrupt();cancelAnimationFrame(this.drawFrame);
     this.abort.abort();this.resizeObserver?.disconnect();
-    this.streets.dispose();this.surface.dispose();this.canvas.canvas.remove();this.top.canvas.remove();this.overlay.remove();
+    this.approach.dispose();this.streets.dispose();this.surface.dispose();this.canvas.canvas.remove();this.top.canvas.remove();this.overlay.remove();
     this.pointer.clear();this.painter.rails=null;
   }
 }

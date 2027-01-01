@@ -135,7 +135,10 @@ export class Rig {
   zoom(factor,anchor=null){
     if(this.walk){this.walkDelta(0,(1-factor)*3.73);return}
     const p=this.pose;
-    const old=Math.max(this.zoomMin,p.range);p.range=clamp(old*factor,this.zoomMin,this.zoomMax);
+    const old=Math.max(this.zoomMin,p.range);
+    // El mapa continúa el mismo gesto si el encuadre ya abarca la estación.
+    if(factor>1&&this.callbacks.pullBack?.(p,old*factor,this.pointers))return;
+    p.range=clamp(old*factor,this.zoomMin,this.zoomMax);
     const ratio=p.range/old;
     if(anchor&&Math.abs(ratio-1)>.0005){
       const hit=this.ground(anchor.x,anchor.y,p.y);

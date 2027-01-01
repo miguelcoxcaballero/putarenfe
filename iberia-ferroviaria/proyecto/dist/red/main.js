@@ -110,8 +110,7 @@ class Iberia{
       const atlas=this.atlas=new Atlas($('#atlas'),cat,this.pref,{
         view:cam=>viewport(this,cam),
         select:(item,pt,e)=>this.run(()=>this.select(item,pt,e)),
-        near:station=>places.near(this,station),
-        visit:station=>{if(!this.viewer&&!this.modalName)this.run(()=>places.visit(this,station.id))},
+        visit:(station,mode)=>{if(!this.viewer&&!this.modalName)this.run(()=>places.visit(this,station.id,mode))},
         engine:name=>{this.engine=name},
         manual:()=>this.stopFollow(),
         obstacles:()=>this.blockers(),

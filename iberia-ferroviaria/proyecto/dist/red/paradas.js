@@ -1,6 +1,5 @@
 import {vista} from '../complementos/memoria.js';
 import {compite} from './competencia.js';
-import {rise,warm} from './aparicion.js';
 import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
 import {file,unproject,clamp,coordinates,distance} from './geo.js';
@@ -208,7 +207,7 @@ function place(g,p){
     [['Población',num(n.population)],['Altitud',Number.isFinite(n.altitude)?num(n.altitude)+' m':'—']];
   const body=[];
   if(n.plan){
-    warm(g.cat.plan(n.id,g.s)?.id);body.push(`<div class="actions">${btn('visit','Entrar en 3D','box',n.id,'primary tall fill')}${btn('plan','Plantas','layers-3',n.id,'tall')}</div>`);
+    body.push(`<div class="actions">${btn('visit','Entrar en 3D','box',n.id,'primary tall fill')}${btn('plan','Plantas','layers-3',n.id,'tall')}</div>`);
   }
   if(accessible)body.push(`<section id="live-departures">${stopBoard(g,n.id)}</section>`);
   body.push(`<div class="metrics ${summary.length===3?'three':''}">${summary.map(([a,b])=>metric(a,b)).join('')}</div>`);
@@ -305,7 +304,6 @@ export function updateVisit(g){
   const minute=visitTime(g,g.s.minute);
   v.api.update({date:g.s.date,minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,minute,g.s.seed),...visitBoard(g.cat,g.sim,v.station,g.s.date,minute,g.preview?'real':'auto')});
 }
-export const near=(g,plan)=>warm(plan?.id);
 export async function visit(g,id,mode='home',train=null){
   if(!g.ready||g.viewer)return;
   const n=g.cat.node(id,g.s),plan=train?null:g.cat.plan(n?.id||id,g.s);
@@ -313,11 +311,14 @@ export async function visit(g,id,mode='home',train=null){
   const code=plan?.id,station=plan&&planNode(g.cat,plan);
   const mount=document.createElement('div'),controller=new AbortController();
   const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
-  const close=()=>{
+  const arrival=!train&&mode!=='plan';
+  let entrada;
+  const close=(back={})=>{
     if(view!==g.viewer)return;
     g.viewer=null;
+    if(arrival)g.atlas.approach.end(back);
+    else{g.root.inert=false;g.atlas.setHidden(false)}
     controller.abort();view.api?.dispose();mount.remove();vista(false);
-    g.root.inert=false;g.atlas.enterLock=true;g.atlas.setHidden(false);
     g.lastFrame=performance.now();g.closeViewer=null;
     g.updateMarkers();g.audio?.exitStation?.();
   };
@@ -329,22 +330,18 @@ export async function visit(g,id,mode='home',train=null){
   g.stopFollow();g.closeFloat();if(g.modalName)g.dismiss();
   mount.className='visitor'+(train?'':' over');mount.setAttribute('role','dialog');
   mount.setAttribute('aria-label',train?'Visita al tren':plan.name);
-  g.root.inert=true;document.body.append(mount);
-  // El mapa sigue debajo hasta que hay estación que enseñar.
-  let stage=null;
-  if(train){g.atlas.setHidden(true);mount.innerHTML=progress('Preparando el tren…','')}
-  else{
-    g.atlas.interrupt();mount.classList.add('arriving');stage=rise(mount,plan);
-    stage.root.querySelector('button').onclick=close;
-  }
+  document.body.append(mount);
   try{
+    if(arrival)entrada=g.atlas.approach.start(plan,mount,close,mode==='atlas');
+    else if(train){g.root.inert=true;g.atlas.setHidden(true);mount.innerHTML=progress('Preparando el tren…','')}
+    else{mount.classList.add('blending');g.root.inert=true}
     const {openStation,openTrain}=await import(file('estaciones/index.js'));
     if(g.viewer!==view)return;
     if(train)mount.replaceChildren();
     const day=train?.date||g.s.date,minute=train?g.time:visitTime(g,g.time);
     const c=g.atlas.state(),[lon,lat]=unproject([c.x,c.y]);
     const weather=localWeather(g.cat,station||n||(Number.isFinite(train?.lon)?train:{lon,lat}),day,minute,g.s.seed);
-    const identity={date:day,minute,...weather,signal:controller.signal,focus:mode,quality:g.pref.quality,showCity:g.pref.quality!=='low',engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
+    const identity={date:day,minute,...weather,signal:controller.signal,focus:mode==='atlas'?'exterior':mode,entrada,quality:g.pref.quality,showCity:!!entrada||g.pref.quality!=='low',engine:g.pref.graphics==='webgl'?'webgl2':g.pref.graphics,
       onClose:close,sound:g.pref.sound,onSound:()=>{g.do('sound');return g.pref.sound},
       onAction:(key,destination)=>{
         const candidate=g.cat.node(destination,g.s)||station;
@@ -370,12 +367,12 @@ export async function visit(g,id,mode='home',train=null){
         getDia:(iso,m,llegadas)=>visitDayBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data});
       if(view===g.viewer)await view.api?.ready;
       if(view===g.viewer){
-        mount.classList.remove('arriving');stage.done();
-        setTimeout(()=>{if(view===g.viewer){g.atlas.setHidden(true);mount.classList.remove('over')}},900);
+        if(arrival)await g.atlas.approach.reveal(view.api);
+        else{g.atlas.setHidden(true);mount.classList.remove('blending')}
       }
     }
     if(view!==g.viewer)view.api?.dispose();else g.audio?.station?.(view);
-  }catch(e){close();throw e}
+  }catch(e){if(view!==g.viewer||controller.signal.aborted)return;close();throw e}
 }
 export const panels={cargo:(g,p)=>cargoPanel(g,p,finder('place',{filter:'freight',placeholder:'Buscar terminal…'})),lookup,stations,place,management};
 export const actions={

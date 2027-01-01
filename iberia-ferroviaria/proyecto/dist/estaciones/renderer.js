@@ -641,16 +641,23 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(pipeline)pipeline.revelado=revelado;
     if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?light.sun:null,hdr:!!pipeline});
     const lights=detailed&&!pipeline?look.environment(scene):null;
+    const entrada=studio?null:options.entrada;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
+      pullBack:(pose,next,pointers)=>entrada?.pullBack?.(pose,next,pointers),
       aisle:distance=>nav.aboard&&!nav.aboard.seats&&nav.along(distance),
       onPick:(x,y,twice)=>nav.pick(x,y,twice),
       walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
     nav=studio?new StudioNavigation(layout,model,rig,handlers):new Navigation(layout,model,rig,handlers);
     if(!studio)nav.canAnimateLift=()=>!reduced()&&settings.animate!==false&&!software;
     resize();
-    const firstView=options.focus||(studio&&options.journey?'cabina':'home');
+    const start=entrada?.pose?.();
+    const firstView=start?'exterior':options.focus||(studio&&options.journey?'cabina':'home');
     const pendingFocus=!focus(firstView,{},true);
     if(pendingFocus)focus('home',{},true);
+    if(start){
+      rig.lens();rig.zoomMax=Math.max(rig.zoomMax,start.range*1.6);
+      rig.go(start,{instant:true});
+    }
     if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
     handlers.progress?.('Ajustando la luz',.79);
     await maxWait(Promise.allSettled([...look.pending,lights]),options.embedded?40:2400);

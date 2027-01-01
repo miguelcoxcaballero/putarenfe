@@ -1186,7 +1186,7 @@ export function createShell(root,route,studio,signal){
   },signal);
   for(const name of ['pointerup','pointercancel','lostpointercapture'])on(root,name,release,signal);
   on(window,'keydown',e=>{
-    if(root.querySelector('.refit[open]')||signal.aborted||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||!view.isConnected)return;
+    if(root.host.closest('[inert]')||root.querySelector('.refit[open]')||signal.aborted||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||!view.isConnected)return;
     if(e.code==='Escape'){
       e.preventDefault();e.stopPropagation();
       if(clean)return cleanView(false);

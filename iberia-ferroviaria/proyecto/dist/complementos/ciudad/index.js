@@ -192,7 +192,9 @@ function aparta(malla,material,suelo){
   };
 }
 
-export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excluir}={}){
+// El atlas y la visita comparten la lectura de la manzana. La geometría de
+// cada motor se libera por separado, sin retener la escena ni la cámara.
+export async function leerCiudad(layout,signal){
   const idx=await catalogo(),fila=idx?.estaciones?.[layout.id];
   if(signal?.aborted)return null;
   let datos;
@@ -204,6 +206,13 @@ export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excl
   }
   if(signal?.aborted)return null;
   datos??=desdePlanta(layout);
+  return {datos,idx,fila};
+}
+
+export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excluir,relieve}={}){
+  const capa=await relieve||await leerCiudad(layout,signal);
+  if(!capa||signal?.aborted)return null;
+  const {datos,idx,fila}=capa;
   const grupo=extruir(datos,layout,look,y,excluir);
   if(!grupo)return null;
   const fuentes=datos.cab?[...datos.cab.fuentes,'conjunto']:['osm'];
