@@ -112,6 +112,12 @@ export function cartography(layout,span,detailed){
     stroke(b,p.outline,.4);
   }
   const lines=rails.map(o=>way(o.points||o));
+  if(layout.playa){
+    c.lineCap=c.lineJoin='round';
+    const v=(layout.playa.v||[]).filter(v=>!v.b).map(({p})=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i]/10,p[i+1]/10]);return way(q)});
+    for(const [ancho,color] of [[15,'#c9c3b4'],[11,'#aaa392']])for(const path of v)stroke(path,color,ancho);
+    c.lineCap='butt';
+  }
   for(const track of lines)stroke(track,p.ballast,3.8,.7);
   for(const track of lines){
     stroke(track,p.rail,1.25);
@@ -188,7 +194,12 @@ function paving(layout,detailed,alongLine=false){
     c.setLineDash([3.43,4.87]);line(path,'#f9f8ee',.215,.83);
     c.setLineDash([]);
   }
-  for(const a of rails){
+  if(layout.playa){
+    c.lineCap='round';
+    const v=(layout.playa.v||[]).filter(v=>!v.b).map(({p})=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i]/10,p[i+1]/10]);return way(q)});
+    for(const [ancho,color] of [[14,'#6d685d'],[10,'#5d584f']])for(const path of v)line(path,color,ancho);
+    c.lineCap='butt';
+  }else for(const a of rails){
     const path=way(a.points||a);
     line(path,'#756d64',3.3,.89);line(path,'#4c4a49',1.72,.92);
     line(path,'#716960',1.34);c.setLineDash([.25,.39]);line(path,'#514f4c',2.52,.72);c.setLineDash([]);

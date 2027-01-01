@@ -24,7 +24,7 @@ function repeatMap(look,key,w,h,draw,stepX,stepZ,alpha=false,rough=.75){
   return material;
 }
 
-function sleeperMap(look,rails) {
+export function sleeperMap(look,rails) {
   const key='Traviesas '+rails.map(v=>Math.round(v*1000)).join(' ');
   return repeatMap(look,key,512,384,(g,w,h)=>{
     const rand=seeded('traviesas');

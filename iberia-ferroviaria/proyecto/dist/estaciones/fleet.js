@@ -3,6 +3,7 @@ import {stockFor,makeTrain} from './train.js';
 import {Batch} from './geometry.js';
 import {animationTrack,berthAt,servesPassengers,trackGauge,trackWidths,canStand} from './layout.js';
 import {approach,dwellTime,clearanceAt} from './replay.js';
+import {antes,despues,situarEnVia,enCurva} from './playa.js';
 
 const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
 const reserve={av:['s103','s112','s106avlo','s104','s100'],cer:['r465','s446','s440'],md:['s449','r599','r592'],ld:['s130','s120']};
@@ -57,7 +58,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
     // of a terminating service runs towards the buffer, then reverses.
     const offset=parked?0:approach(row,minute,stay,track);
     const z=berth+offset;
-    const inScene=z<=track.z1&&z+stock.length>=track.z0;
+    const inScene=z<=track.z1+despues(track)&&z+stock.length>=track.z0-antes(track);
     if(!inScene&&row.key!==priority)return;
     const offsetX=widths.length>1?(gauge-Math.max(...widths))/2000:0;
     staged.push({row,track,stock,parked,berth,z,inScene,x:track.x+offsetX,y:track.y-.68,
@@ -103,6 +104,24 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
     }
   }
   return staged;
+}
+
+// La maqueta de espera es una pieza rígida: no puede doblarse por los desvíos, así
+// que solo se enseña junto al andén. El tren de verdad llega enseguida.
+function aLaVista(item){
+  const d=item.group.userData;
+  return d.addon||d.ligero||item.z<=item.track.z1&&item.z+item.stock.length>=item.track.z0;
+}
+// Forma del tren sobre su vía, en las coordenadas del propio grupo.
+function trazadoDe(item,largo){
+  const t=item.track,p=item.group.position,x0=p.x,z0=p.z;
+  if(!enCurva(t,z0,largo)){
+    if(!item.doblado)return undefined;
+    item.doblado=false;return null;
+  }
+  item.doblado=true;
+  const desvio=x0-t.x,r={};
+  return z=>{situarEnVia(t,z0+z,r);return {x:r.x+desvio*Math.cos(r.giro)-x0,y:0,z:r.z-desvio*Math.sin(r.giro)-z0,giro:r.giro}};
 }
 
 // Only the instanced buffers and merged skin belong to an individual train.
@@ -187,7 +206,7 @@ export class Fleet {
   // y la ocultación de los andenes subterráneos desde su primer fotograma.
   showEntry(item){
     item.exposed=(!this.cut||item.track.y<=this.cut.y+.01)&&!this.hiddenLevels?.has(item.track.level);
-    item.group.visible=item.exposed&&item.inScene;
+    item.group.visible=item.exposed&&item.inScene&&aLaVista(item);
   }
   visible(level,hidden){
     this.cut=level;this.hiddenLevels=hidden;
@@ -201,8 +220,8 @@ export class Fleet {
       item.offset=approach(item.row,minute,item.stay,item.track);
       item.z=item.berth+item.offset;
       item.group.position.z=item.z;
-      item.inScene=item.z<=item.track.z1&&item.z+item.stock.length>=item.track.z0;
-      item.group.visible=item.exposed!==false&&item.inScene;
+      item.inScene=item.z<=item.track.z1+despues(item.track)&&item.z+item.stock.length>=item.track.z0-antes(item.track);
+      item.group.visible=item.exposed!==false&&item.inScene&&aLaVista(item);
     }
   }
   nearest(x,z){
@@ -351,7 +370,10 @@ export class Fleet {
       const f=stopped?doorway(elapsed,secondsLeft):0;
       if(f!==item.aperture&&item.side){data.puertas?.(item.side,f);item.aperture=f}
       if(item.group.visible){
-        data.tick?.(animate?seconds:0,{velocidad,distancia,fecha:this.date,minuto:this.minute,
+        const largo=data.length||item.stock.length,trazado=distancia||item.formado!==item.group?trazadoDe(item,largo):undefined;
+        item.formado=item.group;
+        if(data.grounding)data.grounding.visible=!item.doblado;
+        data.tick?.(animate?seconds:0,{velocidad,distancia,fecha:this.date,minuto:this.minute,trazado,
           camara:camera,lluvia:this.precipitation&&!item.parked});
       }
     }

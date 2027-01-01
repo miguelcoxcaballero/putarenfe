@@ -6,6 +6,7 @@ import {trench,portalClearance} from './subsuelo.js';
 import {buildTable} from './urban.js';
 import {floorLighting} from './lightmap.js';
 import {platformsAndTracks,terminalHead} from './infrastructure.js';
+import {construirPlaya,recortarVias} from './playa3d.js';
 import {fittings} from './interiors.js';
 import {hallFloor,modernHall} from './structure.js';
 import {historicNave,historicPavilion,nordFacade} from './historic.js';
@@ -65,6 +66,7 @@ function levelObject(layout,level,look,options,traffic,extra){
     fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);
   const serviceLayer=services.finish();
   if(pack?.services&&serviceLayer.children.length)pack.services.add(serviceLayer);
+  if(pack?.rails)recortarVias(pack.rails,layout,level.id,T);
   const groups={base:pack?.base||base.finish(),cover:pack?.cover||cover.finish(),
     rails:pack?.rails||rails.finish(),services:pack?.services||serviceLayer};
   for(const [name,branch] of Object.entries(pack?.additions||{}))groups[name].add(branch);
@@ -100,6 +102,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
   const group=new T.Group();
   group.name=layout.name;
   const table=buildTable(layout,look,extra.building);
+  const playa=construirPlaya(layout,look);if(playa)table.add(playa);
   const levels=layout.levels.map(l=>levelObject(layout,l,look,options,traffic,extra));
   const sheltered=new Set(levels.filter(row=>row.level.y<table.userData.street-.3&&!trench(row.level)).map(row=>row.level.id));
   let exterior=false,visibleLevel=null;

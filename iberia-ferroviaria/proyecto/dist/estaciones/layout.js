@@ -3,6 +3,7 @@
 // The public plan, the 3D view and the accessible diagram share these objects.
 import {planoParodia} from './parodia.js';
 import {publicRoom} from './rooms.js';
+import {cargarPlaya,tenderPlaya} from './playa.js';
 import {dwellTime,clearanceAt} from './replay.js';
 export const gameName=name=>String(name??'').replace(/\bRenfe\b/gi,'ten fe');
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -140,9 +141,9 @@ export async function resolveStation(options, signal) {
   if (!summary) throw Error('Esta estación todavía no tiene ficha en el atlas.');
   const file = String(summary.file || (summary.id + '.json'));
   if (!/^[\w.-]+\.json$/.test(file)) throw Error('Identificador de estación no válido.');
-  const raw = await json(assetURL(file),signal);
+  const [raw,playa] = await Promise.all([json(assetURL(file),signal),cargarPlaya(summary.id,signal)]);
   const siblings = list.filter(s => s.city === summary.city);
-  return {layout:normalise(planoParodia({...summary,...raw})),siblings};
+  return {layout:normalise(planoParodia({...summary,...raw,playa})),siblings};
 }
 
 // The two lower axes at María Zambrano are through tracks. Their straight
@@ -243,6 +244,7 @@ export function normalise(raw) {
     return {...t,...onLevel(t),n:String(t.n ?? i+1),x:finite(t.x,0),
       z0:Math.min(start,end), z1:Math.max(start,end), through:t.through ?? raw.kind!=='terminus'};
   });
+  tenderPlaya(tracks,levels,raw.playa);
   const platforms = arr(raw.platforms).map(p=>({...rect(p,7,180),tracks:arr(p.tracks).map(String)}));
   // At València Nord the platform of tracks 6 and 7 widens towards track 7 from
   // its buffer stop onwards. One rectangle left a four-metre pit at the doors.
