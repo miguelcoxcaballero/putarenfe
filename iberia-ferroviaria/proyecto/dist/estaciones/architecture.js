@@ -7,6 +7,9 @@ import {buildTable} from './urban.js';
 import {floorLighting} from './lightmap.js';
 import {platformsAndTracks,terminalHead} from './infrastructure.js';
 import {construirPlaya,recortarVias} from './playa3d.js';
+import {murciaHistorica} from './murcia.js';
+import {murciaNueva} from './murcia-nueva.js';
+import {colocarPiezas} from './piezas.js';
 import {fittings} from './interiors.js';
 import {hallFloor,modernHall} from './structure.js';
 import {historicNave,historicPavilion,nordFacade} from './historic.js';
@@ -30,6 +33,8 @@ function room(base,cover,layout,rect,index,options,extra) {
     case 'atocha-historic':historicNave(base,cover,rect,options.minute,layout.byId.get(rect.level));break;
     case 'classic':case 'campo-grande':case 'murcia':case 'toledo':
       historicPavilion(base,cover,layout,rect);break;
+    case 'murcia-mza':murciaHistorica(base,cover,layout,rect,options.minute);break;
+    case 'murcia-nueva':murciaNueva(base,cover,layout,rect);break;
     case 'valencia-nord':nordFacade(base,cover,rect,options.minute);break;
     case 'chamartin':
       modernHall(base,cover,layout,rect);
@@ -64,12 +69,19 @@ function levelObject(layout,level,look,options,traffic,extra){
   if(!pack?.base)surveyedRooms(base,layout,level);
   if(!pack?.services||extra.props||layout.id==='60000'||extra.travellingLevel===level.id)
     fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);
+  let obra=null;
+  if(layout.piezas?.length){
+    const fijo=new Batch(look,'Piezas del plano · '+level.id),alto=new Batch(look,'Volúmenes del plano · '+level.id);
+    fijo.estilo=alto.estilo=layout.style;
+    colocarPiezas(fijo,alto,layout,level);obra={base:fijo.finish(),cover:alto.finish()};
+  }
   const serviceLayer=services.finish();
   if(pack?.services&&serviceLayer.children.length)pack.services.add(serviceLayer);
   if(pack?.rails)recortarVias(pack.rails,layout,level.id,T);
   const groups={base:pack?.base||base.finish(),cover:pack?.cover||cover.finish(),
     rails:pack?.rails||rails.finish(),services:pack?.services||serviceLayer};
   for(const [name,branch] of Object.entries(pack?.additions||{}))groups[name].add(branch);
+  if(obra)for(const k of ['base','cover'])if(obra[k].children.length)groups[k].add(obra[k]);
   if(level.y<0&&(level.tracks.length||level.halls.length)){
     const shell=new Batch(look,'Caja subterránea · '+level.id);
     metroEnclosure(shell,layout,level,!pack?.cover);

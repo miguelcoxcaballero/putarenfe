@@ -404,7 +404,7 @@ export async function visit(g,id,mode='home',train=null){
       mount.addEventListener('click',e=>{
         const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
       },true);
-      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,
+      const ficha={...identity,embedded:true,station:code,city:plan.city,
         reforma:g.s.reformas?.[code],freeReform:!!(g.preview||g.s.unlimited),
         checkReform:euro=>{if(!g.preview&&!g.s.unlimited&&euro/1e6>g.s.cash)throw Error('Falta saldo para contratar la reforma.')},
         onReform:(design,euro)=>{
@@ -412,7 +412,10 @@ export async function visit(g,id,mode='home',train=null){
           (g.s.reformas??={})[code]=design;
           if(!g.preview){g.changed();g.save()}
         },lengua:lenguaDe(g.cat,station),getBoard,
-        getDia:(iso,m,llegadas)=>visitDayBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data});
+        getDia:(iso,m,llegadas)=>visitDayBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data,
+        // Otra fase de la obra: se levanta de nuevo la estación con ese plano.
+        onFase:async fase=>{if(view===g.viewer){view.api=null;view.api=await openStation(mount,{...ficha,fase})}}};
+      view.api=await openStation(mount,ficha);
       if(view===g.viewer)await view.api?.ready;
       if(view===g.viewer){
         if(arrival)await g.atlas.approach.reveal(view.api);

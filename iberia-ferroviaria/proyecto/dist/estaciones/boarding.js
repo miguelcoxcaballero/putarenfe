@@ -5,7 +5,7 @@ import {movingViews,trainViews} from './carriage.js';
 
 const cache=new WeakMap();
 function open(item){
-  return item?.inScene&&!item.parked&&item.side&&item.aperture>.73&&
+  return item?.inScene&&item.side&&item.aperture>.73&&
     Math.abs(item.offset)<.04&&item.group.visible&&item.group.userData.addon;
 }
 

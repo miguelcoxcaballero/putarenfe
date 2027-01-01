@@ -203,7 +203,7 @@ export function tablonDelDia(cat,sim,id,day,minute,which='auto',llegadas=false){
   const propios=sim&&which!=='real'?(llegadas?serviceArrivals:serviceDepartures)(sim,id,0,1e4,true,day).map(t=>conVia(sim,t)):[];
   const base=conHorario(propios,(llegadas?publishedArrivals:publishedDepartures)(cat,id,day,28,1e4),llegadas);
   const filas=base.concat(rivalCalls(cat,sim,id,day,28,llegadas)).filter(t=>t[campo]>=0&&t[campo]<1620);
-  if(dias.size>7)dias.delete(dias.keys().next().value);
+  if(dias.size>12)dias.delete(dias.keys().next().value);
   dias.set(k,{tramo,sim,filas});
   return filas;
 }

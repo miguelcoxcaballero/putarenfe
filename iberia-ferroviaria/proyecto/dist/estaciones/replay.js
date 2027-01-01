@@ -6,6 +6,7 @@ import {clamp,departureAt,upcoming,arrivalAt,upcomingArrivals} from './layout.js
 
 // Paradas de juego: lo justo para ver entrar, abrir, cerrar y salir sin esperas.
 export function dwellTime(row,track=row.track){
+  if(row.estancia)return row.estancia.sale-row.estancia.llega;
   const local=row.type==='cer'||row.local;
   if(row.last||row.arrivalOnly)return local?1.5:track?.through?2.5:4;
   if(row.first)return local?1.5:track?.through?3:6;
@@ -16,6 +17,7 @@ export function dwellTime(row,track=row.track){
 // A terminating service has no published departure. The time before it is
 // cleared from the platform is simulated and never appears on either board.
 export function clearanceAt(row,minute,stay=dwellTime(row)){
+  if(row.estancia)return row.estancia.sale;
   if(!row.last&&!row.arrivalOnly)return departureAt(row,minute);
   return (arrivalAt(row,minute)??departureAt(row,minute))+stay;
 }
@@ -135,7 +137,7 @@ export function nextMove(rows,minute){
   let best=Infinity;
   for(const row of rows){
     if(!row.track)continue;
-    const out=clearanceAt(row,minute),at=(row.first?out-.6:out-dwellTime(row)-runIn(row)/60-.05);
+    const out=clearanceAt(row,minute),at=(row.first&&!row.estancia?out-.6:out-dwellTime(row)-runIn(row)/60-.05);
     if(at>minute+.25&&at<best)best=at;
   }
   return best<minute+240?best:undefined;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../../dist/estaciones/vendor/three.js';
 import {readFileSync} from 'node:fs';
-import {normalise} from '../../dist/estaciones/layout.js';
+import {normalise,simulateTraffic} from '../../dist/estaciones/layout.js';
 import {Fleet,stageTrains} from '../../dist/estaciones/fleet.js';
 
 // Dos vías con el mismo material. La versión exacta no entra en la primera.
@@ -48,10 +48,11 @@ console.log('Distancia · modelo ligero, promoción, vía corta y liberación de
 const layout=normalise(JSON.parse(readFileSync(new URL('../../dist/estaciones/planos/71802.json',import.meta.url))));
 const viewFleet=new Fleet(layout,look);
 const opts={minute:811,date:'2027-01-02',visiting:true};
+const filas=simulateTraffic(layout,{...opts,departures:[{id:'x',day:opts.date,dep:812,destination:'Mataró',product:'Cercanías',type:'cer'}],arrivals:[]});
 viewFleet.visible(null,new Set(layout.tracks.map(t=>t.level)));
-viewFleet.items=stageTrains(layout,[],opts.minute,opts.date,viewFleet.capacity).map(v=>({...v,group:new T.Group()}));
+viewFleet.items=stageTrains(layout,filas,opts.minute,opts.date,viewFleet.capacity).map(v=>({...v,group:new T.Group()}));
 assert.ok(viewFleet.items.length);
-viewFleet.update([],opts);
+viewFleet.update(filas,opts);
 viewFleet.seek(811.1);
 assert.ok(viewFleet.items.every(t=>!t.exposed&&!t.group.visible));
 viewFleet.visible(null,null);

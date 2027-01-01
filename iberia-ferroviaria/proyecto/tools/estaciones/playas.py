@@ -12,6 +12,7 @@ from scipy.optimize import linear_sum_assignment
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 AQUI = os.path.dirname(os.path.abspath(__file__)); DIST = os.path.join(AQUI, '..', '..', 'dist', 'estaciones')
+FASES = os.environ.get('FASES', '')   # carpeta con los planos por fase que escribe fases.mjs
 VIAS = {'rail', 'narrow_gauge', 'construction', 'disused'}
 
 
@@ -22,7 +23,9 @@ def anchos(t):
 
 class Playa:
     def __init__(self, cod, carpeta):
-        self.p = json.load(open(f'{DIST}/planos/{cod}.json')); self.d = json.load(open(f'{carpeta}/{cod}.json')); self.cod = cod
+        fase = os.path.join(FASES, cod + '.json') if FASES and '-' in cod else ''
+        self.p = json.load(open(fase or f'{DIST}/planos/{cod}.json')); cod = cod.split('-')[0]; self.d = json.load(open(f'{carpeta}/{cod}.json')); self.cod = cod
+        regla = self.p.get('playaObra') or {}
         o = self.p['origin']; b = math.radians(self.p['bearing']); kx = 111320 * math.cos(math.radians(o['lat'])); kz = 111050
         c, s = math.cos(b), math.sin(b)
         def pr(lon, lat): e, n = (lon - o['lon']) * kx, (lat - o['lat']) * kz; return -e * c + n * s, e * s + n * c
@@ -39,6 +42,12 @@ class Playa:
             self.vias.append(dict(id=e['id'], n=e['nodes'], q=np.array([pr(g['lon'], g['lat']) for g in e['geometry']]), g=anchos(t.get('gauge')), s=t.get('service'),
                 bajo=tun or capa < 0, capa=capa, puente=t.get('bridge') not in (None, 'no'), obra=r == 'construction', muerta=r == 'disused', ref=t.get('railway:track_ref'),
                 e=t.get('electrified') in ('contact_line', 'yes')))
+
+        # Fases de obra: las vías en construcción pasan a servicio o aún no existen, y las de superficie se levantan al soterrar.
+        if regla.get('nuevas') == 'servicio':
+            for v in self.vias: v['obra'] = False
+        elif regla.get('nuevas') == 'fuera': self.vias = [v for v in self.vias if not v['obra']]
+        if regla.get('sinSuperficie'): self.vias = [v for v in self.vias if v['bajo']]
 
         # Un paso cubierto corto (una losa, un edificio sobre las vías) no es un túnel: la vía sigue a la vista por los dos lados.
         red = collections.defaultdict(list); fuera = {n for v in self.vias if not v['bajo'] for n in v['n']}; cub = [v for v in self.vias if v['bajo'] and v['capa'] >= -1]

@@ -563,7 +563,7 @@ export class Conducta{
     const quieto=new Map();let firma='';
     for(const i of its){
       const modelo=i.group?.userData.addon;
-      const sube=!i.parked&&!i.track.projected&&abs(i.offset)<.05&&
+      const sube=!i.track.projected&&abs(i.offset)<.05&&
         (modelo?i.aperture>.64:i.minutes*60>3.1&&(i.stay-i.minutes)*60>2.2);
       firma+=i.key+':'+(sube?modelo?2:1:0)+'|';
       if(sube)quieto.set(i.track,i);
@@ -613,7 +613,8 @@ export class Conducta{
       const duracion=it.stay*60,recorrido=g.t.find(u=>u.q===9)?.t0??g.T;
       const limite=duracion-4.1-recorrido;
       const entra=e.papel!=='baja';
-      const desde=entra?(it.row.first?3.5:min(18,duracion*.24)):2.4;
+      // Con una espera larga se sube en la última llamada, cuando vuelven a abrir las puertas.
+      const desde=entra?(it.stay>36?(it.stay-22)*60+4:0)+(it.row.first?3.5:min(18,duracion*.24)):2.4;
       if(limite<desde)continue;
       let inicio=desde+r()*(limite-desde);
       if(e.papel==='baja')inicio=min(limite,desde+r()*min(21,duracion*.16));

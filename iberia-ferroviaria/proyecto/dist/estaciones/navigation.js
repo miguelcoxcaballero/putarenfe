@@ -236,7 +236,7 @@ export class Navigation {
       return items.find(i=>i.row.key===target)||items.find(i=>String(i.row.id)===String(target))||
         items.find(i=>String(i.track.n)===String(target));
     }
-    return items.find(i=>!i.parked)||items[0];
+    return items[0];
   }
   trainPose(item,overview=false){
     const t=item.track,p=platformNear(this.layout,t);
@@ -598,7 +598,7 @@ export class Navigation {
           }
         }
         next=detail.replay?this.replayPose(item,detail.arrival):this.trainPose(item,name==='platforms');
-        room=(item.parked?'Material en espera':item.row.product)+' · Vía '+item.track.n;
+        room=item.row.product+', vía '+item.track.n;
         roof=name==='train';break;
       }
       case 'walk':{

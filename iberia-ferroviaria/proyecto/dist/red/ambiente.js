@@ -136,7 +136,7 @@ export class Ambiente{
     const scene=g.viewer?.api?.activity?.();
     const modal=g.modalName,quiet=modal?.length?.16:g.speaker?.playing?.29:1;
     smooth(this.dry.gain,quiet,now,.14);
-    if(scene){this.interior(scene,now);this.pa?.tick(quiet<1&&modal?{...scene,playing:false}:scene,g.viewer.api.traffic,now)}
+    if(scene){this.interior(scene,now);this.pa?.tick(quiet<1&&modal?{...scene,playing:false}:scene,g.viewer.api.avisos)}
     else this.map(now);
     this.time=now;
   }

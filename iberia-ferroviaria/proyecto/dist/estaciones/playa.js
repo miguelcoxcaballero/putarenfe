@@ -5,7 +5,7 @@
 const url=id=>new URL('./playas/'+id+'.json',import.meta.url).href;
 // Nunca impide abrir la estación: sin este archivo queda el plano de siempre.
 export async function cargarPlaya(id,signal){
-  if(!/^\w+$/.test(String(id||'')))return null;
+  if(!/^[\w-]+$/.test(String(id||'')))return null;
   try{const r=await fetch(url(id),{signal});return r.ok?await r.json():null}
   catch(error){if(signal?.aborted)throw error;return null}
 }

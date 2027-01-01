@@ -459,7 +459,6 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     if(settings.visiting&&!settings.replayKey&&Math.floor(settings.minute*12)!==Math.floor(minute*12))
       update({...settings,minute},rows);
     for(const entry of staged){
-      if(entry.parked)continue;
       entry.z=entry.berth+approach(entry.row,minute,entry.stay);
       entry.inScene=entry.z<=entry.track.z1&&entry.z+entry.stock.length>=entry.track.z0;
     }

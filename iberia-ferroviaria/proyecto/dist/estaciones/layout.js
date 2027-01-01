@@ -4,6 +4,7 @@
 import {planoParodia} from './parodia.js';
 import {publicRoom} from './rooms.js';
 import {cargarPlaya,tenderPlaya} from './playa.js';
+import {cargarObra,faseDe,planoDeFase,archivoPlaya} from './obras.js';
 import {dwellTime,clearanceAt} from './replay.js';
 export const gameName=name=>String(name??'').replace(/\bRenfe\b/gi,'ten fe');
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -141,9 +142,13 @@ export async function resolveStation(options, signal) {
   if (!summary) throw Error('Esta estación todavía no tiene ficha en el atlas.');
   const file = String(summary.file || (summary.id + '.json'));
   if (!/^[\w.-]+\.json$/.test(file)) throw Error('Identificador de estación no válido.');
-  const [raw,playa] = await Promise.all([json(assetURL(file),signal),cargarPlaya(summary.id,signal)]);
-  const siblings = list.filter(s => s.city === summary.city);
-  return {layout:normalise(planoParodia({...summary,...raw,playa})),siblings};
+  const obra=options.sinObra?null:await cargarObra(summary.id);
+  const fase=obra&&faseDe(obra,options.date,options.fase),vias=obra?archivoPlaya(obra,summary.id,fase):summary.id;
+  const [raw,playa] = await Promise.all([json(assetURL(file),signal),vias&&cargarPlaya(vias,signal)]);
+  const siblings = list.filter(s => s.city === summary.city),base={...summary,...raw,playa};
+  const layout=normalise(planoParodia(obra?planoDeFase(base,obra,fase):base));
+  if(obra){layout.obra=obra;const limpio=planoParodia({...base,playa:null,urban:null});layout.planoDe=f=>planoDeFase(limpio,obra,f)}
+  return {layout,siblings};
 }
 
 // The two lower axes at María Zambrano are through tracks. Their straight
@@ -403,7 +408,9 @@ export function simulateTraffic(layout, options, previous=[]) {
   const tracks = layout.tracks.filter(servesPassengers).sort((a,b)=>a.n.localeCompare(b.n,'es',{numeric:true}));
   const place=(r,t)=>{if(t)take(t,r);r.track=t;r.platform=t?.n||'';r.gauge=t?trackGauge(t,r):null};
   const pending=[];
+  const plan=options.plan;
   for(const r of rows){
+    const fijo=plan?.get(r.key.replace(/-arrival$/,''));
     const local=r.local||/cercan|rodali|lottu|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);
     r.type=local?'cer':/^av(e|lo|mi|ant)|ouigo|iryo|ouioui|yair|alta.velocidad/i.test(r.product)?'av':
       /media|regional|^MD/i.test(r.product)?'md':'ld';
@@ -411,8 +418,10 @@ export function simulateTraffic(layout, options, previous=[]) {
     // intercambiables, aunque compartan ancho y la primera opción esté llena.
     const suburban=r.station==='st54500'||(r.station!=='st54413'&&r.type==='cer');
     const fits=tracks.filter(t=>canStand(t,r)&&(layout.id!=='54413'||(t.type==='cer')===suburban));
-    const old=assignments.get(r.key);
-    if(old&&fits.includes(old))place(r,old);else pending.push([r,fits]);
+    const old=assignments.get(r.key),suya=fijo&&fits.find(t=>t.n===fijo.via&&t.level===fijo.nivel);
+    // Con el plan del día se sabe qué tren físico hace el servicio y cuánto espera en su vía.
+    if(suya&&fijo.llega!=null){r.estancia={llega:fijo.llega,sale:fijo.sale};r.tren=fijo.a;r.noche=fijo.noche}
+    if(suya)place(r,suya);else if(old&&fits.includes(old))place(r,old);else pending.push([r,fits]);
   }
   for(const [r,fits] of pending){
     const compatible=fits.filter(t=>t.type===r.type);

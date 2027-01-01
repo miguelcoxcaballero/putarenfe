@@ -3,6 +3,7 @@ import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 import {locator} from './local-map.js';
 import {PAREJAS} from './parejas.js';
+import {fichaObra} from './ficha-obra.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
 import {juntaDia,filasQueCaben} from '../complementos/pantallas/dia.js';
 
@@ -121,6 +122,7 @@ export function createShell(root,route,studio,signal){
         </div>
         <div id="floors" class="floors panel" role="toolbar" aria-label="Plantas y cubierta" hidden></div>
         <div class="right-tools">
+          <button id="ver-obra" type="button" data-action="obra" aria-expanded="false" title="Ficha de la obra de esta estación" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.6 4h4.8L19 20H5zM7.9 10h8.2M6.6 15h10.8M3 20.2h18"/></svg>Obra</button>
           ${studio?'':'<button id="build-editor" title="Reformar la estación" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18M4 17l-1 4 4-1L21 6l-4-4zM14 5l4 4M3 3h7v4H7v4H3z"/></svg>Construir</button>'}
           <button type="button" class="compass panel" data-action="north" title="Orientar al norte" aria-label="Orientar al norte" ${studio?'hidden':''}>
             <svg aria-hidden="true" viewBox="0 0 52 52">
@@ -360,12 +362,16 @@ export function createShell(root,route,studio,signal){
       state.level.id+'  ':'')+(state.room||'Vista general');
     c.title=c.querySelector('span').textContent+', Explorar la estación';
   }
+  let faseVista=null;
+  let apartado='portada';
+  const hojaObra=()=>fichaObra(layout,faseVista||layout.fase,String(options.date||'').slice(0,10),icon,apartado);
   function populate(data,other,config,departures){
     layout=data;siblings=other;options=config;rows=departures;
     el('sound').hidden=!options.onSound;el('sound').innerHTML=icon(options.sound?'sound-on':'sound-off');
     showCity=!!options.showCity;light=options.lighting||(studio&&!options.recorrido?'day':'auto');
     $('[data-action="quick-plan"]').hidden=config.engine==='canvas2d';
     title();time();tabs();floors();
+    el('ver-obra').hidden=!layout?.obra;faseVista=layout?.fase;
   }
   function engine(name,viewer){
     engineKey=name;api=viewer;
@@ -981,7 +987,7 @@ export function createShell(root,route,studio,signal){
       dismiss();previousFocus=root.activeElement;selection.hidden=true;
     }
     openPanel=panel;drawer.dataset.panel=panel;
-    drawer.innerHTML=({trains:schedule,sources:sourceSheet,'station-menu':stationSheet,lights:illumination,locations,help})[panel]();
+    drawer.innerHTML=({trains:schedule,sources:sourceSheet,'station-menu':stationSheet,lights:illumination,locations,help,obra:hojaObra})[panel]();
     drawer.hidden=false;view.classList.add('drawer-open');
     drawer.setAttribute('aria-label',drawer.querySelector('h2')?.textContent||'Opciones');
     const control=$('[data-action="'+panel+'"][aria-expanded]');
@@ -1002,10 +1008,10 @@ export function createShell(root,route,studio,signal){
         commands+=btn('level','Ir a '+f.to,'overview',f.to,'wide primary',`data-id="${esc(f.to)}"`);
     }else if(t){
       title=displayedProduct(t.row.product,options.date)+' '+t.row.number;
-      subtitle='Vía '+t.track.n+', '+(t.parked?'Sin servicio':t.row.destination);
-      if(!t.parked&&Number.isFinite(t.row.onboard))subtitle+=', '+Math.round(t.row.onboard).toLocaleString('es-ES')+' a bordo';
+      subtitle='Vía '+t.track.n+', '+(t.row.last||t.row.arrivalOnly?'llega de '+t.row.origin:t.row.destination);
+      if(Number.isFinite(t.row.onboard))subtitle+=', '+Math.round(t.row.onboard).toLocaleString('es-ES')+' a bordo';
       commands=btn('inspect','Acercar al tren','eye','Ver tren','wide');
-      if(!t.parked&&t.row.id!==undefined&&options.onSelectTrain)commands+=btn('train-detail',
+      if(t.row.id!==undefined&&options.onSelectTrain)commands+=btn('train-detail',
         'Abrir servicio','train','Servicio','wide primary');
       symbol='train';
     }else if(r){
@@ -1121,6 +1127,13 @@ export function createShell(root,route,studio,signal){
       if((options.quality||'auto')!==id)route('quality',id);
       return;
     }
+    if(a==='obra'){apartado='portada';return toggle('obra')}
+    if(a==='obra-apartado'||a==='obra-foto'){
+      if(a==='obra-foto'){faseVista=id;apartado='fases'}else apartado=id;
+      toggle('obra',true);drawer.querySelector('.pestanas [aria-current=page]')?.focus({preventScroll:true});return;
+    }
+    if(a==='obra-fase'){faseVista=id;toggle('obra',true);drawer.querySelector(`[data-action="obra-fase"][data-id="${id}"]`)?.focus({preventScroll:true});return}
+    if(a==='obra-ver'){dismiss();return route('fase',id)}
     if(a==='change-station'){
       if(layout.id!==id)route(a,id);dismiss();return;
     }

@@ -3,6 +3,7 @@
 // releases both the GPU backend and all resources created for that view.
 import {PAREJAS} from './parejas.js';
 import {normalTime,servesPassengers,resolveStation,simulateTraffic} from './layout.js';
+import {Rotaciones} from './rotacion.js';
 import {workbench} from './editor.js';
 import {applyStock} from './mobiliario.js';
 import {clean,securityEdits} from './reformas.js';
@@ -27,6 +28,7 @@ async function open(mount,input,studio){
   let options={date:'2025-01-01',source:'simulated',...input,minute:normalTime(input.minute)};
   let closed=false,inPlan=false,latest=null,replacing=false,busy=null,parked=false;
   let playback=null,beforeReplay=null,visit=null,seekTimer=0;
+  let rotaciones=null,guion=null,trazado=null;
   const activeRows=()=>visit?.rows||rows;
   const activeOptions=()=>visit?.settings||options;
   const api={
@@ -60,6 +62,8 @@ async function open(mount,input,studio){
     get root(){return root},
     get ready(){return shell?.ready},
     info:()=>view?.info()||{engine:'canvas2d'},
+    // Megafonía prevista; solo mientras la estación vive a su ritmo.
+    get avisos(){return visit&&!playback?.active&&!inPlan?guion?.avisos:null},
     get traffic(){return closed||!layout?[]:activeRows()},
     // Trenes que se oyen desde la cámara, con su fase exacta.
     sounds(){const a=closed||studio||inPlan?null:activity();return a&&!a.journey?view?.sounds?.(a.playing):null}
@@ -76,7 +80,7 @@ async function open(mount,input,studio){
     let speed=0;
     if(playing){
       if(trip)speed=trip.velocity??trip.speed;
-      else if(item&&!item.parked){
+      else if(item){
         const dist=t=>approach(item.row,t,item.stay,item.track);
         speed=Math.abs(dist(minute+1/120)-dist(minute-1/120))*3.6;
       }
@@ -112,7 +116,7 @@ async function open(mount,input,studio){
   function update(patch={}){
     if(closed||!layout)return;
     options={...options,...patch,minute:normalTime(patch.minute??options.minute)};
-    rows=simulateTraffic(layout,options,rows);
+    rows=reparte(options,rows);
     // Keep an independent visit on its chosen day even if the simulator
     // updates the underlying game. Closing the visit restores the latest state.
     if(visit)return;
@@ -158,6 +162,19 @@ async function open(mount,input,studio){
     if(!state&&visit)shell.replay(visit.clock.state,'select');
     else shell.replay(state,change);
   }
+  // Vías y rotaciones de todo el día: el tren que sale es el mismo que llegó.
+  function reparte(datos,antes){
+    if(!rotaciones&&!studio&&options.getDia)rotaciones=new Rotaciones(layout,options.getDia);
+    return simulateTraffic(layout,{...datos,plan:rotaciones?.de(datos.date,datos.minute)},antes);
+  }
+  // El guion de avisos fija el segundo exacto en que asoma y en que cierra cada tren.
+  function dirige(minuto,ritmo,dia,nuevo){
+    if(!guion||playback?.active)return;
+    const t=trazado;
+    if(!nuevo&&t&&t.ritmo===ritmo&&t.dia===dia&&minuto>=t.minuto&&minuto-t.minuto<.05*Math.max(1,ritmo*.3)&&!guion.avisos.some(a=>a.inicio>t.minuto&&a.inicio<=minuto))return;
+    trazado={minuto,ritmo,dia};
+    guion.traza(visit.rows,minuto,ritmo,dia);
+  }
   function visitorTime(state,change){
     if(closed)return;
     clearTimeout(seekTimer);seekTimer=0;
@@ -182,9 +199,10 @@ async function open(mount,input,studio){
       try{data=options.getBoard(date,minute)}
       catch(error){options.onExtensionIssue?.('horarios',error)}
     }
+    dirige(minute,state.running?state.rate:1,date,refresh||change==='select');
     const changed=change==='select'||refresh||Math.floor(last.minute)!==Math.floor(minute);
     visit.settings={...last,...data,minute,date,visiting:true};
-    if(data)visit.rows=simulateTraffic(layout,visit.settings,visit.rows);
+    if(data)visit.rows=reparte(visit.settings,visit.rows);
     if(refresh||change==='select'){
       view?.update(displayOptions(),visit.rows);plan?.update(displayOptions(),visit.rows);
       view?.seek(minute,state.running?state.rate:0);
@@ -315,6 +333,10 @@ async function open(mount,input,studio){
     if(name==='change-station'&&arg===PAREJAS[layout.id]&&!inPlan&&view?.aVecina){
       view.aVecina().then(()=>{if(!closed)options.onAction?.(name,arg)});return;
     }
+    if(name==='fase'){
+      const otra=options.onFase;dispose();
+      return otra?otra(arg):openStation(mount,{...input,fase:arg});
+    }
     if(['new-service','timetable','change-station'].includes(name))return options.onAction?.(name,arg||layout.id);
     if(name==='sound')return options.sound=options.onSound?.();
     if(name==='update')return update(arg);
@@ -405,7 +427,8 @@ async function open(mount,input,studio){
     }
     await shell.styles;
     if(closed)return api;
-    rows=simulateTraffic(layout,options);
+    if(!studio)import('../complementos/megafonia/guion.js').then(async m=>{const voces=await m.cargarIndices(options.lengua);if(!closed)guion=new m.Guion(voces)}).catch(()=>{});
+    rows=reparte(options);
     shell.populate(layout,siblings,options,rows);
     if(options.engine!=='canvas2d'){
       const build=create3D().catch(error=>replace3D({engine:'webgl2',quality:'low'},error));

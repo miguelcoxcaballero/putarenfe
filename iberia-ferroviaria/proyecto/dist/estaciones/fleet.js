@@ -1,36 +1,43 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
 import {Batch} from './geometry.js';
-import {animationTrack,berthAt,servesPassengers,trackGauge,trackWidths,canStand} from './layout.js';
+import {animationTrack,berthAt,trackGauge,trackWidths} from './layout.js';
 import {approach,dwellTime,clearanceAt} from './replay.js';
 import {antes,despues,situarEnVia,enCurva} from './playa.js';
 
-const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
-const reserve={av:['s103','s112','s106avlo','s104','s100'],cer:['r465','s446','s440'],md:['s449','r599','r592'],ld:['s130','s120']};
-const introduction={s100:1992,s103:2007,s112:2010,s106avlo:2024,s104:2004,
-  s446:1989,r465:2004,s440:1974,s449:2009,r599:2009,r592:1981,s130:2007,s120:2006,
-  s2400:1983,s2700:2009,s3600:2000};
+// Las puertas abren al llegar y otra vez antes de salir. Entre medias, si la espera es
+// larga, el tren queda cerrado y a media luz, como los que pasan la noche en la estación.
+const abreTras=11,abreAntes=22;
+function ventana(item){
+  const since=(item.stay-item.minutes)*60,left=item.minutes*60;
+  if(item.stay<=abreTras+abreAntes+3)return {since,left};
+  return since<abreTras*60+5?{since,left:abreTras*60-since+4}:{since:since-(item.stay-abreAntes)*60,left};
+}
+export const dormido=item=>item.stay>abreTras+abreAntes+3&&item.stay-item.minutes>abreTras+.3&&item.minutes>abreAntes+.3;
 function occupancyFor(item){
-  if(item.parked)return 0;
   const {row,minutes,stay}=item;
-  const initial=row.arrivalOccupancy??(row.first?0:row.occupancy);
-  const final=row.last||row.arrivalOnly?0:row.occupancy;
+  const sale=item.sale||row,llega=item.llega||row,fin=sale.last||sale.arrivalOnly;
+  const initial=llega.arrivalOccupancy??(llega.first?0:llega.occupancy);
+  const final=fin?0:sale.occupancy;
   if(!Number.isFinite(initial)||!Number.isFinite(final))return undefined;
   const elapsed=(stay-minutes)*60,boarding=stay*60;
   // Sample the dwell in a few steps, so occupied seats change while the
   // doors are open rather than on every frame of a moving train.
-  const duration=row.last||row.arrivalOnly?Math.min(boarding-3,118):Math.max(4,boarding-14);
-  const mix=Math.min(1,Math.max(0,Math.floor((elapsed-4)/Math.max(1,duration)*8)/8));
-  return Math.min(1,Math.max(0,initial+(final-initial)*mix));
+  const paso=(t,duration)=>Math.min(1,Math.max(0,Math.floor((t-4)/Math.max(1,duration)*8)/8));
+  // Un tren que da la vuelta se vacía del todo antes de volver a llenarse.
+  if(stay>12)return elapsed<abreTras*60?Math.max(0,initial*(1-paso(elapsed,118))):Math.min(1,final*paso(elapsed-Math.max(abreTras,stay-abreAntes)*60,Math.min(stay-abreTras,abreAntes)*60-40));
+  const duration=fin?Math.min(boarding-3,118):Math.max(4,boarding-14);
+  return Math.min(1,Math.max(0,initial+(final-initial)*paso(elapsed,duration)));
 }
 // Un tren que nace en la estación despierta unos minutos antes de salir; el que
 // termina baja el pantógrafo tras vaciarse y lo sube otra vez para retirarse.
 // Las puertas esperan un instante tras la parada y cierran con margen antes de salir.
 const doorway=(since,left)=>Math.max(0,Math.min(1,(since-1.8)/2.8,(left-6.5)/2.8));
 function wantsPower(item){
-  if(item.parked||item.track.electrified===false)return false;
+  if(item.track.electrified===false)return false;
   const {row,stay,minutes}=item,elapsed=stay-minutes;
   if(stay<4||minutes<Math.min(3.5,stay*.5)||elapsed<0)return true;
+  if(row.estancia)return elapsed<1.6||stay<12;
   return !(row.first||(row.last||row.arrivalOnly)&&elapsed>1.6);
 }
 function minutesTo(row,minute){
@@ -42,7 +49,9 @@ function minutesTo(row,minute){
 // published departure. Never add invented trains to the real timetable.
 export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
   const seen=new Set(),staged=[];
-  const place=(reference,row,parked=false)=>{
+  const porTren=new Map();
+  for(const q of traffic)if(q.tren){const p=porTren.get(q.tren)||{};p[q.last||q.arrivalOnly?'llega':'sale']=q;porTren.set(q.tren,p)}
+  const place=(reference,row)=>{
     if(!reference||seen.has(reference)||staged.length>=limit)return;
     const track=animationTrack(layout,reference);
     const available=track.z1-track.z0;
@@ -51,57 +60,35 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
     if(!row.model&&gauge===1000)spec.model=track.electrified===false?'s2700':'s3600';
     const stock=stockFor(spec,date,available-8);
     if(stock.length>available+8)return;
-    const t=minutesTo(row,minute);
+    const t=minutesTo(row,minute),pareja=row.tren&&porTren.get(row.tren);
     const berth=berthAt(layout,track,stock.length);
     const stay=dwellTime(row,track);
     // Near the stopping point speed tends continuously to zero. The front
     // of a terminating service runs towards the buffer, then reverses.
-    const offset=parked?0:approach(row,minute,stay,track);
+    const offset=approach(row,minute,stay,track);
     const z=berth+offset;
     const inScene=z<=track.z1+despues(track)&&z+stock.length>=track.z0-antes(track);
     if(!inScene&&row.key!==priority)return;
     const offsetX=widths.length>1?(gauge-Math.max(...widths))/2000:0;
-    staged.push({row,track,stock,parked,berth,z,inScene,x:track.x+offsetX,y:track.y-.68,
-      level:track.level,minutes:t,offset,stay,key:track.n+'|'+stock.key+'|'+row.key});
+    staged.push({row,llega:pareja?.llega,sale:pareja?.sale,track,stock,berth,z,inScene,x:track.x+offsetX,y:track.y-.68,
+      level:track.level,minutes:t,offset,stay,key:track.n+'|'+(row.tren||stock.key+'|'+row.key)});
     seen.add(reference);
   };
-  const sorted=traffic.filter(r=>r.track)
+  // Del tren que da la vuelta se enseña el servicio que hace en cada momento: el que
+  // trae mientras llega y se vacía, y el que le toca después.
+  const toca=r=>{
+    const p=r.tren&&porTren.get(r.tren);if(!p?.llega||!p.sale)return true;
+    return r===(minute<r.estancia.llega+Math.min(3,(r.estancia.sale-r.estancia.llega)*.4)?p.llega:p.sale);
+  };
+  const sorted=traffic.filter(r=>r.track&&toca(r))
     .map(r=>[r,minutesTo(r,minute)])
     // Primero los que entran o salen: el tren anunciado tiene que verse siempre.
-    .sort((a,b)=>{const moving=([r,t])=>t<.15||t>dwellTime(r)-.1&&t<dwellTime(r)+1.5?0:1;return moving(a)-moving(b)||a[1]-b[1]});
+    .sort((a,b)=>{const moving=([r,t])=>t<.15||t>dwellTime(r)-.1&&t<dwellTime(r)+1.5?0:t<=dwellTime(r)?1:2;return moving(a)-moving(b)||a[1]-b[1]});
   const selected=priority&&traffic.find(r=>r.key===priority);
   if(selected)place(selected.track,selected);
   for(const [row,t] of sorted){
     if(t< -2.3||t>dwellTime(row)+2.3)continue;
     place(row.track,row);
-  }
-  // With a sparse game timetable leave a few idle consists stabled as scale
-  // references. They have no destination, time, real service ID or action.
-  const available=layout.tracks.filter(t=>servesPassengers(t)&&layout.platforms.some(p=>
-    p.level===t.level&&p.tracks.includes(t.n)));
-  const target=Math.min(limit,Math.ceil(available.length*.34));
-  const year=date instanceof Date?date.getFullYear():Number(String(date||'').slice(0,4))||2026;
-  if(staged.length<target){
-    const choices=available.slice();
-    for(let i=0;i<target;i++){
-      const index=Math.min(choices.length-1,Math.floor((i+.5)*choices.length/target));
-      const track=choices[index];
-      if(!track||seen.has(track))continue;
-      const type=track.type||'md';
-      // Una vía vacía de Cercanías mantiene su tipo de material. El
-      // ancho variable por sí solo no convierte un Alvia en un tren local.
-      const options=trackGauge(track)===1000?['s3600','s2700','s2400']:reserve[type]||reserve.md;
-      const compatible=model=>canStand(track,{model})&&year>=introduction[model]&&(model!=='s440'||year<2022);
-      let choicesFor=options.filter(compatible);
-      if(!choicesFor.length&&type!=='cer'&&type!=='av')choicesFor=reserve.ld.filter(compatible);
-      if(!choicesFor.length)continue;
-      const model=choicesFor[i%choicesFor.length];
-      const product=model==='s106avlo'?'Avmi':model==='s104'?'Avant':
-        type==='cer'&&['bcn','gir','lle','tar'].includes(layout.city)?'Retardies':productFor[type]||'Regional';
-      place(track,{parked:true,key:'depósito-'+track.n,product,type,model,dep:minute,delay:0,track,
-        platform:track.n,destination:'Sin servicio',number:''},true);
-      if(staged.length>=target)break;
-    }
   }
   return staged;
 }
@@ -161,7 +148,7 @@ export class Fleet {
     this.issue=extra.issue;this.unavailable=new Set();
     this.layout=layout;this.look=look;this.items=[];this.used=new Set();
     this.group=new T.Group();this.group.name='Material rodante';
-    this.capacity=look.detailed?9:6;
+    this.capacity=look.detailed?20:look.software?9:12;
     this.gestionaPuertas=true;
     this.lastProbe=new T.Vector3(1e6,1e6,1e6);
   }
@@ -215,7 +202,7 @@ export class Fleet {
   seek(minute){
     this.minute=minute;
     for(const item of this.items){
-      if(item.parked)continue;
+      item.stay=dwellTime(item.row,item.track);
       item.minutes=minutesTo(item.row,minute);
       item.offset=approach(item.row,minute,item.stay,item.track);
       item.z=item.berth+item.offset;
@@ -292,7 +279,7 @@ export class Fleet {
       const platform=this.layout.platforms.find(p=>p.level===item.track.level&&p.tracks.includes(item.track.n));
       item.side=platform?(platform.x>item.track.x?'derecho':'izquierdo'):null;
       group.userData.pantografo?.(item.panto??(wantsPower(item)?1:0));
-      if(item.parked)group.userData.luces?.({cabeza:0,cola:.35,interior:.23,cabina:0});
+      item.sueno=undefined;
       this.group.add(group);freeTrain(item.group,this.look);
       item.group=group;
       this.look.invalidate();
@@ -354,8 +341,10 @@ export class Fleet {
         item.panto=power>item.panto?Math.min(1,item.panto+seconds/6):Math.max(0,item.panto-seconds/2.2);
         data.pantografo?.(item.panto);active=true;
       }
-      const halted=Math.abs(item.offset)<.02&&!item.parked,left=item.minutes*60,since=item.stay*60-left;
+      const halted=Math.abs(item.offset)<.02,{since,left}=ventana(item);
       item.doors=halted?doorway(since,left):0;
+      const sueno=halted&&dormido(item);
+      if(sueno!==!!item.sueno&&data.luces){data.luces(sueno?{cabeza:0,cola:.35,interior:.2,cabina:0}:{cabeza:1,cola:1,interior:1,cabina:0});item.sueno=sueno}
       if(!data.addon&&!data.ligero)continue;
       const occupancy=occupancyFor(item);
       if(data.addon&&occupancy!==item.passengerLoad){
@@ -365,16 +354,15 @@ export class Fleet {
       item.previousZ=p.z;
       const distancia=Math.abs(travel)<34?travel:0;
       const velocidad=Math.max(-74,Math.min(74,distancia/Math.max(.001,seconds)));
-      const stopped=Math.abs(dz)<.03&&Math.abs(item.offset)<.02&&!item.parked&&item.side;
-      const secondsLeft=item.minutes*60,elapsed=item.stay*60-secondsLeft;
-      const f=stopped?doorway(elapsed,secondsLeft):0;
+      const stopped=Math.abs(dz)<.03&&Math.abs(item.offset)<.02&&item.side;
+      const f=stopped?item.doors:0;
       if(f!==item.aperture&&item.side){data.puertas?.(item.side,f);item.aperture=f}
       if(item.group.visible){
         const largo=data.length||item.stock.length,trazado=distancia||item.formado!==item.group?trazadoDe(item,largo):undefined;
         item.formado=item.group;
         if(data.grounding)data.grounding.visible=!item.doblado;
         data.tick?.(animate?seconds:0,{velocidad,distancia,fecha:this.date,minuto:this.minute,trazado,
-          camara:camera,lluvia:this.precipitation&&!item.parked});
+          camara:camera,lluvia:this.precipitation});
       }
     }
     return active;
@@ -383,10 +371,10 @@ export class Fleet {
   sounds(running=true){
     const e=1/240;
     return this.items.filter(i=>i.inScene).map(i=>{
-      const at=m=>i.parked?0:Math.abs(approach(i.row,m,i.stay,i.track)),m=this.minute;
+      const at=m=>Math.abs(approach(i.row,m,i.stay,i.track)),m=this.minute;
       const v0=Math.abs(at(m)-at(m-e))/(e*60),v1=Math.abs(at(m+e)-at(m))/(e*60),v=running?(v0+v1)/2:0;
       return {clave:i.key,modelo:i.stock.v.model,x:i.group.position.x,y:i.group.position.y,z:i.group.position.z,largo:i.stock.length,
-        v:v*3.6,s:Math.abs(at(m)),a:running?(v1-v0)/(e*60):0,puertas:i.doors||0,conPuertas:!i.parked,panto:i.panto??1,falta:i.parked?1e6:i.minutes*60,llega:i.parked?-1e6:(i.minutes-i.stay)*60,
+        v:v*3.6,s:Math.abs(at(m)),a:running?(v1-v0)/(e*60):0,puertas:i.doors||0,conPuertas:true,panto:i.panto??1,falta:i.minutes*60,llega:(i.minutes-i.stay)*60,
         electrico:i.track.electrified!==false,kv:i.stock.v.gauge===1435?25:3};
     });
   }

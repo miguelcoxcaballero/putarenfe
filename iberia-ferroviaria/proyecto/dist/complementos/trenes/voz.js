@@ -198,7 +198,7 @@ export class CoroTrenes{
       if(x.puerta<=0&&t.puertas>0)voz.puertas(true,ritmo);else if(x.puerta>=1&&t.puertas<1)voz.puertas(false,ritmo);
       if(t.panto>x.panto&&!x.subiendo){voz.pantografo(true,ritmo);x.subiendo=true}else if(t.panto<x.panto&&!x.bajando){voz.pantografo(false,ritmo);x.bajando=true}
       if(t.panto===x.panto)x.subiendo=x.bajando=false;
-      if(x.falta>14&&t.falta<=14&&t.falta>9&&t.conPuertas)voz.aviso((t.falta-9.5)/ritmo);
+      if(x.falta>11.5&&t.falta<=11.5&&t.falta>9&&t.conPuertas)voz.aviso((t.falta-9.5)/ritmo);
       if(x.falta>1.2&&t.falta<=1.2&&t.falta>-3)voz.soltarFreno();
       Object.assign(x,{puerta:t.puertas,panto:t.panto,falta:t.falta});
     }

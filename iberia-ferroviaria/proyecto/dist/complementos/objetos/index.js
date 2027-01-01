@@ -314,7 +314,7 @@ function puertasDeTren(trenes,dt,layout){
   let vivo=false;
   for(const i of l){
     const g=i.group||i,p=g.userData?.puertas;if(!p||!i.track)continue;
-    const parado=!i.parked&&Math.abs(i.z-g.position.z)<.03&&Math.abs(i.offset||0)<.01;
+    const parado=Math.abs(i.z-g.position.z)<.03&&Math.abs(i.offset||0)<.01;
     const e=g.userData.apertura??=0,meta=parado?1:0;
     if(e===meta)continue;
     const n=meta>e?Math.min(1,e+dt/2.4):Math.max(0,e-dt/2.4);g.userData.apertura=n;
