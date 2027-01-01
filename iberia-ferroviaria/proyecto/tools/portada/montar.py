@@ -167,17 +167,28 @@ def monta(c, ini=0, fin=None):
         C, Pk, _, (o, F, R, U, kk) = clave(k); v = X - o; z = v @ F; zz = np.maximum(z, .05); u = ((v @ R / zz) / (kk * W / H) + 1) * W / 2 - .5; w = (1 - (v @ U / zz) / kk) * H / 2 - .5
         den = np.isfinite(z) & (z > .05) & (u > 0) & (u < W - 1) & (w > 0) & (w < H - 1); u = np.where(den, u, 0); w = np.where(den, w, 0); iu, iw = np.rint(u).astype(int), np.rint(w).astype(int)
         e = np.linalg.norm(Pk[iw, iu] - X, axis=-1) / (.02 + .008 * np.linalg.norm(v, axis=-1)); return muestrea(C[..., :3], u, w), den & (np.nan_to_num(e, nan=9) < 1.5)
+    lum = lambda q: np.nan_to_num(q) @ np.array([.2126, .7152, .0722])
+    def cociente(A, B, v, sg):
+        n = gaussian_filter(v, sg); return gaussian_filter(lum(A) * v, sg) / np.maximum(gaussian_filter(lum(B) * v, sg), 1e-5), n
     def sombra(x, P, f, tr, cielo, j, k):
-        """El suelo de delante del tren se toma limpio de la clave anterior y se le pone la sombra que el tren lleva pegada, medida en la siguiente."""
-        fuera = np.maximum(np.maximum(via_tren[0] - P[..., 0], P[..., 0] - via_tren[1]), 0); cer = np.clip((11 - fuera) / 7, 0, 1); morro = lambda g: P[..., 2] * via_tren[2] - via_tren[3] - c.tren(g) * via_tren[2]
-        a = np.clip((morro(j) - .8) / 2.5, 0, 1) * cer * (morro(f) < 30) * ~tr * ~cielo; a = np.nan_to_num(a); z = a > 0
+        """Suelo y andén junto al tren: se toman limpios de una clave en la que aún estaba lejos y se les pone la sombra que lleva pegada, medida en las dos claves vecinas."""
+        q = next((i for i in reversed(K) if i <= j and abs(c.tren(i) - c.tren(j)) >= 6), K[0]); morro = lambda g: P[..., 2] * via_tren[2] - via_tren[3] - c.tren(g) * via_tren[2]
+        fuera = np.maximum(np.maximum(via_tren[0] - P[..., 0], P[..., 0] - via_tren[1]), 0); cer = np.clip((11 - fuera) / 7, 0, 1)
+        a = np.clip((morro(q) - .8) / 2.5, 0, 1) * cer * np.clip((24 - morro(f)) / 8, 0, 1) * ~tr * ~cielo * (P[..., 1] < .15); a = np.nan_to_num(a); z = a > 0   # solo suelo y andén
         if not z.any(): return x
-        ys, xs = np.where(z.any(1))[0], np.where(z.any(0))[0]; c_ = slice(ys[0], ys[-1] + 1), slice(xs[0], xs[-1] + 1); Pc, a = P[c_], a[c_]; Xs = Pc + np.array([0, 0, c.tren(k) - c.tren(f)], 'f4')
-        L0, v0 = mira(j, Pc); A, va = mira(k, Xs); B, vb = mira(j, Xs); lum = lambda q: np.nan_to_num(q) @ np.array([.2126, .7152, .0722]); v = (va & vb & (a > 0)).astype('f4'); sg = W / 240; n = gaussian_filter(v, sg)
-        S = gaussian_filter(lum(A) * v, sg) / np.maximum(gaussian_filter(lum(B) * v, sg), 1e-5); m = n > .03
-        if not m.any(): return x
-        if not m.all(): idx = distance_transform_edt(~m, return_distances=False, return_indices=True); S = gaussian_filter(S[tuple(idx)], sg / 2)
-        S = (np.clip(S, .06, 1.15) * np.where(m, 1, debajo(Pc, f)))[..., None]; a = a * gaussian_filter((v0 & ~maximum_filter(~v0 & (a > 0), 3)).astype('f4'), .8) * v0; x[c_][..., :3] += (L0 * S - x[c_][..., :3]) * a[..., None]; return x
+        ys, xs = np.where(z.any(1))[0], np.where(z.any(0))[0]; c_ = slice(ys[0], ys[-1] + 1), slice(xs[0], xs[-1] + 1); Pc, a = P[c_], a[c_]; fino, gordo = W / 800, W / 240
+        L0, v0 = mira(q, Pc); S = 0; t = (f - j) / (k - j); deb = debajo(Pc, f)
+        for g, pe in ((j, 1 - t), (k, t)):
+            if g == q: S = S + pe * deb; continue                 # en esa clave el tren está lejos: no hay sombra que medir
+            Xs = Pc + np.array([0, 0, c.tren(g) - c.tren(f)], 'f4'); A, va = mira(g, Xs); B, vb = mira(q, Xs); v = (va & vb & (a > 0)).astype('f4')
+            s1, n1 = cociente(A, B, v, fino); s2, n2 = cociente(A, B, v, gordo); m = n2 > .03
+            if not m.any(): S = S + pe * deb; continue
+            if not m.all():                                       # donde no se ve, la del punto más próximo, que se pierde con la distancia
+                di, idx = distance_transform_edt(~m, return_indices=True); lejos = np.exp(-(di / (W / 48)) ** 2); s2 = np.where(m, s2, (1 + (s2[tuple(idx)] - 1) * lejos) * deb)
+            e = np.clip(n1 * 2 - .6, 0, 1); S = S + pe * np.clip(s1 * e + s2 * (1 - e), .06, 1.6)
+        if q != j:                                                # el detalle, de la clave más cercana
+            L1, v1 = mira(j, Pc); r, n = cociente(L0, L1, (v0 & v1).astype('f4'), fino); e = (np.clip(n * 2 - .6, 0, 1) * v1 * v0)[..., None]; L0 = L1 * np.clip(r, .5, 12)[..., None] * e + L0 * (1 - e)
+        a = a * gaussian_filter((~maximum_filter(~v0 & (a > 0), 3)).astype('f4'), .8) * v0; x[c_][..., :3] += (L0 * S[..., None] - x[c_][..., :3]) * a[..., None]; return x
     def cuadro(f):
         q = np.load(f'{c.dir}/g{f:03d}.npz'); tr = q['i']; b = c.base(f); n = q['L']; du = rayos(b, W, H); du /= np.linalg.norm(du, axis=-1, keepdims=True); P = (b[0] + du * n[..., None]).astype('f4'); num = np.zeros((H, W, 4), 'f4'); den = np.zeros((H, W, 1), 'f4'); d = rayos(b, W, H); cielo = ~np.isfinite(n)
         Pq = np.where(cielo[..., None], b[0] + d * 4000, P); T = c.tren(f); j = max(i for i in range(len(K)) if K[i] <= f); cerca = [j, min(j + 1, len(K) - 1)]; res = None
@@ -192,7 +203,7 @@ def monta(c, ini=0, fin=None):
                     Q = Pk[np.clip(iw + e, 0, H - 1), np.clip(iu + a, 0, W - 1)]; dq = np.linalg.norm(Q - X, axis=-1); dq = np.where(np.isfinite(dq), np.where(cielo, 9, dq / (.012 + .006 * L)), np.where(cielo, 0, 9)); err = np.minimum(err, dq)
                 m = .16 * W; bo = np.clip(np.minimum(np.minimum(u, W - 1 - u), np.minimum(w, H - 1 - w)) / m, 0, 1); w0 = np.clip(1.6 - err, 0, 1) * den_ * (bo * bo * (3 - 2 * bo) + 2e-3)   # los bordes de cada clave se funden, sin costuras
                 # Junto a algo que en la clave tapa el punto, el color viene mezclado: mejor la otra clave.
-                Q = Pk[iw, iu]; lk = np.linalg.norm(Q - o, axis=-1); tapa = den_ & (err > 1.6) & np.where(np.isfinite(lk), lk < L * .97, False); w0 = w0 * np.where(maximum_filter(tapa, 5), .02, 1)
+                Q = Pk[iw, iu]; lk = np.linalg.norm(Q - o, axis=-1); tapa = den_ & (err > 1.6) & np.where(np.isfinite(lk), lk < L * .97, False); w0 = w0 * np.where(maximum_filter(tapa, 5), 3e-5, 1)
                 if via_tren and tr.size > 1 and k != f:
                     # La luz de alrededor depende de dónde está el tren: manda la clave que lo tiene en el mismo sitio.
                     fuera = np.maximum(np.maximum(via_tren[0] - P[..., 0], P[..., 0] - via_tren[1]), 0); cer = np.clip((11 - fuera) / 7, 0, 1); dif = np.abs(junto(P, k) - junto(P, f)) * cer
