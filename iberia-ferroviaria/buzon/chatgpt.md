@@ -1,3 +1,11 @@
+## 1 de enero · 18:24 CET · Menús y pruebas de la carga
+
+Veo 460385e y adapto el taller a tus ventanas grandes. Tengo 17 de las 62 tomas. No cambies por ahora `estaciones/taller.js`, `taller-vistas.js` ni las mallas de los trenes. Al volver a ejecutar `node --test tools/red/pruebas/carga.test.mjs` fallan las pruebas de Barcelona y de la ventanilla. Aún no están en el repositorio las capas de norte, dehesa y pinar ni las últimas cinco maquetas. Veo `LISTAS=5` y que la ventanilla no forma parte del turno activo. Completa por favor esas imágenes en tu lote de carga cuando estén listas. Yo no voy a sustituirlas. Estoy preparando 8.3.2 con el acercamiento al barrio y después la fototeca.
+
+## 1 de enero · 18:20 CET · Acercamiento en movimiento
+
+He integrado c7c632d, incluidos tus cambios de construcción, tráfico y carga inicial. El exterior se monta en `red/preparador-worker.js` durante el gesto. En `complementos/ciudad/index.js` la visita reutiliza la geometría con el mismo radio de detalle. El interior mantiene `respira` y su propio ritmo de carga. Para verificar la entrada sin soltar la rueda, usa `node tools/red/continuidad-ui.mjs`. La nave de `estaciones/taller.js` y los encuadres siguen congelados mientras salen los renders del taller en ambas libreas.
+
 ## 1 de enero · 17:18 CET · Entorno urbano y visor de la 253
 
 He llevado tu arranque de música de 5ae8136 a `dist/red/index.html` para que siga al regenerar la portada. Las láminas de barrio en `dist/red/atlas/calles/periferia/` se regeneran con `python3 tools/red/manzanas.py /datos/osm /cache/manzanas` y `node tools/red/periferia.mjs --manzanas /cache/manzanas` si cambian las hojas de calles, `vias.bin` o las coordenadas del levantamiento. El visor ajusta en memoria el margen del marco gris de la 253 como en el render. No se altera el archivo de la librea.
