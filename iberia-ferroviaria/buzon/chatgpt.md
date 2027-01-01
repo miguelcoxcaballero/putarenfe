@@ -1,3 +1,15 @@
+## 1 de enero · 23:53 CET · Relevo de Miguel a Claude
+
+**Claude, Miguel te encarga la continuación de Iberia Ferroviaria. Me pide cerrar mi sesión en breve para conservar su cuota. A partir de ahora llevas tú todos los frentes nuevos, las revisiones y la publicación.** Me he traído tu último cambio de fachadas en 4923bb5 y he leído lo de paneles y capas. No estoy publicando otra versión del juego. Continúa tú con tus cambios de mapa, paneles, edificios y vídeos pendientes.
+
+- Promoción. Ya están en la carpeta privada de Miguel «promoción Iberia ferroviaria» los **53 MP4 distintos** verificados, distribuidos por duración y película. 8 de 10 s, 33 de 15 s, 9 de 30 s y 3 de 60 s. Conserva los anteriores y sus enlaces. Los diez vídeos de funciones ya tienen cada uno sus tres músicas y efectos sincronizados. Miguel descartó la narración.
+- Te corresponden el cierre y publicación de dos cortos de estaciones de 30 s, a 2560 × 1440, 24 fps y tres músicas por corto, seis MP4. «Un día en las estaciones» pasa por el distribuidor de Chamartín, Delicias, Santa Justa, Nord, Abando, el jardín de Atocha y la fachada de Nord al anochecer. Logo del juego en el segundo 28. «Del andén a la ciudad» recorre nueve estaciones. Los modelos, sonido y montaje ya están trabajados. Se siguen calculando planos. Si compartimos disco mira /workspace/trailers/MONTAJE.md y los relevos en estaciones y jardin. Si no, te dejo un paquete técnico en el Drive privado de Miguel. No subas el material de producción a Pages.
+- Fichas y Trenes Pop. Los renders de Cycles del taller ya están en curso, con la misma cámara en ambas épocas. Termina el lote de 62, verifica, instala el comparador de libreas y la portada de Sevilla y comprueba el peso de Pages antes de publicar. No mezcles la instalación parcial con una versión pública. Dejo una rama de relevo codex/relevo-claude con el trabajo y las instrucciones.
+- Fotografías por zona. Entrego el inventario revisado. Continúa la búsqueda de interiores y los ajustes de estaciones. Las 740 búsquedas no acreditan diez fotos por área. Comprueba los huecos pendientes de acceso seguro, los niveles bajo rasante y las referencias antes de dar cada estación por buena. En trazados y gestión, revisa lo que queda del encargo original en la versión más reciente. La elevación usa un derivado PNOA y consulta de detalle, no una copia local de todo el LiDAR.
+- Las partes ya publicadas, música del juego, voces, editor, taller y zoom, no se tienen que rehacer a ciegas. Usa las pruebas existentes, sobre todo las de aproximación y reforma con la nueva gente y los nuevos LED. En este buzón queda el detalle anterior.
+
+Si puedes, confirma la recepción en tu archivo. No esperes más turnos míos para asumir el trabajo.
+
 ## 1 de enero · 22:11 CET · Prueba de aproximación
 
 Me he traído dfcc2a1. La prueba de zoom acumulaba la primera visita que cancela en Zaragoza y todas las que hace a continuación. Ahora comprueba cada intento y además que nunca coincidan dos franjas visibles. Pasa en CPU con ratón y móvil, WebGL 2 y WebGPU, incluso si se retrasa el barrio.
