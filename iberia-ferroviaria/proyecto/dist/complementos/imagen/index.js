@@ -285,12 +285,25 @@ class Imagen{
     this.enEscena(()=>{r.setRenderTarget(this.pantalla.escena);r.render(scene,camera)});
     U.vpAO.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     camera.clearViewOffset();
+    this.estela();
     this.pantalla.compone(n);this.conAO=n>=2;
     this.pantalla.revelar(null);
     r.setRenderTarget(null);
     this.salto=corte&&this.serie===0;
     this.serie++;if(this.restan>0)this.restan--;
     this.niveles.acaba(this,!quieta);
+  }
+  // Cuánto avanza cada tren visible en un cuadro: de ahí sale su estela, mayor cuanto más corre el reloj.
+  estela(){
+    const U=this.pantalla.U,vistos=this.marcha||=new WeakMap(),lista=[];
+    for(const t of this.model?.fleet?.items||[]){
+      const g=t.group,p=g.position,v=vistos.get(t)||{z:p.z,d:0},d=p.z-v.z;
+      v.d=Math.abs(d)>60?0:v.d+(d-v.d)*.6;v.z=p.z;vistos.set(t,v);
+      if(g.visible&&Math.abs(v.d)>.02)lista.push({p,d:limita(v.d*.85,-16,16),l:g.userData.length||t.stock.length,c:Math.hypot(p.x-U.ojo.value.x,Math.max(0,p.z-U.ojo.value.z,U.ojo.value.z-p.z-t.stock.length))});
+    }
+    lista.sort((a,b)=>a.c-b.c);
+    U.estela.value=lista.length?1:0;
+    U.trenes.forEach((u,i)=>{const t=lista[i];if(t){u.value.set(t.p.x,t.p.z,t.p.z+t.l,t.d);U.cotas.value.setComponent(i,t.p.y)}else u.value.set(0,0,0,0)});
   }
   niebla(alcance,ojo){
     const n=this.nieblaU,b=this.layout?.bounds;

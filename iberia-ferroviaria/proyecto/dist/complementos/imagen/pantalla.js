@@ -30,6 +30,8 @@ export class Pantalla{
       clave:uniform(.17),resplandor:uniform(.05),
       vineta:uniform(.1),nitidez:uniform(.28),niebla:uniform(.0011),blanco:uniform(new T.Vector3(1,1,1)),lejos:uniform(80)
     };
+    // Trenes en marcha que se ven: eje de la vía, principio, final y lo que avanzan en un cuadro.
+    u.trenes=Array.from({length:4},()=>uniform(new T.Vector4()));u.cotas=uniform(new T.Vector4());u.estela=uniform(0);
     this.U=u;
     // Ruido entrelazado de Jiménez, desplazado en cada cuadro.
     this.fase=()=>TSL.fract(TSL.fract(TSL.screenCoordinate.xy.add(u.cuadro.mul(5.588238)).dot(vec2(.06711056,.00583715))).mul(52.9829189));
@@ -246,17 +248,52 @@ export class Pantalla{
       return vec4(s.mul(peso).add(Y.sample(q).level(0).rgb),1);
     })()};
 
+    // ---- Estela de los trenes: cada punto se promedia a lo largo de lo que recorre el tren
+    // en un cuadro. Lo quieto (andén, gente, pilares) no se mueve ni se mancha.
+    const punto=X=>{const c=u.vpActual.mul(vec4(X,1)).toConst();return c.xy.div(c.w.max(.05)).mul(vec2(.5,-.5)).add(.5)};
+    const estela=Fn(([q])=>{
+      const c=Tl.sample(q).level(0).rgb.toVar();
+      If(u.estela.greaterThan(.5),()=>{
+        const W=u.mundo.mul(vec4(vista(q,z(q).min(.9999995)),1)).xyz.toConst(),v=W.sub(u.ojo).toConst(),L=v.length().toConst(),D=v.div(L).toConst();
+        const cerca=float(1e6).toVar(),paso=float(0).toVar(),donde=vec3(0).toVar();
+        const iD=vec3(1).div(D.add(vec3(1e-5))).toConst();
+        for(let i=0;i<4;i++){
+          const t=u.trenes[i],y=u.cotas.element(i),m=t.w.abs().mul(.5);
+          const a=vec3(t.x.sub(1.62),y.sub(.35),t.y.sub(m)).sub(u.ojo).mul(iD).toConst(),b=vec3(t.x.add(1.62),y.add(4.5),t.z.add(m)).sub(u.ojo).mul(iD).toConst();
+          const lo=TSL.min(a,b).toConst(),hi=TSL.max(a,b).toConst();
+          const e=TSL.max(TSL.max(lo.x,lo.y),TSL.max(lo.z,0)).toConst(),s=TSL.min(hi.x,TSL.min(hi.y,hi.z)).toConst();
+          // Desde dentro del propio tren no hay estela.
+          If(t.w.abs().greaterThan(.02).and(e.greaterThan(.01)).and(e.lessThan(s)).and(e.lessThan(L.add(.15))).and(e.lessThan(cerca)),()=>{
+            cerca.assign(e);paso.assign(t.w);donde.assign(u.ojo.add(D.mul(TSL.min(L,s))));
+          });
+        }
+        If(paso.abs().greaterThan(.02),()=>{
+          const h=vec3(0,0,paso.mul(.5)).toConst(),vel=punto(donde.add(h)).sub(punto(donde.sub(h))).toVar();
+          vel.mulAssign(float(.24).div(vel.length().max(.24)));
+          const r=TSL.fract(TSL.fract(TSL.screenCoordinate.xy.dot(vec2(.06711056,.00583715))).mul(52.9829189)).toConst();
+          const s=c.mul(.5).toVar(),k=float(.5).toVar(),N=14;
+          for(let i=0;i<N;i++){
+            const o=q.add(vel.mul(r.add(i).div(N).sub(.5))).toConst(),d=vista(o,z(o)).length();
+            const w=TSL.step(cerca.sub(.3),d).mul(TSL.step(0,o.x)).mul(TSL.step(o.x,1)).mul(TSL.step(0,o.y)).mul(TSL.step(o.y,1)).toConst();
+            s.addAssign(Tl.sample(o).level(0).rgb.mul(w));k.addAssign(w);
+          }
+          c.assign(s.div(k));
+        });
+      });
+      return c;
+    });
+
     // ---- Revelado: exposición, curva suave, gradación, viñeta y salida sRGB.
     const B=texture(this.sube[0].texture);
     const revela=Fn(()=>{
       const q=uv().toConst(),px=u.tam.reciprocal().toConst(),ex=this.exposicion.sample(vec2(.5)).level(0).r.toConst();
-      const c=Tl.sample(q).level(0).rgb.toVar();
+      const c=estela(q).toVar();
       // Nitidez adaptada al contraste local, para compensar la acumulación.
       const n=[[0,-1],[-1,0],[1,0],[0,1]].map(([x,y])=>Tl.sample(q.add(px.mul(vec2(x,y)))).level(0).rgb.toConst());
       const ap=v=>v.mul(ex).div(v.mul(ex).add(1));
       const mn=TSL.min(TSL.min(n[0],n[1]),TSL.min(TSL.min(n[2],n[3]),c)).toConst(),mxx=TSL.max(TSL.max(n[0],n[1]),TSL.max(TSL.max(n[2],n[3]),c)).toConst();
-      const w=TSL.sqrt(TSL.min(ap(mn),ap(mxx).oneMinus()).div(ap(mxx).max(.001)).clamp(0,1)).mul(u.nitidez).mul(-.25).toConst();
-      c.assign(n[0].add(n[1]).add(n[2]).add(n[3]).mul(w).add(c).div(w.mul(4).add(1)).clamp(mn.mul(.8),mxx.mul(1.2)));
+      const w=TSL.sqrt(TSL.min(ap(mn),ap(mxx).oneMinus()).div(ap(mxx).max(.001)).clamp(0,1)).mul(u.nitidez).mul(u.estela.mul(-.8).add(1)).mul(-.25).toConst();
+      c.assign(n[0].add(n[1]).add(n[2]).add(n[3]).mul(w).add(c).div(w.mul(4).add(1)).clamp(TSL.mix(mn.mul(.8),vec3(0),u.estela),TSL.mix(mxx.mul(1.2),vec3(400),u.estela)));
       c.mulAssign(u.blanco.mul(ex));
       c.addAssign(B.sample(q).level(0).rgb.mul(u.resplandor));
       const e=q.sub(.5).mul(vec2(u.tam.x.div(u.tam.y).min(1.8),1)).toConst();

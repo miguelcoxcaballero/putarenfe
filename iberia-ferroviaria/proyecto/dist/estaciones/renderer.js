@@ -412,7 +412,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       const gesture=now<gestureUntil||!!rig.animation||!!nav.guide||rig.moving||software&&moveVersion!==paintedMove;
       paintedMove=moveVersion;
       // La vida de la estación va al ritmo del reloj de visita; la cámara, no.
-      const life=studio?dt:dt*pace;
+      // A partir de ocho veces, la gente ya no corre más: solo los trenes y el reloj.
+      const life=studio?dt:dt*Math.min(pace,8);
       if(animate)activeSeconds+=life;
       let moving=false;
       if(model.fleet){
@@ -538,7 +539,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(Math.floor(settings.minute)!==Math.floor(minute)){
       update({minute},traffic);
     }else{
-      const stage=settings.visiting&&!settings.replayKey&&Math.floor(settings.minute*12)!==Math.floor(minute*12);
+      const stage=settings.visiting&&!settings.replayKey&&Math.floor(settings.minute*(pace>5?4:12))!==Math.floor(minute*(pace>5?4:12));
       settings.minute=minute;
       if(stage){
         model.fleet.update(traffic,settings);

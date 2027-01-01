@@ -40,8 +40,8 @@ export const runIn=(row,track=row.track)=>{
   const local=row.type==='cer'||row.local;return local?track?.through?28:31:track?.through?43:48;
 };
 
-// Dentro de una estación el tiempo va de real a cinco veces más rápido, nunca más.
-const rates=[1,2,3,5];
+// Dentro de una estación el tiempo va de real a treinta veces más rápido, nunca más.
+const rates=[1,2,3,5,15,30];
 export class Replay {
   constructor(rows,settings,notify){
     this.departures=upcoming(rows,settings.minute,96).filter(r=>r.track);

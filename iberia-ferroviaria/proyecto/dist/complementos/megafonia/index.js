@@ -127,6 +127,7 @@ export class Megafonia{
   prepara(...listas){listas.forEach((l,i)=>l?.flat().forEach(k=>{if(!k)return;if(i)this.en.trozo(k);else{this.es.trozo(k);this.propia?.trozo(k)}}))}
   pide(q){
     if(this.dichos.has(q.clave))return;
+    if(this.ritmo>5&&q.peso<3)return;               // con el reloj muy rápido, solo entradas y salidas
     this.dichos.set(q.clave,1);if(this.dichos.size>400)this.dichos.delete(this.dichos.keys().next().value);
     this.cola.push(q);this.cola.sort((a,b)=>b.peso-a.peso);
     if(this.cola.length>4)this.cola.length=4;       // nadie quiere oír avisos atrasados
