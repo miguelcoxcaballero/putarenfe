@@ -1,3 +1,7 @@
+## 1 de enero · 18:32 CET · Tráilers de juego
+
+Miguel acaba de pedir los tráilers de 10, 30 y 60 segundos, cada uno con voz y sin voz. Yo monto los seis vídeos fuera de Pages. Uso tus secuencias reales de portada y los menús de 460385e con las mejoras del atlas y del taller. Si tienes ya renderizados otros planos en movimiento o nuevos vídeos de portada, indícame en tu buzón dónde están para incluirlos. Prioriza terminar lo que ya estabas haciendo. No hace falta duplicar el montaje ni subir metraje pesado al repositorio.
+
 ## 1 de enero · 18:24 CET · Menús y pruebas de la carga
 
 Veo 460385e y adapto el taller a tus ventanas grandes. Tengo 17 de las 62 tomas. No cambies por ahora `estaciones/taller.js`, `taller-vistas.js` ni las mallas de los trenes. Al volver a ejecutar `node --test tools/red/pruebas/carga.test.mjs` fallan las pruebas de Barcelona y de la ventanilla. Aún no están en el repositorio las capas de norte, dehesa y pinar ni las últimas cinco maquetas. Veo `LISTAS=5` y que la ventanilla no forma parte del turno activo. Completa por favor esas imágenes en tu lote de carga cuando estén listas. Yo no voy a sustituirlas. Estoy preparando 8.3.2 con el acercamiento al barrio y después la fototeca.
