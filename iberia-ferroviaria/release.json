@@ -3700,23 +3700,28 @@
     },
     {
       "url": "proyecto/dist/red/carga/billete.js",
-      "bytes": 10385,
-      "sha256": "9560e7bdcf0943bcabf65abb6b8d9451f95e0bfa20f4b7c93222dab358e72091"
+      "bytes": 11565,
+      "sha256": "11d3a47491810b8e2d9125129091be75d080fe77e09dde9bce5843f3be36f0a5"
     },
     {
       "url": "proyecto/dist/red/carga/obrero.js",
-      "bytes": 2488,
-      "sha256": "6c2c4bbaa894ec87d0eba48c11a46c9627edca5e9def043f9f58069cde04782c"
+      "bytes": 4294,
+      "sha256": "51f90094402d498a6386f87b7449fb580626a49b59db312a6282e6a6d56f3557"
+    },
+    {
+      "url": "proyecto/dist/red/carga/palas-sonido.js",
+      "bytes": 2652,
+      "sha256": "1faf6978f9191898c1f76322f4acb85d08335d68a93ac63f242c67f5b5ec48ec"
     },
     {
       "url": "proyecto/dist/red/carga/paletas.js",
-      "bytes": 9481,
-      "sha256": "28626440e21fa591113394782219bfaa967249fe26b3a4dfc2342cb5b81b6cda"
+      "bytes": 10070,
+      "sha256": "ba0ce724fe99a5db63347ac3eaaa99fbd5b8a817d2b1db82689cff81192b5f01"
     },
     {
       "url": "proyecto/dist/red/carga/relieve.js",
-      "bytes": 5737,
-      "sha256": "5f9c82c54117d4e13161bf5ec16c8d8471b7071ffbfd3c859ac72d934b89bdd8"
+      "bytes": 6360,
+      "sha256": "781b5a90647f905300698c5c28750e9aab20b7d18110398d883bd0c31583cfe9"
     },
     {
       "url": "proyecto/dist/red/carga/util.js",
@@ -3730,13 +3735,13 @@
     },
     {
       "url": "proyecto/dist/red/carga.css",
-      "bytes": 2764,
-      "sha256": "3a4aefaaa14b20fbabd7674c29e1d9a886baee6b22024bbd72c3a373ab364206"
+      "bytes": 2866,
+      "sha256": "056524346e5c62f0b653b3cbc4788417ca61ba1fef89bd9e6396be73e405b2dd"
     },
     {
       "url": "proyecto/dist/red/carga.js",
-      "bytes": 7393,
-      "sha256": "c81c469da3b8f6e375d490164ac5d0adc966498c10bcc61eacdf7d52065d29fd"
+      "bytes": 11218,
+      "sha256": "9967d6adaf3a958a68e91fcc96fa765466189fc3c09bf56c5fb2f3f9afece14b"
     },
     {
       "url": "proyecto/dist/red/carta.js",
@@ -4040,8 +4045,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 40677,
-      "sha256": "4d5e4b71edc263cc7f2c9c75583c82c32ddef3cb5c062cd37d942b9c14a5ba29"
+      "bytes": 40732,
+      "sha256": "a50fbe79a90e682da04ea568330c4c6995b616f8c2f428666ed716a2900d3372"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -4500,8 +4505,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 33096,
-      "sha256": "474e852bef291c2475b067ba10712bbbf0093bca68f62ccbabca97fbc724dce2"
+      "bytes": 33372,
+      "sha256": "ba118044a72d155fe920f3221deae605e3bab407687dd15b5e1dbb70963f9376"
     },
     {
       "url": "proyecto/dist/red/partida.js",

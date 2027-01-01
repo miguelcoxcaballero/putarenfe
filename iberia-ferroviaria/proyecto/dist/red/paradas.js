@@ -342,7 +342,7 @@ export async function visit(g,id,mode='home',train=null){
   const mount=document.createElement('div'),controller=new AbortController();
   const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
   const arrival=!train&&mode!=='plan';
-  const faja=train?null:abreFaja({nombre:plan.name});
+  const faja=train?null:abreFaja({nombre:plan.name,id:code,lat:n?.lat,lon:n?.lon,iso:g.s.date,volumen:g.pref.sound?(g.pref.effects??.55):0});
   let entrada,show;
   const close=(back={})=>{
     if(view!==g.viewer)return;
@@ -401,6 +401,7 @@ export async function visit(g,id,mode='home',train=null){
     else{
       const getBoard=(iso,m)=>visitBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
       const data=getBoard(day,minute);
+      faja?.datos({salen:(data.departures||[]).filter(r=>r.dep>=minute&&!r.last).slice(0,12).map(r=>({dep:r.dep,fin:r.fin,destination:r.destination,product:r.product,number:r.number,platform:r.platform??r.track?.n}))});
       entrada?.traffic({date:day,minute,...weather,...data});
       mount.addEventListener('click',e=>{
         const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
@@ -436,7 +437,7 @@ export async function visit(g,id,mode='home',train=null){
           if(view!==g.viewer)return faja.corta();
           const v=api?.vestida??1;
           if(v>=1||performance.now()>tope)return faja.fin();
-          faja.avanza(.68+v*.3,'Poniendo los acabados');setTimeout(mira,160);
+          faja.viste(v);setTimeout(mira,160);
         };
         mira();
       }

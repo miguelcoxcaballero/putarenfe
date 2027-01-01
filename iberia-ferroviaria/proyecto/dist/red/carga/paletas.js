@@ -1,14 +1,14 @@
 // El panel de paletas de una estación, colgado del techo. Cada tarea que se completa gira sus
 // palas y trae una salida más; al final todas se vuelven el mural del juego y se atraviesa.
 import {cl,sm,mx,az,cubre,imagen,letra,lienzo,rgb,mc,hx} from './util.js';
-import {VIAJES} from './billete.js';
+import {VIAJES,viaje} from './billete.js';
 const ABC=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',Cr='#f6edda',Am='#ffc23d',Ve='#79e0a4',Na='#ff8552';
 const CIUDAD={'VALENC.JSO':'VALENCIA','MADRID P.A.':'MADRID ATOCHA','MADRID CHAM':'MADRID CHAMARTIN','SEVILLA SJ':'SEVILLA','BARNA SANTS':'BARCELONA','MALAGA M.Z':'MALAGA','BILBAO AB.':'BILBAO','ZARAGOZA D.':'ZARAGOZA','MURCIA C.':'MURCIA','S.SEBASTIAN':'SAN SEBASTIAN','VALENC.NOR':'VALENCIA NORD','CORDOBA C.':'CORDOBA','BARNA FRANÇA':'BARCELONA','CUENCA F.Z.':'CUENCA','VIGO URZAIZ':'VIGO','ALICANTE T.':'ALICANTE'};
 const PIX=['#.####.#####.####.#.#####','#.#..#.#.....#..#.#.#...#','#.###..####..###..#.#####','#.#..#.#.....#.#..#.#...#','#.####.#####.#..#.#.#...#'];
 const SALAS=['sorolla-vestibulo','sants','delicias','abando'];
-export async function crea({base,letras,vuelta}){
+export async function crea({base,letras,vuelta,faja}){
   const [fondo]=await Promise.all([imagen(base+'../portada/'+SALAS[Math.floor(vuelta/4)%SALAS.length]+'.webp'),letra('Barlow Condensed',letras+'barlow-condensed-latin-600-normal.woff2','400 700')]);
-  const salen=Array.from({length:8},(_,i)=>VIAJES[(vuelta*3+i*5)%VIAJES.length]).sort((a,b)=>a[2]<b[2]?-1:1);
+  let salen=Array.from({length:8},(_,i)=>VIAJES[(vuelta*3+i*5)%VIAJES.length]).sort((a,b)=>a[2]<b[2]?-1:1);
   let C=null,bor=null;const cache=new Map();
   // Media paleta: plástico mate con canto, sombra de la bisagra y algo de desgaste.
   function celda(ch,col,w,h,mitad,v){
@@ -25,8 +25,10 @@ export async function crea({base,letras,vuelta}){
     cache.set(k,q);return q;
   }
   function monta(W,H){
-    const alto=H>W,N=alto?19:34,bw=alto?W*.94:Math.min(W*.84,H*1.36),w=bw/N,h=w*1.52,R=Math.max(9,Math.min(alto?16:12,Math.floor((alto?H*.62:H*.72)/h)));
-    cache.clear();C={W,H,alto,N,R,w,h,bw,bh:h*R,x:(W-bw)/2,y:alto?H*.13:H*.085,l:Array.from({length:R*N},()=>({a:' |'+Cr,b:' |'+Cr,f:1,cola:[],e:0,z:1})),hecho:-1,x0:null,bf:lienzo(bw*1.3,h*R*1.3),cab:0,mural:0};
+    let alto=H>W,N=alto?19:34,bw=alto?W*.94:Math.min(W*.84,H*1.36),w=bw/N,h=w*1.52,R=Math.max(9,Math.min(alto?16:12,Math.floor((alto?H*.62:H*.72)/h)));
+    // En la franja el panel es bajo y va de lado a lado.
+    if(faja){R=7;h=H*.62/R;w=h/1.52;N=Math.max(17,Math.min(64,Math.floor(W*.95/w)));if(N===17){w=W*.95/17;h=w*1.52;R=Math.max(7,Math.floor(H*.62/h))}bw=w*N;alto=N<32}
+    cache.clear();C={W,H,alto,N,R,w,h,bw,bh:h*R,x:(W-bw)/2,y:faja?H*.15:alto?H*.13:H*.085,l:Array.from({length:R*N},()=>({a:' |'+Cr,b:' |'+Cr,f:1,cola:[],e:0,z:1})),hecho:-1,x0:null,bf:lienzo(bw*1.3,h*R*1.3),cab:0,mural:0};
     // fondo desenfocado: reducir mucho y volver a ampliar en dos pasos
     const k=cubre(W,H,fondo.width,fondo.height,1.12),a=lienzo(W/26,H/26);a.getContext('2d').drawImage(fondo,k.x/26,k.y/26,k.w/26,k.h/26);const b=lienzo(W/7,H/7),g=b.getContext('2d');g.imageSmoothingQuality='high';g.filter='blur(3px)';g.drawImage(a,-4,-4,b.width+8,b.height+8);bor=b;
   }
@@ -42,19 +44,23 @@ export async function crea({base,letras,vuelta}){
   return {nombre:'paletas',cierra(){fondo.close()},
     dibuja(c,W,H,t,p,fin,datos,dt){
       if(!C||C.W!==W||C.H!==H)monta(W,H);
-      const {R,N,w,h,l,alto}=C,filas=R-5,m=alto?[0,6,0,17]:[1,7,22,31];
+      const {R,N,w,h,l,alto}=C,filas=R-5,m=alto?[0,6,0,N-2]:[1,7,22,N-3];
+      if(faja&&datos.salen?.length&&!C.mios){C.mios=1;salen=datos.salen.map(r=>viaje(datos.nombre,r));C.hecho=-1}
       if(!C.cab){C.cab=1;txt(0,m[0],'SALIDAS',Am,.02,4);if(alto)txt(0,N-3,'VIA',Am,.02,3);else{txt(0,m[2],'TREN',Am,.02,4);txt(0,m[3]-1,'VIA',Am,.02,4)}}
       const paso=Math.min(filas,Math.floor(p*(filas+.6)+.4));
-      if(paso!==C.hecho&&fin<=.15){
-        for(let i=Math.max(0,C.hecho);i<paso;i++){const v=salen[i%salen.length],f=1+i,via=String(1+Math.floor(az(i+vuelta,6)*14)).padStart(2,' '),pr=v[4]+' '+v[5].replace(/^0/,'');
+      if(paso!==C.hecho&&(faja||fin<=.15)){
+        for(let i=Math.max(0,C.hecho);i<paso;i++){const v=salen[i%salen.length],f=1+i,via=String(v[7]||1+Math.floor(az(i+vuelta,6)*14)).slice(0,2).padStart(2,' '),pr=v[4]+' '+v[5].replace(/^0/,'');
           txt(f,m[0],v[2].replace('.',':'),Cr,.02,3+i%2);txt(f,m[1],(CIUDAD[v[1]]||v[1]).padEnd(alto?10:14).slice(0,alto?10:14),Cr,.02,4);if(!alto)txt(f,m[2],v[4].slice(0,4)==='INTE'?'INTERCIT'.slice(0,8):v[4].padEnd(8),v[4]==='AVE'?Na:Cr,.02,3);txt(f,m[3],via,Am,.03,5)}
         C.hecho=paso}
-      if(fin<=.15){const x0=Math.round(mx(-LT+5,N-LT+2,p));if(x0!==C.x0){C.x0=x0;for(let x=0;x<N;x++){for(let r=0;r<3;r++)pon((R-4+r)*N+x,' ',tren(r,x-x0)||Cr,0,0);pon((R-1)*N+x,' ',x<Math.max(x0+LT-1,p>=1?N:0)?'!#f3b04a':'!#33263a',0,0)}}}
+      if(faja||fin<=.15){const x0=Math.round(mx(-LT+5,N-LT+2,p));if(x0!==C.x0){C.x0=x0;for(let x=0;x<N;x++){for(let r=0;r<3;r++)pon((R-4+r)*N+x,' ',tren(r,x-x0)||Cr,0,0);pon((R-1)*N+x,' ',x<Math.max(x0+LT-1,p>=1?N:0)?'!#f3b04a':'!#33263a',0,0)}}}
       else if(!C.mural){C.mural=1;const gran=N>=30;for(let f=0;f<R;f++)for(let x=0;x<N;x++){let k=mural(f,x),ch=' ';for(let r=0;r<3;r++)if(f===R-4+r)k=tren(r,x-C.x0)||k;if(gran){const q=x-((N-25)>>1),y=f-1;if(y>=0&&y<5&&PIX[y][q]==='#')k='!#fff6e6'}
         const s=gran?'FERROVIARIA':f===2?'IBERIA':'FERROVIARIA',e=gran?2:1,q0=(N-s.length*e+e-1)>>1;if(f===(gran?7:f===2?2:4)&&f<R-4&&x>=q0&&(x-q0)%e===0&&(x-q0)/e<s.length)ch=s[(x-q0)/e];const q=l[f*N+x];q.e=0;pon(f*N+x,ch,k,Math.hypot(x/N-.5,(f/R-.7)*.6)*.42+.05*az(x,f),1)}}
-      for(const q of l){if(q.e>0){q.e-=dt;if(q.e>0)continue}if(q.f<1){q.f+=dt/.07;if(q.f>=1){q.a=q.b;q.f=1}}if(q.f>=1&&q.cola.length){q.a=q.b;q.b=q.cola.shift();q.z=1;q.f=q.a===q.b?1:.001}}
+      let caen=0,suma=0;
+      for(let i=0;i<l.length;i++){const q=l[i];if(q.e>0){q.e-=dt;if(q.e>0)continue}if(q.f<1){q.f+=dt/.07;if(q.f>=1){q.a=q.b;q.f=1;caen++;suma+=i%N/N}}if(q.f>=1&&q.cola.length){q.a=q.b;q.b=q.cola.shift();q.z=1;q.f=q.a===q.b?1:.001}}
+      // Cada pala que cae suena: cuántas y por qué lado del panel.
+      if(caen)datos?.suena?.(caen,suma/caen);
       // la sala, desenfocada, con un leve paralaje
-      const z=1+.03*p+1.3*Math.pow(sm(.62,1.05,fin),2),mov=Math.sin(t*.35)*W*.004;
+      const z=1+.03*p+(faja?0:1.3*Math.pow(sm(.62,1.05,fin),2)),mov=Math.sin(t*.35)*W*.004;
       c.drawImage(bor,-W*.03+mov*2,-H*.03,W*1.06,H*1.06);c.fillStyle='rgba(34,12,26,.10)';c.fillRect(0,0,W,H);
       c.save();c.translate(W/2,C.y+C.bh*.5);c.scale(z,z);c.translate(-W/2+mov,-C.y-C.bh*.5);
       // caja de chapa: tirantes, canto superior iluminado, sombra
@@ -77,6 +83,6 @@ export async function crea({base,letras,vuelta}){
       // luz de la sala resbalando por el panel
       c.globalCompositeOperation='soft-light';const u=c.createLinearGradient(C.x,C.y,C.x+C.bw*.5,C.y+C.bh);u.addColorStop(0,'rgba(255,232,198,.75)');u.addColorStop(.55,'rgba(255,220,180,.08)');u.addColorStop(1,'rgba(20,0,30,.45)');c.fillStyle=u;c.fillRect(C.x,C.y,C.bw,C.bh);c.globalCompositeOperation='source-over';
       c.restore();
-      const k=sm(.72,1.05,fin);if(k>0){c.fillStyle=`rgba(255,246,228,${k})`;c.fillRect(0,0,W,H)}
+      const k=sm(.72,1.05,fin);if(k>0&&!faja){c.fillStyle=`rgba(255,246,228,${k})`;c.fillRect(0,0,W,H)}
     }};
 }

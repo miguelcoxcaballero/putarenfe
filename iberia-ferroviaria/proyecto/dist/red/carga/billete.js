@@ -52,17 +52,24 @@ function papel(v,iso,n){
   g.globalCompositeOperation='source-over';
   return c;
 }
-export async function crea({base,letras,vuelta}){
+// Un tren de verdad del tablón de la estación, escrito como lo escribe la impresora.
+const corto=n=>{const s=String(n||'').toUpperCase().normalize('NFD').replace(/(?!N\u0303)([A-Z])[\u0300-\u036f]+/g,'$1').normalize('NFC').replace(/MADRID.*(CHAM).*/,'MADRID CHAM').replace(/MADRID.*ATOCHA.*/,'MADRID P.A.').replace(/[-/(].*$/,'').trim();
+  if(s.length<=11)return s;const w=s.split(/\s+/);let r=w[0].slice(0,11);if(w[1]&&r.length<8)r+=' '+w[1].slice(0,10-r.length-1)+'.';return r};
+const reloj=(m,p='.')=>String(Math.floor(m/60)%24).padStart(2,'0')+p+String(Math.floor(m)%60).padStart(2,'0');
+export const viaje=(de,r)=>{const min=Math.max(6,(r.fin??r.dep+60)-r.dep),pr=String(r.product||'REGIONAL').toUpperCase(),ave=/AVE|AVMI|OUI|YAIR/.test(pr);
+  return [corto(de),corto(r.destination),reloj(r.dep),reloj(r.fin??r.dep+60),pr.slice(0,10),String(r.number||'').replace(/\D/g,'').padStart(5,'0').slice(-5),Math.max(1.9,Math.round(min*(ave?.42:.13)*20)/20),r.platform]};
+export async function crea({base,letras,vuelta,faja}){
   const [m]=await Promise.all([imagen(base+'impresora.webp'),letra('Courier Prime',letras+'courier-prime-latin-400-normal.woff2','400'),letra('Courier Prime',letras+'courier-prime-latin-700-normal.woff2','700'),letra('Barlow Condensed',letras+'barlow-condensed-latin-600-normal.woff2','400 700')]);
-  const v=VIAJES[(vuelta*7+Math.floor(vuelta/4)*5)%VIAJES.length];let hoja=null,fechaHoja="",somb=null,sale=0,pos=0,vel=0;
+  let v=VIAJES[(vuelta*7+Math.floor(vuelta/4)*5)%VIAJES.length],puesto=false, hoja=null,fechaHoja="",somb=null,sale=0,pos=0,vel=0;
   return {nombre:'billete',viaje:v,cierra(){m.close()},
     dibuja(c,W,H,t,p,fin,datos,dt){
+      if(!puesto&&datos.salen?.length&&!(hoja&&p>.12)){puesto=true;const L=datos.salen;v=viaje(datos.nombre,L[Math.floor(az(vuelta,5)*Math.min(8,L.length))]);hoja=null}
       if(!hoja||fechaHoja!==datos.iso){fechaHoja=datos.iso;hoja=papel(v,datos.iso||'2027-01-01',vuelta+3);somb=lienzo(AN,AL);const g=somb.getContext('2d');g.drawImage(hoja,0,0,AN,AL);g.globalCompositeOperation='source-in';g.fillStyle='#0a0208';g.fillRect(0,0,AN,AL)}
       // El papel avanza a golpes de línea, como en la taquilla.
       const q=p*1.0,obj=q>=1?1:Math.floor(q*46)/46+.5/46;vel+=((obj-pos)*210-vel*25)*dt;pos=cl(pos+vel*dt,0,1);if(fin>0)pos=mx(pos,1,cl(fin*6));
-      const tiron=sm(.16,.34,fin),gol=sm(.50,.56,fin)*(1-sm(.56,.66,fin)),vuela=Math.pow(sm(.66,1.05,fin),2);
+      const tiron=sm(.16,.34,fin),gol=sm(.50,.56,fin)*(1-sm(.56,.66,fin)),vuela=Math.pow(sm(.66,1.05,fin),2)*(faja?0:1);
       const vert=H/W>.9,fuera=pos*AN,z=vert?1.02:1.0+.05*sm(0,1,p),punta=(.0055+fuera/1000+.02*tiron+.095)/.36,cx=vert?mx(.2,cl(punta-.14,.2,.86),sm(.05,.4,p))*(1-sm(.1,.5,fin))+.5*sm(.1,.5,fin):.5;
-      const k=cubre(W,H,m.width,m.height,z*(vert?mx(1,.999,fin):1),cx,.5),mm=k.w/360,vib=fin>0?0:Math.sin(t*95)*.10*mm*cl(Math.abs(vel)*3);
+      const k=cubre(W,H,m.width,m.height,z*(vert?mx(1,.999,fin):1),cx,faja?.53:.5),mm=k.w/360,vib=fin>0?0:Math.sin(t*95)*.10*mm*cl(Math.abs(vel)*3);
       c.drawImage(m,k.x,k.y+vib*.3,k.w,k.h);
       const x0=k.x+(95+5.5)*mm,yc=k.y+k.h/2,ala=Math.sin(t*1.7)*.25;
       c.save();
@@ -80,6 +87,6 @@ export async function crea({base,letras,vuelta}){
       c.restore();
       // sombra de la boca sobre el papel y trocito de papel de la picada
       if(!tiron&&fuera>1){const g=c.createLinearGradient(x0,0,x0+9*mm,0);g.addColorStop(0,'rgba(12,2,10,.62)');g.addColorStop(1,'rgba(12,2,10,0)');c.fillStyle=g;c.fillRect(x0,yc-AL/2*mm,Math.min(9,fuera)*mm,AL*mm)}
-      if(vuela>0){c.fillStyle=`rgba(255,244,222,${sm(.35,1,vuela)})`;c.fillRect(0,0,W,H)}
+      if(vuela>0&&!faja){c.fillStyle=`rgba(255,244,222,${sm(.35,1,vuela)})`;c.fillRect(0,0,W,H)}
     }};
 }

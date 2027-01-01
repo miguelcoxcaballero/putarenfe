@@ -12,16 +12,17 @@ export const OBRAS=[
   ['pertus','Túnel de Le Perthus','Figueres y Perpignan','8,3 km para unir las vías de España y Francia'],
   ['abdalajis','Túnel de Abdalajís','Antequera y Málaga','7,3 km de sierra caliza camino de la costa']];
 const LISTAS=OBRAS.length;
-export async function crea({base,letras,vuelta,pequeño,faja}){
-  const o=OBRAS[Math.floor(vuelta/4)%LISTAS],b=base+'relieve/'+o[0];
-  const [a,z,d]=await Promise.all([imagen(b+'-a.webp'),imagen(b+'-b.webp'),json(b+'.json'),
-    letra('Barlow Condensed',letras+'barlow-condensed-latin-600-normal.woff2','600'),letra('Barlow',letras+'barlow-latin-500-normal.woff2','500')]);
+const tipos=letras=>[letra('Barlow Condensed',letras+'barlow-condensed-latin-600-normal.woff2','600'),letra('Barlow',letras+'barlow-latin-500-normal.woff2','500')];
+export const trae=({letras})=>Promise.all(tipos(letras));
+export async function crea({base,letras,vuelta,pequeño,faja,obra}){
+  const o=OBRAS.find(q=>q[0]===obra)||OBRAS[Math.floor(vuelta/4)%LISTAS],b=base+'relieve/'+o[0];
+  const [a,z,d]=await Promise.all([imagen(b+'-a.webp'),imagen(b+'-b.webp'),json(b+'.json'),...tipos(letras)]);
   const P=d.pts,N=P.length-1,en=u=>{const q=cl(u)*N,i=Math.min(N-1,Math.floor(q)),f=q-i;return [0,1,2].map(k=>mx(P[i][k],P[i+1][k],f)).concat(P[i][3])};
   let masc=null;
   return {nombre:'relieve',obra:o,cierra(){a.close();z.close()},
     dibuja(c,W,H,t,p,fin){
       const vert=H>W,u=sm(0,1,p)*.35+p*.65,tr=en(u),acerca=sm(0,.9,fin);
-      const k=cubre(W,H,a.width,a.height,(vert?1.0:1.03)+.05*u+.55*acerca*acerca,vert?mx(.16,.84,mx(u,tr[0],.7)):mx(.5,tr[0],.10+.5*acerca),mx(faja?.60:.47,tr[1],.5*acerca));
+      const k=cubre(W,H,a.width,a.height,(vert?1.0:1.03)+.05*u+.55*acerca*acerca,vert?mx(.16,.84,mx(u,tr[0],.7)):mx(.5,tr[0],.10+.5*acerca),mx(faja?.55:.47,tr[1],.5*acerca));
       c.drawImage(a,k.x,k.y,k.w,k.h);
       // Lo ya recorrido queda encendido, con el borde difuminado a la altura del tren.
       const mw=Math.ceil(W/2),mh=Math.ceil(H/2);if(!masc||masc.width!==mw||masc.height!==mh)masc=lienzo(mw,mh);
@@ -31,7 +32,11 @@ export async function crea({base,letras,vuelta,pequeño,faja}){
       c.drawImage(masc,0,0,W,H);
       tren(c,k,en,u,t);
       if(acerca>0){const x=k.x+tr[0]*k.w,y=k.y+tr[1]*k.h,l=c.createRadialGradient(x,y,0,x,y,Math.max(W,H)*(.12+1.1*acerca));l.addColorStop(0,rgb([255,240,214],sm(.2,1,acerca)));l.addColorStop(1,rgb([255,214,160],0));c.globalCompositeOperation='lighter';c.fillStyle=l;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over'}
-      if(faja)return;
+      if(faja){
+        // Qué obra es, en una línea y pegado al borde derecho.
+        const d=H/24,e=sm(.3,1,t)*(1-sm(.1,.4,fin)),x=W-Math.max(d*1.4,W*.03),y=H*.74;c.globalAlpha=e;c.textAlign='right';c.textBaseline='alphabetic';c.shadowColor='#180614';c.shadowBlur=d*.7;
+        c.fillStyle='#fff8ee';c.font=`600 ${d*1.5}px "Barlow Condensed",sans-serif`;c.fillText(o[1],x,y);c.fillStyle='#ffcf9a';c.font=`500 ${d*.72}px Barlow,sans-serif`;c.fillText(o[2],x,y+d*1.05);c.shadowBlur=0;c.globalAlpha=1;return;
+      }
       // Cartela de la obra
       const m=Math.min(W,H)*.06,s=Math.min(W*.085,H*.072),e=sm(.25,1,t)*(1-sm(.1,.5,fin));c.globalAlpha=e;c.textBaseline='alphabetic';c.textAlign='left';
       let y=m+s*.9+(vert?H*.05:0);c.fillStyle='#fff8ee';let f=s;c.font=`600 ${f}px "Barlow Condensed",sans-serif`;const an=c.measureText(o[1]).width;if(an>W-m*2){f*=(W-m*2)/an;c.font=`600 ${f}px "Barlow Condensed",sans-serif`}

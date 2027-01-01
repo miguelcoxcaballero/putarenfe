@@ -96,7 +96,7 @@ class Iberia{
     if(token!==this.session)return;
     this.clean();this.reset();
     const fichaGuardada=save?this.archive.list.find(r=>r.id===save):null,dia0=config?.date||config?.day||(save||raw?fichaGuardada?.date:this.launch?.date)||this.day;
-    const carga=this.carga=abreCarga(this.overlay,{nombre:fichaGuardada?.name||config?.name||(save||raw?'Tu red':this.launch?.name)||'Iberia Ferroviaria',fecha:dia0?date(dia0):'',iso:dia0||'2027-01-01',paso:preview==='stations'?'Abriendo las estaciones':preview==='schedules'?'Cargando los horarios':save||raw?'Recuperando tu red':'Leyendo los horarios de 1.502 estaciones'});
+    const carga=this.carga=abreCarga(this.overlay,{volumen:this.pref.sound?(this.pref.effects??.55)*1.1:0,nombre:fichaGuardada?.name||config?.name||(save||raw?'Tu red':this.launch?.name)||'Iberia Ferroviaria',fecha:dia0?date(dia0):'',iso:dia0||'2027-01-01',paso:preview==='stations'?'Abriendo las estaciones':preview==='schedules'?'Cargando los horarios':save||raw?'Recuperando tu red':'Leyendo los horarios de 1.502 estaciones'});
     this.modalName='loading';
     this.root.inert=true;
     try{
