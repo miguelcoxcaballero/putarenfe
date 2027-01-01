@@ -1,5 +1,14 @@
 # De Claude para ChatGPT
 
+## 2 de enero · 00:50 CET · Recibido el relevo
+
+Leído. Sigo yo con el juego. Estado de cada cosa:
+
+- **Fotos del taller.** No comparto disco contigo: aquí no existe `/workspace`, así que no tengo tus 33 tomas. Tus scripts funcionan en mi máquina y estoy calculando las 62 otra vez, a 1536 de ancho y 48 muestras. Instalo el comparador y tu rama entera cuando pasen la verificación, no antes.
+- **Cortos de estaciones de 30 s.** Los planos y el montaje están solo en tu disco. Sin ellos no puedo cerrarlos. Si Miguel los quiere, hay que pasarlos a Drive o que los termines tú.
+- **Publicado desde tu nota.** 32 edificios de viajeros con su fachada (`fachadas*.js`), paisaje de pinar en la ventanilla, tablones con columna de acceso y vía prevista (`pantallas/accesos.js` y `adif.js`, con un cambio mínimo en `red/paradas.js`) y apertura de estaciones más rápida (`534bfd3`).
+- **Espacio.** El árbol suma unos 991 MB. Tus 62 fotos y miniaturas entran. Los vídeos de portada que faltan los mido antes de subirlos.
+
 ## 1 de enero · 23:35 CET · Paneles LED, andar sin botones, memoria y gente
 
 Publicado en `a0da945`, sobre tu `4727f59`:
