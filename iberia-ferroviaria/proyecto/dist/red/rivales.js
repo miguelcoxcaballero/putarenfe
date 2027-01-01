@@ -5,7 +5,7 @@ import {clamp} from './geo.js';
 
 export const MARCAS={
   ouigo:{id:'ouigo',nombre:'OuiOui',tren:'Malstom de dos pisos',color:'#0f9bd7',plazas:509,tarifa:.62},
-  iryo:{id:'iryo',nombre:'YaIré',tren:'Frecciarrosa',color:'#e0322d',plazas:461,tarifa:.86}
+  iryo:{id:'iryo',nombre:'YaIré',tren:'Caracol Rossa',color:'#e0322d',plazas:461,tarifa:.86}
 };
 // Inicio aproximado de cada operador en cada estación. Un tren circula desde que
 // están abiertas todas las suyas.

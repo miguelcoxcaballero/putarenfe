@@ -1,0 +1,66 @@
+/* El borde móvil recorta una toma sobre la otra, a la misma escala. */
+.gallery .modal-body{padding:10px 18px 18px}
+.gallery .catalogue{gap:14px}
+.plate-head,.plate-controls,.plate-caption,.plate-modes,.plate-spec{display:flex;align-items:center}
+.plate-head,.plate-caption{gap:10px;justify-content:space-between}
+.plate-controls{flex:1;min-width:0;gap:4px}
+.plate-controls select{flex:1;min-width:0;padding-left:10px}
+.plate-controls button{flex:none}
+.plate-modes{padding:3px;background:var(--raise);border-radius:8px;gap:2px}
+.plate-modes .btn{border:0;background:transparent;box-shadow:none}
+.plate-modes .btn[aria-pressed=true]{color:var(--sobre);background:var(--marca)}
+.compare-fleet,.plate-visits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.compare-fleet img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain}
+.compare-fleet figcaption,.plate-visits{margin-top:8px}
+.plate-split{width:min(100%,max(432px,150dvh - 350px));align-self:center}
+.plate-lens{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;overflow:hidden;background:#1a2530;--cut:50%}
+.plate-lens img,.plate-lens input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+.plate-lens img{pointer-events:none;object-fit:contain}
+.plate-lens .before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.plate-lens input[type=range]{cursor:ew-resize;opacity:0;touch-action:pan-y}
+.plate-lens:has(input:focus-visible){outline:3px solid currentColor;outline-offset:3px}
+.plate-year{position:absolute;top:10px;padding:4px 8px;border-radius:4px;background:#101b28d6;color:#fff;letter-spacing:.04em;font:650 13px/1.1 Barlow,sans-serif}
+.plate-year.first{left:10px}.plate-year.last{right:10px}
+.plate-lens .cut{position:absolute;inset:0 auto 0 var(--cut);margin-left:-1px;width:2px;background:#fff;box-shadow:0 0 5px #0007}
+.plate-lens .cut i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:37px;height:37px;background:#fff;border-radius:50%;box-shadow:0 1px 6px #0005;color:#340c28}
+.plate-spec{gap:5px 16px;flex-wrap:wrap;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.plate-spec span+span{border-left:1px solid var(--line);padding-left:16px}
+@media(max-width:740px){
+ .gallery .modal-body{padding-inline:12px}
+ .plate-head{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+ .plate-modes .btn{flex:1}
+ .plate-visits .plate-caption{flex-direction:column;gap:6px;align-items:stretch}
+ .plate-visits b{font-size:13px;text-align:center}
+ .plate-spec{gap:4px 9px}.plate-spec span+span{padding-left:9px}
+}
+/* El modelo del visor y la fotografía de catálogo se encuadran a 3:2.
+   La esquina del morro ha de quedar visible también en una oferta pequeña. */
+.galeria .ficha[data-do=model] .ficha-foto,.tp .tp-photo,.tp .tp-big{aspect-ratio:3/2}
+.tp .tp-mini span,.tp .tp-row>span{width:84px;height:56px}
+.galeria .ficha[data-do=model]:hover .ficha-foto img,.tp .tp-open:hover .tp-photo img{transform:scale(1.02)}
+.model-layout{display:grid;min-width:0;gap:22px;align-items:start}
+.model-layout>.stack{min-width:0}
+.sheet .model-layout .train-strip{aspect-ratio:3/2;min-height:0;padding:clamp(12px,1.5vw,25px)}
+.sheet .model-layout .train-strip>span b{font-size:clamp(22px,2.1vw,36px);line-height:1.04}
+.sheet .model-layout .train-strip>span small{font-size:clamp(12px,1.1vw,17px)}
+.sheet .model-layout .train-strip:after{background:linear-gradient(0deg,#071d2cf0,#0a1a2c65 20%,transparent 42%)}
+.sheet .model-layout .train-strip:hover img{transform:scale(1.016)}
+.sheet .model-layout .train-strip i{background:#071d2c99;border-radius:4px}
+.sheet .model-layout .train-strip:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.grande .model-layout .model-feature{gap:15px}
+@container ventana (min-width:790px){
+  .model-layout{grid-template-columns:minmax(0,1.38fr) minmax(337px,1fr);gap:clamp(24px,3vw,54px)}
+}
+@media(min-height:850px){
+  @container ventana (min-width:790px){
+    .model-layout .model-feature{position:sticky;top:8px}
+  }
+}
+.modal.wide.gallery{width:min(1200px,max(834px,131dvh),100%)}
+.modal.wide.gallery:has(.plate-split){width:min(100%,max(685px,150dvh - 306px))}
+@media(prefers-reduced-motion:reduce){
+  .sheet .model-layout .train-strip img,.tp .tp-photo img,.galeria .ficha[data-do=model] .ficha-foto img{transition:none}
+}
+.model-layout .metrics.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.model-layout .metrics.three .metric{min-width:0}
+.model-layout .metrics.three .metric b{font-size:clamp(22px,2.4vw,36px)}
