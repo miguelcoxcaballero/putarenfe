@@ -137,7 +137,7 @@ export async function loadBuilding(layout,look,settings,extra,signal){
       baked:!!(data.sondas||data.luz?.laminas?.length),
       manual:new Set(equipment.map(t=>t.id)),manualByLevel,benches,walkways,layers:pack.sustituye,
       count:equipment.reduce((n,t)=>n+t.sitios.length,0),
-      taller:pack.taller,illumination:pack.iluminacion,
+      taller:pack.taller,illumination:pack.iluminacion,get cosas(){return pack.cosas||null},
       partCount:placed.size,
       daylight:(value,sun)=>pack.luz?call('luz',{...sun,night:1-value}):call('daylight',value),
       tick:(dt,seconds,camera,trenes,personas)=>pack.luz?

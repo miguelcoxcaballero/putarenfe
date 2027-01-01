@@ -8,11 +8,13 @@ const snap=x=>Math.round(x*4)/4;
 export const groups=[
   ['Distribución',['wall','window','door']],
   ['Acabados',['tile','stone','wood']],
-  ['Equipamiento',['seat','banco','mural','monitor','vertical','board','clock','planter']],
+  ['Equipamiento',['seat','banco','clock','planter']],
+  ['Pantallas',['board','monitor','panel','mural','vertical']],
   ['Servicios',['dispenser','retardies','info','embarque','bin','rope','bolardo']],
   ['Accesos',['secure','check','exit']]
 ];
 export const symbols={
+  panel:'M6 2v4M18 2v4M2 6h20v11H2z M5 9.5h.01M8 9.5h.01M11 9.5h.01M14 9.5h.01M5 13.5h.01M8 13.5h.01M11 13.5h.01M14 13.5h.01M18 9v5',
   wall:'M3 16 17 2l4 4L7 20H3z M3 16l4 4M10 9l4 4',window:'M3 3h18v18H3zM10 3v18M14 3v18M3 12h18',
   door:'M4 21V3h16v18M7 21V6h10v15M13 14h2',tile:'M3 3h18v18H3zM3 12h18M12 3v18',
   stone:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v6M15 9v6M9 15v6',wood:'M3 3h18v18H3zM9 3v18M15 3v18M3 14h6M9 8h6M15 17h6',

@@ -8,12 +8,13 @@ import {mitades,conTornos} from './zonas.js';
 import {leePlanta} from './planta.js';
 import {suelosDisponibles,muestra,celda,esquina} from './suelos3d.js';
 import {rad,clamp} from './layout.js';
+import {tipoDe,PRECIO} from '../complementos/objetos/epoca.js';
 
 const euros=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'})+' €',snap=x=>Math.round(x*4)/4,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // Aquí el suelo se pinta con pincel, losa a losa, con todos los pavimentos de la red.
 const groups=comunes.map(([n,k])=>n==='Acabados'?['Suelos',['pincel']]:[n,k]);
-const ALTO={mural:2.4,vertical:1.69,monitor:3.95,banco:.89,retardies:1.93,info:1.4,embarque:1.4,bolardo:.9,wall:3.24,window:3.24,door:3.24,seat:.89,planter:1.1,board:3.47,clock:3.2,dispenser:1.93,bin:.94,rope:1,check:2.3,exit:1.25};
-const FAMILIA={Distribución:'wall',Suelos:'stone',Equipamiento:'seat',Servicios:'dispenser',Accesos:'secure'};
+const ALTO={mural:2.4,vertical:1.69,monitor:3.95,panel:3.62,banco:.89,retardies:1.93,info:1.4,embarque:1.4,bolardo:.9,wall:3.24,window:3.24,door:3.24,seat:.89,planter:1.1,board:3.47,clock:3.2,dispenser:1.93,bin:.94,rope:1,check:2.3,exit:1.25};
+const FAMILIA={Distribución:'wall',Suelos:'stone',Equipamiento:'seat',Pantallas:'panel',Servicios:'dispenser',Accesos:'secure'};
 const foto=k=>new URL('./catalogo/'+k+'.webp',import.meta.url).href;
 const clase=document.documentElement.classList;
 
@@ -55,9 +56,33 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
   }
 
   // ---- estado
+  // Pantallas de serie de la estación: se pasan de LED a tele, y al revés, tocándolas o todas de golpe.
+  const serie=()=>model.reform.pantallas||[],tipoEn=(q,e)=>tipoDe(layout,q.fam,q.s,e.pantallas);
+  const obraPantallas=(a,b)=>serie().reduce((n,q)=>{const t=tipoEn(q,b);return n+(t===tipoEn(q,a)?0:PRECIO[q.fam][t])},0);
+  const importe=()=>bill(original,state)+obraPantallas(original,state);
+  function todas(tipo){
+    const n=serie().filter(q=>tipoEn(q,state)!==(tipo||tipoDe(layout,q.fam,q.s,null))).length;
+    if(!n){say(tipo==='led'?'Todas son ya paneles LED.':tipo?'Todas son ya teles.':'Están como vinieron.');return}
+    change({...state,pantallas:tipo?{todas:tipo}:null});
+    say(`${n} ${n===1?'pantalla cambiada':'pantallas cambiadas'} ${tipo==='led'?'a panel LED':tipo?'a tele':'a las de siempre'}.`);
+  }
+  function pantallaEn(e){
+    const r=box.getBoundingClientRect();let m=null,c=54;
+    for(const q of serie()){
+      if(q.nivel!==l.id)continue;
+      const p=rig.project(q.x,q.y-(q.fam==='anden'?.7:1.6),q.z);if(!p)continue;
+      const d=Math.hypot(p.x*r.width+r.left-e.clientX,p.y*r.height+r.top-e.clientY);if(d<c){c=d;m=q}
+    }
+    return m;
+  }
+  function cambiaUna(q){
+    const t=tipoEn(q,state)==='led'?'tele':'led',p=state.pantallas||{};
+    change({...state,pantallas:{...p,una:{...p.una,[q.clave]:t}}});
+    say(`${q.s.datos?.via?'Vía '+q.s.datos.via+', ':''}${t==='led'?'panel LED':'tele'}, ${euros(PRECIO[q.fam][t])}`);
+  }
   function refresh(monta=true){
     stock=stockItems(layout,l,state);plan=preview(layout,state);layer=plan.level(l.id);
-    const total=bill(original,state);
+    const total=importe();
     $('.o3-cuenta output').textContent=total?(libre?'Ensayo, ':'')+euros(total):'Sin cambios';
     $('[data-o=undo]').disabled=!past.length;$('[data-o=redo]').disabled=!future.length;$('[data-o=apply]').disabled=same(original,state);
     if(monta){
@@ -75,7 +100,7 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
   const problem=(r,skip=drag?.piece?.id)=>!r?'':!hit(layout.bounds,r,10)?'Coloca la pieza dentro de la estación.':placementProblem(l,r,[...state.items,...stock,...layer.gates],skip);
   const m2=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'})+' m²';
   const say=s=>{nota.classList.remove('no');if(nota.textContent!==s)nota.textContent=s};
-  const hint=()=>mode==='move'?'Arrastra una pieza para llevarla a otro sitio. Con un dedo en el suelo se gira la vista.':mode==='erase'?'Toca lo que quieras quitar.':
+  const hint=()=>mode==='cambiar'?(serie().some(q=>q.nivel===l.id)?'Toca una pantalla para pasarla de LED a tele, o al revés.':'En esta planta no hay pantallas de serie. Prueba en otra.'):mode==='move'?'Arrastra una pieza para llevarla a otro sitio. Con un dedo en el suelo se gira la vista.':mode==='erase'?'Toca lo que quieras quitar.':
     mode==='door'?'Pon el paso sobre un tabique.':isGate(mode)?'Ponlo sobre el borde de la zona segura. La flecha indica por dónde se pasa.':mode==='secure'?(conTornos(layout)?'En verde claro, lo que ya queda tras los tornos. Toca una sala para hacerla zona segura.':layer.zones.length?'Toca una sala y se llena hasta las paredes y las puertas. Tócala otra vez para dejarla pública.':'Estación abierta, sin zona segura. Toca una sala y se llena hasta sus paredes y puertas.'):
     mode==='pincel'?(!muestrario?'Cargando los suelos…':suelo?'Arrastra para pintar losa a losa. Las líneas y los botones del andén se conservan.':'Arrastra para recuperar el suelo original.'):
     tools[mode][5]==='area'?'Arrastra en el suelo para cubrirlo.':tools[mode][5]==='line'?'Arrastra de un extremo a otro.':mode==='mural'?'Acércala a una pared y toca para colgarla.':'Un clic la coloca. Mantén pulsado y arrastra para girarla.';
@@ -95,7 +120,8 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
       if(!muestrario)suelosDisponibles().then(d=>{muestrario=d;if(suelo===null)suelo=d.suelos[0].id;if(vivo&&grupo==='Suelos'){catalogo('Suelos');pinta();say(hint())}}).catch(()=>say('No se han podido cargar los suelos.'));
       return;
     }
-    fichas.innerHTML=keys.map(k=>`<button data-o="${k}"><span class="o3-foto"><img src="${foto(k)}" alt="" loading="eager">${icon(k)}</span><b>${tools[k][0]}</b><small>${rate(k)}</small></button>`).join('');
+    const cambio=g!=='Pantallas'||!serie().length?'':`<div class="o3-pincel o3-mejora" role="group" aria-label="Cambiar las pantallas de la estación"><button data-p="tele">Todas a teles</button><button data-p="led">Todas a LED</button><button data-p="">Como estaban</button><button data-o="cambiar">Una a una</button></div>`;
+    fichas.innerHTML=cambio+keys.map(k=>`<button data-o="${k}"><span class="o3-foto"><img src="${foto(k)}" alt="" loading="eager">${icon(k)}</span><b>${tools[k][0]}</b><small>${rate(k)}</small></button>`).join('');
     for(const i of fichas.querySelectorAll('img'))i.onerror=()=>i.remove();
     fichas.scrollLeft=0;
   }
@@ -247,6 +273,10 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
     // Con el botón derecho se gira la vista; con el central se desplaza.
     if(e.button===2&&!e.shiftKey)setTimeout(()=>{rig.dragPan=false});
     if(e.button!==0||e.shiftKey&&mode==='move'||cede)return;
+    if(mode==='cambiar'){
+      const q=pantallaEn(e);if(!q)return;
+      e.stopPropagation();e.preventDefault();rig.stopTween();cambiaUna(q);return;
+    }
     const p=point(e);if(!p)return;
     if(mode==='secure'||mode==='pincel'){
       e.stopPropagation();e.preventDefault();rig.stopTween();space.setPointerCapture?.(e.pointerId);
@@ -260,6 +290,7 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
     drag={start:q,piece,id:e.pointerId,quita:mode==='erase',rota:!piece&&!!tools[mode]&&!tools[mode][5]&&mode!=='mural'&&!isGate(mode)&&mode!=='door'};
     if(!drag.quita)lleva(position(q,e.shiftKey));
   });
+  let mira=null;
   const fino=e=>{const g=rig.ground(e.clientX,e.clientY,l.y);return g&&{x:g.x,z:g.z,u:e.clientX,v:e.clientY}};
   // Mantener pulsado y arrastrar gira la pieza alrededor de donde se ha puesto.
   function rota(e){
@@ -276,6 +307,7 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
       if(drag.rota){rota(e);return}
       if(!drag.quita){const p=point(e);if(p)lleva(position(p,e.shiftKey))}return}
     if(!dedos.size&&e.pointerType!=='touch'){
+      if(mode==='cambiar'){const q=pantallaEn(e);space.style.cursor=q?'pointer':'crosshair';if(q!==mira){mira=q;huella=''}return}
       if(mode==='secure'||mode==='pincel'){
         const p=fino(e);if(!p)return;
         if(mode==='secure'||ancho===0){const m=salaEn(p);if(m?.id!==sobre?.id||!m!==!sobre){sobre=m;huella='';if(m?.area)say((mode==='pincel'?'Sala':m.segura?'Zona segura':'Sala pública')+', '+m2(m.area))}}
@@ -340,6 +372,10 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
       if(t&&s){ctx.beginPath();for(const k of s){const [i,j]=k.split('/').map(Number),q=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>{const c=esquina(t.ret,i+u,j+v);return P(c.x,y,c.z)});if(q.some(k=>!k))continue;q.forEach((k,n)=>n?ctx.lineTo(...k):ctx.moveTo(...k));ctx.closePath()}
         ctx.fillStyle='rgba(163,18,122,.16)';ctx.fill();ctx.strokeStyle='#a3127a';ctx.lineWidth=1.4*dpr;ctx.stroke()}
     }
+    if(mode==='cambiar')for(const q of serie())if(q.nivel===l.id){
+      const c=P(q.x,q.y-(q.fam==='anden'?.7:1.6),q.z);if(!c||c[0]<0||c[1]<0||c[0]>W||c[1]>H)continue;
+      const led=tipoEn(q,state)==='led',R=(q===mira?11:7)*dpr;ctx.beginPath();ctx.arc(c[0],c[1],R,0,7);ctx.fillStyle=led?'#e9912a':'#1f8fd6';ctx.fill();ctx.lineWidth=2.2*dpr;ctx.strokeStyle='#fff';ctx.stroke();
+    }
     const sel=state.items.find(i=>i.id===focus)||stock.find(i=>i.id===focus)||layer.gates.find(i=>i.id===focus);
     if(sel&&visible(sel)&&!ghost&&(mode==='move'||mode==='erase'))sel.celdas?manchaEn(sel.celdas,y,'rgba(224,68,46,.3)'):isFloor(sel.kind)||isZone(sel.kind)?plano(sel,y,'rgba(163,18,122,.15)','#a3127a',2.5):caja(sel,ALTO[sel.kind]||1,mode==='erase'?'#e0442e':'#a3127a',2.5);
     if(ghost){const c=reason?'#e0442e':'#0b9a6d';plano(ghost,y,reason?'rgba(224,68,46,.24)':'rgba(20,178,126,.22)',c,2);if(!isFloor(ghost.kind)&&!isZone(ghost.kind))caja(ghost,ALTO[ghost.kind]||1,c,2)}
@@ -348,7 +384,7 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
 
   // ---- órdenes
   async function orden(k){
-    if(tools[k]||k==='pincel'||k==='move'||k==='erase')return tool(k);
+    if(tools[k]||k==='pincel'||k==='cambiar'||k==='move'||k==='erase')return tool(k);
     if(k==='rotate')return gira();
     if(k==='discard')return cierra(false);
     lleva(null);drag=null;
@@ -356,11 +392,11 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
     if(k==='redo'&&future.length){past.push(state);state=future.pop();refresh()}
     if(k==='apply'){
       ui.inert=true;
-      try{clearTimeout(tarde);await aplica(state,bill(original,state),l);cierra(true)}
+      try{clearTimeout(tarde);await aplica(state,importe(),l);cierra(true)}
       catch(e){ui.inert=false;refresh();say(e.message);niega()}
     }
   }
-  ui.onclick=e=>{const b=e.target.closest('button');e.stopPropagation();if(!b)return;if(b.dataset.s!==undefined){suelo=b.dataset.s;tool('pincel')}else if(b.dataset.n){ancho=+b.dataset.n;if(mode!=='pincel')tool('pincel');else{sobre=bajo=null;pinta();huella=''}}else if(b.dataset.g){const k=groups.find(q=>q[0]===b.dataset.g)[1][0];tool(k)}else if(b.dataset.l)planta(layout.byId.get(b.dataset.l));else orden(b.dataset.o)};
+  ui.onclick=e=>{const b=e.target.closest('button');e.stopPropagation();if(!b)return;if(b.dataset.p!==undefined){if(mode!=='cambiar')tool('cambiar');todas(b.dataset.p)}else if(b.dataset.s!==undefined){suelo=b.dataset.s;tool('pincel')}else if(b.dataset.n){ancho=+b.dataset.n;if(mode!=='pincel')tool('pincel');else{sobre=bajo=null;pinta();huella=''}}else if(b.dataset.g){const k=groups.find(q=>q[0]===b.dataset.g)[1][0];tool(k)}else if(b.dataset.l)planta(layout.byId.get(b.dataset.l));else orden(b.dataset.o)};
   for(const n of ['pointerdown','wheel','dblclick'])ui.addEventListener(n,e=>e.stopPropagation(),{passive:true});
   const teclas=e=>{
     if(e.target.matches?.('input,select,textarea'))return;

@@ -882,7 +882,8 @@ def barandas():
             n = 2
             for i in range(n):
                 xx = x + (i - .5) * w / n
-                objeto('escalera-mecanica', 'N1', xx, YN, z, ang, 0, alto=YP - YN, largo=d, ancho=1.0, sube=bool(i))
+                objeto('escalera-mecanica', 'N1', xx, YN, z, (ang + 180) % 360, 0,   # el objeto sube hacia -z y el plano hacia +z
+                        alto=YP - YN, largo=d, ancho=1.0, sube=bool(i))
                 MECANICAS.append((xx, z, d, ang, w / n))
 
 
@@ -1423,7 +1424,7 @@ def distribucion():
         escalera((x0 + x1) / 2 + .9, (z0 + z1) / 2, -4.5, 0, 1.9, 180, largo=z1 - z0 - .6, nivel='P0', parte='base')
         solado(METRO, -4.5, material='granito-pulido', nivel='P0', parte='base', luz=2)
         barandilla_vidrio([(x0, 0, z0), (x0, 0, z1), (x1, 0, z1)], 1.0, luz=0)
-        objeto('escalera-mecanica', 'P0', x0 + 1.0, -4.5, (z0 + z1) / 2, 180, 0, alto=4.5, largo=z1 - z0, ancho=1.0)
+        objeto('escalera-mecanica', 'P0', x0 + 1.0, -4.5, (z0 + z1) / 2, 0, 0, alto=4.5, largo=z1 - z0, ancho=1.0)
         MECANICAS.append((x0 + 1.0, (z0 + z1) / 2, z1 - z0, 180, 1.9, -4.5, 0))
 
 

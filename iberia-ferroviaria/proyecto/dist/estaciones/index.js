@@ -8,6 +8,7 @@ import {Rotaciones} from './rotacion.js';
 import {workbench} from './editor.js';
 import {applyStock} from './mobiliario.js';
 import {clean,securityEdits} from './reformas.js';
+import {recuerda} from '../complementos/objetos/epoca.js';
 import {construir} from './construir.js';
 import {configureSecurity} from './seguridad.js';
 import {createShell} from './shell.js';
@@ -411,6 +412,7 @@ async function open(mount,input,studio){
       let saved=input.reforma;
       if(!input.onReform)try{saved=JSON.parse(localStorage.getItem(key))}catch{}
       options.reforma=clean(layout,saved);
+      recuerda(layout,options.reforma.pantallas);
       applyStock(layout,options.reforma);
       configureSecurity(layout,securityEdits(options.reforma));
       root.getElementById('build-editor')?.addEventListener('click',e=>{
@@ -436,7 +438,7 @@ async function open(mount,input,studio){
             view?.model?.reform.show(base,activeRows(),activeOptions().minute);
             throw err;
           }
-          options.reforma=draft;
+          options.reforma=draft;recuerda(layout,draft.pantallas);
           if(visit)visit.settings.reforma=draft;
           if(view&&!inPlan)view.invalidate();
           else plan?.update(activeOptions(),activeRows());

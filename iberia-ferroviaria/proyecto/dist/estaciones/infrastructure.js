@@ -2,6 +2,7 @@ import * as T from './vendor/three.js';
 import {span,centers,footprint,tone,blend} from './geometry.js';
 import {seeded,clamp,railOffsets,terminalAprons} from './layout.js';
 import {canvasOf,drawnTexture} from './materials.js';
+import {deSerie,guardados} from '../complementos/objetos/epoca.js';
 
 const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5,steel=0x596573;
 const signBlue='#112844',signTeal='#10807b';
@@ -242,7 +243,7 @@ export function terminalHead(b,l){
   }
 }
 
-function platformBoard(b,p,offset,name,index,showName=true){
+function platformBoard(b,p,offset,name,index,showName=true,led=false){
   const clear=Math.min(3.21,p.w-.8);
   if(clear<.76)return;
   for(const s of [-1,1]){
@@ -251,11 +252,21 @@ function platformBoard(b,p,offset,name,index,showName=true){
   }
   const lines=p.tracks;
   if(clear>2.385&&index%2===0&&b.hasModel?.('monitor-colgado')){
-    const span=Math.min(1.625,clear*.604);
-    b.box(span*.33,3.818,offset,.092,.424,.129,steel,'metal');
-    b.box(span*.33,4.012,offset+1.027,.113,.143,2.151,steel,'metal');
-    b.box(0,4.017,offset+2.056,1.391,.136,.131,steel,'metal');
-    b.place('monitor-colgado',0,3.949,offset+2.056,0,{uso:'anden',via:lines[index%lines.length]});
+    const via=lines[index%lines.length];
+    if(led){
+      // El panel LED es más ancho que una tele y tapaba el rótulo: lleva su propio pórtico, unos metros más allá.
+      const z=offset+6.4,x=Math.min(1.34,p.w*.5-.36);
+      for(const s of [-1,1])b.box(s*x,2.03,z,.084,4.06,.084,0x535c65,'steel');
+      b.box(0,4.02,z,x*2+.084,.12,.11,0x535c65,'steel');
+      b.contact(0,0,z,x*2.6,.6,.4);
+      b.place('monitor-colgado',0,3.96,z,0,{uso:'anden',via});
+    }else{
+      const span=Math.min(1.625,clear*.604);
+      b.box(span*.33,3.818,offset,.092,.424,.129,steel,'metal');
+      b.box(span*.33,4.012,offset+1.027,.113,.143,2.151,steel,'metal');
+      b.box(0,4.017,offset+2.056,1.391,.136,.131,steel,'metal');
+      b.place('monitor-colgado',0,3.949,offset+2.056,0,{uso:'anden',via});
+    }
   }
   if(showName)signBox(b,0,2.649,offset,clear,.391,name,0,
     {band:signTeal,bg:signBlue,weight:650,fontSize:.546});
@@ -349,13 +360,13 @@ function platform(b,p,layout,index){
       const reserved=layout.features.filter(f=>f.level===p.level&&Math.abs(f.x-p.x)<w*.5)
         .map(f=>[f.z-p.z,Math.max(f.d,f.w)*.5]);
       const open=(z,margin=2)=>reserved.every(([q,k])=>Math.abs(q-z)>k+margin);
-      const n=Math.max(1,Math.floor(d/48));
+      const n=Math.max(1,Math.floor(d/48)),led=(guardados(layout)?.todas||deSerie(layout,'anden'))==='led';
       for(let i=0;i<n;i++){
         const q=a+Math.min(d*.16,13.7)+i*(d-8.5)/n;
         let z=q;
         while(!open(z)&&z<q+19)z+=2.8;
         if(!open(z)||z>c-2.8)continue;
-        platformBoard(b,p,z,name,i,(i+index)%3!==2);
+        platformBoard(b,p,z,name,i,(i+index)%3!==2,led&&z+6.4<c-1.5&&open(z+6.4,1.2));
         if(w>=4.5&&z<c-9.5&&open(z+5.734,3)&&(b.detailed||i%2===0)){
           const cnt=clamp(Math.floor((w-2.8)/.57),2,5);
           bench(b,0,0,z+5.734,Math.PI*.5,cnt,0x596c78);

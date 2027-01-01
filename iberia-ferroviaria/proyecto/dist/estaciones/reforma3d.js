@@ -8,21 +8,22 @@ import {isGate,isZone,isFloor,tools,builtPieces} from './reformas.js';
 
 // Mobiliario de serie de la red: [modelo, altura del anclaje].
 const SERIE={seat:['banco-vestibulo',0],bin:['papelera',0],dispenser:['expendedora-tenfe',0],board:['teleindicador',3.42],clock:['reloj-doble',3.16],
-  mural:['pantalla-mural',2.1],vertical:['pantalla-vertical',0],monitor:['monitor-colgado',3.95],banco:['banco-anden',0],retardies:['expendedora-rodalies',0],
+  mural:['pantalla-mural',2.1],vertical:['pantalla-vertical',0],monitor:['monitor-colgado',3.95],panel:['panel-led',3.62],banco:['banco-anden',0],retardies:['expendedora-rodalies',0],
   info:['mostrador-info',0],embarque:['mostrador-embarque',0],bolardo:['bolardo',0]};
-const CUELGA=new Set(['mural','monitor']);
+const CUELGA=new Set(['mural','monitor','panel']);
 function piece(b,r,rows,minute,order,serie){
   if(serie&&SERIE[r.kind]){
     const [id,y]=SERIE[r.kind],s=Math.sin((r.angle||0)*Math.PI/180),c=Math.cos((r.angle||0)*Math.PI/180);
-    serie.push({id,x:r.x,y:r.y+y,z:r.z,giro:(r.angle||0)*Math.PI/180,datos:{uso:r.kind==='vertical'?'vertical':'salidas'}});
+    serie.push({id,x:r.x,y:r.y+y,z:r.z,giro:(r.angle||0)*Math.PI/180,datos:{fijo:true,uso:r.kind==='vertical'?'vertical':'salidas'}});
     if(!CUELGA.has(r.kind))b.contact(0,.012,0,r.w*1.2,r.d*1.4);
-    if(r.kind==='monitor'&&r.techo>4)for(const k of [-.4,.4])b.column(k,(3.9+r.techo)/2,0,.026,r.techo-3.9,0x2a2e31,'metal');
+    if(r.kind==='monitor'&&r.techo>4)for(const k of [-.31,.31])b.column(k,(3.9+r.techo)/2,0,.026,r.techo-3.9,0x2a2e31,'metal');
+    if(r.kind==='panel')for(const k of [-.72,.72])b.column(k,(3.6+r.techo)/2,0,.042,r.techo-3.6,0x2a2e31,'metal');
     if(r.kind==='board'){for(const k of [-1,1]){b.box(k*1.66,1.72,0,.05,3.44,.05,0x2a2e31,'metal');b.box(k*1.66,.008,0,.26,.016,.34,0x2a2e31,'metal')}b.box(0,3.45,0,3.37,.05,.05,0x2a2e31,'metal')}
     if(r.kind==='clock'){b.column(-.56,1.6,0,.07,3.2,0x2a2e31,'metal');b.column(-.56,.01,0,.34,.02,0x2a2e31,'metal');b.box(-.26,3.18,0,.64,.045,.045,0x2a2e31,'metal')}
     return;
   }
   // Sin el juego de modelos, las pantallas y el mobiliario nuevo se resuelven con formas sencillas.
-  if(['mural','vertical','monitor'].includes(r.kind)){const y=r.kind==='mural'?2.1:r.kind==='vertical'?1.05:2.7,h=r.kind==='vertical'?1.6:.56;b.box(0,y,0,r.w,h,.04,0x15191c,'metal');b.sign(0,y,.022,r.w-.04,h-.04,boardContent(rows,minute),0,{style:'board',bg:'#121c2c',resolution:240});return}
+  if(['mural','vertical','monitor','panel'].includes(r.kind)){const y=r.kind==='mural'?2.1:r.kind==='vertical'?1.05:2.7,h=r.kind==='vertical'?1.6:.56;b.box(0,y,0,r.w,h,.04,0x15191c,'metal');b.sign(0,y,.022,r.w-.04,h-.04,boardContent(rows,minute),0,{style:'board',bg:'#121c2c',resolution:240});return}
   if(['banco','retardies','info','embarque','bolardo'].includes(r.kind)){const h={banco:.45,retardies:1.9,info:1.1,embarque:1.1,bolardo:.9}[r.kind];b.box(0,h/2,0,r.w,h,r.d,r.kind==='retardies'?0xe0701c:0x9aa4a8,'paint');return}
   const {w,d,kind:k}=r,steel=0x5c6669,oak=0xb9865a,frame=0x273b42,tint=Number.parseInt(tools[k][4].slice(1),16);
   if(isFloor(k)){
@@ -104,14 +105,14 @@ export function fittingsLayer(layout,levels,look,options,traffic,props){
   // Lo que se construye se dibuja al momento, sin pasar por el revelado de la estación.
   function build(name,row,pieces,rows,minute,apart=null){
     const b=new Batch(look,name),extra=conj()?[]:null;let order=0;
-    for(const r of pieces)footprint(b,{...r,y:row.level.y},()=>piece(b,{...r,y:row.level.y,techo:r.kind==='monitor'?techo(row,r):0},rows,minute,isFloor(r.kind)?++order:order,extra));
+    for(const r of pieces)footprint(b,{...r,y:row.level.y},()=>piece(b,{...r,y:row.level.y,techo:r.kind==='monitor'||r.kind==='panel'?techo(row,r):0},rows,minute,isFloor(r.kind)?++order:order,extra));
     const g=b.finish();
     if(extra?.length)conj().colocar(apart||g,extra).catch(e=>options.onExtensionIssue?.('reforma.mobiliario',e));
     g.userData.serie=extra?.[0]||null;
     return g;
   }
   function show(data,rows=traffic,minute=options.minute){
-    clear();pintura.muestra(data.suelos);
+    clear();pintura.muestra(data.suelos);props?.cambiaPantallas?.(data.pantallas)?.catch?.(e=>options.onExtensionIssue?.('pantallas',e));
     for(const row of levels){
       const list=builtPieces(data.items).filter(r=>r.level===row.level.id&&!isGate(r.kind)&&!isZone(r.kind));
       if(!list.length)continue;
@@ -135,5 +136,5 @@ export function fittingsLayer(layout,levels,look,options,traffic,props){
     look.invalidate();
   }
   if(options.reforma?.items?.length||options.reforma?.suelos?.length)show(options.reforma);
-  return {show,clear,phantom,trazo:p=>pintura.trazo(p),dispose(){phantom(null);pintura.dispose();clear()}};
+  return {show,clear,phantom,get pantallas(){return props?.pantallas||[]},trazo:p=>pintura.trazo(p),dispose(){phantom(null);pintura.dispose();clear()}};
 }

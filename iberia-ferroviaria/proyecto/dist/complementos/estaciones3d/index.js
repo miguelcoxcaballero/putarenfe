@@ -22,6 +22,7 @@ import {sondea} from './sondeo.js';
 import {PARTES,nombres,capasDe,letreroDe} from './capas.js';
 import {fusionar} from './lotes.js';
 
+import {zancas} from './zancas.js';
 const aqui=new URL('estaciones3d/modelos/',raiz);
 const _v=new T.Vector3(),_c=new T.Box3();
 const json=(u,signal,cache='default')=>fetch(u,{signal,cache}).then(r=>r.ok?r.json():null);
@@ -185,6 +186,7 @@ class Estacion3d{
       if(m.copias&&m.parte==='base')this.obstaculos(m,fila);
       if(++i%6===0){await respira(signal);if(signal?.aborted)return}
     }
+    try{zancas(layout,taller,id=>{const fila=this.niveles.get(String(id));return fila&&capa(fila,'base')})}catch(e){console.warn('Zancas:',e)}
     for(const [marcas,g] of senales.values()){const q=banda(marcas);if(q)g.add(q)}
     for(const g of this.primero){fusionar(g);await respira(signal)}
     if(signal?.aborted)return;

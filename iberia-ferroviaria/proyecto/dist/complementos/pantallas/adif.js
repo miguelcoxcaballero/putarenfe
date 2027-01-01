@@ -135,7 +135,7 @@ export function placa(g,x,y,w,h,r,fecha){
 
 // Filas: {dep, arrival, delay, destination, origin, product, number, platform, line, local, stops}
 // `minuto` con decimales; `t` en milisegundos mueve los textos. Sin `t`, todo quieto.
-export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta,desde=0,ahora=0}={}){
+export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta,acceso=null,desde=0,ahora=0}={}){
   const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';
   g.fillStyle=c.vacio;g.fillRect(0,0,A,H/u);
@@ -197,6 +197,9 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
     g.fillStyle=c.texto;pon(g,500,24);
     if(compacta){g.textAlign='right';g.fillText(String(r.number||''),xp+pw,b2)}
     else{g.textAlign='right';justo2(g,String(r.number||''),xn,y+y0+33,74)}
+    // Por qué puerta del vestíbulo se entra a ese andén.
+    const puerta=!compacta&&acceso?.(r);
+    if(puerta){const s=puerta.texto,w=xn-xp;g.globalAlpha*=.16;caja(g,xp,b2-22,w,27,5,c.texto);g.globalAlpha/=.16;g.fillStyle=c.texto;g.textAlign='center';pon(g,700,22);justoC(g,s,xp+w/2,b2-1,w-14)}
     const via=String(r.platform??'');
     if(via){
       const previa=f>30;g.fillStyle=previa?c.previa:c.texto;g.textAlign='center';pon(g,500,previa?33:41);
@@ -206,6 +209,7 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
   g.restore();
   return m;
 }
+function justoC(g,s,x,y,w){const a=g.measureText(s).width;g.save();g.translate(x,y);g.scale(Math.min(1,w/a),1);g.fillText(s,0,0);g.restore()}
 function justo2(g,s,x,y,w){const a=g.measureText(s).width;g.save();g.translate(x,y);g.scale(Math.min(1,w/a),1);g.fillText(s,0,0);g.restore()}
 
 // Pantalla de vía: número con la barra verde, próximo tren y sus paradas.
@@ -254,7 +258,7 @@ export function via(g,W,H,{numero='',tren=null,minuto=0,fecha='',t=null}={}){
 // Pantalla vertical de los vestíbulos nuevos, blanca: arriba Cercanías con los minutos que
 // faltan, debajo media y larga distancia con su hora, y al pie el aviso del vestíbulo.
 const TINTA='#1c2b4a',VERDEA='#00965e',GRIS='#6d7686';
-export function vertical(g,W,H,{cercanias=[],larga=[],minuto=0,fecha='',t=null,aviso=null,cuenta}={}){
+export function vertical(g,W,H,{cercanias=[],larga=[],minuto=0,fecha='',t=null,aviso=null,cuenta,acceso=null}={}){
   const u=W/1000,B=H/u,falta=r=>cuenta?cuenta(r):r.dep+(r.delay||0)-minuto;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';g.fillStyle='#fbfcfd';g.fillRect(0,0,1000,B);
   const dos=cercanias.length>0,pie=aviso?150:24,h=66,cab=126;
@@ -279,6 +283,7 @@ export function vertical(g,W,H,{cercanias=[],larga=[],minuto=0,fecha='',t=null,a
     if(!corto){
       placa(g,616,y+11,150,h-22,r,fecha);g.fillStyle=TINTA;pon(g,500,27);g.textAlign='right';justo2(g,String(r.number||''),872,b-3,92);
       if(tarde>0){g.fillStyle='#c8102e';pon(g,600,21);g.textAlign='left';g.fillText('Nueva hora '+hora(r.dep+tarde),x,y+h-5)}
+      const puerta=acceso?.(r);if(puerta){g.fillStyle=GRIS;pon(g,600,20);g.textAlign='right';g.fillText(puerta.texto,872,y+h-5)}
     }
     const v=String(r.platform??'');if(v&&f<(corto?60:40)){g.fillStyle=TINTA;g.textAlign='center';pon(g,700,40);g.fillText(v,944,b)}
     y+=h;

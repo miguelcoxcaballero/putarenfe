@@ -226,22 +226,49 @@ export class Paths {
     const next=this.start(l,this.nearestFloor(l,point)||point,p.yaw);
     return valid(next)&&distance(anchor,next)<6?next:null;
   }
+  // La placa de embarque: entre el suelo de la planta y el primer peldaño el hueco del forjado
+  // deja unos centímetros que no son ni una cosa ni la otra.
+  sill(l,x,z){
+    return this.available.get(l.id).slopes.some(f=>{
+      const q=localPoint(f,x,z),z1=(l.id===f.level?-q.z:q.z)-f.d*.5;
+      return z1>-.1&&z1<.5&&Math.abs(q.x)<f.w*.5-.08;
+    });
+  }
   step(l,x,z,prior){
-    if(!this.allowed(l,prior,{x,z}))return null;
+    const libre=this.allowed(l,prior,{x,z});
     for(const f of this.available.get(l.id).slopes){
       if(!contains(f,x,z,-.047))continue;
+      if(!libre&&!contains(f,prior.x,prior.z,-.047))return null;
       const q=localPoint(f,x,z);
       const ascent=clamp(q.z/slopeRun(f)+.5,0,1);
       const next=this.layout.byId.get(f.to);
       const profile=this.inclines?.get(f);
-      if(profile&&!profile.lane(q.x).inside)return null;
+      if(profile){
+        // Se entra de frente y la barandilla encarrila: nadie tiene que apuntar al centro de la
+        // cinta. Si al lado hay otra que va en su sentido, se va hacia esa.
+        const lejos=localPoint(f,prior.x,prior.z),va=Math.sign(q.z-lejos.z)*Math.sign(next.y-f.y||1);
+        let c=profile.lane(q.x).center;
+        if(profile.lanes>1&&va&&(q.z<profile.start.z+.5||q.z>profile.end.z-.5)){
+          let mejor=Infinity;
+          for(let i=0;i<profile.lanes;i++){const k=(i-(profile.lanes-1)*.5)*profile.pitch;if(profile.lane(k).dir===va&&Math.abs(k-q.x)<mejor){mejor=Math.abs(k-q.x);c=k}}
+        }
+        const libre=.2*profile.width,d=q.x-c;
+        if(Math.abs(d)>libre){
+          const meta=c+Math.sign(d)*libre,x1=q.x+clamp(meta-q.x,-.13,.13),w=worldPoint(f,x1,q.z);x=w.x;z=w.z;q.x=x1;
+        }
+      }
       const y=profile?profile.sample(profile.phase(q.z)).y:f.y+(next.y-f.y)*ascent;
       if(Math.abs(y+eyeHeight-prior.y)>.613)continue;
       const level=ascent>.5?next:this.layout.byId.get(f.level);
-      if(level!==l&&(!this.security.linked(l,prior,level,{x,z})||!this.allowed(level,prior,{x,z})))return null;
+      if(level!==l){
+        // A media escalera lo que cuenta son sus dos embarques, no la zona que quede encima o debajo.
+        const k=(l.id===f.level?-1:1)*f.d*.5;
+        if(!this.security.linked(l,worldPoint(f,0,k),level,worldPoint(f,0,-k)))return null;
+      }
       return {x,z,y:y+eyeHeight,level};
     }
-    if(Math.abs(l.y+eyeHeight-prior.y)>.517||!this.surface(l,x,z))return null;
+    if(!libre)return null;
+    if(Math.abs(l.y+eyeHeight-prior.y)>.517||!this.surface(l,x,z)&&!this.sill(l,x,z))return null;
     return {x,z,y:l.y+eyeHeight,level:l};
   }
   ride(l,p,dt){

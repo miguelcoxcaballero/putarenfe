@@ -400,6 +400,62 @@ export class Navigation {
     }
     return q;
   }
+  // Andando: lo que se pisa se usa. Una puerta de tren abierta, un ascensor o una escalera a la
+  // que se llega de frente no piden ningún botón.
+  avanza(x,z,p){
+    const dx=x-p.x,dz=z-p.z,q=this.walkDelta(x,z,p);
+    return this.cruza(dx,dz,p,q)?null:q;
+  }
+  cruza(dx,dz,p,q){
+    const n=Math.hypot(dx,dz),ahora=performance.now(),pausa=ahora-(this.ultimo||0)>420;
+    this.ultimo=ahora;
+    if(n<1e-5||this.rig.inside||this.lift||this.guide||this.rig.animation)return false;
+    // Recién llegado, hay que apartarse o soltar antes de que vuelva a actuar lo mismo.
+    if(this.recien){if(!pausa&&Math.hypot(q.x-this.recien.x,q.z-this.recien.z)<1.3)return false;this.recien=null}
+    const usa=link=>{
+      Object.assign(this.rig.pose,{x:q.x,y:q.y,z:q.z});
+      if(!this.useConnection(link))return false;
+      const a=this.rig.animation?.end||this.rig.pose;this.recien={x:a.x,z:a.z};return true;
+    };
+    const puerta=platformDoor(this.model.fleet,this.level,q);
+    if(puerta){
+      const {item,door}=puerta,t=item.group.position,fuera=item.side==='derecho'?1:-1;
+      const hueco=(q.x-t.x)*fuera-item.stock.v.width*.5;
+      if(hueco<.98&&-dx*fuera/n>.42&&Math.abs(q.z-t.z-door.z)<(door.ancho||.86)*.5+.34)return usa(puerta);
+    }
+    const avance=((q.x-p.x)*dx+(q.z-p.z)*dz)/n,{link,d}=this.paths.closest(this.level,q);
+    if(!link||avance>n*.45||Math.abs(q.y-this.level.y-1.697)>.3)return false;
+    const f=link.feature,hacia=link.lift?{x:f.x-q.x,z:f.z-q.z}:(()=>{const a=worldPoint(f,0,0);return {x:a.x-link.x,z:a.z-link.z}})();
+    const frente=(hacia.x*dx+hacia.z*dz)/(n*Math.max(.01,Math.hypot(hacia.x,hacia.z)));
+    return frente>.5&&d<(link.lift?1:2)&&usa(link);
+  }
+  // Dentro del tren: adelante se entra al salón y se recorre; hacia la puerta, se baja.
+  pasea(metros){
+    if(!this.inside||this.rig.animation)return false;
+    const b=this.boarding,ref=this.reference;
+    if(ref&&Math.cos(this.rig.pose.yaw-ref.yaw)<-.15)metros=-metros;
+    if(this.aboard&&!this.aboard.seats){
+      const antes=this.aboard.value;this.along(metros);
+      if(!b||this.aboard.value!==antes||metros>0){this.empuje=0;return true}
+    }else if(!b)return false;
+    const ahora=performance.now();if(ahora-(this.pisa||0)>420)this.empuje=0;this.pisa=ahora;
+    this.empuje=(this.empuje||0)+metros;
+    if(this.aboard?.seats){
+      // De asiento en asiento; por delante del primero, la puerta.
+      if(Math.abs(this.empuje)<.8)return true;
+      const sentido=Math.sign(this.empuje),antes=this.aboard.value;this.empuje=0;this.along(sentido);
+      if(sentido>0||this.aboard.value!==antes)return true;
+      this.empuje=-1;
+    }
+    if(this.empuje>.34&&this.inside===b.entry){
+      const sigue=b.views.find(v=>v!==b.entry&&!v.id.startsWith('cabina')&&v.positions&&!v.positions.seats)||b.views.find(v=>v!==b.entry&&!v.id.startsWith('cabina'));
+      this.empuje=0;if(sigue)this.focus('train',{train:b.item,inside:sigue.id});
+    }else if(this.empuje<-.3){
+      this.empuje=0;
+      if(this.disembark()){const a=this.rig.pose;this.recien={x:a.x,z:a.z}}
+    }
+    return true;
+  }
   walkTo(hit){
     const {rig,paths,level}=this;
     if(this.lift||rig.inside||!rig.walk||rig.moving)return false;

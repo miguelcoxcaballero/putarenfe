@@ -690,9 +690,9 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     const entrada=studio?null:options.entrada;
     rig=new Rig(canvas,vista,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
       pullBack:(pose,next,pointers)=>entrada?.pullBack?.(curva?curva.poseReal(pose):pose,next,pointers),
-      aisle:distance=>nav.aboard&&!nav.aboard.seats&&nav.along(distance),
+      aisle:distance=>nav.pasea?nav.pasea(distance):nav.aboard&&!nav.aboard.seats&&nav.along(distance),
       onPick:(x,y,twice)=>nav.pick(x,y,twice),
-      walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
+      walk:(x,z,p)=>nav.avanza?nav.avanza(x,z,p):nav.walkDelta?.(x,z,p)});
     if(curva){rig.curva=curva;rig.lente=camera}
     nav=studio?new StudioNavigation(layout,model,rig,handlers):new Navigation(layout,model,rig,handlers);
     if(!studio)nav.canAnimateLift=()=>!reduced()&&settings.animate!==false&&!software;

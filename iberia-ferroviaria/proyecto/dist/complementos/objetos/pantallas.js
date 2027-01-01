@@ -8,6 +8,9 @@ import * as T from '../../estaciones/vendor/three.js';
 import {departureAt,arrivalAt,upcoming,upcomingArrivals,gameName} from '../../estaciones/layout.js';
 import {tablero,vertical,via as pantallaVia,reloj,medidas,cargaLetra,LETRA,hora} from '../pantallas/adif.js';
 
+import {materialLed,panelVia,ponVia,tableroLed,ponTablero} from '../pantallas/led.js';
+import {accesoDe,variosAccesos} from '../pantallas/accesos.js';
+
 const FUENTE=LETRA;
 const lienzo=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const limita=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -27,7 +30,7 @@ function escribe(g,texto,x,y,w,px,{peso=600,color='#fff',lado='left'}={}){
 }
 
 const QUIETO=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
-const MOVIL=new Set(['salidas','llegadas','anden','hora','vertical']);
+const MOVIL=new Set(['salidas','llegadas','anden','hora','vertical','led','tablero-led']);
 // Avisos fijos del pie de las pantallas verticales.
 const AVISO={'17000':['Este vestíbulo da acceso a las vías 1 a 13 y a la estación de Metro.','Para las vías 14 a 25, diríjase al vestíbulo principal.',
   'This hall gives access to platforms 1 to 13 and Metro.','For platforms 14 to 25, please go to the main hall.']};
@@ -37,9 +40,10 @@ export class Pantallas{
   constructor({look,layout,calidad=2}){
     Object.assign(this,{look,layout,calidad});this.hechas=new Map();this.rows=[];this.minute=null;this.sucio=true;this.reloj=0;
     this.nombre=gameName(layout?.name||'');this.t=0;
-    cargaLetra().then(()=>{this.letra=true;this.pide()});
+    cargaLetra().then(()=>{this.letra=true;for(const q of this.hechas.values())q.panel?.repinta();this.pide()});
   }
   pide(){this.sucio=true}
+  suelta(sitios){for(const q of this.hechas.values())for(const s of sitios)q.sitios.delete(s)}
   via(s,d){
     if(d?.via!=null)return String(d.via);
     // El andén más próximo y, dentro de él, la vía a la que mira.
@@ -51,6 +55,7 @@ export class Pantallas{
   material(m,s){
     const r=m.rotulo,p=m.pantalla||(r?{uso:'rotulo'}:{uso:'anuncio'}),d=s.datos||{},c=m.caja;
     const w=p.ancho||r?.ancho||(c?Math.max(c[3]-c[0],c[5]-c[2]):1.6),h=p.alto||r?.alto||(c?c[4]-c[1]:.9);
+    if(p.uso==='led'||p.uso==='led-i'||d.led)return this.led(p,d,s,w,h);
     const uso=d.uso||p.uso||'salidas',via=uso==='anden'||uso==='coche'?this.via(s,d):null;
     const zona=uso==='salidas'||uso==='llegadas'?d.zona??p.zona??zonaDe(this.layout,s):null;
     const texto=r?{texto:d.texto??r.texto,fondo:d.fondo||r.fondo||'#12304f',letra:d.letra||r.letra||'#fff'}:null;
@@ -75,6 +80,21 @@ export class Pantallas{
     q.sitios.add(s);
     return q.mat;
   }
+  // Panel de diodos: la chapa serigrafiada es un lienzo quieto y lo que cambia, una matriz pequeña.
+  led(p,d,s,w,h){
+    const anden=p.uso==='led'||p.uso==='led-i',vuelto=p.uso==='led-i',via=anden?this.via(s,{via:vuelto?d.dorso??d.via:d.via}):null,llegada=d.uso==='llegadas';
+    const zona=anden?null:d.zona??zonaDe(this.layout,s),pagina=Math.max(0,Math.floor(d.pagina||0));
+    const k=['led',vuelto,via,anden?'':(w/h).toFixed(2),llegada,zona||'',pagina].join('|');
+    let q=this.hechas.get(k);
+    if(!q){
+      const id=String(this.layout?.id||''),panel=anden?panelVia({via:via||'',id,vuelto}):tableroLed({w,h,llegada,id,acceso:variosAccesos(this.layout)});
+      const mat=materialLed(panel.chapa,panel.matriz,panel.zona);
+      if(!mat)return null;
+      q={panel,cv:panel.cv,t:panel.chapa,mat,W:1,H:1,uso:anden?'led':'tablero-led',via,zona,pagina,llegada,sitios:new Set()};
+      this.hechas.set(k,q);if(this.letra)panel.repinta();this.pinta(q);
+    }
+    q.sitios.add(s);return q.mat;
+  }
   tick(dt,{rows,minute,date,ojo}){
     const v=minute??0,m=Math.floor(v),f=dia(date);
     if(rows!==this.rows||m!==this.minute||f!==this.fecha){this.rows=rows||[];this.minute=m;this.fecha=f;this.sucio=true}
@@ -97,7 +117,7 @@ export class Pantallas{
     if(ojo&&real-(this.turno||0)>(this.calidad<2?90:30)){
       this.turno=real;const seg=Math.floor(v*60+1e-6);let mejor=null,nota=Infinity;
       for(const q of this.hechas.values()){
-        if(!MOVIL.has(q.uso)||q.seg===seg)continue;
+        if(!MOVIL.has(q.uso)||q.panel||q.seg===seg)continue;
         for(const s of q.sitios){
           if(s.lod>=2)continue;
           const d=Math.hypot(s.x-ojo.x,s.y-ojo.y,s.z-ojo.z),n=d-Math.min(30,Math.abs(seg-(q.seg??0)))*2;
@@ -106,12 +126,21 @@ export class Pantallas{
       }
       if(mejor){this.pinta(mejor,this.calidad<2||QUIETO?.matches?null:this.t);puesta=true}
     }
+    // Las matrices LED pesan muy poco: corren columna a columna, a treinta por segundo.
+    if(ojo&&this.calidad&&!QUIETO?.matches&&real-(this.paso||0)>32){
+      this.paso=real;let n=0;
+      for(const q of this.hechas.values()){
+        if(!q.panel||!q.mueve||n>7)continue;
+        let d=Infinity;for(const s of q.sitios)if(s.lod<2)d=Math.min(d,Math.hypot(s.x-ojo.x,s.y-ojo.y,s.z-ojo.z));
+        if(d<(q.uso==='led'?26:34)){this.pinta(q,real);n++;puesta=true}
+      }
+    }
     // Doce imágenes por segundo y como mucho tres lienzos: los que se pueden leer.
     if(this.calidad<2||!ojo||QUIETO?.matches||this.reloj<1/12)return puesta;
     this.reloj=0;
     const cerca=[];
     for(const q of this.hechas.values()){
-      if(!MOVIL.has(q.uso))continue;
+      if(!MOVIL.has(q.uso)||q.panel)continue;
       let d=Infinity;
       for(const s of q.sitios)if(s.lod<2)d=Math.min(d,Math.hypot(s.x-ojo.x,s.y-ojo.y,s.z-ojo.z));
       if(d<16)cerca.push([d,q]);
@@ -122,12 +151,12 @@ export class Pantallas{
   }
   // Trenes que toca enseñar ahora en esta pantalla.
   contenido(q){
-    const m=this.minute??0,llega=q.uso==='llegadas';
+    const m=this.minute??0,llega=q.uso==='llegadas'||!!q.llegada;
     const v=(llega?upcomingArrivals:upcoming)(deZona(this.rows,q.zona),m,120).filter(r=>falta(r,m,llega)<900);
-    if(q.uso==='anden'||q.uso==='coche'){
+    if(q.uso==='anden'||q.uso==='coche'||q.uso==='led'){
       const misma=r=>String(r.platform??r.track?.n??'')===q.via;
       const trenes=v.filter(misma);
-      if(q.uso==='anden'){
+      if(q.uso!=='coche'){
         // Una composición que termina su recorrido no produce una salida.
         // La vía muestra su procedencia mientras entra y desembarca.
         const entrada=upcomingArrivals(this.rows,m-2,120).find(r=>misma(r)&&
@@ -137,14 +166,21 @@ export class Pantallas{
       }
       return trenes.slice(0,3);
     }
-    if(q.uso==='salidas'||llega){
+    if(q.uso==='salidas'||q.uso==='tablero-led'||llega){
       const n=this.filas(q),inicio=(q.pagina||0)*n;
       return inicio<v.length?v.slice(inicio,inicio+n):v.slice(0,n);
     }
     return [];
   }
-  filas(q){return medidas(q.W,q.H).n}
+  filas(q){return q.panel?q.panel.n:medidas(q.W,q.H).n}
   pinta(q,t=null){
+    if(q.panel){
+      const m=this.ahora??0,cat=/^(7[1-9]|04104|04307)/.test(String(this.layout?.id||''));
+      if(q.uso==='led'){const r=this.contenido(q)[0]||null;q.mueve=ponVia(q.panel,r&&{...r,falta:falta(r,m,r.finEnVia)},t,{cat})}
+      else q.mueve=ponTablero(q.panel,this.contenido(q),t,{cat,cuenta:r=>falta(r,m,q.llegada),accesoDe:r=>q.llegada?'':accesoDe(this.layout,r,true),
+        aviso:cat?'PER SEGURETAT, NO PERDIN DE VISTA EL SEU EQUIPATGE.   POR SU SEGURIDAD, NO PIERDAN DE VISTA SU EQUIPAJE.':'POR SU SEGURIDAD, NO PIERDAN DE VISTA SU EQUIPAJE.   PLEASE KEEP YOUR LUGGAGE WITH YOU AT ALL TIMES.'});
+      this.look?.invalidate?.();return;
+    }
     const g=q.g,{W,H}=q,p=this['_'+q.uso]||this._salidas;
     q.fijo=!!q.texto||q.uso==='plano'||q.uso==='anuncio';
     g.setTransform(1,0,0,1,0,0);p.call(this,g,W,H,q,t);q.seg=Math.floor((this.ahora??0)*60+1e-6);
@@ -153,7 +189,7 @@ export class Pantallas{
   _salidas(g,W,H,q,t){
     const modo=q.uso==='llegadas'?'llegadas':'salidas';
     tablero(g,W,H,{modo,filas:this.contenido(q),minuto:this.ahora??0,estacion:this.nombre,zona:this.rows.some(r=>esDe(r,q.zona))?rotuloZona(this.layout,q.zona):'',fecha:this.fecha,t,
-      cuenta:r=>falta(r,this.ahora??0,modo==='llegadas')});
+      acceso:modo==='salidas'&&variosAccesos(this.layout)?r=>accesoDe(this.layout,r):null,cuenta:r=>falta(r,this.ahora??0,modo==='llegadas')});
   }
   _anden(g,W,H,q,t){
     const r=this.contenido(q)[0]||null,m=this.ahora??0;
@@ -162,7 +198,7 @@ export class Pantallas{
   _vertical(g,W,H,q,t){
     const m=this.minute??0,v=upcoming(this.rows,m,120).filter(r=>falta(r,m)<900),c=v.filter(r=>esDe(r,'cer'));
     vertical(g,W,H,{cercanias:c,larga:v.filter(r=>!c.includes(r)),minuto:this.ahora??0,fecha:this.fecha,t,
-      aviso:AVISO[this.layout?.id]||null,cuenta:r=>falta(r,this.ahora??0)});
+      aviso:AVISO[this.layout?.id]||null,acceso:variosAccesos(this.layout)?r=>accesoDe(this.layout,r):null,cuenta:r=>falta(r,this.ahora??0)});
   }
   _coche(g,W,H,q){
     const r=this.contenido(q)[0];
@@ -196,5 +232,5 @@ export class Pantallas{
     escribe(g,l[2],W*.08,H*.3,W*.86,s,{peso:700});escribe(g,l[3],W*.08,H*.3+s*1.15,W*.86,s*.62,{peso:400});
     escribe(g,'ten fe',W*.08,H*.92,W*.5,s*.6,{peso:700});
   }
-  dispose(){for(const q of this.hechas.values()){q.t.dispose();q.mat.dispose();q.cv.width=q.cv.height=1}this.hechas.clear()}
+  dispose(){for(const q of this.hechas.values()){q.t.dispose();q.mat.dispose();q.panel?.matriz.dispose();q.cv.width=q.cv.height=1}this.hechas.clear()}
 }

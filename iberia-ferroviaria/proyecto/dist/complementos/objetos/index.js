@@ -15,6 +15,7 @@ import {ANIMACIONES,Movil} from './animaciones.js';
 export {alzado} from './animaciones.js';
 import {Pantallas} from './pantallas.js';
 import {Paleta} from './paleta.js';
+import {familia,tipoDe,claveDe,guardados} from './epoca.js';
 
 const modelos=new URL('objetos/modelos/',raiz),texturas=new URL('objetos/texturas/',raiz);
 const M4=()=>new T.Matrix4(),_m=M4(),_v=new T.Vector3(),_e=new T.Vector3(1,1,1),_q=new T.Quaternion(),_y=new T.Vector3(0,1,0);
@@ -52,7 +53,8 @@ export function crearObjetos(o={}){return new Conjunto(o)}
 export function crearPaleta(look){return new Paleta(look)}
 
 class Conjunto{
-  constructor({taller=null,luz=null,look=null,layout=null,date=null,minute=720,calidad=null,seguridad=false}){
+  constructor({taller=null,luz=null,look=null,layout=null,date=null,minute=720,calidad=null,seguridad=false,cambios=null}){
+    this.cambios=cambios||guardados(layout);this.cuelgan=new Map();
     Object.assign(this,{look,layout,date,minute,luz,seguridad});
     this.calidad=calidad??(look?.software?0:look?.detailed===false?1:2);
     this.taller=taller;this.tipos=new Map();this.moviles=[];this.rows=[];this.cerrado=false;
@@ -76,7 +78,7 @@ class Conjunto{
     let encargo=this.encargos.get(grupo);
     if(!encargo)this.encargos.set(grupo,encargo={});
     const taller=await this.taller_(),obstaculos=[];
-    await Promise.all(normaliza(objetos).map(async d=>{
+    await Promise.all(this.epoca(grupo,normaliza(objetos)).map(async d=>{
       // Compatibilidad con los primeros paquetes del juego. Las obras
       // pueden retirar cada cinta de serie sin dejar duplicados en el modelo.
       if(d.id==='arco-detector'||d.id==='escaner-equipajes'&&this.layout&&!this.seguridad)return;
@@ -106,13 +108,93 @@ class Conjunto{
         else pieza((c.min.x+c.max.x)*.5,(c.min.z+c.max.z)*.5,c.max.x-c.min.x,c.max.z-c.min.z);
       }
     }));
+    this.tubos(grupo);
     this.ojo.set(1e9,0,0);this.look?.invalidate?.();
     return {obstaculos};
   }
   // Retira todo lo puesto en un grupo, sin soltar las piezas que comparte con el resto.
   olvida(grupo){
     this.encargos.delete(grupo);
-    for(const [k,t] of this.tipos)if(t.grupo===grupo){t.quita();this.tipos.delete(k)}
+    for(const [k,t] of this.tipos)if(t.grupo===grupo){t.quita();this.tipos.delete(k);this.pantallas.suelta(t.sitios)}
+    const c=this.cuelgan.get(grupo);if(c){c.postes?.removeFromParent();c.postes?.dispose?.();this.cuelgan.delete(grupo)}
+  }
+  // Cada pantalla de serie sale como panel LED o como tele según la estación y lo que haya
+  // elegido el jugador, y a la altura de la gente: si el techo está alto, cuelga de dos tubos.
+  epoca(grupo,lista){
+    if(!this.layout?.levels)return lista;
+    const r=[],mias=[];
+    for(const d of lista){
+      if(!familia(d.id,d.sitios[0]?.datos?.uso)||d.sitios[0]?.datos?.fijo){r.push(d);continue}
+      for(const s of d.sitios)mias.push({d,s});
+    }
+    if(!mias.length)return r;
+    const c=this.cuelgan.get(grupo)||{mias:[]};c.mias=c.mias.concat(mias);this.cuelgan.set(grupo,c);
+    return r.concat(this.reparteEpoca(grupo,mias));
+  }
+  reparteEpoca(grupo,mias){
+    const r=new Map(),tubos=[],led=[],niveles=[...this.layout.levels].sort((a,b)=>b.y-a.y);
+    for(const q of mias){
+      const {d,s}=q,fam=familia(d.id,s.datos?.uso),l=niveles.find(k=>k.y<=s.y-1.2)||niveles.at(-1);
+      const sobre=fam==='anden'&&(l.platforms||[]).some(p=>Math.abs(s.x-p.x)<p.w/2+1.4&&Math.abs(s.z-p.z)<(p.d||1e4)/2+6);
+      q.clave=claveDe(s);q.nivel=l.id;q.fam=fam==='anden'&&!sobre?null:fam;
+      q.tipo=q.fam?tipoDe(this.layout,q.fam,s,this.cambios):'tele';
+      let id=d.id,n={...s,datos:{...s.datos}};
+      if(fam==='anden'){
+        const esLed=q.tipo==='led',techo=s.y,poste=esLed&&this.layout.id==='54413',alto=l.y+(poste?3.2:esLed?3.62:3.95);
+        if(esLed){
+          id='panel-led';
+          // Donde había dos teles espalda con espalda basta un panel, que ya tiene dos caras.
+          if(led.some(k=>k.v===n.datos.via&&Math.hypot(k.x-s.x,k.z-s.z)<1.5)){q.sobra=true;continue}
+          led.push({x:s.x,z:s.z,v:n.datos.via});
+          // El número va siempre del lado de su vía.
+          const t=(l.tracks||[]).find(k=>String(k.n)===String(n.datos.via));
+          if(t&&(t.x-s.x)*Math.cos(s.giro||0)<0)n.giro=(s.giro||0)+Math.PI;
+        }
+        if(techo-alto>.3){n.y=alto;for(const k of esLed?[-.72,.72]:[-.31,.31])tubos.push([s.x+k*Math.cos(s.giro||0),alto,s.z-k*Math.sin(s.giro||0),techo-alto]);
+          // En los postes de Málaga el brazo se queda corto para un panel: lleva un travesaño.
+          if(poste)tubos.push([s.x,techo,s.z,0,s.giro||0,2])}
+      }else if(q.tipo==='led')n.datos.led=true;
+      q.x=n.x;q.y=n.y;q.z=n.z;q.giro=n.giro||0;
+      const k=id+'|'+(d.variante??0);
+      (r.get(k)||r.set(k,{id,variante:d.variante,sitios:[]}).get(k)).sitios.push(n);
+    }
+    if(tubos.length)(this.cuelgan.get(grupo).faltan||=[]).push(...tubos);
+    return [...r.values()];
+  }
+  tubos(grupo){
+    const c=this.cuelgan.get(grupo);let lista=c?.faltan;if(!lista?.length||this.cerrado)return;
+    c.faltan=null;
+    lista=(c.lista||[]).concat(lista);c.lista=lista;c.postes?.removeFromParent();c.postes?.dispose?.();
+    c.tubo||=new T.CylinderGeometry(.021,.021,1,12,1,true);
+    const mat=this.taller.material({material:'acero-pintado',tinte:[.05,.055,.06],luz:null,zona:null}),q=c.postes=new T.InstancedMesh(c.tubo,mat,lista.length);
+    lista.forEach(([x,y,z,h,giro,largo],i)=>q.setMatrixAt(i,largo?_m.compose(_v.set(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,giro,Math.PI/2)),new T.Vector3(2.2,largo,2.2)):_m.compose(_v.set(x,y+h/2-.01,z),_q.identity(),new T.Vector3(1,h+.02,1))));
+    q.name='tubos de pantalla';q.castShadow=this.calidad>0;q.receiveShadow=true;q.computeBoundingSphere();grupo.add(q);
+  }
+  // Para el modo construir: las pantallas de serie que se pueden cambiar y cómo están ahora.
+  get serie(){return [...this.cuelgan.values()].flatMap(c=>c.mias).filter(q=>q.fam&&!q.sobra)}
+  async cambia(cambios){
+    this.cambios=cambios||null;
+    const espera=[];
+    for(const [grupo,c] of this.cuelgan){
+      if(c.mias.every(q=>!q.fam||tipoDe(this.layout,q.fam,q.s,this.cambios)===q.tipo))continue;
+      for(const [k,t] of this.tipos)if(t.grupo===grupo&&['panel-led','monitor-colgado','teleindicador'].includes(t.id)){t.quita();this.tipos.delete(k);this.pantallas.suelta(t.sitios)}
+      c.postes?.removeFromParent();c.postes?.dispose?.();c.postes=null;c.lista=null;
+      for(const q of c.mias)q.sobra=false;
+      espera.push(this.pone(grupo,this.reparteEpoca(grupo,c.mias)));
+    }
+    await Promise.all(espera);this.ojo.set(1e9,0,0);this.look?.invalidate?.();
+  }
+  async pone(grupo,lista){
+    await Promise.all(lista.map(async d=>{
+      const mod=await modelo(d.id);if(!mod||this.cerrado)return;
+      for(const [n,f] of Object.entries(mod.cab.materiales||{}))this.taller.catalogo[n]||=f;
+      const clave=grupo.uuid+'|'+d.id+'|'+(d.variante??0);
+      let t=this.tipos.get(clave);if(t){t.quita();this.pantallas.suelta(t.sitios)}
+      this.tipos.set(clave,t=new Tipo(this,grupo,d.id,mod,d.variante??0));
+      for(const s of d.sitios)t.pon(s,s.datos);
+      t.monta();
+    }));
+    this.tubos(grupo);
   }
   // Lleva la única pieza de un grupo a otro sitio (la que se está colocando con el ratón).
   mueve(grupo,s){

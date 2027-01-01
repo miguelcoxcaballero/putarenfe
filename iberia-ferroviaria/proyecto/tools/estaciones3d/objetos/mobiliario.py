@@ -205,6 +205,53 @@ def teleindicador(o):
         o.tubo([(x+.021,-.012,0),(x+.021,y+h*.30,0),(x-.05,y+h*.22,0)],.006,6,'goma')
 
 
+@modelo('panel-led', lod=(20, 74), anima=dict(tipo='reloj'), suelo=False)
+def panel_led(o):
+    """Teleindicador de vía de matriz LED: caja de chapa grafito de 2,34 m, reloj de agujas en el lado del andén, tres
+    franjas de diodos y, junto a la vía (+X), el número y la banda verde. Medido sobre fotos de Sants, vías 7 a 10."""
+    W,H,F=2.34,.62,.19
+    y=-.36-H/2
+    for x in (-.72,.72):
+        o.caja((x-.07,x+.07),(-.014,0),(-.07,.07),'fundido',.002)
+        o.tubo([(x,-.014,0),(x,y+H/2,0)],.021,12,'grafito')
+        if o.d<2:
+            o.caja((x-.055,x+.055),(y+H/2,y+H/2+.03),(-.055,.055),'fundido',.002)
+            for q in (-1,1):o.tornillo((x+q*.05,-.014,.05),(0,-1,0),.007)
+    with o.en(y=y):
+        # cuerpo, con los cantos plegados y las dos puertas de mantenimiento
+        o.caja((-W/2,W/2),(-H/2,H/2),(-F/2+.012,F/2-.012),'grafito',.006 if o.d<2 else 0)
+        for s in (-1,1):
+            z=s*(F/2-.006)
+            o.caja((-W/2,W/2),(H/2-.022,H/2),(z-.006,z+.006),'grafito',.002)
+            o.caja((-W/2,W/2),(-H/2,-H/2+.022),(z-.006,z+.006),'grafito',.002)
+            for x in (-W/2+.009,W/2-.009):
+                o.caja((x-.009,x+.009),(-H/2+.022,H/2-.022),(z-.006,z+.006),'grafito',.002)
+        o.caja((W/2-.21,W/2+.004),(-H/2-.003,H/2+.003),(-F/2-.004,F/2+.004),'verde',.004 if o.d<2 else 0)
+        for s in (-1,1):
+            with o.en(gy=90-90*s):
+                a=-.67 if s>0 else -(W/2-.212)
+                if o.d<2:
+                    pantalla(o,'led' if s>0 else 'led-i',a+.8,0,F/2-.0095,1.6,H-.046)
+                else:
+                    for j in (.06,-.1):
+                        o.caja((a+.08,a+1.2),(j-.03,j+.03),(F/2-.011,F/2-.008),'negro')
+                x=-.915*s
+                with o.en(x=x,z=F/2-.066,s=.62):
+                    with o.en(gx=90):
+                        with o.ctx(lam='viajeros'):
+                            o.torno([(0,.090),(.39,.090),(.39,.097),(0,.097)],44,'reloj',uv='plano')
+                        o.torno([(.385,.08),(.385,.148),(.398,.158),(.418,.152),(.428,.128),(.43,.08)],44,'aluminio')
+                    if o.d<2:
+                        manos(o,'' if s>0 else '-dorso')
+                if not o.d:
+                    for q in (-1,1):
+                        for j in (-1,1):o.tornillo((q*(W/2-.03)-(.0 if q*s<0 else .215*q),j*(H/2-.011),F/2),(0,0,1),.005)
+        if not o.d:
+            for i in range(14):                                                   # rejilla de ventilación del techo
+                o.caja((-.35+i*.05,-.35+i*.05+.028),(H/2,H/2+.0012),(-.05,.05),'negro')
+            o.tubo([(.745,-y-.014,0),(.745,H/2+.02,.0)],.006,6,'goma')
+
+
 @modelo('pantalla-vertical', lod=(18, 68), suelo=False)
 def vertical(o):
     """Televisor de 75 pulgadas en vertical, de pared: el de los vestíbulos nuevos. Apoyo en el borde inferior, dorso en z=0."""

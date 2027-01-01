@@ -27,6 +27,7 @@ export const tools={
   info:['Información',2.04,.77,9200,'#a3b7c9'],
   embarque:['Mostrador de embarque',2.04,.77,8600,'#a3b7c9'],
   bolardo:['Bolardo',.18,.18,160,'#9aa4a8'],
+  panel:['Panel LED',2.34,.3,2400,'#e9912a'],
   check:['Escáner RX',3.2,5,129000,'#fcc96a'],
   exit:['Salida automática',3.2,1.05,29500,'#76edcf']
 };
@@ -34,7 +35,7 @@ export const isZone=k=>k==='secure'||k==='public';
 export const isGate=k=>k==='check'||k==='exit';
 export const isFloor=k=>tools[k]?.[5]==='area'&&!isZone(k);
 // Lo que cuelga del techo o de la pared no estorba al paso.
-export const isHung=k=>k==='mural'||k==='monitor';
+export const isHung=k=>k==='mural'||k==='monitor'||k==='panel';
 export const empty=()=>({items:[],removed:[]});
 export function local(r,p){
   const c=Math.cos(rad(r.angle||0)),s=Math.sin(rad(r.angle||0)),x=p.x-r.x,z=p.z-r.z;
@@ -80,7 +81,17 @@ export function clean(layout,save){
   }
   ans.removed=[...new Set(Array.isArray(save?.removed)?save.removed:[])].filter(x=>typeof x==='string'&&/^(check|exit|seat|dispenser|bin):[\w-]+:\d+$/.test(x)).slice(0,160);
   const suelos=pintados(layout,save?.suelos);if(suelos.length)ans.suelos=suelos;
+  const pantallas=tipos(save?.pantallas);if(pantallas)ans.pantallas=pantallas;
   return ans;
+}
+// Cambio de pantallas de serie: {todas:'led'|'tele', una:{'x/y/z':'led'|'tele'}}.
+const TIPO=new Set(['led','tele']);
+function tipos(p){
+  if(!p||typeof p!=='object')return null;
+  const una={};let n=0;
+  for(const [k,v] of Object.entries(p.una&&typeof p.una==='object'?p.una:{}))if(n<400&&TIPO.has(v)&&/^-?[\d.]{1,7}\/-?[\d.]{1,7}\/-?[\d.]{1,7}$/.test(k)){una[k]=v;n++}
+  const todas=TIPO.has(p.todas)?p.todas:null;
+  return todas||n?{...(todas?{todas}:{}),...(n?{una}:{})}:null;
 }
 export function securityEdits(data){
   const plan={removed:data.removed,zones:[],checks:[],exits:[],solids:[]};

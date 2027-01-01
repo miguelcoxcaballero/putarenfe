@@ -3516,7 +3516,7 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/indice.json",
       "bytes": 2134,
-      "sha256": "fc4c058c7711121898d18a7245cf2d53b03226c17be86976b7d70420feb3104d"
+      "sha256": "bb95a9d557a3d5fbb7528ca7a8f33c6bf7191bb6ae983f9fca6857d94d878a17"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/03216-despues.bin",
@@ -5065,8 +5065,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/construir.js",
-      "bytes": 32171,
-      "sha256": "68ed0802e77f88a92b89881430876ac5c438456d6969efc1bf43e85d0155f002"
+      "bytes": 35007,
+      "sha256": "a38cde432093b20c795be1874b97015a4fa557d16ad1ba2ba666d844b747ec01"
     },
     {
       "url": "proyecto/dist/estaciones/control3d.js",
@@ -5100,8 +5100,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/editor.js",
-      "bytes": 20355,
-      "sha256": "f4c0c13ce7a182350ec344b65824f65de06fa44b127649558edbbe37dc21df83"
+      "bytes": 20516,
+      "sha256": "a2e8ed54a2706035be3516f6c61b05f2c3227de7cdc9d203fbfbd348c3e3af54"
     },
     {
       "url": "proyecto/dist/estaciones/eje.js",
@@ -5110,13 +5110,13 @@
     },
     {
       "url": "proyecto/dist/estaciones/equipment.js",
-      "bytes": 6609,
-      "sha256": "ebbb2d8c636149478a3ac41f3b8a6e02ef761f1b2bb85f1110d9ed0b2766f013"
+      "bytes": 6871,
+      "sha256": "84e4063f3c1acbd3d31e93b58066766810ed3e89537e580040768319d335579f"
     },
     {
       "url": "proyecto/dist/estaciones/estacion3d.js",
-      "bytes": 8188,
-      "sha256": "85ec40aa5c7675097c83db6cd0262016cd460d3fde41dab9158030b66bf9edd6"
+      "bytes": 8225,
+      "sha256": "5aad036d3a384d87e23ce23ae3c0ec48229381a6b7e91bd65ceceef7d6edbd96"
     },
     {
       "url": "proyecto/dist/estaciones/extensions.js",
@@ -5160,13 +5160,13 @@
     },
     {
       "url": "proyecto/dist/estaciones/index.js",
-      "bytes": 22004,
-      "sha256": "228d6228c0fd9451fcba4373eafa0c4f2cccb323e6c4cd5d7cbfe3a15963645d"
+      "bytes": 22146,
+      "sha256": "3b9f725643356026d6eff3df49d2af8aa1d1d33542d1da02b49ffc13219ae768"
     },
     {
       "url": "proyecto/dist/estaciones/infrastructure.js",
-      "bytes": 17158,
-      "sha256": "f1f785b23d2515197e8cee752cb6b7981946a808fec1bca1244eca0cfceb2145"
+      "bytes": 17798,
+      "sha256": "006898f455b5b4f5a39f4876ef2691b8c256f6ed0ed1b47d98d2275f5c67a8d2"
     },
     {
       "url": "proyecto/dist/estaciones/interiors.js",
@@ -5240,8 +5240,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/navigation.js",
-      "bytes": 33886,
-      "sha256": "e43f451bd8b4e17d1eadd97717196ee8ab54a993556d1d0e864c10cce1af2458"
+      "bytes": 36979,
+      "sha256": "907de00ca196e15b045540a6f3a1a7d41c537e861840a1d2ca6330c264ab91a1"
     },
     {
       "url": "proyecto/dist/estaciones/obras/03216-antes.webp",
@@ -5485,8 +5485,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/paths.js",
-      "bytes": 12673,
-      "sha256": "a8e8c53ccbdc2db81108e7a388a47ca33e34bae4125e81dfb21b91a200f25f7b"
+      "bytes": 14082,
+      "sha256": "e482b9d45982a61cd493e650f74bf55a9255db101e8e40192e093bdd7634c5f8"
     },
     {
       "url": "proyecto/dist/estaciones/people.js",
@@ -7115,18 +7115,18 @@
     },
     {
       "url": "proyecto/dist/estaciones/reforma3d.js",
-      "bytes": 7936,
-      "sha256": "921056b9ead55c6470ff1c603160358b86765e3a221ff1a07736c7ac7e79fff7"
+      "bytes": 8263,
+      "sha256": "62af140351495832831d01d1398ccf933c3d05268523cded7f8f9505f6322780"
     },
     {
       "url": "proyecto/dist/estaciones/reformas.js",
-      "bytes": 11823,
-      "sha256": "e97eac32ecb49029fb028ac63bfccde244c4cc2a133286db2488e1f1d992c240"
+      "bytes": 12445,
+      "sha256": "fffd75a47b08b89f410460a65af4f7d90220e00443ef5d912c7ff2b5631aa152"
     },
     {
       "url": "proyecto/dist/estaciones/renderer.js",
-      "bytes": 37003,
-      "sha256": "da17b9fe6f7eb57b4bbed4b612f46f2952de4cf15c93f1c39670686934316d94"
+      "bytes": 37062,
+      "sha256": "f15a30143dead6565f1c9f099791127cc37db90eec3a48f364fc78db2dc93a19"
     },
     {
       "url": "proyecto/dist/estaciones/replay.js",
@@ -8370,8 +8370,8 @@
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/index.js",
-      "bytes": 22065,
-      "sha256": "f1ea0e6a72daadafe17268125d877c86719b87e743d0ab8b52ac48a8dcd17739"
+      "bytes": 22244,
+      "sha256": "2629307d059105521cdb9a1b7a7f9dba1ea52198172fe0e64744b6ab2137a3ed"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/lector.js",
@@ -8756,12 +8756,12 @@
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/71801/ficha.json",
       "bytes": 9997,
-      "sha256": "d30cc2e941d145f6830d106a57d39c53b847a098aea329ad08b5817e9776f195"
+      "sha256": "d7baacf9b5a03d57f8656a17d8073168cebe4cbc08053497ea590195f26e5212"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/71801/geo.bin",
-      "bytes": 5822936,
-      "sha256": "2645dc67665f5cd37f445f0a369d365a769d6d72539230f30cf32c51f443e285"
+      "bytes": 5820994,
+      "sha256": "7e9aec5fe42d5af59c5bde995fd8a324a0c2dee952ad454f76077cea3d8be7ea"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/71801/luz-art-0.webp",
@@ -8891,12 +8891,17 @@
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/indice.json",
       "bytes": 1417,
-      "sha256": "06c4c0ccd04702ef8076f964dbb36c9c7db6b1b263ad8d6eabe5c7dbbe118b01"
+      "sha256": "577d29ed688939b6720239e7e3b0b6e57f93540bf469a1c2e36563692159aead"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/sondeo.js",
       "bytes": 10349,
       "sha256": "87ec316804c5cb7f25825586a4c3ce8437be359a34140b5bc183b2ef1c0cf7ba"
+    },
+    {
+      "url": "proyecto/dist/complementos/estaciones3d/zancas.js",
+      "bytes": 2722,
+      "sha256": "c487bc608d6da6f3a516cdda989af5d69fd60d0eb36a4c70020fe5dc6b34e49d"
     },
     {
       "url": "proyecto/dist/complementos/imagen/ambiente.js",
@@ -9089,9 +9094,14 @@
       "sha256": "830c0aa3343fc2b1fe8b7f6092d89c290f09ffc5f557581ec7dadc110a336f9f"
     },
     {
+      "url": "proyecto/dist/complementos/objetos/epoca.js",
+      "bytes": 1551,
+      "sha256": "d9c52e1ff8958e4e8a4d94b1e638144781bcbf35d2552afa4699ae6ace8412f3"
+    },
+    {
       "url": "proyecto/dist/complementos/objetos/index.js",
-      "bytes": 18378,
-      "sha256": "78ec2d649962f99dcceb2163d90eaa896b19813d47fd496a715173bf2ab48f0b"
+      "bytes": 23486,
+      "sha256": "e8a77f3a3b99dd151ced83b9a46313bcd0a65fa7e9223d667bed83beacaec0d2"
     },
     {
       "url": "proyecto/dist/complementos/objetos/modelos/aguja-reloj.bin",
@@ -9140,8 +9150,8 @@
     },
     {
       "url": "proyecto/dist/complementos/objetos/modelos/indice.json",
-      "bytes": 607,
-      "sha256": "9f10311966635339ffd6e411d2a6436768736ced5659a0006ea46a9e6a3a18dd"
+      "bytes": 624,
+      "sha256": "f6879047d97f119afd7255bb3ce15eb3bfa8d6a01b685b5dd09bb3724f9a367c"
     },
     {
       "url": "proyecto/dist/complementos/objetos/modelos/monitor-colgado.bin",
@@ -9157,6 +9167,11 @@
       "url": "proyecto/dist/complementos/objetos/modelos/mostrador-info.bin",
       "bytes": 19177,
       "sha256": "ba40b0f44bfaa196cb185a64e6651d9a3a7ce9a30afbd3032cd2231d05fb208f"
+    },
+    {
+      "url": "proyecto/dist/complementos/objetos/modelos/panel-led.bin",
+      "bytes": 54167,
+      "sha256": "5a100efc45bbe1439a699374842dcbc40059a6d64365c58e77a1f91ba4903ef3"
     },
     {
       "url": "proyecto/dist/complementos/objetos/modelos/pantalla-mural.bin",
@@ -9245,8 +9260,8 @@
     },
     {
       "url": "proyecto/dist/complementos/objetos/pantallas.js",
-      "bytes": 12121,
-      "sha256": "8b39d00e7a1fe46371af8adb45b7f0e8424ac38596413ad959c120e3b4b57cbc"
+      "bytes": 14922,
+      "sha256": "f03fbee7b4f807885b8a70911d15c5a7496acb700f5c9cbad6b64dca2786106e"
     },
     {
       "url": "proyecto/dist/complementos/objetos/texturas/exterior.webp",
@@ -9299,14 +9314,24 @@
       "sha256": "104073b831d645ec0fc5ce6b732a9d5fefbd7ae18ccd6ae72419c5465f2c3b92"
     },
     {
+      "url": "proyecto/dist/complementos/pantallas/accesos.js",
+      "bytes": 2517,
+      "sha256": "fc8bb0aa6084ae5fe0f7f9b4861f594e4e1d619795a6580dc24312171ceb7a5e"
+    },
+    {
       "url": "proyecto/dist/complementos/pantallas/adif.js",
-      "bytes": 24837,
-      "sha256": "308df6dcd972a1580638b5141ae35c21d47b07010609fc8fe17279d484d8650e"
+      "bytes": 25433,
+      "sha256": "fe8448aa73e15d436c2380ce0539318345aa212b935da43a88907941b576e429"
     },
     {
       "url": "proyecto/dist/complementos/pantallas/dia.js",
       "bytes": 1121,
       "sha256": "f72cdb7e21f962dec896bbb17718da5afcf9a8dc8acc90e3199ebb83b0b97fc8"
+    },
+    {
+      "url": "proyecto/dist/complementos/pantallas/led.js",
+      "bytes": 15070,
+      "sha256": "9caa254af3ee65b62fd433a716cb87dbe47f6c4802a9abb867bf70644f05a127"
     },
     {
       "url": "proyecto/dist/complementos/pantallas/zonas.js",

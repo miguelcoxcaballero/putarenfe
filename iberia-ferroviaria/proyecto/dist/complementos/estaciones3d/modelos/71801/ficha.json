@@ -151,7 +151,7 @@
     }
   ],
   "geometria": {
-    "bytes": 5822936,
+    "bytes": 5820994,
     "instancias": 6224,
     "luces": 2552,
     "mallas": 859,
@@ -274,7 +274,7 @@
       "nivel": "P0"
     }
   ],
-  "sha256": "2645dc67665f5cd37f445f0a369d365a769d6d72539230f30cf32c51f443e285",
+  "sha256": "7e9aec5fe42d5af59c5bde995fd8a324a0c2dee952ad454f76077cea3d8be7ea",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,

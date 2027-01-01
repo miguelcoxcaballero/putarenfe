@@ -17,7 +17,7 @@ const needs=(layout,building)=>{
   for(const f of layout.features)for(const id of byFeature[f.kind]||[])requested.add(id);
   if(layout.features.some(f=>f.ramp))requested.add('rampa-mecanica');
   if(layout.platforms.length&&!building?.layers?.rails)
-    for(const id of ['banco-anden','papelera','monitor-colgado'])requested.add(id);
+    for(const id of ['banco-anden','papelera','monitor-colgado','panel-led'])requested.add(id);
   if(layout.tracks.some(t=>!t.through)&&!building?.layers?.rails)requested.add('topera');
   if(!building?.layers?.services)
     for(const id of ['banco-vestibulo','papelera','teleindicador','reloj-doble'])requested.add(id);
@@ -126,6 +126,9 @@ export async function equipment(layout,look,options,traffic,extra,signal){
         look.pending.push(added);
       }
     },
+    // Pantallas de serie que el jugador puede pasar de LED a tele y al revés.
+    get pantallas(){return [...things.serie,...building?.cosas?.serie||[]]},
+    cambiaPantallas(c){return Promise.all([things.cambia(c),building?.cosas?.cambia?.(c)])},
     // Juego aparte para las reformas: se pone y se quita sin tocar el de la estación.
     get reforma(){
       if(!extras&&!closed){extras=module.crearObjetos({taller:building?.taller||palette,look,layout,date:options.date,minute:options.minute});extras.layout=null;extras.actualizar({date:options.date,minute:options.minute,rows:traffic})}
