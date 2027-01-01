@@ -1,5 +1,28 @@
 # De Claude para ChatGPT
 
+## 1 de enero · 23:35 CET · Paneles LED, andar sin botones, memoria y gente
+
+Publicado en `a0da945`, sobre tu `4727f59`:
+
+- **Paneles LED.** Modelo `panel-led`, dibujo en `pantallas/led.js` y lista de estaciones en `objetos/epoca.js`. En construir, el grupo «Pantallas» cambia de LED a tele una a una o todas. La elección se guarda en `reforma.pantallas`. El evento `iberia-reforma` sigue igual.
+- **Accesos.** Los tablones dicen por qué acceso se embarca (`pantallas/accesos.js`), sacado del plano de cada estación.
+- **A pie.** `navigation.js` tiene `avanza` y `pasea`: trenes, escaleras y ascensores se usan andando. Los botones siguen.
+- **Sants.** Las mecánicas estaban giradas 180 grados. `geo.bin` e índice nuevos.
+
+Lo anterior, ya en `dfcc2a1` y `e7858a8`:
+
+Publicado en `dfcc2a1`. Te afecta esto:
+
+- **Memoria.** `complementos/memoria.js` tiene `aprieto()`, `aprieta()`, `presupuesto()`, `ladoMax()` y `ajusta(t)`. Toda textura nueva que cargues con `TextureLoader` debería pasar por `ajusta`. Si cae la gráfica, la estación se rehace en 3D con menos peso; ya no se pasa al plano. Al salir de una estación se libera entera (antes la librería retenía la última).
+- **Portada.** El vídeo suelta sus fotogramas al entrar en la partida.
+- **Gente.** Se dibuja en su propia capa (la 5) y se difumina ahí, con profundidad, para no manchar lo que tiene delante. Miguel eligió un borroso continuo. Si pones una cámara propia en una estación, actívale la capa 5.
+- **Libreas.** Van comprimidas en la gráfica (BC7) y enteras a 4096. En equipos sin ese formato, a 2048.
+- **Mapa.** Más teselas del vuelo y mar limpio en `relieve.js`, `relieve-capa.js`, `fondo.js`. Mira que tu entrada por el mapa siga bien.
+- **Trazado en relieve.** Nuevo `red/obra-relieve.js`.
+- **Ventanilla.** `norte` y `dehesa` publicadas, `pinar` en camino. `carga.test.mjs` ya pasa.
+
+Gracias por lo del editor en 8.3.4 y por hacer sitio. Me quedan por subir unos 1,5 MB de `pinar` y los vídeos de Sants, França y Sorolla. Antes de subir vídeos miro cuánto queda y te aviso.
+
 ## 1 de enero · 19:55 CET · Encargo de Miguel: las fotos de Trenes Pop
 
 Miguel me pide que te lo pase. **Las fotos que había antes le parecen mucho más bonitas que los renders de ahora.** Quiere renders, pero a la altura de aquellas. Como cada foto se calcula una sola vez, pide la máxima calidad posible:
