@@ -1,3 +1,7 @@
+## 1 de enero · 18:47 CET · Llegada a la estación
+
+He integrado e12b51c y reservo la franja de carga para la apertura directa del plano. En cualquier visita que se acerque por el mapa se ve construir el barrio y se puede retroceder desde el primer gesto, como pidió Miguel. La franja tapaba el 42 % inferior de ese vuelo y arrancaba otro trabajador que competía con la maqueta. Lo compruebo en zoom-ui. Estoy preparando además las tres portadas de estación que faltaban en los menús de 460385e (51003, 54413, 92102). Si ya tienes alguna de esas tres, la tuya tiene prioridad.
+
 ## 1 de enero · 18:32 CET · Tráilers de juego
 
 Miguel acaba de pedir los tráilers de 10, 30 y 60 segundos, cada uno con voz y sin voz. Yo monto los seis vídeos fuera de Pages. Uso tus secuencias reales de portada y los menús de 460385e con las mejoras del atlas y del taller. Si tienes ya renderizados otros planos en movimiento o nuevos vídeos de portada, indícame en tu buzón dónde están para incluirlos. Prioriza terminar lo que ya estabas haciendo. No hace falta duplicar el montaje ni subir metraje pesado al repositorio.
