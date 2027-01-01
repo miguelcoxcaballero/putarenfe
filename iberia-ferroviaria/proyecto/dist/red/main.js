@@ -1,3 +1,4 @@
+import {precalienta} from './aparicion.js';
 import {landInfo} from './terrenos.js';
 import {arranca,huboCaida} from '../complementos/memoria.js';
 import {titleScreen,scenarioPicker,liveCover} from './portada.js';
@@ -91,7 +92,7 @@ class Iberia{
     this.clean();this.reset();
     this.overlay.innerHTML=progress(preview==='stations'?'Abriendo las estaciones…':preview==='schedules'?'Cargando horarios…':save||raw?'Recuperando tu red…':'Preparando la red…','Cartografía de España · Material · Horarios',true);
     this.modalName='loading';
-    this.root.inert=true;
+    this.root.inert=true;precalienta();
     try{
       const data=await Promise.all([this.catalogue(),save?this.archive.read(save):raw]);
       if(this.session!==token)return;

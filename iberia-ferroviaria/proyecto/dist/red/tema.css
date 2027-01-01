@@ -206,11 +206,11 @@ input[type=checkbox].switch:not(:checked){background:var(--line)}
 .visitor{background:var(--bar)}
 .visitor.over{background:none}
 .visitor.arriving>:not(.rise){opacity:0}
-.visitor>:not(.rise){transition:opacity .6s ease}
-.rise{position:absolute;inset:0;z-index:2;overflow:hidden;background:color-mix(in srgb,var(--bar) 78%,transparent);animation:rise-in .5s both;transition:opacity .7s ease .15s}
+.visitor>:not(.rise){transition:opacity .35s ease}
+.rise{position:absolute;inset:0;z-index:2;overflow:hidden;background:color-mix(in srgb,var(--bar) 78%,transparent);animation:rise-in .5s both;transition:opacity .4s ease .05s}
 .rise.gone{opacity:0;pointer-events:none}
 @keyframes rise-in{from{opacity:0}}
-.rise-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px;transition:transform .9s cubic-bezier(.5,0,.8,.4)}
+.rise-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px;transition:transform .5s cubic-bezier(.5,0,.8,.4)}
 .rise.gone .rise-stage{transform:scale(1.5)}
 .rise-plan{position:relative;flex:none;transform-style:preserve-3d;animation:rise-turn 24s linear both}
 @keyframes rise-turn{from{transform:rotateX(57deg) rotateZ(-52deg)}to{transform:rotateX(57deg) rotateZ(-22deg)}}

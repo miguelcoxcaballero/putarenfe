@@ -6,10 +6,11 @@ import {Rig} from './controls.js';
 import {Navigation} from './navigation.js';
 import {stationModel} from './architecture.js';
 import {loadBuilding} from './estacion3d.js';
-import {equipment} from './equipment.js';
+import {equipment,warmEquipment} from './equipment.js';
 import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
+import {Revelado} from './revelado.js';
 import {atmosphere,precipitation,roofMap} from './weather.js';
 export {studioLayout};
 
@@ -273,7 +274,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   renderer.shadowMap.enabled=gpu.shadows;
   renderer.shadowMap.type=T.PCFShadowMap;
   const aborter=new AbortController();
-  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull,building,props,pipeline;
+  let active=true,disposed=false,model,rig,nav,resizeObserver,loaded=false,cull,building,props,pipeline,revelado;
   let raf=0,timer=0,dirty=true,busy=false,lastTime=0,lastDraw=0,lastCost=0;
   let preset=options.lighting||(studio&&!options.recorrido?'day':'auto'),settings={...options};
   let detailScale=1,liveScale=0,moved=false,activeSeconds=6;
@@ -418,7 +419,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         moving=model.fleet.tick(dt*(pace||1),camera,animate);
         moving=look.signs.tick(settings.minute)||moving;
       }
-      if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente)return;
+      if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente&&!revelado?.pendiente)return;
       if(software&&!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
         schedule(28);return;
       }
@@ -461,13 +462,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
           select?.();renderer.render(scene,camera);
         }
       }else{select?.();renderer.render(scene,camera)}
+      revelado?.avanza();
       ({drawCalls,triangles}=renderer.info.render);
       lastCost=performance.now()-before;
       frameNumber++;
       handlers.frame?.({pose:rig.pose,heading:rig.heading,project:(...p)=>rig.project(...p),
         status:nav.status,stats:info()});
       if(moved&&!gesture)moved=false;
-      again=travel||!!rig.animation||rig.rotate||rig.moving||moving||(animate&&(!studio||!!changedModel))||!!pipeline?.pendiente;
+      again=travel||!!rig.animation||rig.rotate||rig.moving||moving||(animate&&(!studio||!!changedModel))||!!pipeline?.pendiente||!!revelado?.pendiente;
       if(software||slow){
         busy=true;
         waitForDrawing(gpu,aborter.signal).then(()=>{
@@ -500,10 +502,10 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     aborter.abort();
     cancelAnimationFrame(raf);clearTimeout(timer);
     resizeObserver?.disconnect();rig?.dispose();
-    pipeline?.dispose();model?.dispose();props?.dispose();building?.dispose();destroyTree(scene);look.dispose();
+    revelado?.dispose();pipeline?.dispose();model?.dispose();props?.dispose();building?.dispose();destroyTree(scene);look.dispose();
     releaseDevice(gpu);
     canvas.width=canvas.height=1;
-    model=props=building=pipeline=cull=null;traffic=[];
+    model=props=building=pipeline=cull=revelado=null;traffic=[];
   }
   function visibility(on){
     active=Boolean(on);
@@ -610,6 +612,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       try{look.acabados=extra.vestir(look,{compacto:compact})}
       catch(error){extra.issue('acabados',error)}
     }
+    if(!studio)warmEquipment(layout,extra.objetos);
     if(!studio&&extra.cargarEstacion3d){
       handlers.progress?.('Preparando la estación',.56);
       building=await loadBuilding(layout,look,settings,extra,signal);
@@ -631,6 +634,10 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(extra.crearImagen&&gpu.shadows&&!software&&(!slow||options.extensions?.imagen)){
       pipeline=extra.crearImagen({renderer,scene,camera,layout,model,gpu,studio,nivel:options.imageQuality});
     }
+    // Nada se compila dentro de un cuadro: primero la maqueta, después los acabados.
+    revelado=new Revelado({renderer,scene,camera,pide:invalidate,compacto:compact,
+      entorno:fn=>pipeline?pipeline.comoEscena(fn):fn()});
+    if(pipeline)pipeline.revelado=revelado;
     if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?light.sun:null,hdr:!!pipeline});
     const lights=detailed&&!pipeline?look.environment(scene):null;
     rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
@@ -645,7 +652,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(pendingFocus)focus('home',{},true);
     if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
     handlers.progress?.('Ajustando la luz',.79);
-    await maxWait(Promise.allSettled([...look.pending,lights]),options.embedded?420:2400);
+    await maxWait(Promise.allSettled([...look.pending,lights]),options.embedded?40:2400);
     if(pendingFocus&&!focus(firstView,{},true)&&studio){
       // On a slow connection the lightweight train can become interactive
       // before its detailed carriage is ready. Respect a camera the user
@@ -671,7 +678,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       engine,detailed,software,slow,info,model,layout,rig,nav,
       get status(){return nav.status},get preset(){return preset},
       get hasCity(){return !!extra.crearCiudad},
-      command,focus,update,seek,dispose,visibility,invalidate,
+      command,focus,update,seek,dispose,visibility,invalidate,revelado:()=>revelado,
       key:(code,down)=>rig.key(code,down),
       project:(x,y,z)=>rig.project(x,y,z)
     };

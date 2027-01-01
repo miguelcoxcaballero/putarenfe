@@ -62,6 +62,9 @@ export function conveyor(f,h,definition,profile){
   return {lanes,pitch,width,length:r.L,start,end,sample,phase,lane};
 }
 
+// Los modelos del mobiliario se van trayendo mientras se abre el edificio.
+export const warmEquipment=(layout,module)=>{if(module?.modelo)for(const id of needs(layout,null))module.modelo(id)};
+
 export async function equipment(layout,look,options,traffic,extra,signal){
   const module=extra.objetos;
   if(!module?.crearObjetos||!module.modelo)return null;

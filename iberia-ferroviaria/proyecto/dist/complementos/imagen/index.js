@@ -185,6 +185,11 @@ class Imagen{
     r.contextNode=this.contexto;r.setMRT(this.adjuntos);r.autoClear=true;r.setClearColor(0,0);
     try{fn()}finally{r.contextNode=c;r.setMRT(m);r.autoClear=a}
   }
+  // Mismo destino y contexto que el cuadro real, para compilar por adelantado.
+  comoEscena(fn){
+    const r=this.renderer,t=r.getRenderTarget();
+    this.enEscena(()=>{r.setRenderTarget(this.pantalla.escena);try{fn()}finally{r.setRenderTarget(t)}});
+  }
   sombraMovil(n){
     if(this.gpu.slow||n<1)return;
     const registros=this.trenesSombra||=new WeakMap();
@@ -215,7 +220,9 @@ class Imagen{
   render(rig=null,selecciona=null){
     if(this.muerta)return;
     this.rigUltimo=rig;
-    const r=this.renderer,{scene,camera}=this,U=this.pantalla.U,n=this.niveles.n;
+    const r=this.renderer,{scene,camera}=this,U=this.pantalla.U;
+    // Mientras la estación se viste no se gasta en efectos: entran cuando ya está entera.
+    const n=this.revelado?.abierto===false?Math.min(1,this.niveles.n):this.niveles.n;
     r.info.reset();scene.background=null;
     this.niveles.empieza();
     if(!this.pantalla.w)this.resize(r.domElement.width,r.domElement.height);
@@ -241,6 +248,7 @@ class Imagen{
     if(this.cola?.length)this.sombra.refresca(this.cola.shift());
     this.sombraMovil(n);
     selecciona?.(this.sombra.luces,n);
+    this.revelado?.sol(this.dir,.2+.22*(1-this.cielo.noche));
     this.niebla(alcance,ojo);
     // La iluminación progresiva se reparte entre varios fotogramas.
     if(this.claridad&&!this.claridad.lista){
@@ -251,7 +259,8 @@ class Imagen{
       if(this.claridad.lista)this.pideSonda=true;
       this.pide(24);
     }
-    if(this.sonda)this.sondea(alcance,ojo,corte);
+    // Los reflejos del edificio se toman cuando ya lleva sus materiales; hasta entonces, el cielo.
+    if(this.sonda&&(!this.revelado||this.revelado.todo))this.sondea(alcance,ojo,corte);
     // Cámara con un desplazamiento de menos de un píxel, distinto en cada cuadro.
     const {w,h}=this.pantalla,quieta=this.poseAntes.equals(camera.matrixWorld)&&!corte;
     this.poseAntes.copy(camera.matrixWorld);
@@ -267,7 +276,7 @@ class Imagen{
     const cortado=this.salto&&corte||this.serie===0;
     U.ao.value=n>=2&&!cortado&&this.conAO?1:0;
     U.reflejo.value=n>=2&&!cortado&&this.conAO?1:0;
-    U.haces.value=n>=2&&!this.studio?this.interior(ojo,alcance):0;
+    U.haces.value=n>=2&&!this.studio&&this.sombra.lista?this.interior(ojo,alcance):0;
     U.mezcla.value=cortado?1:quieta?Math.max(1/(this.quietos+1.6),1/22):.11;
     U.gamma.value=quieta?1.9:1.05;
     U.adapta.value=this.salto||this.serie<2?1:quieta?.14:.07;

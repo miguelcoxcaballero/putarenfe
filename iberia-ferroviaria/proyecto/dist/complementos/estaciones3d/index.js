@@ -50,7 +50,12 @@ export async function cargarEstacion3d({layout=null,look=null,date=null,minute=7
   const ruta=f=>{const u=new URL(f,dir);if(version)u.searchParams.set('v',version);return u.href};
   let e;
   try{
-    const [ficha,geo,mat]=await Promise.all([json(ruta('ficha.json'),signal),trae(ruta('geo.bin'),'TFE1',signal),materialesComunes()]);
+    // La luz horneada se pide a la vez que la geometría, no detrás de ella.
+    const hoja=json(ruta('ficha.json'),signal).then(f=>{
+      for(const a of deLuz(f))fetch(ruta(a),{signal}).then(r=>r.arrayBuffer()).catch(()=>{});
+      return f;
+    });
+    const [ficha,geo,mat]=await Promise.all([hoja,trae(ruta('geo.bin'),'TFE1',signal),materialesComunes()]);
     if(signal?.aborted)return null;
     e=new Estacion3d({layout,look,date,minute,signal,dir,ruta,ficha:ficha||{},geo,catalogo:{...mat,...geo.cab.materiales,...ficha?.materiales},nivel,objetos});
     await e.monta(signal);
@@ -63,6 +68,7 @@ export async function cargarEstacion3d({layout=null,look=null,date=null,minute=7
   }
 }
 
+const deLuz=f=>[...new Set(JSON.stringify(f?.luz||{}).match(/[\w./-]+\.(?:webp|bin|png|jpg)/g)||[])].filter(a=>!/reflej/.test(a)).slice(0,8);
 // Deja en la caché del navegador lo que pesa de una estación antes de abrirla.
 export async function precarga(codigo){
   const cual=await hayEstacion3d({id:codigo});
@@ -71,7 +77,7 @@ export async function precarga(codigo){
   const pide=f=>fetch(ruta(f)).then(r=>r.arrayBuffer());
   materialesComunes().catch(()=>{});
   const [ficha]=await Promise.all([json(ruta('ficha.json')),pide('geo.bin')]);
-  await Promise.all([...new Set(JSON.stringify(ficha?.luz||{}).match(/[\w./-]+\.(?:webp|bin|png|jpg)/g)||[])].filter(f=>!/reflej/.test(f)).slice(0,8).map(pide));
+  await Promise.all(deLuz(ficha).map(pide));
 }
 
 class Estacion3d{

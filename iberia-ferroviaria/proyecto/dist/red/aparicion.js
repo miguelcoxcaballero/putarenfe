@@ -12,6 +12,11 @@ const warmed=new Set();
 let pack=null;
 export const engine=()=>pack||=Promise.all(['complementos/estaciones3d','estaciones','complementos/objetos','complementos/imagen','complementos/personas','complementos/acabados',
   'complementos/trenes','complementos/ciudad','complementos/estaciones','complementos/jardin'].map(f=>import(file(f+'/index.js'))).concat(import(file('estaciones/renderer.js')))).catch(()=>{pack=null});
+// Con la partida ya en marcha se trae el visor en un rato muerto: así la primera visita no lo espera.
+export const precalienta=()=>{if(!navigator.connection?.saveData)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>engine().then(m=>{
+  m?.[0].materialesComunes?.().catch(()=>{});
+  for(const id of ['banco-anden','banco-vestibulo','papelera','monitor-colgado','teleindicador','reloj-doble','escalera-mecanica','ascensor','torno-paso','expendedora-tenfe'])m?.[2].modelo?.(id);
+}),{timeout:4000}),5000)};
 export function warm(id){
   if(!id||warmed.has(id)||navigator.connection?.saveData)return;warmed.add(id);
   const go=()=>{read(id);engine().then(m=>m?.[0].precarga(id)).catch(()=>warmed.delete(id))};

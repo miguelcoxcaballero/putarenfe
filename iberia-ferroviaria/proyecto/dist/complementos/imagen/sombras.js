@@ -141,6 +141,7 @@ export class SombraSol{
     const d=X.sub(this.centros[1]).toConst(),r=d.sub(this.u.eje.mul(d.dot(this.u.eje))).length().div(this.radios[1]);
     return TSL.select(r.lessThan(.97),toma(1),toma(2));
   }
+  get lista(){return this.luces.every(l=>!!l.shadow.map?.depthTexture)}
   refresca(i=null){for(const [k,l] of this.luces.entries())if(i===null||k===i)l.shadow.needsUpdate=true}
   dispose(){this.nodo.dispose();for(const l of this.luces)l.shadow.dispose()}
 }

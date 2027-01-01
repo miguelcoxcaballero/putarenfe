@@ -114,10 +114,10 @@ export class Claridad{
       const d=this.dirs[this.orden[this.paso]];
       this.coloca(d);
       s.overrideMaterial=this.material;
-      r.setRenderObjectFunction(this.filtro);
+      const propia=r.getRenderObjectFunction();r.setRenderObjectFunction(this.filtro);
       r.setRenderTarget(this.mapa);r.autoClear=true;
       r.render(s,this.camara);
-      r.setRenderObjectFunction(null);s.overrideMaterial=null;
+      r.setRenderObjectFunction(propia);s.overrideMaterial=null;
       if(this.paso===0){r.setRenderTarget(this.acum);r.setClearColor(0,0);r.clear(true,false,false)}
       this.u.dir.value.copy(d);this.u.peso.value=1/this.orden.length;
       this.paseAcum.dibuja(this.acum);
