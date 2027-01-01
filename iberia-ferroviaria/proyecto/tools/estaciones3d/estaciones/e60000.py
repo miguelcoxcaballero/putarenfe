@@ -375,6 +375,8 @@ def largo(a, b):
 
 def letras(texto, alto, fondo=.05, material='pintura', centro=True, paso=1.0, **k):
     """Rótulo corpóreo en el plano XY local mirando a +z, con la línea de base en y = 0."""
+    from parodia import parodia
+    texto = parodia(texto)
     c = T.bpy.data.curves.new('txt', 'FONT')
     import tipos
     fuente, cuerpo, _ = tipos.elige(texto, alto, None, 680)

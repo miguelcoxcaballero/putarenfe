@@ -8,6 +8,7 @@
 // En cuanto sus grupos entran en una escena, el conjunto se conecta solo: aparta las luces
 // de relleno, pone la de las sondas para trenes y viajeros y toma el sol y el cielo de la
 // cadena de imagen si está en marcha. Ver LEEME.md.
+import {planoParodia} from '../../estaciones/parodia.js';
 import {suelta} from '../memoria.js';
 import {Marcas,banda,sello} from './marcas.js';
 export {senalar} from './marcas.js';
@@ -86,7 +87,7 @@ class Estacion3d{
     const l=this.look;
     this.calidad=this.nivel??(l?.software?0:l?.detailed===false?1:2);
     this.niveles=new Map();this.levels=[];this.cerrada=false;this.enganche=null;
-    this.vistas=this.hoja.vistas||this.geo.cab.vistas||[];this.exactitud=this.hoja.exactitud||[];
+    this.vistas=planoParodia(this.hoja.vistas)||this.geo.cab.vistas||[];this.exactitud=this.hoja.exactitud||[];
     this.data={};
   }
   async laminas(signal){

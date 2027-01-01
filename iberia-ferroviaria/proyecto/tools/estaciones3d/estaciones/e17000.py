@@ -377,6 +377,8 @@ def boveda_vidrio():
 def letrero(texto, x, y, z, alto, grueso=.10, mat='letra-blanca', giro=180, ancho=None):
     """Letras corpóreas mirando a −z (giro 180). x = borde izquierdo visto de frente."""
     import bpy
+    from parodia import rotulo
+    texto, alto, y = rotulo(texto, alto, ancho, y)
     cu = bpy.data.curves.new('letra', 'FONT')
     import tipos
     f, cuerpo, k = tipos.elige(texto, alto, ancho, 680)

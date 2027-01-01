@@ -139,12 +139,12 @@
     }
   ],
   "geometria": {
-    "bytes": 4627523,
+    "bytes": 4631520,
     "instancias": 8823,
     "luces": 253,
     "mallas": 1104,
     "objetos": 428,
-    "triangulos": 450425,
+    "triangulos": 450842,
     "visibles": 1653610
   },
   "huella": "503e1f0fa36a0cc5bad0",
@@ -233,7 +233,7 @@
       "nivel": "P1"
     }
   ],
-  "sha256": "c55458f6b6f1c6de0450f91470531d74837110d9e4748af3c5937efb35b3d4d9",
+  "sha256": "9084c446305dc7dfdaaedd263876987a4fddffa4ca24106e0d510facd091ff9c",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,
@@ -389,20 +389,20 @@
       ]
     },
     {
+      "fov": 52.0,
       "id": "accesos",
-      "nombre": "Vestíbulo principal y accesos",
-      "ojo": [
-        52.0,
-        8.65,
-        -266.0
-      ],
+      "luces": true,
       "mira": [
         31.0,
         10.5,
         -234.0
       ],
-      "fov": 52.0,
-      "luces": true
+      "nombre": "Vestíbulo principal y accesos",
+      "ojo": [
+        52.0,
+        8.65,
+        -266.0
+      ]
     },
     {
       "foto": "https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/34745/0/Antevest%C3%ADbuloChamart%C3%ADn+%282%29.jpeg/2cf6d93f-0498-6b9a-c7f9-a685c0bb7a74?t=1765364363680",

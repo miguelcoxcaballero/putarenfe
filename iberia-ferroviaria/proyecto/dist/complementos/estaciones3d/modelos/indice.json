@@ -1,59 +1,59 @@
 {
   "estaciones": {
     "03216": {
-      "bytes": 2807581,
+      "bytes": 2819905,
       "nombre": "València-Joaquín Sorolla",
-      "sha256": "60375b988a8cdd25"
+      "sha256": "b4420d0c34fa0911"
     },
     "04040": {
-      "bytes": 2164404,
+      "bytes": 2165633,
       "nombre": "Zaragoza Delicias",
-      "sha256": "fa17bf6febe93997"
+      "sha256": "f7a07ef0ae16e665"
     },
     "13200": {
-      "bytes": 3564755,
+      "bytes": 3564775,
       "nombre": "Bilbao Abando Indalecio Prieto",
-      "sha256": "17de9a4547aa33d8"
+      "sha256": "7d88775a7a1b0cf6"
     },
     "17000": {
-      "bytes": 4627523,
+      "bytes": 4631520,
       "nombre": "Madrid-Chamartín-Clara Campoamor",
-      "sha256": "afa0b4f7c03ce3af"
+      "sha256": "9084c446305dc7df"
     },
     "51003": {
       "bytes": 2399297,
       "nombre": "Sevilla-Santa Justa",
-      "sha256": "e2964c1bf64dab26"
+      "sha256": "b497911fda77c791"
     },
     "54413": {
-      "bytes": 3667707,
+      "bytes": 3733360,
       "nombre": "Málaga María Zambrano",
-      "sha256": "f46bf645d3d74d6c"
+      "sha256": "eca3ca2562f3cf26"
     },
     "60000": {
       "bytes": 4366381,
       "nombre": "Madrid-Puerta de Atocha-Almudena Grandes",
-      "sha256": "bcfa165484663f48"
+      "sha256": "d0d62efa6a5a6707"
     },
     "65000": {
       "bytes": 2782523,
       "nombre": "València-Estació del Nord",
-      "sha256": "6fa7a6b017146ef6"
+      "sha256": "2dbe8fbb3bceaef5"
     },
     "71801": {
-      "bytes": 5816104,
+      "bytes": 5820472,
       "nombre": "Barcelona-Sants",
-      "sha256": "2aa904657be0c515"
+      "sha256": "d87d716b732ce85f"
     },
     "79400": {
       "bytes": 3543557,
       "nombre": "Barcelona Estació de França",
-      "sha256": "d5d4d3942449127a"
+      "sha256": "326af58606604061"
     },
     "92102": {
       "bytes": 1582915,
       "nombre": "Toledo",
-      "sha256": "65b3b28558f23cba"
+      "sha256": "53291f94f61cfe1f"
     }
   },
   "version": 1

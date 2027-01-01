@@ -108,6 +108,8 @@ _GLIFOS = {}
 
 def letras(texto, x, y, z, alto, giro=0, material='pintura', tinte=(1, 1, 1), fondo=.004, centro='CENTER', negrita=True, ancho=None, nombre='letras', **k):
     """Texto recortado, de frente a +z local, con espesor; y = línea de base; alto = mayúscula en metros."""
+    from parodia import rotulo
+    texto, alto, y = rotulo(texto, alto, ancho, y)
     V, T = _tipografia(texto, negrita)
     V = [(x_ * alto / .727, y_ * alto / .727) for x_, y_ in V]
     if centro in ('CENTER', 'RIGHT') and V:
@@ -1457,7 +1459,7 @@ def senaletica():
             Malla('pintura').caja(x - w / 2 - .06, x + w / 2 + .06, y - .06, y + h + .20, z - .10, z, .012).objeto('caja teleindicador', tinte=(.015, .016, .018))
             Malla('pintura').cara([(x - w / 2 - .06, y + h + .01, z + .002), (x + w / 2 + .06, y + h + .01, z + .002), (x + w / 2 + .06, y + h + .20, z + .002), (x - w / 2 - .06, y + h + .20, z + .002)]).objeto('faja verde', tinte=(.0, .16, .06))
             letras('Salidas | Sortides', x - w / 2 + .05, y + h + .055, z + .002, .095, centro='LEFT', tinte=(1, 1, 1))
-            letras('adif', x + w / 2 - .3, y + h + .055, z + .002, .10, centro='LEFT', tinte=(1, 1, 1))
+            letras('adif', x + w / 2 - .41, y + h + .055, z + .002, .10, centro='LEFT', tinte=(1, 1, 1))
             g = Malla('pantalla').cara([(x - w / 2, y, z + .003), (x + w / 2, y, z + .003), (x + w / 2, y + h, z + .003), (x - w / 2, y + h, z + .003)], uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).objeto('teleindicador')
             for o in g:
                 o['pantalla'] = json.dumps(dict(uso='salidas', ancho=w, alto=h, pagina=pagina))

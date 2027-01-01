@@ -1,6 +1,7 @@
 // Coordinates in metres relative to the station. A platform's walking surface
 // defines y. +z runs down the tracks, +x is left when looking down +z.
 // The public plan, the 3D view and the accessible diagram share these objects.
+import {planoParodia} from './parodia.js';
 import {publicRoom} from './rooms.js';
 import {dwellTime,clearanceAt} from './replay.js';
 export const gameName=name=>String(name??'').replace(/\bRenfe\b/gi,'ten fe');
@@ -129,7 +130,7 @@ export async function stationList(signal) {
 }
 export async function resolveStation(options, signal) {
   if (typeof options.station === 'object' && options.station?.levels) {
-    return {layout:normalise(options.station), siblings:arr(options.siblings)};
+    return {layout:normalise(planoParodia(options.station)), siblings:arr(options.siblings)};
   }
   const list = await stationList(signal);
   const target = String(options.station?.id ?? options.station ?? '');
@@ -141,7 +142,7 @@ export async function resolveStation(options, signal) {
   if (!/^[\w.-]+\.json$/.test(file)) throw Error('Identificador de estación no válido.');
   const raw = await json(assetURL(file),signal);
   const siblings = list.filter(s => s.city === summary.city);
-  return {layout:normalise({...summary,...raw}),siblings};
+  return {layout:normalise(planoParodia({...summary,...raw})),siblings};
 }
 
 // The two lower axes at María Zambrano are through tracks. Their straight

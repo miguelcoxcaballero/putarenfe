@@ -38,9 +38,10 @@ def pon(cod, antes, despues, ruta):
     for i, m in enumerate(M): ar.setdefault((m['material'], 'M' in m), []).append(i)
     arbol = {k: (cKDTree(np.concatenate([sopa[i]['P'].mean(1) for i in v])), np.concatenate([np.full(len(M[i]['F']), i) for i in v]), np.concatenate([np.arange(len(M[i]['F'])) for i in v])) for k, v in ar.items()}
     from collections import defaultdict
-    pb = defaultdict(list); [pb[b['nombre'].split('VAL')[0], b['material'], b['nivel']].append(b) for b in B]; cuenta = defaultdict(int); nuevas = defaultdict(list); ok = falla = rep = 0
+    from parodia import parodia            # el nombre de la pieza puede llevar su propio texto
+    pb = defaultdict(list); [pb[parodia(b['nombre']).split('VAL')[0], b['material'], b['nivel']].append(b) for b in B]; cuenta = defaultdict(int); nuevas = defaultdict(list); ok = falla = rep = 0
     for a in A:
-        k = (a['nombre'].split('VAL')[0], a['material'], a['nivel']); j = cuenta[k]; cuenta[k] += 1
+        k = (parodia(a['nombre']).split('VAL')[0], a['material'], a['nivel']); j = cuenta[k]; cuenta[k] += 1
         if j >= len(pb[k]): falla += 1; continue
         b = pb[k][j]; puesto = False
         if a['P'].shape == b['P'].shape and np.allclose(a['P'], b['P'], atol=1e-4): continue

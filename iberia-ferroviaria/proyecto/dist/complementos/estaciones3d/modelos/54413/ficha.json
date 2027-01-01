@@ -187,12 +187,12 @@
     }
   ],
   "geometria": {
-    "bytes": 3667707,
+    "bytes": 3733360,
     "instancias": 5063,
     "luces": 240,
-    "mallas": 965,
+    "mallas": 964,
     "objetos": 186,
-    "triangulos": 298119,
+    "triangulos": 299285,
     "visibles": 1123142
   },
   "huella": "3f9850fb237b0581197a",
@@ -333,7 +333,7 @@
       "nivel": "P0"
     }
   ],
-  "sha256": "e0de38c9e8925b77059e14d188a9b1e5db6d59cce26ce4616afeeae268627896",
+  "sha256": "eca3ca2562f3cf26cb6f868c38725956ef9f8b1f0699fbd7de573113b8827cba",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,

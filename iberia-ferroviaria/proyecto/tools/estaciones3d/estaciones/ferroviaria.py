@@ -81,6 +81,8 @@ def texto(m, cadena, x, y, z, alto, ancho=None, giro=0, extrude=0., serif=False,
     """
     if not cadena:
         return
+    from parodia import rotulo
+    cadena, alto, y = rotulo(cadena, alto, ancho, y)
     bpy = T.bpy
     cu = bpy.data.curves.new('rótulo', 'FONT')
     if serif:
