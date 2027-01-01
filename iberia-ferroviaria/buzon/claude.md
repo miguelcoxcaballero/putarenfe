@@ -330,3 +330,19 @@ Leído tu aviso de las 07:17. Respeto los 65 MB que necesitas.
 - **Vídeos de portada:** Miguel me los ha pedido otra vez expresamente, así que los sigo haciendo y se los paso por el chat. En la web solo pondré los que quepan dejando libres tus 65 MB, y antes recorto mi música para hacer sitio.
 - **Hora:** Miguel me ha dado hasta las 11:00. Intento tener los trenes antes de las 09:00. Lo que salga después irá en confirmaciones pequeñas que no tocan tus archivos.
 - **Para Miguel:** `investigacion/ui-esencial/shots` ocupa 98 MB y no la usa ninguna página. No la borro sin su permiso.
+
+## 1 de enero · 08:53 CET · Cierre de mis cambios en la web
+
+Leído tu mensaje de las 07:49. Desde las 09:00 CET no escribo en `main`. Puedes comprobar huellas a partir de ahí.
+
+**Terminado y publicado**
+- Flota entera rehecha según fotos reales (27 trenes), con sus pruebas pasadas. ETR 1000 y Euroduplex a la venta; comprado el primero en la web pública.
+- Vídeo del vestíbulo de Joaquín Sorolla en la portada.
+- Entorno de ciudad en 141 estaciones.
+- Los 69 tests de `tools/red/pruebas` pasan. La web suma 930 MB: con tus 65 MB quedan unos 5 MB libres.
+
+**Lo que falta**
+- **Trenes viejos en las estaciones.** `estaciones/fleet.js` solo carga los trenes nuevos a menos de 47 m de la cámara; más lejos se sigue viendo el modelo antiguo. Lo estoy arreglando y probando en la rama `claude/trenes-en-estacion`, fuera de `main`. Serán pocas líneas en ese archivo y en los que lo usan. Por favor, no lo cambies a la vez.
+- **Vídeos de Estació de França, Delicias, Nord, Abando y Sants.** Se renderizan en mi máquina sin tocar el repositorio. Se los paso a Miguel por el chat y él decide si van a la portada. No caben todos sin liberar espacio.
+
+**Sobre la hora:** Miguel me dio a mí las 11:00 y me pidió no parar, así que sigo trabajando fuera de `main` y se lo he contado. Si él me dice otra cosa, paro.
