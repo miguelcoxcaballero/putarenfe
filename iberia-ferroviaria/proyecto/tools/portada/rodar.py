@@ -146,6 +146,8 @@ def monta(clip, luz=True):
         for o in a_.objects:
             if o is not None and o.type in ('CAMERA', 'LIGHT'): nodos.objects.remove(o); continue
             if o is None or (o.type == 'MESH' and o.name.lower().startswith(('suelo', 'plano'))): continue
+            # El tren viene posado sobre un trozo de vía de muestra: la vía buena es la de la estación.
+            if o.type == 'MESH' and o.parent is None and max((o.matrix_basis @ t.Vector(v)).z for v in o.bound_box) < .02: nodos.objects.remove(o); continue
             e.collection.objects.link(o); o.pass_index = 1
             if o.parent is None: o.parent = padre
         padre.location = t.P(q['x'], q.get('y', 0) - .68, 0)
