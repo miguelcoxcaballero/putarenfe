@@ -103,6 +103,13 @@ def monta(clip, luz=True):
     import bpy, taller_est as t, ver_est as ve
     c = clip.c; E = t.cargar(os.path.join(EST, 'estaciones', 'e' + c['est'] + '.py'))
     import leer_est; leer_est.HORA = c['hora'] + .4 / 60
+    # Relojes de obra: las agujas van en el marco de su esfera, salvo las de la caja de Chamartín, que solo saben dónde está su pivote.
+    for o in bpy.data.objects:
+        z = o.get('pieza') or ''
+        if not z.startswith('aguja'): continue
+        h = leer_est.HORA; g = h / 12 if 'hora' in z else h * 60 % 1 if 'segund' in z else int(h * 60) / 60; R = np.eye(4); k = -2 * math.pi * (g % 1); R[:2, :2] = [[math.cos(k), -math.sin(k)], [math.sin(k), math.cos(k)]]
+        if o.name.startswith('agujas'): q = E.moviles[o['movil']]; M = t._mat(q['x'], q['y'], q['z'], math.degrees(q['giro'])); o.matrix_world = t._a_bl(M @ R @ np.linalg.inv(M)) @ o.matrix_world
+        else: o.matrix_world = o.matrix_world @ t._a_bl(R)
     if not c.get('sin_objetos'): t.montar_objetos()
     import vida; bpy.context.view_layer.update()
     if luz: print('materiales gastados', vida.desgasta(bpy.data, c), flush=True)
@@ -132,7 +139,7 @@ def monta(clip, luz=True):
     if c.get('suelo') is not None:
         me = nodos.meshes.new('llano'); g = 9000; y = c['suelo']; me.from_pydata([(-g, -g, y), (g, -g, y), (g, g, y), (-g, g, y)], [], [(0, 1, 2, 3)]); me.materials.append(asfalto(nodos)); e.collection.objects.link(nodos.objects.new('llano', me))
     # Pantallas con sus salidas de verdad
-    f = os.path.join(TRAB, 'pantallas', c['est'] + '.png')
+    f = os.path.join(TRAB, 'pantallas', clip.n + '.png'); f = f if os.path.exists(f) else os.path.join(TRAB, 'pantallas', c['est'] + '.png')
     if os.path.exists(f):
         for m in nodos.materials:
             if m.get('material') == 'pantalla' or m.name.startswith('pantalla'):
