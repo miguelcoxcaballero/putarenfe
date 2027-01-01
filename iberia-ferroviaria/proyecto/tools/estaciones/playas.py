@@ -71,6 +71,7 @@ class Playa:
 
 LEJOS = 900.
 suave = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0, 1))
+PAREJAS = {'03216': '65000', '65000': '03216', '60000': '18000', '18000': '60000'}
 PENA = {'crossover': 14., 'yard': 9., 'siding': 6., 'spur': 12.}
 
 
@@ -139,6 +140,14 @@ def sigue(P, vias, i, k, t, sentido, largo=LEJOS):
 
 def genera(cod, carpeta):
     P = Playa(cod, carpeta); p = P.p; res = dict(v=[], r={}, n=[], t=[], s=[], c=[]); inf = collections.Counter(); niveles = {t['level'] for t in p['tracks']}
+    vecina = None
+    if cod in PAREJAS:
+        v = json.load(open(f'{DIST}/planos/{PAREJAS[cod]}.json')); OA, OB = p['origin'], v['origin']; RA, RB = math.radians(p['bearing']), math.radians(v['bearing'])
+        DE, DN = (OB['lon'] - OA['lon']) * 111320 * math.cos(math.radians(OA['lat'])), (OB['lat'] - OA['lat']) * 111050
+        def pasa(q):
+            x, z = q[:, 0], q[:, 1]; e, n = -x * math.cos(RA) + z * math.sin(RA) - DE, x * math.sin(RA) + z * math.cos(RA) - DN
+            return np.c_[-e * math.cos(RB) + n * math.sin(RB), e * math.sin(RB) + n * math.cos(RB)]
+        vecina = dict(p=v, pasa=pasa)
     # Si una vía del plano sigue recta mucho más allá de su andén, desde ahí manda la vía real.
     for t in p['tracks']:
         A = [o for o in p['platforms'] if o['level'] == t['level'] and str(t['n']) in map(str, o.get('tracks', []))]
@@ -236,6 +245,9 @@ def genera(cod, carpeta):
                 if 'x' in o and 'd' in o and abs(P.y.get(o['level'], 99) - y) < 1.5 and not o.get('open'): estorba.append(o)
         def libre(q):
             ok = np.hypot(q[:, 0], q[:, 1]) < LEJOS
+            if vecina is not None:
+                w = vecina['pasa'](q)
+                for t in vecina['p']['tracks']: ok &= ~((np.abs(w[:, 0] - t['x']) < 2.3) & (w[:, 1] > t['z0'] + .2) & (w[:, 1] < t['z1'] - .2))
             for t in ts: ok &= ~((np.abs(q[:, 0] - t['x']) < 1.6) & (q[:, 1] > t['z0'] + .2) & (q[:, 1] < t['z1'] - .2))
             for t in ts:                                                     # entre andenes, nada que no llegue a una cabecera
                 ok &= ~((np.abs(q[:, 0] - t['x']) < 4.6) & (q[:, 1] > t['z0'] + 42) & (q[:, 1] < t['z1'] - 42))

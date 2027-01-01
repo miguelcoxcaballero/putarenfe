@@ -276,6 +276,7 @@ export function normalise(raw) {
   for(const f of features){
     if(f.kind==='escalator'&&/^Rampa\b/i.test(f.name))f.ramp=true;
   }
+  orientar(raw,features,[...platforms,...halls]);
   const rooms = arr(raw.rooms).map((r,i)=>publicRoom({...r,...onLevel(r),
     name:gameName(r.name||featureLabels[r.kind]||'Espacio')},i)).filter(Boolean);
   rooms.forEach((room,i)=>{room.index=i});
@@ -305,6 +306,41 @@ export function normalise(raw) {
     roofs,features,rooms,bounds,hall,platform,checkpoint,main,urban:raw.urban||{},
     top:Math.max(...levels.map(l=>l.y+3),...halls.map(h=>h.y+h.h),...roofs.map(r=>r.y+r.h)),
     bottom:levels[0].y, sources:arr(raw.sources)};
+}
+
+// Sentido de escaleras y ascensores. Cada desembarco necesita suelo libre delante:
+// si el plano los deja mirando a una pared o al vacío y por el otro lado hay paso,
+// se les da la vuelta. Los modelos propios ya vienen colocados sobre fotografías.
+const propios=new Set(['03216','04040','13200','17000','51003','54413','60000','65000','71801','79400','92102']);
+function orientar(raw,features,bases){
+  if(propios.has(String(raw.id)))return;
+  const suelos=new Map();
+  for(const o of [...bases,...arr(raw.rooms).filter(r=>r.w&&r.d)]){
+    const k=String(o.level);if(!suelos.has(k))suelos.set(k,[]);
+    const a=rad(o.angle||0);suelos.get(k).push([o.x,o.z,Math.cos(a),Math.sin(a),o.w/2+.15,o.d/2+.15]);
+  }
+  const pisa=(S,x,z)=>S?.some(([a,b,c,s,w,d])=>{const u=x-a,v=z-b;return Math.abs(u*c-v*s)<=w&&Math.abs(u*s+v*c)<=d});
+  const libre=(nivel,x,z,dx,dz,ancho)=>{
+    const S=suelos.get(String(nivel));let n=0;
+    for(let k=.5;k<=4;k+=.5){
+      for(const s of [-.35,0,.35])if(!pisa(S,x+dx*k+s*dz*ancho,z+dz*k-s*dx*ancho))return n;
+      n=k;
+    }
+    return n;
+  };
+  for(const f of features){
+    if(!f.to||!['stairs','escalator','lift'].includes(f.kind))continue;
+    const a=rad(f.angle||0),s=Math.sin(a),c=Math.cos(a);
+    const lado=(nivel,k)=>libre(nivel,f.x+k*s*f.d/2,f.z+k*c*f.d/2,k*s,k*c,f.kind==='lift'?1:f.w);
+    if(f.kind==='lift'){
+      if(f.liftExit||f.streetLift)continue;
+      const de=Math.min(lado(f.level,-1),lado(f.to,-1)),otro=Math.min(lado(f.level,1),lado(f.to,1));
+      if(de<1.5&&otro>=1.5)f.liftExit=1;
+    }else{
+      const ida=Math.min(lado(f.level,-1),lado(f.to,1)),vuelta=Math.min(lado(f.level,1),lado(f.to,-1));
+      if(ida<1.5&&vuelta>=1.5)f.angle=(f.angle||0)+180;
+    }
+  }
 }
 
 export function boundingBox(rects, fallback) {
