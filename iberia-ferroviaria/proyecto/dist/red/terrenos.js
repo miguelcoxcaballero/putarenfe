@@ -13,6 +13,6 @@ export function landInfo(){
     <p>La viabilidad contrasta alternativas, incluida la de no intervenir. El estudio informativo se somete a información pública durante 30 días hábiles. La tramitación ambiental depende de la actuación. Con la aprobación del proyecto se declara la utilidad pública y la necesidad de ocupación.</p>
     <p>En la red estatal, la Administración ejerce la potestad expropiatoria. El administrador ferroviario puede ser beneficiario y paga el justiprecio. Cabe acordarlo con el propietario de mutuo acuerdo. Si hay desacuerdo se intercambian hojas de aprecio y puede resolver el Jurado de Expropiación.</p>
     <p>La simulación separa adquisición, servidumbre y ocupación temporal. Reserva el premio de afección del 5 % sobre el valor expropiado que prevé sin acuerdo. El importe pactado ya incluye todos los conceptos. Los meses y riesgos son estimaciones, no plazos legales.</p>
-    <p>${law('2015-10440','a5','Sector ferroviario, arts. 5 y 6')} · ${law('1954-15431','aveinticuatro','Expropiación forzosa, arts. 24 a 31, 47 y 52')} · ${law('2015-11723','a36','Suelo, arts. 36 y 37')}</p>
+    <p>${law('2015-10440','a5','Sector ferroviario, arts. 5 y 6')}, ${law('1954-15431','aveinticuatro','Expropiación forzosa, arts. 24 a 31, 47 y 52')}, ${law('2015-11723','a36','Suelo, arts. 36 y 37')}</p>
     ${btn('close-modal','Volver al estudio','arrow-left','','primary')}</div>`;
 }

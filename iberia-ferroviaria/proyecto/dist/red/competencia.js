@@ -45,7 +45,7 @@ function ficha(g,id){
   const t=g.sim.slots.byTrain.get(id);if(!t)return '';
   const l=t.linea,r=t.row;
   const titulo=l?l.name:MARCAS[t.quien].nombre+' '+r.number;
-  const que=l?(t.d?'Espera '+t.d+' min para entrar':'Sale a su hora'):g.cat.name(r.from.id,g.s)+' – '+g.cat.name(r.to.id,g.s)+(t.d?' · movido '+(t.d>0?'+':'')+t.d+' min':'');
+  const que=l?(t.d?'Espera '+t.d+' min para entrar':'Sale a su hora'):g.cat.name(r.from.id,g.s)+' – '+g.cat.name(r.to.id,g.s)+(t.d?', movido '+(t.d>0?'+':'')+t.d+' min':'');
   return `<div class="tren-via" style="--c:${tinte(g,t)}"><div><b>${esc(titulo)}</b><small>${esc(prosa(que))}</small></div><strong>${num(t.puja)} €<small>por tren</small></strong>
     ${btn('trip','Ver tren','train-front',t.id,'tiny')}</div>`;
 }
@@ -115,7 +115,7 @@ export function enLinea(g,l){
   const mios=q.trenes.filter(t=>t.linea?.id===l.id);if(!mios.length)return '';
   const e=mios.filter(t=>q.waits.has(t.id)),donde=e[0]&&q.waits.get(e[0].id).station;
   return `<div>${sub('Andenes y competencia')}${row('slots',donde||mios[0].paradas[0].id,e.length?num(e.length)+(e.length===1?' tren espera':' trenes esperan')+' vía en '+g.cat.name(donde,g.s):'Todos los trenes tienen vía',
-    'Canon de '+num(CANON+(l.canon||0))+' € por tren'+(l.stats.lost>0?' · '+num(l.stats.lost)+' viajeros eligen a la competencia':''),e.length?'triangle-alert':'layers-3')}</div>`;
+    'Canon de '+num(CANON+(l.canon||0))+' € por tren'+(l.stats.lost>0?', '+num(l.stats.lost)+' viajeros eligen a la competencia':''),e.length?'triangle-alert':'layers-3')}</div>`;
 }
 export function input(g,el,value,finished){
   if(el.dataset.slots){if(finished){g.page.id=value;g.page.tren=null;g.render(false)}return true}

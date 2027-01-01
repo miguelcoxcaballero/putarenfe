@@ -77,7 +77,7 @@ export function orderStudy(sim,draft){
   if(s.studies.some(t=>openStudy(t)&&proposalKey(t)===key))throw Error('Ya hay un expediente para esta propuesta. Ábrelo en Obras.');
   const quote=studyQuote(s,nodes),name=corridorName(draft);
   if(quote.due>'2499-12-31')throw Error('El estudio rebasa el límite del calendario.');
-  sim.pay(quote.fee,'Estudio de viabilidad · '+name);
+  sim.pay(quote.fee,'Estudio de viabilidad, '+name);
   s.month.tracks+=quote.fee;
   const item={id:'EV'+s.next++,status:'pending',nodes,name,...quote,choice:studyOptions(draft)};
   s.studies.push(item);s.proposal=null;

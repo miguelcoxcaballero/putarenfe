@@ -22,13 +22,13 @@ export function meta(sim){
   const viajeros=(lineas,total)=>{
     const meses=[s.month,...s.reports.slice(0,12)];
     const n=lineas.reduce((n,r)=>n+meses.reduce((m,q)=>m+(q.byLine?.[r.id]?.riders||0),0),0);
-    return cumple('Llevar a '+num(total)+' viajeros en esas líneas'+(n<total?' · '+short(n):''),n>=total,'lines');
+    return cumple('Llevar a '+num(total)+' viajeros en esas líneas'+(n<total?', '+short(n):''),n>=total,'lines');
   };
   const tareas=[];
   let propuesta='';
   switch(id){
     case 'today':
-      tareas.push(cumple('Abrir tres líneas de viajeros'+(nuevas.length<3?' · '+nuevas.length+' de 3':''),nuevas.length>=3,'new-line'),
+      tareas.push(cumple('Abrir tres líneas de viajeros'+(nuevas.length<3?', '+nuevas.length+' de 3':''),nuevas.length>=3,'new-line'),
         cumple('Asumir una estación y mejorarla',s.goals.station,'stations'),
         cumple('Empezar una obra en la red',s.goals.route,'build'),
         cumple('Cerrar tres meses seguidos con beneficio',s.goals.profit,'finances'));
@@ -43,7 +43,7 @@ export function meta(sim){
       propuesta='leo,ovi';
       const n=hay('leo','ovi').reduce((n,r)=>n+r.count,0);
       tareas.push(cumple('Inaugurar la variante',abierto('pajares'),'project','pajares'),
-        cumple('Llegar a 6 trenes por sentido · '+n+' actuales',n>=6,'propose-route',propuesta),
+        cumple('Llegar a 6 trenes por sentido, '+n+' actuales',n>=6,'propose-route',propuesta),
         viajeros(hay('leo','ovi'),300000));
       break;
     }

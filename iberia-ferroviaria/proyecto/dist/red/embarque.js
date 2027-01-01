@@ -35,8 +35,8 @@ export function boardingLink(g,line,id=''){
   const c=timetableFor(line,t.back),when=t.day===g.s.date?'hoy':date(t.day,'short');
   const label=t.decision?'Revisar esta salida':'Avanzar a la salida';
   const suffix=t.minute>=1440?' (+1)':'';
-  return row('board-at',t.day+'|'+t.id,label+' · '+when+' '+clock(t.minute)+suffix,
-    t.number+' · '+g.cat.name(c[0].id,g.s)+' → '+g.cat.name(c.at(-1).id,g.s),t.decision?'radio':'clock-3','','board-at');
+  return row('board-at',t.day+'|'+t.id,label+', '+when+' '+clock(t.minute)+suffix,
+    t.number+', '+g.cat.name(c[0].id,g.s)+' → '+g.cat.name(c.at(-1).id,g.s),t.decision?'radio':'clock-3','','board-at');
 }
 export function boardAt(g,value){
   const [day,id]=value.split('|'),sim=g.sim;

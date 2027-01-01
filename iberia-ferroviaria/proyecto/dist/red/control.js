@@ -8,7 +8,7 @@ import {icon,ib,btn,esc,num,short,date,clock,money,pct,signed,sub,blurb,pair,met
 const tag=(text,color='')=>`<span class="tag ${color}">${esc(text)}</span>`;
 const delayText=t=>t?'+'+num(t)+' min':'En hora';
 const audience=t=>t.freight?num(t.tonnes)+' t':num(t.passengers)+' viajeros';
-const train=(g,t)=>tripNo(t)+' · '+tripName(g.cat,g.s,t);
+const train=(g,t)=>tripNo(t)+', '+tripName(g.cat,g.s,t);
 const preselect=t=>t.delay>15?'warn':'';
 export function deskLink(sim){
   const n=risks(sim).length;
@@ -26,23 +26,23 @@ function dispatch(g,p){
   const content=[`<div class="metrics">
     ${metric('Puntualidad de hoy',total?pct(1-delayed.length/total,1):'—',num(total)+(total===1?' salida contabilizada':' salidas contabilizadas'))}
     ${metric('Pendientes',num(affected.length),num(risk)+' viajeros previstos')}
-    ${metric('Intervenciones',num(s.month.managed),'Este mes · '+money(s.month.incidents,0))}
-    ${metric('Minutos recuperados',num(s.month.minutesSaved),'Este mes · en origen')}</div>`];
+    ${metric('Intervenciones',num(s.month.managed),'Este mes, '+money(s.month.incidents,0))}
+    ${metric('Minutos recuperados',num(s.month.minutesSaved),'Este mes, en origen')}</div>`];
   content.push(tabs('dispatch-tab',[['open','Por resolver'],['all','Jornada'],['log','Decisiones']],tab));
   if(tab==='log'){
     content.push(`<div>${s.control?.map(q=>`<div class="sent-note">
-      <small>${date(q.date)} · ${clock(q.minute)} · ${esc(q.number)}</small>
-      <b>${esc(RESPONSES[q.action]?.label||'Respuesta')} · ${esc(q.title)}</b>
-      <p>${num(q.initial)} → ${num(q.delay)} min · ${money(q.price,0)}${q.saved?' · '+num(q.saved)+' viajeros con enlace protegido':''}${q.protectedCount?' · '+num(q.protectedCount)+' viajeros atendidos':''}</p>
+      <small>${date(q.date)}, ${clock(q.minute)}, ${esc(q.number)}</small>
+      <b>${esc(RESPONSES[q.action]?.label||'Respuesta')}, ${esc(q.title)}</b>
+      <p>${num(q.initial)} → ${num(q.delay)} min, ${money(q.price,0)}${q.saved?', '+num(q.saved)+' viajeros con enlace protegido':''}${q.protectedCount?', '+num(q.protectedCount)+' viajeros atendidos':''}</p>
     </div>`).join('')||empty('Sin incidencias tratadas','Las intervenciones se registran aquí.','clipboard-list')}</div>`);
   }else{
     content.push(`<div>${sub(tab==='open'?'Próximas salidas afectadas':'Demoras de hoy')}
-      ${order.map(t=>row('incident-train',t.id,clock(t.start)+' · '+tripName(g.cat,s,t),
-        (t.reply?RESPONSES[t.reply].label:canDecide(s,t)?cause(s,t):'Salida cerrada')+' · '+audience(t),'train-front',tag(delayText(t.delay),preselect(t)))).join('')||
+      ${order.map(t=>row('incident-train',t.id,clock(t.start)+', '+tripName(g.cat,s,t),
+        (t.reply?RESPONSES[t.reply].label:canDecide(s,t)?cause(s,t):'Salida cerrada')+', '+audience(t),'train-front',tag(delayText(t.delay),preselect(t)))).join('')||
         empty('Todo en orden','Los trenes con más de cinco minutos de demora aparecerán aquí.','circle-check')}</div>`);
     content.push(blurb('Puedes intervenir hasta la hora programada de salida. Las demoras, los costes y las conexiones se simulan solo para tus líneas.','clock'));
   }
-  return {title:'Centro de control',overline:date(s.date,'long')+' · '+clock(s.minute),content:`<div class="stack">${content.join('')}</div>`,
+  return {title:'Centro de control',overline:date(s.date,'long')+', '+clock(s.minute),content:`<div class="stack">${content.join('')}</div>`,
     footer:btn('lines','Mis líneas','route','','wide'),head:ib('pause','Pausa o continuar',g.speed?'pause':'play','','small')};
 }
 function sheet(g,p){
@@ -55,10 +55,10 @@ function sheet(g,p){
     <div><b>${clock(t.arrival+t.delay)}${t.arrival+t.delay>=1440?'<sup>+1</sup>':''}</b><span>${esc(cat.name(to.id,s))}</span></div></div>`,
     `<div>${pair('Causa prevista',cause(s,t))}${pair('Salida efectiva',clock(t.start+t.delay))}
       ${pair('Servicio',audience(t))}${pair('Material',m.name)}</div>`];
-  if(t.reply)body.push(blurb(RESPONSES[t.reply].label+' · '+t.baseDelay+' → '+t.delay+' min. Respuesta registrada.','circle-check'));
+  if(t.reply)body.push(blurb(RESPONSES[t.reply].label+', '+t.baseDelay+' → '+t.delay+' min. Respuesta registrada.','circle-check'));
   else if(!pending)body.push(blurb('La salida ya está cerrada. Puedes seguir el tren durante el recorrido.','clock'));
   if(atRisk.length)body.push(`<div>${sub('Enlaces en riesgo',tag(atRisk.length))}
-    ${atRisk.slice(0,8).map(x=>row('trip',x.id,cat.name(x.station,s)+' → '+cat.name(x.to,s),clock(x.dep)+' · '+x.number+' · Faltan '+x.extra+' min','arrow-left-right',tag('≈ '+x.projected+' personas'))).join('')}
+    ${atRisk.slice(0,8).map(x=>row('trip',x.id,cat.name(x.station,s)+' → '+cat.name(x.to,s),clock(x.dep)+', '+x.number+', faltan '+x.extra+' min','arrow-left-right',tag('≈ '+x.projected+' personas'))).join('')}
     <small class="smallprint">Estimación de transferencias en el mismo recinto con un margen mínimo de 6 a 10 minutos.</small></div>`);
   if(pending){
     const protectedLinks=atRisk.filter(a=>t.delay-q.delay>=a.extra).length;
@@ -73,7 +73,7 @@ function sheet(g,p){
         <small>${esc(hint[id])}</small></button>`).join('')}</div>`);
     if(!t.freight)body.push(interview(g,'17x5pj5',true));
   }
-  if(!pending&&t.start+t.delay>=s.minute)body.push(row('board-at',s.date+'|'+t.id,'Avanzar a la salida · '+clock(t.start+t.delay),train(g,t),'clock-3','','board-at'));
+  if(!pending&&t.start+t.delay>=s.minute)body.push(row('board-at',s.date+'|'+t.id,'Avanzar a la salida, '+clock(t.start+t.delay),train(g,t),'clock-3','','board-at'));
   body.push(row('trip',t.id,'Ver la circulación',train(g,t),'map-pinned'));
   return {title:cause(s,t),overline:productName(m,s.date)+' '+tripNo(t),content:`<div class="stack">${body.join('')}</div>`,
     head:ib('pause','Pausa o continuar',g.speed?'pause':'play','','small'),
@@ -87,7 +87,7 @@ export const actions={
   'dispatch-action':(g,id)=>{
     const rec=g.sim.dispatch(g.page.id,id);
     g.speaker?.stop();g.changed();
-    notice('Tren '+rec.number+' · '+RESPONSES[id].label+' · '+delayText(rec.delay),'ok','dispatch','Ver control');
+    notice('Tren '+rec.number+', '+RESPONSES[id].label+', '+delayText(rec.delay),'ok','dispatch','Ver control');
   }
 };
 export function tick(g,newDay,plans){

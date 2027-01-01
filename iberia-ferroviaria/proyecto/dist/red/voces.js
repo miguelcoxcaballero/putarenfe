@@ -15,7 +15,7 @@ const dialogues=VOICES.filter(q=>q.kind==='Situación');
 export const subjects=[...new Set(dialogues.map(q=>q.title))];
 export const situation=(who,subject,mood)=>dialogues.find(q=>q.person===who&&q.title===subjects[subject]&&q.mood===mood);
 const playing=(g,id)=>g.speaker?.id===id&&g.speaker.playing;
-const buttonText=(active,duration)=>active?'Pausar':'Escuchar · '+Math.ceil(duration)+' s';
+const buttonText=(active,duration)=>active?'Pausar':'Escuchar, '+Math.ceil(duration)+' s';
 const picture=(q,alt='')=>`<img loading="lazy" decoding="async" alt="${esc(alt)}" src="${esc(portrait(q))}">`;
 export function interview(g,key,compact=false){
   const q=voices.get(key);if(!q)return '';

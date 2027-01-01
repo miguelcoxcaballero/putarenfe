@@ -79,7 +79,7 @@ function symbolInPlan(g,r,zoom){
   }
   g.restore();
 }
-const palette=groups.map(([name,keys])=>`<div><h4>${name}</h4>${keys.map(k=>`<button data-ed="${k}" title="${tools[k][0]} · ${rate(k)}" style="--sw:${tools[k][4]}">${icon(k)}${tools[k][0]}</button>`).join('')}</div>`).join('');
+const palette=groups.map(([name,keys])=>`<div><h4>${name}</h4>${keys.map(k=>`<button data-ed="${k}" title="${tools[k][0]}, ${rate(k)}" style="--sw:${tools[k][4]}">${icon(k)}${tools[k][0]}</button>`).join('')}</div>`).join('');
 export function workbench(root,layout,initial,at,apply,signal,free=false,resume=()=>{}){
   if(root.querySelector('.refit'))return;
   const dialog=document.createElement('dialog');
@@ -97,7 +97,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
   root.appendChild(dialog);
   const $=s=>dialog.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),sel=$('select'),note=$('output');
   $('header strong').textContent=layout.name;
-  for(const l of [...layout.levels].reverse())sel.add(new Option(l.id+' · '+l.name,l.id));
+  for(const l of [...layout.levels].reverse())sel.add(new Option(l.id+'  '+l.name,l.id));
   const original=clean(layout,initial),past=[],future=[];
   let stock=[],state=original,l=layout.byId.get(at)||layout.byId.get(layout.main.level),plan,layer;
   let mode='wall',angle=0,ghost=null,drag=null,ox=0,oz=0,zoom=4,w=1,h=1,id=0,focus=null;
@@ -106,8 +106,8 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
     stock=stockItems(layout,l,state);
     plan=preview(layout,state);layer=plan.level(l.id);
     const total=bill(original,state);
-    $('footer strong').textContent=free?'Ensayo · '+euros(total):euros(total);
-    $('footer span').textContent=plan.warnings[0]||'Verde · zona segura   /   Gris · acceso público';
+    $('footer strong').textContent=free?'Ensayo, '+euros(total):euros(total);
+    $('footer span').textContent=plan.warnings[0]||'Verde, zona segura. Gris, acceso público';
     $('footer span').title=plan.warnings.join('\n');
     $('[data-ed=undo]').disabled=!past.length;
     $('[data-ed=redo]').disabled=!future.length;
@@ -206,9 +206,9 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
     g.restore();
     const scale=[.25,.5,1,2,5,10,20,50,100,200,500].find(k=>zoom*k>=52)||500;
     $('.rw-info i').style.width=scale*zoom+'px';$('.rw-info b').textContent=scale.toLocaleString('es-ES')+' m';
-    if(ghost)note.textContent=reason||tools[ghost.kind][0]+' · '+ghost.w.toFixed(2)+' × '+ghost.d.toFixed(2)+' m · '+euros(cost(ghost));
+    if(ghost)note.textContent=reason||tools[ghost.kind][0]+', '+ghost.w.toFixed(2)+' × '+ghost.d.toFixed(2)+' m, '+euros(cost(ghost));
   }
-  const hint=()=>(tools[mode]?rate(mode)+' · ':'')+tip();
+  const hint=()=>(tools[mode]?rate(mode)+'. ':'')+tip();
   const tip=()=>mode==='move'?'Arrastra una pieza. Usa Girar para rotar la selección.':mode==='erase'?'Pulsa una pieza, acabado o puesto para retirarlo.':mode==='pan'?'Arrastra el plano. Amplía con dos dedos, la rueda o los botones.':
     mode==='door'?'Coloca el paso sobre el tabique. En un límite seguro se necesita un control o una salida.':isGate(mode)?'Sitúa el paso sobre el borde verde. La flecha indica el sentido de paso.':
     isZone(mode)?'Arrastra para pintar. Puedes dejar la zona abierta.':
@@ -319,7 +319,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
       focus=r.id;change(next);
       if(isGate(r.kind)){
         const gate=layer.gates.find(g=>g.id===r.id);
-        note.textContent=gate?.active?'Paso operativo · sentido marcado en el plano':gate?.reason||'Ajusta la posición sobre el borde.';
+        note.textContent=gate?.active?'Paso operativo, sentido marcado en el plano':gate?.reason||'Ajusta la posición sobre el borde.';
       }
     }
     paint();
@@ -352,7 +352,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
         change({items:[...state.items,{...fixed,id,angle:(fixed.angle+90)%360}],removed:[...state.removed,fixed.id]});
         focus=id;
       }else if(selected)change({...state,items:state.items.map(i=>i.id===focus?{...i,angle:(i.angle+90)%360}:i)});
-      else note.textContent='Orientación · '+angle+'°';
+      else note.textContent='Orientación '+angle+'°';
     }
     if(k==='reset')change({items:state.items.filter(q=>!visible(q)),removed:state.removed.filter(s=>s.split(':')[1]!==l.id)});
     if(k==='undo'&&past.length){future.push(state);state=past.pop();refresh()}

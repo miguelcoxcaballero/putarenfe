@@ -85,7 +85,7 @@ export function widgets(g,force=false){
     setEra(s.date);
     setText(el('hud-day'),initial(date(s.date,'hud')));
     Object.assign(prev,{date:s.date});
-    el('hud-day').parentNode.title=initial(date(s.date,'paper'))+' · Abrir calendario';
+    el('hud-day').parentNode.title=initial(date(s.date,'paper'))+', abrir calendario';
   }
   setText(el('hud-clock'),clock(s.minute));
   setText(el('balance'),s.unlimited?'Ilimitada':money(s.cash,s.cash<1e4?1:0));
@@ -94,13 +94,13 @@ export function widgets(g,force=false){
   const current=s.month.trips?100*(1-s.month.delayed/s.month.trips):s.punctuality;
   setText(el('ontime'),num(current,1)+' %');
   const marker=el('ontime').closest('button');
-  marker.title='Puntualidad del mes · Abrir el centro de control';
+  marker.title='Puntualidad del mes, abrir el centro de control';
   marker.classList.toggle('traffic-issues',g.sim.today.some(t=>!t.reply&&t.delay>=20&&t.start>=s.minute&&t.start-s.minute<=90));
   if(force||speed!==prev.speed){
     const toggle=$('.pause-btn');
     toggle.innerHTML=icon(paused?'play':'pause',20);
     toggle.setAttribute('aria-pressed',String(paused));
-    toggle.setAttribute('aria-label',paused?'Continuar · Espacio':'Pausa · Espacio');
+    toggle.setAttribute('aria-label',paused?'Continuar, espacio':'Pausa, espacio');
     setText(el('speed-cycle'),paused?'Pausa':SPEEDS[speed].label);
     $('.transport').classList.toggle('paused',paused);
     prev.speed=speed;
@@ -112,14 +112,14 @@ export function widgets(g,force=false){
   const unseen=s.press.filter(q=>!q.read).length;
   if(force||unseen!==prev.unseen){
     const button=$('.paper-btn');button.dataset.count=unseen>9?'9+':unseen||'';
-    button.title='EL RAÍL · '+(unseen?unseen+' sin leer':'Portada');
+    button.title='EL RAÍL, '+(unseen?unseen+' sin leer':'Portada');
     prev.unseen=unseen;
   }
   if(force||prev.pending!==sim.purpose.pendiente){
     const button=$('.dock-btn[data-do="goals"]');
     prev.pending=sim.purpose.pendiente;
     button.dataset.pending=prev.pending||'';
-    button.title='Retos y carrera · '+(prev.pending?prev.pending+(prev.pending===1?' asunto pendiente':' asuntos pendientes'):'Todo al día');
+    button.title='Retos y carrera, '+(prev.pending?prev.pending+(prev.pending===1?' asunto pendiente':' asuntos pendientes'):'Todo al día');
   }
   if(force||prev.goal!==sim.coaching?.id||prev.help!==s.coach){
     const q=sim.coaching;prev.goal=q?.id;prev.help=s.coach;
@@ -156,7 +156,7 @@ export function viewport(g,cam){
   }
   const tilt=$('.toggle-tilt');
   setText(tilt,cam.pitch<.1?'3D':Math.round(cam.pitch/RAD)+'°');
-  const title='Perspectiva '+Math.round(cam.pitch/RAD)+'° · Cambiar con T';
+  const title='Perspectiva '+Math.round(cam.pitch/RAD)+'°, cambiar con T';
   if(tilt.title!==title)tilt.title=title;
 }
 export const speedsPanel=g=>`<section class="speed-menu">
@@ -169,7 +169,7 @@ export const calendarPanel=g=>{
   const mail=sim.purpose.estado(),pending=[mail.dilema,...mail.encargos].filter(m=>m&&m.fase!=='curso');
   const deadline=pending.map(m=>m===mail.dilema||!m.hasta?nextMonth(m?.hasta||s.date):m.hasta).sort()[0];
   return `<div class="stack">
-    <p class="now">${initial(date(s.date,'paper'))} · ${clock(s.minute)}</p>
+    <p class="now">${initial(date(s.date,'paper'))}, ${clock(s.minute)}</p>
     <div class="two">${btn('skip','Mañana','sun',addDays(s.date,1))}${btn('skip','Una semana','calendar',addDays(s.date,7))}${btn('skip','Próximo mes','calendar-days',nextMonth(s.date))}${btn('skip','Un año','calendar-clock',addDays(s.date,365))}</div>
     ${sub('Fecha de llegada')}<div class="flex">
       <input type="date" aria-label="Fecha de llegada" id="jump-to" value="${nextMonth(s.date)}" min="${addDays(s.date,1)}" max="${addDays(s.date,3650)}">${btn('jump','Avanzar','fast-forward','','primary')}</div>
@@ -181,7 +181,7 @@ export const calendarPanel=g=>{
 };
 export function menuPanel(g){
   return `<div class="stack tight">
-    <div class="paused-title"><b>${esc(g.s.name)}</b><span>${esc(g.sim.aim.name)} · ${date(g.s.date)}</span></div>
+    <div class="paused-title"><b>${esc(g.s.name)}</b><span>${esc(g.sim.aim.name)}, ${date(g.s.date)}</span></div>
     ${btn('close-modal','Volver al mapa','play','','primary wide tall')}
     <div>${row('save','','Guardar ahora','','save')}\n${row('saves','','Partidas guardadas','Cargar, descargar o hacer una copia','folder-open')}
     ${row('settings','','Ajustes','','settings-2')}\n${row('music','','Banda sonora','','headphones')}
@@ -196,7 +196,7 @@ export function preferencesPanel(g){
   return `<div class="stack">
     <div class="two">${field('Motor del mapa',`<select data-pref="graphics">${options([['auto','Automático'],['webgpu','WebGPU'],['webgl','WebGL 2'],['flat','Plano 2D']],p.graphics)}</select>`)}
     ${field('Detalle gráfico',`<select data-pref="quality">${options([['auto','Automático'],['low','Ligero'],['high','Máximo']],p.quality)}</select>`)}</div>
-    ${g.sim?blurb('Motor en uso · '+g.engine+'. Los cambios de motor y detalle se aplican al volver a cargar la partida.','layers-3'):''}
+    ${g.sim?blurb('Motor en uso, '+g.engine+'. Los cambios de motor y detalle se aplican al volver a cargar la partida.','layers-3'):''}
     <div>${toggle('online',p.online,'Cargar terreno detallado','Pide teselas del relieve y datos del IGN al acercar el mapa y al trazar nuevas líneas.')}
     ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate con la rueda o separa dos dedos. Al alejarte vuelves al mapa.','map')}
     ${toggle('titulares',p.titulares!==false,'Noticias en pantalla','Cada noticia de EL RAÍL se abre en el centro con su foto. El reloj espera mientras la lees.')}
@@ -209,14 +209,14 @@ export function preferencesPanel(g){
 }
 export function helpPanel(){
   return `<div class="stack">
-    <div>${sub('1 · Pon un tren en marcha')}<p>Abre Líneas y crea una línea. Pulsa en dos ciudades del mapa o busca las estaciones por su nombre. El juego te sugiere un tren compatible. Revisa la tarifa y las salidas antes de confirmar.</p></div>
-    <div>${sub('2 · Viaja en él')}<p>Pulsa sobre un tren en movimiento o en una salida del horario. Puedes seguirlo por el mapa. Acerca la vista a una estación con el distintivo 3D para explorarla. Al alejarte vuelves al mapa.</p></div>
-    <div>${sub('3 · Cambia la red')}<p>En Construir elige todas las localidades y orienta las estaciones nuevas. Encarga un estudio de viabilidad. Al cabo de unos meses podrás comparar trazados, suelo y estructuras. En Obras encontrarás los informes, las actuaciones históricas y tus proyectos.</p></div>
-    <div>${sub('4 · Controla los gastos')}<p>El alquiler cubre las unidades que falten. Para reducirlo, adquiere material o separa las salidas. Las obras se pagan por fases. Reserva dinero para posibles desvíos de coste.</p></div>
+    <div>${sub('1. Pon un tren en marcha')}<p>Abre Líneas y crea una línea. Pulsa en dos ciudades del mapa o busca las estaciones por su nombre. El juego te sugiere un tren compatible. Revisa la tarifa y las salidas antes de confirmar.</p></div>
+    <div>${sub('2. Viaja en él')}<p>Pulsa sobre un tren en movimiento o en una salida del horario. Puedes seguirlo por el mapa. Acerca la vista a una estación con el distintivo 3D para explorarla. Al alejarte vuelves al mapa.</p></div>
+    <div>${sub('3. Cambia la red')}<p>En Construir elige todas las localidades y orienta las estaciones nuevas. Encarga un estudio de viabilidad. Al cabo de unos meses podrás comparar trazados, suelo y estructuras. En Obras encontrarás los informes, las actuaciones históricas y tus proyectos.</p></div>
+    <div>${sub('4. Controla los gastos')}<p>El alquiler cubre las unidades que falten. Para reducirlo, adquiere material o separa las salidas. Las obras se pagan por fases. Reserva dinero para posibles desvíos de coste.</p></div>
     <details><summary>Vocabulario ferroviario</summary>${[
       ['Ancho de vía','Distancia entre los carriles. En España conviven el ibérico (1.668 mm), el internacional de la alta velocidad (1.435 mm) y el métrico del norte (1.000 mm). Un tren solo entra donde cabe, salvo que sea de ancho variable y pase por un cambiador.'],
       ['Rodadura desplazable','Ruedas que se acercan o se separan en marcha lenta dentro de un cambiador para pasar de un ancho a otro.'],
-      ['Tensión · 25 kV y 3 kV','La corriente de la catenaria. La alta velocidad usa 25 kV y casi toda la red convencional electrificada, 3 kV. Un tren eléctrico necesita una que admita. Los diésel no dependen de ella.'],
+      ['Tensión, 25 kV y 3 kV','La corriente de la catenaria. La alta velocidad usa 25 kV y casi toda la red convencional electrificada, 3 kV. Un tren eléctrico necesita una que admita. Los diésel no dependen de ella.'],
       ['LAV','Línea de alta velocidad.'],
       ['PK','Punto kilométrico: la dirección postal de la vía.'],
       ['TEU','Un contenedor de veinte pies. Uno de cuarenta cuenta como dos.'],
@@ -224,7 +224,7 @@ export function helpPanel(){
       ['Bo′Bo′ y Co′Co′','Cómo reparte una locomotora sus ruedas motrices: dos ejes por carro o tres.'],
       ['GTFS','El formato en que los operadores publican sus horarios.']
     ].map(([a,b])=>`<p><b>${a}.</b> ${b}</p>`).join('')}</details>
-    <div>${sub('Controles del mapa')}${[['Mover','Arrastrar · Flechas'],['Acercar','Rueda · + y − · Pellizcar'],['Girar','Botón derecho · Dos dedos'],['Inclinar','Mayús + rueda · T'],['Norte · Vista nacional','N · Inicio'],['Pausa · Velocidad','Espacio · 1 a 6'],['Buscar · Capas','F · M'],['Crear línea · Construir vías','L · B'],['Guardar · Volver','Ctrl + S · Esc']].map(([a,b])=>pair(a,b)).join('')}</div>
+    <div>${sub('Controles del mapa')}${[['Mover','Arrastrar, flechas'],['Acercar','Rueda, + y −, Pellizcar'],['Girar','Botón derecho, dos dedos'],['Inclinar','Mayús + rueda, T'],['Norte, vista nacional','N, Inicio'],['Pausa, velocidad','Espacio, 1 a 6'],['Buscar, capas','F, M'],['Crear línea, construir vías','L, B'],['Guardar, volver','Ctrl + S, Esc']].map(([a,b])=>pair(a,b)).join('')}</div>
   </div>`;
 }
 export function layersPanel(g){
@@ -239,7 +239,7 @@ export function layersPanel(g){
     ${btn('sources','Fuentes cartográficas','info','','wide')}</div>`};
 }
 export function atlasSources(g){
-  const links=[['Instituto Geográfico Nacional','https://www.ign.es/'],['OpenStreetMap y colaboradores · ODbL','https://www.openstreetmap.org/copyright'],['Copernicus · Sentinel','https://dataspace.copernicus.eu/'],['ESA WorldCover','https://esa-worldcover.org/'],['Instituto Nacional de Estadística','https://www.ine.es/'],['Datos abiertos del operador ferroviario · CC BY 4.0','https://data.renfe.com/']];
+  const links=[['Instituto Geográfico Nacional','https://www.ign.es/'],['OpenStreetMap y colaboradores, ODbL','https://www.openstreetmap.org/copyright'],['Copernicus, Sentinel','https://dataspace.copernicus.eu/'],['ESA WorldCover','https://esa-worldcover.org/'],['Instituto Nacional de Estadística','https://www.ine.es/'],['Datos abiertos del operador ferroviario, CC BY 4.0','https://data.renfe.com/']];
   return `<div class="stack"><p>Las vías se han trazado con cartografía abierta y recorridos de los horarios. Las fechas posteriores al inicio de la simulación pueden ser previsiones. Los trazados, presupuestos y planos interiores incluyen estimaciones de juego.</p>
     <div>${links.map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('globe',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     ${btn('credits','Créditos y licencias','book-open')}</div>`;
@@ -248,26 +248,26 @@ export function creditsPanel(){
   return `<div class="stack">
     <div>${sub('Iberia Ferroviaria')}<p>Un juego de gestión de Miguel Cox Caballero. Ten fe es una compañía ficticia. Esta simulación independiente emplea nombres de lugares y datos ferroviarios públicos.</p></div>
     <div>${sub('Arte y sonido')}<p>La portada muestra escenas de las estaciones 3D del juego. Las fotografías de trenes y retos y los retratos del reparto se han recreado con generación de imágenes. Música original de Iberia Ferroviaria y voces de su reparto. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
-    <div>${sub('Diseño y tecnología')}<p>Three.js · Lucide · Barlow, Inter, Archivo y Manrope, también en los rótulos de las estaciones. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
+    <div>${sub('Diseño y tecnología')}<p>Three.js, Lucide, Barlow, Inter, Archivo y Manrope, también en los rótulos de las estaciones. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
     <div>${sub('Instrumentos y datos con licencia')}${[
-      ['Salamander Grand Piano · Alexander Holm · CC BY 3.0','https://sfzinstruments.github.io/pianos/salamander/'],
-      ['Guitarra y bajo · tonejs-instruments, Nicholaus Brosowsky · CC BY 3.0','https://github.com/nbrosowsky/tonejs-instruments'],
-      ['Orquesta · VSCO 2 y VCSL, Versilian Studios · CC0','https://github.com/sgossner/VSCO-2-CE'],
-      ['Edificios · Dirección General del Catastro, datos transformados','https://www.catastro.hacienda.gob.es/webinspire/index.html'],
-      ['Edificios · Diputaciones Forales de Álava, Bizkaia y Gipuzkoa','https://b5m.gipuzkoa.eus/'],
-      ['Edificios · Gobierno de Navarra, IDENA · CC BY 4.0','https://idena.navarra.es/'],
-      ['Horarios · datos abiertos del operador ferroviario · CC BY 4.0','https://data.renfe.com/'],
-      ['Horarios de los rivales · Punto de Acceso Nacional de Transporte, Ministerio de Transportes','https://nap.transportes.gob.es/licencia-datos'],
-      ['Horarios de los rivales · Clément Desouche · CC BY 4.0','https://clementdesouche.fr/gtfs'],
-      ['Voz de megafonía en español · Sharvard corpus, Universidad de Edimburgo · CC BY 3.0','https://datashare.ed.ac.uk/handle/10283/574'],
-      ['Voz de megafonía en inglés · LibriVox · dominio público','https://librivox.org'],
-      ['Voz en catalán y valenciano · Festcat, Universitat Politècnica de Catalunya · CC BY-SA 3.0','https://festcat.talp.cat/'],
-      ['Voz en gallego · Celtia, Proxecto Nós (USC) · Apache 2.0','https://huggingface.co/proxectonos'],
-      ['Voz en euskera · Maider, HiTZ (UPV/EHU) · CC BY 4.0','https://huggingface.co/HiTZ'],
-      ['Sonidos de trenes · grabaciones adaptadas de iainmccurdy, qubodup, av1985_, newlocknew, Shuhmi, ultradust, YleArkisto, InspectorJ, bpayri y susoooo · CC BY','https://freesound.org/'],
-      ['Sonidos de trenes y botones · otras grabaciones de Freesound · CC0','https://creativecommons.org/publicdomain/zero/1.0/deed.es'],
-      ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
+      ['Salamander Grand Piano: Alexander Holm, CC BY 3.0','https://sfzinstruments.github.io/pianos/salamander/'],
+      ['Guitarra y bajo: tonejs-instruments, Nicholaus Brosowsky, CC BY 3.0','https://github.com/nbrosowsky/tonejs-instruments'],
+      ['Orquesta: VSCO 2 y VCSL, Versilian Studios, CC0','https://github.com/sgossner/VSCO-2-CE'],
+      ['Edificios: Dirección General del Catastro, datos transformados','https://www.catastro.hacienda.gob.es/webinspire/index.html'],
+      ['Edificios: Diputaciones Forales de Álava, Bizkaia y Gipuzkoa','https://b5m.gipuzkoa.eus/'],
+      ['Edificios: Gobierno de Navarra, IDENA, CC BY 4.0','https://idena.navarra.es/'],
+      ['Horarios: datos abiertos del operador ferroviario, CC BY 4.0','https://data.renfe.com/'],
+      ['Horarios de los rivales: Punto de Acceso Nacional de Transporte, Ministerio de Transportes','https://nap.transportes.gob.es/licencia-datos'],
+      ['Horarios de los rivales: Clément Desouche, CC BY 4.0','https://clementdesouche.fr/gtfs'],
+      ['Voz de megafonía en español: Sharvard corpus, Universidad de Edimburgo, CC BY 3.0','https://datashare.ed.ac.uk/handle/10283/574'],
+      ['Voz de megafonía en inglés: LibriVox, dominio público','https://librivox.org'],
+      ['Voz en catalán y valenciano: Festcat, Universitat Politècnica de Catalunya, CC BY-SA 3.0','https://festcat.talp.cat/'],
+      ['Voz en gallego: Celtia, Proxecto Nós (USC), Apache 2.0','https://huggingface.co/proxectonos'],
+      ['Voz en euskera: Maider, HiTZ (UPV/EHU), CC BY 4.0','https://huggingface.co/HiTZ'],
+      ['Sonidos de trenes: grabaciones adaptadas de iainmccurdy, qubodup, av1985_, newlocknew, Shuhmi, ultradust, YleArkisto, InspectorJ, bpayri y susoooo, CC BY','https://freesound.org/'],
+      ['Sonidos de trenes y botones: otras grabaciones de Freesound, CC0','https://creativecommons.org/publicdomain/zero/1.0/deed.es'],
+      ['Maqueta de ciudad: derivada de OpenStreetMap, ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>
-    <small class="smallprint">Iberia Ferroviaria 8.3.1 · ten fe</small></div>`;
+    <small class="smallprint">Iberia Ferroviaria 8.3.1, ten fe</small></div>`;
 }

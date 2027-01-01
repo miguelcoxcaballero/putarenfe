@@ -15,9 +15,9 @@ const sign={bg:'#133251',fg:'#ffffff',band:'#17a2a3',weight:650};
 const whiteSign={bg:'#f7f5ea',fg:'#0e3448',weight:720};
 const purpleSign={bg:'#77214d',fg:'#ffffff',weight:680};
 const ticketSign={bg:'#206b70',fg:'#ffffff',weight:650};
-const signs={entry:'Acceso  ·  Entrance',wc:'Aseos  ·  Toilets',
-   ticket:'Venta de billetes  ·  Tickets',info:'Información  ·  Information',
-   lift:'Ascensor  ·  Lift',stairs:'Escaleras',gate:'Control de acceso',metro:'Metro'};
+const signs={entry:'Acceso    Entrance',wc:'Aseos    Toilets',
+   ticket:'Venta de billetes    Tickets',info:'Información    Information',
+   lift:'Ascensor    Lift',stairs:'Escaleras',gate:'Control de acceso',metro:'Metro'};
 function archSign(b,w,y,z,text,col=blue,opt=sign){
   const half=w*.5;
   for(const s of [-1,1]){
@@ -332,7 +332,7 @@ function entry(b,w,d,r,layout){
     }
     b.box(-w*.383,1.154,.181,.178,.388,.058,0x3e4543);
     b.tube([-w*.383,1.164,.211],[-w*.383,1.164,.238],.041,0xe4f6c4,'light');
-    b.sign(0,2.417,.181,1.946,.259,'↑  Sortida  ·  Passeig de Gràcia',0,{bg:'#203839',fg:'#ffffff',fontSize:.606});
+    b.sign(0,2.417,.181,1.946,.259,'↑  Sortida    Passeig de Gràcia',0,{bg:'#203839',fg:'#ffffff',fontSize:.606});
     return;
   }
   const underground=r.kind==='metro';

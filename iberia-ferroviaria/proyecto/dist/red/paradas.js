@@ -17,11 +17,11 @@ import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,c
 
 const tag=label=>`<span class="tag">${esc(label)}</span>`;
 const kind=n=>n.cargo?'container':n.kind==='city'?'building-2':n.kind==='town'?'map-pin':n.kind==='new'?'map-pin-plus':n.plan?'box':'train-front';
-const code=n=>n.code?' · '+n.code:'';
-const label=n=>n.cargo?'Terminal de mercancías':n.kind==='city'?n.stations.length+(n.stations.length===1?' estación · ':' estaciones · ')+short(n.population)+' hab.':n.kind==='town'?'Núcleo · '+num(n.population)+' habitantes':n.kind==='new'?'Estación de tu red':'Estación'+code(n);
+const code=n=>n.code?', '+n.code:'';
+const label=n=>n.cargo?'Terminal de mercancías':n.kind==='city'?n.stations.length+(n.stations.length===1?' estación, ':' estaciones, ')+short(n.population)+' hab.':n.kind==='town'?'Núcleo, '+num(n.population)+' habitantes':n.kind==='new'?'Estación de tu red':'Estación'+code(n);
 const planLabel=(cat,plan)=>{
   const stat=cat.stats[plan.id];
-  return stat?stat[0]+(stat[0]===1?' vía · ':' vías · ')+stat[1]+(stat[1]===1?' andén · ':' andenes · ')+stat[2]+(stat[2]===1?' nivel':' niveles'):'Visita 3D';
+  return stat?stat[0]+(stat[0]===1?' vía, ':' vías, ')+stat[1]+(stat[1]===1?' andén, ':' andenes, ')+stat[2]+(stat[2]===1?' nivel':' niveles'):'Visita 3D';
 };
 const shortLabel=n=>shortName(n.name).replaceAll('-',' · ');
 export function finder(action,{filter='all',placeholder='Buscar ciudad o estación',id='',value='',inline=false,limit=9,label=''}={}){
@@ -108,11 +108,11 @@ function stations(g,p){
       ${count<others.length?btn('more-stations','Mostrar más','chevron-down','','wide'):''}</div>`;
   }else if(tab==='manage'){
     section=own.length?`<div>${sub('Mis estaciones')}${own.map(n=>{
-      const e=s.stations[n.id];return row('management',n.id,n.name,e.evento?'Hay una decisión pendiente':num(e.obras.length)+' mejoras en curso · '+money(e.caja/1e6),'landmark',tag(num(e.reputacion,1)+' / 100'));
+      const e=s.stations[n.id];return row('management',n.id,n.name,e.evento?'Hay una decisión pendiente':num(e.obras.length)+' mejoras en curso, '+money(e.caja/1e6),'landmark',tag(num(e.reputacion,1)+' / 100'));
     }).join('')}</div>`:empty('Tu primera estación','Abre la ficha de una estación para gestionar los turnos, las obras y los locales.','landmark',btn('station-tab','Elegir estación','arrow-left','plans','primary'));
   }else{
     section=served.length?`<div>${sub('Tráfico de tu red',tag(served.length+' estaciones'))}
-      ${served.map(n=>row('place',n.id,n.name,num(sim.ops.totals[n.id].travelers)+' viajeros en tus trenes · '+sim.ops.totals[n.id].lines.length+' líneas',kind(n),n.plan?tag('3D'):'')).join('')}</div>`:
+      ${served.map(n=>row('place',n.id,n.name,num(sim.ops.totals[n.id].travelers)+' viajeros en tus trenes, '+sim.ops.totals[n.id].lines.length+' líneas',kind(n),n.plan?tag('3D'):'')).join('')}</div>`:
       empty('Aún no hay servicios','Une dos estaciones para empezar.','train-front',btn('new-line','Crear línea','plus','','primary'));
   }
   return {title:'Estaciones',cover:true,content:`<div class="stack">${tabs('station-tab',choices,tab)}
@@ -121,7 +121,7 @@ function stations(g,p){
     footer:g.preview?`<div class="actions even">${btn('title','Menú','arrow-left')}${btn('claim','Jugar','play','','primary')}</div>`:''};
 }
 const serviceLabel=(g,l)=>`<button data-do="line" data-id="${esc(l.id)}" class="row"><i class="line-chip" style="--ink-line:${color(l.color)}">${esc(l.id)}</i>
-  <span><b>${esc(l.name)}</b><small>${num(l.count)} por sentido · ${esc(STOCK[l.model].name)}</small></span>${icon('chevron-right',17)}</button>`;
+  <span><b>${esc(l.name)}</b><small>${num(l.count)} por sentido, ${esc(STOCK[l.model].name)}</small></span>${icon('chevron-right',17)}</button>`;
 // El tablón de la ficha es el mismo que cuelga en la estación 3D. La vía sale del
 // mismo reparto que usa la visita, así que coincide al entrar.
 // Lengua propia en la megafonía, según la provincia del municipio más cercano.
@@ -186,7 +186,7 @@ function forecast(g,id){
   }).join('');
   const sources=ref.refs.map(({r,km})=>`<a href="https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos?l=${r[0]}&amp;k=${r[1]}" target="_blank" rel="noopener">${esc(r[2])}</a> (${r[6]}, ${num(km)} km)`).join(', ');
   g.modal('weather','El tiempo en '+n.name,`<div class="stack">
-    <div><div class="eyebrow">Simulación · ${date(g.s.date)}</div>${rows}</div>
+    <div><div class="eyebrow">Simulación, ${date(g.s.date)}</div>${rows}</div>
     ${blurb('Las tormentas, la niebla, el calor extremo y la nieve pueden retrasar tus salidas. Las horas de referencia del horario oficial se mantienen.','info')}
     <small class="smallprint">El tiempo de esta partida se genera con las normales mensuales de AEMET y la altitud local. Observatorios de referencia en ${sources}.</small></div>`);
 }
@@ -230,7 +230,7 @@ function place(g,p){
   }
   const population=n.town&&sim.purpose.pueblo(n.town);
   if(population)body.push(row('town',n.town,'Conexiones de '+population.nombre,
-    num(population.poblacion)+' habitantes · Acceso al tren '+population.acceso+'/100','map-pinned'));
+    num(population.poblacion)+' habitantes, acceso al tren '+population.acceso+'/100','map-pinned'));
   if(lines.length)body.push(`<div>${sub('Líneas de tu red')}${lines.map(l=>serviceLabel(g,l)).join('')}</div>`);
   if(!city&&n.city&&cat.node(n.city,s))body.push(btn('place','Otras estaciones de '+cat.name(n.city,s),'building-2',n.city,'ghost'));
   if(n.plan)body.push(blurb(n.plan.tier==='plan'?'La ficha de planta distingue los elementos documentados y los recreados.':'Vías y andenes según cartografía. La arquitectura interior es una interpretación para el juego.','info'));
@@ -252,7 +252,7 @@ function management(g,p){
     if(e.evento){
       const event=S.fichaEvento(e,e.evento);
       lines.push(`<div class="stack tight station-event"><h3>${esc(event.nombre)}</h3><p>${esc(event.texto)}</p>
-        ${event.decisiones.map(d=>row('incident',d.id,d.texto,cash(d.coste)+' · '+num(d.prevision.colaMin,1)+' min de cola previstos','arrow-right')).join('')}</div>`);
+        ${event.decisiones.map(d=>row('incident',d.id,d.texto,cash(d.coste)+', '+num(d.prevision.colaMin,1)+' min de cola previstos','arrow-right')).join('')}</div>`);
     }
     const a=metric;
     lines.push(`<div class="metrics">${a('Caja de la estación',cash(e.caja))}${a('Viajeros/día',num(e.viajerosDia))}${a('Espera estimada',num(q.colaMin,1)+' min')}${a('Satisfacción',num(q.satisfaccion,1)+' / 100')}</div>`);
@@ -275,19 +275,19 @@ function management(g,p){
     for(const a of available){
       const impact=a.efecto?`<div class="comparison">${pair(a.efecto.nombre,num(a.efecto.antes,1)+' → '+num(a.efecto.despues,1)+' '+a.efecto.unidad)}</div>`:'';
       lines.push(`<div class="improvement" id="option-${esc(a.id)}"><h3>${esc(a.nombre)}</h3><p>${esc(a.texto)}</p>${impact}
-        ${a.disponible||a.enCurso?'':`<small>Requisito sin cumplir: ${esc(a.requisitos.filter(r=>!r.cumplido).map(r=>r.texto).join(' · '))}</small>`}
-        <div class="flex split"><b>${cash(a.coste)} · ${labelMonth(a.plazo)}</b>${btn('contract',a.enCurso?'En curso':'Contratar','hammer',a.id,'primary tiny',disabled(!a.disponible||e.obras.length>=3))}</div></div>`);
+        ${a.disponible||a.enCurso?'':`<small>Requisito sin cumplir: ${esc(a.requisitos.filter(r=>!r.cumplido).map(r=>r.texto).join(', '))}</small>`}
+        <div class="flex split"><b>${cash(a.coste)}, ${labelMonth(a.plazo)}</b>${btn('contract',a.enCurso?'En curso':'Contratar','hammer',a.id,'primary tiny',disabled(!a.disponible||e.obras.length>=3))}</div></div>`);
     }
   }else if(tab==='results'){
     const zone=S.fichaBarrio(e.barrio),future=S.evolucionBarrio(e,12);
     lines.push(`<div>${sub('Entorno urbano')}<div class="metrics">
-      ${metric('Densidad',pct(zone.densidad,1),'En un año · '+pct(future.densidad,1))}${metric('Suelo',euro(zone.precioSuelo,0)+'/m²','En un año · '+euro(future.precioSuelo,0))}
+      ${metric('Densidad',pct(zone.densidad,1),'En un año, '+pct(future.densidad,1))}${metric('Suelo',euro(zone.precioSuelo,0)+'/m²','En un año, '+euro(future.precioSuelo,0))}
       </div>${pair('Vivienda',num(zone.vivienda)+' m²')}${pair('Comercio',num(zone.comercio)+' m²')}${pair('Oficinas',num(zone.oficinas)+' m²')}</div>`);
     const reviews=S.valoraciones(e,{n:5,hora:Math.floor(s.minute/60),semilla:s.seed+e.meses});
-    lines.push(`<div>${sub('Lo que dicen los viajeros')}\n${reviews.map(o=>`<div class="tip-station"><b>${esc(o.autor)} · ${esc(o.hora)}</b><span class="star">${esc('★'.repeat(Math.round(o.estrellas)))}</span><p>${esc(o.texto)}</p></div>`).join('')}</div>`);
+    lines.push(`<div>${sub('Lo que dicen los viajeros')}\n${reviews.map(o=>`<div class="tip-station"><b>${esc(o.autor)}, ${esc(o.hora)}</b><span class="star">${esc('★'.repeat(Math.round(o.estrellas)))}</span><p>${esc(o.texto)}</p></div>`).join('')}</div>`);
   }else if(tab==='goals'){
     for(const c of claims)lines.push(`<div class="stack tight">
-      <span class="eyebrow">${esc(c.cadena)} · ${c.paso}/${c.pasos}</span><h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>${ratio(c.progreso)}
+      <span class="eyebrow">${esc(c.cadena)}, ${c.paso}/${c.pasos}</span><h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>${ratio(c.progreso)}
       <div class="flex split">${tag('+'+cash(c.recompensa.euros))}${btn('claim-station','Cobrar','trophy',c.id,'tiny primary',disabled(!c.cumplido))}</div></div>`);
     if(!claims.length)lines.push(empty('Todos los retos cumplidos','','trophy'));
   }
@@ -316,7 +316,7 @@ function showTrain(g,mount,train,close,signal){
   poster.setAttribute('aria-label','Taller de material');
   poster.innerHTML=g.photos.image(id,day,m.name,'',true)+
     '<header>'+ib('leave-plate','Volver','arrow-left')+'<div><b>'+esc(m.name)+'</b><small>'+
-    esc(productName(m,day))+' · '+num(m.speed)+' km/h · '+num(m.length,1)+' m</small></div></header>';
+    esc(productName(m,day))+', '+num(m.speed)+' km/h, '+num(m.length,1)+' m</small></div></header>';
   mount.inert=true;mount.classList.add('over','blending');
   mount.before(poster);
   const back=poster.querySelector('button');

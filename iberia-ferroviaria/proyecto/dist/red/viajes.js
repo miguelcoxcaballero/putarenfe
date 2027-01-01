@@ -41,7 +41,7 @@ function timetableRow(g,t,q){
   const r=t.row;
   return `<button data-do="trip" data-id="${esc(r.id)}" class="timetable-row item">
     <span><b>${clock(t.minute)}${t.minute>=1440?'<sup>+1</sup>':''}</b><small>${esc(r.number)}</small></span>
-    <span><b>${esc(shortName(t.other.name))}</b><small>${esc(brand(g,r))} · ${esc(shortName(t.station.name))}</small></span>
+    <span><b>${esc(shortName(t.other.name))}</b><small>${esc(brand(g,r))}, ${esc(shortName(t.station.name))}</small></span>
     <span><time>${clock(t.otherTime)}</time><small>${travelTime(Math.abs(t.minute-t.otherTime))}</small></span>
     ${icon('chevron-right',14)}</button>`;
 }
@@ -53,7 +53,7 @@ function results(g){
   const q=g.schedule,rows=times(g,q);
   const title=q.arrivals?'Llegadas':'Salidas';
   return `<div class="stack tight">
-    ${sub(title+' · '+num(rows.length),btn('schedule-csv','CSV','download','','tiny ghost'))}
+    ${sub(title+', '+num(rows.length),btn('schedule-csv','CSV','download','','tiny ghost'))}
     <div>${rows.slice(0,q.limit).map(t=>timetableRow(g,t,q)).join('')||empty('Sin circulaciones','Cambia la estación, la hora o el día de referencia.','clock-3',btn('first-hour','Ver todo el día','sun','','tiny'))}</div>
     ${q.limit<rows.length?btn('later-slots','Mostrar más','chevron-down','','wide'):''}
   </div>`;
@@ -65,7 +65,7 @@ function calendar(g,q,table){
   const select=sorted.map(day=>[dates.indexOf(day),initial(date(day,'wd'))+' '+date(day)]);
   return `<div class="timetable-days">
     <div>${go(-1,'Anterior')}<select data-query="day" aria-label="Fecha del horario publicado">${options(select,q.day)}</select>${go(1,'Siguiente')}</div>
-    <div><small>${num(table.rows.filter(r=>!r.section).length)} servicios · GTFS</small>${q.day===on?`<small>${table.date===g.s.date?'Fecha de la partida':'Día de referencia'}</small>`:btn('time-day','Volver al día de referencia','calendar-days',on,'tiny ghost')}</div>
+    <div><small>${num(table.rows.filter(r=>!r.section).length)} servicios, GTFS</small>${q.day===on?`<small>${table.date===g.s.date?'Fecha de la partida':'Día de referencia'}</small>`:btn('time-day','Volver al día de referencia','calendar-days',on,'tiny ghost')}</div>
   </div>`;
 }
 function schedules(g,p){
@@ -88,7 +88,7 @@ function schedules(g,p){
   </div>`;
   return {title:'Horarios',head:ib('time-info','Fuentes y días de referencia','info','','small'),cover:true,content,
     footer:g.preview?`<div class="actions even">${btn('title','Menú','arrow-left')}${btn('claim','Jugar','play','','primary')}</div>`:
-      real?`<div class="flex split"><span class="smallprint">Datos publicados · Sin tiempo real</span>${ib('time-info','Fuentes','info','','small')}</div>`:'',
+      real?`<div class="flex split"><span class="smallprint">Datos publicados, sin tiempo real</span>${ib('time-info','Fuentes','info','','small')}</div>`:'',
     focus:{ids:[q.station,q.to].filter(Boolean)},fit:()=>{if(to&&station)g.atlas.fit([coordinates(to),coordinates(station)])}};
 }
 function patch(g,values){
@@ -139,13 +139,13 @@ function liveStatus(g,a){
   const prev=a.start+a.delay>t,after=a.end+a.delay<t;
   const next=live&&!prev&&!after?a.calls.findIndex(c=>c.arrival+a.delay>t):-1;
   const fraction=clamp((t-a.start-a.delay)/Math.max(1,a.end-a.start),0,1);
-  const message=!live?'Hoy no circula':prev?'Salida a las '+clock(a.start+a.delay):after?'Trayecto terminado':next>0?'Siguiente · '+g.cat.name(a.calls[next].id,g.s):'En la estación';
+  const message=!live?'Hoy no circula':prev?'Salida a las '+clock(a.start+a.delay):after?'Trayecto terminado':next>0?'Siguiente, '+g.cat.name(a.calls[next].id,g.s):'En la estación';
   return `<div class="stack tight">
     <div class="flex split"><b class="ell">${esc(message)}</b><time>${clock(next>0?a.calls[next].arrival+a.delay:t)}</time></div>
     ${ratio(fraction,'','Avance del tren')}
-    ${leg?.freight?pair('Carga neta',num(leg.tonnes)+' t · '+num(leg.teu)+' TEU'):leg&&a.own?pair('A bordo',num(leg.onboard)+' viajeros · '+pct(leg.occupancy,1)):''}
+    ${leg?.freight?pair('Carga neta',num(leg.tonnes)+' t, '+num(leg.teu)+' TEU'):leg&&a.own?pair('A bordo',num(leg.onboard)+' viajeros, '+pct(leg.occupancy,1)):''}
     <div class="flex split"><small class="weak">${g.playback?'Reproducción del viaje':a.ref?'Horario publicado':'Reloj de la partida'}</small>
-       <small class="${a.delay?'warn':'positive'}">${a.delay?'Demora · '+a.delay+' min'+(a.own?.weather?' · '+esc(a.own.weather):''):a.ref?'Sin datos de demora':live?'En hora':''}</small></div>
+       <small class="${a.delay?'warn':'positive'}">${a.delay?'Demora, '+a.delay+' min'+(a.own?.weather?', '+esc(a.own.weather):''):a.ref?'Sin datos de demora':live?'En hora':''}</small></div>
     </div>`;
 }
 function journey(g,p){
@@ -158,10 +158,10 @@ function journey(g,p){
     return `<li class="stop-row" data-call="${i}"><i></i>
       <button data-do="place" data-id="${esc(c.id)}"><span><b>${esc(shortName(n.name))}</b>
       <small>${esc(i===0?'Origen':last?'Destino':c.pick===false&&c.drop===false?'Punto de control':c.pick===false?'Solo bajada':c.drop===false?'Solo subida':n.code||'Parada')}</small></span>
-      <em>${i?clock(c.arrival):''}${i&&!last&&c.departure!==c.arrival?' · ':''}${!i||!last&&c.departure!==c.arrival?clock(c.departure):''}</em></button>
+      <em>${i?clock(c.arrival):''}${i&&!last&&c.departure!==c.arrival?', ':''}${!i||!last&&c.departure!==c.arrival?clock(c.departure):''}</em></button>
       ${n.plan?ib('visit','Entrar en 3D','box',n.id,'small'):''}</li>`;
   }).join('');
-  return {title:product+' '+number,overline:rt?.rival?'Competencia':ref?'GTFS · '+date(g.cat.feed.dates[rt.day]):'Servicio '+own.service.id,
+  return {title:product+' '+number,overline:rt?.rival?'Competencia':ref?'GTFS, '+date(g.cat.feed.dates[rt.day]):'Servicio '+own.service.id,
     head:ib('fit-trip','Centrar recorrido','scan','','small'),cover:true,content:`<div class="stack">
       <div class="trip-endpoints"><div><b>${clock(start)}</b><span>${esc(g.cat.name(ids[0],g.s))}</span></div>
         <small>${travelTime(end-start)}${icon('arrow-right',16)}</small>

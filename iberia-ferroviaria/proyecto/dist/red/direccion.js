@@ -22,7 +22,7 @@ const artworks={today:'etapa-s1',history:'evento-tuneles',pajares:'territorio-ca
 const saldo=(n,tag='')=>`<strong class="${signClass(n)}">${esc(signed(n))}${esc(tag)}</strong>`;
 function messageHeader(s){
   const a=avatarDe(s.personaje,newBrand(s.fecha)?'nueva':'antigua');
-  return `<header>${a?avatarSVG(a,37):icon('user-round',28)}<span><b>${esc(s.autor)}</b><small>${esc(s.cuenta)}</small></span><time>${date(s.fecha,'short')} · ${esc(s.hora)}</time></header>`;
+  return `<header>${a?avatarSVG(a,37):icon('user-round',28)}<span><b>${esc(s.autor)}</b><small>${esc(s.cuenta)}</small></span><time>${date(s.fecha,'short')}, ${esc(s.hora)}</time></header>`;
 }
 function timeline(c){
   return `<div class="level-line" aria-label="Nivel ${c.nivel} de 14">${Array.from({length:14},(_,i)=>
@@ -31,12 +31,12 @@ function timeline(c){
 function rank(c){
   return `<button type="button" data-do="direction" class="rank-line">
     <i>${icon('trophy',22)}<b>${c.nivel}</b></i>
-    <div><small>${c.siguiente?'Nivel '+c.nivel+' · Siguiente objetivo':'Nivel máximo'}</small>
+    <div><small>${c.siguiente?'Nivel '+c.nivel+', siguiente objetivo':'Nivel máximo'}</small>
       <b>${esc(c.siguiente?.nombre||c.nombre)}</b>${timeline(c)}
       <span>${esc(c.falta||c.lema)}</span></div>${icon('chevron-right',19)}</button>`;
 }
 const item=(m)=>row('assignment',m.id,m.titulo,
-  (m.pide?m.pide.quien:m.donde||'Consejo de dirección')+' · Hasta '+fecha(m.hasta),
+  (m.pide?m.pide.quien:m.donde||'Consejo de dirección')+', hasta '+fecha(m.hasta),
   m.fase==='curso'?'flag':m.pide?'handshake':'messages-square',
   m.objetivo?.meta?stamp(pct(m.objetivo.progreso)):'');
 const notices=d=>[d.dilema,...d.encargos].filter(Boolean);
@@ -49,7 +49,7 @@ const intro=(g,d)=>{
 function goals(g){
   const q=g.sim.insight(),d=q.estado(),s=g.s;
   const objetivo=meta(g.sim);
-  const title=objetivo.final?'Reto superado · '+money(objetivo.premio):objetivo.tareas.length?'Campaña · +'+money(objetivo.premio):'Partida libre';
+  const title=objetivo.final?'Reto superado, '+money(objetivo.premio):objetivo.tareas.length?'Campaña, +'+money(objetivo.premio):'Partida libre';
   return sheet('Mi compañía',`${heading('goals')}
     <div class="dos-tercios">${portada(g,objetivo.final?'fin-victoria':artworks[s.scenario]||'etapa-s1',objetivo.nombre,title,'campaign','',
       objetivo.tareas.length?ratio(objetivo.progreso,'','Avance de campaña'):'')}
@@ -79,12 +79,12 @@ function direction(g){
     ${k?`<div>${sub('Próximo nivel',stamp(k.premio))}
       <p class="lead-career">${esc(k.nombre)}</p><p class="smallprint">${esc(c.regla)}</p>
       ${c.requisitos.map(q=>`<div class="requirement"><div>${icon(q.hecho?'circle-check':q.clave?'flag':'target',17)}
-        <b>${q.clave&&!q.hecho?'Clave · ':''}${esc(q.texto)}</b><strong>${esc(q.marca)}</strong></div>
+        <b>${q.clave&&!q.hecho?'Clave, ':''}${esc(q.texto)}</b><strong>${esc(q.marca)}</strong></div>
         ${ratio(q.fraccion,'',q.texto)}${q.hecho?'':`<span>${esc(q.consejo)}</span>`}</div>`).join('')}
       <p class="smallprint">${esc(c.falta)}</p></div>`:''}</div>
-    ${last?`<blockquote>${esc(last.cita.texto)}<cite>${esc(last.cita.quien)} · ${fecha(last.fecha)}</cite></blockquote>`:''}
+    ${last?`<blockquote>${esc(last.cita.texto)}<cite>${esc(last.cita.quien)}, ${fecha(last.fecha)}</cite></blockquote>`:''}
     <div>${sub('Trayectoria')}
-    ${c.historia.length?c.historia.slice().reverse().map(v=>pair('N.º '+v.n+' · '+v.nombre,fecha(v.fecha?.slice(0,7)))).join(''):blurb('Las metas se comparan con la red que heredaste el primer día. Los ascensos se conceden al cierre de mes.','calendar-days')}</div>`,
+    ${c.historia.length?c.historia.slice().reverse().map(v=>pair('N.º '+v.n+', '+v.nombre,fecha(v.fecha?.slice(0,7)))).join(''):blurb('Las metas se comparan con la red que heredaste el primer día. Los ascensos se conceden al cierre de mes.','calendar-days')}</div>`,
     {overline:g.s.name,footer:`<div class="actions even">${btn('policies','Medidas','briefcase-business')}\n${btn('achievements','Logros','medal','','primary')}</div>`});
 }
 function commissions(g){
@@ -167,7 +167,7 @@ function assignment(g,p){
   const deadline=m.hasta?fecha(m.hasta):'Último día del mes';
   return sheet(active?'Encargo en curso':m.pide?'Encargo':'Decisión',`<article class="brief">
       ${g.photos.image(freightMission(m)?'train-photos/333':'rescate/'+illustration(m),g.s.date,'','',true)}
-      <small>${esc(m.donde||'España')} · ${esc(name)}</small><h3>${esc(m.titulo)}</h3>
+      <small>${esc(m.donde||'España')}, ${esc(name)}</small><h3>${esc(m.titulo)}</h3>
       <p>${esc(m.texto)}</p>
       ${pair(active?'Entrega antes del':'Respuesta antes del',deadline)}
     </article>
@@ -179,7 +179,7 @@ function assignment(g,p){
       ${m.opciones.map(o=>`<button class="motion" data-do="answer" data-id="${esc(o.id)}"><span>
         <b>${esc(o.texto)}</b><small>${esc(o.detalle)}</small></span>${icon('chevron-right',18)}</button>`).join('')}
       <p class="smallprint">Los cambios de caja se aplican al cierre mensual. El coste estimado de un servicio no incluye una orden automática de compra de trenes.</p></div>`}`,
-    {overline:m.origen==='historico'?'Contexto histórico · Simulación':m.pide?'Petición de la red':'Mi compañía',...geom});
+    {overline:m.origen==='historico'?'Contexto histórico, simulación':m.pide?'Petición de la red':'Mi compañía',...geom});
 }
 const familyIcon={tarifas:'coins',servicio:'train-front',personas:'users',territorio:'map-pinned',obra:'hard-hat'};
 const laminas={'abono-gratis':'tech-abono','precio-dinamico':'tech-dinamico','devolucion-retraso':'viajeros-tirados','tarifa-rural':'territorio-teruel','billete-integrado':'tech-app','control-billetes':'evento-auditoria',
@@ -223,9 +223,9 @@ function measure(g,p){
         const enabled=v.abierto&&(a.libres>=v.nivel-m.nivel);
         const label=current?'En vigor':!v.abierto?'Nivel '+v.pide:!enabled?'Faltan puntos':m.nivel?'Cambiar':'Activar';
         return `<article class="policy ${current?'selected-policy':''}">
-          <h3>${v.nivel} · ${esc(v.nombre)}</h3><p>${esc(v.detalle)}</p>
+          <h3>${v.nivel}, ${esc(v.nombre)}</h3><p>${esc(v.detalle)}</p>
           <div class="consequences">${effects(v.lineas)}</div>
-          <div class="policy-money"><span>${v.alta>0?`<small>Alta · ${money(v.alta)}</small>`:''}${saldo(v.netoMes,'/mes')}</span>
+          <div class="policy-money"><span>${v.alta>0?`<small>Alta, ${money(v.alta)}</small>`:''}${saldo(v.netoMes,'/mes')}</span>
             ${btn('apply-policy',label,current?'circle-check':v.abierto?'check':'lock',v.nivel,current?'tiny':'tiny primary',disabled(current||!enabled))}</div></article>`;
       }).join('')}</div>
       ${m.sinergias?.length||m.choques?.length?`<div>${sub('Otras medidas')}
@@ -247,14 +247,14 @@ function territory(g,p){
       ${words.map((w,i)=>`<button data-do="demand-by" class="demand-index ${chosen===w?'selected':''}" data-id="${esc(w)}" aria-pressed="${chosen===w}" style="--column:${familyColor[i]}">
         <b>${esc(w)}</b>${ratio(world.demanda[w],'',w)}<em>${pct(world.demanda[w])}</em></button>`).join('')}
     </div>
-    <div>${sub('Peticiones · '+chosen)}
+    <div>${sub('Peticiones, '+chosen)}
       ${demand.map((r,i)=>row('request-line',r.id,r.texto,r.accion,'map-pin',r.enObra?stamp('En obras'):'')).join('')||blurb('No hay sugerencias para este servicio en la red actual.','badge-check')}</div>
     <div>${sub('Evolución local')}
       ${pair('En crecimiento',num(u.nucleos.crecen)+' núcleos')}
       ${pair('En retroceso',num(u.nucleos.menguan)+' núcleos')}
       ${pair('Pueblos que vuelven a crecer',num(u.vaciada.salvados),'positive')}
       ${pair('Pueblos que entran en declive',num(u.vaciada.perdidos),'negative')}
-      ${nodes.map(a=>row('town',a.codigo,a.nombre,VITALIDAD[a.nivel]+' · '+num(a.poblacion)+' habitantes','map-pin')).join('')}
+      ${nodes.map(a=>row('town',a.codigo,a.nombre,VITALIDAD[a.nivel]+', '+num(a.poblacion)+' habitantes','map-pin')).join('')}
       <p class="smallprint">Simulación de ${num(world.pueblos.size)} núcleos habitados. Se mide el acceso con tus líneas. Los trenes de referencia del horario no se suman a esa cobertura.</p>
     </div>`,{footer:`<div>${tabs('direction-map',[['atlas','Relieve'],['people','Población'],['access','Acceso']],c)}</div>`});
 }
@@ -273,7 +273,7 @@ function proposal(g,p){
       <small>${esc(pair[0])}</small><h3>${esc(m.texto)}</h3>
       <p>${esc(m.accion)}</p></article>
       <div>${sub(freight?'Puntos de carga':'Estaciones próximas')}
-        ${nodes.filter(Boolean).map(n=>row('place',n.id,n.name,n.cargo?'Mercancías · ancho ibérico':g.cat.name(n.city||n.id,g.s),n.cargo?'container':'landmark')).join('')||blurb('La localidad necesita una estación nueva. Proyecta un trazado para dotarla de andenes.')}</div>
+        ${nodes.filter(Boolean).map(n=>row('place',n.id,n.name,n.cargo?'Mercancías, ancho ibérico':g.cat.name(n.city||n.id,g.s),n.cargo?'container':'landmark')).join('')||blurb('La localidad necesita una estación nueva. Proyecta un trazado para dotarla de andenes.')}</div>
       ${m.enObra?blurb('Hay obras en el corredor. Puedes evaluar sus plazos en Obras.','hard-hat'):''}
       ${blurb('Esta sugerencia nace de la demanda de tu partida. Puedes trazar una vía o aprovechar las existentes si el material es compatible.','info')}`,
     {overline:'Territorio',...geom});
@@ -296,17 +296,17 @@ function annual(g){
     ${a?`<div class="editorial"><small>Memoria anual de ten fe</small><h3>${esc(a.titular)}</h3>
       ${a.titulares.map(t=>`<p><b>${esc(t.titulo)}</b> ${esc(t.texto)}</p>`).join('')}</div>
       <div>${sub('Resultados',stamp(a.valoracion.calificacion))}
-      ${a.cifras.map(c=>pair(c.nombre,c.texto+(c.cambio?' · '+c.cambio:''),signClass(c.sentido))).join('')}</div>
+      ${a.cifras.map(c=>pair(c.nombre,c.texto+(c.cambio?', '+c.cambio:''),signClass(c.sentido))).join('')}</div>
       <div>${sub('Nota del ejercicio',stamp(num(a.valoracion.nota,1)+' / 10'))}
         ${a.valoracion.notas.map(c=>`<div class="vote"><b>${esc(c.nombre)}</b>${ratio(c.nota/10,'',c.nombre)}<span>${num(c.nota,1)}</span></div>`).join('')}
         ${a.valoracion.texto.map(t=>`<p class="prose">${esc(t)}</p>`).join('')}</div>
       ${[a.pueblo,a.linea,a.patinazo].filter(Boolean).map(c=>`<article class="annual-item"><small>${esc(c.motivo||'Punto débil')}</small>
       <b>${esc(c.nombre||c.titulo)}</b><p>${esc(c.texto)}</p></article>`).join('')}`:blurb('El primer anuario saldrá cuando cierres un diciembre con al menos tres meses de partida. Puedes consultar tu puntuación desde hoy.','calendar-days')}
-    <header class="rail-grade"><small>${esc(score.rango)} · ${num(score.total)} / 1.000</small><h3>${esc(l.estilo?.nombre||'La compañía')}</h3>
+    <header class="rail-grade"><small>${esc(score.rango)}, ${num(score.total)} / 1.000</small><h3>${esc(l.estilo?.nombre||'La compañía')}</h3>
       <p>${esc(l.estilo?.lema||'')}</p>${ratio(score.total/1000,'','Balance de gestión')}</header>
     <div>${sub('Puntuación acumulada')}
       ${score.partes.map(v=>`<details><summary>${pair(v.nombre,v.puntos+' / '+v.maximo)}</summary><p class="smallprint">${esc(v.formula)}</p></details>`).join('')}</div>
-    ${d.anios.length>1?`<div>${sub('Años anteriores')}${d.anios.slice().reverse().slice(0,20).map(y=>pair(String(y.anio),short(y.viajeros)+' viajeros · '+signed(y.resultado))).join('')}</div>`:''}`,
+    ${d.anios.length>1?`<div>${sub('Años anteriores')}${d.anios.slice().reverse().slice(0,20).map(y=>pair(String(y.anio),short(y.viajeros)+' viajeros, '+signed(y.resultado))).join('')}</div>`:''}`,
     {overline:g.s.name,footer:btn('achievements','Ver logros','medal','','wide')});
 }
 function achievements(g,p){
@@ -316,7 +316,7 @@ function achievements(g,p){
     <div class="vitrina">${a.filter(x=>p.filter==='won'?x.conseguido:p.filter==='next'?!x.conseguido:true).map(x=>
       `<article class="award-piece ${x.conseguido?'ganado':''}"><i>${icon(x.conseguido?'medal':x.secreto?'lock':'star',30)}</i>
         <div><b>${esc(x.nombre)}</b><p>${esc(x.texto||x.pista)}</p>
-        ${x.conseguido?`<small>${fecha(x.conseguido)} · ${esc(x.dato)}</small>`:x.avance?ratio(x.avance,'',x.nombre):''}</div></article>`).join('')||
+        ${x.conseguido?`<small>${fecha(x.conseguido)}, ${esc(x.dato)}</small>`:x.avance?ratio(x.avance,'',x.nombre):''}</div></article>`).join('')||
       empty('Aún no hay logros','Los logros se calculan al cerrar cada mes.','trophy')}</div>`,{overline:'Carrera'});
 }
 function town(g,page){
@@ -330,7 +330,7 @@ function town(g,page){
     const dest=closestTowns(g,[target.lugar])[0];
     const action=route?'propose-route':dest&&dest!==id?'example-work':'place';
     const where=route?[station.id,station2.id].join(','):action==='example-work'?[id,dest].join(','):id;
-    const detail=(target.tren===null?'Sin enlace':travelTime(target.tren)+' en tren')+' · '+travelTime(target.coche)+' por carretera';
+    const detail=(target.tren===null?'Sin enlace':travelTime(target.tren)+' en tren')+', '+travelTime(target.coche)+' por carretera';
     return row(action,where,target.destino,detail,route?'route':dest?'train-track':'map-pin',target.trenesDia?stamp(target.trenesDia+'/día'):'');
   });
   return sheet(c.nombre,`<div class="metrics">${metric('Habitantes',num(c.poblacion),signed(delta,num)+' desde el inicio')}${metric('Tendencia',signed(c.anual,v=>num(v,2)+' %'),c.estado,signClass(c.anual))}</div>

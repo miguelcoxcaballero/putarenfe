@@ -20,7 +20,7 @@ function interiorPositions(raw){
       distance+=span;
     }
     if(seats&&p.coche!=null){
-      const name=['Coche '+p.coche,p.piso].filter(Boolean).join(' · ');
+      const name=['Coche '+p.coche,p.piso].filter(Boolean).join(', ');
       if(name!==coaches.at(-1)?.name)coaches.push({name,first:distance});
       coaches.at(-1).last=distance;
     }
@@ -45,7 +45,7 @@ export function interiorAt(view,meter){
   const a=positions[Math.max(0,next-1)];
   const t=(pos-a.distance)/Math.max(.0001,b.distance-a.distance);
   const point=key=>a[key].map((x,i)=>x+t*(b[key][i]-x));
-  const name='Pasillo · '+pos.toFixed(1).replace('.',',')+' de '+max.toFixed(1).replace('.',',')+' m';
+  const name='Pasillo, '+pos.toFixed(1).replace('.',',')+' de '+max.toFixed(1).replace('.',',')+' m';
   return {name,eye:point('eye'),target:point('target'),value:pos,max,seats};
 }
 

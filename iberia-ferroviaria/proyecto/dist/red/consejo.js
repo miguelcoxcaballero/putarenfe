@@ -48,7 +48,7 @@ function goal(g,q){
   const {s,sim}=g;
   if(q.id==='line'){
     const c=sim.public.find(v=>v.id===s.scenario);
-    const opening=c&&!c.done?row('project',c.id,'Ver la apertura',c.name+' · '+date(c.date),'hard-hat'):'';
+    const opening=c&&!c.done?row('project',c.id,'Ver la apertura',c.name+', '+date(c.date),'hard-hat'):'';
     const newYear=s.scenario==='brand'&&!sim.late?row('skip','2027-01-01','Avanzar al estreno','El reto cuenta las líneas creadas ya en 2027','calendar-days'):'';
     const list=introLines(g);
     return [
@@ -65,7 +65,7 @@ function goal(g,q){
     return [
       'Cada salida suma sus viajeros al arrancar. Puedes dejar que pase el tiempo o saltar varios días. Los trenes seguirán circulando y las obras avanzarán durante el salto.',
       `<div class="metrics">${metric('Viajeros',num(s.all.riders),'Objetivo de 100.000')}${metric('Previsión de hoy',num(expected),'En toda tu red')}</div>
-        ${busiest?row('line',busiest.id,busiest.name,pct(busiest.stats.occupancy)+' de ocupación · '+num(busiest.stats.denied)+' sin plaza en un día tipo','train-front'):''}`,
+        ${busiest?row('line',busiest.id,busiest.name,pct(busiest.stats.occupancy)+' de ocupación, '+num(busiest.stats.denied)+' sin plaza en un día tipo','train-front'):''}`,
       expected?['skip',d===1?'Avanzar un día':'Avanzar '+Math.min(d,7)+' días','fast-forward',addDays(s.date,Math.min(d,7))]:['new-line','Abrir una línea','route']
     ];
   }
@@ -76,7 +76,7 @@ function goal(g,q){
     return [
       'Entra en la ficha de una estación y asume su gestión. Abre Mejoras para revisar las colas y el aforo. Elige la intervención que resuelva la limitación más grave.',
       `<div>${sub('Estaciones con visita en 3D')}${ids.map(id=>row('management',id,name(g,id),
-        num(sim.ops.totals[id]?.travelers||0)+' viajeros previstos · '+(s.stations[id]?'En gestión':'Ver diagnóstico'),'landmark')).join('')}</div>`,
+        num(sim.ops.totals[id]?.travelers||0)+' viajeros previstos, '+(s.stations[id]?'En gestión':'Ver diagnóstico'),'landmark')).join('')}</div>`,
       ['stations','Ver todas las estaciones','map']
     ];
   }
@@ -92,7 +92,7 @@ function goal(g,q){
   return [
     'El beneficio operativo se calcula al cerrar cada mes. Una línea con plazas vacías puede necesitar menos trenes. Si la demanda supera el aforo, ensaya una frecuencia adicional.',
     `<div class="metrics">${metric('Este mes',signed(s.month.income-s.month.expenses),'Resultado provisional')}${metric('Hoy',signed(sim.expected.income-sim.expected.costs),'Estimación operativa')}</div>
-    ${deficit?row('line',deficit.id,deficit.name,signed(deficit.stats.profit)+' al día · '+pct(deficit.stats.occupancy)+' ocupación','chart-column'):''}
+    ${deficit?row('line',deficit.id,deficit.name,signed(deficit.stats.profit)+' al día, '+pct(deficit.stats.occupancy)+' ocupación','chart-column'):''}
     ${row('skip',nextMonth(s.date),'Cerrar el mes',date(nextMonth(s.date),'long'),'calendar-days')}`,
     ['finances','Revisar las cuentas','wallet']
   ];
@@ -103,14 +103,14 @@ function guide(g,p){
   const [key,title,symbol,id='']=action;
   const speaker=q.id==='line'&&g.s.scenario==='today'?'xundv2':voices[q.id];
   const complete=!!g.s.goals[q.id];
-  return {title:q.title,overline:'Primeros pasos · '+(number+1)+' de 5',cover:true,
+  return {title:q.title,overline:'Primeros pasos, '+(number+1)+' de 5',cover:true,
     head:ib('goals','Ver mis retos','trophy','','small'),
     content:`<div class="stack director">
       <div class="lesson-progress">${coaching.map((o,i)=>`<button class="${o===q?'on':''} ${g.s.goals[o.id]?'done':''}" data-do="lesson" data-id="${o.id}" title="${esc(o.title)}" aria-label="${esc(o.title)}"><i></i></button>`).join('')}</div>
       <p class="lead-career">${esc(lead)}</p>
       ${body}
       ${interview(g,speaker)}
-      <div class="flex split"><b>${esc(lineGoal(q.id,complete))}</b><span class="tag">${complete?'Cobrado':'Premio'} · ${money(q.award,0)}</span></div>
+      <div class="flex split"><b>${esc(lineGoal(q.id,complete))}</b><span class="tag">${complete?'Cobrado':'Premio'}, ${money(q.award,0)}</span></div>
       ${btn('boardroom','Consultar al consejo','messages-square','','wide')}
     </div>`,footer:btn(key,title,symbol,id,'primary wide tall'),
     after:(_,__,enter)=>{
@@ -129,11 +129,11 @@ function advice(g,id){
   const lowest=Object.entries(g.sim.ops.totals).filter(([id,q])=>q.travelers>0&&!g.cat.node(id,s)?.cargo).sort((a,b)=>a[1].travelers-b[1].travelers)[0];
   const project=g.sim.works.sort((a,b)=>a.remaining-b.remaining)[0];
   if(id===0&&full)return [full.name,num(full.stats.denied)+' sin plaza en un día tipo',full.stats.denied>0?'worried':'proud','edit-line',full.id,'Revisar las salidas'];
-  if(id===1&&risky)return [risky.name,signed(risky.stats.profit)+' al día · '+pct(risky.stats.occupancy)+' de ocupación',risky.stats.profit<0?'angry':'determined','edit-line',risky.id,'Revisar la tarifa'];
-  if(id===2&&aging)return [STOCK[aging[0]].name,'Conservación del parque · '+num(aging[1].condition)+' %',aging[1].condition<74?'worried':'happy','model',aging[0],'Visitar el taller'];
+  if(id===1&&risky)return [risky.name,signed(risky.stats.profit)+' al día, '+pct(risky.stats.occupancy)+' de ocupación',risky.stats.profit<0?'angry':'determined','edit-line',risky.id,'Revisar la tarifa'];
+  if(id===2&&aging)return [STOCK[aging[0]].name,'Conservación del parque, '+num(aging[1].condition)+' %',aging[1].condition<74?'worried':'happy','model',aging[0],'Visitar el taller'];
   if(id===3&&lowest)return [name(g,lowest[0]),num(lowest[1].travelers)+' viajeros estimados al día',s.stations[lowest[0]]?'proud':'determined','territory','','Examinar el territorio'];
-  if(id===4&&project)return [project.name,date(project.due||project.initialDate)+' · '+pct(project.progress),project.progress>.7?'happy':'determined','project',project.id,'Examinar las obras'];
-  return ['Tu compañía',s.services.length+' servicios · '+money(s.cash),'determined','new-line','','Abrir una línea'];
+  if(id===4&&project)return [project.name,date(project.due||project.initialDate)+', '+pct(project.progress),project.progress>.7?'happy':'determined','project',project.id,'Examinar las obras'];
+  return ['Tu compañía',s.services.length+' servicios, '+money(s.cash),'determined','new-line','','Abrir una línea'];
 }
 const defaultPeople=['riders','treasury','workshop','mayor','adif'];
 function boardroom(g,p){

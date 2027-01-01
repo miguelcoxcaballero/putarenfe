@@ -57,7 +57,7 @@ const types=[
   ['s3600','S-3600','narrow','met','electric',100,99,3.8,'other',2000,'Unidad eléctrica de vía métrica. Exige electrificación compatible en toda la ruta.'],
   ['s253','S-253 TRAXX','freight','ib','electric',140,0,5.25,'3kv',2008,'Locomotora Bo′Bo′ de 5.400 kW y doce plataformas Sgnss de 60 pies. Requiere 3 kV. En los ramales de puerto sin catenaria contrata maniobras de último kilómetro.'],
   ['s333','S-333.3 Prima','freight','ib','diesel',120,0,3.8,'',2002,'Locomotora diésel Co′Co′ con doce plataformas Sgnss. Puede enlazar puertos y centros de carga a través de líneas sin catenaria.'],
-  ['av2030','AV 2030 · Concepto','ave','std','electric',350,540,36,'25kv',2030,'Prototipo ficticio de nueva generación disponible a partir de 2030 en la simulación.']
+  ['av2030','AV 2030, Concepto','ave','std','electric',350,540,36,'25kv',2030,'Prototipo ficticio de nueva generación disponible a partir de 2030 en la simulación.']
 ];
 // Configuración elegida para cada unidad. Las plazas de pie solo se
 // aplican a servicios metropolitanos y a las unidades de vía métrica.
@@ -80,8 +80,8 @@ export const MODELS=types.map(([id,name,family,gauge,power,speed,seats,price,v,y
   return {id,name,family,gauge,power,speed,seats,capacity,freight,teu:freight?36:0,standing:capacity-seats,price,voltages,year,description,photo,local,energy,old,lead,length};
 });
 export const STOCK=Object.fromEntries(MODELS.map(m=>[m.id,m]));
-export const traction=m=>m.power==='diesel'?'Diésel':(m.power==='hybrid'?'Híbrido · ':'')+m.voltages.map(powerName).join(' / ');
-export const trainName=(model,date)=>familyName(model.family,date)+' · '+model.name;
+export const traction=m=>m.power==='diesel'?'Diésel':(m.power==='hybrid'?'Híbrido, ':'')+m.voltages.map(powerName).join(' / ');
+export const trainName=(model,date)=>familyName(model.family,date)+', '+model.name;
 export const trainColor=(model,date)=>FAMILIES[model.family]?.[newBrand(date)?'renew':'color']||'#516879';
 export const productName=(model,date)=>familyName(model.family,date);
 export function colorFor(id,date){

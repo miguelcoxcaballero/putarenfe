@@ -7,7 +7,7 @@ import {daysBetween} from './catalogo.js';
 const sections=['Portada','Red','Obras','Economía','Material','Hemeroteca'];
 const masthead=`<button class="masthead" data-do="section" data-id="Portada" aria-label="El Raíl, portada">EL RA<span>Í</span>L</button>`;
 const tag=a=>`<span class="byline">${esc(a.topic||a.section)}</span>`;
-const meta=a=>`<span class="press-meta"><b>EL RAÍL</b> <span> | </span> ${esc(a.place)} · ${date(a.date)}</span>`;
+const meta=a=>`<span class="press-meta"><b>EL RAÍL</b> <span> | </span> ${esc(a.place)}, ${date(a.date)}</span>`;
 export function photo(g,a,cls='',big=false){
   const key=a.image||'poster/sierra',era=a.date;
   if(key.startsWith('poster/'))return `<img src="${esc(poster(era,key.slice(7)))}" alt="Tren de ten fe" class="${cls}">`;
@@ -72,7 +72,7 @@ function article(g,a){
         <figure>${photo(g,a,'article-photo',true)}
         <figcaption>${esc(a.caption||'Imagen recreada para EL RAÍL.')}</figcaption></figure>
         <div class="article-text">
-          <div class="article-credit"><b>REDACCIÓN</b><span>${esc(a.place)} · ${date(a.date,'long')} · ${kind(a.kind)}</span></div>
+          <div class="article-credit"><b>REDACCIÓN</b><span>${esc(a.place)}, ${date(a.date,'long')}, ${kind(a.kind)}</span></div>
           ${a.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}
           ${historicVoices[a.key]?interview(g,historicVoices[a.key],true):''}
           ${a.brand?`<div class="paper-identity"><img src="${brandImage(a.date)}" alt="ten fe"><em>La vía partida, emblema de la nueva etapa.</em></div>`:''}
@@ -88,7 +88,7 @@ function show(g,section='Portada',a=null){
   g.overlay.innerHTML=`<div class="daily-paper" role="dialog" aria-modal="true" aria-label="El Raíl">
     <main class="paper-page">
       ${header(g,section,a)}${a?article(g,a):front(g,section)}
-      <footer>${masthead}<span>EL RAÍL · Diario ferroviario de Iberia Ferroviaria</span><button data-do="close-modal">Volver al mapa</button></footer>
+      <footer>${masthead}<span>EL RAÍL, diario ferroviario de Iberia Ferroviaria</span><button data-do="close-modal">Volver al mapa</button></footer>
     </main></div>`;
   $('.press-back .ib')?.focus({preventScroll:true});
   if(section==='Portada'&&!a){for(const b of g.s.press.slice(0,5))b.read=true;g.laterSave()}

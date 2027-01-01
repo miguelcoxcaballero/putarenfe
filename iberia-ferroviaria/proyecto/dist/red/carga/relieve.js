@@ -11,7 +11,7 @@ export const OBRAS=[
   ['almonte','Viaducto de Almonte','Extremadura','Un arco de 384 metros sobre el embalse de Alcántara'],
   ['pertus','Túnel de Le Perthus','Figueres y Perpignan','8,3 km para unir las vías de España y Francia'],
   ['abdalajis','Túnel de Abdalajís','Antequera y Málaga','7,3 km de sierra caliza camino de la costa']];
-const LISTAS=5;
+const LISTAS=OBRAS.length;
 export async function crea({base,letras,vuelta,pequeño,faja}){
   const o=OBRAS[Math.floor(vuelta/4)%LISTAS],b=base+'relieve/'+o[0];
   const [a,z,d]=await Promise.all([imagen(b+'-a.webp'),imagen(b+'-b.webp'),json(b+'.json'),

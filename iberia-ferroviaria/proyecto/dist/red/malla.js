@@ -45,7 +45,7 @@ function graph(g,m){
     const table=timetableFor(l,back);
     departuresOf(l,back).forEach((t,i)=>{
       const id=key(back,i),active=id===selection(m);
-      const text=(back?'Vuelta':'Ida')+' · '+stamp(t)+' → '+stamp(t+p.minutes);
+      const text=(back?'Vuelta':'Ida')+', '+stamp(t)+' → '+stamp(t+p.minutes);
       times.push([id,text]);
       if(t>end||t+p.minutes<from)return;
       const coords=table.map((s,j)=>({x:x(t+s.arrival),dep:x(t+s.departure),y:y(back?p.km-s.km:s.km)}));
@@ -76,7 +76,7 @@ function linked(g,m){
   const list=items.map(o=>{
     const route=o.incoming?'De '+nameAt(g,o.origin):'Hacia '+nameAt(g,o.to);
     const day=['L','M','X','J','V','S','D'].filter((_,i)=>o.days&(1<<i)).join('');
-    return `<li><b>${esc(nameAt(g,o.stop))}<small>${esc(route)} · ${esc(o.id)} · ${day}</small></b><span>${stamp(o.arrival)} → ${stamp(o.departure)}</span>
+    return `<li><b>${esc(nameAt(g,o.stop))}<small>${esc(route)}, ${esc(o.id)}, ${day}</small></b><span>${stamp(o.arrival)} → ${stamp(o.departure)}</span>
       <span class="${o.wait-o.minimum<3?'warn':'positive'}">${o.wait} min</span></li>`;
   });
   const links=list.length?`<ul class="mesh-list links"><li class="mesh-label"><b>Cambio en</b><span>Llegada y salida</span><span>Margen</span></li>${list.join('')}</ul>`:
@@ -205,7 +205,7 @@ export function meshActions(update){
         m.back=first<0;m.i=first<0?m.backSlots.findIndex((t,i)=>t!==q.back[i]):first;
         m.out=q.out;m.backSlots=q.back;calculate(g,m);
       }
-      m.message=q.changes?num(q.changes)+' '+(q.changes===1?'salida ajustada':'salidas ajustadas')+' · '+num(q.minutes/q.changes,1)+' min de cambio medio.':'Ningún ajuste de hasta 30 min mejora las conexiones.';
+      m.message=q.changes?num(q.changes)+' '+(q.changes===1?'salida ajustada':'salidas ajustadas')+', '+num(q.minutes/q.changes,1)+' min de cambio medio.':'Ningún ajuste de hasta 30 min mejora las conexiones.';
       display(g,m,false,'[data-do="mesh-auto"]');
     },
     'mesh-undo':g=>{

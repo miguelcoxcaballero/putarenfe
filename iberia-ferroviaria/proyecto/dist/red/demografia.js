@@ -8,8 +8,8 @@ const palette={
   access:['#fff9e6','#eddad7','#e3b2c2','#c580aa','#955288','#6d347a','#410f61']
 };
 const legends={
-  people:['Población · Tendencia anual','Retroceso','Crecimiento'],
-  access:['Acceso al tren · 0 a 100','Sin enlace','Óptimo'],
+  people:['Población, tendencia anual','Retroceso','Crecimiento'],
+  access:['Acceso al tren, 0 a 100','Sin enlace','Óptimo'],
   gauge:['Ancho de vía',[['Internacional',gaugeInk.std],['Ibérico',gaugeInk.ib],['Mixto',gaugeInk.mixto],['Métrico',gaugeInk.met]]],
   power:['Electrificación',[['25 kV',voltageInk['25kv']],['3 kV',voltageInk['3kv']],['Sin electrificar',voltageInk.no],['Otros',voltageInk.other]]],
   vmax:['Velocidad máxima',[['< 160','#126a78'],['160–249','#c16b12'],['≥ 250 km/h','#952852']]]

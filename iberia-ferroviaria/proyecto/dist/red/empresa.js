@@ -15,7 +15,7 @@ const trainCards=(g,list)=>galeria(list.map(m=>{
     nota:(m.freight?m.teu+' TEU':num(m.capacity)+' plazas')+', '+gaugeName(m.gauge).toLowerCase(),
     pie:`<span class="plazas" aria-hidden="true">${Array.from({length:puntos},(_,i)=>`<i class="${i<Math.round(puntos*(q-libres)/q)?'uso':'libre'}"></i>`).join('')}</span><small>${count(q)}, ${num(libres)+(libres===1?' libre':' libres')}</small>`});
 }));
-const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+' · '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
+const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+', '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
 function fleet(g,p){
   const {s,sim}=g;
   const tab=p.tab||'mine',q=Object.values(s.fleet).reduce((a,f)=>a+f.qty,0);
@@ -40,11 +40,11 @@ function model(g,p){
   const eligible=m.year<=sim.year||s.unlimited;
   const content=[`<button class="train-strip" data-do="view-train" data-id="${m.id}">
     ${g.photos.image('train-photos/'+m.photo,s.date,m.name,'',true)}<i>${icon('box',16)} 3D</i>
-    <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h · ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small></span></button>
+    <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h, ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small></span></button>
     <p>${esc(m.description)}</p>`];
   content.push(`<div class="metrics three">${metric('En parque',num(f.qty))}${metric('Libres',num(free))}${metric('Estado',f.qty?num(f.condition,1)+' %':'—')}</div>
     <div>${pair('Ancho',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('Longitud',num(m.length,1)+' m')}
-      ${m.freight?pair('Capacidad de carga',m.teu+' TEU · 12 Sgnss'):pair('Plazas sentadas',num(m.seats))}${m.standing?pair('De pie',num(m.standing)):''}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
+      ${m.freight?pair('Capacidad de carga',m.teu+' TEU, 12 Sgnss'):pair('Plazas sentadas',num(m.seats))}${m.standing?pair('De pie',num(m.standing)):''}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
     ${btn('compare-fleet','Comparar libreas de 2026 y 2027','palette',id,'wide')}`);
   if(m.freight)content.push(btn('freight-line','Crear servicio de mercancías','container','|general|'+m.id,'wide'));
   if(orders.length)content.push(`<div>${sub('Pedidos y revisiones')}${orders.map(o=>orderRow(g,o)).join('')}</div>`);
@@ -52,7 +52,7 @@ function model(g,p){
       ${sub('Mantenimiento')}\n${ratio(f.condition/100,f.condition<75?'gold':'','Estado del parque')}
       ${pair('Edad técnica tras reformas',num(f.age,1)+' años')}
       <div class="actions even">${btn('overhaul','Revisar','wrench',id,'',disabled(f.maintenance||f.condition>=98))}${btn('sell','Vender una','coins',id,'',disabled(!free||f.maintenance))}</div></div>`);
-  if(lines.length)content.push(`<div>${sub('Líneas asignadas')}${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':count(l.need)+' · '+l.rented+' en alquiler','route')).join('')}</div>`);
+  if(lines.length)content.push(`<div>${sub('Líneas asignadas')}${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':count(l.need)+', '+l.rented+' en alquiler','route')).join('')}</div>`);
   return {title:m.name,overline:productName(m,s.date),content:`<div class="stack">${content.join('')}</div>`,
     footer:`<div class="actions even">${btn('view-train','Visitar 3D','box',id)}${btn('pop-ver',eligible?'Comprar':'Desde '+m.year,'plus','n-'+id,'primary tall',disabled(!eligible))}</div>`};
 }
@@ -62,7 +62,7 @@ function compare(g,id){
     const day=year+'-01-01';
     return `<figure><div>${g.photos.image('train-photos/'+m.photo,day,trainName(m,day),'',true)}
       <img class="compare-mark" src="${esc(brandImage(day))}" alt="ten fe"></div>
-      <figcaption class="flex split"><b>${year} · ${esc(productName(m,day))}</b>${btn('era-train','Visita 3D','box',m.id+'|'+day,'tiny')}</figcaption></figure>`;
+      <figcaption class="flex split"><b>${year}, ${esc(productName(m,day))}</b>${btn('era-train','Visita 3D','box',m.id+'|'+day,'tiny')}</figcaption></figure>`;
   };
   g.modal('compare','Libreas de ten fe',`<div class="stack">
     <select aria-label="Modelo" data-compare>${options(MODELS.map(m=>[m.id,m.name]),m.id)}</select>
@@ -74,7 +74,7 @@ function buy(g,id){
   const m=STOCK[id];g.purchase={id,n:1,now:g.s.unlimited};
   g.modal('order','Comprar '+m.name,`<div class="stack">
     <div class="two">${field('Unidades',`<input type="number" value="1" min="1" max="50" data-order="n" id="order-n">`)}
-    ${field('Entrega',`<select data-order="now">${options([['no',labelMonth(m.lead)],['yes','Inmediata'+(g.s.unlimited?'':' · +19 %')]],g.s.unlimited?'yes':'no')}</select>`)}</div>
+    ${field('Entrega',`<select data-order="now">${options([['no',labelMonth(m.lead)],['yes','Inmediata'+(g.s.unlimited?'':', +19 %')]],g.s.unlimited?'yes':'no')}</select>`)}</div>
     <section id="buy-estimate"></section>
     ${btn('sign-purchase','Confirmar compra','check',id,'primary tall wide')}</div>`);
   quote(g);
@@ -95,7 +95,7 @@ function graph(rows){
   const data=rows.slice(0,12).reverse();
   if(!data.length)return '';
   const range=Math.max(1,...data.flatMap(r=>[r.income,r.expenses]));
-  return `<figure class="evolution"><div class="bars">${data.map(r=>`<div title="${date(period(r.month),'month')} · ${money(r.profit)}"><i style="height:${100*r.income/range}%"></i><i style="height:${100*r.expenses/range}%"></i>
+  return `<figure class="evolution"><div class="bars">${data.map(r=>`<div title="${date(period(r.month),'month')}, ${money(r.profit)}"><i style="height:${100*r.income/range}%"></i><i style="height:${100*r.expenses/range}%"></i>
     <small>${initial(date(period(r.month),'month')).slice(0,1)}</small></div>`).join('')}</div><figcaption><span>Ingresos</span><span>Gastos</span></figcaption></figure>`;
 }
 function finances(g,p){
@@ -112,14 +112,14 @@ function finances(g,p){
     blocks.push(`<details class="cuenta"><summary>Cuenta completa del mes</summary>${statement(r)}</details>`);
     if(!s.unlimited)blocks.push(`<div>${pair('Dividendo al Estado previsto',cash(dividendDue(s,s.date.slice(0,4)),2))}</div>
       ${blurb('El 1 de enero el Estado retira el '+pct(DIVIDEND)+' del beneficio anual que no hayas invertido en obras, trenes o estaciones. No toca la caja que cubre tu deuda.','landmark')}`);
-    blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${r.teu?pair('Mercancías',num(r.tonnes)+' t · '+num(r.teu)+' TEU'):''}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}
+    blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${r.teu?pair('Mercancías',num(r.tonnes)+' t, '+num(r.teu)+' TEU'):''}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}
       ${pair('Kilómetros recorridos',distanceLabel(r.trainKm,0))}${pair('Satisfacción',num(s.satisfaction,1)+' / 100')}\n${pair('Viajeros desde el inicio',num(s.all.riders))}</div>`);
   }else if(tab==='reports'){
     if(s.reports.length){
       const index=clamp(p.index||0,0,s.reports.length-1),report=s.reports[index];
       blocks.push(graph(s.reports),`<select aria-label="Balance del mes" data-report>${options(s.reports.map((r,i)=>[i,initial(date(period(r.month),'month'))]),index)}</select>
         ${statement(report)}
-        <div>${pair('Viajeros',num(report.riders))}${report.teu?pair('Carga neta',num(report.tonnes)+' t · '+num(report.teu)+' TEU')+pair('Trabajo de transporte',num(report.tonneKm)+' t-km'):''}${pair('Trenes',num(report.trips))}${pair('Puntualidad',num(report.punctuality,1)+' %')}\n${pair('Línea más utilizada',report.top?.name||'—')}</div>
+        <div>${pair('Viajeros',num(report.riders))}${report.teu?pair('Carga neta',num(report.tonnes)+' t, '+num(report.teu)+' TEU')+pair('Trabajo de transporte',num(report.tonneKm)+' t-km'):''}${pair('Trenes',num(report.trips))}${pair('Puntualidad',num(report.punctuality,1)+' %')}\n${pair('Línea más utilizada',report.top?.name||'—')}</div>
         ${btn('money-csv','Exportar balances','download','','wide')}`);
     }else blocks.push(empty('Falta el primer cierre','Cada mes se guarda el balance de la empresa y un informe de circulación.','chart-line',btn('calendar','Avanzar el calendario','calendar-clock','','primary')));
   }else if(tab==='loans'){
@@ -129,7 +129,7 @@ function finances(g,p){
       <div class="actions even">${btn('loan','Pedir préstamo','banknote','','primary',disabled(alpha<1||s.unlimited))}${btn('repay','Amortizar','coins','','',disabled(s.debt<=0))}</div>
       ${blurb('Los intereses se cargan cada día. Si se agota la tesorería, se emplea el crédito disponible. Agotado también el crédito, se pausan las obras privadas y el banco suspende las líneas en pérdidas.','wallet')}`);
   }else{
-    blocks.push(`<div>${s.ledger.map(e=>`<div class="journal-item">${pair(e.label,signed(e.amount),signClass(e.amount))}<small>${date(e.day)} · ${clock(e.minute)}</small></div>`).join('')||empty('Sin movimientos extraordinarios','Aquí verás inversiones, premios, ventas y préstamos.','receipt')}</div>`);
+    blocks.push(`<div>${s.ledger.map(e=>`<div class="journal-item">${pair(e.label,signed(e.amount),signClass(e.amount))}<small>${date(e.day)}, ${clock(e.minute)}</small></div>`).join('')||empty('Sin movimientos extraordinarios','Aquí verás inversiones, premios, ventas y préstamos.','receipt')}</div>`);
   }
   return {title:'Finanzas',content:`<div class="stack">${blocks.join('')}</div>`,cover:true,footer:tab==='today'?btn('money-tab','Financiación y préstamos','wallet','loans','wide'):''};
 }
@@ -160,7 +160,7 @@ export const actions={
   'sign-purchase':(g,id)=>{
     const {n,now}=g.purchase;
     const purchase=g.sim.order(id,n,now);
-    g.dismiss();g.changed();notice('Compra por '+money(purchase.cost)+' · '+date(purchase.due),'ok');
+    g.dismiss();g.changed();notice('Compra por '+money(purchase.cost)+', '+date(purchase.due),'ok');
   },
   'overhaul':(g,id)=>{
     const f=g.s.fleet[id],cost=STOCK[id].price*f.qty*.046;

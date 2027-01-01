@@ -6,9 +6,9 @@ import {addDays} from './catalogo.js';
 // Los márgenes a pie son supuestos prudentes del juego. Nunca se enlazan
 // dos recintos por tener la misma ciudad ni por la mera proximidad GPS.
 export const INTERCHANGES=[
-  ['18000','60000',24,'Atocha · Cercanías y alta velocidad'],
-  ['54500','54413',18,'Málaga María Zambrano · Cercanías y larga distancia'],
-  ['05451','13200',16,'Bilbao · La Concordia y Abando']
+  ['18000','60000',24,'Atocha, cercanías y alta velocidad'],
+  ['54500','54413',18,'Málaga María Zambrano, cercanías y larga distancia'],
+  ['05451','13200',16,'Bilbao, La Concordia y Abando']
 ];
 function interchanges(cat){
   const paths=new Map();

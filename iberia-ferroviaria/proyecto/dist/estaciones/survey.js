@@ -36,7 +36,7 @@ function glassFront(b,r,side,gap){
       run(-width*.5,-door);run(door,width*.5);
       const w=Math.min(5.43,width-.22);
       if(w>1.3){
-        const label=r.name.replace(/^Local\s+(\d+)$/i,'Local · $1');
+        const label=r.name.replace(/^Local\s+(\d+)$/i,'Local $1');
         for(const s of [-1,1])b.sign(0,2.978,s*.128,w,.337,label,s<0?Math.PI:0,
           {bg:'#28363b',fg:'#f3f0e2',weight:600,fontSize:.647});
       }

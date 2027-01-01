@@ -84,8 +84,8 @@ export class Archive{
     return `<div class="stack memory">${playing?`<div class="actions">${btn('save','Guardar ahora','save','','primary')}\n${btn('duplicate','Crear copia','copy-plus')}${btn('export','Descargar JSON','download')}</div>`:''}
       <div class="save-list">${this.list.map((r,i)=>`<div class="save-slot">
         <button data-do="load" data-id="${esc(r.id)}">${icon(r.manual?'bookmark':'history',21)}
-        <span><b>${esc(r.title)} · ${date(r.date)} ${clock(r.minute)}</b><small>${esc(scenario(r.scenario).name)} · ${num(r.lines)} líneas · ${r.unlimited?'Crédito libre':money(r.cash)}</small>
-        <small>${r.manual?'Copia':'Autoguardado'} · ${dt.format(r.modified)}</small></span></button>
+        <span><b>${esc(r.title)}, ${date(r.date)} ${clock(r.minute)}</b><small>${esc(scenario(r.scenario).name)}, ${num(r.lines)} líneas, ${r.unlimited?'Crédito libre':money(r.cash)}</small>
+        <small>${r.manual?'Copia':'Autoguardado'}, ${dt.format(r.modified)}</small></span></button>
         ${ib('export-slot','Descargar','download',r.id)}${ib('delete-slot','Borrar','trash-2',r.id,'danger')}</div>`).join('')||empty('Aún no hay partidas','Cada partida nueva se guarda por separado en este navegador.','folder-open')}</div>
       <div class="actions">${btn('import','Importar partida','upload')}<input type="file" id="import-file" accept=".json,application/json" hidden>
       <a class="btn" href="${web('clasico.html')}">${icon('archive',16)}Partidas 7.x</a></div>

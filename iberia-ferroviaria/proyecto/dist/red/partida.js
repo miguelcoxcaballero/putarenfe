@@ -307,7 +307,7 @@ export class Simulation{
     const result=resolve(this,id,action);
     serviceReport(t.service,s).expenses+=result.price;
     s.month.managed++;s.month.minutesSaved+=result.initial-result.delay;
-    if(result.price)entry(s,'incident',-result.price,RESPONSES[action].label+' · '+result.number);
+    if(result.price)entry(s,'incident',-result.price,RESPONSES[action].label+', '+result.number);
     this.generateDay();this.revision++;
     this.emit('dispatch',result);
     return result;
@@ -386,7 +386,7 @@ export class Simulation{
     const s=this.s,amount=leaseEntry(q,this.service(q.id));
     if(!amount||s.unlimited)return;
     if(s.cash<amount)throw Error('El alquiler exige '+money(amount)+' de entrada y la caja no llega. Reduce salidas, usa trenes propios o pide un préstamo.');
-    this.expense(amount,'rentals');entry(s,'service',-amount,'Entrada del alquiler · '+STOCK[q.model].name);
+    this.expense(amount,'rentals');entry(s,'service',-amount,'Entrada del alquiler, '+STOCK[q.model].name);
   }
   pauseService(id){
     const line=this.s.services.find(l=>l.id===id);
@@ -400,7 +400,7 @@ export class Simulation{
   }
   commitJob(job){
     constructionPace(job,this.s.effects?.ritmoObra);
-    this.invest(job.paid);entry(this.s,'investment',-job.paid,'Anticipo · '+job.name);
+    this.invest(job.paid);entry(this.s,'investment',-job.paid,'Anticipo, '+job.name);
     this.s.jobs.push(job);this.award('route');
     const story=publish(this.s,{title:(job.studyId?'Sale a información pública el trazado de ':'Comienzan las obras de ')+job.name,section:'Obras',weight:2,
       lead:'La intervención tiene un presupuesto de '+money(job.gross)+' y una primera previsión de entrega en '+date(job.initialDate,'month')+'.',
@@ -440,7 +440,7 @@ export class Simulation{
     if(!job||job.remaining<=31||job.advance>=18)throw Error('No se puede adelantar más esta obra.');
     const amount=Math.min(3,Math.max(1,Math.floor(job.remaining/31)-1),18-job.advance);
     const cost=job.km*amount*.32;
-    this.pay(cost,'Cofinanciación · '+job.name);
+    this.pay(cost,'Cofinanciación, '+job.name);
     this.s.tenfe.game.advances[id]=job.advance+amount;
     this.changed();return publicJobs(this.s,this.cat).find(j=>j.id===id);
   }
@@ -460,7 +460,7 @@ export class Simulation{
     const m=STOCK[model],s=this.s;
     if(!m||!Number.isFinite(qty)||qty<1||qty>50||(!s.unlimited&&m.year>this.year))throw Error('Pedido no disponible.');
     const cost=m.price*qty*(now&&!s.unlimited?1.19:1);
-    this.pay(cost,'Compra · '+qty+' × '+m.name);
+    this.pay(cost,'Compra, '+qty+' × '+m.name);
     const due=now?s.date:addDays(s.date,Math.ceil(m.lead*30.4375));
     const purchase={model,qty,due,start:s.date,cost,id:'F'+s.next++,type:'stock'};
     if(now)this.deliver(purchase);else s.orders.push(purchase);
@@ -470,7 +470,7 @@ export class Simulation{
   encarga({model,qty,cost,due,now,condition,age,origen}){
     const m=STOCK[model],s=this.s;
     if(!m||!(cost>0)||!(qty>=1&&qty<=50))throw Error('Pedido no disponible.');
-    this.pay(cost,'Compra · '+qty+' × '+m.name);
+    this.pay(cost,'Compra, '+qty+' × '+m.name);
     const purchase={model,qty,due,start:s.date,cost,id:'F'+s.next++,type:'stock',condition,age,origen};
     if(now)this.deliver(purchase);else s.orders.push(purchase);
     this.changed();return purchase;
@@ -479,7 +479,7 @@ export class Simulation{
     const m=STOCK[model],s=this.s,f=s.fleet[model];
     if(!m||!f?.qty||f.maintenance||f.condition>=98)throw Error('No hay una revisión pendiente.');
     const cost=m.price*f.qty*.046;
-    this.pay(cost,'Revisión general · '+m.name);f.maintenance=Math.max(1,Math.ceil(f.qty*.24));
+    this.pay(cost,'Revisión general, '+m.name);f.maintenance=Math.max(1,Math.ceil(f.qty*.24));
     const job={id:'M'+s.next++,type:'maintenance',model,start:s.date,due:addDays(s.date,35),cost,qty:f.qty};
     s.orders.push(job);this.changed();return job;
   }
@@ -487,7 +487,7 @@ export class Simulation{
     const s=this.s,f=s.fleet[model],m=STOCK[model];
     if(!m||!(this.ops.free[model]>=1)||f.maintenance)throw Error('Libera una unidad antes de venderla.');
     const amount=saleValue(m,f);f.qty--;s.cash+=amount;s.month.finances+=amount;
-    entry(s,'finance',amount,'Venta · '+m.name);this.changed();return amount;
+    entry(s,'finance',amount,'Venta, '+m.name);this.changed();return amount;
   }
   deliver(order){
     const s=this.s,f=s.fleet[order.model];
@@ -643,7 +643,7 @@ export class Simulation{
       if(s.autoMaintain&&f.condition<74&&!f.maintenance){
         const cost=f.qty*model.price*.024;
         this.expense(cost,'maintenance');f.condition=Math.min(96,f.condition+18);
-        entry(s,'service',-cost,'Revisión preventiva · '+model.name);
+        entry(s,'service',-cost,'Revisión preventiva, '+model.name);
       }
     }
     stationMonth(this);

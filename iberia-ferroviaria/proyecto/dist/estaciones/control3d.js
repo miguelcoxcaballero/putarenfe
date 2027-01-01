@@ -61,8 +61,8 @@ function exitDoor(b,g,h,doors){
   b.box(0,height-.024,0,3.182,.034,.353,black);
   b.box(0,height-.018,-.179,.245,.085,.109,black,'steel');
   b.box(0,height-.02,-.24,.104,.033,.016,0x263646,'glass');
-  b.sign(0,height+.076,-.163,2.922,.153,g.active?'↑    Salida    ·    Exit':'Fuera de servicio',PI,g.active?wayOut:closed);
-  b.sign(0,height+.076,.163,2.922,.153,'Sin entrada   ·   No entry',0,closed);
+  b.sign(0,height+.076,-.163,2.922,.153,g.active?'↑    Salida        Exit':'Fuera de servicio',PI,g.active?wayOut:closed);
+  b.sign(0,height+.076,.163,2.922,.153,'Sin entrada      No entry',0,closed);
   b.floor(0,.018,0,2.979,.153,steel,'metal');
   for(const x of [-.031,.031])b.box(0,.021,x,2.944,.013,.012,black,'steel');
   if(g.active)arrow(b,0,-1.45,jade);
@@ -129,7 +129,7 @@ function control(b,g,n,h,scanner,list){
   const colour=g.active?jade:ruby;
   b.box(0,top,-1.362,3.197,.34,.147,edge,'metal');
   b.sign(0,top,-1.437,3.178,.32,g.active?'Control de equipaje':'Fuera de servicio',PI,g.active?type:closed);
-  b.sign(0,top,-1.287,3.178,.32,'Solo entrada   ·   No exit',0,type);
+  b.sign(0,top,-1.287,3.178,.32,'Solo entrada      No exit',0,type);
   b.box(0,top-.176,-1.362,3.171,.017,.066,0xfff2d3,'light');
   for(const u of [-1.371,1.371]){
     const len=Math.max(.028,h-top-.17);

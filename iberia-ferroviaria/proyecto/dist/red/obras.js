@@ -182,7 +182,7 @@ export function linePreferences(sim){
       const e=sim.net.byId.get(id);
       if(!e)continue;
       const name=[e.a,e.b].map(k=>sim.cat.name(k,sim.s)).join(' – ');
-      found.set(id,j.name+(j.segments.length>1?' · '+name:''));
+      found.set(id,j.name+(j.segments.length>1?', '+name:''));
     }
   }
   return [...found];
@@ -213,7 +213,7 @@ export function authorizeUpgrade(s,net,id,op){
   if(!option)throw Error('Esta mejora no está disponible.');
   if(!s.unlimited&&s.cash<option.total.deposit)throw Error('La obra requiere '+money(option.total.deposit)+' de anticipo.');
   const e=net.byId.get(id),events=riskEvents(option.spec,{},seeded(s,'mejora')).map(t=>({...t,gross:t.amount,amount:t.amount*(1-option.total.subsidy)}));
-  const name=option.name+' · '+net.cat.name(e.a,s)+' – '+net.cat.name(e.b,s);
+  const name=option.name+', '+net.cat.name(e.a,s)+' – '+net.cat.name(e.b,s);
   return jobRecord(s,{},option.total,events,{type:'upgrade',name,op,apply:option.apply,km:e.km,segments:[e.id],
     stops:segmentStops(net,[e.id]),risk:option.total.probability,riskReserve:option.total.riskReserve});
 }

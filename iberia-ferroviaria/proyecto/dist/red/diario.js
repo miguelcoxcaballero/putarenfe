@@ -93,7 +93,7 @@ export function monthlyEdition(s,r){
 export function careerEdition(s,r){
   const stories=[],c=r.subida,a=r.informeAnual;
   if(c){
-    stories.push(publish(s,{key:'carrera-'+c.n,section:'Sociedad',topic:'La compañía · Nivel '+c.n,
+    stories.push(publish(s,{key:'carrera-'+c.n,section:'Sociedad',topic:'La compañía, nivel '+c.n,
       title:c.titulo,lead:c.texto,place:'España',weight:3,image:'rescate/hito',
       paragraphs:[c.lema,'«'+c.cita.texto+'» ('+c.cita.quien+').',c.premio.texto,c.placa],
       link:{type:'direction',caption:'Progreso de la compañía'}}));

@@ -60,7 +60,7 @@ export const labelMonth=(n)=>n<12?n+' '+(n===1?'mes':'meses'):Math.floor(n/12)+'
 export const signClass=n=>n<0?'negative':n>0?'positive':'';
 // Los datos y las fichas unen partes con puntos medios y guiones largos. En pantalla
 // se leen con comas y guiones normales, que es como se escribe un letrero.
-export const prosa=t=>String(t??'').replace(/ · /g,', ').replace(/ [–—] /g,' - ').replace(/(\w)[–—](?=\w)/g,'$1-');
+export const prosa=t=>String(t??'').replace(/, /g,', ').replace(/ [–—] /g,' - ').replace(/(\w)[–—](?=\w)/g,'$1-');
 export const setText=(el,value)=>{value=prosa(value);if(el&&el.textContent!==value)el.textContent=value};
 export const escapeFile=s=>String(s||'').replace(/[^a-zA-Z0-9_.-]/g,'-');
 export function saveFile(name,data,type='application/json'){

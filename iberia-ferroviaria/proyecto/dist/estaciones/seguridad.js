@@ -168,7 +168,7 @@ function onLevel(l,base,edits,removed){
     g.reason=reason(g,floors,secure,solids,occupied);
     g.active=!g.reason;
     if(g.active)occupied.push(g);
-    else warnings.push((g.kind==='check'?'Control':'Salida')+' sin servicio · '+g.reason);
+    else warnings.push((g.kind==='check'?'Control':'Salida')+' sin servicio: '+g.reason);
   }
   const checks=gates.filter(g=>g.kind==='check'),exits=gates.filter(g=>g.kind==='exit');
   const borders=perimeters(id,zones,floors,secure,gates,solids);
@@ -228,7 +228,7 @@ export function previewSecurity(layout,edits={}){
       level(f.level)?.secure(f.x,f.z)&&level(f.to)?.secure(f.x,f.z));
     if(!link)l.warnings.push('Zona sin paso en esta planta');
   }
-  const warnings=levels.flatMap(l=>l.warnings.map(w=>l.id+' · '+w));
+  const warnings=levels.flatMap(l=>l.warnings.map(w=>l.id+': '+w));
   if(levels.some(l=>l.borders.length)){
     if(!levels.some(l=>l.checks.some(g=>g.active)))warnings.push('Sin entrada de equipajes operativa');
     if(!levels.some(l=>l.exits.some(g=>g.active)))warnings.push('Sin puerta de salida operativa');

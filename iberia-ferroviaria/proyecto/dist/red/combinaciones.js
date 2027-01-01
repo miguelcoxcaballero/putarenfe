@@ -30,14 +30,14 @@ function alternatives(g,p){
   const date0=g.cat.feed.dates[q.day];
   const option=v=>{
     const legs=v.legs,badges=legs.map((l,i)=>`<i style="--stage:${palette[i]}">${esc(l.product)} ${esc(l.number)}</i>`).join(icon('arrow-right',12));
-    const transfers=legs.slice(1).map(l=>station(g,l.from)).join(' · ');
+    const transfers=legs.slice(1).map(l=>station(g,l.from)).join(', ');
     return `<button type="button" class="rail-option item" data-do="combination" data-id="${p.results.indexOf(v)}">
       <span class="flex split"><b>${hour(v.dep)} ${icon('arrow-right',15)} ${hour(v.arr)}</b><strong>${travelTime(v.minutes)}</strong></span>
       <span class="leg-badges">${badges}</span>
       <span class="flex split"><small>${esc(label(v)+(transfers?' en '+transfers:''))}</small>${icon('chevron-right',16)}</span>
     </button>`;
   };
-  return {title:endpoints(g,q),overline:initial(date(date0,'hud'))+' · Desde las '+clock(q.from),cover:true,
+  return {title:endpoints(g,q),overline:initial(date(date0,'hud'))+', desde las '+clock(q.from),cover:true,
     content:`<div class="stack">
        <div class="stack tight">
          ${sub('Transbordos máximos')}
@@ -83,8 +83,8 @@ function combination(g,p){
     if(i){
       const wait=l.dep-v.legs[i-1].arr;
       content.push(`<div class="train-change">${icon(l.walk?'footprints':'arrow-left-right',17)}<div>
-        <strong>${l.walk?'Cambio a pie':'Transbordo'} · ${travelTime(wait)}</strong>
-        <small>${esc(l.walk?l.walk.title+' · se reservan al menos '+num(Math.max(p.margin,l.walk.minutes))+' min':station(g,l.from)+' · mínimo '+num(p.margin)+' min')}</small>
+        <strong>${l.walk?'Cambio a pie':'Transbordo'}, ${travelTime(wait)}</strong>
+        <small>${esc(l.walk?l.walk.title+', se reservan al menos '+num(Math.max(p.margin,l.walk.minutes))+' min':station(g,l.from)+', mínimo '+num(p.margin)+' min')}</small>
       </div>${a.plan?ib('visit','Ver estación en 3D','box',a.id,'small'):''}</div>`);
     }
     content.push(`<section class="leg-card" style="--stage:${color(shade)}">
@@ -98,7 +98,7 @@ function combination(g,p){
   pins.sort((a,b)=>Number(!!b.endpoint)-Number(!!a.endpoint));
   const express=[v.legs[0].from,...v.legs.map(l=>l.to)].map(i=>g.cat.byIndex[i].id);
   const idea=!v.legs.some(l=>l.walk)&&v.changes>0?btn('direct-route','Estudiar servicio sin transbordo','route',express.join(','),'primary wide'):'';
-  return {title:hour(v.dep)+' → '+hour(v.arr),overline:date(g.cat.feed.dates[p.day],'hud')+' · '+label(v),cover:true,
+  return {title:hour(v.dep)+' → '+hour(v.arr),overline:date(g.cat.feed.dates[p.day],'hud')+', '+label(v),cover:true,
     content:`<div class="stack">
       <div>${pair('Tiempo total',travelTime(v.minutes))}${v.changes?pair('Tiempo de conexión',travelTime(v.wait)):''}</div>
       <div>${content.join('')}</div>

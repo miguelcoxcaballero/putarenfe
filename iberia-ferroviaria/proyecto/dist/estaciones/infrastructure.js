@@ -134,7 +134,7 @@ function track(b,t){
       }
       centers(-d*.5,d*.5,87,p=>{
         for(const s of [-1,1])b.box(s*.979,-.162,p,.077,1.493,.087,0x6a6b60,'steel');
-        signBox(b,0,.434,p,2.664,.438,'Vía '+t.n+'  ·  En proyecto',0,{bg:'#9d471a',fg:'#ffffff'});
+        signBox(b,0,.434,p,2.664,.438,'Vía '+t.n+' en proyecto',0,{bg:'#9d471a',fg:'#ffffff'});
         for(let i=0;i<9;i++)b.box((i-4)*.305,.025,p,.307,.307,.104,i%2?0xb75c2c:0xf2eee3,'paint');
       });
       return;
@@ -259,7 +259,7 @@ function platformBoard(b,p,offset,name,index,showName=true){
   }
   if(showName)signBox(b,0,2.649,offset,clear,.391,name,0,
     {band:signTeal,bg:signBlue,weight:650,fontSize:.546});
-  else signBox(b,0,2.649,offset,clear,.395,'←   Salida   ·   Exit',0,
+  else signBox(b,0,2.649,offset,clear,.395,'←   Salida      Exit',0,
     {bg:signBlue,fg:'#ffdc4c',fontSize:.549});
   for(let i=0;i<Math.min(lines.length,2);i++){
     const x=(lines.length>1?(i?-.5:.5):0)*(clear-.587);
@@ -274,7 +274,7 @@ function platformBoard(b,p,offset,name,index,showName=true){
   b.contact(0,0,offset,clear*1.42,.85,.44);
 }
 
-// Ventas · San Mamés. Toma de enero de 2018 de The STB en el inventario.
+// Ventas    San Mamés. Toma de enero de 2018 de The STB en el inventario.
 // Se representa la obra urbana de esa fecha con el servicio histórico cerrado.
 function ventas(b,w,d){
   const edge=w*.5,post=0x465057,steel=0x919999,red=0xb46a51;
@@ -294,7 +294,7 @@ function ventas(b,w,d){
   }
   b.box(x-1.92,2.771,z,.093,.356,6.74,0x445055,'steel');
   b.box(x-1.16,2.755,z,.153,.046,4.27,0xffefd0,'light');
-  signBox(b,x-1.98,2.77,z,3.8,.29,'Ventas · San Mamés',-Math.PI/2,{bg:'#375865',fg:'#ffffff'},false);
+  signBox(b,x-1.98,2.77,z,3.8,.29,'Ventas    San Mamés',-Math.PI/2,{bg:'#375865',fg:'#ffffff'},false);
   b.contact(x-.56,0,z,2.36,7.88,.9);
   for(const t of [-d*.39,6.9,d*.44]){
     b.box(edge-.34,2.41,t,.128,4.82,.128,post,'metal');

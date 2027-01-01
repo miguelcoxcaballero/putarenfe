@@ -144,7 +144,7 @@ function portico(b,[x0,x1,z],y){
 // Un grupo para la calle y otro por cada planta elevada con vías.
 export function construirPlaya(layout,look){
   const playa=layout.playa;if(!playa)return null;
-  const calle=streetLevel(layout),b=new Batch(look,'Playa de vías'),T=layout.tracks.filter(t=>t.y>=calle-.3);
+  const calle=streetLevel(layout),b=new Batch(look,'Vías de la playa'),T=layout.tracks.filter(t=>t.y>=calle-.3);
   const w=layout.bounds,lejos={calle,x0:w.x-w.w/2,x1:w.x+w.w/2,z0:w.z-w.d/2,z1:w.z+w.d/2};
   const suelo=calle+1.025,cota=l=>layout.byId.get(l)?.y??suelo;
   const propio=T.find(t=>(playa.v||[]).some(v=>!v.b&&v.l===t.level));

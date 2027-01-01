@@ -16,14 +16,14 @@ import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,c
 const tag=label=>`<span class="tag">${esc(label)}</span>`;
 export const chip=l=>`<i class="line-chip" style="--ink-line:${color(l.color)}">${esc(l.id)}</i>`;
 export const lineName=(g,stations)=>stations.length>1?g.cat.name(stations[0],g.s)+' – '+g.cat.name(stations.at(-1),g.s):'Mi nueva línea';
-const volume=q=>q.freight?num(q.tonnes)+' t · '+num(q.teu)+' TEU':num(q.passengers)+' viajeros';
+const volume=q=>q.freight?num(q.tonnes)+' t, '+num(q.teu)+' TEU':num(q.passengers)+' viajeros';
 const capacity=m=>m.freight?m.teu+' TEU':num(m.capacity)+' plazas';
 const lineState=l=>l.blocked?'Requiere atención':l.paused?'En pausa':'En servicio';
 const unitCount=n=>num(n)+(n===1?' tren':' trenes');
 const stationsOn=(g,plan)=>plan.stops.map(t=>g.cat.node(t.id,g.s));
 const modelPhoto=(g,m,cls)=>g.photos.image('train-photos/'+m.photo,g.s.date,m.name,cls,true);
 const pin=(g,id,i,shade='#6fdac4',soft=false)=>({id,node:g.cat.node(id,g.s),label:i+1,color:shade,soft});
-const trainTitle=(m,s)=>productName(m,s.date)+' · '+m.name;
+const trainTitle=(m,s)=>productName(m,s.date)+', '+m.name;
 const editTabs=[['route','Paradas'],['time','Horario'],['train','Tren y tarifa']];
 const modes=[['detail','Servicio'],['times','Salidas'],['numbers','Cuentas']];
 function lines(g,p){
@@ -52,7 +52,7 @@ function strip(g,l){
   const m=STOCK[l.model];
   return `<button type="button" class="train-strip" data-do="view-train" data-id="${esc(l.model)}">
     ${modelPhoto(g,m,'strip-photo')}<span><b>${esc(trainTitle(m,g.s))}</b>
-      <small>${num(m.speed)} km/h · ${capacity(m)}</small></span><i>${icon('box',16)} 3D</i></button>`;
+      <small>${num(m.speed)} km/h, ${capacity(m)}</small></span><i>${icon('box',16)} 3D</i></button>`;
 }
 const callRow=(g,call,i,active=false)=>`<li class="stop-row ${active?'active':''}"><i></i>
   <button data-do="place" data-id="${esc(call.id)}"><span><b>${esc(g.cat.name(call.id,g.s))}</b>
@@ -99,9 +99,9 @@ function line(g,p){
     stats.push(strip(g,l));
     if(plan.ok){
       stats.push(`<div class="metrics three">${metric('Trayecto',distanceLabel(plan.km,0))}${metric('Tiempo',travelTime(plan.minutes))}${metric(m.freight?'€/TEU':'Billete',euro(l.fare,1))}</div>`);
-      if(m.freight)stats.push(`<div>${pair('Carga',commodity(l.cargo).name)}${pair('Previsión diaria',volume(q))}${pair('Capacidad por tren',m.teu+' TEU · '+num(m.teu*commodity(l.cargo).mass)+' t')}</div>`);
+      if(m.freight)stats.push(`<div>${pair('Carga',commodity(l.cargo).name)}${pair('Previsión diaria',volume(q))}${pair('Capacidad por tren',m.teu+' TEU, '+num(m.teu*commodity(l.cargo).mass)+' t')}</div>`);
       if(moving.length)stats.push(`<div>${sub('Ahora en marcha')}\n${moving.slice(0,4).map(t=>row('trip',t.id,productName(m,g.s.date)+' '+departureNo(l,t.back,t.index),
-        clock(t.start)+' → '+clock(t.arrival)+' · '+volume(t),'train-front',t.delay?tag('+'+t.delay+' min'):tag('En hora'))).join('')}</div>`);
+        clock(t.start)+' → '+clock(t.arrival)+', '+volume(t),'train-front',t.delay?tag('+'+t.delay+' min'):tag('En hora'))).join('')}</div>`);
       stats.push(`<div>${sub('Paradas',btn('line-tab','Horarios','clock-3','times','tiny ghost'))}<ol class="stop-list" style="--ink-line:${color(l.color)}">
         ${plan.stops.map((call,i)=>callRow(g,call,i)).join('')}</ol></div>`);
       stats.push(`<div>${pair('Frecuencia',l.count+' por sentido')}\n${pair('Calendario',patterns[l.days])}\n${pair('Primera / última salida',clock(departuresOf(l)[0])+' / '+clock(departuresOf(l).at(-1)))}
@@ -185,7 +185,7 @@ const servicePreview=(g,a)=>{
     <div>${q.freight?pair('Carga diaria',volume(q.stats)):pair('Viajeros diarios',num(q.stats.passengers))}${pair('Ocupación media',pct(q.stats.occupancy,1))}
     ${pair('Resultado diario',signed(q.stats.profit),signClass(q.stats.profit))}</div>
     ${crowded(q)}
-    <div class="rolling-plan">${icon('train-front',16)}<span><b>${unitCount(q.need)}</b> · ${q.rented?num(q.rented)+' en alquiler':'todos en propiedad'}</span>
+    <div class="rolling-plan">${icon('train-front',16)}<span><b>${unitCount(q.need)}</b>, ${q.rented?num(q.rented)+' en alquiler':'todos en propiedad'}</span>
     ${q.rented?`<span class="weak">${money(q.stats.lease)}/día</span>`:''}</div>
     ${entrance?pair('Entrada del alquiler',money(entrance)):''}
   </div>`;
@@ -217,9 +217,9 @@ function timeForm(g,a){
 function trainPicker(g,a){
   const {draft:d,choices}=a,m=STOCK[d.model];
   const prefs=linePreferences(g.sim);
-  const optionsList=choices?.length?choices.map(c=>[c.model.id,c.model.name+' · '+travelTime(c.plan.minutes)]):MODELS.filter(t=>t.freight===m.freight&&(g.s.unlimited||t.year<=g.sim.year)).map(t=>[t.id,t.name+' · '+num(t.speed)+' km/h']);
+  const optionsList=choices?.length?choices.map(c=>[c.model.id,c.model.name+', '+travelTime(c.plan.minutes)]):MODELS.filter(t=>t.freight===m.freight&&(g.s.unlimited||t.year<=g.sim.year)).map(t=>[t.id,t.name+', '+num(t.speed)+' km/h']);
   return `<div class="stack tight">
-    ${field(choices?.length?'Tren compatible · '+optionsList.length+' modelos':'Modelo de tren',`<select data-line="model" id="line-model">${options(optionsList,m.id)}</select>`)}
+    ${field(choices?.length?'Tren compatible, '+optionsList.length+' modelos':'Modelo de tren',`<select data-line="model" id="line-model">${options(optionsList,m.id)}</select>`)}
     ${strip(g,d)}
     <div>${pair('Ancho de vía',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('En propiedad y libres',unitCount(a.snapshot.available))}</div>
     ${toggle('lease',d.lease,'Alquilar si hace falta','El coste de las unidades alquiladas ya está incluido en el resultado.','line')}
@@ -232,7 +232,7 @@ function trainPicker(g,a){
 }
 function cargoSelector(d){
   const unit=commodity(d.cargo);
-  return `<div>${field('Tipo de mercancía',`<select data-line="cargo" id="line-cargo">${options(Object.entries(FREIGHT).map(([k,v])=>[k,v.name]),d.cargo)}</select>`,'',unit.from+' · '+unit.mass+' t netas por TEU')}
+  return `<div>${field('Tipo de mercancía',`<select data-line="cargo" id="line-cargo">${options(Object.entries(FREIGHT).map(([k,v])=>[k,v.name]),d.cargo)}</select>`,'',unit.from+', '+unit.mass+' t netas por TEU')}
      <p class="smallprint">Un TEU equivale a un contenedor de 20 pies. Cada tren admite 36 TEU. El precio cubre el trayecto completo.</p></div>`;
 }
 function routeForm(g,a){
@@ -243,7 +243,7 @@ function routeForm(g,a){
   const controls=d.stations.map((id,i)=>{
     const selected=q.plan.ok?q.plan.stops[i].id:id,terminal=g.cat.node(selected,g.s),label=g.cat.name(id,g.s);
     return `<li class="order-stop"><i>${i+1}</i><span><b>${esc(label)}</b>
-      ${terminal&&terminal.id!==id?`<small>${esc(terminal.name)}</small>`:q.plan.ok?`<small>${distanceLabel(q.plan.stops[i].km)} · ${i?travelTime(q.plan.stops[i].arrival):'Origen'}</small>`:''}</span>
+      ${terminal&&terminal.id!==id?`<small>${esc(terminal.name)}</small>`:q.plan.ok?`<small>${distanceLabel(q.plan.stops[i].km)}, ${i?travelTime(q.plan.stops[i].arrival):'Origen'}</small>`:''}</span>
       ${ib('move-up','Subir parada','arrow-up',i,'small',disabled(!i))}
       ${ib('move-down','Bajar parada','arrow-down',i,'small',disabled(i===n-1))}
       ${ib('remove-stop','Eliminar parada','x',i,'small')}</li>`;
@@ -424,7 +424,7 @@ export const actions={
   'fit-draft':g=>fitDraft(g),
   'pause-line':(g,id)=>{g.sim.pauseService(id);g.changed()},
   'clone-line':(g,id)=>{
-    const l=structuredClone(g.s.services.find(l=>l.id===id));l.id=null;l.name+=' · 2';l.color=palette[g.s.services.length%palette.length];l.paused=false;
+    const l=structuredClone(g.s.services.find(l=>l.id===id));l.id=null;l.name+=', 2';l.color=palette[g.s.services.length%palette.length];l.paused=false;
     newLine(g,[],l);
   },
   'remove-line':(g,id)=>{

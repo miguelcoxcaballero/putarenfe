@@ -42,7 +42,7 @@ export function cargoPanel(g,p,search){
   if(tab==='offers'){
     body.push(`<button data-do="model" data-id="s253" class="career-hero freight-cover">
       ${g.photos.image('train-photos/253',s.date,'S-253 con plataformas','',true)}
-      <span><small>12 plataformas · 36 TEU</small><b>Trenes de carga</b></span>${icon('box',21)}</button>`);
+      <span><small>12 plataformas, 36 TEU</small><b>Trenes de carga</b></span>${icon('box',21)}</button>`);
     body.push(`<div>${sub('Corredores propuestos')}
       ${suggest(g).length?galeria(suggest(g).map(q=>ficha({accion:'freight-line',id:q.key+'|'+q.kind+'|'+q.model.id,titulo:q.name,imagen:mapita(planGeometry(q.plan),{color:'#d8a24a'}),
         marca:distanceLabel(q.km,0),nota:commodity(q.kind).name+', '+travelTime(q.minutes)+', '+(q.model.id==='s253'?'eléctrico':'diésel')})),'chica'):
@@ -52,7 +52,7 @@ export function cargoPanel(g,p,search){
     body.push(search);
     body.push(`<div>${sub('Puntos de carga',tag(num(hubs.length)))}
       ${hubs.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(h=>row('place',h.id,h.name,
-        h.linked?'Demanda de referencia · '+num(h.trains)+' trenes por sentido':'Pendiente de conexión','container',
+        h.linked?'Demanda de referencia, '+num(h.trains)+' trenes por sentido':'Pendiente de conexión','container',
         sim.ops.totals[h.id]?.tonnes?tag(num(sim.ops.totals[h.id].tonnes)+' t'):'' )).join('')}</div>`);
   }else{
     body.push(`<div class="metrics">${metric('En servicio',num(serving.length),'Líneas de carga')}
@@ -60,7 +60,7 @@ export function cargoPanel(g,p,search){
       ${metric('Este mes',num(s.month.teu)+' TEU',num(s.month.tonnes)+' t netas')}
       ${metric('Portes',money(s.month.freight),'Este mes')}</div>`);
     body.push(`<div>${sub('Servicios de carga')}
-      ${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':l.blocked||num(l.stats.tonnes)+' t/día · '+num(l.count)+' por sentido',
+      ${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':l.blocked||num(l.stats.tonnes)+' t/día, '+num(l.count)+' por sentido',
         'route',tag(STOCK[l.model].name))).join('')||empty('No hay líneas de carga','Puedes probar un itinerario en Corredores y ajustar su horario.','container')}</div>`);
   }
   return {title:'Mercancías',cover:true,content:`<div class="stack">${body.join('')}</div>`,
@@ -77,15 +77,15 @@ export function terminalSheet(g,n){
   return {title:n.name,overline:'Terminal de mercancías',cover:true,focus:{ids:[n.id],freight:true},fit:()=>g.atlas.center(coordinates(n),42),
     content:`<div class="stack">
     <div class="metrics">${metric('Carga prevista',num(stats?.tonnes||0)+' t','Entradas y salidas por día')}
-      ${metric('Demanda',num(n.trains)+' trenes','Por sentido · estimación')}</div>
+      ${metric('Demanda',num(n.trains)+' trenes','Por sentido, estimación')}</div>
     ${!sim.net.adjacent(n.id).length?blurb('No hay una vía de acceso disponible en el mapa. Puedes proyectar el enlace desde aquí.','train-track','warn'):''}
     ${lines.length?`<div>${sub('Servicios de carga')}${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':l.blocked||commodity(l.cargo).name,'container')).join('')}</div>`:''}
     ${jobs.length?`<div>${sub('Salidas de hoy')}
-      ${jobs.slice(0,10).map(t=>row('trip',t.id,clock(t.start)+' · '+g.cat.name(t.service.stations[t.back?0:t.service.stations.length-1],s),
-        num(t.tonnes)+' t · '+num(t.teu)+' TEU','clock',t.delay?tag('+'+t.delay+' min'):'')).join('')}</div>`:''}
+      ${jobs.slice(0,10).map(t=>row('trip',t.id,clock(t.start)+', '+g.cat.name(t.service.stations[t.back?0:t.service.stations.length-1],s),
+        num(t.tonnes)+' t, '+num(t.teu)+' TEU','clock',t.delay?tag('+'+t.delay+' min'):'')).join('')}</div>`:''}
     ${connected.size?`<div>${sub('Estudiar un corredor')}\n${[...connected].map(id=>g.cat.node(id,s))
       .sort((a,b)=>b.weight-a.weight).slice(0,8).map(h=>row('freight-line',n.id+','+h.id,h.name,
-      'Por vía ibérica · '+(direct.some(e=>e.to===h.id&&e.e.e==='3kv')?'3 kV':'diésel'),'route')).join('')}</div>`:''}
+      'Por vía ibérica, '+(direct.some(e=>e.to===h.id&&e.e.e==='3kv')?'3 kV':'diésel'),'route')).join('')}</div>`:''}
     <p class="smallprint">Punto de intercambio simulado sobre cartografía de la zona. La capacidad comercial es una estimación del juego. Las maniobras de tracción auxiliar se incluyen en el coste.</p></div>`,
     footer:`<div class="actions even">${btn('freight-line','Nuevo porte','container',n.id,'primary tall')}${btn('build-from','Construir vía','train-track',n.id,'tall')}</div>`};
 }

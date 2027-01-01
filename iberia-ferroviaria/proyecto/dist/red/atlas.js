@@ -419,7 +419,7 @@ export class Atlas{
     this.events.pointer?.(ll,this.surface.raw(...project(ll)));
     const detail=this.events.tooltip?.(p,ll);
     const n=p?.node;
-    const label=detail??(n?(n.name+(n.plan?' · Visita 3D':'')):p?.service?.name||p?.unit?.label||p?.job?.name);
+    const label=detail??(n?(n.name+(n.plan?', visita 3D':'')):p?.service?.name||p?.unit?.label||p?.job?.name);
     if(!label||this.quick){o.hidden=true;return}
     o.textContent=label;o.hidden=false;
     o.style.left=Math.max(8,Math.min(c.w-o.offsetWidth-8,x+13))+'px';

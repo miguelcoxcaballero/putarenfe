@@ -10,7 +10,7 @@ import {FASES,NOMBRE_FASE,cargarObra,faseDe,conObra} from '../estaciones/obras.j
 import {planNode} from './paradas.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile} from './ui.js';
 
-const label=job=>job.type==='public'?job.forecast?'Plan público · simulación':'Obra histórica':job.type==='track'?'Vía propia':job.type==='project'?'Proyecto cofinanciado':job.type==='upgrade'?'Mejora':'Proyecto disponible';
+const label=job=>job.type==='public'?job.forecast?'Plan público, simulación':'Obra histórica':job.type==='track'?'Vía propia':job.type==='project'?'Proyecto cofinanciado':job.type==='upgrade'?'Mejora':'Proyecto disponible';
 const edgeName=(g,e)=>g.cat.name(e.a,g.s)+' – '+g.cat.name(e.b,g.s);
 const engineeringTypes={via:'Vía cartografiada',obra:'Obra cartografiada',propuesta:'Propuesta cartografiada',calculo:'Conexión simulada',base:'Eje de referencia'};
 const engineeringName=(g,e)=>edgeName(g,e).replaceAll('Nudo de Bergara · ','Bergara ');
@@ -42,7 +42,7 @@ function stationWorks(g){
 function infraRows(g,query=''){
   const needle=fold(query),list=g.sim.net.edges.filter(e=>!needle?e.base:fold(edgeName(g,e)).includes(needle));
   const choices=list.filter(e=>upgradeOptions(g.s,g.sim.net,e.id).length>0);
-  return choices.slice(0,55).map(e=>row('infra',e.id,edgeName(g,e),distanceLabel(e.km)+' · '+num(e.v)+' km/h · '+gaugeName(e.g),'train-track')).join('')||
+  return choices.slice(0,55).map(e=>row('infra',e.id,edgeName(g,e),distanceLabel(e.km)+', '+num(e.v)+' km/h, '+gaugeName(e.g),'train-track')).join('')||
     empty('Sin tramos para mejorar','Elige otra estación o espera a que terminen las obras.','train-track');
 }
 function projects(g,p){
@@ -77,7 +77,7 @@ function project(g,p){
       ${ends.map(e=>{
         const route=g.cat.proposals?.[e.id];
         if(!route)return pair(edgeName(g,e),distanceLabel(e.km));
-        return row('engineering',e.id,engineeringName(g,e),distanceLabel(route.km,2)+' · '+distanceLabel(route.tunnels)+' en túnel · '+distanceLabel(route.bridges)+' en viaducto','mountain');
+        return row('engineering',e.id,engineeringName(g,e),distanceLabel(route.km,2)+', '+distanceLabel(route.tunnels)+' en túnel, '+distanceLabel(route.bridges)+' en viaducto','mountain');
       }).join('')}</div>`;
   }
   let footer='';
@@ -96,16 +96,16 @@ function project(g,p){
       live.push(blurb(j.forecast?'Esta fecha de apertura es un supuesto de la simulación. La inversión conjunta puede adelantarla hasta 18 meses.':'La red reproduce su calendario histórico de apertura.','calendar'));
       if(j.forecast&&!j.done&&j.remaining>31&&j.advance<18){
         const months=Math.min(3,Math.max(1,Math.floor(j.remaining/31)-1),18-j.advance);
-        live.push(`<div class="stack tight">${pair('Adelanto acumulado',labelMonth(j.advance))}${btn('advance-public','Adelantar '+labelMonth(months)+' · '+money(j.km*months*.32),'fast-forward',j.id,'soft wide')}</div>`);
+        live.push(`<div class="stack tight">${pair('Adelanto acumulado',labelMonth(j.advance))}${btn('advance-public','Adelantar '+labelMonth(months)+', '+money(j.km*months*.32),'fast-forward',j.id,'soft wide')}</div>`);
       }
     }else{
       live.push(`<div class="stack tight">${sub('Financiación')}
         <div>${pair('Coste total',money(j.gross))}${pair('Aportación de la compañía',money(j.cost))}
         ${pair('Pagado',money(j.paid))}${pair('Pendiente',money(Math.max(0,j.cost-j.paid)))}
         ${pair('Sobrecoste acumulado',money(j.cost-j.originalCost))}${pair('Riesgo al contratar',pct(j.risk,1))}</div></div>`);
-      for(const event of j.events.filter(e=>e.applied))live.push(blurb(event.title+' · '+date(event.date)+' · +'+money(event.amount)+' y '+num(event.days)+' días. '+event.text,'triangle-alert','warn'));
+      for(const event of j.events.filter(e=>e.applied))live.push(blurb(event.title+', '+date(event.date)+', +'+money(event.amount)+' y '+num(event.days)+' días. '+event.text,'triangle-alert','warn'));
       if(r){
-        live.push(`<div>${sub('Perfil · '+summaryName(r))}${profile(r)}
+        live.push(`<div>${sub('Perfil, '+summaryName(r))}${profile(r)}
           ${pair('Velocidad de diseño',num(r.speed)+' km/h')}\n${pair('Ancho de vía',gaugeSize(r.gauge))}${pair('Electrificación',powerName(r.power))}
           ${pair('Vías',r.tracks)}\n${pair('Pendiente máxima',num(r.maxGrade,1)+' ‰')}</div>`);
       }
@@ -137,7 +137,7 @@ function engineering(g,p){
   const survey=r.survey,qualified=survey.level==='mdt05';
   const civil=r.structures.map((s,i)=>({...s,i})).sort((a,b)=>b.length-a.length);
   const coverage=Object.entries(engineeringTypes).filter(([id])=>r.types[id]>.0001);
-  const profileTitle=qualified?'IGN · MDT05 cada 5 m':'Relieve del atlas';
+  const profileTitle=qualified?'IGN, MDT05 cada 5 m':'Relieve del atlas';
   const content=`<div class="stack">
     <div class="metrics three">${metric('Longitud',distanceLabel(r.km,2))}${metric('Velocidad',num(edge.v)+' km/h')}${metric('Pendiente máx.',num(r.maxGrade,1)+' ‰')}</div>
     <div>${sub('Perfil longitudinal') }${profile(r)}
@@ -149,10 +149,10 @@ function engineering(g,p){
       ${coverage.map(([id,text])=>pair(text,distanceLabel(r.types[id],2))).join('')}
       <p class="smallprint">${r.ways.length?'La planta sigue los ejes de OpenStreetMap. Se conservan las estructuras que tienen etiqueta. ':'El juego ha calculado el eje entre las cabeceras. '}La rasante, los tramos sin datos y las conexiones simuladas son estimaciones del juego.</p>
     </div>
-    ${civil.length?`<div>${sub('Túneles y viaductos · '+num(civil.length))}
+    ${civil.length?`<div>${sub('Túneles y viaductos, '+num(civil.length))}
       ${civil.length>16?'<small>Se muestran los 16 más largos.</small>':''}
-      ${civil.slice(0,16).map(s=>row('civil-section',s.i,(s.type===1?'Túnel':'Viaducto')+' · '+distanceLabel(s.length,2),
-        'PK '+num(s.from,2)+' – '+num(s.to,2)+' · '+num(s.max)+' m de '+(s.type===1?'cobertura':'altura'),s.type===1?'tunnel':'milestone')).join('')}</div>`:''}
+      ${civil.slice(0,16).map(s=>row('civil-section',s.i,(s.type===1?'Túnel':'Viaducto')+', '+distanceLabel(s.length,2),
+        'PK '+num(s.from,2)+' – '+num(s.to,2)+', '+num(s.max)+' m de '+(s.type===1?'cobertura':'altura'),s.type===1?'tunnel':'milestone')).join('')}</div>`:''}
   </div>`;
   return {title:engineeringName(g,edge),overline:'Cuaderno de obra',content,
     head:ib('fit-civil','Ver todo el tramo','scan',p.id,'small'),
@@ -168,7 +168,7 @@ function infra(g,p){
   return {title:edgeName(g,e),overline:'Renovación de vía',
     content:`<div class="stack">
       <div>${pair('Longitud',distanceLabel(e.km))}\n${pair('Velocidad actual',num(e.v)+' km/h')}\n${pair('Electrificación',powerName(e.e))}\n${pair('Ancho',gaugeSize(e.g))}</div>
-      <div>${sub('Actuaciones disponibles')}\n${choices.map(o=>row('improve',o.id,o.name+(o.apply.v?' · '+num(o.apply.v)+' km/h':''),money(o.total.total)+' · '+labelMonth(o.total.duration),'wrench')).join('')||empty('Sin mejoras disponibles','','circle-check')}</div>
+      <div>${sub('Actuaciones disponibles')}\n${choices.map(o=>row('improve',o.id,o.name+(o.apply.v?', '+num(o.apply.v)+' km/h':''),money(o.total.total)+', '+labelMonth(o.total.duration),'wrench')).join('')||empty('Sin mejoras disponibles','','circle-check')}</div>
     </div>`,fit:()=>g.atlas.fit(pts,{maxScale:54}),focus:{ids:[e.a,e.b],paths:[{main:true,paths:[pts],color:'#eb972b'}]}};
 }
 export function input(g,el,value,finished){

@@ -68,9 +68,9 @@ function status(g){
     setText($('#audio-end'),stamp(cur.duration));$('#audio-seek').max=cur.duration;
     $('#audio-cues').innerHTML=cur.sections.map(([t,name],i)=>{
       const w=((cur.sections[i+1]?.[0]??cur.duration)-t)/cur.duration*100;
-      return `<button type="button" class="cue" data-do="song-cue" data-id="${t}" style="width:${w}%" aria-label="${esc(name)} · ${stamp(t)}" title="${esc(name)} · ${stamp(t)}"></button>`;
+      return `<button type="button" class="cue" data-do="song-cue" data-id="${t}" style="width:${w}%" aria-label="${esc(name)}, ${stamp(t)}" title="${esc(name)}, ${stamp(t)}"></button>`;
     }).join('');
-    setText($('#song-meter'),cur.bpm+' ppm · '+cur.meter+'/4');
+    setText($('#song-meter'),cur.bpm+' ppm, '+cur.meter+'/4');
   }
   const control=$('#audio-toggle');
   control.innerHTML=icon(playing?'pause':'play',18);
@@ -157,7 +157,7 @@ function screen(g){
     </div>
     <div class="two">${field('Volumen',`<input type="range" min="0" max="1" step=".01" value="${g.pref.music}" data-pref="music">`)}
       ${field('Reproducción',`<select data-music-mode>${options([['auto','Según la hora'],['list','En orden'],['repeat','Repetir pieza']],t.mode)}</select>`)}</div>
-    <div><p class="album-count">${SONGS.length} piezas · ${premieres} estrenos · ${Math.floor(total/60)} min ${Math.floor(total%60)} s</p>
+    <div><p class="album-count">${SONGS.length} piezas, ${premieres} estrenos, ${Math.floor(total/60)} min ${Math.floor(total%60)} s</p>
       ${SONGS.map((s,i)=>`<button class="song-entry" data-do="song" data-id="${esc(s.id)}"><span>${String(i+1).padStart(2,'0')}</span>
       <b>${esc(s.title)}</b>${s.premiere?'<small>Estreno</small>':''}<time>${stamp(s.duration)}</time><span class="song-symbol"></span></button>`).join('')}</div>
     <a class="btn" href="${web('dialogos.html')}">${icon('mic',18)}Auditorio de voces</a></div>`);

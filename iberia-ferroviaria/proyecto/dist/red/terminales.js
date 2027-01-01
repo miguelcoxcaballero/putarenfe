@@ -90,7 +90,7 @@ export function stationMonth(sim){
     sim.income(informe.aportacion/1e6*clamp(.15+own,.15,1),'station');
     const stationWorks=informe.avisos.filter(a=>a.tipo==='obra'||a.tipo==='intervencion');
     for(const a of stationWorks){
-      const story=publish(s,{title:e.nombre+' · '+a.texto.split('.')[0],lead:a.texto,place:e.ciudad,
+      const story=publish(s,{title:e.nombre+', '+a.texto.split('.')[0],lead:a.texto,place:e.ciudad,
         section:'Obras',image:'rescate/mega-estacion',link:{type:'station',id,caption:'Revisar la estación'}});
       sim.emit('station',estado,story);
     }

@@ -126,7 +126,7 @@ export class Navigation {
     rig.sectionTilt=p=>!this.roof&&this.level&&p.y>=this.level.y-.15&&p.y<=this.level.y+3.1
       ?sectionTilt(p,street,cuts.get(this.level.id)):p.tilt;
     this.paths=new Paths(layout,model);
-    this.paths.onGate=g=>this.handlers.note?.(g.kind==='check'?'Control de equipaje · Acceso al embarque':'Salida · Vestíbulo público');
+    this.paths.onGate=g=>this.handlers.note?.(g.kind==='check'?'Control de equipaje, acceso al embarque':'Salida al vestíbulo público');
     this.obstacles=new Map(model.levels.map(r=>[r.level.id,r.lighting.obstacles||[]]));
   }
   get status(){
@@ -537,7 +537,7 @@ export class Navigation {
       case 'cut':
         level=layout.kind==='terminus'&&trackLevel?trackLevel:
           (hall&&layout.byId.get(hall.level))||trackLevel||layout.levels[0];
-        next=this.cutView(level);room='Sección · '+level.name;
+        next=this.cutView(level);room='Sección, '+level.name;
         break;
       case 'hall':
         if(!hall)return this.focus('cut',detail,instant);
@@ -549,7 +549,7 @@ export class Navigation {
           layout.tracks.find(t=>t.n===String(detail.track));
         if(!track)return false;
         level=layout.byId.get(track.level);
-        room='Vía '+track.n+(track.projected?' · En proyecto':track.historical?' · Histórica':'');
+        room='Vía '+track.n+(track.projected?' en proyecto':track.historical?' histórica':'');
         const pl=platformNear(layout,track);
         const side=pl&&pl.x<track.x?-1:1;
         const z=track.through?pl?.z??(track.z0+track.z1)*.5:track.z0+8;
@@ -594,7 +594,7 @@ export class Navigation {
             aboard=interiorAt(inside,seat);
             const point=aboard||detail.replay&&inside.travel||inside;
             rig.lens(point.fov);next=cabinPose(point,item.group);
-            roof=true;room=inside.name+' · '+item.row.product;break;
+            roof=true;room=inside.name+', '+item.row.product;break;
           }
         }
         next=detail.replay?this.replayPose(item,detail.arrival):this.trainPose(item,name==='platforms');

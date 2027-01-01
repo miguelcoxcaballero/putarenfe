@@ -140,7 +140,7 @@ class Iberia{
       this.lastTick=0;this.lastPaint=0;this.lastAutosave=now();
       this.update(true);atlas.draw();this.frame=requestAnimationFrame(t=>this.loop(t));
       this.day=sim.s.date;
-      document.title=sim.s.name+' · Iberia Ferroviaria';
+      document.title=sim.s.name+', Iberia Ferroviaria';
       if(preview==='stations')this.open('stations','',{tab:'plans'});
       else if(preview==='schedules')this.open('schedules');
       else{
@@ -275,7 +275,7 @@ class Iberia{
         this.sim.events=this.sim.events.filter(e=>e.key!=='month');
         if(large&&this.s.date<day){
           const n=$('.loading>span');
-          setText(n,date(this.s.date,'long')+' · '+num(this.s.all.riders)+' viajeros');
+          setText(n,date(this.s.date,'long')+', '+num(this.s.all.riders)+' viajeros');
           await nextFrame();
         }
       }
@@ -346,7 +346,7 @@ class Iberia{
     this.atlas.setData({s,net:sim.net,services:this.playback?.ref?[]:sim.ops.list,works:sim.works,region:sim.purpose.region,activity,focus:this.focus});
   }
   describeWork(part){
-    return (part.type===1?'Túnel':'Viaducto')+' · '+distanceLabel(part.length,2);
+    return (part.type===1?'Túnel':'Viaducto')+', '+distanceLabel(part.length,2);
   }
   showWork(pts,part){
     const cum=lengths(pts);
@@ -356,21 +356,21 @@ class Iberia{
   tooltip(item,point){
     if(item?.type==='civil'&&this.work?.adding!=='via'){
       const s=item.part;
-      return this.describeWork(s)+'\\nPK '+num(s.from,2)+' – '+num(s.to,2)+' · '+num(s.max)+' m de '+(s.type===1?'cobertura':'altura');
+      return this.describeWork(s)+'\\nPK '+num(s.from,2)+' – '+num(s.to,2)+', '+num(s.max)+' m de '+(s.type===1?'cobertura':'altura');
     }
     if(item?.type==='population'){
-      const q=item.cluster,t=q.n===1?q.name:'Zona de '+q.name+' · '+num(q.n)+' núcleos';
-      return t+' · '+num(q.total)+' hab.\n'+(this.atlas.style.layer==='people'?'Tendencia anual '+(q.growth>0?'+':'')+num(q.growth,2)+' %':'Acceso al tren '+num(q.access)+'/100');
+      const q=item.cluster,t=q.n===1?q.name:'Zona de '+q.name+', '+num(q.n)+' núcleos';
+      return t+', '+num(q.total)+' hab.\n'+(this.atlas.style.layer==='people'?'Tendencia anual '+(q.growth>0?'+':'')+num(q.growth,2)+' %':'Acceso al tren '+num(q.access)+'/100');
     }
-    if(item?.type==='train')return item.unit.label+' · '+(item.unit.ref?'Horario real':'Tu tren')+'\n'+num(item.unit.position.kmh||0)+' km/h';
-    if(item?.type==='job')return item.job.name+' · '+pct(item.job.progress);
-    if(item?.type==='service')return item.service.name+' · '+item.service.count+' salidas por sentido';
+    if(item?.type==='train')return item.unit.label+', '+(item.unit.ref?'Horario real':'Tu tren')+'\n'+num(item.unit.position.kmh||0)+' km/h';
+    if(item?.type==='job')return item.job.name+', '+pct(item.job.progress);
+    if(item?.type==='service')return item.service.name+', '+item.service.count+' salidas por sentido';
     if(item?.node){
       const n=item.node;
       if(this.focus.planning)return 'Añadir '+n.name;
-      if(n.cargo)return n.name+' · Terminal de mercancías';
-      if(n.plan)return n.name+' · Estación 3D';
-      if(n.kind==='city')return n.name+' · '+num(n.stations.length)+' estaciones';
+      if(n.cargo)return n.name+', terminal de mercancías';
+      if(n.plan)return n.name+', estación 3D';
+      if(n.kind==='city')return n.name+', '+num(n.stations.length)+' estaciones';
       return n.name;
     }
     if(this.page?.kind==='build')return design.tooltip?.(this,point);
@@ -505,15 +505,15 @@ class Iberia{
       if(key==='bid'){notice(record.marca+' puja por tu andén de '+record.sitio+'.','warn','slots','Responder',12000);continue}
       if(key==='rival'){notice(story.title,'news','rivals','Ver',8500);continue}
       if(key==='career'&&story){notice(story.title,'news',story.link?.type||'goals','Ver',7500);continue}
-      if(key==='scenario'){notice('Reto superado · +'+money(record.premio),'ok','campaign','Resultado',9500);continue}
-      if(key==='unlocked'){notice(record.length===1?'Logro · '+record[0].nombre:record.length+' logros desbloqueados','ok','achievements','Logros');continue}
+      if(key==='scenario'){notice('Reto superado, +'+money(record.premio),'ok','campaign','Resultado',9500);continue}
+      if(key==='unlocked'){notice(record.length===1?'Logro, '+record[0].nombre:record.length+' logros desbloqueados','ok','achievements','Logros');continue}
       if(key==='decision'){notice(record?.titulo||'Decisión registrada.','ok');continue}
-      if(key==='month'&&this.speed<5&&!brand)notice('Cierre mensual · '+signed(record.profit),'info','finances','Cuentas');
-      else if(key==='award')notice(record.title+' · +'+money(record.award),'ok','goals','Retos');
+      if(key==='month'&&this.speed<5&&!brand)notice('Cierre mensual, '+signed(record.profit),'info','finances','Cuentas');
+      else if(key==='award')notice(record.title+', +'+money(record.award),'ok','goals','Retos');
       else if(key==='insufficient'){this.setSpeed(0);notice('Saldo insuficiente. Se han pausado las obras.','warn','finances','Revisar',9000)}
       else if(key==='intervened'){this.setSpeed(0);notice('Sin tesorería ni crédito. El banco suspende '+record.join(', ')+'.','warn','finances','Revisar',12000)}
-      else if(key==='credit')notice('Crédito automático · '+money(record),'warn','finances','Revisar');
-      else if(key==='dividend')notice('Dividendo al Estado · '+money(record)+' de beneficio sin invertir','info','finances','Cuentas',7500);
+      else if(key==='credit')notice('Crédito automático, '+money(record),'warn','finances','Revisar');
+      else if(key==='dividend')notice('Dividendo al Estado, '+money(record)+' de beneficio sin invertir','info','finances','Cuentas',7500);
       else if(key==='delivered')notice('Entrega disponible en el parque de trenes.','train','fleet','Parque');
       else if(key==='end'){this.setSpeed(0);notice('Has alcanzado el final del calendario.','info')}
       else if(key!=='line'&&story&&key!=='month')notice(story.title,key==='public'?'news':'work','paper','Leer',5900);
@@ -599,7 +599,7 @@ class Iberia{
       case 'saves':return this.saves();
       case 'save':if(await this.save(true))this.dismiss();return;
       case 'load':return this.start({save:id,copy:this.archive.list.find(r=>r.id===id)?.manual});
-      case 'duplicate':return this.modal('duplicate','Crear una copia',`<div class="stack">${field('Nombre',`<input type="text" id="copy-name" maxlength="60" value="${esc(this.s.name+' · '+date(this.s.date))}">`)}${btn('do-copy','Guardar copia','copy','','primary')}</div>`,'slim',{focus:'#copy-name'});
+      case 'duplicate':return this.modal('duplicate','Crear una copia',`<div class="stack">${field('Nombre',`<input type="text" id="copy-name" maxlength="60" value="${esc(this.s.name+', '+date(this.s.date))}">`)}${btn('do-copy','Guardar copia','copy','','primary')}</div>`,'slim',{focus:'#copy-name'});
       case 'do-copy':return this.duplicate($('#copy-name').value);
       case 'delete-slot':return this.ask('Borrar partida','Se borrará la partida seleccionada de este navegador.','Borrar',async()=>{
         await this.archive.remove(id);if(this.sessionKey===id)this.sessionKey=makeId();
