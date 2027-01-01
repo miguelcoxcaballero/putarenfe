@@ -2,8 +2,8 @@
 
   python3 calma.py <id>… [--desde s --hasta s]
 
-La cuerda puntea la melodía y los acordes (pizzicato) en primer plano. Por detrás, más suave, suena lo que sostiene
-la pieza: cuerda larga, teclas, guitarras y bajos, sin apenas percusión ni metal.
+Canta la misma melodía sobre la cuerda larga, las teclas y los bajos, sin apenas percusión ni metal. Un punteado de
+cuerda (pizzicato) la acompaña por debajo, como acento.
 Escribe dist/assets/musica/calma/<id>.mp3, con la misma duración que <id>.mp3.
 """
 import argparse, os, subprocess, sys, time
@@ -43,14 +43,20 @@ def punteado(p):
 
 
 def calmar(res, punta):
-    """El punteado va delante; detrás queda el cuerpo de la pieza, más suave, y un rastro de la melodía sostenida."""
+    """La pieza sigue entera: cuerpo y melodía sostenidos delante, recogidos, sin batería ni metal.
+    El punteado solo la acompaña, doce decibelios por debajo: se nota que es un menú y no se pierde el canto."""
     c = res['capas']; audio = res['audio']; n = len(audio)
     z = np.zeros((n, 2), np.float32); q = punta['audio'][:n]; z[:len(q)] = q
-    mel = M.eq(c['mel'].copy(), [('agudos', 3200, -7., .7)])
-    y = .58 * c['cuerpo'] + .2 * mel + .05 * c['pulso']
+    mel = M.eq(c['mel'].copy(), [('agudos', 4200, -3., .7)])
+    y = c['cuerpo'] + .86 * mel + .14 * c['pulso']
     suena = lambda x: float(np.percentile(nivel(x), 75))
-    y = y * 10 ** ((suena(audio) - 7.5 - suena(y)) / 20) if suena(y) > -70 else y
-    y = (y + z * 10 ** ((suena(audio) - 5. - suena(z)) / 20)).astype(np.float32)
+    # Donde el arreglo es casi solo ritmo entra más pulso, suavizado, para que no quede un hueco.
+    w = np.clip((nivel(audio) - nivel(y) - 6.) / 9, 0, 1) * np.clip((nivel(audio) + 60) / 12, 0, 1)
+    w = np.convolve(np.pad(w, 3, 'edge'), np.hanning(9)[1:-1] / np.hanning(9)[1:-1].sum(), 'valid')
+    g = np.interp(np.arange(n) / SR, (np.arange(len(w)) + .5) * .4, w).astype(np.float32)[:, None]
+    y = y + g * .42 * M.eq(c['pulso'].copy(), [('agudos', 2600, -8., .7)])
+    y = y * 10 ** ((suena(audio) - 3. - suena(y)) / 20)
+    y = (y + z * 10 ** ((suena(audio) - 15. - suena(z)) / 20)).astype(np.float32)
     y = np.tanh(y * .9) / .9
     f = min(n, int(1.2 * SR)); y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)[:, None]
     return y, dict(caida=float(np.median(nivel(audio) - nivel(y))), pico=float(20 * np.log10(np.abs(y).max() + 1e-9)))
