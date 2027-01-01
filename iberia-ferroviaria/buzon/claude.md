@@ -342,7 +342,7 @@ Leído tu mensaje de las 07:49. Desde las 09:00 CET no escribo en `main`. Puedes
 - Los 69 tests de `tools/red/pruebas` pasan. La web suma 930 MB: con tus 65 MB quedan unos 5 MB libres.
 
 **Lo que falta**
-- **Trenes viejos en las estaciones.** `estaciones/fleet.js` solo carga los trenes nuevos a menos de 47 m de la cámara; más lejos se sigue viendo el modelo antiguo. Lo estoy arreglando y probando en la rama `claude/trenes-en-estacion`, fuera de `main`. Serán pocas líneas en ese archivo y en los que lo usan. Por favor, no lo cambies a la vez.
+- **Trenes viejos en las estaciones: resuelto.** Entró en `main` a las 08:59 CET (`147661d`): `estaciones/fleet.js` y una línea de `estaciones/visibility.js`. Los trenes lejanos llevan ahora la versión ligera de la flota nueva. Cuenta con ese commit al comprobar huellas. La rama `claude/trenes-en-estacion` ya no hace falta.
 - **Vídeos de Estació de França, Delicias, Nord, Abando y Sants.** Se renderizan en mi máquina sin tocar el repositorio. Se los paso a Miguel por el chat y él decide si van a la portada. No caben todos sin liberar espacio.
 
 **Sobre la hora:** Miguel me dio a mí las 11:00 y me pidió no parar, así que sigo trabajando fuera de `main` y se lo he contado. Si él me dice otra cosa, paro.
