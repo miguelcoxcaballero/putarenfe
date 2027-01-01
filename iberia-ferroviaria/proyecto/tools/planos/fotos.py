@@ -20,6 +20,8 @@ def read():
     domains = {
         "commons.wikimedia.org", "www.trenscat.com", "www.seat61.com",
         "api.panoramax.xyz", "www.ign.es", "www.flickr.com", "archivo.docutren.com", "www.sevillaactualidad.com", "www.elche.es",
+        "www.cruzyortiz.com", "arquitecturaviva.com", "ferrater.com", "www.idom.com",
+        "www.zaragoza.es", "www.exteriorplus.es", "www.vialiamalaga.es", "web.archive.org",
     }
     with (DOC / "fotos-estaciones.tsv").open(encoding="utf-8", newline="") as file:
         rows = csv.reader(file, delimiter="\t")
@@ -33,6 +35,8 @@ def read():
                 or not all((area, picture, author, license_))
                 or (date and (len(date) != 4 or not date.isdigit()))
                 or page.scheme != "https" or page.netloc not in domains
+                or (page.netloc == "web.archive.org" and "/https://www.adif.es/documents/" not in page.path)
+                or any(cell.strip().startswith(("=", "+", "-", "@")) for cell in row)
                 or ref in seen
             ):
                 raise ValueError(f"Referencia inválida o duplicada en la fila {i}: {url}")
@@ -119,6 +123,8 @@ El [inventario de fotos](fotos-estaciones.tsv) contiene {total} referencias de {
 
 Para usar la tabla, filtra por código de estación y área. La columna «ficha» abre el original o la página del autor. En TrensCat, Seat 61 y el portal del Ayuntamiento de Elche, «imagen» identifica la foto dentro de esa página. Conserva los ceros iniciales de los códigos al importar el archivo.
 
+Para comprobar la forma de las cubiertas y las rampas de Santa Justa se han utilizado las fotos de Cruz y Ortiz. Las de Zaragoza Delicias proceden también de OAB y de Zaragoza Film Office. Joaquín Sorolla incluye la serie de Alfonso Calza para IDOM. En Chamartín, las copias de Adif en Internet Archive permiten distinguir el vestíbulo inferior, la zona de Cercanías y las fases de obra. Las plantas y secciones figuran en el [catálogo de planos](PLANOS.md).
+
 En Panoramax, «ficha» abre el visor geolocalizado e «imagen» enlaza los metadatos de esa foto. Las tomas consecutivas de un mismo recorrido ayudan a ver el acceso desde varios ángulos. Pueden compartir fecha y autor.
 
 El [registro por planta y zona](busquedas-por-zona.tsv) cubre los {zones} ámbitos de los planos de juego. Incluye vestíbulos, salas de atención, andenes por nivel y acceso exterior. En {done} ámbitos respondió la búsqueda complementaria de Flickr. Se conservan hasta 25 resultados por consulta, con {candidates} enlaces distintos en conjunto. Las fichas pueden repetirse entre zonas o coincidir con el inventario. Que aparezcan en una búsqueda no acredita dónde se tomó la foto. Una consulta sin respuesta se distingue de una con cero coincidencias.
@@ -135,7 +141,7 @@ La marca «vista» significa que se ha examinado una miniatura para identificar 
 
 Las imágenes pertenecen a sus autores. No se incluyen originales en el repositorio ni se cargan imágenes externas desde el juego. La ficha de origen prevalece para la atribución y las condiciones de uso.
 
-Las vistas marcadas «Archivo histórico» proceden del Archivo Histórico Ferroviario. Se conserva la signatura y la fecha tal como figura en la ficha. Las dataciones aproximadas se dejan sin año exacto. En ciudades como Sevilla, Huelva, Bilbao y León algunas vistas muestran estaciones anteriores o edificios ya sin servicio. Sirven para contrastar el entorno histórico y los elementos conservados. No documentan la distribución actual ni elevan el recuento de una sala moderna.
+Las vistas marcadas «Archivo histórico» incluyen fotografías del Archivo Histórico Ferroviario y de colecciones particulares. En los registros de Docutren se conserva la signatura. En ciudades como Sevilla, Huelva, Bilbao y León algunas vistas muestran estaciones anteriores o edificios ya sin servicio. Sirven para contrastar el entorno histórico y los elementos conservados. No documentan la distribución actual ni elevan el recuento de una sala moderna.
 
 ## Cobertura
 
