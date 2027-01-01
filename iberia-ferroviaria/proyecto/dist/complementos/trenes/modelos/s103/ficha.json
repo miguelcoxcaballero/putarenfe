@@ -565,8 +565,8 @@
     "giro": -19.0
    },
    "triangulos": {
-    "cerca": 76527,
-    "medio": 3741,
+    "cerca": 77981,
+    "medio": 3739,
     "lejano": 629
    }
   },
@@ -1041,9 +1041,9 @@
     }
    ],
    "triangulos": {
-    "cerca": 80330,
-    "medio": 2378,
-    "lejano": 335
+    "cerca": 81549,
+    "medio": 2376,
+    "lejano": 336
    }
   },
   {
@@ -1517,9 +1517,9 @@
     }
    ],
    "triangulos": {
-    "cerca": 82709,
-    "medio": 2602,
-    "lejano": 359
+    "cerca": 83918,
+    "medio": 2600,
+    "lejano": 360
    }
   },
   {
@@ -2022,8 +2022,8 @@
     "giro": -19.0
    },
    "triangulos": {
-    "cerca": 86951,
-    "medio": 3741,
+    "cerca": 88405,
+    "medio": 3739,
     "lejano": 629
    }
   },
@@ -2499,9 +2499,9 @@
     }
    ],
    "triangulos": {
-    "cerca": 69242,
-    "medio": 2378,
-    "lejano": 335
+    "cerca": 70461,
+    "medio": 2376,
+    "lejano": 336
    }
   },
   {
@@ -2976,9 +2976,9 @@
     }
    ],
    "triangulos": {
-    "cerca": 71005,
-    "medio": 2602,
-    "lejano": 359
+    "cerca": 72214,
+    "medio": 2600,
+    "lejano": 360
    }
   },
   {
@@ -3453,9 +3453,9 @@
     }
    ],
    "triangulos": {
-    "cerca": 37678,
-    "medio": 2350,
-    "lejano": 335
+    "cerca": 39017,
+    "medio": 2348,
+    "lejano": 336
    }
   }
  ],

@@ -510,12 +510,12 @@
      "ojo": [
       0.0,
       2.997,
-      5.4932
+      6.0082
      ],
      "mira": [
       0.0,
       2.471,
-      3.1322
+      3.6472
      ],
      "fov": 71
     },
@@ -568,15 +568,15 @@
    "pupitre": {
     "x": 0.0,
     "y": 2.506,
-    "z": 4.6692,
+    "z": 5.1842,
     "ancho": 0.6825,
     "alto": 0.195,
     "giro": -19.0
    },
    "plazas": 60,
    "triangulos": {
-    "cerca": 93044,
-    "medio": 3591,
+    "cerca": 95591,
+    "medio": 3548,
     "lejano": 408
    }
   },
@@ -1052,8 +1052,8 @@
    ],
    "plazas": 90,
    "triangulos": {
-    "cerca": 94018,
-    "medio": 2554,
+    "cerca": 96236,
+    "medio": 2517,
     "lejano": 172
    }
   },
@@ -1529,8 +1529,8 @@
    ],
    "plazas": 90,
    "triangulos": {
-    "cerca": 90981,
-    "medio": 2298,
+    "cerca": 93183,
+    "medio": 2261,
     "lejano": 148
    }
   },
@@ -2007,8 +2007,8 @@
    ],
    "plazas": 0,
    "triangulos": {
-    "cerca": 36525,
-    "medio": 2270,
+    "cerca": 38823,
+    "medio": 2233,
     "lejano": 148
    }
   },
@@ -2485,8 +2485,8 @@
    ],
    "plazas": 60,
    "triangulos": {
-    "cerca": 72500,
-    "medio": 2298,
+    "cerca": 74702,
+    "medio": 2261,
     "lejano": 148
    }
   }
