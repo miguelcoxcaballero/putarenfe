@@ -4,6 +4,7 @@ import {build} from './relieve-capa.js';
 
 const source={};
 onmessage=({data})=>{
+  if(data.fine){Ground.get(data.fine,true).then(g=>{source.fine=g;postMessage({fine:data.fine})}).catch(()=>{});return}
   for(const [key,item] of Object.entries(data.changes)){
     if(item?.ground)Object.setPrototypeOf(item.ground,Ground.prototype);
     if(key==='local'&&item)Object.setPrototypeOf(item,Patch.prototype);

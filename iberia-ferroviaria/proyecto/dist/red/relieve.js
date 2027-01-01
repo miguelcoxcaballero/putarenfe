@@ -21,6 +21,22 @@ export const contains=(m,c,pad)=>marginNeeded(m,c)<=pad;
 const isLowPower=()=>navigator.deviceMemory<=4||navigator.hardwareConcurrency<=3;
 const imageUrl=(z,x,y)=>'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&FORMAT=image/jpeg';
 const tiles=new Map();
+// El IGN pinta el mar y lo que queda fuera de España de un color plano. Ahí se deja ver la carta.
+const MAR=[32,26,38];let lavadero;
+function sinMar(bitmap){
+  lavadero??=make(256,256).getContext('2d',{willReadFrequently:true});
+  const k=lavadero;k.clearRect(0,0,256,256);k.drawImage(bitmap,0,0,256,256);
+  const im=k.getImageData(0,0,256,256),d=im.data;let n=0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    if(r>248&&g>248&&b>248){d[i+3]=0;n++;continue}
+    if(g>r+1||g>b)continue;
+    const e=Math.max(Math.abs(r-MAR[0]),Math.abs(g-MAR[1]),Math.abs(b-MAR[2]));
+    if(e<15){d[i+3]=e<7?0:(e-7)*32;n++}
+  }
+  if(n<160)return null;
+  k.putImageData(im,0,0);return k.canvas;
+}
 async function getTile(z,x,y,signal){
   const key=z+'/'+x+'/'+y;
   if(tiles.has(key)){
@@ -28,18 +44,22 @@ async function getTile(z,x,y,signal){
   }
   const r=await fetch(imageUrl(z,x,y),{signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!r.ok)throw Error('Mosaico no disponible.');
-  const bitmap=await createImageBitmap(await r.blob());
+  let bitmap=await createImageBitmap(await r.blob());
+  if(z<14){
+    const limpio=sinMar(bitmap);
+    if(limpio){const b=createImageBitmap(limpio);bitmap.close();bitmap=await b}
+  }
   if(signal.aborted){bitmap.close();throw signal.reason}
   tiles.set(key,bitmap);
-  if(tiles.size>(justa()?56:104))tiles.delete(tiles.keys().next().value);
+  if(tiles.size>(justa()?56:190))tiles.delete(tiles.keys().next().value);
   return bitmap;
 }
 export function requestsFor(box,cam,quality='normal'){
   // Escoger el nivel más alto que cubra la ventana completa con un
   // presupuesto acotado. Al encuadrar una garganta, la primera tesela
   // que se recibe es la del centro, la de mayor interés para el jugador.
-  const limit=quality==='high'?42:quality==='low'?20:30;
-  let z=clamp(Math.ceil(8+Math.log2(KM*cam.scale/242)),9,18);
+  const limit=quality==='low'?20:justa()?30:isLowPower()?40:quality==='high'?104:72;
+  let z=clamp(Math.ceil(8+Math.log2(KM*cam.scale*Math.min(globalThis.devicePixelRatio||1,1.5)/242)),9,18);
   let items=[];
   for(;z>=9;z--){
     items=[];
@@ -411,8 +431,14 @@ export class Terrain {
     if(from&&Number(from)<.98&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
       this.fade=node.animate?.([{opacity:Number(from)},{opacity:1}],{duration:148,easing:'ease-out'});
   }
+  // Sin el IGN, el trabajador abre la malla fina que ya viene con el juego.
+  afina(){
+    if(justa()||navigator.connection?.saveData&&this.opts.online||this.fina===this.cam.region)return;
+    this.fina=this.cam.region;this.cartographer.fine(this.fina,()=>{if(!this.disposed){this.version++;this.events.change?.('height')}});
+  }
   async detail(){
     const cam=this.cam;
+    if(this.prepared&&!this.disposed&&!this.opts.online&&cam.scale>=3.4)this.afina();
     if(!this.prepared||this.disposed||!this.opts.online||cam.scale<1.85)return;
     const view=cam.bounds();
     if(this.search&&inside(this.search.box,view)&&Math.abs(Math.log(this.search.scale/cam.scale))<.38)return;
@@ -426,16 +452,20 @@ export class Terrain {
     const coverage=region==='canarias'||(center[0]>-9.5&&center[0]<4.55&&center[1]<44.1&&center[1]>35.0);
     if(coverage&&scale>=3.4){
       const req=requestFor(bbox,2,this.opts.quality==='high'&&!isLowPower()?1024:736);
+      const tarda=setTimeout(()=>this.afina(),5200);signal.addEventListener('abort',()=>clearTimeout(tarda),{once:true});
       fetchPatch(req,signal).then(grid=>{
+        clearTimeout(tarda);
         if(this.disposed||signal.aborted||region!==cam.region)return;
         this.local=grid;this.events.change?.('height');
-      }).catch(e=>{if(!cancelled(e)&&this.opts.diagnostics)console.warn(e)});
+      }).catch(e=>{if(!cancelled(e))this.afina();if(!cancelled(e)&&this.opts.diagnostics)console.warn(e)});
     }
     const list=requestsFor(box,cam,this.opts.quality);
     if(!list.length)return;
     const sx=256/list[0].width;
     const img=make(Math.min(3200,Math.ceil(box.width*sx)),Math.min(3200,Math.ceil(box.height*sx)));
     const ctx=img.getContext('2d',{willReadFrequently:true});
+    // De cerca entra la foto de vuelo, más oscura y azulada que la de satélite: se iguala.
+    if(list[0].z>=14&&'filter' in ctx)ctx.filter='brightness(1.2) saturate(1.16) sepia(.1)';
     let active=0,ok=0,published=0;
     const publish=last=>{
       if(!ok||ok===published||signal.aborted||this.disposed||region!==cam.region)return;
@@ -447,6 +477,26 @@ export class Terrain {
       published=ok;
       this.events.change?.('photo');
     };
+    // Primero una pasada gruesa, con pocas teselas, para no mirar un borrón mientras llega la fina.
+    const z0=list[0].z-2;
+    if(list.length>12&&z0>=9&&!(this.ortho?.region===region&&inside(this.ortho.box,view)&&this.ortho.z>=z0-1)){
+      const step=list[0].width*4,vistas=new Map();
+      for(const r of list){const x=r.x>>2,y=r.y>>2;vistas.set(x+'/'+y,{x,y,w:r.w-(r.x&3)*r.width,n:r.n-(r.y&3)*r.height})}
+      await Promise.all([...vistas.values()].map(async r=>{
+        try{
+          const t=await getTile(z0,r.x,r.y,signal);if(signal.aborted)return;
+          ctx.drawImage(t,(r.w-box.w)*img.width/box.width,(r.n-box.n)*img.height/box.height,step*img.width/box.width,step*img.height/box.height);ok++;
+        }catch{}
+      }));
+      if(signal.aborted)return;
+      if(ok){
+        // Se entrega una copia pequeña: la grande se sigue rellenando.
+        const k=Math.min(1,.27),previa=make(Math.ceil(img.width*k),Math.ceil(img.height*k));
+        previa.getContext('2d').drawImage(img,0,0,previa.width,previa.height);
+        this.ortho={region,box,img:previa,scale,z:z0,count:0,total:list.length};this.events.change?.('photo');
+      }
+      ok=0;
+    }
     const worker=async()=>{
       while(!signal.aborted&&active<list.length){
         const r=list[active++];
@@ -461,7 +511,7 @@ export class Terrain {
         }catch(e){if(signal.aborted)return}
       }
     };
-    await Promise.all([worker(),worker(),worker(),worker()]);
+    await Promise.all(Array.from({length:list.length>30?9:5},worker));
     if(signal.aborted||this.disposed||!ok||region!==cam.region)return;
     publish(true);
     if(ok<list.length)this.search=null;

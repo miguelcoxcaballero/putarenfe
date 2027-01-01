@@ -18,7 +18,10 @@ export class Titulares {
     if(!nuevas.length)return;
     if(!this.activo())return;
     // Si el calendario corre mucho se guardan las de más peso; el resto espera en el periódico.
-    this.cola=[...this.cola,...nuevas].sort((a,b)=>b.weight-a.weight).slice(0,SEGUIDAS).sort((a,b)=>cuenta(a)-cuenta(b));
+    // Al saltar varios meses, de cada asunto sale solo lo último, y sin trenes no hay cuentas que dar.
+    const asunto=a=>a.topic||a.section,ultima=new Map();
+    for(const a of [...this.cola,...nuevas])if(asunto(a)!=='Resultados'||s.services?.length)ultima.set(asunto(a)==='Resultados'?'Resultados':a.id,a);
+    this.cola=[...ultima.values()].sort((a,b)=>b.weight-a.weight).slice(0,SEGUIDAS).sort((a,b)=>cuenta(a)-cuenta(b));
     this.pasa();
   }
   activo(){return this.g.pref.titulares!==false}

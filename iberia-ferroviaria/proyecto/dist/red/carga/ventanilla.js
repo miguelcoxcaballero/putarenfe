@@ -1,7 +1,7 @@
 // Junto a la ventanilla. El vagón está renderizado y el paisaje pasa por capas, cada una a la
 // velocidad que le toca por su distancia. A media carga hay un túnel y al final, la luz.
 import {cl,sm,mx,az,nz,cubre,imagen,json,lienzo,rgb} from './util.js';
-export const SITIOS=['norte'];
+export const SITIOS=['norte','dehesa'];
 const ORDEN='edcba',PXM={e:1700/7000,d:1700/1300,c:1700/300,b:1700/92,a:1700/36};
 const LUZ={norte:[[226,236,255],.10],dehesa:[[255,190,120],.34],pinar:[[255,238,212],.16]};
 // En el norte, prados y nieve; en el resto se turnan la dehesa y el pinar.
@@ -32,7 +32,10 @@ export async function crea({base,vuelta,pequeño,faja,lat}){
           const f=ficha[n],I=cap[i],w=f.w*e,h=f.h*e,y=hor+(f.y-430)*e-vy*W*(.3+i*.2),o=(x*PXM[n]*e)%w,bal=n==='a'?nz(t*1.3,5)*3*e:0;
           for(let q=wx-o;q<wx+vw;q+=w)if(q+w>wx)c.drawImage(I,q,y+bal,w+.7,h);
           // aire entre planos
-          if(i<3){c.fillStyle=s==='dehesa'?`rgba(244,180,122,${.10-.03*i})`:`rgba(190,208,232,${.09-.03*i})`;c.fillRect(wx,hor-vh*.35,vw,vh*.5)}
+          if(i<3){
+            const col=s==='dehesa'?'244,180,122':'190,208,232',al=(s==='dehesa'?.10:.09)-.03*i,g=c.createLinearGradient(0,hor-vh*.42,0,hor+vh*.16);
+            g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.6,`rgba(${col},${al})`);g.addColorStop(.85,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(wx,hor-vh*.42,vw,vh*.58);
+          }
         });
         // postes de la catenaria, apenas un parpadeo
         const po=((x/58)%1),px=wx+vw*(1.5-po*58*vel*.0010*8);if(px>wx-vw*.3&&px<wx+vw*1.3){const g=c.createLinearGradient(px-vw*.13,0,px+vw*.13,0);g.addColorStop(0,'rgba(60,58,62,0)');g.addColorStop(.5,'rgba(60,58,62,.30)');g.addColorStop(1,'rgba(60,58,62,0)');c.fillStyle=g;c.fillRect(px-vw*.13,wy,vw*.26,vh)}

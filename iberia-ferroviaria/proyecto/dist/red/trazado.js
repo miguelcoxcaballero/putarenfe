@@ -70,6 +70,8 @@ function received(g,data){
   if(data.route)w.candidate=data.route;
   if(stage==='tiles'||stage==='profile')w.progress=data.done+' / '+data.total;
   w.stage=stage;if(stage==='done')keep(g);
+  // Con las alternativas calculadas, la cámara se inclina para ver puentes y túneles sobre el monte.
+  if(stage==='done'&&w.routes?.length&&!w.visto&&g.page?.kind==='build'){w.visto=true;focus(g)}
   if(g.page?.kind!=='build')return;
   if(stage==='tiles'||stage==='profile'||stage==='loading'){
     const el=$('#build-status');if(el)el.innerHTML=statusLine(g,w);
@@ -80,7 +82,7 @@ function focus(g){
   g.atlas.marker=null;
   const pts=w.routes?.length?w.routes.flatMap(o=>o.pts):r?r.pts:w.nodes.map(coordinates);
   if(!pts.length)return g.atlas.home();
-  g.atlas.fit(pts,{maxScale:106,padding:g.mobile?27:74,pitch:.6});
+  g.atlas.fit(pts,{maxScale:106,padding:g.mobile?27:74,pitch:w.routes?.length?.95:.6});
 }
 function focusData(g,w){
   const chosen=routeOf(w);

@@ -13,7 +13,7 @@ export class Cartographer{
     if(typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'&&typeof createImageBitmap==='function'){
       try{
         const worker=this.worker=new Worker(new URL('./relieve-worker.js',import.meta.url),{type:'module'});
-        worker.onmessage=({data})=>this.complete(data);
+        worker.onmessage=({data})=>data.fine?this.alAfinar?.():this.complete(data);
         worker.onerror=e=>{e.preventDefault();this.fallback()};
       }catch{}
     }
@@ -37,6 +37,7 @@ export class Cartographer{
       },0);
     }
   }
+  fine(region,ready){if(this.worker){this.alAfinar=ready;this.worker.postMessage({fine:region})}}
   async submit(job){
     const changes={},transfer=[];
     for(const key of ['sheet','outer','local','ortho']){

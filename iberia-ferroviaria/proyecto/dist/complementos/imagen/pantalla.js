@@ -1,7 +1,6 @@
 // Pases de pantalla: oclusión de contacto, reflejos, haces de sol, acumulación
 // temporal, resplandor de las luces, exposición y revelado final.
 import {T,TSL,Pase,lienzoMedio} from './nucleo.js';
-import {Siluetas} from './siluetas.js';
 
 export class Pantalla{
   constructor(renderer,{sombra,cielo,claridad}){
@@ -211,7 +210,6 @@ export class Pantalla{
 
     // ---- Exposición: media logarítmica de 96 puntos con más peso en el centro.
     const Tl=this.texLista=texture(this.hist[0].texture);
-    const gente=this.siluetas=new Siluetas(renderer,{u,lista:Tl,sup,prof,vista});
     const expone=prev=>Fn(()=>{
       const s=float(0).toVar(),k=float(0).toVar();
       for(let i=0;i<12;i++)for(let j=0;j<8;j++){
@@ -290,12 +288,12 @@ export class Pantalla{
     const revela=Fn(()=>{
       const q=uv().toConst(),px=u.tam.reciprocal().toConst(),ex=this.exposicion.sample(vec2(.5)).level(0).r.toConst();
       const c=estela(q).toVar();
-      gente.mezcla(q,c);const blanda=TSL.max(u.estela,gente.zona(q)).toConst();
+      const blanda=u.estela;
       // Nitidez adaptada al contraste local, para compensar la acumulación.
       const n=[[0,-1],[-1,0],[1,0],[0,1]].map(([x,y])=>Tl.sample(q.add(px.mul(vec2(x,y)))).level(0).rgb.toConst());
       const ap=v=>v.mul(ex).div(v.mul(ex).add(1));
       const mn=TSL.min(TSL.min(n[0],n[1]),TSL.min(TSL.min(n[2],n[3]),c)).toConst(),mxx=TSL.max(TSL.max(n[0],n[1]),TSL.max(TSL.max(n[2],n[3]),c)).toConst();
-      const w=TSL.sqrt(TSL.min(ap(mn),ap(mxx).oneMinus()).div(ap(mxx).max(.001)).clamp(0,1)).mul(u.nitidez).mul(u.estela.mul(-.8).add(1)).mul(gente.zona(q).oneMinus()).mul(-.25).toConst();
+      const w=TSL.sqrt(TSL.min(ap(mn),ap(mxx).oneMinus()).div(ap(mxx).max(.001)).clamp(0,1)).mul(u.nitidez).mul(u.estela.mul(-.8).add(1)).mul(-.25).toConst();
       c.assign(n[0].add(n[1]).add(n[2]).add(n[3]).mul(w).add(c).div(w.mul(4).add(1)).clamp(TSL.mix(mn.mul(.8),vec3(0),blanda),TSL.mix(mxx.mul(1.2),vec3(400),blanda)));
       c.mulAssign(u.blanco.mul(ex));
       c.addAssign(B.sample(q).level(0).rgb.mul(u.resplandor));
@@ -371,7 +369,7 @@ export class Pantalla{
     if(this.w===w&&this.h===h)return false;
     this.w=w;this.h=h;
     const hw=Math.ceil(w/2),hh=Math.ceil(h/2),qw=Math.ceil(w/4),qh=Math.ceil(h/4);
-    this.escena.setSize(w,h);this.siluetas.resize(w,h);
+    this.escena.setSize(w,h);
     for(const r of [...this.oc,...this.re])r.setSize(hw,hh);
     for(const r of this.haz)r.setSize(qw,qh);
     for(const r of this.hist)r.setSize(w,h);
@@ -384,7 +382,7 @@ export class Pantalla{
   corta(){this.cuadros=0;this.sinAO=true}
   // Los mismos pases, compilados de uno en uno antes de que hagan falta.
   async prepara(n,respira,vale=()=>true){
-    const p=this.pases,l=[[p.t0,this.hist[0]],[p.t1,this.hist[1]],[p.e0,this.expo[0]],[p.e1,this.expo[1]],[p.fin,null],...this.siluetas.pases];
+    const p=this.pases,l=[[p.t0,this.hist[0]],[p.t1,this.hist[1]],[p.e0,this.expo[0]],[p.e1,this.expo[1]],[p.fin,null]];
     if(n>=1)l.push([p.sep,this.brillo[0]],...this.bajadas.map((b,k)=>[b,this.brillo[k+1]]),...this.subidas.map((b,k)=>[b,this.sube[k]]));
     if(n>=2)l.push([p[n>2?'ao3':'ao2'],this.oc[0]],[p.aoL,this.oc[1]],[p[n>2?'re3':'re2'],this.re[0]],[p.reL,this.re[1]]);
     const hechos=this.listos||=new Set();
@@ -411,7 +409,6 @@ export class Pantalla{
     this.texLista.value=this.hist[i].texture;
     p[i?'e1':'e0'].dibuja(this.expo[i]);
     this.exposicion.value=this.expo[i].texture;
-    this.siluetas.dibuja();
     if(n>=1){
       p.sep.dibuja(this.brillo[0]);
       this.bajadas.forEach((b,k)=>b.dibuja(this.brillo[k+1]));
@@ -421,7 +418,6 @@ export class Pantalla{
   }
   revelar(destino=null){this.pases.fin.dibuja(destino)}
   dispose(){
-    this.siluetas.dispose();
     for(const r of [this.escena,...this.oc,...this.re,...this.haz,...this.hist,...this.brillo,...this.sube,...this.expo])r.dispose();
     for(const p of [...Object.values(this.pases),...this.bajadas,...this.subidas,this.negro,this.unos])p.dispose();
   }

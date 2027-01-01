@@ -6,7 +6,7 @@
 import * as T from '../../estaciones/vendor/three.js';
 import {respira} from '../turno.js';
 import {medir,hornear,GESTO} from './animacion.js';
-import {cargarModelos,detector,terminal,gorra,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
+import {CAPAS,cargarModelos,detector,terminal,gorra,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
 import {Vestuario} from './reparto.js';
 import {Conducta,afluencia} from './conducta.js';
 import {Crowd as Sencilla} from '../../estaciones/people.js';
@@ -56,13 +56,16 @@ export class Crowd{
     mats.cuerpo.addEventListener('dispose',()=>{for(const x of this.texturas)x?.dispose();this.cerrada=true});
     const lote=(n,q,s)=>{const l=new Lote(n,q,mats.cuerpo,s&&this.sombras);this.group.add(l.malla);return l};
     this.cuerpos=m.cuerpos.map(c=>c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2)));
+    // El contorno suave, solo para quien se ve con cierto tamaño.
+    this.contornos=look.software?null:m.cuerpos.map(c=>c.niveles.slice(0,2).map((q,i)=>{
+      const l=new Lote('Viajeros · '+c.nombre+' contorno '+i,q,mats.cuerpo.userData.borde,false,CAPAS);l.malla.renderOrder=-1;this.group.add(l.malla);return l}));
     this.atrezo=Object.fromEntries(m.atrezo.map(c=>[c.nombre,c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2))]));
     this.atrezo.detector=[lote('Detector manual',detector(),true)];
     this.atrezo.terminal=[lote('Lector de billetes',terminal(),false)];
     this.gorras=new Map(m.cuerpos.flatMap((c,i)=>/^(azafata|ejecutivo)$/.test(c.nombre)?[[i,lote('Gorra · '+c.nombre,gorra(c),this.sombras)]]:[]));
     this.contacto=new Lote('Viajeros · contacto',mallaSombra(),mats.sombra,false);
     this.contacto.malla.receiveShadow=false;this.contacto.malla.renderOrder=2;this.group.add(this.contacto.malla);
-    this.lotes=[...this.cuerpos.flat(),...Object.values(this.atrezo).flat(),...this.gorras.values(),this.contacto];
+    this.lotes=[...this.cuerpos.flat(),...(this.contornos||[]).flat(),...Object.values(this.atrezo).flat(),...this.gorras.values(),this.contacto];
     this.replan();
   }
   posiciones(){return this.reserva?.posiciones()||this.actual}
@@ -109,6 +112,7 @@ export class Crowd{
       if(!n)cerca++;
       vistos++;
       cuerpos[p.i][n].poner(E,p,p.acento,p.marcas);
+      if(n<2&&h>.07)this.contornos?.[p.i][n].poner(E,p,p.acento,p.marcas);
       if(p.maleta&&E.equipaje)atrezo[p.maleta][n].poner(E,p,p.tMaleta,0);
       if(p.mochila)atrezo.mochila[n].poner(E,p,p.tBolsa,0);
       if(p.bolso)atrezo.bolso[n].poner(E,p,p.tBolsa,0);
