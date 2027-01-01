@@ -1223,7 +1223,7 @@
     "width": 1536,
     "height": 1024,
     "sourceSha256": "7fc0bfe771ddc955419b0f420c94543f39d8bddc329125785d5d60bdf2a5be04",
-    "livery2027": "regional",
+    "livery2027": "intercity",
     "url2027": "fototeca/2027/rescate/tren-dorfler.webp"
   },
   {
@@ -1377,7 +1377,7 @@
     "width": 1536,
     "height": 1024,
     "sourceSha256": "f58c0c7ff460f6fc0885aeeca7ffe1455dd82b2cdc79564f96a862b485edcde3",
-    "livery2027": "cercanias",
+    "livery2027": "regional",
     "url2027": "fototeca/2027/train-photos/3600.webp"
   },
   {
@@ -1399,7 +1399,7 @@
     "width": 1536,
     "height": 1024,
     "sourceSha256": "269940a45c2c4e5e373bee52aa66138c603dd1ac065c01ffd76b9959e7cebee4",
-    "livery2027": "cercanias",
+    "livery2027": "regional",
     "url2027": "fototeca/2027/train-photos/440.webp"
   },
   {
@@ -1849,7 +1849,7 @@
     "id": "train-photos/253",
     "original": null,
     "url": "fototeca/train-photos/253.webp",
-    "name": "ten fe · Serie 253",
+    "name": "ten fe · S-253 TRAXX",
     "width": 1536,
     "height": 1024,
     "sourceSha256": null,
@@ -1860,11 +1860,44 @@
     "id": "train-photos/333",
     "original": null,
     "url": "fototeca/train-photos/333.webp",
-    "name": "ten fe · Serie 333.3",
+    "name": "ten fe · S-333.3 Prima",
     "width": 1536,
     "height": 1024,
     "sourceSha256": null,
     "livery2027": "mercancias",
     "url2027": "fototeca/2027/train-photos/333.webp"
+  },
+  {
+    "id": "train-photos/etr1000",
+    "original": null,
+    "url": "fototeca/train-photos/etr1000.webp",
+    "name": "ten fe · ETR 1000 Caracol Rossa",
+    "width": 1536,
+    "height": 1024,
+    "sourceSha256": null,
+    "livery2027": "ave",
+    "url2027": "fototeca/2027/train-photos/etr1000.webp"
+  },
+  {
+    "id": "train-photos/euroduplex",
+    "original": null,
+    "url": "fototeca/train-photos/euroduplex.webp",
+    "name": "ten fe · Euroduplex de dos pisos",
+    "width": 1536,
+    "height": 1024,
+    "sourceSha256": null,
+    "livery2027": "ave",
+    "url2027": "fototeca/2027/train-photos/euroduplex.webp"
+  },
+  {
+    "id": "train-photos/106v",
+    "original": null,
+    "url": "fototeca/train-photos/106v.webp",
+    "name": "ten fe · S-106 Avril variable",
+    "width": 1536,
+    "height": 1024,
+    "sourceSha256": null,
+    "livery2027": "ave",
+    "url2027": "fototeca/2027/train-photos/106v.webp"
   }
 ]

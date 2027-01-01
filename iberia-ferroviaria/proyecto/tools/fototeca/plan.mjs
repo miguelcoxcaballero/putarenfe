@@ -7,6 +7,7 @@ import {PORTRAITS} from '../../dist/assets/portraits.js';
 import {TRAIN_PHOTOS} from '../../dist/assets/train-photos.js';
 import {CHARACTERS} from '../../dist/story.js';
 import {livery2027} from './libreas.mjs';
+import {MODELS} from '../../dist/red/material.js';
 import assert from 'node:assert/strict';
 
 const base=fileURLToPath(new URL('../../dist/',import.meta.url));
@@ -41,14 +42,15 @@ for(const family of ['rescate','train-photos','interiores','logos','vias']){
     await entry(family+'/'+key,original,content,family==='rescate'?desc[key]:family==='train-photos'?TRAIN_PHOTOS[key].label:key);
   }
 }
-// Locomotoras propias del simulador. No sustituyen a otra imagen.
-for(const serie of ['253','333']){
+// Las incorporaciones de la flota actual no tienen un original en la edición clásica.
+for(const serie of ['253','333','etr1000','euroduplex','106v']){
   const nueva='train-photos/'+serie;
-  plan.push({id:nueva,original:null,url:'fototeca/'+nueva+'.webp',name:'ten fe · Serie '+(serie==='333'?'333.3':serie),
+  const m=MODELS.find(q=>q.photo===serie||serie==='106v'&&q.id==='s106v');
+  plan.push({id:nueva,original:null,url:'fototeca/'+nueva+'.webp',name:'ten fe · '+m.name,
     width:1536,height:1024,sourceSha256:null,livery2027:livery2027.get(nueva),
     url2027:'fototeca/2027/'+nueva+'.webp'});
 }
-assert.equal(plan.length,194);
+assert.equal(plan.length,197);
 assert.equal(plan.length,new Set(plan.map(r=>r.id)).size);
 assert.equal(livery2027.size,plan.filter(r=>r.url2027).length);
 const out=new URL('plan.json',import.meta.url);
