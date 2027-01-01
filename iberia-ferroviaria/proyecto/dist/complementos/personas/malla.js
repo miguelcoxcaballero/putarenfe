@@ -72,7 +72,7 @@ export class Lote{
     if(this.n===this.cap)this.crecer(this.cap*2);
     const o=this.n++*16,A=this.d.array;
     A[o]=E.x;A[o+1]=E.y;A[o+2]=E.z;A[o+3]=E.yaw;
-    A[o+4]=E.f0+E.f1*2048;A[o+5]=E.m;A[o+6]=p.escala;A[o+7]=p.columna;
+    A[o+4]=E.f0+E.f1*2048+(E.anda?4194304:0);A[o+5]=E.m;A[o+6]=p.escala;A[o+7]=p.columna;
     A[o+8]=p.piel;A[o+9]=p.pelo;A[o+10]=p.abrigo;A[o+11]=p.camisa;
     A[o+12]=p.pantalon;A[o+13]=p.zapato;A[o+14]=acento;A[o+15]=marcas*2+E.v;
   }
@@ -124,7 +124,7 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
   const rota=(q,v)=>v.add(cross(q.xyz,cross(q.xyz,v).add(v.mul(q.w))).mul(2));
   // Esqueleto: tres huesos por vértice, dos fotogramas mezclados.
   const mover=sombra=>Fn(()=>{
-    const f0=mod(i1.x,2048).add(.5).toInt().toVar(),f1=floor(i1.x.div(2048)).add(.5).toInt().toVar(),m=i1.y,col=i1.w.add(.5).toInt().toVar();
+    const f0=mod(i1.x,2048).add(.5).toInt().toVar(),f1=floor(mod(i1.x,4194304).div(2048)).add(.5).toInt().toVar(),m=i1.y,col=i1.w.add(.5).toInt().toVar();
     const p=attribute('position','vec3'),n=attribute('normal','vec3'),P=vec3(0).toVar();
     let N=null;            // sin variable propia: el compilador de nodos descartaría sus sumas por «no leídas»
     for(const [h,w] of (sombra?[[hu.x,pe.x]]:[[hu.x,pe.x],[hu.y,pe.y],[hu.z,pe.z]])){
@@ -163,6 +163,8 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
   m.positionNode=mover(false);
   m.colorNode=vec4(vT.mul(texture(color,uv()).rgb).div(BLANCO),1);
   m.roughnessNode=vR;
+  // Marca para el difuminado de la imagen: 3 quieto, 3,5 andando.
+  m.userData.andando=varying(select(i1.x.greaterThan(4194303),float(3.5),float(3)),'vAnda');
   if(detalle&&relieve){const r=texture(relieve,uv()).xy.mul(2).sub(1);m.normalNode=normalMap(vec3(r,float(1).sub(dot(r,r)).max(.04).sqrt()).mul(.5).add(.5),vec2(.95,.95))}
   // Aparición y desaparición por tramado.
   const trama=fract(fract(dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715))).mul(52.9829189));

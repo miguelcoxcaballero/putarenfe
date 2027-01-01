@@ -318,12 +318,41 @@ function pie(c,s,f,o){
   const a=u<.12?mezcla(A0[2],A0[2]*1.12,u/.12):mezcla(A0[2]*1.12,-talon,suave(.12,.88,u));
   return {p:[x,y,z],a,dedo:max(0,A0[2])*.86*(1-suave(0,.25,u))};
 }
+// Paso de una persona de verdad. Ángulos de muslo y rodilla medidos en marcha normal,
+// cada 5 % del ciclo desde que apoya el talón: mandan mientras el pie va por el aire.
+const MUSLO=[27,26,23,18,12,6,0,-6,-11,-14,-14,-10,-2,8,17,24,28,30,30,28].map(x=>x*PI/180);
+const RODILLA=[5,11,17,18,15,11,7,5,6,10,18,30,43,55,62,60,49,33,16,6].map(x=>x*PI/180);
+const curva=(v,f)=>{                                   // Catmull-Rom periódica
+  const n=v.length,x=(f%1+1)%1*n,i=Math.floor(x),u=x-i,a=v[(i+n-1)%n],b=v[i%n],c=v[(i+1)%n],d=v[(i+2)%n];
+  return b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)));
+};
+function pieReal(c,s,f,o){
+  const {S,ap,z0}=o,A=c.pie0,x=s*o.via,w=o.brio,fin=.95*w+.05;
+  const gira=(a,atras)=>{const pz=(atras?c.talon[2]:c.bolaS[2])-A[2],r=rot(rx(a),[0,A[1],-pz]);return [pz+r[2],r[1]]};
+  const suelo=u=>{
+    const a=u<.12?-.33*w*(1-suave(0,.12,u)):u>.34?fin*Math.pow((u-.34)/(ap-.34),2.7):0,[dz,y]=gira(a,a<0);
+    return [z0-S*u+dz,y,a];
+  };
+  if(f<ap){const [z,y,a]=suelo(f);return {p:[x,y,z],a,dedo:max(0,a)*.84}}
+  // En el aire: tobillo según muslo y rodilla, llevado a casar con los dos apoyos.
+  const aire=g=>{const m=curva(MUSLO,g)*w,r=curva(RODILLA,g)*mezcla(1,w,.6);
+    return [c.femur*sin(m)+c.tibia*sin(m-r),-c.femur*cos(m)-c.tibia*cos(m-r)]};
+  const u=(f-ap)/(1-ap),e=.004,A0=suelo(ap-1e-6),A1=suelo(ap-e),B0=suelo(0),B1=suelo(e),a0=aire(ap),a1=aire(ap-e),b0=aire(1),b1=aire(1+e),q=[0,0];
+  for(let i=0;i<2;i++){
+    // La corrección sale y llega con la velocidad del pie apoyado: ni tirón ni patinazo.
+    const p0=A0[i]-a0[i],p1=B0[i]-b0[i],T=(1-ap)/e,m0=(p0-(A1[i]-a1[i]))*T*.5,m1=((B1[i]-b1[i])-p1)*T*.5,t2=u*u,t3=t2*u;
+    q[i]=aire(f)[i]+(2*t3-3*t2+1)*p0+(t3-2*t2+u)*m0+(3*t2-2*t3)*p1+(t3-t2)*m1;
+  }
+  const g=A0[2],a=u<.14?mezcla(g,g*1.14,sin(u/.14*PI/2)):u<.60?mezcla(g*1.14,-.02,suave(.14,.60,u)):mezcla(-.02,-.33*w,suave(.60,.95,u));
+  return {p:[x,max(q[1]+.036*w*sin(PI*fijar(u/.6,0,1))**2,A[1]+.012+.03*w*sin(PI*fijar((u-.5)/.5,0,1))),q[0]],a,dedo:max(0,g)*.84*(1-suave(0,.22,u))};
+}
 function andando(c,t,o){
   const ciclo=TAU*t;
-  o={ap:.62,talon:.33,punta:.72,alza:.012*c.kp,via:.052*c.k+c.busto*.12,z0:0,lean:.045,baja:.020,bote:.017,balanceo:.40,codo:.28,mira:[0,.03],...o};
-  o.z0=c.pie0[2]+o.S*(o.ap*.5)-.02*c.kp+(o.adelanta||0);
+  const real=!o.talon;
+  o={ap:.61,via:.046*c.k+c.busto*.12,z0:0,lean:.010,baja:.017,bote:.018,balanceo:.30,codo:.20,mira:[0,.03],brio:1,...o};
+  o.z0=real?c.pie0[2]+o.S*.238:c.pie0[2]+o.S*(o.ap*.5)-.02*c.kp+(o.adelanta||0);
   const p=new Postura(c);
-  const L=pie(c,1,t%1,o),D=pie(c,-1,(t+.5)%1,o);
+  const P=real?pieReal:pie,L=P(c,1,t%1,o),D=P(c,-1,(t+.5)%1,o);
   // Pelvis: bote dos veces por ciclo, vaivén hacia la pierna de apoyo, giro y caída.
   const med=t-.30,ap=o.ap;
   p.raiz=[.017*c.k*cos(TAU*(t-.31)),(-o.baja+o.bote*cos(2*TAU*med))*c.kp,o.lean*.10];
@@ -346,14 +375,15 @@ function andando(c,t,o){
   // Brazos: contrarios a la pierna de su lado.
   for(const [l,s] of [['I',-1],['D',1]]){
     if(o.sin===l||o.sin==='ID')continue;
-    const v=s*cos(ciclo-.12)*o.balanceo;
-    p.colgar(l,v*(v>0?1:.72)+.03,.015+c.busto*.25,o.codo+max(0,v)*.55,.40,.12);
+    const v=s*cos(ciclo-.12)*o.balanceo,w=s*cos(ciclo-.55);      // el antebrazo llega un poco después
+    if(real)p.colgar(l,v-.02,.02+c.busto*.25,o.codo+.55*o.balanceo*(1+w),.40,.12);
+    else p.colgar(l,v*(v>0?1:.72)+.03,.015+c.busto*.25,o.codo+max(0,v)*.55,.40,.12);
   }
   p.L=L;p.D=D;return p;
 }
 const zancada=(c,S)=>S*c.kp;
-const andar=(c,t)=>andando(c,t,{S:zancada(c,1.46)});
-const pasear=(c,t)=>andando(c,t,{S:zancada(c,1.16),talon:.24,punta:.58,ap:.65,balanceo:.24,bote:.012,baja:.014,lean:.03,codo:.22,mira:[.12*sin(TAU*t),.02]});
+const andar=(c,t)=>andando(c,t,{S:zancada(c,1.30)});
+const pasear=(c,t)=>andando(c,t,{S:zancada(c,1.06),brio:.84,ap:.63,balanceo:.19,bote:.014,baja:.014,lean:.012,codo:.18,mira:[.12*sin(TAU*t),.02]});
 const correr=(c,t)=>{
   const o={S:zancada(c,2.35),ap:.35,talon:.10,punta:.80,alza:.20*c.kp,lean:.20,baja:.055,bote:-.034,balanceo:.85,codo:1.45,via:.035*c.k+c.busto*.1,torso:1.1,adelanta:-.02};
   return andando(c,t,o);
@@ -368,7 +398,7 @@ function atarMaleta(p,c,m,gx=0){
   p.objeto('maleta',m,giroMarcos([[1,0,0],[0,1,0],[0,0,1]],marco(y,uni([0,-d,h]))).map(x=>x));
 }
 function andarMaleta(c,t){
-  const p=andando(c,t,{S:zancada(c,1.38),sin:'D',balanceo:.36});
+  const p=andando(c,t,{S:zancada(c,1.25),sin:'D',balanceo:.27,brio:.97});
   const y=min(c.J[13][1]-.025,.90*c.k),b=p.raiz[1]+.02;
   const m=[-(c.ancho+.10*c.k),y+b*.6,-.20*c.k+.012*sin(TAU*2*t)];
   p.mano('D',m,uni([.12,-.80,-.55]),uni([.95,-.05,.30]),.92,[-.6,-.1,-1]);
@@ -389,7 +419,7 @@ function esperarMaleta(c,t){
   p.objeto('maleta',m,ZERO);PIES(p,c,{peso:w});return p;
 }
 function carrito(c,t){
-  const p=andando(c,t,{S:zancada(c,1.22),sin:'ID',lean:.10,torso:.45});
+  const p=andando(c,t,{S:zancada(c,1.14),sin:'ID',lean:.07,torso:.45,brio:.9});
   for(const [l,s] of [['I',1],['D',-1]])p.mano(l,[s*.19,1.02,.42+.02],uni([-s*.15,-.15,1]),uni([0,-1,-.1]),.85,[s,-.8,-.5]);
   p.objeto('base',[0,0,.42],ZERO);return p;
 }
@@ -460,8 +490,8 @@ export const GESTOS=[
   D('panel',panel,44,7.6),D('hablar',hablar,48,5.6),D('escuchar',escuchar,48,6.4),D('saludar',saludar,36,2.4),
   D('abrazo',abrazo,24,3.4),D('vigilar',vigilar,44,9.5),D('indicar',indicar,40,4.2),D('sentado',sentado,44,8.4),
   D('movilSentado',movilSentado,24,6.2),D('sentarse',sentarse,16,1.35,0,true),D('esperarMaleta',esperarMaleta,44,7.7),
-  D('escalera',escalera,40,7),D('andar',andar,32,0,1.46),D('pasear',pasear,32,0,1.16),D('andarMaleta',andarMaleta,32,0,1.38),
-  D('correr',correr,24,0,2.35),D('correrMaleta',correrMaleta,24,0,2.05),D('carrito',carrito,32,0,1.22),
+  D('escalera',escalera,40,7),D('andar',andar,32,0,1.30),D('pasear',pasear,32,0,1.06),D('andarMaleta',andarMaleta,32,0,1.25),
+  D('correr',correr,24,0,2.35),D('correrMaleta',correrMaleta,24,0,2.05),D('carrito',carrito,32,0,1.14),
   D('bastonAndar',bastonAndar,32,0,.86),D('bastonEsperar',bastonEsperar,40,8.2),D('rodar',rodar,32,0,1.05),D('rodarParado',rodarParado,40,8.6),
   D('escanear',escanear,48,4.4)
 ];

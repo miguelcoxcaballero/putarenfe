@@ -143,6 +143,9 @@ export async function loadBuilding(layout,look,settings,extra,signal){
       tick:(dt,seconds,camera,trenes,personas)=>pack.luz?
         call('tick',dt,{seconds,camera,trenes,personas}):call('tick',dt,seconds,camera),
       update:(rows,options)=>call('update',rows,options),
+      // La luz horneada entra antes de compilar nada: si llega con el primer cuadro, cambian todos
+      // los programas y hay que traducirlos otra vez con la página parada.
+      conecta(scene){try{pack.conecta?.(scene)}catch(error){extra.issue?.('estaciones3d.luz',error)}},
       dispose(){
         if(disposed)return;disposed=true;
         // A pack with its own lifetime may retain shared resources. Detach

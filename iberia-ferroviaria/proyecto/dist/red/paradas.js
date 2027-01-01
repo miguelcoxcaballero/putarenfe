@@ -342,9 +342,9 @@ export async function visit(g,id,mode='home',train=null){
   const mount=document.createElement('div'),controller=new AbortController();
   const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
   const arrival=!train&&mode!=='plan';
-  // El atlas ya dibuja el exterior y deja retroceder durante toda la
-  // aproximación. La franja solo corresponde a la apertura directa del plano.
-  const faja=!train&&!arrival?abreFaja({nombre:plan.name,id:code,lat:n?.lat,lon:n?.lon,iso:g.s.date,volumen:g.pref.sound?(g.pref.effects??.55):0}):null;
+  // Mientras llegan los materiales buenos, la franja de abajo lo cuenta. La estación
+  // sigue a la vista y el mapa sigue dejando retroceder durante la aproximación.
+  const faja=!train?abreFaja({nombre:plan.name,id:code,lat:n?.lat,lon:n?.lon,iso:g.s.date,volumen:g.pref.sound?(g.pref.effects??.55):0}):null;
   let entrada,show;
   const close=(back={})=>{
     if(view!==g.viewer)return;

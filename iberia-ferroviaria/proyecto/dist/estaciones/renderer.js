@@ -368,14 +368,16 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       }else row.rails.visible=row.services.visible=true;
     }
   }
-  let firstTry=0,pace=1,pulse=16,tuned=0,litAt=NaN,presented=false;
+  let firstTry=0,pace=1,pulse=16,tuned=0,litAt=NaN,presented=false,plazoEntrada=Infinity;
   function draw(now){
     raf=0;
     if(disposed||!active||!loaded||document.hidden||busy)return;
     // La maqueta del atlas ya es interactiva. Evita gastar cuadros en el
     // visor oculto hasta tener las superficies que dominan el encuadre.
     if(options.entrada&&!presented){
-      if(frameNumber&&revelado?.trabajando&&!revelado.estructura)return;
+      // Con un tope: si la gráfica tarda en traducir los materiales, la estación entra igual y se
+      // va vistiendo a la vista, con la franja de carga puesta. Nunca se queda la maqueta fija.
+      if(frameNumber&&revelado?.trabajando&&!revelado.estructura&&now<plazoEntrada)return;
       // El primer cuadro completo es lo más pesado: nunca en mitad de un gesto.
       if(!quieto()&&now-(firstTry||=now)<2600){raf=requestAnimationFrame(draw);return}
     }
@@ -450,7 +452,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
           select?.();renderer.render(scene,camera);
         }
       }else{select?.();renderer.render(scene,camera)}
-      const present=!presented&&(!options.entrada||!revelado||revelado.estructura);
+      const present=!presented&&(!options.entrada||!revelado||revelado.estructura||now>=plazoEntrada);
       if(present)presented=true;
       revelado?.avanza();
       ({drawCalls,triangles}=renderer.info.render);
@@ -630,6 +632,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(extra.crearImagen&&gpu.shadows&&!software&&(!slow||options.extensions?.imagen)){
       pipeline=extra.crearImagen({renderer,scene,camera,layout,model,gpu,studio,nivel:options.imageQuality});
     }
+    building?.conecta?.(scene);
     // Nada se compila dentro de un cuadro: primero la maqueta, después los acabados.
     revelado=new Revelado({renderer,scene,camera,pide:invalidate,compacto:compact,
       entorno:fn=>pipeline?pipeline.comoEscena(fn):fn()});
@@ -678,9 +681,12 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     // pases de imagen se compilan a trozos. El primer cuadro sale ya vestido.
     if(entrada&&!software){
       dimensions(false);updateVisible();rig.tick(.016,performance.now());
-      if(pipeline){scene.background=null;await pipeline.preparaPases(1);abort(signal)}
-      await maxWait(revelado.prepara(.05,signal),9000);abort(signal);
+      if(pipeline)scene.background=null;
+      await maxWait(Promise.all([pipeline?.preparaPases(),revelado.prepara(.05,signal)]),5000);abort(signal);
+    }else if(pipeline){
+      scene.background=null;await maxWait(pipeline.preparaPases(),4000);abort(signal);
     }
+    plazoEntrada=performance.now()+1500;
     loaded=true;invalidate();
     // La estación de al lado entra cuando esta ya está vestida.
     if(!studio&&PAREJAS[layout.id]){

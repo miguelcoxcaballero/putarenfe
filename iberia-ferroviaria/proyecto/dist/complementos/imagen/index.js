@@ -106,6 +106,7 @@ class Imagen{
     const nodo=Fn((e,b)=>{
       const m=(b||e).material;
       if(m.isSpriteNodeMaterial||m.transparent||m.name==='Cielo')return vec4(0);
+      if(m.userData?.andando)return vec4(TSL.normalView,m.userData.andando);
       if(m.toneMapped===false)return vec4(TSL.normalView,m.name==='light'||m.userData?.luz?2:0);
       const liso=m.isMeshStandardNodeMaterial||m.isMeshStandardMaterial?TSL.roughness.oneMinus():float(0);
       return vec4(TSL.normalView,liso.clamp(0,1));
@@ -288,6 +289,7 @@ class Imagen{
     U.vpAO.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     camera.clearViewOffset();
     this.estela();
+    this.pantalla.siluetas.activas.value=this.model?.crowd?.cuenta?.personas?1:0;
     this.pantalla.compone(n);this.conAO=n>=2;
     this.pantalla.revelar(null);
     r.setRenderTarget(null);

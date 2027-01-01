@@ -6,6 +6,9 @@ import {approach} from './replay.js';
 import {paint,vehicleFor} from './liveries.js';
 import {stockFor,containers} from './train.js';
 import {roomAt} from './rooms.js';
+import {Eje} from './eje.js';
+import {pluma} from './pluma.js';
+import {situarEnVia,antes,despues} from './playa.js';
 
 const dark='#173443',navy='#14303c',green='#117969',teal='#66d3bd',stone='#cecabb',
       sand='#f0eee4',yellow='#d6a253';
@@ -42,7 +45,25 @@ function text(g,x,y,label,size,col,weight=650,max=Infinity){
   if(Number.isFinite(max))g.fillText(String(label),x,y,max);
   else g.fillText(String(label),x,y);
 }
-function background(g,layout,level,scale,show){
+// La playa real: desvíos, escapes y apartaderos hasta donde se ven, con el color de su ancho.
+function playa(g,layout,level,s){
+  for(const v of layout.playa?.v||[]){
+    if(v.l!==level.id)continue;
+    const via={gauges:v.g,gauge:Math.max(...v.g)},n=v.p.length/2,pts=[];
+    for(let i=0;i<n;i++)pts.push([v.p[i*2]/10,v.p[i*2+1]/10]);
+    poly(g,pts,'#cac5b4',s>1.1?3.2:2.4);
+    const cerca=s>2.1;
+    for(const o of cerca?railOffsets(via):[0]){
+      const q=pts.map(([x,z],i)=>{
+        if(!o)return [x,z];
+        const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;
+        return [x+o*dz/L,z-o*dx/L];
+      });
+      poly(g,q,trackInk(via),cerca?Math.max(.14,1.5/s):Math.max(.5,1.7/s));
+    }
+  }
+}
+function background(g,layout,level,scale,show,p0=g){
   const {roads=[],parks=[],blocks=[],rails=[],water=[]}=layout.urban;
   g.save();g.lineCap='round';g.lineJoin='round';
   g.globalAlpha=show?.8:.32;
@@ -53,8 +74,8 @@ function background(g,layout,level,scale,show){
     poly(g,o.points||o,'#faf9f2',w);
   }
   for(const p of blocks)poly(g,p.points||p,'#d7d2c5');
-  for(const p of rails)poly(g,p.points||p,'#c3baae',.86);
-  g.globalAlpha=1;
+  if(!layout.playa)for(const p of rails)poly(g,p.points||p,'#c3baae',.86);
+  g.globalAlpha=1;g=p0;
   for(const l of layout.levels){
     if(l===level)continue;
     g.setLineDash([4/scale,3/scale]);
@@ -93,7 +114,7 @@ function infrastructure(g,l,s){
       for(let a=t.z0;a<t.z1;a+=step)rect(g,t.x,a,2.52,.221,0,'#a9a290');
     }
     for(const x of railOffsets(t))rect(g,t.x+x,z,Math.max(.14,1.5/s),d,0,trackInk(t));
-    if(!t.through)rect(g,t.x,t.z0,2.813,.603,.121,'#954936');
+    if(!t.through&&!t.entrada)rect(g,t.x,t.z0,2.813,.603,.121,'#954936');
   }
   for(const p of l.platforms)drawOn(g,p,(w,d)=>{
     rect(g,0,0,w,d,.213,'#fcfbf6','#8c938b',Math.max(.118,.851/s));
@@ -142,18 +163,21 @@ function service(g,f,s) {
 }
 function vehicle(g,item,s) {
   const {v,count,length}=item.stock,w=v.width;
-  let z=item.z;
+  let largo=item.z;const sitio={};
   const col=v.modern?v.enamel:v.band;
   for(let i=0;i<count;i++){
     const end=i===0||i===count-1&&!v.single;
     const d=end?v.head:v.car;
+    // Cada coche se apoya en su tramo de vía, también por los desvíos.
+    situarEnVia(item.track,largo+d*.5,sitio);
+    g.save();g.translate(sitio.x+(item.x-item.track.x),sitio.z);g.rotate(-sitio.giro);g.translate(-item.x,-d*.5);const z=0;
     rect(g,item.x,z+d*.5,w,d-.144,end?w*.422:.181,col,'#263843',Math.max(.079,.661/s));
     rect(g,item.x,z+d*.5,w*.552,d*.78,.129,v.modern?'#61707a':'#d0d0c7');
     if(s>2.8){
       for(let j=0;j<2;j++)rect(g,item.x,z+d*(j?.68:.32),w*.474,2.418,.062,'#566069');
       if(end)rect(g,item.x,z+(i?d-1.719:1.719),w*.719,1.128,.261,'#0e2939');
     }
-    z+=d+.32;
+    g.restore();largo+=d+.32;
   }
 }
 function elevation(g,stock){
@@ -215,13 +239,23 @@ function elevation(g,stock){
 export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   const g=canvas.getContext('2d',{alpha:false});
   const stop=new AbortController(),signal=stop.signal;
-  const studio=layout.tier==='studio';
+  const studio=layout.tier==='studio',eje=!studio&&layout.pliegue?new Eje(layout.pliegue):null,papel=pluma(g,eje),_q={};
   let level=layout.byId.get(layout.main.level)||layout.levels[0],active=false;
   let s=1,cx=0,cz=0,angle=0,width=0,height=0,ratio=1,raf=0,labels=[],fitted=0;
   let stock,staged=[],pointer=null,selected=null,shot=studio?'side':'exterior',framed=null;
   const pointers=new Map();
   const status=()=>({level,mode:'plan',shot,room:studio?'Alzado lateral':selected?.name||level.name,roof:false,walk:false});
+  const real=(x,z)=>eje?{x:eje.va(x,z,_q).x,z:_q.z}:{x,z};
+  // Caja que ocupa de verdad un trozo del plano.
+  function caja(r){
+    if(!eje)return r;
+    const a=rad(r.angle||0),c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),w=(r.w*c+r.d*s)/2,d=(r.w*s+r.d*c)/2,n=Math.max(1,Math.ceil(d/8));
+    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    for(let i=0;i<=n;i++)for(const k of [-1,1]){const p=real(r.x+k*w,r.z-d+2*d*i/n);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}
+    return {...r,x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,angle:0};
+  }
   function location(x,z){
+    if(eje){eje.va(x,z,_q);x=_q.x;z=_q.z}
     const u=(x-cx)*s,v=(z-cz)*s;
     return {x:width*.5+u*Math.cos(angle)-v*Math.sin(angle),y:height*.5+v*Math.cos(angle)+u*Math.sin(angle)};
   }
@@ -229,6 +263,8 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     x=(x-width*.5)/s;y=(y-height*.5)/s;
     return {x:cx+x*Math.cos(angle)+y*Math.sin(angle),z:cz+y*Math.cos(angle)-x*Math.sin(angle)};
   }
+  // Punto del plano recto bajo el ratón: ahí es donde están guardadas las piezas.
+  const plano=(x,y)=>{const p=world(x,y);return eje?{x:eje.vuelve(p.x,p.z,_q).x,z:_q.z}:p};
   function invalidate(){if(!raf&&active)raf=requestAnimationFrame(draw)}
   function resize(){
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
@@ -264,14 +300,15 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     if(studio){
       elevation(g,stock);
     }else{
-      background(g,layout,level,s,s>=1);
+      background(g,layout,level,s,s>=1,papel);
       const effective=Math.max(.21,s);
-      for(const h of level.halls)hall(g,h,effective);
-      publicRooms(g,level,effective,selected);
-      infrastructure(g,level,effective);
-      for(const f of level.features)service(g,f.anchor?{...f,...f.anchor}:f,effective);
-      for(const item of staged)if(item.level===level.id&&item.inScene)vehicle(g,item,effective);
-      if(selected?.w&&!selected.points)drawOn(g,selected,(w,d)=>rect(g,0,0,w+1.71,d+1.71,.51,null,'#ff6947',3/s));
+      playa(papel,layout,level,effective);
+      for(const h of level.halls)hall(papel,h,effective);
+      publicRooms(papel,level,effective,selected);
+      infrastructure(papel,level,effective);
+      for(const f of level.features)service(papel,f.anchor?{...f,...f.anchor}:f,effective);
+      for(const item of staged)if(item.level===level.id&&item.inScene)vehicle(papel,item,effective);
+      if(selected?.w&&!selected.points)drawOn(papel,selected,(w,d)=>rect(g,0,0,w+1.71,d+1.71,.51,null,'#ff6947',3/s));
     }
     g.restore();
     labels=[];
@@ -283,7 +320,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       const tracks=[...level.tracks].filter(t=>t.projected||servesPassengers(t)).sort((a,b)=>a.x-b.x);
       for(const t of tracks){
         const pad=Math.min(4,(t.z1-t.z0)*.26);
-        const near=clamp(cz*.586+t.z0*.414,cz-116/s,cz+116/s);
+        const centro=eje?eje.vuelve(cx,cz,_q).z:cz,near=clamp(centro*.586+t.z0*.414,centro-116/s,centro+116/s);
         const z=clamp(near,t.z0+pad,t.z1-pad);
         const body=(s>3.6?(t.projected?'Proyecto ':'Vía '):'')+t.n;
         const style={bg:t.projected?'#a56430':dark,fg:'#f7f6ec',edge:null,size:10.4};
@@ -323,7 +360,8 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     handlers.frame?.({pose:{x:cx,z:cz,range:height/s},heading:-deg(angle),status:status(),
       project:(x,y,z)=>{const p=location(x,z);return {x:p.x/width,y:p.y/height,distance:0}}});
   }
-  function fit(rect){
+  function fit(r){
+    const rect=caja(r);
     const landscape=width>height*.99;
     const sideways=landscape&&rect.d>rect.w*1.287;
     angle=sideways?-Math.PI*.5:0;
@@ -413,7 +451,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     if(studio)return;
     framed=null;
     const hit=labels.find(l=>Math.abs(p.x-l.x)<l.w*.5+2&&Math.abs(p.y-l.y)<l.h*.5+2);
-    const q=world(p.x,p.y),r=clamp(3/s,.2,2);
+    const q=plano(p.x,p.y),r=clamp(3/s,.2,2);
     const feature=level.features.find(f=>contains(f.anchor?{...f,...f.anchor}:f,q.x,q.z,r));
     const train=staged.find(i=>i.inScene&&i.level===level.id&&Math.abs(q.x-i.x)<1.675+r&&q.z>i.z&&q.z<i.z+i.stock.length);
     const room=roomAt(level,q.x,q.z)||level.halls.find(h=>contains(h,q.x,q.z));
@@ -460,7 +498,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       update({...settings,minute},rows);
     for(const entry of staged){
       entry.z=entry.berth+approach(entry.row,minute,entry.stay);
-      entry.inScene=entry.z<=entry.track.z1&&entry.z+entry.stock.length>=entry.track.z0;
+      entry.inScene=entry.z<=entry.track.z1+despues(entry.track)&&entry.z+entry.stock.length>=entry.track.z0-antes(entry.track);
     }
     if(active)invalidate();
   }

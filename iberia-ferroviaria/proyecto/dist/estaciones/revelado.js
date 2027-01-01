@@ -5,7 +5,7 @@ import * as T from './vendor/three.js';
 import {respira} from '../complementos/turno.js';
 
 const esfera=new T.Sphere(),ojo=new T.Vector3();
-const LOTE=4,MENUDO=.018;
+const LOTE=3,A_LA_VEZ=36,FAMILIA=24,MENUDO=.018;
 
 function bocetos(){
   const S=T.TSL,sol=S.uniform(new T.Vector3(.35,.8,.45)),brillo=S.uniform(.62);
@@ -61,7 +61,7 @@ export class Revelado{
     let nuevas=false;
     for(const o of os)if(!this.lista(o)&&!this.urgentes.has(o)){
       const m=[o.material].flat().find(q=>!this.tiene(o,q));
-      this.urgentes.set(o,{o,m,t:1e3});nuevas=true;
+      this.urgentes.set(o,{o,m,t:this.medida(o)});nuevas=true;
     }
     if(nuevas)this.pide();
   }
@@ -89,6 +89,7 @@ export class Revelado{
     esfera.applyMatrix4(o.matrixWorld);
     return esfera.radius/Math.max(1,ojo.setFromMatrixPosition(camera.matrixWorld).distanceTo(esfera.center)-esfera.radius*.5);
   }
+  medida(o){try{return o.visible===false&&!o.isMesh?0:this.tamano(o,o.geometry,this.camera)}catch{return 0}}
   dibuja(o,scene,camera,g,m,grupo,luces,corte,pase){
     const r=this.renderer;
     if(this.muerto||scene!==this.scene||scene.overrideMaterial||this.tiene(o,m)||m.userData?.directo||this.fallos.has(m))
@@ -146,35 +147,62 @@ export class Revelado{
     this.trabajando=true;
     try{await this.trabaja(lista,signal)}finally{this.trabajando=false}
   }
+  // Dos objetos con el mismo material y los mismos atributos usan el mismo programa.
+  firma(o,m){
+    const g=o.geometry,l=this.firmas||=new WeakMap();let a=l.get(g);
+    if(!a)l.set(g,a=Object.keys(g.attributes).sort().join()+(g.index?'i':''));
+    return m.id+'|'+a+(o.isInstancedMesh?'|n'+(o.instanceColor?'c':''):'')+(o.receiveShadow?'|s':'')+(o.isSkinnedMesh?'|h':'');
+  }
+  // En Windows cada programa nuevo pasa por DirectX y puede tardar medio segundo, pero la gráfica
+  // traduce varios a la vez. Por eso se lanzan muchos sin esperar a los anteriores, uno por
+  // programa: el resto de objetos que lo comparten entran de golpe cuando ya existe.
   async trabaja(propia=null,signal){
-    const lista=propia?propia.sort((a,b)=>b.t-a.t):null;
-    for(let i=0;(lista?i<lista.length:this.urgentes.size||this.cola.size)&&!this.muerto&&!signal?.aborted;i+=LOTE){
-      await respira(signal);if(this.muerto||signal?.aborted)return;
-      // La cola se vuelve a mirar en cada lote: lo que acaba de pedirse va delante.
-      const turno=lista?lista.slice(i,i+LOTE):this.urgentes.size?[...this.urgentes.values()].slice(0,LOTE)
-        :[...this.cola.values()].sort((a,b)=>b.t-a.t).slice(0,LOTE);
-      const lote=turno.filter(({o,m})=>{
+    const lista=propia?propia.sort((a,b)=>b.t-a.t):null,enCurso=new Map(),vivos=new Set(),sabidos=this.sabidos||=new Set();
+    const sigue=()=>!this.muerto&&!signal?.aborted;
+    while(sigue()){
+      await respira(signal);if(!sigue())break;
+      // La cola se vuelve a mirar en cada vuelta. Delante, lo que más pantalla ocupa; lo
+      // pedido para un relevo cuenta por su tamaño real, no pasa por encima de lo que se ve.
+      const turno=lista||[...new Map([...this.urgentes,...this.cola]).values()].sort((a,b)=>b.t-a.t);
+      const lote=[];let nuevos=0;
+      for(const q of turno){
+        const {o,m}=q;
+        if(enCurso.has(o)||this.tiene(o,m)&&!this.urgentes.has(o)&&!this.cola.has(o))continue;
         // Mientras esperaba puede haber cambiado de material o salir de escena.
-        const vale=o.parent&&(o.material===m||Array.isArray(o.material)&&o.material.includes(m));
-        if(!vale){this.cola.delete(o);this.urgentes.delete(o)}
-        return vale;
-      });
-      if(!lote.length)continue;
-      const raiz=new T.Group();raiz.matrixWorldAutoUpdate=false;
-      raiz.children=lote.map(q=>q.o);
-      const antes=lote.map(({o})=>[o.visible,o.frustumCulled,o.children]);
-      let tarea;
-      for(const {o} of lote){o.visible=true;o.frustumCulled=false;o.children=[]}
-      try{this.entorno(()=>{tarea=this.renderer.compileAsync(raiz,this.camera,this.scene)})}
-      finally{lote.forEach(({o},k)=>{[o.visible,o.frustumCulled,o.children]=antes[k]})}
-      try{await tarea}catch(e){for(const {m} of lote)this.fallos.add(m)}
-      for(const {o} of lote){
-        for(const m of [o.material].flat())this.apunta(o,m);
-        this.cola.delete(o);this.urgentes.delete(o);
+        if(!o.parent||o.material!==m&&!(Array.isArray(o.material)&&o.material.includes(m))){this.cola.delete(o);this.urgentes.delete(o);enCurso.set(o,null);continue}
+        const k=this.firma(o,m);
+        if(sabidos.has(k)){lote.push({o,m,k});if(lote.length>=FAMILIA)break;continue}
+        if(nuevos>=LOTE||vivos.size*LOTE>=A_LA_VEZ||[...enCurso.values()].includes(k))continue;
+        nuevos++;lote.push({o,m,k});enCurso.set(o,k);
       }
-      this.vuelta++;this.n+=lote.length;
-      if(!this.muerto&&!propia)this.pide();
+      if(!lote.length){
+        if(!vivos.size)break;
+        await Promise.race(vivos);continue;
+      }
+      for(const {o,k} of lote)enCurso.set(o,k);
+      const t=this.compila(lote).then(()=>{
+        for(const {o,k} of lote){sabidos.add(k);if(lista)enCurso.set(o,null);else enCurso.delete(o)}
+        vivos.delete(t);if(!this.muerto&&!propia)this.pide();
+      });
+      vivos.add(t);
     }
+    if(!this.muerto)await Promise.all(vivos);
+  }
+  async compila(lote){
+    const raiz=new T.Group();raiz.matrixWorldAutoUpdate=false;
+    raiz.children=lote.map(q=>q.o);
+    const antes=lote.map(({o})=>[o.visible,o.frustumCulled,o.children]);
+    let tarea;
+    for(const {o} of lote){o.visible=true;o.frustumCulled=false;o.children=[]}
+    try{this.entorno(()=>{tarea=this.renderer.compileAsync(raiz,this.camera,this.scene)})}
+    catch(e){tarea=Promise.reject(e)}
+    finally{lote.forEach(({o},k)=>{[o.visible,o.frustumCulled,o.children]=antes[k]})}
+    try{await tarea}catch(e){for(const {m} of lote)this.fallos.add(m)}
+    for(const {o} of lote){
+      for(const m of [o.material].flat())this.apunta(o,m);
+      this.cola.delete(o);this.urgentes.delete(o);
+    }
+    this.vuelta++;this.n+=lote.length;
   }
   dispose(){
     if(this.muerto)return;

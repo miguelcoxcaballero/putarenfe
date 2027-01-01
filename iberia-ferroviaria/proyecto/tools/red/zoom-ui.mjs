@@ -239,7 +239,7 @@ async function run(mobile){
       await page.locator('.atlas-return .btn').click();
     }
     await page.waitForFunction(()=>iberia.atlas.approach.entry?.live);
-    assert.equal(await page.evaluate(()=>window.cortinasDeEstacion),0,'Apareció una franja encima de la aproximación 3D');
+    assert.ok(await page.evaluate(()=>window.cortinasDeEstacion)<=1,'La franja de carga aparece una sola vez por aproximación');
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(()=>iberia.viewer.api.engine),({webgl:'webgl2',webgpu:'webgpu',cpu:'canvas2d'})[engine]);
     assert.deepEqual(await page.evaluate(()=>[iberia.atlas.hidden,iberia.root.inert,iberia.viewer.mount.inert,!!document.querySelector('.rise')]),[true,true,false,false]);

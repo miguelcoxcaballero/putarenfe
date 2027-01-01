@@ -41,6 +41,7 @@ export class Camino{
   }
 }
 
+const JUNTOS=.31;
 const RAMPA=.55,FUNDIDO=.55,CRUCE=.38;
 export class Guion{
   constructor(){this.t=[];this.T=0}
@@ -57,6 +58,9 @@ export class Guion{
   una(d,p,a,gesto,x={}){return this.poner({q:3,d,p,a,gesto,...x})}
   oculto(d){return d>0?this.poner({q:9,d}):this}
   cerrar(T){if(T>this.T)this.oculto(T-this.T);return this}
+  // Vueltas del paso en un tramo: empieza y acaba con los pies a la par (fase .31 u .81),
+  // ajustando la zancada un pelo. Así nadie arranca ni frena con las piernas abiertas.
+  vueltas(a,g,k){return max(.5,Math.round(2*a.c.L/(g.S*k))/2)}
   // Escribe en E la situación en el instante t. `k` = zancada propia (pierna × escala).
   en(t,E,k,fase){
     const T=this.T,L=this.t;
@@ -69,11 +73,11 @@ export class Guion{
     if(a.entra)v=suave(0,FUNDIDO,u);
     if(a.sale)v=min(v,1-suave(a.d-FUNDIDO,a.d,u));
     if(v<.012)return false;
-    E.v=min(v,.995);E.equipaje=!a.sinMaleta;
+    E.v=min(v,.995);E.anda=a.q===1;E.equipaje=!a.sinMaleta;
     const g=GESTO[a.gesto];let f;
     if(a.q===1){
       const {c,r,d}=a,s=u<r?a.v*u*u/(2*r):u>d-r?c.L-a.v*(d-u)*(d-u)/(2*r):a.v*(u-r*.5);
-      c.en(s,E);f=s/(g.S*k)+fase;
+      c.en(s,E);f=JUNTOS+s/c.L*this.vueltas(a,g,k);
     }else if(a.q===2){
       const w=u/a.d;
       if(a.curva)a.curva(w,E);
@@ -89,7 +93,7 @@ export class Guion{
     E.gesto=a.gesto;E.f0=g.fila+j;E.f1=g.fila+(g.una?min(j+1,n-1):(j+1)%n);E.m=x-j;
     if(previo&&u<CRUCE&&b.gesto!==a.gesto){
       const h=GESTO[b.gesto];let w;
-      if(b.q===1)w=b.c.L/(h.S*k)+fase;else if(b.q===3)w=b.reves?0:.9999;else w=t/h.seg+fase;
+      if(b.q===1)w=JUNTOS+this.vueltas(b,h,k);else if(b.q===3)w=b.reves?0:.9999;else w=t/h.seg+fase;
       if(!h.una)w-=floor(w);
       const p=suave(0,CRUCE,u);
       E.f0=h.fila+min(h.n-1,floor(w*h.n));E.f1=g.fila+min(n-1,Math.round(x)%n);E.m=p;
