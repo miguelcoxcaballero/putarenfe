@@ -7,6 +7,7 @@ import {Rotaciones} from './rotacion.js';
 import {workbench} from './editor.js';
 import {applyStock} from './mobiliario.js';
 import {clean,securityEdits} from './reformas.js';
+import {construir} from './construir.js';
 import {configureSecurity} from './seguridad.js';
 import {createShell} from './shell.js';
 import {Replay,VisitClock,approach,nextMove} from './replay.js';
@@ -165,7 +166,7 @@ async function open(mount,input,studio){
   // Vías y rotaciones de todo el día: el tren que sale es el mismo que llegó.
   function reparte(datos,antes){
     if(!rotaciones&&!studio&&options.getDia)rotaciones=new Rotaciones(layout,options.getDia);
-    return simulateTraffic(layout,{...datos,plan:rotaciones?.de(datos.date,datos.minute)},antes);
+    return simulateTraffic(layout,{...datos,pasos:options.getPasos?.(String(datos.date).slice(0,10)),plan:rotaciones?.de(datos.date,datos.minute)},antes);
   }
   // El guion de avisos fija el segundo exacto en que asoma y en que cierra cada tren.
   function dirige(minuto,ritmo,dia,nuevo){
@@ -395,10 +396,8 @@ async function open(mount,input,studio){
       configureSecurity(layout,securityEdits(options.reforma));
       root.getElementById('build-editor')?.addEventListener('click',e=>{
         e.stopPropagation();
-        const paused=!inPlan&&!!view;
-        if(paused)view.visibility(false);
-        workbench(root,layout,options.reforma,view?.nav.level?.id||plan?.status?.level,
-        async (draft,price,level)=>{
+        const en3D=!inPlan&&!!view?.model?.reform;
+        const aplica=async (draft,price,level)=>{
           const edits=securityEdits(draft);
           input.checkReform?.(price);
           const base=options.reforma;
@@ -420,9 +419,13 @@ async function open(mount,input,studio){
           }
           options.reforma=draft;
           if(visit)visit.settings.reforma=draft;
-          if(view&&!inPlan){view.focus(level.id,{},true);view.invalidate()}
+          if(view&&!inPlan)view.invalidate();
           else plan?.update(activeOptions(),activeRows());
-        },signal,input.freeReform||!input.onReform,()=>{if(!closed&&paused&&!inPlan)view?.visibility(true)});
+        };
+        const libre=input.freeReform||!input.onReform;
+        // Con la maqueta delante se construye sobre ella; en el plano, sobre el plano.
+        if(en3D)construir({root,view,layout,initial:options.reforma,aplica,signal,libre,filas:()=>[activeRows(),activeOptions().minute],origen:e.currentTarget});
+        else workbench(root,layout,options.reforma,plan?.status?.level,aplica,signal,libre);
       },{signal});
     }
     await shell.styles;

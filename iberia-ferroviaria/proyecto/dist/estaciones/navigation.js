@@ -261,7 +261,7 @@ export class Navigation {
     const offset=Math.min(width*.68,4.866);
     // Through trains enter at the low-z end. At a terminal the approaching
     // cab is also the rear cab as the service pulls out of the platform.
-    const toward=arrival&&t.through?-1:1;
+    const toward=!t.through?1:arrival?item.row?.entra||-1:item.row?.sale||1;
     const distance=this.widthFit(8.42,7.36);
     const eyes=[[.98,.825],[.89,.792],[.82,1.03],[1.12,.93],[.746,.824],[.71,.66],[1.31,1.08],[1.16,.644]]
       .map(([u,v])=>[x+side*offset*u,y+2.058,z-toward*distance*v]);

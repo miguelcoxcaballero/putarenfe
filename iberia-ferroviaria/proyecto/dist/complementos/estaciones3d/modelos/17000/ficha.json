@@ -139,23 +139,23 @@
     }
   ],
   "geometria": {
-    "bytes": 5892165,
-    "instancias": 8965,
+    "bytes": 6209340,
+    "instancias": 9253,
     "luces": 391,
-    "mallas": 1151,
-    "objetos": 438,
-    "triangulos": 562563,
-    "visibles": 1795975
+    "mallas": 1183,
+    "objetos": 504,
+    "triangulos": 595779,
+    "visibles": 1879331
   },
-  "huella": "e3e89a519a2f30edd708",
+  "huella": "c8f0c03dd002cb002ee7",
   "luz": {
     "lado": 2048,
     "laminas": [
       {
         "art": "luz-art-0.webp",
         "dia": "luz-dia-0.webp",
-        "escala_art": 0.243008,
-        "escala_dia": 2.974701
+        "escala_art": 0.222264,
+        "escala_dia": 3.017767
       }
     ],
     "motor": "Embree",
@@ -176,11 +176,11 @@
       ]
     },
     "uv": {
-      "factor": 0.583,
-      "islas": 25035,
+      "factor": 0.584,
+      "islas": 23983,
       "laminas": 1,
       "ocupacion": [
-        0.938
+        0.937
       ]
     }
   },
@@ -232,7 +232,7 @@
         8.65,
         -256.23
       ],
-      "escala": 0.620728,
+      "escala": 0.621279,
       "escala_art": 1.85832,
       "id": "vestibulo",
       "nivel": "P1"
@@ -254,7 +254,7 @@
         -205.6
       ],
       "escala": 0.877295,
-      "escala_art": 2.339453,
+      "escala_art": 2.34166,
       "id": "andenes",
       "nivel": "P0"
     },
@@ -266,13 +266,13 @@
         -5.98,
         -96.6
       ],
-      "escala": 0.034746,
-      "escala_art": 0.171873,
+      "escala": 0.033556,
+      "escala_art": 0.171321,
       "id": "galeria",
       "nivel": "N1"
     }
   ],
-  "sha256": "4c4f8079c45b970d67b40538433c6fd8ae2ae1277d6730c2984de3806abd7432",
+  "sha256": "b453bfa0e8162061cfaf4e8188578ae6c614f93cb85f017f89e22506fdb64053",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,

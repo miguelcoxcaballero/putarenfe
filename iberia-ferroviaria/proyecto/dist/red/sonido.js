@@ -32,7 +32,7 @@ export function arranque(g){
 // Dónde está el jugador: cada sitio tiene su arreglo de la misma pieza.
 function place(g){
   const t=g.track,now=performance.now();
-  const where=g.modalName==='music'||!g.ready?'abierta':g.viewer?(g.viewer.train?'tren':'estacion')
+  const where=g.modalName==='music'||!g.ready?'abierta':g.viewer?(document.documentElement.classList.contains('construyendo')?'menu':g.viewer.train?'tren':'estacion')
     :g.modalName||g.page&&!(g.mobile&&g.folded)?'menu':'mapa';
   // Al pasar de un menú a otro no debe asomar la orquesta entera.
   if(where==='menu')g.menuAt=now;

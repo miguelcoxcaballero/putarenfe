@@ -1,6 +1,6 @@
 import {footprint,span,centers,blend,tone} from './geometry.js';
 import {rad,clamp} from './layout.js';
-import {streetLevel,trench,perforate,throughOpenings} from './subsuelo.js';
+import {streetLevel,trench,perforate,throughOpenings,encima} from './subsuelo.js';
 import {shortName,signBox} from './infrastructure.js';
 
 const gunmetal=0x465059,steel=0x737f85,alu=0xb3b6b5,cement=0xc4bfb4,
@@ -180,7 +180,7 @@ export function slabVoids(layout,r,y=r.y+r.h-.51){
 export function buriedHallHeight(layout,r){
   const level=layout.byId.get(r.level),street=streetLevel(layout);
   if(r.y>=street-.3||trench(level))return null;
-  const roof=Math.min(street-.117,...layout.levels.filter(l=>l.y>r.y+.1).map(l=>l.y-.514));
+  const roof=Math.min(street-.117,encima(layout,r.y,[[r.x-r.w/2,r.x+r.w/2,r.z-r.d/2,r.z+r.d/2]]).y-.514);
   return Math.min(r.h,roof-r.y);
 }
 

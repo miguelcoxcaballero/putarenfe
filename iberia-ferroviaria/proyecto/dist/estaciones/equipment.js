@@ -89,7 +89,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
   const things=module.crearObjetos({taller:building?.taller||palette,luz:building?.illumination,
     look,layout,date:options.date,minute:options.minute});
   things.actualizar({date:options.date,minute:options.minute,rows:traffic});
-  let closed=false;
+  let closed=false,extras=null;
   return {
     manual,manualByLevel:building?.manualByLevel,benches,inclines,
     lift:f=>liftPlacement(things.tipos.values(),f),
@@ -126,8 +126,13 @@ export async function equipment(layout,look,options,traffic,extra,signal){
         look.pending.push(added);
       }
     },
-    tick(dt,camera,trenes,personas){return things.tick(dt,{camera,trenes,personas,minute:trenes?.minute})},
-    update(rows,settings){things.actualizar({date:settings.date,minute:settings.minute,rows})},
-    dispose(){if(closed)return;closed=true;things.dispose();palette?.dispose()}
+    // Juego aparte para las reformas: se pone y se quita sin tocar el de la estación.
+    get reforma(){
+      if(!extras&&!closed){extras=module.crearObjetos({taller:building?.taller||palette,look,layout,date:options.date,minute:options.minute});extras.layout=null;extras.actualizar({date:options.date,minute:options.minute,rows:traffic})}
+      return extras;
+    },
+    tick(dt,camera,trenes,personas){const a=things.tick(dt,{camera,trenes,personas,minute:trenes?.minute}),b=extras?.tick(dt,{camera,minute:trenes?.minute});return a||b},
+    update(rows,settings){for(const t of [things,extras])t?.actualizar({date:settings.date,minute:settings.minute,rows})},
+    dispose(){if(closed)return;closed=true;extras?.dispose();things.dispose();palette?.dispose()}
   };
 }

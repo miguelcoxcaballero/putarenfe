@@ -394,6 +394,7 @@ export function simulateTraffic(layout, options, previous=[]) {
       if(prev){
         prev.arrival=+time;
         if(row.origin)prev.origin=row.origin;
+        prev.desde??=row.desde;prev.hacia??=row.hacia;
         if(row.occupancy!=null)prev.arrivalOccupancy=row.occupancy;
         if(row.onboard!=null)prev.arrivalOnboard=row.onboard;
         if(row.platform!=null&&prev.platform==null)prev.platform=row.platform;
@@ -448,7 +449,43 @@ export function simulateTraffic(layout, options, previous=[]) {
     }
     place(r,t);
   }
+  for(const r of rows)orienta(layout,r);
+  // Los que cruzan sin parar van por las vías sin andén; donde no las hay, por una libre.
+  const pasos=[];
+  for(const p of arr(options.pasos)){
+    const at=departureAt({dep:p.t},minute);if(Math.abs(at-minute)>12)continue;
+    const r={...p,product:gameName(p.product||'Tren'),at,dep:p.t,key:p.id+'@'+Math.round(at),delay:0};
+    const sirve=t=>!t.projected&&!t.historical&&t.through&&canStand({...t,passenger:true},r);
+    const a=at-.9,b=at+.9,libre=t=>!(busy.get(t)||[]).some(([c,d])=>a<d&&b>c);
+    const directas=layout.tracks.filter(t=>t.passenger===false&&sirve(t)),resto=tracks.filter(t=>sirve(t)&&(t.type==='cer')===(r.local===true));
+    r.type=r.local?'cer':'av';
+    // Cada sentido, por su mano: la misma vía siempre para el mismo lado.
+    const mano=L=>{for(const t of L){r.track=t;orienta(layout,r);t._l=r.sale}return L.slice().sort((u,v)=>v._l*(u.x-v.x))};
+    const t=mano(directas).find(libre)||mano(resto).find(libre);
+    if(!t)continue;
+    if(!busy.has(t))busy.set(t,[]);busy.get(t).push([a,b]);
+    r.track=t;r.platform=t.n;r.gauge=trackGauge(t,r);orienta(layout,r);pasos.push(r);
+  }
+  rows.pasos=pasos;
   return rows;
+}
+
+// Extremo de la vía por el que entra y por el que sale: el que mira hacia su recorrido.
+// +1 es la punta z1 y -1 la punta z0. En un tope solo hay una boca.
+export function orienta(layout,r){
+  const t=r.track;if(!t?.through){r.entra=r.sale=1;return r}
+  const a=(layout.bearing||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),m=(t.z0+t.z1)/2;
+  const punta=(ruta,z)=>{const n=ruta?.x.length,x=n?ruta.x[n-1]:t.x,q=n?ruta.z[n-1]:z,d=Math.hypot(x-t.x,q-m)||1;return [(x-t.x)/d,(q-m)/d]};
+  const A=punta(t.entrada,t.z0-50),B=punta(t.salida,t.z1+50);
+  const lado=v=>{
+    if(!v||!(Math.hypot(v[0],v[1])>30))return 0;
+    const x=-v[0]*c+v[1]*s,z=v[0]*s+v[1]*c;
+    return x*B[0]+z*B[1]>=x*A[0]+z*A[1]?1:-1;
+  };
+  const e=lado(r.desde),q=lado(r.hacia);
+  // Si falta un extremo del viaje, sigue de frente: nadie da la vuelta para irse a cocheras.
+  r.entra=e||-q||-1;r.sale=q||-e||1;
+  return r;
 }
 
 export function normalTime(value) {

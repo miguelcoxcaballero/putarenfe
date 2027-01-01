@@ -59,12 +59,13 @@ export class Atlas{
     el.setAttribute('aria-label','Atlas ferroviario interactivo. Arrastra para moverte. Usa la rueda o las teclas más y menos para acercarte. Pulsa inicio para ver toda la red.');
     this.bind();this.layout();
   }
-  async open(state){
+  async open(state,paso=()=>{}){
     const fonts=Promise.allSettled(['600 12px Inter','italic 400 14px Literaria','500 13px Literaria'].map(f=>document.fonts.load(f)));
     this.surface.style=this.material();
     if(this.style.streets!==false)this.streets.preview.open();
     this.surface.dark=darkAt(this.minute??560,this.style.light);
-    await Promise.all([this.surface.open(),this.painter.load(),fonts]);
+    let hechas=0;const una=x=>{paso(++hechas/4);return x};
+    await Promise.all([this.surface.open().then(una),this.painter.load().then(una),fonts.then(una)]);
     if(this.disposed)return;
     this.ready=true;
     if(state?.x!=null){

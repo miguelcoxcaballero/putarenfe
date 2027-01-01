@@ -381,22 +381,22 @@ function liveBoard(b,room,layout,rows,minute) {
   footprint(b,room,()=>{
     if(b.hasModel?.('teleindicador')&&b.hasModel('reloj-doble')&&room.h>=4.94){
       const h=Math.min(5.33,room.h-.24),w=5.662;
-      for(const s of [-1,1])b.box(s*w*.5,h*.5,z,.126,h,.174,steel,'metal');
-      b.box(0,h+.062,z,w+.14,.129,.233,steel,'metal');
+      for(const s of [-1,1])b.box(s*w*.5,h*.5,z,.05,h,.05,steel,'metal');
+      b.box(0,h+.03,z,w+.05,.06,.05,steel,'metal');
       b.place('teleindicador',-.619,h,z,pi,{uso:'salidas'});
       b.place('reloj-doble',1.769,h,z,pi);
       return;
     }
-    for(const s of [-1,1])b.box(s*w*.409,high*.5,z,.129,high,.177,steel,'metal');
-    b.box(0,high-h*.5,z,w+.181,h+.211,.367,black,'metal');
+    for(const s of [-1,1])b.box(s*w*.409,high*.5,z,.05,high,.05,steel,'metal');
+    b.box(0,high-h*.5,z,w+.03,h+.03,.055,black,'metal');
     const text=boardContent(rows,minute);
     for(const s of [-1,1]){
       const a=s<0?pi:0;
-      b.sign(0,high-h*.5,z+s*.191,w,h,text,a,{style:'board',bg:'#121c2c',resolution:307});
-      b.sign(w*.5+.787,high-.817,z+s*.191,1.173,1.173,String(Math.floor(minute)),a,
+      b.sign(0,high-h*.5,z+s*.030,w,h,text,a,{style:'board',bg:'#121c2c',resolution:307});
+      b.sign(w*.5+.787,high-.817,z+s*.030,1.173,1.173,String(Math.floor(minute)),a,
         {style:'clock',bg:'#2a3544'});
     }
-    b.box(w*.5+.742,high-.817,z,1.384,1.35,.369,navy,'metal');
+    b.box(w*.5+.742,high-.817,z,1.20,1.20,.055,navy,'metal');
   });
 }
 

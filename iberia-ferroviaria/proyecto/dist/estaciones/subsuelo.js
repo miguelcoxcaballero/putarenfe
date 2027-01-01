@@ -171,13 +171,40 @@ export function throughOpenings(layout,y){
   return gaps;
 }
 
+// Plantas que de verdad cubren un recinto soterrado. Si la de encima solo lo pisa en una esquina
+// (la pieza de conexión de Chamartín), el techo sigue a su altura y ahí se abre un hueco.
+const cruza=([a,b,n,f],[u,v,k,l])=>Math.max(0,Math.min(b,v)-Math.max(a,u))*Math.max(0,Math.min(f,l)-Math.max(n,k));
+const suelos=l=>[...l.halls,...l.platforms,...l.rooms,...l.tracks.map(t=>({x:t.x,z:(t.z0+t.z1)/2,w:4,d:t.z1-t.z0}))].filter(r=>r.w&&r.d).map(r=>box(r,0));
+export function encima(layout,y,zonas){
+  const total=zonas.reduce((s,[a,b,n,f])=>s+(b-a)*(f-n),0),tapan=[],pisan=[];
+  for(const l of layout.levels){
+    if(l.y<=y+.1)continue;
+    const r=suelos(l),s=r.reduce((m,q)=>m+zonas.reduce((t,z)=>t+cruza(q,z),0),0);
+    if(!r.length||s>total*.35||s<=0&&l.tracks.length)tapan.push(l.y);
+    else if(s>0)pisan.push(...r.filter(q=>zonas.some(z=>cruza(q,z)>0)));
+  }
+  return {y:Math.min(Infinity,...tapan),pisan};
+}
+// Un hastial con los tramos que caen dentro de un hueco quitados.
+function recorta([x,z,u,v,lado],huecos){
+  const largo=x===u;let t=[[largo?z:x,largo?v:u]];
+  for(const [a,b,n,f] of huecos){
+    if(largo?x<a||x>b:z<n||z>f)continue;
+    const [p,q]=largo?[n,f]:[a,b];
+    t=t.flatMap(([i,j])=>[[i,Math.min(j,p)],[Math.max(i,q),j]].filter(([k,l])=>l-k>.01));
+  }
+  return t.map(([i,j])=>largo?[x,i,u,j,lado]:[i,z,j,v,lado]);
+}
 export function undergroundPlan(layout,level){
   const street=streetLevel(layout);
   if((!level.tracks.length&&!level.halls.length)||level.y>=street-.3||trench(level))return null;
-  const upper=Math.min(street,...layout.levels.filter(l=>l.y>level.y+.1).map(l=>l.y));
+  const sobre=level.tracks.length?{y:Math.min(Infinity,...layout.levels.filter(l=>l.y>level.y+.1).map(l=>l.y)),pisan:[]}
+    :encima(layout,level.y,level.halls.map(h=>box(h,0)));
+  const upper=Math.min(street,sobre.y),huecos=sobre.pisan.map(([a,b,n,f])=>[a-1.5,b+1.5,n-1.5,f+1.5]);
   const top=upper-.104,bottom=level.y-1.071;
-  const {floor,edges}=contour(excavation(level));
-  const gaps=throughOpenings(layout,top);
+  const {floor,edges:todos}=contour(excavation(level));
+  const edges=huecos.length?todos.flatMap(e=>recorta(e,huecos)):todos;
+  const gaps=[...throughOpenings(layout,top),...huecos];
   const ceiling=perforate(floor,gaps);
   const tubes=[];
   for(const t of level.tracks)for(const side of [-1,1]){

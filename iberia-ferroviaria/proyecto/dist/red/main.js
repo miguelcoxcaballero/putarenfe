@@ -27,6 +27,7 @@ import * as dispatch from './control.js';
 import * as council from './consejo.js';
 import * as rivalry from './competencia.js';
 import * as audio from './sonido.js';
+import {abreCarga,precarga} from './carga.js';
 
 const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch,rivalry];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
@@ -63,7 +64,7 @@ class Iberia{
       }
     });
     this.photos.load();
-    idle(()=>{this.catalogue().catch(()=>{})});
+    idle(()=>{this.catalogue().catch(()=>{});setTimeout(()=>{if(opening()&&!this.carga)precarga()},1800)});
   }
   reset(){
     this.speed=1;this.previous=1;this.lastShown=null;this.lastPaint=0;this.dayStart=0;
@@ -92,16 +93,19 @@ class Iberia{
     if(this.ready)await this.save();
     if(token!==this.session)return;
     this.clean();this.reset();
-    this.overlay.innerHTML=progress(preview==='stations'?'Abriendo las estaciones…':preview==='schedules'?'Cargando horarios…':save||raw?'Recuperando tu red…':'Preparando la red…','Cartografía de España · Material · Horarios',true);
+    const fichaGuardada=save?this.archive.list.find(r=>r.id===save):null,dia0=config?.date||config?.day||(save||raw?fichaGuardada?.date:this.launch?.date)||this.day;
+    const carga=this.carga=abreCarga(this.overlay,{nombre:fichaGuardada?.name||config?.name||(save||raw?'Tu red':this.launch?.name)||'Iberia Ferroviaria',fecha:dia0?date(dia0):'',iso:dia0||'2027-01-01',paso:preview==='stations'?'Abriendo las estaciones':preview==='schedules'?'Cargando los horarios':save||raw?'Recuperando tu red':'Leyendo los horarios de 1.502 estaciones'});
     this.modalName='loading';
     this.root.inert=true;
     try{
-      const data=await Promise.all([this.catalogue(),save?this.archive.read(save):raw]);
+      const data=await Promise.all([this.catalogue().then(c=>{carga.avanza(.34,'Poniendo los trenes en hora');return c}),save?this.archive.read(save):raw]);
+      await carga.respira();
       if(this.session!==token)return;
       const [cat,json]=data;
       const sim=json?new Simulation(cat,parseSave(json,cat)):Simulation.start(cat,config||{...this.launch,id:'today'});
       if(this.session!==token)return;
       this.sim=sim;this.s=sim.s;this.traffic=new Traffic(sim);
+      carga.avanza(.52,'Levantando el relieve de España');await carga.respira();if(this.session!==token)return;
       this.sessionKey=save&&!copy?save:makeId();
       this.preview=preview;this.fresh=!json;
       this.dayStart=sim.s.ridersAtDawn??sim.s.all.riders;
@@ -123,9 +127,11 @@ class Iberia{
       });
       this.bounds();this.data();atlas.setMinute(sim.s.minute);
       for(const module of modules)module.init?.(this);
-      await atlas.open(camera(sim.s.view));
+      await atlas.open(camera(sim.s.view),p=>carga.avanza(.6+.34*p,p>.5?'Tendiendo las vías':''));
       if(this.session!==token)return;
-      this.modalName='';this.overlay.replaceChildren();this.root.inert=false;
+      atlas.draw();await carga.fin();
+      if(this.session!==token)return;
+      this.carga=null;this.modalName='';this.overlay.replaceChildren();this.root.inert=false;
       this.ready=true;
       precalienta(atlas);
       this.lastFrame=now();this.lastMinute=-1;this.lastDate=sim.s.date;
@@ -156,6 +162,7 @@ class Iberia{
     }
   }
   clean(){
+    this.carga?.corta();this.carga=null;
     cancelAnimationFrame(this.frame);this.frame=0;this.closeViewer?.({depart:true});
     this.saveTimer&&clearTimeout(this.saveTimer);
     this.closeFloat();this.dismiss();this.atlas?.dispose();

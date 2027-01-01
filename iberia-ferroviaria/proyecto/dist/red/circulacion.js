@@ -1,3 +1,4 @@
+import {sentidos,sentidosPropios,trenesDePaso} from './sentidos.js';
 import {referenceDay,addDays,shortName,getGeometry} from './catalogo.js';
 import {project,coordinates,clamp} from './geo.js';
 import {departuresOf,departureNo,duty,timetableFor,runs} from './operaciones.js';
@@ -46,7 +47,7 @@ function publishedCalls(cat,id,day,minute,limit,showArrivals){
       const model=fromSchedule(row,cat),c=row.calls,arrival=c[j+1]+offset,dep=c[j+2]+offset;
       items.push({id:row.id,number:row.number,model,product:rowProduct(row,addDays(day,Math.floor((showArrivals?arrival:dep)/1440))),
         dep,arrival,first:j===0,last:j===c.length-4,destination:shortName(row.to.name),station:entry.station.id,
-        line:row.local?row.product:'',origin:shortName(row.from.name),local:!!row.local,reference,day:iso,delay:0,
+        line:row.local?row.product:'',origin:shortName(row.from.name),local:!!row.local,reference,day:iso,delay:0,...sentidos(cat,row,j),
         ...publishedStops(cat,c,j,offset,showArrivals)});
     }
     // La última hora válida puede sobrepasar las 24:00. Esperamos a mezclar
@@ -101,7 +102,7 @@ function serviceCalls(sim,id,from,limit,withTomorrow,showArrivals,iso){
       list.push({id:slot.id,number:departureNo(service,back,index),...load,model:service.model,
         product:productName(STOCK[service.model],addDays(iso,Math.floor(at/1440))),dep,arrival,
         station:call.id,delay,first:i===0,last:i===calls.length-1,destination:cat.name(calls.at(-1).requested,s),
-        origin:cat.name(calls[0].requested,s),line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false,
+        origin:cat.name(calls[0].requested,s),line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false,...sentidosPropios(service.plan,i,calls.length,back),
         ...ownStops(cat,s,calls,i,slot.start-age,showArrivals)});
     }
   }
@@ -132,7 +133,7 @@ function serviceCalls(sim,id,from,limit,withTomorrow,showArrivals,iso){
             const load=tripLoad(service,slot,back?calls.length-2-leg:leg);
             list.push({id,number,...load,product:productName(STOCK[service.model],addDays(iso,Math.floor(at/1440))),model:service.model,
               dep,arrival,station:call.id,delay,first:i===0,last:i===calls.length-1,
-              destination,origin,line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false,
+              destination,origin,line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false,...sentidosPropios(service.plan,i,calls.length,back),
               ...ownStops(cat,s,calls,i,start,showArrivals)});
           }
         }
@@ -160,7 +161,7 @@ function rivalCalls(cat,sim,id,day,minute,showArrivals){
         const arrival=c[j+1]+o,dep=c[j+2]+o;if((showArrivals?arrival:dep)<desde)continue;
         L.push({id:row.id,number:row.number,model:row.rival,rival:row.rival,product:row.product,dep,arrival,first:j===0,last:j===n,
           destination:shortName(row.to.name),origin:shortName(row.from.name),station:st,line:'',local:false,reference:iso,day:iso,delay:0,
-          platform:row.via?.[st],...publishedStops(cat,c,j,o,showArrivals)});
+          platform:row.via?.[st],...sentidos(cat,row,j),...publishedStops(cat,c,j,o,showArrivals)});
       }
     }
   }
@@ -188,6 +189,14 @@ export function visitBoard(cat,sim,id,day,minute,which='auto'){
   return {...base,source:local.source==='simulated'?local.source:base.source,
     departures:joinCalls(base.departures,local.departures,'dep'),
     arrivals:joinCalls(base.arrivals,local.arrivals,'arrival')};
+}
+// Los que cruzan la estación sin parar, para verlos pasar por las vías que no tienen andén.
+const pasan=new Map();
+export function visitPasos(cat,sim,id,day){
+  const k=id+'|'+day,q=pasan.get(k);if(q&&q.sim===sim)return q.L;
+  const rivales=cat.rivals?(sim?sim.slotsOn(day).filas:cat.rivals.activos(day)):[];
+  const L=trenesDePaso(cat,id,referenceDay(day,cat.feed),day,rivales);
+  if(pasan.size>6)pasan.delete(pasan.keys().next().value);pasan.set(k,{sim,L});return L;
 }
 export function visitDayBoard(cat,sim,id,day,minute,which='auto',arrivals=false){
   const read=node=>tablonDelDia(cat,sim,node,day,minute,which,arrivals);

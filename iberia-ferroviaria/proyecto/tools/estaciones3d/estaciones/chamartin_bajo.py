@@ -24,6 +24,9 @@ material_propio('opal-encendido', 'lampara', color=(.90, .90, 1.), brillo=1.25)
 material_propio('caja-encendida', 'lampara', color=(1., .985, .94), brillo=1.3)
 material_propio('linea-led', 'lampara', color=(1., .985, .95), brillo=14)
 material_propio('verde-salida', 'pintura', color=(.0, .29, .13), rug=[.35, .5])
+material_propio('rojo-incendio', 'pintura', color=(.56, .012, .016), rug=[.22, .36])
+material_propio('amarillo-boton', 'pintura', color=(.80, .56, .02), rug=[.5, .7], macro=.05)
+material_propio('vidrio-negro', 'pintura', color=(.006, .006, .007), rug=[.05, .1])
 material_propio('surco', 'granito-gris-oscuro', color=(.34, .34, .35), losa=[.3, .3], rug=[.5, .7])
 
 CY, AY = T.E.y('N2'), T.E.y('N1')
@@ -159,18 +162,17 @@ def portal(a, z, s):
                 m.caja(*sorted((k*1.846, k*1.858)), h, h+.03, -.9, 3.3, 0)
             # número de la vía en azul y directorio en gris
             via = n[0] if (k*g > 0 or len(n) == 1) else n[-1]
-            m.mat = 'indicador-via'
-            m.caja(k*2.28-.25, k*2.28+.25, 1.86, 2.36, -.985, -.935, .008)
-            m.mat = 'letra-blanca'
-            F.texto(m, via, k*2.28, 1.99, -.988, .25, giro=180)
             m.mat = 'antracita'
-            m.caja(k*2.86-.22, k*2.86+.22, 1.42, 2.36, -.965, -.935, .006)
+            m.caja(k*2.86-.22, k*2.86+.22, 1.16, 1.76, -.965, -.935, .006)
             m.mat = 'letra-blanca'
-            for h, t in ((2.2, 'Vías '+par), (2.02, 'Salida'), (1.84, 'Metro'), (1.66, 'Cercanías')):
+            for h, t in ((1.64, 'Vías '+par), (1.52, 'Salida'), (1.40, 'Metro'), (1.28, 'Cercanías')):
                 F.texto(m, t, k*2.86, h, -.968, .055, .36, giro=180, resolucion=1)
         m.mat = 'laca-blanca'
         m.caja(-1.9, 1.9, 3.26, TN-CY, -.6, 0, 0, '+y')
         m.objeto('machones de los portales')
+        for k in (-1, 1):
+            via = n[0] if (k*g > 0 or len(n) == 1) else n[-1]
+            objeto('pantalla-mural', 'N2', k*2.575, 2.16, -.95, 180, uso='anden', via=via)
         c = Malla('caja-encendida')
         c.caja(-3.1, 3.1, 2.68, 3.24, -1.55, -.2, .01, '-y +y')
         c.mat = 'aluminio'
@@ -349,11 +351,13 @@ def vestibulo_central():
         for f in T.E.elementos:
             if f['level'] == 'N2' and f['kind'] == 'lift' and f['to'] == 'P0':
                 ascensor(f['x'], f['z'], f['w'], y, TN, 'Vías '+'·'.join(ROT[f['x']]), 180)
+        for (x, _, z) in pies:
+            for s in (-1, 1):                     # el televisor vertical, tras el vidrio de la vitrina
+                objeto('pantalla-vertical', 'N2', x, y+1.19, z+s*.53, 0 if s > 0 else 180, uso='vertical')
+        detalles_central(ejes, pies)
         for a, b in list(zip(ejes, ejes[1:]))[::2]:
             objeto('reloj-doble', 'N2', (a+b)/2, TB-.02, -96.4, 90)
             J.placa('Salida  Agustín de Foxá     Metro  ←', (a+b)/2, TB-.62, -99.6, 4.4, .42, 90, 'antracita', 'letra-blanca', techo=TN, doble=True)
-        for a, b in (ejes[1:3], ejes[4:6]):
-            J.panel('N2', (a+b)/2, CY+2.98, -103.36, 3.4, 0)
         J.panel('N2', 126.8, TB-.3, -112., 7.2, -90, reloj=True, suelo=y)
         J.placa('Vestíbulo central     Vías 1 a 13', 115.3, TB-.62, -113.2, 8.2, .5, 180, 'antracita', 'letra-blanca', techo=TN)
         J.placa('Salida     Calle Agustín de Foxá', 115.3, TB-.62, -157.4, 7.4, .5, 0, 'antracita', 'letra-blanca', techo=TN)
@@ -364,6 +368,166 @@ def vestibulo_central():
             objeto('papelera', 'N2', (a+b)/2+1.8, y, -82.4)
         for z in (-98., -94., -90.):
             objeto('banco-vestibulo', 'N2', 126.2, y, z, -90)
+
+
+def rojo_incendios(m, cartel=True):
+    """Armario de manguera y pulsador, con sus carteles de bandera encima. Frente a +z, pegado a z=0."""
+    m.mat = 'rojo-incendio'
+    m.caja(-.30, .30, .95, 1.60, .0, .05, .006)
+    m.mat = 'laca-blanca'
+    m.caja(-.22, .22, 1.06, 1.40, .05, .054)
+    m.mat = 'rojo-incendio'
+    for u, v in ((-.52, 1.36), ):
+        m.caja(u-.06, u+.06, v-.06, v+.06, 0, .05, .008)
+        m.mat = 'letra-blanca'
+        m.caja(u-.03, u+.03, v-.03, v+.03, .05, .053)
+        m.mat = 'rojo-incendio'
+    if cartel:
+        for i in range(3):
+            u = -.44+i*.44
+            m.mat = 'rojo-incendio'
+            m.caja(u-.205, u+.205, 2.12, 2.53, .0, .012, .003)
+            m.mat = 'letra-blanca'
+            if i == 0:                            # extintor
+                m.caja(u-.045, u+.045, 2.19, 2.40, .012, .0135)
+                m.caja(u-.02, u+.06, 2.415, 2.435, .012, .0135)
+            elif i == 1:                          # pulsador
+                m.caja(u-.07, u+.07, 2.35, 2.47, .012, .0135)
+                m.caja(u-.018, u+.018, 2.18, 2.33, .012, .0135)
+            else:                                 # manguera
+                for k in range(3):
+                    m.caja(u-.09+k*.03, u+.09-k*.03, 2.22+k*.03, 2.235+k*.03, .012, .0135)
+                    m.caja(u-.09+k*.03, u+.09-k*.03, 2.42-k*.03, 2.435-k*.03, .012, .0135)
+    m.mat = 'rojo-incendio'
+    m.caja(.44, .56, .42, .98, .06, .18, .05)     # extintor
+    m.mat = 'malla-negra'
+    m.caja(.47, .53, .98, 1.06, .09, .15, .01)
+
+
+def puerta_blanca(m, hojas=2):
+    """Puerta cortafuegos enrasada, con barra roja y rótulo verde de salida."""
+    w = hojas*.95
+    m.mat = 'aluminio'
+    m.caja(-w/2-.06, w/2+.06, 0, 2.2, 0, .06, .004, '-y')
+    m.mat = 'laca-blanca'
+    for i in range(hojas):
+        m.caja(-w/2+i*.95+.008, -w/2+(i+1)*.95-.008, .012, 2.13, .05, .078, .003, '-y')
+    for i in range(hojas):
+        u = -w/2+(i+.5)*.95
+        m.mat = 'rojo-incendio'
+        m.caja(u-.36, u+.36, 1.02, 1.065, .12, .155, .01)
+        m.mat = 'malla-negra'
+        for k in (-.36, .33):
+            m.caja(u+k, u+k+.05, .99, 1.09, .078, .15, .006)
+    m.mat = 'verde-salida'
+    m.caja(-.21, .21, 2.30, 2.51, 0, .03, .003)
+    m.mat = 'letra-blanca'
+    m.caja(-.15, -.03, 2.345, 2.465, .03, .0315)
+    m.caja(.02, .10, 2.395, 2.415, .03, .0315)
+    m.caja(.09, .125, 2.365, 2.445, .03, .0315)
+
+
+def podotactil(m, x, z, w, d, y):
+    """Baldosa amarilla de botones delante de los ascensores."""
+    m.mat = 'amarillo-boton'
+    m.caja(x-w/2, x+w/2, y+.001, y+.006, z-d/2, z+d/2, 0, '-y')
+    for u in np.arange(x-w/2+.05, x+w/2-.02, .1):
+        for v in np.arange(z-d/2+.05, z+d/2-.02, .1):
+            m.caja(u-.018, u+.018, y+.006, y+.0105, v-.018, v+.018, 0, '-y')
+
+
+def directorio(m, lineas, w=.52, h=1.12, y=1.35):
+    """Directorio gris de pared con sus cuadros verdes."""
+    m.mat = 'antracita'
+    m.caja(-w/2, w/2, y, y+h, 0, .028, .004)
+    n = len(lineas)
+    for i, t in enumerate(lineas):
+        v = y+h-(i+.5)*h/n
+        m.mat = 'verde-salida'
+        m.caja(-w/2+.02, -w/2+.11, v-.045, v+.045, .028, .0295)
+        m.mat = 'letra-blanca'
+        F.texto(m, '↑', -w/2+.065, v-.028, .030, .055, resolucion=1)
+        F.texto(m, t, .05, v-.024, .030, .048, w-.17, resolucion=1)
+
+
+def detector(m):
+    m.mat = 'laca-blanca'
+    m.torno([(0, 0), (.055, 0), (.05, -.03), (.03, -.045), (0, -.048)], n=12)
+
+
+def detalles_central(ejes, pies):
+    y = CY
+    m = Malla('amarillo-boton')
+    for f in T.E.elementos:
+        if f['level'] == 'N2' and f['kind'] == 'lift' and f['to'] == 'P0':
+            podotactil(m, f['x'], f['z']-f['d']/2-.95, 2.2, 1.4, y)
+    m.objeto('botones amarillos ante los ascensores', luz=0)
+    medios = [(a+b)/2 for a, b in zip(ejes, ejes[1:])]
+    # Paredes largas: puertas de servicio, incendios, directorios, máquinas
+    r = Malla('rojo-incendio')
+    rojo_incendios(r)
+    sit = [(u-2.1, y, ZS+.105, 0) for u in medios[::2]]+[(u+2.1, y, ZN-.105, 180) for u in medios[1::2]]
+    repetir(r.objeto('equipos de incendios', luz=0), sit)
+    p = Malla('laca-blanca')
+    puerta_blanca(p)
+    sit = [(u+1.1, y, ZS+.105, 0) for u in medios[1::2]]+[(u-1.1, y, ZN-.105, 180) for u in medios[::2]]
+    repetir(p.objeto('puertas cortafuegos', luz=0), sit)
+    d = Malla('antracita')
+    directorio(d, ['Vías 1 a 5', 'Vías 6 a 13', 'Metro', 'Alta velocidad', 'Agustín de Foxá', 'Aseos'])
+    repetir(d.objeto('directorios del vestíbulo', luz=0), [(u+s*.0, y, -88.4+s*.53, 0 if s > 0 else 180) for u in () for s in (-1, 1)]+[(x+.96, y, -88.4, 90) for x, _, _ in pies]+[(x-.96, y, -88.4, 270) for x, _, _ in pies])
+    # Techo: detectores, cámaras, altavoces y rociadores en la cara baja de las vigas
+    k = Malla('laca-blanca')
+    detector(k)
+    repetir(k.objeto('detectores de humo', luz=0), [(u+e, TB-.001, z) for u in medios for e in (-1.05, 1.05) for z in (-99.2, -93., -86.4)])
+    c = Malla('laca-blanca')
+    c.torno([(0, 0), (.075, 0), (.075, -.05), (.06, -.06)], n=14)
+    c.mat = 'vidrio-negro'
+    c.torno([(.06, -.06), (.055, -.095), (.03, -.118), (0, -.124)], n=14)
+    repetir(c.objeto('cámaras de vigilancia', luz=0), [(a+s*2.55, TB-.222, z) for a in ejes for s in (-1, 1) for z in (-98., -87.)])
+    q = Malla('laca-blanca')
+    q.torno([(0, 0), (.11, 0), (.115, -.01), (.10, -.018)], n=18)
+    q.mat = 'malla-negra'
+    q.torno([(.10, -.016), (0, -.016)], n=18)
+    repetir(q.objeto('altavoces del vestíbulo', luz=0), [(u, TB-.001, z) for u in medios for z in (-97., -90.)])
+    # Papeleras de reciclaje y máquinas de venta junto al acceso al Metro
+    for u in medios[::2]:
+        objeto('papelera', 'N2', u+1.35, y, -89.0)
+    for i in range(3):
+        objeto('expendedora-tenfe', 'N2', 105.4, y, -113.5-i*1.5, 90)
+
+
+def detalles_ave():
+    y = AY
+    r = Malla('rojo-incendio')
+    rojo_incendios(r)
+    repetir(r.objeto('equipos de incendios del paso', luz=0), [(x, y, -116.96, 180) for x in (-30.4, -66., -104.)])
+    d = Malla('antracita')
+    directorio(d, ['Vías 14 a 17', 'Vías 18 a 21', 'Vías 22 a 25', 'Cercanías', 'Calle Hiedra', 'Aseos'], y=1.15)
+    sit = []
+    for x in (-27.4, -47.2, -63.4, -83., -100.5):
+        sit += [(x, y, -125.84, 0), (x+1.6, y, -116.96, 180)]
+    repetir(d.objeto('directorios del paso', luz=0), sit)
+    g = Malla('verde-salida')
+    g.caja(-.21, .21, 2.02, 2.23, 0, .03, .003)
+    g.mat = 'letra-blanca'
+    g.caja(-.15, -.03, 2.065, 2.185, .03, .0315)
+    g.caja(.02, .10, 2.115, 2.135, .03, .0315)
+    g.caja(.09, .125, 2.085, 2.165, .03, .0315)
+    repetir(g.objeto('salidas de emergencia del paso', luz=0), [(x-1.5, y, -125.84, 0) for x in (-27.4, -63.4, -100.5)]+[(x, y, -116.96, 180) for x in (-43.5, -80.)])
+    k = Malla('laca-blanca')
+    detector(k)
+    repetir(k.objeto('detectores del paso', luz=0), [(x, TA-.001, -122.6) for x in np.arange(-16.3, -120, -9.2)])
+    c = Malla('laca-blanca')
+    c.torno([(0, 0), (.075, 0), (.075, -.05), (.06, -.06)], n=14)
+    c.mat = 'vidrio-negro'
+    c.torno([(.06, -.06), (.055, -.095), (.03, -.118), (0, -.124)], n=14)
+    repetir(c.objeto('cámaras del paso', luz=0), [(x, TA-.001, -120.2) for x in np.arange(-20.9, -120, -18.4)])
+    m = Malla('amarillo-boton')
+    for f in T.E.elementos:
+        if f['level'] == 'N1' and f['kind'] == 'lift' and f.get('to') == 'P0':
+            podotactil(m, f['x'], -125.0, 1.7, .9, y)
+    if m.F:
+        m.objeto('botones amarillos del paso', luz=0)
 
 
 def panel_opal(m, eje, a, b, y0, y1, plano, d, nh=2, paso=1.25):
@@ -519,12 +683,17 @@ def paso_ave():
                     m.mat = 'letra-blanca'
                     F.texto(m, v, u, y+1.82, z+s*.104, .24, giro=giro)
                 m.objeto('números de vía del paso', luz=0)
+                # Televisor fino en la jamba, antes de cada subida
+                objeto('pantalla-mural', 'N1', x+(1.25-2.95-.95 if giro == 0 else -2.4-.95), y+1.86, z+s*.06, giro, uso='anden', via=ROT[x][-1])
+                if len(ROT[x]) > 1:
+                    objeto('pantalla-mural', 'N1', x+(1.25+2.95+.95 if giro == 0 else 2.4+.95), y+1.86, z+s*.06, giro, uso='anden', via=ROT[x][0])
         for x in (-24.8, -58.2, -94.):
             J.placa('↑  Calle Hiedra     Taxis     P', x, TA-.5, zc, 5.2, .36, 90, 'antracita', 'letra-blanca', techo=TA)
             J.placa('↑  Cercanías     Metro     Agustín de Foxá', x-.12, TA-.5, zc, 5.2, .36, -90, 'antracita', 'letra-blanca', techo=TA)
         J.placa('Salida     Calle Hiedra', -124.7, y+2.3, -143.4, 5.2, .36, 90, 'antracita', 'letra-blanca', techo=TA)
         for x in (-38.8, -78.):
             J.panel('N1', x, TA-.2, -125.72, 3.6, 0)
+        detalles_ave()
         for x in (-58.2, -110.):
             objeto('papelera', 'N1', x, y, -117.5)
         objeto('banco-vestibulo', 'N1', -113., y, -136., -90)

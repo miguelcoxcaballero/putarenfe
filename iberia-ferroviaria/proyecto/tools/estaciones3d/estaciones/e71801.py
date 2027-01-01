@@ -1457,7 +1457,7 @@ def senaletica():
                                        (42.30, -53.05, 3.05, 1.36, 2.46, 1),
                                        (-36.7, -53.05, 5.4, 1.1, 2.62, 0),
                                        (-16.1, -53.05, 3.0, 1.35, 2.48, 0)):
-            Malla('pintura').caja(x - w / 2 - .06, x + w / 2 + .06, y - .06, y + h + .20, z - .10, z, .012).objeto('caja teleindicador', tinte=(.015, .016, .018))
+            Malla('pintura').caja(x - w / 2 - .06, x + w / 2 + .06, y - .02, y + h + .17, z - .03, z, .005).objeto('caja teleindicador', tinte=(.015, .016, .018))
             Malla('pintura').cara([(x - w / 2 - .06, y + h + .01, z + .002), (x + w / 2 + .06, y + h + .01, z + .002), (x + w / 2 + .06, y + h + .20, z + .002), (x - w / 2 - .06, y + h + .20, z + .002)]).objeto('faja verde', tinte=(.0, .16, .06))
             letras('Salidas | Sortides', x - w / 2 + .05, y + h + .055, z + .002, .095, centro='LEFT', tinte=(1, 1, 1))
             letras('adif', x + w / 2 - .41, y + h + .055, z + .002, .10, centro='LEFT', tinte=(1, 1, 1))

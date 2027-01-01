@@ -102,6 +102,16 @@ class Conjunto{
     this.ojo.set(1e9,0,0);this.look?.invalidate?.();
     return {obstaculos};
   }
+  // Retira todo lo puesto en un grupo, sin soltar las piezas que comparte con el resto.
+  olvida(grupo){for(const [k,t] of this.tipos)if(t.grupo===grupo){t.quita();this.tipos.delete(k)}}
+  // Lleva la única pieza de un grupo a otro sitio (la que se está colocando con el ratón).
+  mueve(grupo,s){
+    for(const t of this.tipos.values())if(t.grupo===grupo)for(const q of t.sitios){
+      q.m.compose(_v.set(s.x,s.y,s.z),_q.setFromAxisAngle(_y,s.giro||0),_e);Object.assign(q,{x:s.x,y:s.y,z:s.z,giro:s.giro||0});t.clave='';
+      for(const p of t.sueltas||[]){p.q.matrix.copy(q.m);p.q.matrixWorldNeedsUpdate=true}
+    }
+    this.ojo.set(1e9,0,0);
+  }
   // Elementos animados que vienen modelados dentro de la estación.
   movil(datos,piezas){this.moviles.push(new Movil(this,datos,piezas))}
   tick(dt,ctx={}){

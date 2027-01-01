@@ -4,7 +4,7 @@ import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
 import {file,unproject,clamp,coordinates,distance} from './geo.js';
 import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
-import {board,serviceDepartures,tablonDelDia,visitBoard,visitDayBoard} from './circulacion.js';
+import {board,serviceDepartures,tablonDelDia,visitBoard,visitDayBoard,visitPasos} from './circulacion.js';
 import {productName,STOCK,trainColor} from './material.js';
 import {stationSnapshot,assumeStation,manageStation} from './terminales.js';
 import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
@@ -412,7 +412,7 @@ export async function visit(g,id,mode='home',train=null){
           (g.s.reformas??={})[code]=design;
           if(!g.preview){g.changed();g.save()}
         },lengua:lenguaDe(g.cat,station),getBoard,
-        getDia:(iso,m,llegadas)=>visitDayBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data,
+        getDia:(iso,m,llegadas)=>visitDayBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),getPasos:iso=>visitPasos(g.cat,g.sim,station.id,iso),...data,
         // Otra fase de la obra: se levanta de nuevo la estación con ese plano.
         onFase:async fase=>{
           if(view!==g.viewer)return;

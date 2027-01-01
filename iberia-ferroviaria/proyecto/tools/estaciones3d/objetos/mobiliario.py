@@ -155,33 +155,74 @@ def cuelgue(o, x, y, radio=.028):
             o.tornillo((x+s*.052,-.018,.052),(0,-1,0),.007)
 
 
+def tele(o, w, h, uso, fondo=.030, cristal=.0, dorso=True):
+    """Televisor de hoy: panel de tres centímetros con marco de un dedo y vidrio a ras. Cara en +Z, dorso en 0."""
+    m=.011
+    o.caja((-w/2-m,w/2+m),(-h/2-m-.006,h/2+m),(fondo-.012,fondo),'negro',.0035 if o.d<2 else 0)
+    if o.d<2:
+        o.caja((-w*.5+.03,w*.5-.03),(-h*.5+.03,h*.5-.03),(.004,fondo-.011),'grafito',.006)
+        if dorso:
+            o.caja((-w*.20,w*.20),(-h*.30,h*.18),(-.012,.006),'grafito',.006)
+    if not o.d:
+        o.etq('gris-claro',0,-h/2-m+.001,fondo,.045,.005)                        # marca del fabricante, sin nombre
+        o.caja((w/2-.05,w/2-.044),(-h/2-m-.004,-h/2-m),(fondo,fondo+.0006),'verde',mat='lampara',tinte=[.05,.6,.2])
+        for x in (-1,1):
+            for i in range(9):                                                   # rejillas del dorso
+                o.caja((x*w*.33-.045,x*w*.33+.045),(h*.10+i*.014,h*.10+i*.014+.005),(.0025,.0045),'negro')
+    if o.d==2:
+        o.etq('marino',0,0,fondo+.001,w,h)
+        for i in range(2 if w<2 else 5):
+            o.etq('gris-claro',-w*.12,h*(.25-i*(.4 if w<2 else .15)),fondo+.004,w*(.55 if i==0 else .7),h*.05)
+    else:
+        pantalla(o,uso,0,0,fondo+.0012,w,h)
+
+
 @modelo('monitor-colgado', 'teleindicador', lod=(18, 68), suelo=False)
 def teleindicador(o):
+    """Andén: dos televisores finos de 55 pulgadas espalda con espalda. Vestíbulo: mural de cuatro paneles de 72 pulgadas por cara."""
     anden=o.id=='monitor-colgado'
-    w,h=(1.34,.723) if anden else (3.15,1.72)
+    w,h=(1.24,.70) if anden else (3.18,1.79)
     y=-h/2-(.62 if anden else .71)
+    hueco=.026 if anden else .050
     for s in (-1,1):
-        cuelgue(o,w*.28*s,y+h*.51)
-    o.caja((-w/2-.039,w/2+.039),(y-h/2-.055,y+h/2+.046),(-.101,.101),'grafito',.013)
+        x=w*.25*s
+        o.caja((x-.06,x+.06),(-.012,0),(-.06,.06),'fundido',.002)
+        o.tubo([(x,-.012,0),(x,y-h*.20,0)],.0165 if anden else .024,12,'grafito')
+        if o.d<2:
+            for q in (-1,1):o.tornillo((x+q*.042,-.012,.042),(0,-1,0),.006)
+    # bastidor: dos largueros finos entre los paneles
+    for q in (-.2,.2):
+        o.caja((-w*.34,w*.34),(y+h*q-.02,y+h*q+.02),(-hueco*.5,hueco*.5),'grafito',.002)
     for s in (-1,1):
         with o.en(gy=90+90*s,y=y):
-            if o.d!=2:
-                o.caja((-w/2-.012,w/2+.012),(-h/2-.022,h/2+.014),(.097,.107),'negro',.005)
-                o.caja((-w/2-.037,w/2+.037),(h/2+.021,h/2+.039),(.100,.104),'verde')
-                o.caja((w/2-.08,w/2-.068),(-h/2-.037,-h/2-.03),(.100,.103),
-                       'verde',mat='lampara',tinte=[.04,.35,.17])
-                if not o.d:
-                    o.etq('rejilla',0,-h/2-.036,.102,w*.29,.027)
-                pantalla(o,'anden' if anden else 'salidas',0,0,.108,w,h)
-            else:
-                o.etq('marino',0,0,.101,w,h)
-                for i in range(2 if anden else 4):
-                    o.etq('gris-claro',-w*.128, (h*.225-i*h*(.38 if anden else .146)),.112,
-                          (w*.53 if i==0 else w*.69),h*.042)
-    if not o.d:
-        for i in range(2):
-            with o.en(gy=90+180*i):
-                o.etq('rejilla',0,y,w/2+.039,.14,h*.78)
+            with o.en(z=hueco*.5):
+                tele(o,w,h,'anden' if anden else 'salidas')
+                if not anden and o.d<2:                                            # juntas del mural
+                    o.caja((-.0022,.0022),(-h/2,h/2),(.0312,.0322),'negro')
+                    o.caja((-w/2,w/2),(-.0022,.0022),(.0312,.0322),'negro')
+    if not o.d:                                                                   # manguera de datos
+        x=w*.25
+        o.tubo([(x+.021,-.012,0),(x+.021,y+h*.30,0),(x-.05,y+h*.22,0)],.006,6,'goma')
+
+
+@modelo('pantalla-vertical', lod=(18, 68), suelo=False)
+def vertical(o):
+    """Televisor de 75 pulgadas en vertical, de pared: el de los vestíbulos nuevos. Apoyo en el borde inferior, dorso en z=0."""
+    w,h=.93,1.655
+    with o.en(y=h/2+.02):
+        if o.d<2:
+            o.caja((-.30,.30),(-.45,.45),(0,.014),'grafito',.002)
+        with o.en(z=.012):
+            tele(o,w,h,'vertical',dorso=False)
+
+
+@modelo('pantalla-mural', lod=(16, 60), suelo=False)
+def mural(o):
+    """Televisor de 43 pulgadas de pared, como los que flanquean las escaleras. Centro en el origen, dorso en z=0."""
+    if o.d<2:
+        o.caja((-.22,.22),(-.16,.16),(0,.014),'grafito',.002)
+    with o.en(z=.012):
+        tele(o,.95,.535,'anden',dorso=False)
 
 
 def manos(o,sufijo):

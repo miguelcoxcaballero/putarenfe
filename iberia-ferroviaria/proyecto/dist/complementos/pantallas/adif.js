@@ -251,6 +251,54 @@ export function via(g,W,H,{numero='',tren=null,minuto=0,fecha='',t=null}={}){
   }
   g.restore();
 }
+// Pantalla vertical de los vestíbulos nuevos, blanca: arriba Cercanías con los minutos que
+// faltan, debajo media y larga distancia con su hora, y al pie el aviso del vestíbulo.
+const TINTA='#1c2b4a',VERDEA='#00965e',GRIS='#6d7686';
+export function vertical(g,W,H,{cercanias=[],larga=[],minuto=0,fecha='',t=null,aviso=null,cuenta}={}){
+  const u=W/1000,B=H/u,falta=r=>cuenta?cuenta(r):r.dep+(r.delay||0)-minuto;
+  g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';g.fillStyle='#fbfcfd';g.fillRect(0,0,1000,B);
+  const dos=cercanias.length>0,pie=aviso?150:24,h=66,cab=126;
+  g.fillStyle=TINTA;g.fillRect(0,0,176,84);g.fillStyle='#fff';g.textAlign='center';pon(g,600,48);g.fillText(hora(minuto),88,59);
+  g.fillStyle=TINTA;g.textAlign='left';pon(g,700,50);g.fillText('Salidas',198,60);const a=g.measureText('Salidas').width;
+  g.fillStyle=GRIS;pon(g,400,30);g.fillText('Departures',214+a,60);
+  logo(g,796,14,58,TINTA);
+  g.fillStyle='#d9dee5';g.fillRect(0,84,1000,2);
+  const rotulos=(y,l)=>{g.fillStyle=GRIS;pon(g,500,21);for(const [x,s,d] of l){g.textAlign=d||'left';g.fillText(s,x,y)}};
+  const util=B-cab-pie-(dos?136:0),n=Math.max(1,Math.floor(util/h)),nc=dos?Math.min(cercanias.length,larga.length?Math.ceil(n*.5):n):0,nl=n-nc;
+  let y=cab;
+  const fila=(r,i,corto)=>{
+    const f=falta(r),b=y+h/2+14,tarde=Math.round(r.delay||0);
+    if(i%2){g.fillStyle='#eef1f5';g.fillRect(0,y,1000,h)}
+    g.fillStyle=VERDEA;g.fillRect(0,y+1,138,h-2);
+    g.save();if(t!=null&&f<=2&&f>-3)g.globalAlpha=parpadeo(t);
+    g.fillStyle='#fff';g.textAlign='center';pon(g,700,corto&&f<60?34:38);
+    g.fillText(corto&&f<60?(f<1?'Ahora':Math.floor(f)+' min'):hora(r.dep),69,b);g.restore();
+    let x=156;const l=lineaDe(r);
+    if(l){g.textAlign='center';pon(g,800,30);const w=Math.max(66,g.measureText(l.texto).width+20);caja(g,x,y+12,w,h-24,8,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.fillText(l.texto,x+w/2,y+h/2+11);x+=w+14}
+    g.fillStyle=TINTA;g.textAlign='left';pon(g,600,37);corre(g,String(r.destination||'').toUpperCase(),x,b,(corto?890:600)-x,37,t,i*2311);
+    if(!corto){
+      placa(g,616,y+11,150,h-22,r,fecha);g.fillStyle=TINTA;pon(g,500,27);g.textAlign='right';justo2(g,String(r.number||''),872,b-3,92);
+      if(tarde>0){g.fillStyle='#c8102e';pon(g,600,21);g.textAlign='left';g.fillText('Nueva hora '+hora(r.dep+tarde),x,y+h-5)}
+    }
+    const v=String(r.platform??'');if(v&&f<(corto?60:40)){g.fillStyle=TINTA;g.textAlign='center';pon(g,700,40);g.fillText(v,944,b)}
+    y+=h;
+  };
+  if(dos){
+    rotulos(cab-10,[[69,'Min.','center'],[156,'Línea y destino'],[944,'Vía','center']]);
+    cercanias.slice(0,nc).forEach((r,i)=>fila(r,i,true));
+    y+=18;g.fillStyle=TINTA;g.textAlign='left';pon(g,700,44);g.fillText('Salidas media y larga distancia',24,y+42);
+    g.fillStyle=GRIS;pon(g,400,23);g.fillText('Regional and long distance departures',24,y+72);y+=118;
+  }
+  rotulos(y-10,[[69,'Hora','center'],[156,'Destino'],[691,'Producto','center'],[872,'Tren','right'],[944,'Vía','center']]);
+  larga.slice(0,nl).forEach((r,i)=>fila(r,i,false));
+  if(!dos&&!larga.length){g.fillStyle=TINTA;g.textAlign='left';pon(g,600,38);g.fillText('Sin salidas anunciadas',156,y+46)}
+  if(aviso){
+    const p=B-pie+14;g.fillStyle='#e4e9ef';g.fillRect(0,p,1000,pie-14);g.fillStyle=VERDEA;g.fillRect(0,p,72,pie-14);
+    g.fillStyle='#fff';g.textAlign='center';pon(g,800,46);g.fillText('i',36,p+82);g.textAlign='left';
+    aviso.forEach((s,i)=>{g.fillStyle=i<2?TINTA:GRIS;pon(g,i<2?600:400,i<2?25:22);justo(g,s,92,p+34+i*29,890)});
+  }
+  g.restore();
+}
 export function reloj(g,W,H,{minuto=0}={}){
   g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=AZUL;g.fillRect(0,0,W,H);
   const solo=W/H>2.6,u=solo?Math.min(H/80,W/290):Math.min(W/480,H/270),cx=W/2;

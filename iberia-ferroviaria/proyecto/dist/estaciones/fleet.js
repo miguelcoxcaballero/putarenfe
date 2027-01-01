@@ -90,6 +90,8 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
     if(t< -2.3||t>dwellTime(row)+2.3)continue;
     place(row.track,row);
   }
+  // Un tren de paso solo existe mientras cruza.
+  for(const row of traffic.pasos||[])if(Math.abs(row.at-minute)<2.2&&!seen.has(row.track))place(row.track,row);
   return staged;
 }
 

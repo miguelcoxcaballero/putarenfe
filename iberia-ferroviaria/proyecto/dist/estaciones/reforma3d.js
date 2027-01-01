@@ -1,10 +1,21 @@
+import * as T from './vendor/three.js';
 import {Batch,footprint} from './geometry.js';
 import {fareMachine} from './interiors.js';
 import {bin} from './infrastructure.js';
 import {boardContent} from './materials.js';
 import {isGate,isZone,isFloor,tools,builtPieces} from './reformas.js';
 
-function piece(b,r,rows,minute,order){
+// Mobiliario de serie de la red: [modelo, altura del anclaje].
+const SERIE={seat:['banco-vestibulo',0],bin:['papelera',0],dispenser:['expendedora-tenfe',0],board:['teleindicador',3.42],clock:['reloj-doble',3.16]};
+function piece(b,r,rows,minute,order,serie){
+  if(serie&&SERIE[r.kind]){
+    const [id,y]=SERIE[r.kind],s=Math.sin((r.angle||0)*Math.PI/180),c=Math.cos((r.angle||0)*Math.PI/180);
+    serie.push({id,x:r.x,y:r.y+y,z:r.z,giro:(r.angle||0)*Math.PI/180,datos:{uso:'salidas'}});
+    b.contact(0,.012,0,r.w*1.2,r.d*1.4);
+    if(r.kind==='board'){for(const k of [-1,1]){b.box(k*1.66,1.72,0,.05,3.44,.05,0x2a2e31,'metal');b.box(k*1.66,.008,0,.26,.016,.34,0x2a2e31,'metal')}b.box(0,3.45,0,3.37,.05,.05,0x2a2e31,'metal')}
+    if(r.kind==='clock'){b.column(-.56,1.6,0,.07,3.2,0x2a2e31,'metal');b.column(-.56,.01,0,.34,.02,0x2a2e31,'metal');b.box(-.26,3.18,0,.64,.045,.045,0x2a2e31,'metal')}
+    return;
+  }
   const {w,d,kind:k}=r,steel=0x5c6669,oak=0xb9865a,frame=0x273b42,tint=Number.parseInt(tools[k][4].slice(1),16);
   if(isFloor(k)){
     const y=.019+order*.00036;
@@ -71,29 +82,48 @@ function piece(b,r,rows,minute,order){
   }
 }
 
-export function fittingsLayer(layout,levels,look,options,traffic){
-  let layers=[];
-  function clear(){
-    for(const group of layers){
-      group.removeFromParent();
-      // Las texturas de la estación y el atlas de carteles son compartidos.
-      group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else o.geometry?.dispose()});
-    }
-    layers=[];
+export function fittingsLayer(layout,levels,look,options,traffic,props){
+  let layers=[],serie=null,ghost=null;
+  const conj=()=>{try{return serie||=props?.reforma||null}catch{return null}};
+  const free=group=>{
+    group.removeFromParent();conj()?.olvida(group);
+    // Las texturas de la estación y el atlas de carteles son compartidos.
+    group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else o.geometry?.dispose()});
+  };
+  function clear(){for(const group of layers)free(group);layers=[]}
+  // Lo que se construye se dibuja al momento, sin pasar por el revelado de la estación.
+  function build(name,row,pieces,rows,minute,apart=null){
+    const b=new Batch(look,name),extra=conj()?[]:null;let order=0;
+    for(const r of pieces)footprint(b,{...r,y:row.level.y},()=>piece(b,{...r,y:row.level.y},rows,minute,isFloor(r.kind)?++order:order,extra));
+    const g=b.finish();
+    if(extra?.length)conj().colocar(apart||g,extra).catch(()=>{});
+    g.userData.serie=extra?.[0]||null;
+    return g;
   }
   function show(data,rows=traffic,minute=options.minute){
     clear();
     for(const row of levels){
-      let order=0;
-      const b=new Batch(look,'Reforma · '+row.level.name);
-      for(const r of builtPieces(data.items))if(r.level===row.level.id&&!isGate(r.kind)&&!isZone(r.kind)){
-        footprint(b,{...r,y:row.level.y},()=>piece(b,r,rows,minute,isFloor(r.kind)?++order:order));
-      }
-      const g=b.finish();
-      if(g.children.length){layers.push(g);row.container.add(g)}
+      const list=builtPieces(data.items).filter(r=>r.level===row.level.id&&!isGate(r.kind)&&!isZone(r.kind));
+      if(!list.length)continue;
+      const g=build('Reforma · '+row.level.name,row,list,rows,minute);layers.push(g);row.container.add(g);
     }
     look.invalidate();
   }
+  // Pieza que se lleva en la mano: se rehace solo si cambia de medida.
+  function phantom(r){
+    if(!r||isZone(r.kind)||isGate(r.kind)){if(ghost){free(ghost.g);free(ghost.fijo);ghost=null;look.invalidate()}return}
+    const key=[r.kind,r.w,r.d,r.level].join('|'),row=levels.find(q=>q.level.id===r.level);if(!row)return;
+    if(ghost?.key!==key){
+      if(ghost){free(ghost.g);free(ghost.fijo)}
+      const fijo=new T.Group(),g=build('En la mano',row,[{...r,x:0,z:0,angle:0}],traffic,options.minute,fijo);
+      row.container.add(g,fijo);ghost={key,g,fijo,serie:g.userData.serie};
+    }
+    // Las mallas propias se mueven con el grupo; las de serie, por su sitio en el mundo.
+    const a=(r.angle||0)*Math.PI/180;
+    ghost.g.position.set(r.x,0,r.z);ghost.g.rotation.y=a;ghost.g.updateMatrixWorld(true);
+    if(ghost.serie)conj().mueve(ghost.fijo,{x:r.x,y:ghost.serie.y,z:r.z,giro:a});
+    look.invalidate();
+  }
   if(options.reforma?.items?.length)show(options.reforma);
-  return {show,clear};
+  return {show,clear,phantom};
 }

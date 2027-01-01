@@ -6,6 +6,7 @@ import {clamp,departureAt,upcoming,arrivalAt,upcomingArrivals} from './layout.js
 
 // Paradas de juego: lo justo para ver entrar, abrir, cerrar y salir sin esperas.
 export function dwellTime(row,track=row.track){
+  if(row.paso)return 0;
   if(row.estancia)return row.estancia.sale-row.estancia.llega;
   const local=row.type==='cer'||row.local;
   if(row.last||row.arrivalOnly)return local?1.5:track?.through?2.5:4;
@@ -17,6 +18,7 @@ export function dwellTime(row,track=row.track){
 // A terminating service has no published departure. The time before it is
 // cleared from the platform is simulated and never appears on either board.
 export function clearanceAt(row,minute,stay=dwellTime(row)){
+  if(row.paso)return row.at;
   if(row.estancia)return row.estancia.sale;
   if(!row.last&&!row.arrivalOnly)return departureAt(row,minute);
   return (arrivalAt(row,minute)??departureAt(row,minute))+stay;
@@ -30,11 +32,13 @@ function distance(t,acceleration,limit,soft){
 }
 // Velocidades de entrada en agujas: 35 km/h en vías de tope y 48 km/h en las de paso.
 export function approach(row,minute,stay=dwellTime(row),track=row.track){
+  // El que no para mantiene su marcha: cero es el instante en que cruza el andén.
+  if(row.paso)return (minute-row.at)*60*row.v*(row.sale||1);
   const t=clearanceAt(row,minute,stay)-minute;
   const local=row.type==='cer'||row.local;
   const max=track?.through?local?14:13.2:9.6;
-  if(t<0)return distance(-t*60,local?.56:.34,max*1.2,local?3:5);
-  if(t>stay)return distance((t-stay)*60,local?.54:.33,max,local?2.8:4.6)*(track?.through?-1:1);
+  if(t<0)return distance(-t*60,local?.56:.34,max*1.2,local?3:5)*(track?.through?row.sale||1:1);
+  if(t>stay)return distance((t-stay)*60,local?.54:.33,max,local?2.8:4.6)*(track?.through?row.entra||-1:1);
   return 0;
 }
 // Segundos que tarda en detenerse desde que asoma por el extremo del andén.

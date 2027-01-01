@@ -72,14 +72,14 @@ def panel(nivel, x, y, z, ancho=5.5, giro=0, uso='salidas', reloj=False,
     """Panel informativo y bastidor real. Y es el anclaje superior."""
     with T.capa(nivel=nivel, parte='services'), T.marco(x, z, giro):
         m = T.Malla('antracita')
-        m.caja(-ancho/2, ancho/2, y, y+.21, -.12, .12, .012)
+        m.caja(-ancho/2, ancho/2, y, y+.06, -.025, .025, .006)
         for s in (-1, 1):
             u = s*(ancho/2-.113)
             if suelo is not None:
-                m.caja(u-.083, u+.083, suelo, y, -.12, .12, .009)
-                m.caja(u-.16, u+.16, suelo, suelo+.06, -.22, .22, .008)
-            if techo is not None and techo > y+.24:
-                T.barra(m, (u*.72, y+.2, 0), (u*.72, techo, 0), 'tubo56:8')
+                m.caja(u-.035, u+.035, suelo, y, -.035, .035, .006)
+                m.caja(u-.11, u+.11, suelo, suelo+.012, -.11, .11, .003)
+            if techo is not None and techo > y+.08:
+                T.barra(m, (u*.72, y+.05, 0), (u*.72, techo, 0), 'tubo56:8')
             m.mat = 'antracita'
         m.objeto('pórtico de teleindicadores', luz=0)
         n = max(1, int((ancho-.46-(1. if reloj else 0))/3.35))

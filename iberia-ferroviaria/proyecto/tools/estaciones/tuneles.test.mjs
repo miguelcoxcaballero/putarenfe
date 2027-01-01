@@ -26,7 +26,7 @@ for(const {id} of read('index')){
     assert.ok(plan.top<street&&plan.bottom<level.y-1,label);
     for(const hall of level.halls){
       const h=buriedHallHeight(layout,hall);
-      assert.ok(h>=2.45&&hall.y+h<=plan.top,label+' · altura de vestíbulo '+h);
+      assert.ok(h>=2.5&&hall.y+h<=plan.top,label+' · altura de vestíbulo '+h);
       const gaps=slabVoids(layout,hall,hall.y+h-.32);
       check(gaps,perforate([[-hall.w/2,hall.w/2,-hall.d/2,hall.d/2]],gaps));
       halls++;

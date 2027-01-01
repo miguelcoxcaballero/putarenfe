@@ -5,7 +5,7 @@
 import {zonaDe,deZona,esDe,rotuloZona} from '../pantallas/zonas.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {departureAt,arrivalAt,upcoming,upcomingArrivals,gameName} from '../../estaciones/layout.js';
-import {tablero,via as pantallaVia,reloj,medidas,cargaLetra,LETRA,hora} from '../pantallas/adif.js';
+import {tablero,vertical,via as pantallaVia,reloj,medidas,cargaLetra,LETRA,hora} from '../pantallas/adif.js';
 
 const FUENTE=LETRA;
 const lienzo=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
@@ -26,7 +26,10 @@ function escribe(g,texto,x,y,w,px,{peso=600,color='#fff',lado='left'}={}){
 }
 
 const QUIETO=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
-const MOVIL=new Set(['salidas','llegadas','anden','hora']);
+const MOVIL=new Set(['salidas','llegadas','anden','hora','vertical']);
+// Avisos fijos del pie de las pantallas verticales.
+const AVISO={'17000':['Este vestíbulo da acceso a las vías 1 a 13 y a la estación de Metro.','Para las vías 14 a 25, diríjase al vestíbulo principal.',
+  'This hall gives access to platforms 1 to 13 and Metro.','For platforms 14 to 25, please go to the main hall.']};
 const dia=d=>typeof d==='string'?d.slice(0,10):d instanceof Date&&!isNaN(d)?[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-'):'';
 
 export class Pantallas{
@@ -143,6 +146,11 @@ export class Pantallas{
   _anden(g,W,H,q,t){
     const r=this.contenido(q)[0]||null,m=this.ahora??0;
     pantallaVia(g,W,H,{numero:q.via||'',tren:r&&{...r,falta:falta(r,m,r.finEnVia)},minuto:m,fecha:this.fecha,t});
+  }
+  _vertical(g,W,H,q,t){
+    const m=this.minute??0,v=upcoming(this.rows,m,120).filter(r=>falta(r,m)<900),c=v.filter(r=>esDe(r,'cer'));
+    vertical(g,W,H,{cercanias:c,larga:v.filter(r=>!c.includes(r)),minuto:this.ahora??0,fecha:this.fecha,t,
+      aviso:AVISO[this.layout?.id]||null,cuenta:r=>falta(r,this.ahora??0)});
   }
   _coche(g,W,H,q){
     const r=this.contenido(q)[0];

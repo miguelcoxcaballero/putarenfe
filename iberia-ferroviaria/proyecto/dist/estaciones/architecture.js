@@ -137,7 +137,7 @@ export async function stationModel(layout,look,options,traffic,extra={}){
   const walkways=extra.building?.walkways;
   const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines,walkways});
   await respira(extra.signal);
-  const reform=fittingsLayer(layout,levels,look,options,traffic);
+  const reform=fittingsLayer(layout,levels,look,options,traffic,extra.props);
   const security=securityLayer(layout,levels,look,options,extra,crowd);
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);
   let context=null,trees=null,contextOn=false,closed=false,started=false;

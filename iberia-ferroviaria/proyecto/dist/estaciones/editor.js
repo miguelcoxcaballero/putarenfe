@@ -2,16 +2,16 @@ import {stockItems} from './mobiliario.js';
 import {tools,clean,hit,isFloor,isZone,isGate,cost,bill,preview,fitGate,fitDoor,builtPieces,placementProblem} from './reformas.js';
 import {rad,clamp,trackInk} from './layout.js';
 
-const euros=n=>Math.round(n).toLocaleString('es-ES')+' €';
+const euros=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'})+' €';
 const snap=x=>Math.round(x*4)/4;
-const groups=[
+export const groups=[
   ['Distribución',['wall','window','door']],
   ['Acabados',['tile','stone','wood']],
   ['Equipamiento',['seat','planter','board','clock']],
   ['Servicios',['dispenser','bin','rope']],
   ['Accesos',['secure','public','check','exit']]
 ];
-const symbols={
+export const symbols={
   wall:'M3 16 17 2l4 4L7 20H3z M3 16l4 4M10 9l4 4',window:'M3 3h18v18H3zM10 3v18M14 3v18M3 12h18',
   door:'M4 21V3h16v18M7 21V6h10v15M13 14h2',tile:'M3 3h18v18H3zM3 12h18M12 3v18',
   stone:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v6M15 9v6M9 15v6',wood:'M3 3h18v18H3zM9 3v18M15 3v18M3 14h6M9 8h6M15 17h6',
@@ -27,8 +27,8 @@ const symbols={
   check:'M2 15h20v3H2zM6 15V4h12v11M9 15V9h6v6M5 18v3M19 18v3',
   exit:'M12 3H4v18h8M8 12h14M16 6l6 6-6 6'
 };
-const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[k]}"/></svg>`;
-function rate(k){
+export const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[k]}"/></svg>`;
+export function rate(k){
   const [,,,price,,form]=tools[k];
   return euros(price)+(form==='line'?'/m':form==='area'?'/m²':'');
 }

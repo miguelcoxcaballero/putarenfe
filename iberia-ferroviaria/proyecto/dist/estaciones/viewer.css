@@ -1202,3 +1202,72 @@ canvas.dragging,canvas:active { cursor:grabbing }
 }
 @media (prefers-reduced-motion:reduce) { .hoja { animation:none } }
 .esquema-caja { overflow-x:auto;scrollbar-width:thin } .esquema { min-width:560px }
+
+/* Modo construir: la estación se aclara y las herramientas son de papel blanco. */
+#space { transition:filter .7s ease }
+.construyendo #space { filter:saturate(.55) brightness(1.3) contrast(.8) }
+.construyendo :is(.dock,.heading,.right-tools,.floors,.locator,.transfer,.walkpad,.note,.selection,.drawer,.context,.tools,.era,.foot,.replay,.carriage) { opacity:0!important; pointer-events:none!important; visibility:hidden; transition:opacity .25s,visibility 0s .25s }
+.obra3d { --tinta:#35152c; --suave:#7d6475; --linea:#e7dde4; position:absolute; inset:0; z-index:40; pointer-events:none; color:var(--tinta); font:500 15px/1.25 Barlow,system-ui,sans-serif; overflow:hidden }
+.obra3d::before { content:""; position:absolute; inset:0; background:radial-gradient(120% 90% at 50% 45%,#fff0 45%,#fff9 100%),#ffffff2e; opacity:0; transition:opacity .7s }
+.obra3d.on::before { opacity:1 }
+.o3-guia { position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity .5s .35s }
+.on>.o3-guia { opacity:1 }
+.o3-barrido { position:absolute; left:var(--ox); top:var(--oy); width:30px; height:30px; margin:-15px; border-radius:50%; background:#fff; opacity:0 }
+.on>.o3-barrido { animation:o3-barrido .85s cubic-bezier(.2,.7,.3,1) both }
+@keyframes o3-barrido { 0% { transform:scale(0); opacity:.95 } 45% { opacity:.75 } 100% { transform:scale(130); opacity:0 } }
+.obra3d button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; pointer-events:auto }
+.obra3d button:focus-visible { outline:3px solid #a3127a; outline-offset:-3px }
+.obra3d svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.o3-alto { position:absolute; inset:0 0 auto; display:flex; align-items:center; gap:22px; padding:calc(9px + env(safe-area-inset-top,0px)) 16px 9px 20px; background:#fffffff2; box-shadow:0 1px 0 var(--linea); transform:translateY(-105%); transition:transform .45s cubic-bezier(.2,.8,.2,1); pointer-events:auto }
+.on>.o3-alto,.on>.o3-paleta { transform:none }
+.o3-titulo { display:flex; align-items:baseline; gap:12px; min-width:0; flex:1 }
+.o3-titulo b { font:600 27px/1 'Barlow Condensed',sans-serif }
+.o3-titulo span { color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.o3-plantas { display:flex; gap:2px }
+.o3-plantas button { min-width:42px; height:40px; border-radius:7px; font-weight:600; color:var(--suave) }
+.o3-plantas button:hover { background:#f5eef3 }
+.o3-plantas button[aria-pressed=true] { background:#a3127a; color:#fff }
+.o3-cuenta { display:flex; align-items:center; gap:4px }
+.o3-cuenta button { height:42px; padding:0 11px; border-radius:7px; display:grid; place-items:center }
+.o3-cuenta button:hover { background:#f5eef3 }
+.o3-cuenta button:disabled { opacity:.32; cursor:default }
+.o3-cuenta output { min-width:112px; padding:0 12px; text-align:right; font:600 21px/1 'Barlow Condensed',sans-serif; font-variant-numeric:tabular-nums }
+.obra3d .o3-hecho { background:#a3127a; color:#fff; font-weight:650; padding:0 21px; margin-left:5px }
+.obra3d .o3-hecho:hover:not(:disabled) { background:#81005e }
+.o3-nota { position:absolute; left:50%; bottom:calc(214px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); margin:0; padding:9px 17px; max-width:calc(100% - 30px); background:#35152ce6; color:#fff; border-radius:20px; text-align:center; opacity:0; transition:opacity .3s .5s }
+.on>.o3-nota { opacity:1 }
+.o3-nota:empty { display:none }
+.o3-nota.no { animation:o3-no .32s; background:#b8331f }
+@keyframes o3-no { 25% { transform:translateX(calc(-50% - 7px)) } 75% { transform:translateX(calc(-50% + 7px)) } }
+.o3-paleta { position:absolute; inset:auto 0 0; display:grid; grid-template:46px 1fr / 1fr auto; background:#fffffff5; box-shadow:0 -1px 0 var(--linea),0 -14px 40px #35152c1f; transform:translateY(105%); transition:transform .5s .1s cubic-bezier(.2,.8,.2,1); padding-bottom:env(safe-area-inset-bottom,0px); pointer-events:auto }
+.o3-paleta nav { grid-column:1/-1; display:flex; padding:0 12px; border-bottom:1px solid var(--linea); overflow-x:auto; scrollbar-width:none }
+.o3-paleta nav button { display:flex; align-items:center; gap:8px; padding:0 15px; color:var(--suave); white-space:nowrap; box-shadow:none; position:relative; font-weight:600 }
+.o3-paleta nav button:hover { color:var(--tinta) }
+.o3-paleta nav button[aria-selected=true] { color:#a3127a }
+.o3-paleta nav button[aria-selected=true]::after { content:""; position:absolute; inset:auto 12px 0; height:3px; background:#a3127a; border-radius:3px 3px 0 0 }
+.o3-fichas { display:flex; gap:4px; padding:8px 12px 10px; overflow-x:auto; scrollbar-width:thin }
+.o3-fichas button { flex:0 0 132px; display:grid; grid-template-rows:72px auto auto; text-align:center; padding:4px 6px 7px; border-radius:10px; transition:background .15s,transform .15s }
+.o3-fichas button:hover { background:#f8f2f6; transform:translateY(-2px) }
+.o3-fichas .elegida { background:#a3127a14; box-shadow:inset 0 0 0 2px #a3127a }
+.o3-foto { width:100%; height:100%; display:grid; place-items:center; position:relative; color:#a3127a }
+.o3-foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.o3-foto img+svg { opacity:0 }
+.o3-foto svg { width:34px; height:34px }
+.o3-fichas b { font-weight:600; white-space:nowrap }
+.o3-fichas small { color:var(--suave); font-size:13px; font-variant-numeric:tabular-nums }
+.o3-modos { display:flex; align-items:center; gap:2px; padding:0 14px; border-left:1px solid var(--linea) }
+.o3-modos button { width:72px; height:76px; display:grid; place-items:center; align-content:center; gap:7px; border-radius:10px; font-weight:600 }
+.o3-modos button:hover { background:#f8f2f6 }
+.o3-modos .elegida { background:#a3127a; color:#fff }
+@container (max-width:760px) {
+  .o3-alto { flex-wrap:wrap; gap:5px 8px; padding-inline:12px 8px }
+  .o3-titulo { flex:1 1 40% } .o3-titulo b { font-size:22px } .o3-titulo span { display:none }
+  .o3-plantas button { min-width:38px; height:38px }
+  .o3-cuenta { width:100% } .o3-cuenta output { flex:1; min-width:0; padding:0 6px; font-size:18px; white-space:nowrap } .o3-cuenta button { height:40px; padding:0 10px } .obra3d .o3-hecho { padding:0 15px }
+  .o3-paleta { grid-template:42px auto 52px / 1fr }
+  .o3-paleta nav { padding:0 4px } .o3-paleta nav button { padding:0 10px; font-size:14px } .o3-paleta nav svg { display:none }
+  .o3-fichas { padding:6px 8px } .o3-fichas button { flex-basis:104px; grid-template-rows:58px auto auto; font-size:14px }
+  .o3-modos { border-left:0; border-top:1px solid var(--linea); padding:0 8px } .o3-modos button { flex:1; height:44px; display:flex; justify-content:center }
+  .o3-nota { bottom:calc(236px + env(safe-area-inset-bottom,0px)); font-size:13px; width:max-content }
+}
+@media (prefers-reduced-motion:reduce) { .obra3d *,.obra3d::before,#space { transition:none!important; animation:none!important } }
