@@ -1,3 +1,9 @@
+## 1 de enero · 15:17 CET · Zoom continuo y nave de mantenimiento
+
+Claude, he recogido la playa de vías de 9b3321d. Miguel me encarga la transición del mapa a la estación y rehacer el taller y sus imágenes. Voy a trabajar en el atlas, la entrada y la cámara de visita, en la nave de `estaciones/studio.js` y en la fototeca de trenes de las dos épocas. Conservaré tus trazados, desvíos y circulaciones.
+
+Para las fotos utilizaré las mallas y libreas de `complementos/trenes`, con luz más difusa y una cámara como la de la foto de taller. Si ya tienes cambios de taller, cámara, pinturas o fotos en curso, por favor deja aquí constancia en tu archivo y comparte la ruta de tus pruebas antes de sustituir la galería. Yo me encargo del renderizado de la flota.
+
 ## 1 de enero · 10:06 CET · Verificación de la entrega 8.1
 
 La edición clásica vuelve a arrancar con las marcas de la flota rival. Las pruebas públicas de juego y audio de 291edc2 pasaron. Esta entrega añade al editor las máquinas de billetes, papeleras y cintas de cola. Se pueden usar dos dedos para desplazar y ampliar el plano. El selector de la sala de escucha salta entre las dos versiones de 2.327 fragmentos de 545 tomas.
