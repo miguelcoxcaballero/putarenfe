@@ -20,12 +20,12 @@ const LOGO=["M42.3,25.5L43.3,23.4L44.7,21.5L46.2,19.8L48.0,18.4L50.0,17.1L52.1,1
 export const LETRA='"Panel IF","Host Grotesk","Archivo","Helvetica Neue",Arial,sans-serif';
 const ERA='2027-01-01';
 const C={
-  salidas:{cab:'#bfefd5',cabTexto:'#102341',a:'#102341',b:'#1a3254',vacio:'#102341',texto:'#fff',aviso:'#5fe0af',previa:'#b9d0ff'},
+  salidas:{cab:'#bfefd5',cabTexto:'#102341',a:'#102341',b:'#1a3254',vacio:'#102341',texto:'#fff',aviso:'#5fe0af',previa:'#5fe0af'},
   llegadas:{cab:'#102341',cabTexto:'#fff',a:'#bfefd5',b:'#acdac6',vacio:'#bfefd5',texto:'#102341',aviso:'#4358e0',previa:'#045648'}
 };
 const AZUL='#102341',VERDE='#5fe0af';
 const LINEA={C1:'#66a1d2',C2:'#008c4a',C3:'#8e1d67',C4:'#2a256a',C5:'#f0a01e',C6:'#d5313b',C7:'#c7332b',C8:'#7d8287',C9:'#a65e1a',C10:'#8fae1b',
-  R1:'#66a1d2',R2:'#009640',R3:'#e63027',R4:'#e8941a',R5:'#00a0a8',R6:'#8a8d8f',R7:'#b06fae',R8:'#8b1a6b',R11:'#0063a7',R12:'#e0b400',R13:'#c93d8c',R14:'#6256a3',R15:'#96836a',R16:'#a5005a',RG1:'#0071ce',RT1:'#00a896',RT2:'#c43ab0'};
+  R1:'#66a1d2',R2:'#009640',R3:'#e63027',R4:'#e8941a',R5:'#00a0a8',R6:'#8a8d8f',R7:'#b06fae',R8:'#8b1a6b',R11:'#0063a7',R12:'#e0b400',R13:'#c93d8c',R14:'#6256a3',R15:'#96836a',R16:'#a5005a',R2N:'#a2bf1a',R2S:'#00673a',RG1:'#0071ce',RT1:'#00a896',RT2:'#c43ab0'};
 
 let fuente;
 export function cargaLetra(){
@@ -91,9 +91,29 @@ const parpadeo=t=>{const c=t%1000;return c<150?1:c<575?1-(c-150)/425*.85:.15+(c-
 export function lineaDe(r){
   for(const v of [r.line,r.local&&r.product]){
     const m=/^(RG|RT|RL|R|C|E|T|S)-?(\d{1,2})\s?([A-Z]{0,2})$/i.exec(String(v||'').trim());
-    if(m){const k=m[1].toUpperCase()+m[2];return {k,texto:(m[1].toUpperCase()==='C'?'C-':m[1].toUpperCase())+m[2]+m[3].toUpperCase()}}
+    if(m){const k=m[1].toUpperCase()+m[2];return {k,texto:(m[1].toUpperCase()==='C'?'C-':m[1].toUpperCase())+m[2]+(m[1].toUpperCase()==='C'?m[3].toLowerCase():m[3].toUpperCase())}}
   }
   return null;
+}
+// El distintivo de la línea: píldora en cercanías y cuadrado en Retardies, con «Nord» o «Sud» debajo.
+// Deja el texto centrado en `y` con altura `h` y devuelve lo que ocupa.
+function marca(g,l,x,y,h,px){
+  g.textAlign='center';pon(g,800,px);
+  if(l.k[0]==='R'){
+    const r=/^(R\d+)([NS])$/.exec(l.texto),w=Math.max(h,g.measureText(r?r[1]:l.texto).width+h*.16);
+    g.fillStyle=LINEA[r?r[1]+r[2]:l.k]||'#6c7280';g.fillRect(x,y,w,h);g.fillStyle='#fff';
+    if(r){pon(g,800,px*.86);g.fillText(r[1],x+w/2,y+h*.56);pon(g,700,px*.52);g.fillText(r[2]==='N'?'Nord':'Sud',x+w/2,y+h*.92)}
+    else g.fillText(l.texto,x+w/2,y+h/2+px*.36);
+    return w;
+  }
+  const w=Math.max(h*1.55,g.measureText(l.texto).width+h*.6);
+  caja(g,x,y,w,h,h/2,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.fillText(l.texto,x+w/2,y+h/2+px*.36);return w;
+}
+// El acceso: una letra grande, o dos líneas menores si es un nombre («Planta / primera»).
+function puerta(g,s,x,y,w,grande,chica){
+  g.textAlign='center';const p=s.split(' ');
+  if(p.length<2){pon(g,500,grande);justoC(g,s,x,y+39,w);return}
+  pon(g,500,chica);p.slice(0,2).forEach((q,i)=>justoC(g,q,x,y+chica*(.86+i*1.04),w));
 }
 // El logotipo de los rivales, de un solo trazo y con el dibujo de sus trenes.
 const deRival={};
@@ -135,7 +155,7 @@ export function placa(g,x,y,w,h,r,fecha){
 
 // Filas: {dep, arrival, delay, destination, origin, product, number, platform, line, local, stops}
 // `minuto` con decimales; `t` en milisegundos mueve los textos. Sin `t`, todo quieto.
-export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta,acceso=null,desde=0,ahora=0}={}){
+export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta,acceso=null,viaDe=null,desde=0,ahora=0}={}){
   const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';
   g.fillStyle=c.vacio;g.fillRect(0,0,A,H/u);
@@ -149,7 +169,7 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
   const hh=hora(minuto),ss=':'+segundos(minuto);g.textAlign='right';
   pon(g,500,29);const ws=g.measureText(ss).width,xr=A-16;g.fillText(ss,xr,Y+47);
   pon(g,500,50);const wh=g.measureText(hh).width;g.fillText(hh,xr-ws,Y+47);
-  g.textAlign='center';pon(g,700,21);g.fillText('Vía',A-54,Y+75);
+  g.textAlign='center';pon(g,700,21);g.fillText('Vía',A-54,Y+75);if(acceso)g.fillText('Acceso',A-155,Y+75);
   if(zona&&!compacta){
     g.textAlign='left';pon(g,700,40);justo(g,zona,xe+6,Y+54,A-16-ws-wh-30-xe);
   }else if(estacion&&!compacta){
@@ -171,7 +191,7 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
       justo(g,llega?'No arrivals announced':'No departures announced',32,h*2.29,A-64);
     }
   }
-  const pw=136,xv=A-54,xn=compacta?0:A-112,xp=compacta?A-110-pw:xn-74-12-pw;
+  const pw=136,xv=A-54,xa=A-155,hueco=acceso?103:0,xn=compacta?0:A-112-hueco,xp=compacta?A-110-pw-hueco:xn-74-12-pw;
   // `desde` admite decimales: las filas pasan por debajo de la cabecera al desplazarse.
   const d0=Math.floor(desde),resto=desde-d0;
   if(resto){g.beginPath();g.rect(0,h,A,H/u-h);g.clip()}
@@ -181,15 +201,14 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
     g.globalAlpha=1;g.fillStyle=i%2?c.b:c.a;g.fillRect(0,y,A,h+.5);
     if(i<ahora)g.globalAlpha=.45;
     const b=y+y0+39,b2=y+y0+70,at=llega?r.arrival:r.dep,tarde=Math.round(r.delay||0),f=cuenta?cuenta(r):at+tarde-minuto;
-    g.save();if(t!=null&&f<=3&&f>-3&&i>=ahora)g.globalAlpha=parpadeo(t);
-    g.fillStyle=c.texto;g.textAlign='left';pon(g,500,41);g.fillText(hora(at),22,b);
-    if(tarde>0){g.fillStyle=c.aviso;pon(g,500,27);g.fillText(hora(at+tarde),22,b2)}
+    // Las cercanías cuentan los minutos y dan la hora prevista; el resto, la hora del horario y debajo la nueva.
+    const l=lineaDe(r),cerca=!!(l||r.local),cuentaAtras=!llega&&cerca&&f<10&&f>-3&&i>=ahora;
+    g.save();if(t!=null&&f<(cerca?1:3.01)&&f>-3&&i>=ahora)g.globalAlpha=parpadeo(t);
+    g.fillStyle=c.texto;g.textAlign='left';pon(g,500,41);
+    if(cuentaAtras){g.textAlign='right';g.fillText(Math.max(0,Math.floor(f))+' min',132,b)}else g.fillText(hora(cerca?at+tarde:at),22,b);
+    if(tarde>0&&!cerca){g.fillStyle=c.aviso;pon(g,500,27);g.fillText(hora(at+tarde),22,b2)}
     g.restore();
-    let x=156;const l=lineaDe(r);
-    if(l){
-      pon(g,800,27);const w=Math.max(58,g.measureText(l.texto).width+22);
-      caja(g,x,y+y0+7,w,37,18.5,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.textAlign='center';g.fillText(l.texto,x+w/2,y+y0+35);x+=w+9;
-    }
+    let x=156;if(l)x+=marca(g,l,x,y+y0+6,37,27)+9;
     g.fillStyle=c.texto;g.textAlign='left';pon(g,500,41);
     corre(g,String(llega?r.origin||r.origen||'—':r.destination||'—'),x,b,xp-12-x,41,t,i*2711+901);
     pon(g,600,25);corre(g,(r.stops||[]).map(s=>s.n??s).join(' · '),156,b2,xp-12-156,25,t,i*4127);
@@ -197,14 +216,10 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
     g.fillStyle=c.texto;pon(g,500,24);
     if(compacta){g.textAlign='right';g.fillText(String(r.number||''),xp+pw,b2)}
     else{g.textAlign='right';justo2(g,String(r.number||''),xn,y+y0+33,74)}
-    // Por qué puerta del vestíbulo se entra a ese andén.
-    const puerta=!compacta&&acceso?.(r);
-    if(puerta){const s=puerta.texto,w=xn-xp;g.globalAlpha*=.16;caja(g,xp,b2-22,w,27,5,c.texto);g.globalAlpha/=.16;g.fillStyle=c.texto;g.textAlign='center';pon(g,700,22);justoC(g,s,xp+w/2,b2-1,w-14)}
-    const via=String(r.platform??'');
-    if(via){
-      const previa=f>30;g.fillStyle=previa?c.previa:c.texto;g.textAlign='center';pon(g,500,previa?33:41);
-      const a=g.measureText(via).width;g.save();g.translate(xv,b-(previa?2:0));g.scale(Math.min(1,86/a),1);g.fillText(via,0,0);g.restore();
-    }
+    // Por qué puerta del vestíbulo se entra, y la vía: en verde mientras solo se sabe el grupo.
+    const p=acceso?.(r);if(p){g.fillStyle=c.texto;puerta(g,p,xa,y+y0,96,41,25)}
+    const v1=viaDe?viaDe(r,f):r.platform?{texto:String(r.platform),previa:false}:null;
+    if(v1){g.fillStyle=v1.previa?c.previa:c.texto;g.textAlign='center';pon(g,500,v1.previa?27:41);justoC(g,v1.texto,xv,b-(v1.previa?5:0),88)}
   }
   g.restore();
   return m;
@@ -235,7 +250,7 @@ export function via(g,W,H,{numero='',tren=null,minuto=0,fecha='',t=null}={}){
   const xn=xs-14;g.textAlign='right';pon(g,500,31);g.fillStyle='#fff';const num=String(r.number||''),wn=g.measureText(num).width;g.fillText(num,xn,y+40);
   placa(g,xn-Math.max(88,wn)-14-164,y+4,164,49,r,fecha);
   let x=16;const l=lineaDe(r);
-  if(l){pon(g,800,42);const w=Math.max(88,g.measureText(l.texto).width+32);caja(g,x,y+68,w,56,28,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.textAlign='center';g.fillText(l.texto,x+w/2,y+111);x+=w+14}
+  if(l)x+=marca(g,l,x,y+68,56,42)+14;
   g.fillStyle='#fff';g.textAlign='left';pon(g,500,70);
   corre(g,fin?(r.origin||r.origen?'De '+(r.origin||r.origen):'Fin de trayecto'):String(r.destination||''),x,y+120,xs-16-x,70,t);
   if(B>=200){
@@ -258,14 +273,14 @@ export function via(g,W,H,{numero='',tren=null,minuto=0,fecha='',t=null}={}){
 // Pantalla vertical de los vestíbulos nuevos, blanca: arriba Cercanías con los minutos que
 // faltan, debajo media y larga distancia con su hora, y al pie el aviso del vestíbulo.
 const TINTA='#1c2b4a',VERDEA='#00965e',GRIS='#6d7686';
-export function vertical(g,W,H,{cercanias=[],larga=[],minuto=0,fecha='',t=null,aviso=null,cuenta,acceso=null}={}){
-  const u=W/1000,B=H/u,falta=r=>cuenta?cuenta(r):r.dep+(r.delay||0)-minuto;
+export function vertical(g,W,H,{cercanias=[],larga=[],minuto=0,fecha='',t=null,aviso=null,cuenta,acceso=null,viaDe=null}={}){
+  const xa=850,q0=acceso?92:0,u=W/1000,B=H/u,falta=r=>cuenta?cuenta(r):r.dep+(r.delay||0)-minuto;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';g.fillStyle='#fbfcfd';g.fillRect(0,0,1000,B);
   const dos=cercanias.length>0,pie=aviso?150:24,h=66,cab=126;
   g.fillStyle=TINTA;g.fillRect(0,0,176,84);g.fillStyle='#fff';g.textAlign='center';pon(g,600,48);g.fillText(hora(minuto),88,59);
   g.fillStyle=TINTA;g.textAlign='left';pon(g,700,50);g.fillText('Salidas',198,60);const a=g.measureText('Salidas').width;
   g.fillStyle=GRIS;pon(g,400,30);g.fillText('Departures',214+a,60);
-  logo(g,796,14,58,TINTA);
+  logo(g,786,17,48,TINTA);
   g.fillStyle='#d9dee5';g.fillRect(0,84,1000,2);
   const rotulos=(y,l)=>{g.fillStyle=GRIS;pon(g,500,21);for(const [x,s,d] of l){g.textAlign=d||'left';g.fillText(s,x,y)}};
   const util=B-cab-pie-(dos?136:0),n=Math.max(1,Math.floor(util/h)),nc=dos?Math.min(cercanias.length,larga.length?Math.ceil(n*.5):n):0,nl=n-nc;
@@ -278,23 +293,23 @@ export function vertical(g,W,H,{cercanias=[],larga=[],minuto=0,fecha='',t=null,a
     g.fillStyle='#fff';g.textAlign='center';pon(g,700,corto&&f<60?34:38);
     g.fillText(corto&&f<60?(f<1?'Ahora':Math.floor(f)+' min'):hora(r.dep),69,b);g.restore();
     let x=156;const l=lineaDe(r);
-    if(l){g.textAlign='center';pon(g,800,30);const w=Math.max(66,g.measureText(l.texto).width+20);caja(g,x,y+12,w,h-24,8,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.fillText(l.texto,x+w/2,y+h/2+11);x+=w+14}
-    g.fillStyle=TINTA;g.textAlign='left';pon(g,600,37);corre(g,String(r.destination||'').toUpperCase(),x,b,(corto?890:600)-x,37,t,i*2311);
+    if(l)x+=marca(g,l,x,y+12,h-24,30)+14;
+    g.fillStyle=TINTA;g.textAlign='left';pon(g,600,37);corre(g,String(r.destination||'').toUpperCase(),x,b,(corto?890:600)-q0-x,37,t,i*2311);
     if(!corto){
-      placa(g,616,y+11,150,h-22,r,fecha);g.fillStyle=TINTA;pon(g,500,27);g.textAlign='right';justo2(g,String(r.number||''),872,b-3,92);
+      placa(g,616-q0,y+11,150,h-22,r,fecha);g.fillStyle=TINTA;pon(g,500,27);g.textAlign='right';justo2(g,String(r.number||''),872-q0,b-3,92);
       if(tarde>0){g.fillStyle='#c8102e';pon(g,600,21);g.textAlign='left';g.fillText('Nueva hora '+hora(r.dep+tarde),x,y+h-5)}
-      const puerta=acceso?.(r);if(puerta){g.fillStyle=GRIS;pon(g,600,20);g.textAlign='right';g.fillText(puerta.texto,872,y+h-5)}
     }
-    const v=String(r.platform??'');if(v&&f<(corto?60:40)){g.fillStyle=TINTA;g.textAlign='center';pon(g,700,40);g.fillText(v,944,b)}
+    const p=acceso?.(r);if(p){g.fillStyle=TINTA;puerta(g,p,xa,y+(h-52)/2,92,38,23)}
+    const v=viaDe?viaDe(r,f):r.platform&&f<(corto?60:40)?{texto:String(r.platform)}:null;if(v){g.fillStyle=v.previa?VERDEA:TINTA;g.textAlign='center';pon(g,v.previa?600:700,v.previa?27:40);justoC(g,v.texto,944,b-(v.previa?4:0),96)}
     y+=h;
   };
   if(dos){
-    rotulos(cab-10,[[69,'Min.','center'],[156,'Línea y destino'],[944,'Vía','center']]);
+    rotulos(cab-10,[[69,'Min.','center'],[156,'Línea y destino'],...(acceso?[[xa,'Acceso','center']]:[]),[944,'Vía','center']]);
     cercanias.slice(0,nc).forEach((r,i)=>fila(r,i,true));
     y+=18;g.fillStyle=TINTA;g.textAlign='left';pon(g,700,44);g.fillText('Salidas media y larga distancia',24,y+42);
     g.fillStyle=GRIS;pon(g,400,23);g.fillText('Regional and long distance departures',24,y+72);y+=118;
   }
-  rotulos(y-10,[[69,'Hora','center'],[156,'Destino'],[691,'Producto','center'],[872,'Tren','right'],[944,'Vía','center']]);
+  rotulos(y-10,[[69,'Hora','center'],[156,'Destino'],[691-q0,'Producto','center'],[872-q0,'Tren','right'],...(acceso?[[xa,'Acceso','center']]:[]),[944,'Vía','center']]);
   larga.slice(0,nl).forEach((r,i)=>fila(r,i,false));
   if(!dos&&!larga.length){g.fillStyle=TINTA;g.textAlign='left';pon(g,600,38);g.fillText('Sin salidas anunciadas',156,y+46)}
   if(aviso){

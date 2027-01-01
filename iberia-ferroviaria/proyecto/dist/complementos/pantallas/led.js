@@ -172,11 +172,11 @@ export function tableroLed({w=3.18,h=1.79,llegada=false,id='',acceso=false}={}){
   const W=w>=h?1400:Math.round(1400*w/h),H=Math.round(W*h/w),cv=Object.assign(document.createElement('canvas'),{width:W,height:H}),g=cv.getContext('2d',{alpha:false});
   const u=W/w,p=pitch*u,x0=(W-cols*p)/2,y0=(H-filas*p)/2,l=propio(id);
   const cab=23,rot=9,paso=15,n=Math.max(1,Math.floor((filas-cab-rot-15)/paso));
-  const anchos={hora:30,tren:54,num:30,via:17,obs:acceso?78:54};
+  const anchos={hora:30,tren:54,num:30,via:acceso?35:17,acc:acceso?24:0,obs:54};
   let col=0;const C={};const mete=(k,a)=>{C[k]=[col,a];col+=a+4};
-  const resto=cols-(anchos.hora+anchos.tren+anchos.num+anchos.via+anchos.obs)-20;
+  const resto=cols-(anchos.hora+anchos.tren+anchos.num+anchos.via+anchos.obs+(acceso?anchos.acc+4:0))-20;
   if(resto<66){anchos.obs=Math.max(0,anchos.obs-66+resto)}
-  mete('hora',anchos.hora);mete('destino',Math.max(66,resto));mete('tren',anchos.tren);mete('num',anchos.num);mete('via',anchos.via);if(anchos.obs>20)mete('obs',cols-col);
+  mete('hora',anchos.hora);mete('destino',Math.max(66,resto));mete('tren',anchos.tren);mete('num',anchos.num);if(acceso)mete('acc',anchos.acc);mete('via',anchos.via);if(anchos.obs>20)mete('obs',cols-col);
   const m=new Matriz(cols,filas),F=[],Y=i=>cab+rot+i*paso;
   for(let i=0;i<n;i++)F.push(Object.fromEntries(Object.entries(C).map(([k,[x,a]])=>[k,m.franja(x,Y(i),a,11)])));
   const pie=m.franja(24,Y(n),cols-48,11);
@@ -189,14 +189,14 @@ export function tableroLed({w=3.18,h=1.79,llegada=false,id='',acceso=false}={}){
     logo(g,x0+cols*p-px*3.5,y0+p*4.4,px*.98,'#fff');
     const t=p*5.6,yb=y0+(cab+6.8)*p,rotula=(k,s,sub)=>{if(!C[k])return;const X=x0+C[k][0]*p;g.fillStyle='#e6e9e9';pon(g,500,t);g.fillText(s,X,yb-t*.34);pon(g,500,t*.5);g.fillText(sub,X,yb+t*.24)};
     rotula('hora','Hora','TIME');rotula('destino',llegada?'Procedencia':'Destino',llegada?'COMING FROM':'DESTINATION');rotula('tren','Tren','TRAIN');rotula('via','Vía','PLATFORM');
-    rotula('obs',acceso?'Acceso y observaciones':'Observaciones',acceso?'GATE AND REMARKS':'REMARKS');
+    rotula('acc','Acceso','GATE');rotula('obs','Observaciones','REMARKS');
     g.fillStyle='#08090a';for(const q of m.franjas)g.fillRect(x0+q.x*p-2,y0+q.y*p-2,q.w*p+4,q.h*p+4);
   };
   pinta();
   const chapa=new T.CanvasTexture(cv);chapa.colorSpace=T.SRGBColorSpace;chapa.anisotropy=8;
   return {cv,chapa,matriz:m,F,pie,n,llegada,zona:[x0/W,y0/H,(x0+cols*p)/W,(y0+filas*p)/H],repinta(){pinta();chapa.needsUpdate=true}};
 }
-export function ponTablero(q,filas,t=null,{cuenta,accesoDe,aviso='',cat=false}={}){
+export function ponTablero(q,filas,t=null,{cuenta,accesoDe,viaDe,aviso='',cat=false}={}){
   const {matriz:m,F,pie,llegada}=q;let mueve=false;
   for(const k of m.franjas)m.borra(k);
   F.forEach((f,i)=>{
@@ -207,9 +207,10 @@ export function ponTablero(q,filas,t=null,{cuenta,accesoDe,aviso='',cat=false}={
     if(a<=f.destino.w)m.escribe(f.destino,d);else{m.escribe(f.destino,d,AMBAR,{corre:vuelta(a,f.destino.w,t==null?null:t+i*900,3)});mueve=true}
     const corto=anchoDe(tren)<=f.tren.w?tren:limpio(tren).slice(0,Math.floor((f.tren.w+1)/6));m.escribe(f.tren,corto);
     m.escribe(f.num,num,AMBAR,{lado:'der'});
-    if(r.platform!=null&&falta<=30)m.escribe(f.via,String(r.platform),AMBAR,{lado:'der',margen:3});
+    const v=viaDe?viaDe(r,falta):r.platform!=null&&falta<=30?{texto:String(r.platform)}:null;if(v)m.escribe(f.via,v.texto.replace(/ [·-] /,'-'),AMBAR,{lado:'der',margen:3});
+    if(f.acc){const s=accesoDe?.(r);if(s)m.escribe(f.acc,limpio(s).slice(0,4).trim(),AMBAR,{lado:'centro'})}
     if(f.obs){
-      const acc=accesoDe?.(r),trozos=[];if(acc)trozos.push([acc,AMBAR]);if(tarde>0)trozos.push([`RETRASO ${tarde} MIN`,ROJO]);
+      const trozos=[];if(tarde>0)trozos.push([`RETRASO ${tarde} MIN`,ROJO]);
       if(trozos.length){const [s,c]=trozos[t==null?0:Math.floor(t/4200)%trozos.length],w=anchoDe(s);
         if(w<=f.obs.w)m.escribe(f.obs,s,c);else{m.escribe(f.obs,s,c,{corre:vuelta(w,f.obs.w,t,1.5)});mueve=true}}
       if(trozos.length>1)mueve=true;

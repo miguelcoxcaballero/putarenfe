@@ -9,7 +9,7 @@ import {departureAt,arrivalAt,upcoming,upcomingArrivals,gameName} from '../../es
 import {tablero,vertical,via as pantallaVia,reloj,medidas,cargaLetra,LETRA,hora} from '../pantallas/adif.js';
 
 import {materialLed,panelVia,ponVia,tableroLed,ponTablero} from '../pantallas/led.js';
-import {accesoDe,variosAccesos} from '../pantallas/accesos.js';
+import {accesoDe,variosAccesos,viaDe} from '../pantallas/accesos.js';
 
 const FUENTE=LETRA;
 const lienzo=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
@@ -177,7 +177,7 @@ export class Pantallas{
     if(q.panel){
       const m=this.ahora??0,cat=/^(7[1-9]|04104|04307)/.test(String(this.layout?.id||''));
       if(q.uso==='led'){const r=this.contenido(q)[0]||null;q.mueve=ponVia(q.panel,r&&{...r,falta:falta(r,m,r.finEnVia)},t,{cat})}
-      else q.mueve=ponTablero(q.panel,this.contenido(q),t,{cat,cuenta:r=>falta(r,m,q.llegada),accesoDe:r=>q.llegada?'':accesoDe(this.layout,r,true),
+      else q.mueve=ponTablero(q.panel,this.contenido(q),t,{cat,cuenta:r=>falta(r,m,q.llegada),accesoDe:r=>accesoDe(this.layout,r,q.llegada),viaDe:(r,f)=>viaDe(this.layout,r,f),
         aviso:cat?'PER SEGURETAT, NO PERDIN DE VISTA EL SEU EQUIPATGE.   POR SU SEGURIDAD, NO PIERDAN DE VISTA SU EQUIPAJE.':'POR SU SEGURIDAD, NO PIERDAN DE VISTA SU EQUIPAJE.   PLEASE KEEP YOUR LUGGAGE WITH YOU AT ALL TIMES.'});
       this.look?.invalidate?.();return;
     }
@@ -189,7 +189,7 @@ export class Pantallas{
   _salidas(g,W,H,q,t){
     const modo=q.uso==='llegadas'?'llegadas':'salidas';
     tablero(g,W,H,{modo,filas:this.contenido(q),minuto:this.ahora??0,estacion:this.nombre,zona:this.rows.some(r=>esDe(r,q.zona))?rotuloZona(this.layout,q.zona):'',fecha:this.fecha,t,
-      acceso:modo==='salidas'&&variosAccesos(this.layout)?r=>accesoDe(this.layout,r):null,cuenta:r=>falta(r,this.ahora??0,modo==='llegadas')});
+      acceso:variosAccesos(this.layout)?r=>accesoDe(this.layout,r,modo==='llegadas'):null,viaDe:(r,f)=>viaDe(this.layout,r,f),cuenta:r=>falta(r,this.ahora??0,modo==='llegadas')});
   }
   _anden(g,W,H,q,t){
     const r=this.contenido(q)[0]||null,m=this.ahora??0;
@@ -198,7 +198,7 @@ export class Pantallas{
   _vertical(g,W,H,q,t){
     const m=this.minute??0,v=upcoming(this.rows,m,120).filter(r=>falta(r,m)<900),c=v.filter(r=>esDe(r,'cer'));
     vertical(g,W,H,{cercanias:c,larga:v.filter(r=>!c.includes(r)),minuto:this.ahora??0,fecha:this.fecha,t,
-      aviso:AVISO[this.layout?.id]||null,acceso:variosAccesos(this.layout)?r=>accesoDe(this.layout,r):null,cuenta:r=>falta(r,this.ahora??0)});
+      aviso:AVISO[this.layout?.id]||null,acceso:variosAccesos(this.layout)?r=>accesoDe(this.layout,r):null,viaDe:(r,f)=>viaDe(this.layout,r,f),cuenta:r=>falta(r,this.ahora??0)});
   }
   _coche(g,W,H,q){
     const r=this.contenido(q)[0];

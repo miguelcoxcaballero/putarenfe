@@ -5,6 +5,7 @@ import {locator} from './local-map.js';
 import {PAREJAS} from './parejas.js';
 import {fichaObra} from './ficha-obra.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
+import {accesoDe,variosAccesos,viaDe} from '../complementos/pantallas/accesos.js';
 import {juntaDia,filasQueCaben} from '../complementos/pantallas/dia.js';
 
 const css=new URL('./viewer.css',import.meta.url);
@@ -705,7 +706,7 @@ export function createShell(root,route,studio,signal){
       r.platform&&'vía '+r.platform,r.delay>0&&'retraso de '+Math.round(r.delay)+' minutos',here?'ver el tren':index<0?'ver el viaje':'reproducir'].filter(Boolean).join(', ');
     return `<button type="button" data-action="${here?'see-row':r.track?'replay-start':'departure'}" data-id="${esc(r.key)}" data-index="${index}" aria-label="${esc(label)}" title="${here?'Ver el tren':index<0?'Ver el viaje':'Reproducir'}"></button>`;
   }
-  const boardOptions=({filas,inicio})=>({modo:arrivals?'llegadas':'salidas',ancha:true,filas,inicio,visibles:Math.min(filas.length,boardFit()),estacion:layout?.name||'',fecha:options.date,minuto:options.minute,reloj:()=>options.minute});
+  const boardOptions=({filas,inicio})=>({modo:arrivals?'llegadas':'salidas',ancha:true,...(llega=>({acceso:variosAccesos(layout)?r=>accesoDe(layout,r,llega):null,viaDe:(r,f)=>viaDe(layout,r,f)}))(arrivals),filas,inicio,visibles:Math.min(filas.length,boardFit()),estacion:layout?.name||'',fecha:options.date,minuto:options.minute,reloj:()=>options.minute});
   let dayRows={filas:[],inicio:0};
   const boardFit=()=>filasQueCaben(Math.min(920,innerWidth-44),(root.host?.clientHeight||innerHeight)-(innerWidth<720?330:285));
   // El día entero: los trenes de esta franja con su vía y los demás según el horario.

@@ -4715,8 +4715,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 33910,
-      "sha256": "51807ecc373843956edfca8c9ec66942404f0fa233f0c64c4a91e228ec6395b6"
+      "bytes": 34111,
+      "sha256": "2004f830d9eed6b50a9ed382106ba656207f916399282f98ef6baa0fccf48236"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -7245,8 +7245,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/shell.js",
-      "bytes": 73796,
-      "sha256": "94428206db1bc780ca6eb599765e74f5152cd17f6284b0f7b81ce3f449586387"
+      "bytes": 73998,
+      "sha256": "dd70e411ae091945949465be2161b068e33b2af3da15483ab54830e918f4b118"
     },
     {
       "url": "proyecto/dist/estaciones/structure.js",
@@ -9340,8 +9340,8 @@
     },
     {
       "url": "proyecto/dist/complementos/objetos/pantallas.js",
-      "bytes": 14922,
-      "sha256": "f03fbee7b4f807885b8a70911d15c5a7496acb700f5c9cbad6b64dca2786106e"
+      "bytes": 15028,
+      "sha256": "cda5ce096a33faaa975b56946848ddb9af2e05a3dbe61a501b16a9e64d0dfdd6"
     },
     {
       "url": "proyecto/dist/complementos/objetos/texturas/exterior.webp",
@@ -9395,13 +9395,13 @@
     },
     {
       "url": "proyecto/dist/complementos/pantallas/accesos.js",
-      "bytes": 2517,
-      "sha256": "fc8bb0aa6084ae5fe0f7f9b4861f594e4e1d619795a6580dc24312171ceb7a5e"
+      "bytes": 2455,
+      "sha256": "b158af42e89bad44d25d3a09c51c57df65e926e867f2cbf905914e6ff93ca9d4"
     },
     {
       "url": "proyecto/dist/complementos/pantallas/adif.js",
-      "bytes": 25433,
-      "sha256": "fe8448aa73e15d436c2380ce0539318345aa212b935da43a88907941b576e429"
+      "bytes": 26553,
+      "sha256": "8e11010d597eb018769b35eba85dd069a1b5387eba919c9da70c80408d03b538"
     },
     {
       "url": "proyecto/dist/complementos/pantallas/dia.js",
@@ -9410,8 +9410,8 @@
     },
     {
       "url": "proyecto/dist/complementos/pantallas/led.js",
-      "bytes": 15070,
-      "sha256": "9caa254af3ee65b62fd433a716cb87dbe47f6c4802a9abb867bf70644f05a127"
+      "bytes": 15255,
+      "sha256": "5908c9217daecee01a8bcfb23468ebf48cebd09553bfc960f194273a0a433e08"
     },
     {
       "url": "proyecto/dist/complementos/pantallas/zonas.js",

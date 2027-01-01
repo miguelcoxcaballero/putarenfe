@@ -10,6 +10,7 @@ import {productName,STOCK,trainColor} from './material.js';
 import {stationSnapshot,assumeStation,manageStation} from './terminales.js';
 import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
+import {accesoDe,variosAccesos,viaDe} from '../complementos/pantallas/accesos.js';
 import {juntaDia} from '../complementos/pantallas/dia.js';
 import {abreFaja} from './carga.js';
 import * as S from '../complementos/estacion-viva/index.js';
@@ -155,7 +156,8 @@ function boardData(g,id){
   const {filas,inicio}=juntaDia(tablonDelDia(cat,sim,id,s.date,s.minute),cerca,s.minute);
   if(!filas.length)return null;
   const buttons=filas.map(t=>`<button type="button" data-do="trip" data-id="${esc(t.id)}" aria-label="${esc([clock(t.dep),t.destination,t.product+' '+t.number,t.platform&&'vía '+t.platform,t.delay>0&&'retraso de '+Math.round(t.delay)+' minutos'].filter(Boolean).join(', '))}"></button>`).join('');
-  return {data,buttons,options:{modo:'salidas',filas,inicio,visibles:Math.min(7,filas.length),fecha:s.date,minuto:s.minute,reloj:()=>g.s.minute}};
+  const plan=cat.plan(id,s)?.id??id;
+  return {data,buttons,options:{acceso:variosAccesos(plan)?r=>accesoDe(plan,r):null,viaDe:(r,f)=>viaDe(plan,r,f),modo:'salidas',filas,inicio,visibles:Math.min(7,filas.length),fecha:s.date,minuto:s.minute,reloj:()=>g.s.minute}};
 }
 function refreshBoard(g){
   const box=$('#live-departures');

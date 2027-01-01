@@ -1,42 +1,35 @@
-// Por dónde se entra a cada tren: el acceso del vestíbulo que lleva a su vía. Sale del plano
-// («Vías 3 y 4», «Acceso a Rodalies», el control de equipajes), no de una lista aparte.
-const LOCAL=/cercan|rodali|retardi/i,MEDIA=/media distancia|regional/i;
-const numeros=s=>{
-  if(!/v[ií]as?\b/i.test(s))return null;
-  const v=String(s).replace(/^.*?v[ií]as?\b/i,''),a=/(\d+)\s*(?:a|-|–)\s*(\d+)/.exec(v);
-  if(a){const r=[];for(let i=+a[1];i<=+a[2];i++)r.push(i);return r}
-  return (v.match(/\d+/g)||[]).map(Number);
+// Lo que los paneles reales de cada estación dicen de un tren: la puerta del vestíbulo por la que
+// se entra («A», «B·C», «Planta primera») y la vía, que según la estación se sabe desde el principio,
+// se anuncia como un grupo («1 - 6», «11 · 12») o no sale hasta que se confirma.
+// Comprobado en los datos de los paneles de sesenta estaciones el 1 de enero de 2027.
+import {lineaDe} from './adif.js';
+const ALTA=/^(ave|avant|avlo|avmi|ouigo|ouioui|iryo|yair|euromed|intercity|alvia|talgo|trenhotel)/i,LOCAL=/cercan|rodali|retardi/i;
+const LEVANTE=/murcia|alicante|alacant|castell|val[eè]ncia|orihuela|el(che|x)\b|albacete|cuenca|pamplona|iru[nñ]|logro|badajoz/i;
+const ident=l=>String(l?.id??l??'');
+export const esLocal=r=>r.type==='cer'||!!r.local||LOCAL.test(r.product||'')||!!lineaDe(r);
+const nVia=r=>Number.parseInt(r.platform??r.track?.n);
+const PUERTA={
+  '71801':r=>ALTA.test(r.product||'')&&!(nVia(r)>6)?'A':'',
+  '17000':r=>!esLocal(r)&&ALTA.test(r.product||'')?'A':'B·C',
+  '60000':(r,llega)=>esLocal(r)||!ALTA.test(r.product||'')?'':/^(avant|ouigo|ouioui)/i.test(r.product)||!/^(iryo|yair)/i.test(r.product)&&LEVANTE.test((llega?r.origin||r.origen:r.destination)||'')?'Planta baja':'Planta primera',
+  '51003':r=>esLocal(r)||!ALTA.test(r.product||'')?'C':''
 };
-const local=r=>r.type==='cer'||!!r.local||LOCAL.test(r.product||'')||/^(C|R|RT|RL|S|T)-?\d/i.test(r.line||r.product||'');
-const media=r=>/media|regional|^md|^rg|intercity regional/i.test(r.product||'');
-const memoria=new WeakMap();
-function plano(layout){
-  if(!layout)return null;
-  let p=memoria.get(layout);if(p)return p;
-  const f=(layout.levels||[]).flatMap(l=>(l.features||[]).map(q=>({...q,nivel:l}))),porVia=new Map(),puertas=[];
-  for(const q of f){
-    if(q.kind!=='gate'&&q.kind!=='check')continue;
-    const n=q.name||'',v=numeros(n);
-    if(v?.length){for(const k of v)if(!porVia.has(k))porVia.set(k,v.length>1?v.join(' y '):String(v[0]))}
-    else puertas.push({tipo:q.kind==='check'?'av':LOCAL.test(n)?'cer':MEDIA.test(n)?'md':'otro',n});
-  }
-  p={porVia,tipos:new Set(puertas.map(q=>q.tipo)),tarjeta:puertas};
-  // Solo merece la pena decirlo si hay más de una puerta donde elegir.
-  p.varios=new Set(porVia.values()).size>1||p.tipos.size>1&&(p.tipos.has('av'));
-  memoria.set(layout,p);return p;
-}
-export const variosAccesos=layout=>!!plano(layout)?.varios;
-// {n:'3 y 4', tipo:'vias'} o {tipo:'av'|'cer'|'md'}; con `texto`, ya escrito para un panel de letras.
-export function accesoDe(layout,r,texto=false){
-  const p=plano(layout);if(!p?.varios||!r)return texto?'':null;
-  const v=Number.parseInt(r.platform??r.track?.n),red=/^7/.test(String(layout.id||''))?'Retardies':'Cercanías';
-  let q=null;
-  if(!local(r)&&p.porVia.has(v))q={tipo:'vias',n:p.porVia.get(v)};
-  else if(local(r))q=p.tipos.has('cer')?{tipo:'cer'}:null;
-  else if(media(r)&&p.tipos.has('md'))q={tipo:'md'};
-  else if(p.tipos.has('av')&&(r.track?.gauge===1435||r.gauge===1435||/^av|ouioui|yair|euromed|intercity|alvia/i.test(r.product||'')))q={tipo:'av'};
-  else if(p.tipos.has('md'))q={tipo:'md'};
-  if(!q)return texto?'':null;
-  q.texto=q.tipo==='vias'?'Acceso '+q.n:q.tipo==='cer'?red:q.tipo==='av'?'Alta velocidad':'Regionales';
-  return texto?(q.tipo==='vias'?q.texto:'Acceso '+q.texto):q;
+export const variosAccesos=l=>ident(l) in PUERTA;
+export const accesoDe=(l,r,llega=false)=>r&&PUERTA[ident(l)]?.(r,llega)||'';
+
+// Estaciones que callan la vía hasta poco antes: todas las salidas o solo las que no son de cercanías.
+const CALLA={'60000':1,'03216':1,'65000':1,'60911':1,'61200':1,'98305':1,'18000':1,'22100':1,'50500':2,'51003':2,'54413':2};
+const escrito=([a,b])=>b-a===1?a+' · '+b:a+' - '+b;
+const CHAMARTIN={C1:[[9,13]],C2:[[6,9]],C3:[[1,6]],C4:[[2,3],[4,5]],C7:[[10,11],[6,9]],C8:[[6,9],[10,11]],C10:[[6,9]]};
+const GRUPO={
+  '71801':(r,v)=>v<7?[[1,6]]:[[7,8],[9,10],[11,12],[13,14]],
+  '17000':r=>!esLocal(r)&&ALTA.test(r.product||'')?[]:[...CHAMARTIN[lineaDe(r)?.k]||[],[1,6],[6,13],[1,13]]
+};
+// `f`: minutos que faltan. {texto, previa}: en verde los grupos previstos, en blanco la vía confirmada.
+export function viaDe(l,r,f){
+  const s=String(r.platform??''),v=nVia(r),id=ident(l),loc=esLocal(r);
+  if(!s)return null;
+  if(f<=(loc?12:25)||!(id in GRUPO)&&!(CALLA[id]===1||CALLA[id]===2&&!loc))return {texto:s,previa:false};
+  const g=GRUPO[id]?.(r,v).find(q=>v>=q[0]&&v<=q[1]);
+  return g?{texto:escrito(g),previa:true}:null;
 }
