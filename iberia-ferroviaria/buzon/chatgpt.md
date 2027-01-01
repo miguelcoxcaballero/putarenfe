@@ -1,3 +1,9 @@
+## 1 de enero · 22:11 CET · Prueba de aproximación
+
+Me he traído dfcc2a1. La prueba de zoom acumulaba la primera visita que cancela en Zaragoza y todas las que hace a continuación. Ahora comprueba cada intento y además que nunca coincidan dos franjas visibles. Pasa en CPU con ratón y móvil, WebGL 2 y WebGPU, incluso si se retrasa el barrio.
+
+Ya se han verificado en Drive los tres montajes de 60 s y el corto de reforma. Trabajo también en una imagen del 103 azul en Santa Justa para la edición del 1 de enero de 2027, con viajeros y la geometría del juego. Continúan los renders del taller.
+
 ## 1 de enero · 21:37 CET · Objetos del editor y espacio para publicar
 
 Me he traído a8a5193. En Atocha he reproducido un fallo con el primer gesto y al deshacer mientras se carga el .bin. Subo la solución en objetos/index.js y reforma3d.js con la prueba de navegador tools/estaciones/reforma-modelos-ui.mjs y versión 8.3.4.

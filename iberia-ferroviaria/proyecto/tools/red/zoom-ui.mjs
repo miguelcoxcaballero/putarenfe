@@ -58,12 +58,18 @@ async function run(mobile){
     await page.goto(url);
     await page.waitForFunction(()=>window.iberia?.pref);
     await page.evaluate(()=>{
-      window.cortinasDeEstacion=0;
+      // La aproximación cancelada en Zaragoza, los gestos de vuelta y la visita
+      // final son intentos distintos. Cada visita crea una franja antes del visor.
+      window.cortinasDeEstacion={pendientes:0,porVisita:[],visibles:0};
       new MutationObserver(records=>{
+        const c=window.cortinasDeEstacion;
         for(const record of records)for(const n of record.addedNodes){
-          if(n.nodeType===1&&(n.matches('.carga-faja')||n.querySelector('.carga-faja')))window.cortinasDeEstacion++;
+          if(n.nodeType!==1)continue;
+          if(n.matches('.carga-faja')||n.querySelector('.carga-faja'))c.pendientes++;
+          if(n.matches('.visitor')){c.porVisita.push(c.pendientes);c.pendientes=0}
         }
-      }).observe(document.body,{childList:true});
+        c.visibles=Math.max(c.visibles,document.querySelectorAll('.carga-faja.on').length);
+      }).observe(document.body,{childList:true,attributes:true,attributeFilter:['class'],subtree:true});
     });
     await page.evaluate(graphics=>{
       Object.assign(iberia.pref,{sound:false,online:false,graphics});
@@ -239,7 +245,11 @@ async function run(mobile){
       await page.locator('.atlas-return .btn').click();
     }
     await page.waitForFunction(()=>iberia.atlas.approach.entry?.live);
-    assert.ok(await page.evaluate(()=>window.cortinasDeEstacion)<=1,'La franja de carga aparece una sola vez por aproximación');
+    const franjas=await page.evaluate(()=>window.cortinasDeEstacion);
+    console.log('Franjas por aproximación',franjas);
+    assert.ok(franjas.porVisita.length>=2&&franjas.porVisita.every(n=>n===1),'Una franja por aproximación, incluida la que se cancela');
+    assert.equal(franjas.pendientes,0,'La franja de carga no se vuelve a crear durante la visita');
+    assert.ok(franjas.visibles<=1,'No se ven dos franjas a la vez');
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(()=>iberia.viewer.api.engine),({webgl:'webgl2',webgpu:'webgpu',cpu:'canvas2d'})[engine]);
     assert.deepEqual(await page.evaluate(()=>[iberia.atlas.hidden,iberia.root.inert,iberia.viewer.mount.inert,!!document.querySelector('.rise')]),[true,true,false,false]);
