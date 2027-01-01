@@ -184,12 +184,12 @@ def portal(a, z, s):
         c.mat = 'laca-blanca'
         c.caja(-3.08, 3.08, 2.63, 2.656, -1.53, -.2)
         c.mat = 'antracita'
-        izq, der = (n[0], n[-1]) if g < 0 else (n[-1], n[0])   # vistos desde el vestíbulo
         if len(n) == 1:
             rotula(c, n[0], 0, 2.755, -1.557, .40, giro=180)
         else:
-            rotula(c, der if g < 0 else izq, -2.1, 2.755, -1.557, .40, giro=180)
-            rotula(c, izq if g < 0 else der, 2.1, 2.755, -1.557, .40, giro=180)
+            # Cada número, encima de su televisor y del lado en que está su vía
+            for k in (-1, 1):
+                rotula(c, n[0] if k*g > 0 else n[-1], k*2.1, 2.755, -1.557, .40, giro=180)
         rotula(c, par, 3.107, 2.755, -.87, .40, giro=90)
         rotula(c, par, -3.107, 2.755, -.87, .40, giro=270)
         c.objeto('cajas de luz con los números de vía', luz=0)

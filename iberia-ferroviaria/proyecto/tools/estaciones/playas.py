@@ -29,6 +29,11 @@ class Playa:
         o = self.p['origin']; b = math.radians(self.p['bearing']); kx = 111320 * math.cos(math.radians(o['lat'])); kz = 111050
         c, s = math.cos(b), math.sin(b)
         def pr(lon, lat): e, n = (lon - o['lon']) * kx, (lat - o['lat']) * kz; return -e * c + n * s, e * s + n * c
+        if self.p.get('pliegue'):
+            # Estación en curva: la playa se guarda en el plano recto y el visor la dobla con todo lo demás.
+            sys.path.insert(0, AQUI); from pliegues import Pliegue
+            recto, k = pr, Pliegue(self.p['pliegue'])
+            def pr(lon, lat): x, z = k.vuelve(*recto(lon, lat)); return float(x), float(z)
         self.pr = pr; self.y = {l['id']: l['y'] for l in self.p['levels']}
         self.vias = []; self.nodos = {}
         for e in self.d['elements']:

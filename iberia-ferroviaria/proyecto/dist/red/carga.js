@@ -17,46 +17,50 @@ const puede=()=>typeof Worker!=='undefined'&&!!HTMLCanvasElement.prototype.trans
 // Otro hilo si se puede; si no, el mismo dibujo en la página.
 function motor(cv){
   let w=null;const cola=[];
-  const aqui=async()=>{const m=await import('./carga/obrero.js');w={postMessage:d=>m.recibe(d)};for(const [d] of cola.splice(0))m.recibe(d)};
+  let lista=false,avisa=null;const pronta=new Promise(r=>{avisa=r}),oye=d=>{if(d?.lista){lista=true;avisa()}};
+  const aqui=async()=>{const m=await import('./carga/obrero.js');m.avisos(oye);w={postMessage:d=>m.recibe(d)};for(const [d] of cola.splice(0))m.recibe(d)};
   const manda=(d,t)=>{if(w)w.postMessage(d,t);else cola.push([d,t])};
   if(puede()){
     try{
       w=new Worker(new URL('./carga/obrero.js',import.meta.url),{type:'module',name:'pantalla de carga'});
-      w.addEventListener('error',()=>{});
+      w.addEventListener('error',()=>{});w.addEventListener('message',e=>oye(e.data));
     }catch{w=null}
   }
   if(!w)aqui();
-  return {manda,hilo:!!w,cierra(){manda({que:'fin'});if(w?.terminate)setTimeout(()=>w.terminate(),60)}};
+  return {manda,hilo:!!w,pronta,get lista(){return lista},cierra(){manda({que:'fin'});if(w?.terminate)setTimeout(()=>w.terminate(),60)}};
 }
 
-// Desde la portada, con la red ya tranquila, deja preparadas las imágenes de la próxima.
-export function precarga(){
+const medida=()=>{const d=Math.min(devicePixelRatio||1,innerWidth*innerHeight>9e5?1.5:2);return {W:Math.round(innerWidth*d),H:Math.round(innerHeight*d),d}};
+
+// Nada más salir la portada se deja lista la próxima escena: imágenes descargadas y primer cuadro
+// ya pintado en su propio lienzo. Al abrir la partida solo hay que colgar ese lienzo en la página.
+export function precarga(iso='2027-01-01'){
   if(lista||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const t=turno();lista={...t,motor:motor()};
-  lista.motor.manda({que:'prepara',escena:t.escena,vuelta:t.vuelta,base:new URL('./media/carga/',import.meta.url).href,letras:new URL('./fonts/',import.meta.url).href,pequeño:Math.min(innerWidth,innerHeight)<620});
+  const t=turno(),cv=document.createElement('canvas');lista={...t,cv,motor:motor()};
+  cv.setAttribute('aria-hidden','true');
+  const o=lista.motor.hilo?cv.transferControlToOffscreen():cv;
+  lista.motor.manda({que:'prepara',escena:t.escena,vuelta:t.vuelta,base:new URL('./media/carga/',import.meta.url).href,letras:new URL('./fonts/',import.meta.url).href,pequeño:Math.min(innerWidth,innerHeight)<620,cv:o,iso,...medida()},lista.motor.hilo?[o]:undefined);
 }
 
 export function abreCarga(overlay,{nombre='Iberia Ferroviaria',fecha='',paso='Preparando la red',iso='2027-01-01'}={}){
   const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
   overlay.innerHTML=`<div class="carga" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Abriendo la partida">
-    <canvas aria-hidden="true"></canvas>
     <div class="carga-pie"><div class="carga-titulo"><b>${esc(nombre)}</b><span>${esc(fecha)}</span></div>
       <div class="carga-via"><i></i><em></em></div><p class="carga-paso">${esc(paso)}</p></div></div>`;
-  const caja=overlay.firstElementChild,cv=caja.querySelector('canvas'),via=caja.querySelector('.carga-via'),texto=caja.querySelector('.carga-paso');
-  let m=null,vivo=true,p=0;
-  const medida=()=>{const d=Math.min(devicePixelRatio||1,innerWidth*innerHeight>9e5?1.5:2);return {W:Math.round(innerWidth*d),H:Math.round(innerHeight*d),d}};
+  const caja=overlay.firstElementChild,via=caja.querySelector('.carga-via'),texto=caja.querySelector('.carga-paso');
+  let m=null,vivo=true,p=0,inicio=performance.now();
   const talla=()=>m?.manda({que:'talla',...medida()});
   if(!quieto){
-    if(!lista)precarga();
+    if(!lista)precarga(iso);
     m=lista?.motor;const t=lista;lista=null;
     if(m){
-      const k=medida();let o=cv;
-      if(m.hilo)o=cv.transferControlToOffscreen();
-      m.manda({que:'abre',cv:o,...k,escena:t.escena,vuelta:t.vuelta,nombre,fecha,iso},m.hilo?[o]:undefined);
+      caja.prepend(t.cv);
+      m.manda({que:'abre',...medida(),nombre,fecha,iso});
+      // El tiempo en pantalla cuenta desde que se ve la escena.
+      if(!m.lista)m.pronta.then(()=>{inicio=performance.now()});
       addEventListener('resize',talla);
     }
   }
-  const inicio=performance.now();
   const avanza=(v,txt)=>{
     if(!vivo)return;
     p=Math.max(p,Math.min(1,v));
@@ -72,10 +76,11 @@ export function abreCarga(overlay,{nombre='Iberia Ferroviaria',fecha='',paso='Pr
     avanza,
     async fin(){
       if(!vivo)return;
-      const visto=performance.now()-inicio;
-      if(visto<900)await new Promise(r=>setTimeout(r,900-visto));
+      // Si carga enseguida, la escena corre más deprisa pero se llega a ver; si no llegó a estar, no se espera.
+      const ver=m?.lista?1500-(performance.now()-inicio):0;
+      if(ver>0){avanza(.86);await new Promise(r=>setTimeout(r,ver))}
       avanza(1,'En marcha');
-      await new Promise(r=>setTimeout(r,quieto?60:1050));
+      await new Promise(r=>setTimeout(r,m?.lista?1050:60));
       caja.classList.add('sale');
       await new Promise(r=>setTimeout(r,quieto?60:420));
       limpia();caja.remove();

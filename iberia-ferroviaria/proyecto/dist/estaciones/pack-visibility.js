@@ -2,6 +2,7 @@
 // and the full navigation mesh. Draw only the visible islands and copies.
 // In each island the principal faces come first, and small details such as
 // rivets can be dropped once they project to less than a pixel.
+import {curvaActiva} from './curva.js';
 import * as T from './vendor/three.js';
 
 const {sqrt,abs,min,max}=Math;
@@ -44,6 +45,7 @@ function classify(pos,index,first,length){
 }
 
 function bounds(b){
+  const curva=curvaActiva();if(curva)b=curva.caja(b);
   const a=b.min,d=b.max;
   const x=(a.x+d.x)*.5,y=(a.y+d.y)*.5,z=(a.z+d.z)*.5;
   const w=d.x-x,h=d.y-y,l=d.z-z;

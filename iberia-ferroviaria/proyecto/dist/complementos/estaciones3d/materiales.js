@@ -5,6 +5,7 @@
 //
 // La luz indirecta sale horneada: del mapa de luz, o de las sondas si la malla no lo lleva.
 // De la escena solo se toman el sol y los focos marcados con userData.dinamica.
+import {posicionPlano} from '../../estaciones/curva.js';
 import * as T from '../../estaciones/vendor/three.js';
 
 const raiz=globalThis.TENFE_COMPLEMENTOS_ROOT?new URL(globalThis.TENFE_COMPLEMENTOS_ROOT.replace(/\/?$/,'/'),location.href):new URL('../',import.meta.url);
@@ -181,7 +182,7 @@ function clase(){
         const world=normalViewGeometry.mul(faceDirection).transformDirection(S.cameraWorldMatrix).toConst();
         const local=this._taller.look?.railLocal;
         const n=local?world.transformDirection(local):world;
-        const pos=local?local.mul(vec4(positionWorld,1)).xyz:positionWorld;
+        const pos=local?local.mul(vec4(positionWorld,1)).xyz:posicionPlano();
         E.assign(L.deSondas(pos.add(n.mul(.35)),n));
       }
       E.addAssign(u.rebote.div(E.mul(1.7).add(1)));

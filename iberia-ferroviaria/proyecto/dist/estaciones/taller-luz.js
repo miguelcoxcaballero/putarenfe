@@ -1,3 +1,4 @@
+import {posicionPlano} from './curva.js';
 import * as T from './vendor/three.js';
 import {Batch} from './geometry.js';
 import {construirTaller} from './taller.js';
@@ -194,7 +195,7 @@ function reflector(roof){
 }
 
 function sunBand(){
-  const S=T.TSL,p=S.positionWorld;
+  const S=T.TSL,p=posicionPlano();
   const phase=p.z.sub(p.y.mul(.176)).sub(p.x.mul(.543)).sub(17.44);
   const slit=S.smoothstep(.32,1.51,phase.abs()).oneMinus().mul(S.smoothstep(.018,.19,phase.add(.223).abs()));
   const beams=slit.mul(.94).add(S.smoothstep(.6,3.8,phase.abs()).oneMinus().mul(.19));
@@ -202,7 +203,7 @@ function sunBand(){
   return S.vec3(.68,.375,.148).mul(mask).mul(beams);
 }
 function reflection(roof,wall,finish){
-  const S=T.TSL,p=S.positionWorld,view=S.cameraPosition.sub(p).normalize();
+  const S=T.TSL,p=posicionPlano(),view=S.cameraPosition.sub(p).normalize();
   const floor=finish==='floor',glass=finish==='glass';
   const n=floor?S.normalWorld:S.normalWorldGeometry;
   const ray=S.reflect(view.negate(),n);
@@ -261,12 +262,12 @@ function paintTrain(optics,lighting){
         paint.emissiveNode=reflection(...optics,glass?'glass':'paint').mul(lighting);
         if(!glass){
           const S=T.TSL;
-          const shade=S.smoothstep(.35,1.9,S.positionWorld.y);
+          const shade=S.smoothstep(.35,1.9,posicionPlano().y);
           let color=S.materialColor;
           if(train.userData.model==='etr1000'&&base.map){
             // Igual que capot() en la fototeca, fundir la costura del atlas
             // entre frente y costado sólo en el retorno inferior del ETR.
-            const p=S.positionGeometry,z=S.positionWorld.z;
+            const p=S.positionGeometry,z=posicionPlano().z;
             const tip=z.min(S.float(train.userData.length).sub(z));
             const uv=S.vec2(S.float(3840).sub(p.x.mul(128)).div(4096),
               S.float(4.30).sub(p.y.max(.31)).mul(128/3584));
@@ -327,7 +328,7 @@ function finishes(look,optics,lighting){
         m=new T.MeshStandardNodeMaterial({...basic,map:surface(kind),roughness:kind==='safety'?.38:.77,
           metalness:kind==='roof'?.15:.04});
         if(kind==='wall'){
-          const S=T.TSL,p=S.positionWorld;
+          const S=T.TSL,p=posicionPlano();
           const d=p.z.add(p.y.mul(1.48)).sub(26.146);
           const edge=S.smoothstep(3.82,5.1,p.y).mul(S.smoothstep(6,6.58,p.y).oneMinus());
           const shaft=S.smoothstep(.24,1.46,d.abs()).oneMinus().mul(S.smoothstep(.04,.31,d.add(.316).abs()));
@@ -497,7 +498,7 @@ function lamps(look){
 // La losa apoya sobre un ciclorama continuo. Este sombreado sólo queda a
 // la vista al sacar la cámara de la nave o levantar la cubierta.
 function ground(look){
-  const S=T.TSL,p=S.positionWorld,origin=S.uniform(0),d=S.uniform(10);
+  const S=T.TSL,p=posicionPlano(),origin=S.uniform(0),d=S.uniform(10);
   const x=p.x.sub(1.27).abs().sub(9.23),z=p.z.sub(origin).abs().sub(d);
   const shadow=x.max(z).max(0).mul(-.35).exp().mul(.48);
   const falloff=S.smoothstep(0,1.22,p.x.abs().add(p.z.sub(origin).abs().mul(.65)).div(d.add(48)));

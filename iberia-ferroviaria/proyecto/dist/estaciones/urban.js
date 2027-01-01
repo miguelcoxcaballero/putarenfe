@@ -1,5 +1,6 @@
 // The city is a single plane. A paper map and a larger-scale paving plan
 // share the same OSM coordinates. Their transition depends on eye distance.
+import {curvaActiva} from './curva.js';
 import * as T from './vendor/three.js';
 import {canvasOf,drawnTexture} from './materials.js';
 import {seeded,clamp,rad} from './layout.js';
@@ -374,7 +375,52 @@ function forecourt(layout,look,base){
   return b.finish();
 }
 
+// Con la estación en curva, la franja donde hay huecos se dobla con ella y el resto del mapa pintado
+// queda en su sitio: un cuadrado con el hueco exacto de esa franja, triangulado por orejas.
+function pavimentoCurvo(curva,span,cx,cz,holes){
+  const dentro=holes.filter(h=>Math.abs((h[0]+h[1])/2-cx)<span/2&&Math.abs((h[2]+h[3])/2-cz)<span/2);
+  const x0=Math.min(...dentro.map(h=>h[0]))-.6,x1=Math.max(...dentro.map(h=>h[1]))+.6,z0=Math.min(...dentro.map(h=>h[2]))-.6,z1=Math.max(...dentro.map(h=>h[3]))+.6;
+  const xs=[...new Set([x0,x1,...dentro.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b),zs=[z0];
+  for(const z of [...new Set([z1,...dentro.flatMap(h=>[h[2],h[3]])])].sort((a,b)=>a-b)){
+    const a=zs.at(-1),n=Math.ceil((z-a)/curva.tramo);for(let i=1;i<=n;i++)zs.push(a+(z-a)*i/n);
+  }
+  const p=[],uv=[],index=[],q={};
+  const pon=(x,y)=>{p.push(x,y,0);uv.push(x/span+.5,y/span+.5);return p.length/3-1};
+  for(const z of zs)for(const x of xs){curva.va(x,z,q);pon(q.x-cx,cz-q.z)}
+  for(let j=1;j<zs.length;j++)for(let i=1;i<xs.length;i++){
+    const x=(xs[i]+xs[i-1])/2,z=(zs[j]+zs[j-1])/2;
+    if(dentro.some(h=>x>h[0]&&x<h[1]&&z>h[2]&&z<h[3]))continue;
+    const a=(j-1)*xs.length+i-1,b=a+1,c=a+xs.length,e=c+1;index.push(a,c,b,b,c,e);
+  }
+  // Borde de la franja, en sentido horario visto desde arriba: es el hueco del cuadrado.
+  const w=xs.length,n=zs.length,borde=[];
+  for(let j=0;j<n;j++)borde.push(j*w+w-1);
+  for(let i=w-2;i>=0;i--)borde.push((n-1)*w+i);
+  for(let j=n-2;j>=0;j--)borde.push(j*w);
+  for(let i=1;i<w-1;i++)borde.push(i);
+  const X=i=>p[i*3],Y=i=>p[i*3+1],area=l=>{let s=0;for(let i=0;i<l.length;i++){const a=l[i],b=l[(i+1)%l.length];s+=X(a)*Y(b)-X(b)*Y(a)}return s};
+  if(area(borde)>0)borde.reverse();
+  const s=span/2,marco=[pon(-s,-s),pon(s,-s),pon(s,s),pon(-s,s)];
+  // Puente desde el punto más a la derecha hasta el lado derecho del marco.
+  let m=0;for(let i=1;i<borde.length;i++)if(X(borde[i])>X(borde[m]))m=i;
+  const k=pon(s,Y(borde[m])),l=[marco[0],marco[1],k,...borde.slice(m),...borde.slice(0,m+1),k,marco[2],marco[3]];
+  const giro=(a,b,c)=>(X(b)-X(a))*(Y(c)-Y(a))-(Y(b)-Y(a))*(X(c)-X(a));
+  let i=0,vueltas=0;
+  while(l.length>3&&vueltas<=l.length){
+    const t=l.length,a=l[(i+t-1)%t],b=l[i%t],c=l[(i+1)%t];
+    if(giro(a,b,c)>1e-9&&!l.some(o=>o!==a&&o!==b&&o!==c&&!(X(o)===X(a)&&Y(o)===Y(a)||X(o)===X(c)&&Y(o)===Y(c))&&giro(a,b,o)>=0&&giro(b,c,o)>=0&&giro(c,a,o)>=0)){
+      index.push(a,b,c);l.splice(i%t,1);vueltas=0;i=(i+1)%l.length;
+    }else if(Math.abs(giro(a,b,c))<=1e-9){l.splice(i%t,1);vueltas=0;i%=l.length}
+    else{i=(i+1)%t;vueltas++}
+  }
+  if(l.length===3)index.push(...l);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setIndex(index);g.computeVertexNormals();
+  return g;
+}
 function pavement(span,cx,cz,holes){
+  const curva=curvaActiva();if(curva&&holes.length)return pavimentoCurvo(curva,span,cx,cz,holes);
   const inside=(v,c)=>Math.abs(v-c)<span*.5;
   const xs=[...new Set([cx-span*.5,...holes.flatMap(h=>[h[0],h[1]]).filter(v=>inside(v,cx)),cx+span*.5])].sort((a,b)=>a-b);
   const zs=[...new Set([cz-span*.5,...holes.flatMap(h=>[h[2],h[3]]).filter(v=>inside(v,cz)),cz+span*.5])].sort((a,b)=>a-b);
@@ -436,7 +482,7 @@ export function buildTable(layout,look,building) {
       for(let z=z0;z<=z1;z+=2.2)surface.box(x,street+.64,z,.06,1.02,.06,0x3c5355,'steel');
     }
   }
-  const access=surface.finish();group.add(access);
+  const access=surface.finish();access.userData.curva=true;group.add(access);
   // Solo cambia la abertura del plano. El mapa y los bloques mantienen su
   // posición y UV, también al seleccionar un segundo o tercer sótano.
   const sections=new Map();
@@ -446,7 +492,7 @@ export function buildTable(layout,look,building) {
     const sheet=new T.Mesh(pavement(span,x,z,extent),plane.material);
     sheet.position.copy(plane.position);sheet.rotation.copy(plane.rotation);sheet.receiveShadow=true;
     q.name='Sección constructiva · '+level.name;
-    q.add(sheet,lining(look,level,extent,street));
+    const muros=lining(look,level,extent,street);muros.userData.curva=true;q.add(sheet,muros);
     q.visible=false;group.add(q);sections.set(level.id,q);
   }
   group.userData.section=(level,cut)=>{
@@ -458,7 +504,7 @@ export function buildTable(layout,look,building) {
   };
   if(layout.id==='60000'&&building?.levels.get('P0')?.base){
     const plaza=forecourt(layout,look,base);
-    if(plaza)group.add(plaza);
+    if(plaza){plaza.userData.curva=true;group.add(plaza)}
   }
   return group;
 }

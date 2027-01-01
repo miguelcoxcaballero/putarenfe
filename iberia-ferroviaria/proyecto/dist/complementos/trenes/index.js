@@ -558,6 +558,18 @@ class Composicion {
                   (encuadrado || (!c.oculto && c.instrumentos && !c.instrumentos.visible)));
       return NIVELES[i];
     });
+    const R=this.op.look?.revelado,antes=this.coches.map(c=>c.nivel);
+    if(R&&!R.muerto&&antes.some((q,i)=>q!==n[i])){
+      // El coche sigue con el nivel que se ve hasta que el nuevo se pueda dibujar entero.
+      if(this.espera&&this.espera.clave===n.join()&&!R.listas(this.espera.piezas))n.splice(0,n.length,...antes);
+      else{
+        const clave=n.join();
+        this.fijarNivel(n);
+        const piezas=[...this.objetos.values()].filter(o=>o.visible&&!R.lista(o));
+        if(piezas.length){R.urge(piezas);this.espera={clave,piezas};n.splice(0,n.length,...antes)}else this.espera=null;
+      }
+    }
+    if(this.puertasEnEspera&&R?.listas(this.puertasEnEspera)){this.puertasEnEspera=null;cambia=true}
     if (cambia) {
       this.fijarNivel(n,aplazar);
       this.op.look?.invalidate?.();
@@ -601,6 +613,16 @@ class Composicion {
       this.lotes.set(clave, l);
     }
     return l;
+  }
+  // Con las puertas en movimiento la caja se dibuja con otra pieza, que ha de estar lista antes de
+  // soltar la de puertas cerradas. Se va pidiendo desde que el coche se ve de cerca.
+  cajaAbierta(c,v,luces){
+    const R=this.op.look?.revelado;if(!R||R.muerto)return true;
+    const G=c.girado?'G':'',k=c.nivel+G+luces;
+    const l=(c.hojas??={})[k]??=[...this.lote(c.nivel,c.v.id,luces+G),
+      ...v.instancias.filter(i=>i.movil!==undefined&&v.moviles[i.movil].tipo!=='limpia').flatMap(i=>this.lote(c.nivel,i.pieza,G))];
+    if(R.listas(l))return true;
+    R.urge(l);this.puertasEnEspera=l;return false;
   }
   pon(nivel, malla, M, sufijo = '') {
     for (const o of this.lote(nivel, malla, sufijo)) o.setMatrixAt(o.count++, M);
@@ -666,8 +688,10 @@ class Composicion {
       // Al invertir en una estación terminal, el puesto de conducción de
       // cola pasa a ser cabeza. Las luces cambian sin girar la composición.
       const luces = c.delante ? (e.invertido?'T':'D') : c.detras ? (e.invertido?'D':'T') : '';
-      const abiertas = v.moviles?.length && (e.puertas.derecho > 0 || e.puertas.izquierdo > 0);
-      this.pon(c.nivel, c.v.id + (v.moviles?.some(x => /puerta|estribo/.test(x.tipo)) && !abiertas ? '#' : ''), caja, luces+(c.girado?'G':''));
+      const conHojas = v.moviles?.some(x => /puerta|estribo/.test(x.tipo));
+      const hojas = !conHojas || c.nivel === 'lejano' || this.cajaAbierta(c,v,luces);
+      const abiertas = v.moviles?.length && (e.puertas.derecho > 0 || e.puertas.izquierdo > 0) && hojas;
+      this.pon(c.nivel, c.v.id + (conHojas && !abiertas ? '#' : ''), caja, luces+(c.girado?'G':''));
       for (const i of v.instancias) {
         if (i.cupo && !(i.cupo & (1 << (c.teu-1)))) continue;
         if (this.encuadre) {

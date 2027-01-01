@@ -30,7 +30,7 @@ export class Revelado{
   // entorno(fn) prepara destino y contexto como en el cuadro real, y ejecuta fn.
   constructor({renderer,scene,camera,entorno=fn=>fn(),pide=()=>{},listo,compacto=false}){
     Object.assign(this,{renderer,scene,camera,entorno,pide});
-    this.hechos=new WeakMap();this.cola=new Map();this.fallos=new WeakSet();
+    this.hechos=new WeakMap();this.cola=new Map();this.urgentes=new Map();this.sueltos=new WeakSet();this.vuelta=0;this.fallos=new WeakSet();
     this.alAcabar=listo;this.abierto=this.todo=false;this.compacto=compacto;this.trabajando=false;this.muerto=false;this.vistos=0;
     this.boceto=bocetos();
     this.fn=(...a)=>this.dibuja(...a);
@@ -44,10 +44,37 @@ export class Revelado{
       if(t>.06||o.name==='Volúmenes urbanos'||o.name==='Entorno cartográfico · OpenStreetMap')return false;
     return true;
   }
-  get pendiente(){return !this.muerto&&(this.cola.size>0||this.trabajando)}
+  get pendiente(){return !this.muerto&&(this.cola.size>0||this.urgentes.size>0||this.trabajando)}
   sol(dir,brillo){if(dir)this.boceto.sol.value.copy(dir);if(brillo)this.boceto.brillo.value=brillo}
   tiene(o,m){const h=this.hechos.get(o);return h===m||h instanceof Set&&h.has(m)}
+  // Relevos. Quien tenga una versión mejor pregunta aquí si ya se puede dibujar y, mientras
+  // no, deja puesta la que se ve. Nunca se quita una pieza sin tener lista la que la sustituye.
+  lista(o){
+    if(this.muerto||!o.material)return true;
+    for(const m of [o.material].flat())if(!this.tiene(o,m)&&!m.userData?.directo&&!this.fallos.has(m))return false;
+    return true;
+  }
+  listas(os){for(const o of os)if(!this.lista(o))return false;return true}
+  urge(os){
+    let nuevas=false;
+    for(const o of os)if(!this.lista(o)&&!this.urgentes.has(o)){
+      const m=[o.material].flat().find(q=>!this.tiene(o,q));
+      this.urgentes.set(o,{o,m,t:1e3});nuevas=true;
+    }
+    if(nuevas)this.pide();
+  }
+  // Se cumple cuando todo lo que cuelga de un grupo está listo para dibujarse.
+  async prontos(grupo,tope=15000){
+    const t0=performance.now();
+    while(!this.muerto&&performance.now()-t0<tope){
+      const faltan=[];
+      grupo.traverse(o=>{if((o.isMesh||o.isSprite||o.isLine)&&o.material&&!this.lista(o))faltan.push(o)});
+      if(!faltan.length)return;
+      this.urge(faltan);await new Promise(r=>setTimeout(r,40));
+    }
+  }
   apunta(o,m){
+    if(!this.sueltos.has(m)){this.sueltos.add(m);m.addEventListener('dispose',()=>{m.userData.suelto=true})}
     const h=this.hechos.get(o);
     if(!h)this.hechos.set(o,m);
     else if(h instanceof Set)h.add(m);
@@ -64,15 +91,18 @@ export class Revelado{
     const r=this.renderer;
     if(this.muerto||scene!==this.scene||scene.overrideMaterial||this.tiene(o,m)||m.userData?.directo||this.fallos.has(m))
       return r.renderObject(o,scene,camera,g,m,grupo,luces,corte,pase);
+    // Si solo ha cambiado de material, sigue con el de antes hasta que el nuevo esté.
+    const h=this.hechos.get(o),previo=h instanceof Set?[...h].at(-1):h;
     const t=this.tamano(o,g,camera);
     if(camera===this.camera&&!this.cola.has(o))this.cola.set(o,{o,m,t});
+    if(previo&&!previo.userData.suelto&&!Array.isArray(o.material))return r.renderObject(o,scene,camera,g,previo,grupo,luces,corte,pase);
     // Lo que llega con la visita ya abierta (un tren, un viajero) entra hecho, sin pasar por el boceto.
     if(this.abierto||t<MENUDO||m.transparent||m.positionNode||m.maskNode||o.isSkinnedMesh||!o.isMesh||!g.attributes.normal)return;
     r.renderObject(o,scene,camera,g,g.attributes.color?this.boceto.tinta:this.boceto.liso,grupo,luces,corte,pase);
   }
   // Después de cada cuadro: lanza el lote siguiente, de lo más grande a lo más menudo.
   avanza(){
-    if(this.muerto||this.trabajando||!this.cola.size){
+    if(this.muerto||this.trabajando||!this.cola.size&&!this.urgentes.size){
       if(this.muerto||this.trabajando||this.todo)return;
       if(!this.abierto){
         // Antes de encender los efectos, sus pases tienen que estar compilados.
@@ -85,7 +115,9 @@ export class Revelado{
       // Con la vista ya completa se prepara el resto del edificio, para que al girar
       // no haya huecos. En una tableta no: cada sala sube sus texturas al entrar.
       this.todo=true;
-      if(!this.compacto)this.scene.traverseVisible(o=>{
+      // Las versiones de cerca que aún no se ven también se preparan, para que el relevo sea inmediato.
+      const repasa=(o,f)=>{const pieza=o.isMesh||o.isSprite||o.isLine;if(!o.visible&&!pieza)return;f(o);for(const c of o.children)repasa(c,f)};
+      if(!this.compacto)repasa(this.scene,o=>{
         if(!(o.isMesh||o.isSprite||o.isLine)||!o.material||!o.layers.test(this.camera.layers))return;
         for(const m of [o.material].flat())if(!this.tiene(o,m)&&!this.fallos.has(m)){
           this.cola.set(o,{o,m,t:o.isMesh?this.tamano(o,o.geometry,this.camera):0});break;
@@ -113,13 +145,16 @@ export class Revelado{
     try{await this.trabaja(lista,signal)}finally{this.trabajando=false}
   }
   async trabaja(propia=null,signal){
-    const lista=(propia||[...this.cola.values()]).sort((a,b)=>b.t-a.t);
-    for(let i=0;i<lista.length&&!this.muerto&&!signal?.aborted;i+=LOTE){
+    const lista=propia?propia.sort((a,b)=>b.t-a.t):null;
+    for(let i=0;(lista?i<lista.length:this.urgentes.size||this.cola.size)&&!this.muerto&&!signal?.aborted;i+=LOTE){
       await respira(signal);if(this.muerto||signal?.aborted)return;
-      const lote=lista.slice(i,i+LOTE).filter(({o,m})=>{
+      // La cola se vuelve a mirar en cada lote: lo que acaba de pedirse va delante.
+      const turno=lista?lista.slice(i,i+LOTE):this.urgentes.size?[...this.urgentes.values()].slice(0,LOTE)
+        :[...this.cola.values()].sort((a,b)=>b.t-a.t).slice(0,LOTE);
+      const lote=turno.filter(({o,m})=>{
         // Mientras esperaba puede haber cambiado de material o salir de escena.
         const vale=o.parent&&(o.material===m||Array.isArray(o.material)&&o.material.includes(m));
-        if(!vale)this.cola.delete(o);
+        if(!vale){this.cola.delete(o);this.urgentes.delete(o)}
         return vale;
       });
       if(!lote.length)continue;
@@ -133,14 +168,15 @@ export class Revelado{
       try{await tarea}catch(e){for(const {m} of lote)this.fallos.add(m)}
       for(const {o} of lote){
         for(const m of [o.material].flat())this.apunta(o,m);
-        this.cola.delete(o);
+        this.cola.delete(o);this.urgentes.delete(o);
       }
+      this.vuelta++;
       if(!this.muerto&&!propia)this.pide();
     }
   }
   dispose(){
     if(this.muerto)return;
-    this.muerto=true;this.cola.clear();
+    this.muerto=true;this.cola.clear();this.urgentes.clear();
     if(this.renderer._renderObjectFunction===this.fn)this.renderer.setRenderObjectFunction(null);
     this.boceto.liso.dispose();this.boceto.tinta.dispose();
   }

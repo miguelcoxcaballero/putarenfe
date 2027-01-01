@@ -65,7 +65,7 @@ class Iberia{
       }
     });
     this.photos.load();
-    idle(()=>{this.catalogue().catch(()=>{});setTimeout(()=>{if(opening()&&!this.carga)precarga()},1800)});
+    idle(()=>this.catalogue().catch(()=>{}));
   }
   reset(){
     this.speed=1;this.previous=1;this.lastShown=null;this.lastPaint=0;this.dayStart=0;
@@ -88,6 +88,7 @@ class Iberia{
     this.root.innerHTML=titleScreen({day:this.day,owned:this.archive.latest,music:this.pref.sound,hadLegacy:oldSave()});
     setEra(this.day);liveCover();
     document.title='Iberia Ferroviaria';
+    setTimeout(()=>{if(!this.carga)precarga(this.day)},60);
   }
   async start({scenario:config=null,save=null,copy=false,raw=null,preview=null}={}){
     const token=++this.session;
@@ -202,6 +203,8 @@ class Iberia{
   saves(){this.modal('saves','Partidas guardadas',this.archive.screen(this.ready),'medium')}
   scenario(){this.modal('scenarios','Nueva partida',scenarioPicker(this.launch),'wide',{keep:true})}
   modal(name,title,content,width='',opts={}){
+    // Desde la pausa se puede abrir otra partida: su pantalla de carga se va preparando.
+    if(name==='game-menu'||name==='saves')precarga(this.day);
     const previous=name===this.modalName&&opts.keep?$('.modal-body',this.overlay):null;
     const scroll=previous?.scrollTop||0,otra=name===this.modalName;
     this.closeFloat();this.modalName=name;

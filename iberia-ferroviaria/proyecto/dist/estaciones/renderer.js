@@ -1,3 +1,4 @@
+import {Curva,activarCurva,curvaActiva} from './curva.js';
 import * as T from './vendor/three.js';
 import {Look} from './materials.js';
 import {clamp,rad} from './layout.js';
@@ -243,6 +244,9 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(43,1,.075,7600);
+  // Solo se dobla la estación que se visita. `vista` es la cámara del plano recto; sin curva, la misma.
+  const curva=!studio&&layout.pliegue?new Curva(layout.pliegue):null,vista=curva?camera.clone():camera;
+  activarCurva(curva);
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled=gpu.shadows;
   renderer.shadowMap.type=T.PCFShadowMap;
@@ -308,10 +312,10 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     const h=Math.max(1,Math.floor(canvas.clientHeight||canvas.parentElement?.clientHeight||1));
     if(w===width&&h===height)return;
     width=w;height=h;
-    camera.aspect=width/height;
-    rig.fov=camera.aspect<.82?(studio?53:57):studio?39:45;
-    camera.fov=rig.inside?camera.fov:nav?.selection?.fov||rig.fov;
-    camera.updateProjectionMatrix();
+    vista.aspect=width/height;
+    rig.fov=vista.aspect<.82?(studio?53:57):studio?39:45;
+    vista.fov=rig.inside?vista.fov:nav?.selection?.fov||rig.fov;
+    vista.updateProjectionMatrix();rig.sincroniza();
     liveScale=0;invalidate();
   }
   function dimensions(activeGesture){
@@ -342,7 +346,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(nav.roof&&['hall','train','security','feature'].includes(nav.mode)&&!rig.walk){
       const r=nav.selection||layout.main;
       const ceiling=(r.y??nav.level.y)+(r.h||6.48);
-      const cut=(camera.position.y>Math.max(ceiling+.19,nav.level.y+5.73)&&rig.pose.tilt>.287)||
+      const cut=(vista.position.y>Math.max(ceiling+.19,nav.level.y+5.73)&&rig.pose.tilt>.287)||
         (nav.level.y<model.table.userData.street-.3&&camera.position.y>model.table.userData.street+.01);
       model.section(nav.level,!cut,false);
     }
@@ -350,7 +354,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       !model.table.userData.cut&&['exterior','facade','view'].includes(nav.mode));
     if(!gpu.software)return;
     const range=rig.pose.range;
-    const [x,y,z]=camera.position.toArray();
+    const [x,y,z]=vista.position.toArray();
     // In software rendering, skip geometry well beyond the current hall.
     for(const row of model.levels){
       const level=row.level;
@@ -384,7 +388,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       if(rig.moving&&nav.guide)nav.guide=null;
       const changedRig=rig.tick(dt,now);
       // Las puertas automáticas y los tornos también se abren para quien pasea.
-      camera.userData.paseante=!!rig.walk&&!rig.inside;
+      vista.userData.paseante=camera.userData.paseante=!!rig.walk&&!rig.inside;
       const changed=nav.follow?.()||changedRig||(animate||nav.lift||nav.guide)&&nav.ride?.(studio||nav.guide?dt:dt*(pace||1));
       // On software drivers a frame can run longer than the idle debounce.
       // Keep presenting lightweight geometry while fresh gestures are queued
@@ -397,7 +401,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       if(animate)activeSeconds+=life;
       let moving=false;
       if(model.fleet){
-        moving=model.fleet.tick(dt*(pace||1),camera,animate);
+        moving=model.fleet.tick(dt*(pace||1),vista,animate);
         moving=look.signs.tick(settings.minute)||moving;
         if(vecina?.tick(dt,camera))moving=true;
       }
@@ -417,7 +421,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         if(trip?.active&&trip.clock&&(Math.abs(trip.minute-travelLight.minute)>2||
           trip.date!==travelLight.date||Math.abs(trip.heading-travelLight.yaw)>.108))applyLight();
       }
-      updateVisible();if(!pipeline)light.update(rig);
+      updateVisible();if(!pipeline)light.update(rig.mundo);
       if(studio&&model.journey?.clock){
         const k=model.journey.active?model.journey.tunnel:0;
         if(!pipeline)light.tunnel(k);
@@ -431,17 +435,18 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       model.daylight?.(light.data.daylight,light.data);
       vecina?.dia(light.data.daylight,light.data);
       if(look.vegetation)for(const plants of look.vegetation)plants.mira(camera);
-      if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
-      if(!studio)changedModel=model.tick?.(animate?life:0,activeSeconds,camera);
+      if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,vista.position,changed||!animate,vista);
+      if(!studio)changedModel=model.tick?.(animate?life:0,activeSeconds,vista);
+      rig.sincroniza();
       const select=cull?(rings,quality)=>cull(camera,height*liveScale,rig.pose.range,gesture,rings,quality):null;
       const before=performance.now();
       if(pipeline){
-        try{pipeline.render(rig,select)}
+        try{pipeline.render(rig.mundo,select)}
         catch(error){
           options.onExtensionIssue?.('imagen.render',error);
           pipeline.dispose();pipeline=null;camera.clearViewOffset();liveScale=0;
           if(detailed)look.environment(scene)?.then(invalidate);
-          applyLight();light.update(rig);dimensions(gesture);
+          applyLight();light.update(rig.mundo);dimensions(gesture);
           select?.();renderer.render(scene,camera);
         }
       }else{select?.();renderer.render(scene,camera)}
@@ -488,6 +493,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     cancelAnimationFrame(raf);clearTimeout(timer);
     resizeObserver?.disconnect();rig?.dispose();
     clearTimeout(citaVecina);vecina?.dispose();vecina=null;
+    if(curva&&curvaActiva()===curva)activarCurva(null);
     revelado?.dispose();pipeline?.dispose();model?.dispose();props?.dispose();building?.dispose();destroyTree(scene);look.dispose();
     releaseDevice(gpu);
     canvas.width=canvas.height=1;
@@ -583,13 +589,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     }
     if(name==='city'){model.context?.(arg);invalidate();return true}
     if(name==='north'){
-      rig.go({...rig.pose,yaw:rad((layout.bearing||0)-180)}, {walk:rig.walk,instant:reduced()});return true;
+      rig.go({...rig.pose,yaw:rad((layout.bearing||0)-180)-rig.giroLocal}, {walk:rig.walk,instant:reduced()});return true;
     }
     return rig.command(name);
   }
   try{
     const extra=await extraPromise;
     abort(signal);
+    extra.curva=curva;
     handlers.progress?.('Preparando geometría',.48);
     await promiseFrame();
     abort(signal);
@@ -626,20 +633,22 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     // Nada se compila dentro de un cuadro: primero la maqueta, después los acabados.
     revelado=new Revelado({renderer,scene,camera,pide:invalidate,compacto:compact,
       entorno:fn=>pipeline?pipeline.comoEscena(fn):fn()});
+    look.revelado=revelado;
     if(pipeline){pipeline.revelado=revelado;revelado.alAbrir=()=>pipeline?.preparaPases()}
     await respira(signal);abort(signal);
     if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?light.sun:null,hdr:!!pipeline});
     const lights=detailed&&!pipeline?look.environment(scene):null;
     const entrada=studio?null:options.entrada;
-    rig=new Rig(canvas,camera,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
-      pullBack:(pose,next,pointers)=>entrada?.pullBack?.(pose,next,pointers),
+    rig=new Rig(canvas,vista,layout.bounds,{invalidate,reduced,onMove,onRotate:handlers.rotate,
+      pullBack:(pose,next,pointers)=>entrada?.pullBack?.(curva?curva.poseReal(pose):pose,next,pointers),
       aisle:distance=>nav.aboard&&!nav.aboard.seats&&nav.along(distance),
       onPick:(x,y,twice)=>nav.pick(x,y,twice),
       walk:(x,z,p)=>nav.walkDelta?.(x,z,p)});
+    if(curva){rig.curva=curva;rig.lente=camera}
     nav=studio?new StudioNavigation(layout,model,rig,handlers):new Navigation(layout,model,rig,handlers);
     if(!studio)nav.canAnimateLift=()=>!reduced()&&settings.animate!==false&&!software;
     resize();
-    const start=entrada?.pose?.();
+    const pedida=entrada?.pose?.(),start=curva&&pedida?curva.posePlano(pedida):pedida;
     const firstView=start?'exterior':options.focus||(studio&&options.journey?'cabina':'home');
     const pendingFocus=!focus(firstView,{},true);
     if(pendingFocus)focus('home',{},true);

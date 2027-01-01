@@ -8,6 +8,7 @@
 // En cuanto sus grupos entran en una escena, el conjunto se conecta solo: aparta las luces
 // de relleno, pone la de las sondas para trenes y viajeros y toma el sol y el cielo de la
 // cadena de imagen si está en marcha. Ver LEEME.md.
+import {curvaActiva,trocea} from '../../estaciones/curva.js';
 import {planoParodia} from '../../estaciones/parodia.js';
 import {suelta} from '../memoria.js';
 import {respira} from '../turno.js';
@@ -225,7 +226,8 @@ class Estacion3d{
   }
   // Malla del fichero → una o varias mallas de Three (instancias troceadas por zonas).
   pinta(m){
-    const f=this.geo,geo=geometria(f,m),r=this.taller.receta(m.material);
+    const f=this.geo,r=this.taller.receta(m.material),curva=curvaActiva();
+    const geo=curva?trocea(geometria(f,m),curva.tramo,m.copias?copias(f,m)[0]:null):geometria(f,m);
     const b=m.copias?null:geo.boundingBox,l=this.iluminacion;
     const lam=!m.copias&&m.lamina>=0?this.mapas[m.lamina]:null;
     const panel=letreroDe(m),centro=geo.boundingBox.getCenter(new T.Vector3());

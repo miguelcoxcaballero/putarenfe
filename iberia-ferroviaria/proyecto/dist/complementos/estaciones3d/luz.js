@@ -4,6 +4,7 @@
 // Unidades: las de la cadena de imagen (irradiancia; el sol fuera de la atmósfera vale 10).
 // La ficha dice con qué sol y qué cielo se horneó, y de ahí sale cuánto vale cada mapa a
 // otra hora: ver Luz.dia().
+import {posicionPlano} from '../../estaciones/curva.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {trae,octetos} from './lector.js';
 
@@ -356,7 +357,7 @@ export class Luz{
   deReflejo(d,rug,caja){
     const {vec3,float}=S,r=float(rug).clamp(0,1);let v=d;
     if(caja){
-      const P=S.positionWorld,a=caja.caja0.xyz,b=caja.caja1.xyz;
+      const P=posicionPlano(),a=caja.caja0.xyz,b=caja.caja1.xyz;
       const inv=vec3(1).div(S.select(d.abs().lessThan(vec3(1e-4)),vec3(1e-4),d)).toConst(),t=S.max(b.sub(P).mul(inv),a.sub(P).mul(inv)).toConst();
       const m=S.min(S.min(t.x,t.y),t.z).max(.05),en=S.step(vec3(-.6),P.sub(a)).mul(S.step(vec3(-.6),b.sub(P))).toConst();
       const h=P.add(d.mul(m)).sub(caja.centro.xyz);
@@ -387,7 +388,7 @@ class LuzObra extends NodoDeLuz{
   constructor(luz,material,taller){super();this._luz=luz;this._m=material;this._t=taller}
   setup(b){
     const {vec3,float,mix}=S,L=this._luz,m=this._m,{u:P,t,nivel}=this._t,p=m._p,r=m._r,u=L.u,alto=nivel>1;
-    const n=S.normalWorld,g=S.normalViewGeometry.mul(S.faceDirection).transformDirection(S.cameraWorldMatrix).toConst(),X=S.positionWorld;
+    const n=S.normalWorld,g=S.normalViewGeometry.mul(S.faceDirection).transformDirection(S.cameraWorldMatrix).toConst(),X=posicionPlano();
     const E=vec3(0).toVar();
     if(p.luz){
       const q=S.uv(1).toConst();
@@ -422,7 +423,7 @@ class LuzObra extends NodoDeLuz{
 class NodoLuzSondas extends NodoAnalitico{
   static get type(){return 'LuzSondasTenfe'}
   setup(b){
-    const {vec3,float}=S,L=this.light.datos,n=S.normalWorld,X=S.positionWorld;
+    const {vec3,float}=S,L=this.light.datos,n=S.normalWorld,X=posicionPlano();
     const E=L.deSondas(X.add(n.mul(.45)),n).toVar();
     E.addAssign(L.u.rebote.mul(.59).div(E.mul(1.7).add(1)));
     b.context.irradiance.addAssign(E);

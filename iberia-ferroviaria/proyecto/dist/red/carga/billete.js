@@ -54,10 +54,10 @@ function papel(v,iso,n){
 }
 export async function crea({base,letras,vuelta}){
   const [m]=await Promise.all([imagen(base+'impresora.webp'),letra('Courier Prime',letras+'courier-prime-latin-400-normal.woff2','400'),letra('Courier Prime',letras+'courier-prime-latin-700-normal.woff2','700'),letra('Barlow Condensed',letras+'barlow-condensed-latin-600-normal.woff2','400 700')]);
-  const v=VIAJES[(vuelta*7+Math.floor(vuelta/4)*5)%VIAJES.length];let hoja=null,somb=null,sale=0,pos=0,vel=0;
+  const v=VIAJES[(vuelta*7+Math.floor(vuelta/4)*5)%VIAJES.length];let hoja=null,fechaHoja="",somb=null,sale=0,pos=0,vel=0;
   return {nombre:'billete',viaje:v,cierra(){m.close()},
     dibuja(c,W,H,t,p,fin,datos,dt){
-      if(!hoja){hoja=papel(v,datos.iso||'2027-01-01',vuelta+3);somb=lienzo(AN,AL);const g=somb.getContext('2d');g.drawImage(hoja,0,0,AN,AL);g.globalCompositeOperation='source-in';g.fillStyle='#0a0208';g.fillRect(0,0,AN,AL)}
+      if(!hoja||fechaHoja!==datos.iso){fechaHoja=datos.iso;hoja=papel(v,datos.iso||'2027-01-01',vuelta+3);somb=lienzo(AN,AL);const g=somb.getContext('2d');g.drawImage(hoja,0,0,AN,AL);g.globalCompositeOperation='source-in';g.fillStyle='#0a0208';g.fillRect(0,0,AN,AL)}
       // El papel avanza a golpes de línea, como en la taquilla.
       const q=p*1.0,obj=q>=1?1:Math.floor(q*46)/46+.5/46;vel+=((obj-pos)*210-vel*25)*dt;pos=cl(pos+vel*dt,0,1);if(fin>0)pos=mx(pos,1,cl(fin*6));
       const tiron=sm(.16,.34,fin),gol=sm(.50,.56,fin)*(1-sm(.56,.66,fin)),vuela=Math.pow(sm(.66,1.05,fin),2);

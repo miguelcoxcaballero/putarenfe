@@ -45,7 +45,7 @@ async function open(mount,input,studio){
     // Alineación entre el primer fotograma y el último gesto sobre el atlas.
     align(pose){
       if(!input.entrada||closed||inPlan||!view||!pose)return;
-      const rig=view.rig;
+      const rig=view.rig;if(rig.curva)pose=rig.curva.posePlano(pose);
       if(Object.keys(pose).every(k=>Math.abs(pose[k]-rig.pose[k])<1e-6))return;
       rig.zoomMax=Math.max(rig.zoomMax,pose.range*1.6);
       rig.go(pose,{instant:true});return true;

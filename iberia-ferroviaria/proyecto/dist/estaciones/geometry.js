@@ -1,5 +1,6 @@
 // Architectural drawing primitives. Every measurement is in metres. Repeated
 // solids are one instanced draw per shape and finish; custom surfaces are merged.
+import {curvaActiva,trocea,reparte} from './curva.js';
 import * as T from './vendor/three.js';
 
 const UP=new T.Vector3(0,1,0), identity=new T.Matrix4(), origin=new T.Vector3();
@@ -204,10 +205,11 @@ export class Batch {
   }
   finish(){
     for(const [material,s] of this.surfaces){
-      const mesh=new T.Mesh(s.build(),material);
+      const curva=curvaActiva(),mesh=new T.Mesh(curva?trocea(s.build(),curva.tramo):s.build(),material);
       this.add(mesh,material);
     }
-    for(const {material,shape,data} of this.instances.values()){
+    for(const {material,shape,data:previa} of this.instances.values()){
+      const curva=curvaActiva(),data=curva?reparte(previa,shape,curva.tramo*1.3):previa;
       const mesh=new T.InstancedMesh(this.look.geo(shape),material,data.length/19);
       mesh.userData.stationBatch=true;
       for(let i=0;i<mesh.count;i++){

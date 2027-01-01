@@ -102,8 +102,13 @@ function aLaVista(item){
   return d.addon||d.ligero||item.z<=item.track.z1&&item.z+item.stock.length>=item.track.z0;
 }
 // Forma del tren sobre su vía, en las coordenadas del propio grupo.
-function trazadoDe(item,largo){
+function trazadoDe(item,largo,curva){
   const t=item.track,p=item.group.position,x0=p.x,z0=p.z;
+  if(curva){
+    // Estación en curva: cada coche se apoya en la vía de verdad.
+    item.doblado=true;const r={},q={},desvio=x0-t.x;
+    return z=>{situarEnVia(t,z0+z,r);curva.va(r.x+desvio*Math.cos(r.giro),r.z-desvio*Math.sin(r.giro),q);return {x:q.x-x0,y:0,z:q.z-z0,giro:r.giro+q.giro}};
+  }
   if(!enCurva(t,z0,largo)){
     if(!item.doblado)return undefined;
     item.doblado=false;return null;
@@ -233,10 +238,23 @@ export class Fleet {
     const object=makeTrain(this.look,selected.stock,level);
     object.position.copy(selected.group.position);
     object.userData.entry=selected;
-    object.visible=selected.group.visible;
-    this.group.add(object);
-    freeTrain(selected.group,this.look);
-    selected.group=object;
+    this.releva(selected,object);
+  }
+  // Cambia el cuerpo de un tren sin que deje de verse: el de antes se queda hasta que el nuevo está listo.
+  releva(item,object,alEntrar){
+    const entra=()=>{
+      item.relevo=null;
+      if(this.disposed||!this.items.includes(item)){freeTrain(object,this.look);return false}
+      const antes=item.group;
+      alEntrar?.();
+      object.position.copy(antes.position);object.visible=antes.visible;item.group=object;
+      freeTrain(antes,this.look);this.look.invalidate();return true;
+    };
+    if(item.relevo){freeTrain(item.relevo,this.look)}
+    item.relevo=object;object.visible=false;this.group.add(object);
+    const r=this.look.revelado;
+    if(!r||r.muerto||!item.group.visible)return entra();
+    return r.prontos(object).then(()=>item.relevo===object?entra():false);
   }
   reduce(entry){
     if(!entry.group.userData.addon)return;
@@ -244,11 +262,8 @@ export class Fleet {
     if(this.cargarTren&&!this.unavailable.has(entry.stock.v.model)){this.loadDetail(entry,true);return}
     const body=makeTrain(this.look,entry.stock,this.look.detailed?1:0);
     body.position.copy(entry.group.position);
-    body.userData.entry=entry;body.visible=entry.group.visible;
-    this.group.add(body);freeTrain(entry.group,this.look);
-    entry.group=body;
-    for(const k of ['puertasReales','cotaPuertas','aperture','side','passengerLoad','previousZ'])delete entry[k];
-    this.look.invalidate();
+    body.userData.entry=entry;
+    this.releva(entry,body,()=>{for(const k of ['puertasReales','cotaPuertas','aperture','side','passengerLoad','previousZ'])delete entry[k]});
   }
   // ligero: el tren de la flota sin el nivel cercano ni su interior. Es lo que se ve de lejos.
   async loadDetail(selected,ligero=false){
@@ -264,7 +279,7 @@ export class Fleet {
           (typeof row.line==='string'?row.line:'')||row.local&&/^([CR][A-Z]?\d+)\b/.exec(row.product)?.[1]||''),
         fecha:this.date,coches:stock.count,ancho:stock.v.gauge,calidad:ligero?0:this.look.detailed&&!this.look.software?2:1,look:this.look});
       if(!group?.isObject3D){this.unavailable.add(stock.v.model);return}
-      group.userData.addon=!ligero;group.userData.ligero=ligero;
+      group.userData.addon=!ligero;group.userData.ligero=ligero;group.userData.curva=false;
       const item=this.items.find(t=>t.key===key);
       if(!item||this.disposed){freeTrain(group,this.look);return}
       // El modelo exacto puede ser más largo que la aproximación. Si no
@@ -273,18 +288,17 @@ export class Fleet {
       if(group.userData.length>item.track.z1-item.track.z0+8){
         item.noFit=true;freeTrain(group,this.look);return;
       }
-      group.position.copy(item.group.position);group.visible=item.group.visible;
+      group.position.copy(item.group.position);
       group.userData.entry=item;group.userData.quality=2;
-      for(const k of ['puertasReales','cotaPuertas','aperture','side','passengerLoad','previousZ'])delete item[k];
       const shade=trainShadow(this.look,item,group.userData.length||stock.length);
       group.userData.grounding=shade;group.add(shade);
-      const platform=this.layout.platforms.find(p=>p.level===item.track.level&&p.tracks.includes(item.track.n));
-      item.side=platform?(platform.x>item.track.x?'derecho':'izquierdo'):null;
-      group.userData.pantografo?.(item.panto??(wantsPower(item)?1:0));
-      item.sueno=undefined;
-      this.group.add(group);freeTrain(item.group,this.look);
-      item.group=group;
-      this.look.invalidate();
+      await this.releva(item,group,()=>{
+        for(const k of ['puertasReales','cotaPuertas','aperture','side','passengerLoad','previousZ'])delete item[k];
+        const platform=this.layout.platforms.find(p=>p.level===item.track.level&&p.tracks.includes(item.track.n));
+        item.side=platform?(platform.x>item.track.x?'derecho':'izquierdo'):null;
+        group.userData.pantografo?.(item.panto??(wantsPower(item)?1:0));
+        item.sueno=undefined;
+      });
     }catch(error){this.unavailable.add(stock.v.model);this.issue?.('trenes',error)}
     finally{this.pending.delete(key);this.lastProbe.x=1e6}
   }
@@ -360,7 +374,7 @@ export class Fleet {
       const f=stopped?item.doors:0;
       if(f!==item.aperture&&item.side){data.puertas?.(item.side,f);item.aperture=f}
       if(item.group.visible){
-        const largo=data.length||item.stock.length,trazado=distancia||item.formado!==item.group?trazadoDe(item,largo):undefined;
+        const largo=data.length||item.stock.length,trazado=distancia||item.formado!==item.group?trazadoDe(item,largo,this.curva):undefined;
         item.formado=item.group;
         if(data.grounding)data.grounding.visible=!item.doblado;
         data.tick?.(animate?seconds:0,{velocidad,distancia,fecha:this.date,minuto:this.minute,trazado,
@@ -382,7 +396,7 @@ export class Fleet {
   }
   dispose(){
     this.disposed=true;
-    for(const item of this.items)freeTrain(item.group,this.look);
+    for(const item of this.items){freeTrain(item.group,this.look);if(item.relevo)freeTrain(item.relevo,this.look)}
     this.items=[];
     this.used.clear();
   }

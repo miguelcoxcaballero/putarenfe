@@ -1,6 +1,7 @@
 // One instanced draw can span a 700 m station. Compact the visible instances
 // instead of submitting every truss and every sleeper. Only immutable batches
 // created here are eligible. Animated people and imported layers own their LOD.
+import {curvaActiva,enCurva} from './curva.js';
 import * as T from './vendor/three.js';
 import {surveyDrawing} from './pack-visibility.js';
 
@@ -35,18 +36,23 @@ class VisibleInstances{
       this.metrics[i*3+2]=x+y+z-max-min;
       this.visible[i]=i;
     }
+    const curva=curvaActiva();
+    if(curva&&enCurva(mesh)){
+      const q={};this.centros=new Float32Array(mesh.count*2);
+      for(let i=0;i<mesh.count;i++){curva.va(m[i*16+12],m[i*16+14],q);this.centros[i*2]=q.x;this.centros[i*2+1]=q.z;this.metrics[i*3]*=curva.estira(m[i*16+12])}
+    }
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     mesh.instanceColor?.setUsage(T.DynamicDrawUsage);
     this.dimensions?.setUsage(T.DynamicDrawUsage);
   }
   refresh(context,origin){
-    const {mesh,matrix:m,colors,metrics,visible,dimensions,measures}=this;
+    const {mesh,matrix:m,colors,metrics,visible,dimensions,measures,centros:c}=this;
     const {planes,eye,depth,thin,small}=context;
     const shadows=mesh.castShadow&&context.shadows;
     const dest=mesh.instanceMatrix.array,cc=mesh.instanceColor?.array,mm=dimensions?.array;
     let count=0,touched=false;
     for(let i=0;i<this.n;i++){
-      const k=i*16,x=m[k+12]+origin.x,y=m[k+13]+origin.y,z=m[k+14]+origin.z,r=metrics[i*3];
+      const k=i*16,x=c?c[i*2]:m[k+12]+origin.x,y=m[k+13]+origin.y,z=c?c[i*2+1]:m[k+14]+origin.z,r=metrics[i*3];
       const dx=x-eye.x,dy=y-eye.y,dz=z-eye.z;
       const d=Math.sqrt(dx*dx+dy*dy+dz*dz)-r;
       if(d>depth||metrics[i*3+1]<small*d||
@@ -146,6 +152,10 @@ export function selectiveDrawing(model,{software=true,sun=null,hdr=false}={}){
     }
     for(const entry of model.fleet.items){
       const g=entry.group,z=g.position.z;
+      if(model.fleet.curva){
+        const q=model.fleet.curva.va(entry.x,z+entry.stock.length/2);
+        g.visible=entry.exposed!==false&&entry.inScene&&Math.hypot(q.x-camera.position.x,q.z-camera.position.z)-entry.stock.length/2<depth;continue;
+      }
       const dist=Math.hypot(entry.x-camera.position.x,Math.max(0,
         z-camera.position.z,camera.position.z-z-entry.stock.length));
       g.visible=entry.exposed!==false&&entry.inScene&&dist<depth;

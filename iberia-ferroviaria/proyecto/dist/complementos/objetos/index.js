@@ -124,7 +124,9 @@ class Conjunto{
     this.gente=puntos(ctx.personas,this.gente);
     let vivo=false;
     if(ojo){
-      const lejos=ojo.distanceToSquared(this.ojo)>(this.calidad>1?.6:2.5);
+      const R=this.look?.revelado,relevo=this.espera&&R&&R.vuelta!==this.vuelta;
+      if(relevo){this.vuelta=R.vuelta;this.espera=false}
+      const lejos=relevo||ojo.distanceToSquared(this.ojo)>(this.calidad>1?.6:2.5);
       const gesto=!!this.look?.preview;
       if(this.marco)this.actual.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       const revision=stockRevision(this.layout);
@@ -195,6 +197,7 @@ class Tipo{
     Object.assign(this,{casa,grupo,id,mod,variante});
     this.sitios=[];this.capas=[[],[],[]];this.caja=new T.Box3();
     this.def=mod.cab.anima?ANIMACIONES[mod.cab.anima.tipo]:null;
+    this.sueltas=[];
     const l=mod.cab.lod||[12,45],k=casa.calidad>1?1:casa.calidad?.76:.56;
     const c=mod.cab.caja;if(c)this.caja.set(new T.Vector3(c[0],c[1],c[2]),new T.Vector3(c[3],c[4],c[5]));
     else for(const m of mod.cab.mallas)if(m.caja&&!(m.lod>0))this.caja.union(new T.Box3(new T.Vector3(...m.caja.slice(0,3)),new T.Vector3(...m.caja.slice(3))));
@@ -252,11 +255,19 @@ class Tipo{
     const s=this.sitios[0],l=this.casa.luz;
     return l&&s?l.zonaDe(s.x,s.y+1,s.z):null;
   }
+  // ¿Se puede dibujar ya este nivel? Si no, lo pide y se queda el que se está viendo.
+  listo(n){
+    const R=this.casa.look?.revelado;if(!R||R.muerto)return true;
+    const l=[...this.capas[n].map(c=>c.q),...(this.sueltas||[]).filter(k=>k.lod===n).map(k=>k.q)];
+    if(R.listas(l))return true;
+    R.urge(l);this.casa.espera=true;return false;
+  }
   // Reparte los sitios entre los niveles de detalle según lo lejos que estén.
   reparte(ojo,marco,gesto){
     const L=[[],[],[]];
     const escala=marco&&gesto?.44:1;
     this.cerca=Infinity;
+    const listos=[];
     this.sitios.forEach((s,i)=>{
       if(s.stock?.retired){s.lod=3;s.d=Infinity;return}
       if(marco){
@@ -273,7 +284,11 @@ class Tipo{
       let n=px<this.tramos[0]?0:px<this.tramos[1]?1:px<this.tramos[2]?2:3;
       while(n<3&&!this.hay[n]&&n>0)n--;
       if(n===0&&!this.hay[0])n=[1,2].find(k=>this.hay[k])??3;
-      s.lod=n;if(n<3)L[n].push(i);
+      if(n<3&&!(listos[n]??=this.listo(n))){
+        const k=[s.visto,2,1,0].find(k=>k>=0&&k<3&&k!==n&&this.hay[k]&&(listos[k]??=this.listo(k)));
+        if(k!==undefined)n=k;
+      }
+      s.visto=n;s.lod=n;if(n<3)L[n].push(i);
     });
     const clave=L.map(l=>l.join()).join('|');
     if(clave!==this.clave){

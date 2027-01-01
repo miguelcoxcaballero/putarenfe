@@ -33,7 +33,7 @@ export function remate(c,W,H,t,fuerza=1){
   c.globalCompositeOperation='source-over';
 }
 export async function imagen(url){
-  const r=await fetch(url);if(!r.ok)throw Error(url);
+  const r=await fetch(url,{priority:'high'});if(!r.ok)throw Error(url);
   return createImageBitmap(await r.blob());
 }
 export const json=async url=>(await fetch(url)).json();

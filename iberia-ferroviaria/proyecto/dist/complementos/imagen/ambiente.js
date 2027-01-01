@@ -1,6 +1,7 @@
 // Luz ambiente con sitio: cada punto recibe el cielo que de verdad ve (claridad.js),
 // el rebote del suelo y, donde no llega el día, la iluminación artificial. Los
 // reflejos salen de una sonda que se captura en lo que se está mirando.
+import {posicionPlano} from '../../estaciones/curva.js';
 import {T,TSL,Luz,NodoLuz,Pase} from './nucleo.js';
 
 let ClaseLuz=null;
@@ -11,7 +12,7 @@ function clase(){
     static get type(){return 'NodoAmbienteImagen'}
     setup(builder){
       const {vec3,vec4,float}=TSL,{cielo,claridad,sonda,u}=this.light.datos,c=cielo.u;
-      const n=TSL.normalWorld,p=TSL.positionWorld;
+      const n=TSL.normalWorld,p=posicionPlano();
       const s=(claridad?claridad.lee(p.add(n.mul(vec3(1.7,1.05,1.9)))):vec4(1,0,.5,0)).toVar();
       const abierto=s.x.clamp(0,1).toConst();
       const ve=TSL.max(s.x.mul(.5).add(s.yzw.dot(n)),s.x.mul(.1)).toConst();         // E/π de un cielo uniforme

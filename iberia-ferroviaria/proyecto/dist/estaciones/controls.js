@@ -2,7 +2,7 @@ import * as T from './vendor/three.js';
 import {clamp,rad,deg} from './layout.js';
 
 const pi=Math.PI;
-const v=new T.Vector3(),w=new T.Vector3();
+const v=new T.Vector3(),w=new T.Vector3(),arriba=new T.Vector3(0,1,0);
 const fields=['x','y','z','yaw','tilt','range'];
 const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -55,24 +55,56 @@ export class Rig {
     if(!Number.isFinite(fov)||this.camera.fov===fov)return;
     this.camera.fov=fov;this.camera.updateProjectionMatrix();
   }
+  // En una estación en curva la lógica sigue en el plano recto: `camera` es la del plano y `lente` la que pinta.
+  sincroniza(){
+    const k=this.curva;if(!k)return;
+    const c=this.camera,r=this.lente,p=this.pose;
+    if(this.inside){r.position.copy(c.position);r.quaternion.copy(c.quaternion)}
+    else{
+      const q=k.va(p.x,p.z),dx=c.position.x-p.x,dz=c.position.z-p.z,co=Math.cos(q.giro),s=Math.sin(q.giro);
+      r.position.set(q.x+dx*co+dz*s,c.position.y,q.z+dz*co-dx*s);
+      r.rotation.set(c.rotation.x,c.rotation.y+q.giro,0,'YXZ');
+    }
+    r.userData.paseante=c.userData.paseante;
+    if(r.fov!==c.fov||r.aspect!==c.aspect||r.near!==c.near||r.far!==c.far){
+      r.fov=c.fov;r.aspect=c.aspect;r.near=c.near;r.far=c.far;r.updateProjectionMatrix();
+    }
+    r.updateMatrixWorld(true);
+  }
+  // Lo mismo que el mando, visto desde el terreno: para la luz, la niebla y los pases de imagen.
+  get mundo(){
+    if(!this.curva)return this;
+    return {camera:this.lente,pose:this.inside?this.pose:this.curva.poseReal(this.pose),walk:this.walk,inside:this.inside,animation:this.animation,moving:this.moving,rotate:this.rotate};
+  }
+  get giroLocal(){return this.curva&&!this.inside?this.curva.eje(this.pose.z).giro:0}
   project(x,y,z){
-    v.set(x,y,z).applyMatrix4(this.camera.matrixWorldInverse);
+    const k=this.curva;
+    if(k){const q=this.inside?{x,z}:k.va(x,z);v.set(q.x,y,q.z).applyMatrix4(this.lente.matrixWorldInverse)}
+    else v.set(x,y,z).applyMatrix4(this.camera.matrixWorldInverse);
     if(v.z>-.01)return null;
     const distance=-v.z;
     v.applyMatrix4(this.camera.projectionMatrix);
     return {x:(1+v.x)*.5,y:(1-v.y)*.5,distance};
   }
   ray(x,y){
+    if(!this.curva)return this.rayo(x,y,this.camera);
+    const hit=this.ground(x,y);
+    if(hit)return hit.clone().sub(this.camera.position).normalize();
+    return this.rayo(x,y,this.lente).applyAxisAngle(arriba,-this.giroLocal);
+  }
+  rayo(x,y,camera){
     const r=this.canvas.getBoundingClientRect();
     const u=(x-r.left)/Math.max(1,r.width),t=(y-r.top)/Math.max(1,r.height);
-    return v.set(u*2-1,1-t*2,.5).unproject(this.camera).sub(this.camera.position).normalize().clone();
+    return v.set(u*2-1,1-t*2,.5).unproject(camera).sub(camera.position).normalize().clone();
   }
   ground(x,y,height=this.floor){
-    const ray=this.ray(x,y),eye=this.camera.position;
+    const camera=this.lente||this.camera,ray=this.rayo(x,y,camera),eye=camera.position;
     if(Math.abs(ray.y)<.043)return null;
     const t=(height-eye.y)/ray.y;
     if(t<0||t>this.zoomMax*1.41)return null;
-    return w.copy(eye).addScaledVector(ray,t).clone();
+    w.copy(eye).addScaledVector(ray,t);
+    if(this.curva&&!this.inside){const q=this.curva.vuelve(w.x,w.z);w.x=q.x;w.z=q.z}
+    return w.clone();
   }
   down(e){
     if(!this.active)return;
@@ -307,11 +339,12 @@ export class Rig {
     const near=this.walk?.044:clamp(p.range*.00335,.052,1.9);
     if(Math.abs(c.near-near)>.0004){c.near=near;c.updateProjectionMatrix()}
     c.updateMatrixWorld(true);
+    this.sincroniza?.();
   }
   change(user=true){
     this.apply();
     this.callbacks.invalidate?.();
     if(user)this.callbacks.onMove?.();
   }
-  get heading(){return deg(this.pose.yaw)}
+  get heading(){return deg(this.pose.yaw+this.giroLocal)}
 }

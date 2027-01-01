@@ -59,7 +59,7 @@ export function buildEnvelope(base,cover,layout,level,options,extra,pack){
 }
 function levelObject(layout,level,look,options,traffic,extra){
   const container=new T.Group();
-  container.name=level.name;
+  container.name=level.name;container.userData.curva=true;
   const base=new Batch(look,'Suelo y estructura · '+level.id);
   const cover=new Batch(look,'Fachadas y cubiertas · '+level.id);
   const rails=new Batch(look,'Vías y andenes · '+level.id);
@@ -121,7 +121,7 @@ export async function stationModel(layout,look,options,traffic,extra={}){
   group.name=layout.name;
   const table=buildTable(layout,look,extra.building);
   await respira(extra.signal);
-  const playa=construirPlaya(layout,look);if(playa)table.add(playa);
+  const playa=construirPlaya(layout,look);if(playa){playa.userData.curva=true;table.add(playa)}
   const levels=[];
   for(const l of layout.levels){await respira(extra.signal);levels.push(levelObject(layout,l,look,options,traffic,extra))}
   const sheltered=new Set(levels.filter(row=>row.level.y<table.userData.street-.3&&!trench(row.level)).map(row=>row.level.id));
@@ -139,6 +139,7 @@ export async function stationModel(layout,look,options,traffic,extra={}){
   await respira(extra.signal);
   const reform=fittingsLayer(layout,levels,look,options,traffic,extra.props);
   const security=securityLayer(layout,levels,look,options,extra,crowd);
+  fleet.curva=extra.curva||null;fleet.group.userData.curva=crowd.group.userData.curva=true;
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);
   let context=null,trees=null,contextOn=false,closed=false,started=false;
   const urbanController=new AbortController();
