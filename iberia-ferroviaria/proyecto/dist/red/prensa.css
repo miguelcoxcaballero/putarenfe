@@ -90,3 +90,28 @@
   .press-index time{font-size:10px;width:60px}.press-index>button{font-size:17px}
   .paper-page>footer span{display:none}
 }
+.titular{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:16px;background:#0b141bb8;animation:titular-velo .25s both;--news:#107da0;--type:Literaria,Georgia,serif;color-scheme:light}
+.titular-hoja{position:relative;overflow:hidden;width:min(620px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff;color:#161616;box-shadow:0 30px 90px #0009;outline:0!important;animation:titular-entra .42s cubic-bezier(.2,.9,.25,1) both}
+.titular-hoja>header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 20px;border-bottom:1px solid #e4e4e4;font:490 12px/1.35 Inter,sans-serif;color:#555}
+.titular .masthead{font-size:54px;text-align:center;padding:8px 0 12px}
+.titular figure{margin:0;flex:0 1 auto;min-height:110px;overflow:hidden;display:flex}
+.titular figure img{width:100%;aspect-ratio:1.9;object-fit:cover;min-height:0}
+.titular-texto{padding:16px 24px 6px;overflow:auto;flex:0 1 auto}
+.titular-texto h2{font:720 clamp(23px,4.6vw,33px)/1.06 var(--type);letter-spacing:-.03em;margin:7px 0 9px;text-wrap:balance}
+.titular-texto p{font:420 17px/1.36 var(--type);color:#454545;margin:0}
+.titular footer{display:flex;align-items:center;gap:10px;padding:14px 24px 20px}
+.titular footer>span{flex:1}
+.titular footer button{white-space:nowrap;min-height:42px;font:600 14px Inter,sans-serif;color:#222}
+.titular-calla{display:flex;align-items:center;gap:7px;color:#5b5b5b!important;font-weight:500!important}
+.titular-calla:hover{color:#107da0!important}
+.titular-sigue{padding:0 12px}.titular-sigue:hover{color:#107da0!important}
+.titular .titular-lee{padding:0 18px;background:#f8cc4b;border-radius:4px}.titular .titular-lee:hover{background:#ffdf75}
+.titular-tiempo{position:absolute;inset:auto 0 0;height:3px;background:var(--news);transform-origin:left;animation:titular-barra linear both}
+.titular-hoja:is(:hover,:focus-within:has(button:focus-visible)) .titular-tiempo{animation-play-state:paused}
+.titular.fuera{opacity:0;transition:opacity .2s;pointer-events:none}
+@keyframes titular-velo{from{opacity:0}}
+@keyframes titular-entra{from{transform:translateY(26px) rotate(-1.4deg) scale(.95);opacity:0}}
+@keyframes titular-barra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(max-width:560px){.titular .masthead{font-size:42px}.titular-calla span{font-size:0}.titular-calla span:after{content:"Silenciar";font-size:14px}.titular .titular-lee{padding:0 14px}.titular-texto{padding-inline:18px}.titular footer{padding-inline:18px;gap:6px}.titular-texto p{font-size:16px}}
+@media(max-height:560px){.titular-hoja{max-width:720px;width:100%}.titular .masthead{font-size:32px;padding:4px 0 7px}.titular figure img{aspect-ratio:3.4}}
+@media(prefers-reduced-motion:reduce){.titular,.titular-hoja{animation:none}}

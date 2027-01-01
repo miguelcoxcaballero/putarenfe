@@ -20,6 +20,7 @@ import * as rail from './proyectos.js';
 import * as design from './trazado.js';
 import * as company from './empresa.js';
 import * as press from './prensa.js';
+import {Titulares} from './titular.js';
 import * as market from './trenespop.js';
 import * as direction from './direccion.js';
 import * as dispatch from './control.js';
@@ -471,6 +472,9 @@ class Iberia{
   }
   handleEvents(){
     if(!this.sim)return;
+    const prensa=this.titulares??=new Titulares(this);
+    if(prensa.partida!==this.sim){prensa.partida=this.sim;if(prensa.visto!==null)prensa.empieza(this.s)}
+    prensa.recoge();
     const events=this.sim.drain();
     if(!events.length)return;
     audio.events(this,events);
@@ -483,6 +487,7 @@ class Iberia{
     }
     if(brand)return;
     for(const {key,record,story} of events.slice(-7)){
+      if(story&&key!=='month'&&prensa.activo())continue;
       if(key==='commission'){notice(record.titulo||'Hay una nueva propuesta en el buzón.','info','commissions','Ver',6800);continue}
       if(key==='bid'){notice(record.marca+' puja por tu andén de '+record.sitio+'.','warn','slots','Responder',12000);continue}
       if(key==='rival'){notice(story.title,'news','rivals','Ver',8500);continue}
