@@ -1,4 +1,5 @@
 import {nearestTerminal} from './logistica.js';
+import {ficha,galeria} from './ventanas.js';
 import {avatarSVG,avatarDe} from '../complementos/proposito/anden.js';
 import {VITALIDAD} from '../complementos/proposito/pulso.js';
 import {meta} from './metas.js';
@@ -50,13 +51,13 @@ function goals(g){
   const objetivo=meta(g.sim);
   const title=objetivo.final?'Reto superado · '+money(objetivo.premio):objetivo.tareas.length?'Campaña · +'+money(objetivo.premio):'Partida libre';
   return sheet('Mi compañía',`${heading('goals')}
-    ${portada(g,objetivo.final?'fin-victoria':artworks[s.scenario]||'etapa-s1',objetivo.nombre,title,'campaign','',
+    <div class="dos-tercios">${portada(g,objetivo.final?'fin-victoria':artworks[s.scenario]||'etapa-s1',objetivo.nombre,title,'campaign','',
       objetivo.tareas.length?ratio(objetivo.progreso,'','Avance de campaña'):'')}
+      <div class="stack retos-lado"><div>${sub('Carrera',btn('achievements','Logros','medal','','tiny ghost'))}${rank(d.carrera)}</div>
+      ${row('boardroom','','Consejo de dirección','Nueve voces sobre tu red','messages-square')}</div></div>
+    <div>${sub('Primeros pasos',stamp(s.awards.length+' de '+coaching.length))}
+      <div class="pasos">${coaching.map((q,i)=>{const ok=s.goals[q.id];return `<button type="button" data-do="guide" data-id="${q.id}" class="${ok?'hecho':''}"><span>${ok?icon('circle-check',22):i+1}<i>${ok?'Hecho':'+'+q.award+' M€'}</i></span><b>${esc(q.title)}</b><small>${esc(q.text)}</small></button>`}).join('')}</div></div>
     ${intro(g,d)}
-    ${row('boardroom','','Consejo de dirección','Frecuencias, precios, talleres y territorio','messages-square')}
-    <div>${sub('Carrera',btn('achievements','Logros','medal','','tiny ghost'))}${rank(d.carrera)}</div>
-    <div>${sub('Primeros pasos',stamp(s.awards.length+' / '+coaching.length))}
-      ${coaching.map(q=>row('guide',q.id,q.title,q.text,s.goals[q.id]?'circle-check':'target',stamp(s.goals[q.id]?'Hecho':'+'+q.award+' M€'))).join('')}</div>
     ${toggle('coach',s.coach,'Ver próximo objetivo en el mapa','','session')}`,
     {head:ib('annual','Informe y balance','book-open','','small'),footer:btn('annual',d.informe?'Anuario '+d.informe.anio:'Balance de gestión','chart-column','','wide')});
 }
@@ -65,7 +66,7 @@ function campaign(g){
   const jobs=m.tareas;
   return sheet(m.nombre,`${portada(g,done?'fin-victoria':artworks[m.id],done?'Reto superado':'Objetivo de la campaña',done?fecha(m.fecha):initial(date(s.start,'long')),'goals','')}
     <p class="lead-career">${esc(g.sim.aim.blurb)}</p>
-    ${jobs.length?`<div>${sub(done?'Cumplido':'Requisitos',stamp(m.premio+' M€'))}${ratio(m.progreso,'','Avance de la campaña')}
+    ${jobs.length?`<div class="requisitos">${sub(done?'Cumplido':'Requisitos',stamp(m.premio+' M€'))}${ratio(m.progreso,'','Avance de la campaña')}
       ${jobs.map(q=>row(q.accion,q.id,q.nombre,q.hecha?'Cumplido':'Pendiente',q.hecha?'circle-check':'target')).join('')}</div>`:''}
     ${blurb(done?'La recompensa ya está en la tesorería. Puedes seguir dirigiendo la red.':m.id==='free'?'Construye sin límite de inversión. Puedes completar tus obras privadas al instante.':'La recompensa se ingresa una sola vez cuando se cumplan los objetivos. Después podrás seguir jugando.',done?'badge-check':'coins')}`,
     {overline:'Campaña',footer:btn(done?'annual':m.propuesta?'propose-route':'new-line',done?'Ver balance':m.propuesta?'Preparar servicio':'Nueva línea',done?'book-open':'route',m.propuesta,'wide tall primary')});
@@ -73,14 +74,14 @@ function campaign(g){
 function direction(g){
   const d=g.sim.insight().estado(),c=d.carrera,k=c.siguiente;
   const last=d.subida;
-  return sheet('Carrera',`<header class="rail-grade">
+  return sheet('Carrera',`<div class="dos-tercios al-reves"><header class="rail-grade">
       <small>Nivel ${c.nivel} de 14</small><h3>${esc(c.nombre)}</h3><p>${esc(c.lema)}</p>${timeline(c)}</header>
     ${k?`<div>${sub('Próximo nivel',stamp(k.premio))}
       <p class="lead-career">${esc(k.nombre)}</p><p class="smallprint">${esc(c.regla)}</p>
       ${c.requisitos.map(q=>`<div class="requirement"><div>${icon(q.hecho?'circle-check':q.clave?'flag':'target',17)}
         <b>${q.clave&&!q.hecho?'Clave · ':''}${esc(q.texto)}</b><strong>${esc(q.marca)}</strong></div>
         ${ratio(q.fraccion,'',q.texto)}${q.hecho?'':`<span>${esc(q.consejo)}</span>`}</div>`).join('')}
-      <p class="smallprint">${esc(c.falta)}</p></div>`:''}
+      <p class="smallprint">${esc(c.falta)}</p></div>`:''}</div>
     ${last?`<blockquote>${esc(last.cita.texto)}<cite>${esc(last.cita.quien)} · ${fecha(last.fecha)}</cite></blockquote>`:''}
     <div>${sub('Trayectoria')}
     ${c.historia.length?c.historia.slice().reverse().map(v=>pair('N.º '+v.n+' · '+v.nombre,fecha(v.fecha?.slice(0,7)))).join(''):blurb('Las metas se comparan con la red que heredaste el primer día. Los ascensos se conceden al cierre de mes.','calendar-days')}</div>`,
@@ -181,6 +182,11 @@ function assignment(g,p){
     {overline:m.origen==='historico'?'Contexto histórico · Simulación':m.pide?'Petición de la red':'Mi compañía',...geom});
 }
 const familyIcon={tarifas:'coins',servicio:'train-front',personas:'users',territorio:'map-pinned',obra:'hard-hat'};
+const laminas={'abono-gratis':'tech-abono','precio-dinamico':'tech-dinamico','devolucion-retraso':'viajeros-tirados','tarifa-rural':'territorio-teruel','billete-integrado':'tech-app','control-billetes':'evento-auditoria',
+  'asiento-silencio':'tech-influencers',cafeteria:'evento-viral',bicis:'territorio-cantabria','trenes-noche':'evento-lowgo',mascotas:'etapa-s2',wifi:'tech-regulacion',limpieza:'mega-taller','seguridad-agil':'tech-cadenciados',
+  maquinistas:'tech-ertms',formacion:'tech-contrato',taquilla:'mega-estacion',atencion:'tech-prensa',accesibilidad:'hito',autobus:'autobus-tenfe','parada-demanda':'territorio-soria',museo:'mega-monumento',arte:'tech-inauguraciones',
+  musica:'evento-visita','estacion-viva':'etapa-s3','noche-via':'tech-bateadora',solar:'evento-calor',conduccion:'tech-predictivo',cabras:'territorio-extremadura'};
+const fotoMedida=(g,id)=>g.photos.image(id==='mercancias-noche'?'train-photos/253':'rescate/'+(laminas[id]||'etapa-s5'),g.s.date,'');
 function measures(g,p){
   const q=g.sim.insight(),a=q.politicas(),r=a.resumen;
   return sheet('Mi compañía',`${heading('policies')}
@@ -193,8 +199,8 @@ function measures(g,p){
     <div>${tabs('filter-policies',[['open','Disponibles'],['active','Activas'],['all','Todas']],p.filter||'open')}</div>
     ${a.familias.map(f=>{
       const choices=f.politicas.filter(m=>p.filter==='all'||(p.filter==='active'?m.nivel:m.abierta));
-      return !choices.length?'':`<div>${sub(f.nombre)}${choices.map(m=>row('measure',m.id,m.nombre,m.nivel?m.niveles[m.nivel-1].nombre:m.pequena||m.explica,
-        m.abierta?familyIcon[f.id]:'lock',m.nivel?stamp('Grado '+m.nivel):m.abierta?'':stamp('Niv. '+m.desde))).join('')}</div>`;
+      return !choices.length?'':`<div>${sub(f.nombre)}${galeria(choices.map(m=>ficha({accion:'measure',id:m.id,titulo:m.nombre,cls:m.abierta?'':'cerrada',
+        imagen:fotoMedida(g,m.id)+(m.abierta?'':icon('lock',30)),marca:m.nivel?'Grado '+m.nivel:m.abierta?'':'Nivel '+m.desde,nota:m.nivel?m.niveles[m.nivel-1].nombre:m.pequena||m.explica})),'chica')}</div>`;
     }).join('')}
     ${p.filter==='active'&&!a.activas?empty('No hay medidas activas','Puedes elegirlas en Disponibles.','list-checks'):''}
     <p class="smallprint">Los importes son estimaciones mensuales para el tamaño de tu red. Las nuevas medidas entran en las cuentas con el siguiente cierre.</p>`);
@@ -207,11 +213,11 @@ function measure(g,p){
   const m=f?.politicas.find(m=>m.id===p.id);
   if(!m)return;
   const intro=m.nivel?m.niveles[m.nivel-1].nombre:m.abierta?'Desactivada':'Se abre en el nivel '+m.desde;
-  return sheet(m.nombre,`<div>${sub('Grado '+m.nivel,stamp(intro))}
+  return sheet(m.nombre,`<div class="medida-alto"><span class="ficha-foto">${fotoMedida(g,m.id)}</span><div>${sub('Grado '+m.nivel,stamp(intro))}
     <p class="lead-career">${esc(m.explica)}</p>
-    ${m.contra?blurb(m.contra,'info'):''}</div>
+    ${m.contra?blurb(m.contra,'info'):''}</div></div>
     ${m.bloqueo?blurb(m.bloqueo,'lock','warn'):''}
-    <div>${sub('Opciones',stamp(a.libres+' puntos libres'))}
+    <div class="grados">${sub('Opciones',stamp(a.libres+' puntos libres'))}
       ${m.niveles.map(v=>{
         const current=m.nivel===v.nivel;
         const enabled=v.abierto&&(a.libres>=v.nivel-m.nivel);
@@ -276,7 +282,7 @@ function platform(g){
   const d=g.sim.insight(),posts=d.dia({fecha:g.s.date},g.s.minute/60).mensajes;
   const sorted=posts.slice().sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
   return sheet('Mi compañía',`${heading('platform')}
-    <div>${sub('Conversaciones de la red',stamp(posts.length))}
+    <div class="muro">${sub('Conversaciones de la red',stamp(posts.length))}
     ${sorted.map(m=>`<article class="platform-post">
       ${messageHeader(m)}<p>${esc(m.texto)}</p>
       <div>${valid(m.lugar)?btn('post-place','En el mapa','map-pin',m.id,'tiny ghost'):''}
@@ -307,8 +313,8 @@ function achievements(g,p){
   const a=g.sim.insight().logros(),count=a.filter(x=>x.conseguido).length;
   return sheet('Logros',`<div>${sub('Colección',stamp(count+' / '+a.length))}${ratio(count/a.length,'','Colección')}</div>
     ${tabs('award-select',[['all','Todos'],['won','Conseguidos'],['next','Pendientes']],p.filter||'all')}
-    <div>${a.filter(x=>p.filter==='won'?x.conseguido:p.filter==='next'?!x.conseguido:true).map(x=>
-      `<article class="award-piece">${icon(x.conseguido?'medal':x.secreto?'lock':'star',21)}
+    <div class="vitrina">${a.filter(x=>p.filter==='won'?x.conseguido:p.filter==='next'?!x.conseguido:true).map(x=>
+      `<article class="award-piece ${x.conseguido?'ganado':''}"><i>${icon(x.conseguido?'medal':x.secreto?'lock':'star',30)}</i>
         <div><b>${esc(x.nombre)}</b><p>${esc(x.texto||x.pista)}</p>
         ${x.conseguido?`<small>${fecha(x.conseguido)} · ${esc(x.dato)}</small>`:x.avance?ratio(x.avance,'',x.nombre):''}</div></article>`).join('')||
       empty('Aún no hay logros','Los logros se calculan al cerrar cada mes.','trophy')}</div>`,{overline:'Carrera'});

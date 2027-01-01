@@ -3770,8 +3770,8 @@
     },
     {
       "url": "proyecto/dist/red/competencia.js",
-      "bytes": 11598,
-      "sha256": "6f211a62749fa9664af2e58a1dcd87fa2cf71a2f41e1866a692471826701122d"
+      "bytes": 11913,
+      "sha256": "9f3fab91c869d4b037573e6c2966d0a0de4c74f80a695b086bbf700e5d2bdafc"
     },
     {
       "url": "proyecto/dist/red/consejo.css",
@@ -3780,8 +3780,8 @@
     },
     {
       "url": "proyecto/dist/red/consejo.js",
-      "bytes": 12081,
-      "sha256": "3ac5ecbbcc4365e8fa5fc970ea53c41da6e514c02c7d6ba55d6a9aa6d776fb29"
+      "bytes": 12156,
+      "sha256": "b42011293fc67851bef9d047e5a8e810f5401d2933926b35d4cdcf3f35915357"
     },
     {
       "url": "proyecto/dist/red/control.js",
@@ -3820,8 +3820,8 @@
     },
     {
       "url": "proyecto/dist/red/direccion.js",
-      "bytes": 27999,
-      "sha256": "74e7779180a4cd92a2820899361d731dc4d59720751aa45f89d5c93e277528ea"
+      "bytes": 29548,
+      "sha256": "4930212dac8e47dc0da407c05fd82ee9518c72fc810965bb7099ef009c4ce0b4"
     },
     {
       "url": "proyecto/dist/red/eje-local.js",
@@ -3840,8 +3840,8 @@
     },
     {
       "url": "proyecto/dist/red/empresa.js",
-      "bytes": 15767,
-      "sha256": "c2e461d3c66849e758dbfcd95872532e4e0d55f0c58a83758bb4a54a0bd0f91a"
+      "bytes": 16711,
+      "sha256": "5994fd36d02c8b27e127c234c3037d298869373b43396a4e2ad51f81c42c389a"
     },
     {
       "url": "proyecto/dist/red/enlace.js",
@@ -4020,8 +4020,8 @@
     },
     {
       "url": "proyecto/dist/red/index.html",
-      "bytes": 1893,
-      "sha256": "cfb7787985f675c9836582c0876710f65a37ac08e354b2342e314a5fb960e556"
+      "bytes": 1937,
+      "sha256": "5f1c566089023dff8c22e9afba235577846075ed446235025f0e25dd0e05e4a6"
     },
     {
       "url": "proyecto/dist/red/lidar.js",
@@ -4030,8 +4030,8 @@
     },
     {
       "url": "proyecto/dist/red/lineas.js",
-      "bytes": 33031,
-      "sha256": "d3c72d6e1e318348f29ec447850ea7c26f9573c8a004408aa92cb1a05544e000"
+      "bytes": 32725,
+      "sha256": "a0382aa967a5e020d4aa182353a01fb8c4edbf13aa2ba41a901abd3570fa4921"
     },
     {
       "url": "proyecto/dist/red/logistica.js",
@@ -4040,8 +4040,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 40286,
-      "sha256": "331c35fde7dd25a326a7fb57353a6e278031fadeeddb7ab7e162f38e4bb1b9ee"
+      "bytes": 40524,
+      "sha256": "e316dd3aca54303594ff537eca9b216ad0a7b29b11b37aceb103d6ffb91f9c26"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -4174,6 +4174,46 @@
       "sha256": "00bf595eac04874f3defe05d4db0c685315c9931dfe6e3ee59ad84cfce381edc"
     },
     {
+      "url": "proyecto/dist/red/media/estaciones/03216.webp",
+      "bytes": 17234,
+      "sha256": "69d6776fef539eec7f8bafb6d2d994ef09799b8a01aa2012121704b0cf10c685"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/04040.webp",
+      "bytes": 45360,
+      "sha256": "a3ba120f624fd8717055f193e08110fba6666cf0b0f388316a8a637f41747688"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/13200.webp",
+      "bytes": 66744,
+      "sha256": "e62efcb71d58f8b2a99641609839d9643957780e8bfe764cc31d24e2494086d3"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/17000.webp",
+      "bytes": 36052,
+      "sha256": "1a9e4d576494fb14343dd2c6d1082e506bfeeb878d30124ece169137e0b8410a"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/60000.webp",
+      "bytes": 29508,
+      "sha256": "0f7df01bcf2a55a9e460331f2f1231f2a4765b2d6532546fa76d07023cd7e74c"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/65000.webp",
+      "bytes": 45676,
+      "sha256": "0546b38a6662a519d6a89a89a1cfabe3cfcdf4a5daacf03f67a09fc2dcc8d13c"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/71801.webp",
+      "bytes": 28706,
+      "sha256": "42354c9c26af4b733b509dbd8422353d96cd9a28b186bb94379260a73d2662fe"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/79400.webp",
+      "bytes": 55256,
+      "sha256": "9ea03971bb60e46e22a34e122c11af339fc385bd66f5059627a14fb68f68deca"
+    },
+    {
       "url": "proyecto/dist/red/media/galleta.svg",
       "bytes": 1217,
       "sha256": "947d1764e0c46142e5605436621d80c7070cb71f23abec882d9d68d580d93331"
@@ -4265,8 +4305,8 @@
     },
     {
       "url": "proyecto/dist/red/media/relieve-base.webp",
-      "bytes": 78466,
-      "sha256": "2e802712815d3fd29ae213235ae60e7de859e62f8f3dade5b331ce8cb90b6bcc"
+      "bytes": 181622,
+      "sha256": "43c56f1b007407bf7dbfa18fc877a72b182d4910499a37e095cf35d7fa7a13d8"
     },
     {
       "url": "proyecto/dist/red/media/sierra-2027.webp",
@@ -4305,8 +4345,8 @@
     },
     {
       "url": "proyecto/dist/red/mercancias.js",
-      "bytes": 6158,
-      "sha256": "71c6d9f8abb216e4b41d79d4e0911ab3319bebf82dc836549c1ef66938840874"
+      "bytes": 6354,
+      "sha256": "46685c058c364854fe2b144ab15af98e47d58b0f7a61588d7e97436a028cd92d"
     },
     {
       "url": "proyecto/dist/red/metas.js",
@@ -4346,12 +4386,12 @@
     {
       "url": "proyecto/dist/red/paneles.css",
       "bytes": 21876,
-      "sha256": "6cb0e78ee932726f079a80222955ca7932b28b9101f52fcb6b1533b0b293a118"
+      "sha256": "2bab8795f77649e0537062c5f4335b7b9e94daa8d879cf614e8715aefa1733b1"
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 32538,
-      "sha256": "0b8250af4ba562a0dcf153c347a1ee31e0629c441acd6def3c1cd80b02ae22c6"
+      "bytes": 32469,
+      "sha256": "e3adb4131ca3d73f922c4d2942e97a6210ea54e656167dce2c8bba131816377c"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -4380,8 +4420,8 @@
     },
     {
       "url": "proyecto/dist/red/proyectos.js",
-      "bytes": 14011,
-      "sha256": "617cb98dd2cc81922ff16320f1556f24ab02043f31676eba36d4e36d6690df71"
+      "bytes": 14917,
+      "sha256": "5c901c98458e22e72887d6496c2ba02e3693923693f6df2073855083b1ebb750"
     },
     {
       "url": "proyecto/dist/red/raster-urbano.js",
@@ -4470,8 +4510,8 @@
     },
     {
       "url": "proyecto/dist/red/sonido.js",
-      "bytes": 9346,
-      "sha256": "3e217c471af7c0f7ac7793cf3e53c82582f2ee76e8fc47eeae527eb63e07d709"
+      "bytes": 9381,
+      "sha256": "017f8d74a0ef0d374faec84ba6e76c4f0c1268ee53d5af08717e73f72a14b414"
     },
     {
       "url": "proyecto/dist/red/sonidos/botones.json",
@@ -4544,14 +4584,24 @@
       "sha256": "1b7a417bcd25bc8435c878062fc226745c38af6a1fb521b393af17e24341bddb"
     },
     {
+      "url": "proyecto/dist/red/ventanas.css",
+      "bytes": 15008,
+      "sha256": "814f172025a7229c29ba5c9b7184d712e086d83c8d5f6f852067b9a5a66beae9"
+    },
+    {
+      "url": "proyecto/dist/red/ventanas.js",
+      "bytes": 3777,
+      "sha256": "e968019cf9b18bf32570cac206a8c6935c3fcd648c263c0956bdaaad37c9316a"
+    },
+    {
       "url": "proyecto/dist/red/viabilidad.css",
       "bytes": 1909,
       "sha256": "c7454385ee530facb57249db7e4ea9f540f314e14acadc98bbb82f79a4350ece"
     },
     {
       "url": "proyecto/dist/red/viajes.js",
-      "bytes": 19507,
-      "sha256": "33fa54b1ab35ff3d463908900e2fd3be2322ee6a8a2b13199a8e7a0a3604ea77"
+      "bytes": 19565,
+      "sha256": "bfa82ab8da085904c0c159b08dcc5f7e28ddbb5fae36d1fc3be9fc412212619d"
     },
     {
       "url": "proyecto/dist/red/voces.js",
@@ -5070,8 +5120,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/obras.js",
-      "bytes": 2624,
-      "sha256": "94841d54150bfc2a28e2483da68aaf11bdf52ac9e04285d8db0006b11cee8e30"
+      "bytes": 2666,
+      "sha256": "82541c3469a8317aeb64caaa20b55d89135930e2860f153e7bbbb616c68be825"
     },
     {
       "url": "proyecto/dist/estaciones/pack-visibility.js",

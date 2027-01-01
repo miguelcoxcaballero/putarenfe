@@ -1,4 +1,5 @@
 import {enLinea} from './competencia.js';
+import {mapita,ficha,galeria,avance} from './ventanas.js';
 import {meshButton,meshActions} from './malla.js';
 import {boardingLink,boardAt} from './embarque.js';
 import {deskLink} from './control.js';
@@ -30,27 +31,22 @@ function lines(g,p){
   const sort=p.tab||'all';
   const list=sim.ops.list.filter(l=>sort==='all'||(sort==='running'?!l.blocked&&!l.paused:l.blocked||l.paused));
   const balance=sim.expected.income-sim.expected.costs;
-  const rowTemplate=l=>`<button data-do="line" data-id="${esc(l.id)}" class="line-row item">
-    <span class="flex line-row-head">${chip(l)}<b class="ell">${esc(l.name)}</b>${icon('chevron-right',16)}</span>
-    <span class="line-row-main"><span>${l.blocked||l.paused?`<b class="warn">${lineState(l)}</b>`:`${esc(STOCK[l.model].name)} · ${unitCount(l.need)}`}</span>
-    ${l.stats&&!l.paused&&!l.blocked?`<b class="${signClass(l.stats.profit)}">${signed(l.stats.profit)}</b>`:''}</span>
-    ${l.stats&&!l.blocked&&!l.paused?`<span class="line-row-data">${num(l.count)} por sentido · ${travelTime(l.plan.minutes)} · ${volume(l.stats)}</span>
-      ${ratio(l.stats.occupancy,l.stats.peak>.96?'gold':'','Ocupación')}`:''}</button>`;
+  const viva=l=>l.stats&&!l.paused&&!l.blocked;
+  const rowTemplate=l=>ficha({accion:'line',id:l.id,titulo:l.name,cls:'de-linea',
+    imagen:(l.plan.ok?mapita(planGeometry(l.plan),{color:color(l.color)}):'')+chip(l),marca:l.plan.ok?travelTime(l.plan.minutes):'',
+    nota:viva(l)?STOCK[l.model].name+', '+num(l.count)+' por sentido':lineState(l),
+    pie:viva(l)?`<span class="linea-datos"><b class="${signClass(l.stats.profit)}">${signed(l.stats.profit)}</b><small>${esc(volume(l.stats))}</small></span>${avance(l.stats.occupancy,'Ocupación',l.stats.peak>.96?'gold':'')}`:''});
   return {title:'Mis líneas',overline:num(sim.serviceCount)+' en servicio',cover:true,
     head:ib('new-line','Crear línea','plus','','small'),
     content:`<div class="stack">
-      <div class="actions even">${btn('new-line','Crear línea','circle-plus','','primary tall')}${btn('cargo','Mercancías','container','','tall')}</div>
-      ${sim.serviceCount?deskLink(sim):''}
-      ${sim.expected.tonnes?pair('Mercancías hoy',num(sim.expected.tonnes)+' t'):''}
-      ${sim.ops.list.length?`<div class="metrics">
-        ${metric('Viajeros previstos',num(sim.expected.riders),'Hoy · '+unitCount(sim.today.length))}
-        ${metric('Resultado previsto',signed(balance),'Hoy · sin obras',signClass(balance))}</div>
+      ${sim.ops.list.length?`<div class="flota-alto"><div class="cifras"><div><b>${num(sim.expected.riders)}</b><span>viajeros hoy</span></div><div><b>${num(sim.today.length)}</b><span>trenes hoy</span></div>
+        <div><b class="${signClass(balance)}">${signed(balance)}</b><span>resultado de hoy, sin obras</span></div>${sim.expected.tonnes?`<div><b>${num(sim.expected.tonnes)}</b><span>toneladas</span></div>`:''}</div></div>
+        ${sim.serviceCount?deskLink(sim):''}
         ${tabs('lines-filter',[['all','Todas'],['running','Activas'],['paused','Detenidas']],sort)}
-        <div>${list.map(rowTemplate).join('')||empty('No hay líneas en este grupo','','list')}</div>`:
+        ${list.length?galeria(list.map(rowTemplate)):empty('No hay líneas en este grupo','','list')}`:
         empty('Elige dos ciudades','Hay vías disponibles en todo el país. Elige un origen, un destino y la frecuencia de los trenes.','route',btn('first-line','Probar Madrid – Sevilla','play','','soft'))}
-      ${blurb('Pulsa una línea para seguir un tren, modificar las paradas o cambiar el precio. Las cifras de cada servicio son estimaciones diarias.')}
       </div>`,
-    footer:`<div class="flex split"><span class="smallprint">¿No hay vía entre dos puntos?</span>${btn('build','Construir','train-track','','tiny')}</div>`};
+    footer:`<div class="actions even">${btn('cargo','Mercancías','container','','tall')}${btn('new-line','Crear línea','circle-plus','','primary tall')}</div>`};
 }
 function strip(g,l){
   const m=STOCK[l.model];

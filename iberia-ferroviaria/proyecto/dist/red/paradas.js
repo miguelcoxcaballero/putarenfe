@@ -1,4 +1,5 @@
 import {vista} from '../complementos/memoria.js';
+import {ficha,galeria,fotoEstacion} from './ventanas.js';
 import {compite} from './competencia.js';
 import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
@@ -101,10 +102,8 @@ function stations(g,p){
     const rows=[...new Map(plans.map(n=>[n.plan?.id,n])).values()];
     const best=rows.filter(n=>detailed.has(String(n.plan?.id))),others=rows.filter(n=>!best.includes(n));
     section=`${best.length?`<div>${sub('Modeladas al detalle',tag(num(best.length)))}
-      <p class="smallprint">Reconstruidas a partir de planos y fotografías, con la luz calculada sala por sala.</p>
-      ${best.map(n=>stationRow(g,n)).join('')}</div>`:''}<div>${sub(best.length?'Las demás estaciones':'Recorrer una estación',tag(num(others.length)+' modelos'))}
-      <p class="smallprint">Pulsa 3D para entrar directamente. En la vista de planta puedes consultar la procedencia de la geometría.</p>
-      ${others.slice(0,count).map(n=>stationRow(g,n)).join('')}
+      ${galeria(best.map(n=>ficha({accion:'visit',id:n.id,titulo:shortName(n.name),imagen:fotoEstacion(n.plan.id),nota:planLabel(g.cat,n.plan)})))}</div>`:''}<div>${sub(best.length?'Las demás estaciones':'Recorrer una estación',tag(num(others.length)+' modelos'))}
+      <div class="columnas">${others.slice(0,count).map(n=>stationRow(g,n)).join('')}</div>
       ${count<others.length?btn('more-stations','Mostrar más','chevron-down','','wide'):''}</div>`;
   }else if(tab==='manage'){
     section=own.length?`<div>${sub('Mis estaciones')}${own.map(n=>{

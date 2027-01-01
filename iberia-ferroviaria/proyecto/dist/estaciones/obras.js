@@ -6,6 +6,7 @@ const fichas={61200:'murcia',11511:'donostia',56312:'almeria',11600:'irun',31412
 const cargadas=new Map();
 
 export const tieneObra=id=>!!fichas[id];
+export const conObra=Object.keys(fichas);
 export async function cargarObra(id){
   const f=fichas[id];if(!f)return null;
   if(!cargadas.has(f))cargadas.set(f,import(`./obras/${f}.js`).then(m=>m.default));

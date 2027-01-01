@@ -5,6 +5,9 @@ import {getGeometry,addDays} from './catalogo.js';
 import {jobPhase,jobDate,jobPaths,projectServices,proposed,upgradeOptions,publicJobs,PHASES} from './obras.js';
 import {dossiers,summaryName,profile,budgetDetail,riskDetail,bindProfile} from './trazado.js';
 import {gaugeName,gaugeSize,powerName} from './material.js';
+import {mapita,ficha,galeria,avance} from './ventanas.js';
+import {FASES,NOMBRE_FASE,cargarObra,faseDe,conObra} from '../estaciones/obras.js';
+import {planNode} from './paradas.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile} from './ui.js';
 
 const label=job=>job.type==='public'?job.forecast?'Plan público · simulación':'Obra histórica':job.type==='track'?'Vía propia':job.type==='project'?'Proyecto cofinanciado':job.type==='upgrade'?'Mejora':'Proyecto disponible';
@@ -15,13 +18,26 @@ const projectsList=g=>publicJobs(g.s,g.cat).concat(g.s.jobs);
 const findJob=(g,id)=>projectsList(g).find(j=>j.id===id)||proposed(g.s,g.sim.net).find(j=>j.id===id);
 const opening=(g,j)=>date(jobDate(g.s,j));
 const target=(g,j)=>j.type==='proposal'?j.paths:jobPaths(g.sim.net,j);
-function workTile(g,j){
-  return `<button class="job-row item" data-do="project" data-id="${esc(j.id)}">
-    <span class="flex split"><b>${esc(j.name)}</b>${icon('chevron-right',16)}</span>
-    <small>${esc(label(j))} · ${distanceLabel(j.km)}${j.done?' · '+opening(g,j):''}</small>
-    ${j.done?'':`<div class="stack tight">
-      ${ratio(j.progress,j.paused?'red':j.type==='public'?'gold':'','Avance')}
-      <span class="flex split"><small>${esc(jobPhase(j))}</small><b>${pct(j.progress,1)}</b></span></div>`}</button>`;
+const workTile=(g,j)=>ficha({accion:'project',id:j.id,titulo:j.name,
+  imagen:mapita(target(g,j),{hecho:j.done?1:j.progress,color:j.done?'#4fd6a4':'#ffb643'}),marca:distanceLabel(j.km,0),
+  nota:j.done?'Abierta el '+opening(g,j):j.paused?'En pausa':'Abre el '+opening(g,j),
+  pie:j.done?'':avance(j.progress,jobPhase(j),j.paused?'red':j.type==='public'?'gold':'')});
+// Estaciones con obra real: foto de la fase en la que está hoy y su próximo hito.
+let estaciones=null;
+function stationWorks(g){
+  if(!estaciones){
+    estaciones=[];
+    Promise.all(conObra.map(async id=>({id,o:await cargarObra(id)}))).then(l=>{estaciones=l;if(g.page?.kind==='projects')g.render()}).catch(()=>{});
+  }
+  const hoy=g.s.date,lista=estaciones.map(({id,o})=>{
+    const n=planNode(g.cat,{id});if(!n)return null;
+    const fase=faseDe(o,hoy),hito=o.hitos.find(h=>h[0]>hoy);
+    if(fase==='despues')return null;
+    return {orden:hito?.[0]||'9',html:ficha({accion:'visit',id:n.id,titulo:n.name,marca:NOMBRE_FASE[fase],
+      imagen:`<img src="${new URL(`../estaciones/obras/${id}-${fase}.webp`,import.meta.url).href}" alt="" loading="lazy" onerror="this.src=this.src.replace(/-\\w+\\.webp/,'-despues.webp');this.onerror=null">`,
+      nota:hito?hito[1]+', '+date(hito[0],'month'):o.titulo})};
+  }).filter(Boolean).sort((a,b)=>a.orden.localeCompare(b.orden));
+  return lista.length?`<div>${sub('Estaciones en obra')}${galeria(lista.map(x=>x.html),'chica')}</div>`:'';
 }
 function infraRows(g,query=''){
   const needle=fold(query),list=g.sim.net.edges.filter(e=>!needle?e.base:fold(edgeName(g,e)).includes(needle));
@@ -34,19 +50,19 @@ function projects(g,p){
   const lines=[tabs('project-filter',[['active','En obra'],['ideas','Proyectos'],['infra','Mejoras'],['done','Abiertas']],tab)];
   if(tab==='active'){
     lines.push(dossiers(g.s));
-    lines.push(blurb('Las obras públicas tienen su propio calendario y avanzan aunque no inviertas en ellas. Las fechas futuras son previsiones de juego.','calendar-days'));
-    if(active.length)lines.push(`<div>${active.sort((a,b)=>a.remaining-b.remaining).map(j=>workTile(g,j)).join('')}</div>`);
+    if(active.length)lines.push(galeria(active.sort((a,b)=>a.remaining-b.remaining).map(j=>workTile(g,j))));
     else lines.push(empty('Sin obras pendientes','Elige un proyecto o crea una vía nueva.','hard-hat',btn('project-filter','Ver proyectos','map','ideas')));
+    lines.push(stationWorks(g));
   }else if(tab==='ideas'){
     const opts=proposed(g.s,g.sim.net);
-    lines.push(blurb('Puedes cofinanciar un corredor previsto. Antes de contratarlo, revisa el anticipo, el plazo y la exposición a sobrecostes.','milestone'));
-    lines.push(`<div>${opts.map(j=>row('project',j.id,j.name,distanceLabel(j.km)+' · '+money(j.cost,0)+' · '+labelMonth(j.plan.duration),'map-plus')).join('')||empty('Todos contratados','','circle-check')}</div>`);
+    lines.push(opts.length?galeria(opts.map(j=>ficha({accion:'project',id:j.id,titulo:j.name,imagen:mapita(target(g,j),{hecho:0}),marca:distanceLabel(j.km,0),
+      pie:`<span class="linea-datos"><b>${money(j.cost,0)}</b><small>${labelMonth(j.plan.duration)} de obra</small></span>`}))):empty('Todos contratados','','circle-check'));
   }else if(tab==='infra'){
     lines.push(`<div class="stack tight">
       ${field('Buscar un extremo del tramo','<input type="search" data-infra id="infra-search" placeholder="Ej. Zaragoza">')}
       <div id="infra-choices">${infraRows(g)}</div></div>`);
   }else{
-    lines.push(`<div>${done.sort((a,b)=>String(jobDate(g.s,b)).localeCompare(jobDate(g.s,a))).map(j=>workTile(g,j)).join('')||empty('Sin inauguraciones aún','','train-track')}</div>`);
+    lines.push(done.length?galeria(done.sort((a,b)=>String(jobDate(g.s,b)).localeCompare(jobDate(g.s,a))).map(j=>workTile(g,j)),'chica'):empty('Sin inauguraciones aún','','train-track'));
   }
   return {title:'Obras e infraestructura',cover:true,content:`<div class="stack">${lines.join('')}</div>`,footer:btn('build','Construir una vía','train-track','','primary wide tall')};
 }

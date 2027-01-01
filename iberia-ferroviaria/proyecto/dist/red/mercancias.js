@@ -1,4 +1,6 @@
 import {commodity} from './logistica.js';
+import {planGeometry} from './red.js';
+import {mapita,ficha,galeria} from './ventanas.js';
 import {coordinates} from './geo.js';
 import {STOCK} from './material.js';
 import {esc,btn,icon,blurb,metric,sub,empty,row,tabs,money,num,travelTime,clock,distanceLabel} from './ui.js';
@@ -26,7 +28,7 @@ function suggest(g){
     const option=choices.find(a=>a.model.id==='s253'&&a.plan.minutes<choices[0].plan.minutes*1.12)||choices[0];
     if(!option)continue;
     const {plan:p,model:m}=option;
-    items.push({key,name,kind,model:m,minutes:p.minutes,km:p.km});
+    items.push({key,name,kind,model:m,minutes:p.minutes,km:p.km,plan:p});
   }
   presets.set(sim,{items,version:sim.net.version});
   return items;
@@ -42,8 +44,8 @@ export function cargoPanel(g,p,search){
       ${g.photos.image('train-photos/253',s.date,'S-253 con plataformas','',true)}
       <span><small>12 plataformas · 36 TEU</small><b>Trenes de carga</b></span>${icon('box',21)}</button>`);
     body.push(`<div>${sub('Corredores propuestos')}
-      ${suggest(g).map(q=>row('freight-line',q.key+'|'+q.kind+'|'+q.model.id,q.name,
-        commodity(q.kind).name+' · '+distanceLabel(q.km,0)+' · '+travelTime(q.minutes),'container',tag(q.model.id==='s253'?'3 kV':'Diésel'))).join('')||
+      ${suggest(g).length?galeria(suggest(g).map(q=>ficha({accion:'freight-line',id:q.key+'|'+q.kind+'|'+q.model.id,titulo:q.name,imagen:mapita(planGeometry(q.plan),{color:'#d8a24a'}),
+        marca:distanceLabel(q.km,0),nota:commodity(q.kind).name+', '+travelTime(q.minutes)+', '+(q.model.id==='s253'?'eléctrico':'diésel')})),'chica'):
         empty('Faltan datos de la red','Vuelve a abrir la partida para descargar la cartografía de carga.','triangle-alert')}</div>`);
     body.push(blurb('El mercado, las tarifas y los horarios son simulados. Las vías proceden de cartografía ferroviaria. Algunas instalaciones se representan por el haz de vías más próximo.','info'));
   }else if(tab==='hubs'){

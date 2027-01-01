@@ -1,4 +1,6 @@
 import {actors,interview,situation,subjects,portrait} from './voces.js';
+import {planGeometry} from './red.js';
+import {mapita,ficha,galeria,avance} from './ventanas.js';
 import {coaching,nextMonth} from './partida.js';
 import {addDays} from './catalogo.js';
 import {STOCK} from './material.js';
@@ -39,11 +41,9 @@ function introLines(g){
   }
   return suggestions;
 }
-const estimate=(g,{d,q,label},i)=>`<button data-do="learn-line" data-id="${esc(d.stations.join(',')+'|'+d.model+'|'+d.count)}" class="proposal-line">
-    <i style="background:${['#24756b','#ae6647','#416686'][i]}">${icon('route',17)}</i>
-    <div><b>${esc(label)}</b><small>${esc(STOCK[d.model].name)} · ${travelTime(q.plan.minutes)}</small>
-    <small>${d.count} por sentido · ${pct(q.stats.occupancy)} de ocupación</small></div>
-    <span class="${q.stats.profit>=0?'positive':'negative'}">${signed(q.stats.profit)}<small>al día</small></span></button>`;
+const estimate=(g,{d,q,label},i)=>ficha({accion:'learn-line',id:d.stations.join(',')+'|'+d.model+'|'+d.count,titulo:label,
+  imagen:mapita(planGeometry(q.plan),{color:['#3fc7b4','#ff9a5c','#6db4ff'][i]}),marca:travelTime(q.plan.minutes),nota:STOCK[d.model].name+', '+d.count+' por sentido',
+  pie:`<span class="linea-datos"><b class="${q.stats.profit>=0?'positive':'negative'}">${signed(q.stats.profit)}</b><small>al día</small></span>${avance(q.stats.occupancy,'Ocupación')}`});
 function goal(g,q){
   const {s,sim}=g;
   if(q.id==='line'){
@@ -53,7 +53,7 @@ function goal(g,q){
     const list=introLines(g);
     return [
       'Elige una propuesta. En la pantalla siguiente podrás mover paradas, cambiar el tren y ajustar horarios. El coste estimado incluye el alquiler de las unidades que falten.',
-      `${opening}${newYear}<div>${sub('Previsión por servicio')}${list.map((q,i)=>estimate(g,q,i)).join('')}</div>
+      `${opening}${newYear}<div>${sub('Previsión por servicio')}${galeria(list.map((q,i)=>estimate(g,q,i)))}</div>
       ${blurb('Guardar la línea la pone en marcha. Para ver un tren, abre una de sus salidas y entra en 3D.','train-front')}`,
       ['new-line','Elegir mis propias paradas','map-pin']
     ];
@@ -150,10 +150,10 @@ function boardroom(g,p){
   return {title:'Consejo de dirección',overline:date(g.s.date,'long'),cover:true,
     content:`<div class="stack">
       ${tabs('agenda',labels.map((n,i)=>[i,n]),topic,'meeting-index')}
-      <div class="board-photo">${g.photos.image(['rescate/etapa-s1','rescate/etapa-s2','rescate/etapa-s3','rescate/etapa-s4','rescate/etapa-s5'][topic],g.s.date,'','',true)}
+      <div class="dos-tercios"><div class="board-photo">${g.photos.image(['rescate/etapa-s1','rescate/etapa-s2','rescate/etapa-s3','rescate/etapa-s4','rescate/etapa-s5'][topic],g.s.date,'','',true)}
         <span><small>${esc(idle?'Antes de la primera salida':subjects[topic])}</small><b>${esc(what)}</b><strong>${esc(number)}</strong></span></div>
-      <div>${sub('Pedir otra opinión')}<div class="cast-row">${items}</div></div>
-      ${interview(g,current.id)}
+      <div class="stack"><div>${sub('Pedir otra opinión')}<div class="cast-row">${items}</div></div>
+      ${interview(g,current.id)}</div></div>
       ${row('commissions','','Buzón de dirección','Encargos y compromisos pendientes','mail')}
       ${row('guide','','Primeros pasos','Cinco prácticas sobre tu red','book-open')}
     </div>`,footer:btn(action,call,'arrow-right',id,'primary wide tall')};

@@ -1,4 +1,5 @@
 import {Ambiente} from './ambiente.js';
+import {GRANDES} from './ventanas.js';
 import {Speaker,historicVoices} from './voces.js';
 import {file} from './geo.js';
 import {ib,icon,esc,field,options,notice,$,$$,web,setText} from './ui.js';
@@ -33,7 +34,7 @@ export function arranque(g){
 function place(g){
   const t=g.track,now=performance.now();
   const where=g.modalName==='music'||!g.ready?'abierta':g.viewer?(document.documentElement.classList.contains('construyendo')?'menu':g.viewer.train?'tren':'estacion')
-    :g.modalName||g.page&&!(g.mobile&&g.folded)?'menu':'mapa';
+    :g.modalName||GRANDES.has(g.page?.kind)?'menu':'mapa';
   // Al pasar de un menú a otro no debe asomar la orquesta entera.
   if(where==='menu')g.menuAt=now;
   if(g.modalName==='loading'||where==='mapa'&&now-(g.menuAt||-1e4)<420)return;

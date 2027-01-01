@@ -75,17 +75,16 @@ function schedules(g,p){
   const content=`<div class="stack">
     ${tabs('time-source',[['real','Horarios reales'],['own','Mi red']],q.which)}
     ${real?calendar(g,q,table):''}
-    <div class="stack tight">
+    <div class="consulta"><div class="stack tight">
       ${searchStation(g,q.station,'time-from','Estación de consulta')}
       ${searchStation(g,q.to,'time-to',q.arrivals?'Filtrar por origen':'Filtrar por destino')}
       ${q.to&&q.station?btn('reverse-time','Intercambiar','arrow-up-down','','tiny ghost'):''}
       <div class="two">${field('Desde las',`<input type="time" data-query="from" id="query-hour" value="${clock(q.from)}">`)}
         ${field('Número o servicio',`<input type="search" data-query="number" id="query-product" placeholder="AVE, 00621…" value="${esc(q.number)}">`)}</div>
       ${real?`<select aria-label="Tipo de servicio" data-query="scope">${options(filters,q.scope)}</select>`:''}
-      ${tabs('time-side',[['depart','Salidas'],['arrive','Llegadas']],q.arrivals?'arrive':'depart')}
-    </div>
-    ${real&&q.station&&q.to?btn('connect-search','Buscar viaje con enlaces','arrow-left-right','','soft wide'):''}
-    <section id="gt-results">${station?results(g):blurb('Elige la estación de consulta.')}</section>
+      ${real&&q.station&&q.to?btn('connect-search','Buscar viaje con enlaces','arrow-left-right','','soft wide'):''}</div>
+      <div class="stack tight">${tabs('time-side',[['depart','Salidas'],['arrive','Llegadas']],q.arrivals?'arrive':'depart')}
+      <section id="gt-results">${station?results(g):blurb('Elige la estación de consulta.')}</section></div></div>
   </div>`;
   return {title:'Horarios',head:ib('time-info','Fuentes y días de referencia','info','','small'),cover:true,content,
     footer:g.preview?`<div class="actions even">${btn('title','Menú','arrow-left')}${btn('claim','Jugar','play','','primary')}</div>`:

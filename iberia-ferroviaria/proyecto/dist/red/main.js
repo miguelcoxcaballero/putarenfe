@@ -22,6 +22,7 @@ import * as company from './empresa.js';
 import * as press from './prensa.js';
 import {Titulares} from './titular.js';
 import * as market from './trenespop.js';
+import {GRANDES} from './ventanas.js';
 import * as direction from './direccion.js';
 import * as dispatch from './control.js';
 import * as council from './consejo.js';
@@ -321,7 +322,7 @@ class Iberia{
   bounds(){
     if(!this.atlas)return;
     const r=$('#sheet')?.getBoundingClientRect();
-    const visible=r&&r.width>0;
+    const visible=r&&r.width>0&&!$('#sheet').classList.contains('grande');
     const lower=sheetBelow();
     this.atlas.setMargin({left:visible&&!lower?r.right+8:0,top:small()?56:73,bottom:visible&&lower?innerHeight-r.top+6:small()&&!visible?104:96,right:small()?22:57});
     const {cam}=this.atlas;
@@ -420,7 +421,7 @@ class Iberia{
     for(const m of modules)m.leavePanel?.(this,this.page.kind,'');
     this.atlas.marker=null;
     this.history=[];this.page=null;this.focus={};this.expanded=false;this.folded=false;
-    const sheet=$('#sheet');sheet.hidden=true;sheet.replaceChildren();
+    const sheet=$('#sheet');sheet.hidden=true;sheet.className='sheet';sheet.replaceChildren();
     navActive(this);this.bounds();this.data();this.updateMarkers();
     $('#atlas')?.focus({preventScroll:true});
   }
@@ -435,13 +436,14 @@ class Iberia{
     if(!model){this.closePage();return}
     const {title,head='',content,footer='',focus={},overline='',cover=false,editing=false,fit,after}=model;
     this.focus=focus;this.focusedUnit=focus.unit||null;
-    sheet.className='sheet panel-'+p.kind+(cover?' cover':'')+(editing?' editing':'')+(this.expanded?' expanded':'');
+    const grande=GRANDES.has(p.kind);
+    sheet.className='sheet panel-'+p.kind+(grande?' grande'+(enter&&!sheet.classList.contains('grande')?' entra':''):'')+(cover?' cover':'')+(editing?' editing':'')+(this.expanded?' expanded':'');
     sheet.hidden=false;sheet.setAttribute('aria-label',title);
     sheet.innerHTML=`<button class="sheet-grip" title="${this.expanded?'Reducir':'Ampliar'} ficha" aria-label="${this.expanded?'Reducir':'Ampliar'} ficha" data-do="expand" aria-expanded="${!!this.expanded}"></button>${groupTabs(p.kind)}<header class="panel-header">
       ${this.history.length?ib('back','Atrás','arrow-left','','before small'):''}<h2>${overline?'<small>'+esc(prosa(overline))+'</small>':''}${esc(prosa(title))}</h2>
       ${prosa(head)}
       ${ib('fold',this.folded?'Abrir ficha':'Recoger ficha',this.folded?'chevron-up':'chevron-down','','sheet-handle small')}
-      ${ib('close-panel','Cerrar','x','','close small')}</header>
+      ${ib('close-panel','Cerrar','x','',grande?'close':'close small')}</header>
       <div class="panel-body">${prosa(content)}</div><div class="panel-foot">${prosa(footer)}</div>`;
     navActive(this);
     if(scroll)$('.panel-body',sheet).scrollTop=scroll;

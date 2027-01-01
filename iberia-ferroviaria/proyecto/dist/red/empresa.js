@@ -4,17 +4,17 @@ import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue,dividendD
 import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName,newBrand,brandImage} from './material.js';
 import {visit} from './paradas.js';
 import {brandLogo} from '../brands.js';
+import {ficha,galeria,barras} from './ventanas.js';
 import {$,icon,esc,ib,btn,row,tabs,sub,blurb,field,options,clock,date,money,cash,signed,pct,num,notice,metric,ratio,pair,empty,disabled,labelMonth,distanceLabel,euro,initial,signClass,toggle,saveFile,csv} from './ui.js';
 
 const count=n=>num(n)+(n===1?' unidad':' unidades');
 const families=day=>[['','Todas las familias'],...Object.keys(FAMILIES).map(k=>[k,productName({family:k},day)])];
-const trainRows=(g,p,list)=>list.map(m=>{
-  const f=g.s.fleet[m.id];
-  return `<button data-do="model" data-id="${m.id}" class="stock-row item">
-    ${g.photos.image('train-photos/'+m.photo,g.s.date,m.name)}<span><b>${esc(m.name)}</b>
-    <small>${num(m.speed)} km/h · ${esc(gaugeName(m.gauge))} · ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small>
-    <strong>${count(f.qty)+' · '+num(g.sim.ops.free[m.id])+(g.sim.ops.free[m.id]===1?' libre':' libres')}</strong></span>${icon('chevron-right',16)}</button>`;
-}).join('');
+const trainCards=(g,list)=>galeria(list.map(m=>{
+  const q=g.s.fleet[m.id].qty,libres=g.sim.ops.free[m.id],puntos=Math.min(q,40);
+  return ficha({accion:'model',id:m.id,titulo:m.name,imagen:g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true),marca:num(m.speed)+' km/h',
+    nota:(m.freight?m.teu+' TEU':num(m.capacity)+' plazas')+', '+gaugeName(m.gauge).toLowerCase(),
+    pie:`<span class="plazas" aria-hidden="true">${Array.from({length:puntos},(_,i)=>`<i class="${i<Math.round(puntos*(q-libres)/q)?'uso':'libre'}"></i>`).join('')}</span><small>${count(q)}, ${num(libres)+(libres===1?' libre':' libres')}</small>`});
+}));
 const orderRow=(g,order)=>row('model',order.model,STOCK[order.model].name,order.type==='stock'?count(order.qty)+' · '+date(order.due):'Revisión hasta el '+date(order.due),'calendar-clock');
 function fleet(g,p){
   const {s,sim}=g;
@@ -23,13 +23,12 @@ function fleet(g,p){
   const list=MODELS.filter(m=>(!p.family||m.family===p.family)&&s.fleet[m.id].qty);
   const content=[tabs('fleet-tab',[['mine','En parque'],['orders','Pedidos']],tab)];
   content.push(`<button type="button" class="tp-banner" data-do="trenespop">${brandLogo('Trenespop',{decorative:true})}<span>Trenes de segunda mano y a estrenar. Regatea antes de comprar.</span></button>`);
-  if(tab==='mine')content.push(`<div class="metrics three">${metric('En propiedad',num(q))}${metric('Libres',num(Object.values(sim.ops.free).reduce((a,b)=>a+b,0)))}${metric('Alquilados',num(rented))}</div>`);
+  if(tab==='mine')content.push(`<div class="flota-alto"><div class="cifras">${[['En propiedad',q],['Libres',Object.values(sim.ops.free).reduce((a,b)=>a+b,0)],['Alquilados',rented]].map(([k,v])=>`<div><b>${num(v)}</b><span>${k}</span></div>`).join('')}</div><select aria-label="Filtrar por familia" data-fleet="family">${options(families(s.date),p.family||'')}</select></div>`);
   if(tab==='orders'){
     content.push(`<div>${s.orders.map(q=>orderRow(g,q)).join('')||empty('Sin entregas pendientes','Compra trenes en Trenes Pop o lleva los tuyos al taller.','clipboard-list',btn('trenespop','Abrir Trenes Pop','shopping-bag','','primary'))}</div>`);
     content.push(toggle('autoMaintain',s.autoMaintain,'Mantenimiento preventivo','Revisar las unidades con menos del 74 % de conservación.','session'));
   }else{
-    content.push(`<select aria-label="Filtrar por familia" data-fleet="family">${options(families(s.date),p.family||'')}</select>`);
-    content.push(`<div>${trainRows(g,p,list)||empty('Sin trenes de esta familia','Búscalos en Trenes Pop.','train-front',btn('trenespop','Abrir Trenes Pop','shopping-bag'))}</div>`);
+    content.push(`<div>${list.length?trainCards(g,list):empty('Sin trenes de esta familia','Búscalos en Trenes Pop.','train-front',btn('trenespop','Abrir Trenes Pop','shopping-bag'))}</div>`);
   }
   return {title:'Material rodante',cover:true,content:`<div class="stack">${content.join('')}</div>`,
     footer:`<div class="actions even">${btn('compare-fleet','Libreas','palette','s103')}${btn('trenespop','Comprar trenes','shopping-bag','','primary tall')}</div>`};
@@ -104,9 +103,13 @@ function finances(g,p){
   const alpha=liabilityLimit(s)-s.debt,beta=workPayments(s),forecast=q.income-q.costs;
   const blocks=[tabs('money-tab',[['today','Resumen'],['reports','Balances'],['loans','Crédito'],['ledger','Caja']],tab)];
   if(tab==='today'){
-    blocks.push(`<div class="metrics">${metric('Tesorería',s.unlimited?'Ilimitada':money(s.cash),'Saldo disponible')}\n${metric('Deuda',money(s.debt),'Tipo anual · '+pct(interestRate(s),1))}
-      ${metric('Resultado diario',signed(forecast),'Estimación operativa',signClass(forecast))}${metric('Pagos por obras',money(beta),'Próximos 30 días')}</div>`);
-    blocks.push(`<div>${sub(initial(date(s.date,'month')),'<span class="tag">En curso</span>')}\n${statement(r)}</div>`);
+    const filas=amounts(r).slice(0,12).map(([k,v])=>[k,Math.abs(v)]),entra=filas.slice(0,5).filter(f=>f[1]),sale=filas.slice(5).filter(f=>f[1]),f=v=>cash(v,2);
+    blocks.push(`<div class="cifras">${[['Tesorería',s.unlimited?'Ilimitada':money(s.cash),'Saldo disponible'],['Resultado diario',signed(forecast),'Estimación con tus líneas',signClass(forecast)],['Deuda',money(s.debt),'Al '+pct(interestRate(s),1)+' anual'],['Pagos por obras',money(beta),'Próximos 30 días']]
+      .map(([k,v,n,c=''])=>`<div><span>${k}</span><b class="${c}">${esc(v)}</b><small>${esc(n)}</small></div>`).join('')}</div>
+      <div class="mitades"><section>${sub('Entra en '+date(s.date,'month'),'<strong class="total">'+esc(f(r.income))+'</strong>')}${entra.length?barras(entra,'#3987e5',f):'<p class="smallprint">Todavía no hay ingresos este mes.</p>'}</section>
+      <section>${sub('Sale en '+date(s.date,'month'),'<strong class="total">'+esc(f(r.expenses))+'</strong>')}${sale.length?barras(sale,'#d95926',f):'<p class="smallprint">Todavía no hay gastos este mes.</p>'}</section></div>`);
+    blocks.push(graph(s.reports));
+    blocks.push(`<details class="cuenta"><summary>Cuenta completa del mes</summary>${statement(r)}</details>`);
     if(!s.unlimited)blocks.push(`<div>${pair('Dividendo al Estado previsto',cash(dividendDue(s,s.date.slice(0,4)),2))}</div>
       ${blurb('El 1 de enero el Estado retira el '+pct(DIVIDEND)+' del beneficio anual que no hayas invertido en obras, trenes o estaciones. No toca la caja que cubre tu deuda.','landmark')}`);
     blocks.push(`<div>${sub('Actividad')}\n${pair('Viajeros este mes',num(r.riders))}${r.teu?pair('Mercancías',num(r.tonnes)+' t · '+num(r.teu)+' TEU'):''}${pair('Circulaciones',num(r.trips))}${pair('Retrasos de más de 5 min',num(r.delayed))}

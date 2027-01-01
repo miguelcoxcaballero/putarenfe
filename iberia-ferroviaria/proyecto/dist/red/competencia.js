@@ -1,4 +1,5 @@
 // Competencia: reparto de vías por estación, pujas y cuota de cada operador.
+import {mapita} from './ventanas.js';
 import {MARCAS} from './rivales.js';
 import {CANON,TOPE_CANON,costeCanon} from './surcos.js';
 import {journeyPaths} from './circulacion.js';
@@ -79,6 +80,11 @@ function cuotas(g){
   }
   return L.sort((a,b)=>b.orden-a.orden);
 }
+const rutasDe=(g,filas)=>{
+  const vistos=new Set(),r=[];
+  for(const f of filas){const k=[f.from.id,f.to.id].sort().join();if(!vistos.has(k)){vistos.add(k);r.push(...journeyPaths(g.cat,f))}}
+  return r;
+};
 function rivals(g,p){
   const q=g.sim.slots;if(!q)return slots(g,p);
   const marcas=Object.values(MARCAS).map(m=>({m,filas:q.filas.filter(r=>r.rival===m.id)}));
@@ -91,14 +97,14 @@ function rivals(g,p){
   const puntos=grupos.flatMap(x=>x.paths.flat());
   return {title:'Competencia',cover:true,focus:{paths:grupos,ids:[]},fit:()=>puntos.length&&g.atlas.fit(puntos,{maxScale:8}),content:`<div class="stack">
     ${subasta(g)}
-    ${vivas.length?`<div class="marcas">${vivas.map(({m,filas})=>`<button type="button" data-do="rival-pick" data-id="${m.id}" aria-pressed="${ver===m.id}" style="--c:${m.color}">${brandLogo(m.nombre,{decorative:true})}
+    ${vivas.length?`<div class="marcas">${vivas.map(({m,filas})=>`<button type="button" data-do="rival-pick" data-id="${m.id}" aria-pressed="${ver===m.id}" style="--c:${m.color}">${mapita(rutasDe(g,filas),{color:m.color})}${brandLogo(m.nombre,{decorative:true})}
       <b>${num(filas.length)} trenes hoy</b><small>${num(filas.length*m.plazas)} plazas</small></button>`).join('')}</div>`:
       empty('Todavía viajas en solitario','Los primeros rivales llegarán en los próximos meses.','train-front')}
-    ${vivas.length?`<div>${sub('Reparto de viajeros')}${cuotas(g).slice(0,p.todo?40:8).map(c=>`<div class="cuota"><div><b>${esc(prosa(c.nombre))}</b><span>${c.mio?'ten fe '+pct(c.mio):'Sin trenes tuyos'}</span></div>
+    <div class="mitades">${vivas.length?`<div>${sub('Reparto de viajeros')}${cuotas(g).slice(0,p.todo?40:8).map(c=>`<div class="cuota"><div><b>${esc(prosa(c.nombre))}</b><span>${c.mio?'ten fe '+pct(c.mio):'Sin trenes tuyos'}</span></div>
       <i>${c.mio?`<u style="width:${c.mio*100}%;background:var(--propio)"></u>`:''}${c.partes.filter(q=>q[1]).map(([op,v])=>`<u style="width:${v*100}%;background:${MARCAS[op].color}"></u>`).join('')}</i></div>`).join('')}
       ${p.todo?'':btn('rivals-all','Ver todas las relaciones','chevron-down','','wide')}</div>`:''}
     ${vivas.length?`<div>${sub('Próximas salidas')}${q.filas.filter(r=>r.dep>=g.s.minute&&(!ver||r.rival===ver)).slice(0,7).map(r=>`<button type="button" class="row" data-do="trip" data-id="${esc(r.id)}"><i class="line-chip" style="--ink-line:${MARCAS[r.rival].color}">${clock(r.dep)}</i>
-      <span><b>${esc(g.cat.name(r.from.id,g.s))} - ${esc(g.cat.name(r.to.id,g.s))}</b><small>${esc(r.product+' '+r.number)}</small></span>${icon('chevron-right',17)}</button>`).join('')||'<p class="smallprint">No quedan salidas hoy.</p>'}</div>`:''}
+      <span><b>${esc(g.cat.name(r.from.id,g.s))} - ${esc(g.cat.name(r.to.id,g.s))}</b><small>${esc(r.product+' '+r.number)}</small></span>${icon('chevron-right',17)}</button>`).join('')||'<p class="smallprint">No quedan salidas hoy.</p>'}</div>`:''}</div>
     ${g.s.surcos.historia.length?`<div>${sub('Últimos movimientos')}${g.s.surcos.historia.slice(0,6).map(h=>`<div class="nota-rival"><small>${date(h.fecha,'short')}</small><p>${esc(h.texto)}</p></div>`).join('')}</div>`:''}
     <p class="smallprint">Horarios reales de sus equivalentes en una semana de marzo de 2027. Las cuotas y las pujas son de la partida.</p></div>`,
     footer:btn('slots','Ver el reparto de andenes','layers-3','','wide')};
