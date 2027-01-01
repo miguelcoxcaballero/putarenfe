@@ -27,6 +27,7 @@ const priority=p=>p?.type==='place'||p?.type==='pin'||p?.type==='waypoint';
 export const STYLE_DEFAULT={layer:'atlas',light:'auto',grid:true,track:true,lines:true,trains:true,names:true,borders:true,towns:true,jobs:true,auto3d:true};
 export class Atlas{
   constructor(el,cat,opts={},events={}){
+    this.hidden=false;
     this.el=el;this.cat=cat;this.opts=opts;this.events=events;
     this.abort=new AbortController();this.disposed=false;
     this.data={};this.units=[];this.targets=[];this.movers=[];
@@ -188,6 +189,7 @@ export class Atlas{
     ctx.restore();
     networkLines(ctx,c,v,data,style,night,quick,targets);
     focusRoutes(ctx,c,v,data,night,quick,targets);
+    this.approach.cut(ctx,c);
     this.places=assignCitySigns(ctx,c,labels,this.cat,data,style,night,quick,targets,v,this.surface.dark);
     if(style.names!==false&&!quick)painter.placeNames(ctx,c,labels,night);
     if(style.names!==false&&!quick)this.streets.annotate(ctx,labels,night);
@@ -280,31 +282,36 @@ export class Atlas{
       this.fit(node.stations.map(coordinates),{maxScale:94});
     }else this.center(coordinates(node),scale??(node.plan?145:Math.max(c.scale,14)));
   }
-  closest(px,py,dist){
+  closest(px,py,dist,preferred=this.approach.preferred){
     const c=this.cam;
-    let best=null;
+    let best=null,limit=dist+Math.min(168,c.w*.26);
     for(const p of this.cat.plans){
-      const screen=c.screen([p.lon,p.lat]);
-      const d=pxDist(screen,[px,py]);
+      // El acceso del plano y la posición del icono (horarios) no siempre
+      // coinciden. En las estaciones contiguas manda el rótulo señalado.
+      const n=this.cat.byCode[p.id],at=[px,py];
+      let d=pxDist(c.screen([p.lon,p.lat]),at);
+      if(n&&n.plan===p)d=Math.min(d,pxDist(c.screen([n.lon,n.lat]),at));
+      if(p===preferred&&d<limit)return p;
       if(d<dist){best=p;dist=d}
     }
     return best;
   }
-  tryEnter(px,py){
+  tryEnter(px,py,preferred){
     const c=this.cam;
-    this.approach.cursor=[px,py];this.approach.skip=null;
+    this.approach.cursor=[px,py];this.approach.skip=null;this.approach.preferred=preferred;
     if(!this.style.auto3d||this.data.focus?.planning||this.approach.entry||c.scale<threshold(c))return;
     const candidate=this.closest(px,py,Math.max(68,Math.min(c.w,c.h)*.24));
     if(candidate)this.events.visit?.(candidate,'atlas');
   }
   zoom(mult,px=this.cam.cx,py=this.cam.cy){
-    if(this.approach.zoom(mult))return;
+    if(this.approach.zoom(mult,px,py))return;
     this.interrupt();
     this.events.manual?.();
+    const preferred=mult>1&&this.cam.scale>24&&this.find(px,py,true)?.node.plan;
     this.cam.zoomAt(px,py,mult);
-    if(mult<1){this.enterLock=false;this.approach.cursor=[px,py]}
+    if(mult<1){this.approach.cursor=[px,py];this.approach.preferred=null}
     this.change();
-    if(mult>1)this.tryEnter(px,py);
+    if(mult>1)this.tryEnter(px,py,preferred);
   }
   adopt(pointers){
     this.pointer.clear();this.click=null;
@@ -316,9 +323,9 @@ export class Atlas{
   }
   north(){this.animate({...this.cam.state(),bearing:Math.round(this.cam.bearing/(2*Math.PI))*Math.PI*2},300,()=>{this.cam.bearing=0;this.cam.update()})}
   tilt(d){this.animate({...this.cam.state(),pitch:d==null?(this.cam.pitch>=50*RAD?0:this.cam.pitch<17*RAD?28*RAD:54*RAD):d*RAD},255)}
-  find(x,y){
+  find(x,y,stations=false){
     const planning=this.data.focus?.planning;
-    if(!planning){
+    if(!stations&&!planning){
       for(let i=this.movers.length-1;i>=0;i--)if(hit(this.movers[i],x,y))return this.movers[i];
     }
     if(this.moved){
@@ -326,8 +333,9 @@ export class Atlas{
       x=(e*u-d*v)/det;y=(a*v-b*u)/det;
     }
     for(let i=this.targets.length-1;i>=0;i--){
-      const r=this.targets[i];if(!r.path&&hit(r,x,y))return r;
+      const r=this.targets[i];if(!r.path&&(!stations||r.node?.plan)&&hit(r,x,y))return r;
     }
+    if(stations)return null;
     const ctx=this.canvas;
     ctx.lineWidth=this.cam.w<720?17:10;
     for(let i=this.targets.length-1;i>=0;i--){
@@ -353,6 +361,26 @@ export class Atlas{
     const el=this.el,c=this.cam;
     const on=(t,f,o)=>el.addEventListener(t,f,{signal:this.abort.signal,...o});
     const coords=e=>[e.clientX-el.getBoundingClientRect().left,e.clientY-el.getBoundingClientRect().top];
+    // Los dos pointermove llegan por separado. Muestra el gesto conjunto
+    // una vez por fotograma y conserva el icono que había entre los dedos.
+    const pinch=()=>{
+      this.pinchFrame=0;
+      if(this.disposed||this.hidden||!this.pinch||this.pointer.size<2)return;
+      const [a,b]=this.pointer.values(),cen=center(a,b),d=pxDist(a,b),old=this.pinch;
+      const preferred=old.preferred||(c.scale>24&&this.find(...old.center,true)?.node.plan);
+      const dx=cen[0]-old.center[0],dy=cen[1]-old.center[1];
+      if(this.approach.entry&&Math.abs(d-old.dist)<1.25){
+        if(dx||dy)this.approach.drag(dx,dy,false);
+        old.center=cen;return;
+      }
+      const mult=d/Math.max(1,old.dist);
+      this.pinch={center:cen,dist:d,preferred};
+      if(this.approach.zoom(mult,...cen))return;
+      this.interrupt();
+      c.move(dx,dy);c.zoomAt(...cen,mult);
+      if(d>old.dist)this.tryEnter(...cen,preferred);
+      this.change();
+    };
     const dragMove=e=>{
       if(this.hidden||!this.ready||this.disposed)return;
       const p=coords(e);
@@ -364,24 +392,13 @@ export class Atlas{
       this.pointer.set(e.pointerId,p);
       if(this.pointer.size>1){
         this.click=null;
-        const [a,b]=this.pointer.values();
-        const cen=center(a,b),d=pxDist(a,b);
-        if(this.pinch){
-          const mult=d/Math.max(1,this.pinch.dist);
-          if(this.approach.zoom(mult)){
-            this.pinch={center:cen,dist:d};return;
-          }
-          this.interrupt();
-          c.move(cen[0]-this.pinch.center[0],cen[1]-this.pinch.center[1]);
-          c.zoomAt(...cen,mult);
-          if(d>this.pinch.dist)this.tryEnter(...cen);else this.enterLock=false;
-        }
-        this.pinch={center:cen,dist:d};this.change();return;
+        if(!this.pinchFrame)this.pinchFrame=requestAnimationFrame(pinch);
+        return;
       }
-      if(this.approach.entry)return;
+      if(this.approach.entry){this.approach.drag(p[0]-prev[0],p[1]-prev[1],this.adjust);return}
       if(this.click&&pxDist(this.click.p,p)<4)return;
       if(this.click){this.click=null;this.events.manual?.()}
-      this.approach.cursor=null;
+      this.approach.cursor=null;this.approach.preferred=null;
       const dx=p[0]-prev[0],dy=p[1]-prev[1];
       if(this.adjust){
         c.bearing-=dx*.006;c.pitch+=dy*.0045;c.update();
@@ -398,12 +415,14 @@ export class Atlas{
       if(this.pointer.size===2){
         this.events.manual?.();
         const [a,b]=this.pointer.values();
-        this.pinch={center:center(a,b),dist:pxDist(a,b)};
+        const origin=center(a,b);
+        this.pinch={center:origin,dist:pxDist(a,b),preferred:c.scale>24&&this.find(...origin,true)?.node.plan};
       }
     });
     on('pointermove',dragMove);
     const up=e=>{
       if(!this.pointer.has(e.pointerId))return;
+      if(this.pinchFrame){cancelAnimationFrame(this.pinchFrame);pinch()}
       this.pointer.delete(e.pointerId);
       if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);
       if(this.pointer.size<2)this.pinch=null;
@@ -443,7 +462,7 @@ export class Atlas{
     this.resizeObserver=new ResizeObserver(()=>this.layout());this.resizeObserver.observe(this.el);
   }
   dispose(){
-    this.disposed=true;this.interrupt();cancelAnimationFrame(this.drawFrame);
+    this.disposed=true;this.interrupt();cancelAnimationFrame(this.drawFrame);cancelAnimationFrame(this.pinchFrame);
     this.abort.abort();this.resizeObserver?.disconnect();
     this.approach.dispose();this.streets.dispose();this.surface.dispose();this.canvas.canvas.remove();this.top.canvas.remove();this.overlay.remove();
     this.pointer.clear();this.painter.rails=null;

@@ -80,6 +80,9 @@ export function familyOf(product,model=''){
   if(/lottu/.test(name))return 'lottu';
   if(/avlo|avmi/.test(name)||/avlo/.test(model))return 'avlo';
   if(/avant/.test(name))return 'avant';
+  // El 440 tiene dos pinturas. La ficha de venta es Regional, aunque
+  // en un servicio de Cercanías siga llevando los colores de su núcleo.
+  if(model==='s440'&&/regional|media|^md\b|^re\b/.test(name))return 'regional';
   if(/cercan|^c\d+/.test(name)||/^(r465|s44[06]|s45[02])$/.test(model))return 'cercanias';
   if(/regional|proximidad|media|^md\b|^re\b|^r\d+/.test(name)||/^(r59|s449|s2|s36)/.test(model))return 'regional';
   if(/alvia|intercity|talgo|largo/.test(name)||/^(s12|s13|s73)/.test(model))return 'intercity';

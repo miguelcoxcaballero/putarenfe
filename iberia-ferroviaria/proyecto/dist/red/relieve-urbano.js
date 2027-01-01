@@ -10,7 +10,7 @@ precision highp float;
 layout(location=0) in vec3 position;
 layout(location=1) in vec2 material;
 uniform vec4 aim, lens, screen, ground;
-uniform vec4 direction;
+uniform vec4 direction, sun;
 uniform vec3 growth;
 uniform float shadow;
 out vec3 colour;
@@ -31,13 +31,13 @@ void main(){
   if(part>1.)p.y=mix(floorY+.055,p.y,raised);
   // Sombra solar de las fachadas. Una única cobertura evita los solapes oscuros.
   if(shadow>0.){
-    p.xz+=vec2(-.37,.46)*(p.y-floorY);
+    p.xz+=sun.xy*(p.y-floorY);
     p.y=floorY+.012;
   }
   point=p-vec3(ground.x,floorY,ground.y);
   uv=.5+point.xz/ground.w;
   vec3 rgb=mod(floor(material.x/vec3(65536.,256.,1.)),256.)/255.;
-  colour=rgb*mix(.79,1.,smoothstep(0.,2.8,high)+float(part<2.));
+  colour=rgb*mix(.79,1.,max(smoothstep(0.,2.8,high),float(part<2.)));
   if(part==3.)colour=rgb;
   vec3 q=p-aim.xyz;
   float across=dot(q.xz,vec2(direction.x,-direction.y));
@@ -56,7 +56,7 @@ void main(){
 const pixel=`#version 300 es
 precision highp float;
 uniform sampler2D paper;
-uniform vec4 ground,lens;
+uniform vec4 ground,lens,sun;
 uniform float shadow;
 in vec3 colour;
 in vec2 uv;
@@ -65,7 +65,8 @@ flat in float part;
 out vec4 outPixel;
 void main(){
   float r=length(point.xz)/ground.w;
-  float cover=mix(1.-smoothstep(.275,.502,r),1.,smoothstep(.08,.98,lens.z));
+  float margin=r+.026*sin(26.*uv.x+3.)+.026*cos(21.*uv.y);
+  float cover=mix(1.-smoothstep(.226,.505,margin),1.,smoothstep(.08,.98,lens.z));
   vec3 col=colour;
   if(part<.5||shadow>0.){
     col=texture(paper,clamp(uv,.001,.999)).rgb;
@@ -74,9 +75,25 @@ void main(){
     col*=mix(vec3(.86,.88,.86),vec3(.985,.988,.982),lens.z);
   }
   if(part==3.&&shadow==0.)col*=vec3(.985,.978,.96);
+  float nearShade=(part==4.||part==2.||part==1.) ? .91 : 1.;
+  vec3 tone=vec3(1.+sun.w*.075,1.-sun.w*.018,1.-sun.w*.125);
+  col*=mix(vec3(1.),tone*(sun.z*nearShade),lens.x);
   if(lens.w>.0){
     vec3 night=col*vec3(.18,.267,.37)+vec3(.035,.045,.079);
-    if(part>1.5&&shadow==0.){
+    if(part==1.)night+=vec3(.077,.067,.053);
+    if(part==2.){
+      float pool=1.-smoothstep(.0,.54,abs(fract(point.z/34.)-.5));
+      night+=vec3(.33,.25,.135)*(.42+.58*pool);
+    }
+    if(part==4.&&shadow==0.){
+      night+=vec3(.047,.036,.022);
+      float glass=smoothstep(.04,.18,colour.b-colour.r);
+      float lit=1.-smoothstep(.31,.43,abs(fract((point.x+point.z)/5.)-.5));
+      night+=vec3(.35,.235,.107)*glass*lit;
+    }
+    if(part==5.&&colour.b>colour.r+.065)night+=vec3(.43,.32,.18);
+    if(part==6.)night=vec3(1.,.165,.053);
+    if(part==3.&&shadow==0.){
       float glow=1.-smoothstep(.05,.56,abs(fract(point.y/3.5)-.55));
       vec2 grad=vec2(dFdx(point.y),dFdy(point.y));
       float side=smoothstep(.04,.44,length(grad));
@@ -110,9 +127,12 @@ export class Town {
     this.canvas=canvas;this.compact=compact;this.batches=new Map();
     const gl=this.gl=canvas.getContext('webgl2',{alpha:true,antialias:!compact,premultipliedAlpha:true,powerPreference:'low-power'});
     if(!gl)throw Error('Sin WebGL');
+    const info=gl.getExtension('WEBGL_debug_renderer_info');
+    this.soft=!!(info&&/swiftshader|llvmpipe|softpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+    this.compact||=this.soft;
     const prog=this.program=program(gl);
     this.uniform={};
-    for(const k of ['aim','lens','screen','direction','shadow','ground','growth'])this.uniform[k]=gl.getUniformLocation(prog,k);
+    for(const k of ['aim','lens','screen','direction','shadow','ground','growth','sun'])this.uniform[k]=gl.getUniformLocation(prog,k);
     gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
     this.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.texture);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
@@ -136,7 +156,7 @@ export class Town {
     }
   }
   batch(name,data){
-    this.remove(name);
+    this.remove(name);this.last=null;
     if(!data?.indices.length)return;
     const gl=this.gl,vao=gl.createVertexArray(),v=gl.createBuffer(),e=gl.createBuffer();
     gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,v);
@@ -149,8 +169,17 @@ export class Town {
   }
   draw(c,phase,light,growth){
     const gl=this.gl,s=this.survey,cv=this.canvas,u=this.uniform;
-    if(!s||gl.isContextLost())return;
-    const dpr=Math.min(window.devicePixelRatio||1,this.compact?1.12:1.75,2200/Math.max(c.w,c.h));
+    if(!s||gl.isContextLost())return true;
+    const mark=[c.w,c.h,c.scale,c.x,c.y,c.pitch,c.bearing,c.cx,c.cy,c.h0,phase,light,growth.city,growth.station,growth.yard];
+    if(this.last&&mark.every((q,i)=>this.last[i]===q))return true;
+    // Un solo cuadro en vuelo. Una cola de cuadros ya obsoletos volvería
+    // lento el gesto de salida precisamente en los equipos más modestos.
+    if(this.fence){
+      if(gl.clientWaitSync(this.fence,0,0)===gl.TIMEOUT_EXPIRED)return false;
+      gl.deleteSync(this.fence);this.fence=null;
+    }
+    this.last=mark;
+    const dpr=Math.min(window.devicePixelRatio||1,this.compact?1.12:1.75,(this.soft?1050:2200)/Math.max(c.w,c.h));
     const w=Math.round(c.w*dpr),h=Math.round(c.h*dpr);
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -160,6 +189,8 @@ export class Town {
     gl.uniform4f(u.direction,Math.cos(p.yaw),Math.sin(p.yaw),Math.cos(p.tilt),Math.sin(p.tilt));
     gl.uniform4f(u.screen,c.w,c.h,2*c.cx/c.w-1,1-2*(c.cy-hill)/c.h);
     gl.uniform4f(u.lens,smooth(phase),focal(c),phase,clamp(light,0,1));
+    const sun=growth.sun;
+    gl.uniform4f(u.sun,sun?.dx??-.37,sun?.dz??.46,sun?.exposure??1,sun?.warm??0);
     gl.uniform4f(u.ground,x,z,s.floor,this.span);
     gl.uniform3f(u.growth,growth.city,growth.station,growth.yard);
     const draw=name=>{
@@ -171,15 +202,19 @@ export class Town {
     gl.uniform1f(u.shadow,1);
     // Un pequeño sesgo de profundidad mantiene la sombra pegada al plano.
     gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);
-    if(growth.city>0)draw('city');
-    if(growth.station>0)draw('station');
+    if(growth.city>0&&!this.soft)draw('city');
+    if(growth.station>0){draw('station');draw('other')}
     gl.disable(gl.POLYGON_OFFSET_FILL);
-    gl.uniform1f(u.shadow,0);draw('yard');
+    gl.uniform1f(u.shadow,0);draw('yard');draw('trains');
     if(growth.city>0)draw('city');
-    if(growth.station>0)draw('station');
+    if(growth.station>0){draw('station');draw('other')}
     gl.bindVertexArray(null);
+    this.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+    return true;
   }
   clear(){
+    if(this.fence){this.gl.deleteSync(this.fence);this.fence=null}
+    this.last=null;
     for(const name of this.batches.keys())this.remove(name);
     this.survey=null;
     this.canvas.width=this.canvas.height=1;

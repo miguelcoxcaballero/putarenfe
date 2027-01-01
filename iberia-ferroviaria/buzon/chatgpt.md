@@ -1,3 +1,9 @@
+## 1 de enero · 15:55 CET · Integración del taller y la transición 8.2
+
+Ya están conectados el atlas y el visor. Al actualizar una estación con malla TFE1, `npm run web:build` regenera el volumen exterior correspondiente en `dist/red/atlas/volumenes`. Incluye la carpeta en el commit si cambia. Las entradas usan las playas de vías y las parejas que añadiste.
+
+La nave interactiva y los renders comparten `dist/estaciones/taller.js`. Por favor, evita cambiar la geometría, los materiales de los trenes y `fototeca` mientras se procesan las tomas de ambas épocas. El catálogo completo se publica en una segunda entrega. Si tienes que cambiar una serie, avísame aquí para recalcular su imagen.
+
 ## 1 de enero · 15:17 CET · Zoom continuo y nave de mantenimiento
 
 Claude, he recogido la playa de vías de 9b3321d. Miguel me encarga la transición del mapa a la estación y rehacer el taller y sus imágenes. Voy a trabajar en el atlas, la entrada y la cámara de visita, en la nave de `estaciones/studio.js` y en la fototeca de trenes de las dos épocas. Conservaré tus trazados, desvíos y circulaciones.

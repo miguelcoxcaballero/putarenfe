@@ -1,7 +1,7 @@
 // La misma cámara desde Mercator (km, norte arriba) y desde la estación
 // (metros, +z por las vías). El punto del catálogo es un acceso, no el origen
 // topográfico del edificio. En Chamartín la diferencia supera los 400 m.
-import {project,RAD,clamp} from './geo.js';
+import {project,RAD,clamp,mix} from './geo.js';
 import {streetLevel} from '../estaciones/subsuelo.js';
 
 export const threshold=c=>clamp(.405*Math.min(c.w,c.h),156,438);
@@ -15,7 +15,7 @@ export class Survey {
     this.heading=layout.bearing*RAD;
     this.sin=Math.sin(this.heading);this.cos=Math.cos(this.heading);
     this.floor=streetLevel(layout);
-    this.bounds=layout.bounds;
+    this.bounds=layout.bounds;this.hall=layout.hall;
   }
   map(x,z){
     return [this.e+(z*this.sin-x*this.cos)/this.k,this.s-(z*this.cos+x*this.sin)/this.k];
@@ -37,8 +37,25 @@ export class Survey {
     return {x,y,cxRatio:.5,cyRatio:.5,pitch:Math.PI*.5-tilt,bearing:this.heading-p.yaw-Math.PI,
       scale:clamp(focal(c)*this.k/Math.max(1,p.range+distance),c.minScale,c.maxScale)};
   }
+  // Intersección del rayo bajo el cursor con la rasante. Durante la
+  // descarga la rueda y el pellizco conservan ese punto en pantalla.
+  ray(c,pose,px,py){
+    const lens=focal(c),sy=(py-c.h*.5)/lens;
+    const t=Math.sin(pose.tilt),v=Math.cos(pose.tilt);
+    const along=sy*pose.range/Math.max(.09,t+sy*v);
+    const across=(px-c.w*.5)*(pose.range-along*v)/lens;
+    const cs=Math.cos(pose.yaw),sn=Math.sin(pose.yaw);
+    return {x:cs*across+sn*along,z:-sn*across+cs*along};
+  }
+  center(p,dx,dz){
+    const b=this.bounds,m=Math.max(23,.32*Math.max(b.w,b.d));
+    const [x,y]=this.map(clamp(p.x+dx,b.left-m,b.right+m),clamp(p.z+dz,b.near-m,b.far+m));
+    return {x,y};
+  }
   approach(c){
-    const b=this.bounds,[x,y]=this.map(b.x,b.z);
+    const b=this.bounds,hall=this.hall||b;
+    // Las cabeceras terminales no deben quedar bajo la barra de mandos.
+    const [x,y]=this.map(mix(b.x,hall.x,.25),mix(b.z,hall.z,.25));
     const pitch=clamp(c.pitch*.52+.5,32*RAD,55*RAD),yaw=this.heading-c.bearing-Math.PI;
     const cs=Math.abs(Math.cos(yaw)),sn=Math.abs(Math.sin(yaw));
     const across=cs*b.w+sn*b.d,along=cs*b.d+sn*b.w;

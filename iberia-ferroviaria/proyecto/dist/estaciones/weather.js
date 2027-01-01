@@ -13,6 +13,37 @@ export function atmosphere(options={},enabled=true){
   return {cloud,intensity,rain,snow,storm,fog:unit(options.fog)};
 }
 
+export function solar(layout,minute,date,preset){
+  // Solar position on the Iberian peninsula. The simulation uses civil
+  // minutes, including the last-Sunday changes of time in Spain. Seasonal
+  // declination and equation of time use NOAA's fractional-year series.
+  const [year,month,day]=String(date||'2026-06-21').slice(0,10).split('-').map(Number);
+  const midnight=Date.UTC(year,month-1,day),start=Date.UTC(year,0,1);
+  const now=midnight+(minute||0)*60000;
+  const lastSunday=(month,h)=>{
+    const last=Date.UTC(year,month,0,h);
+    return last-new Date(last).getUTCDay()*86400000;
+  };
+  const summer=now>=lastSunday(3,2)&&now<lastSunday(10,3);
+  const gamma=2*Math.PI*(now-start-43200000)/(Date.UTC(year+1,0,1)-start);
+  const c=Math.cos(gamma),s=Math.sin(gamma),c2=Math.cos(gamma*2),s2=Math.sin(gamma*2);
+  const eq=229.18*(.000075+.001868*c-.032077*s-.014615*c2-.040849*s2);
+  const lon=Number.isFinite(layout.lon)?layout.lon:-3.68;
+  const hour=preset==='day'?13:preset==='night'?23:(minute+4*lon+eq)/60-(summer?2:1);
+  const declination=.006918-.399912*c+.070257*s-.006758*c2+.000907*s2
+    -.002697*Math.cos(3*gamma)+.00148*Math.sin(3*gamma);
+  const latitude=rad(layout.lat||40);
+  const base=Math.sin(latitude)*Math.sin(declination),scale=Math.cos(latitude)*Math.cos(declination);
+  const angle=preset==='sunset'?Math.acos(clamp((Math.sin(.171)-base)/scale,-1,1)):rad(15*(hour-12));
+  const elevation=preset==='day'?.847:Math.asin(clamp(base+scale*Math.cos(angle),-1,1));
+  const daylight=clamp((elevation+.22)/.309,0,1);
+  const gold=clamp(1-Math.abs(elevation-.08)/.37,0,1);
+  const azimuth=Math.PI+Math.atan2(Math.sin(angle),
+    Math.cos(angle)*Math.sin(latitude)-Math.tan(declination)*Math.cos(latitude));
+  const yaw=rad(layout.bearing||0)-azimuth;
+  return {daylight,gold,elevation,yaw};
+}
+
 export function roofMap(layout){
   const top=layout.halls.concat(layout.roofs).map(r=>{
     const theta=rad(r.angle||0);

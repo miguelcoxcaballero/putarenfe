@@ -196,7 +196,7 @@ export function preferencesPanel(g){
     ${field('Detalle gráfico',`<select data-pref="quality">${options([['auto','Automático'],['low','Ligero'],['high','Máximo']],p.quality)}</select>`)}</div>
     ${g.sim?blurb('Motor en uso · '+g.engine+'. Los cambios de motor y detalle se aplican al volver a cargar la partida.','layers-3'):''}
     <div>${toggle('online',p.online,'Cargar terreno detallado','Pide teselas del relieve y datos del IGN al acercar el mapa y al trazar nuevas líneas.')}
-    ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate a una estación que tenga modelo.','map')}
+    ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate con la rueda o separa dos dedos. Al alejarte vuelves al mapa.','map')}
     ${toggle('titulares',p.titulares!==false,'Noticias en pantalla','Cada noticia de EL RAÍL se abre en el centro con su foto. El reloj espera mientras la lees.')}
     ${toggle('reference',p.reference,'Mostrar la oferta real','Dibuja los trenes de los horarios de referencia junto a tus servicios.')}\n${g.sim?toggle('coach',g.s.coach,'Objetivos de inicio','','session'):''}</div>
     <div>${toggle('sound',p.sound,'Activar sonido','Música, ambiente y voces')}
@@ -208,7 +208,7 @@ export function preferencesPanel(g){
 export function helpPanel(){
   return `<div class="stack">
     <div>${sub('1 · Pon un tren en marcha')}<p>Abre Líneas y crea una línea. Pulsa en dos ciudades del mapa o busca las estaciones por su nombre. El juego te sugiere un tren compatible. Revisa la tarifa y las salidas antes de confirmar.</p></div>
-    <div>${sub('2 · Viaja en él')}<p>Pulsa sobre un tren en movimiento o en una salida del horario. Puedes seguirlo por el mapa. Acerca la vista a una estación y abre la visita en 3D.</p></div>
+    <div>${sub('2 · Viaja en él')}<p>Pulsa sobre un tren en movimiento o en una salida del horario. Puedes seguirlo por el mapa. Acerca la vista a una estación con el distintivo 3D para explorarla. Al alejarte vuelves al mapa.</p></div>
     <div>${sub('3 · Cambia la red')}<p>En Construir elige todas las localidades y orienta las estaciones nuevas. Encarga un estudio de viabilidad. Al cabo de unos meses podrás comparar trazados, suelo y estructuras. En Obras encontrarás los informes, las actuaciones históricas y tus proyectos.</p></div>
     <div>${sub('4 · Controla los gastos')}<p>El alquiler cubre las unidades que falten. Para reducirlo, adquiere material o separa las salidas. Las obras se pagan por fases. Reserva dinero para posibles desvíos de coste.</p></div>
     <details><summary>Vocabulario ferroviario</summary>${[
@@ -267,5 +267,5 @@ export function creditsPanel(){
       ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>
-    <small class="smallprint">Iberia Ferroviaria 8.1.0 · ten fe</small></div>`;
+    <small class="smallprint">Iberia Ferroviaria 8.2.0 · ten fe</small></div>`;
 }

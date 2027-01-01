@@ -14,9 +14,10 @@ const root=fileURLToPath(new URL('../../dist/',import.meta.url));
 const src=root+'complementos/estaciones3d/',out=root+'red/atlas/volumenes/';
 const read=f=>JSON.parse(fs.readFileSync(f));
 const models=read(src+'modelos/indice.json').estaciones,common=read(src+'materiales.json');
-const filter=process.argv.slice(2);
+const update=process.argv.includes('--actualizar');
+const filter=process.argv.slice(2).filter(s=>s!=='--actualizar');
 fs.mkdirSync(out,{recursive:true});
-const index=filter.length&&fs.existsSync(out+'indice.json')?read(out+'indice.json'):{};
+const index=(update||filter.length)&&fs.existsSync(out+'indice.json')?read(out+'indice.json'):{};
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h));
 const srgb=l=>Math.round(255*clamp(1.055*Math.pow(l,1/2.4)-.055,0,1));
 function bake(id){
@@ -67,5 +68,13 @@ function bake(id){
   fs.writeFileSync(out+id+'.bin',tile);
   console.log(id,faces.length,'→',count,tile.length,'B');
 }
-for(const id of filter.length?filter:Object.keys(models).sort())bake(id);
-fs.writeFileSync(out+'indice.json',JSON.stringify(index,null,2)+'\n');
+const fingerprint=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,12);
+for(const id of filter.length?filter:Object.keys(models).sort()){
+  if(!Object.hasOwn(models,id))throw Error('No hay malla de estación para '+id);
+  const tile=out+id+'.bin',row=index[id];
+  if(update&&row?.fuente===models[id].sha256&&fs.existsSync(tile)&&row.revision===fingerprint(tile))continue;
+  bake(id);
+}
+for(const id of Object.keys(index))if(!models[id])delete index[id];
+const file=out+'indice.json',text=JSON.stringify(index,null,2)+'\n';
+if(!fs.existsSync(file)||fs.readFileSync(file,'utf8')!==text)fs.writeFileSync(file,text);

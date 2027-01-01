@@ -7,6 +7,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
 import {refreshGameSource} from './extract-game-source.mjs';
 import {buildTrainInteriors} from './build-train-interiors.mjs';
 import {liveFiles} from './inventario-red.mjs';
@@ -149,6 +150,9 @@ if (gameInput) {
 
 const editableProject=path.resolve(args.get('project')||path.join(root,'proyecto'));
 if(args.has('project'))assert(fs.existsSync(editableProject),'the explicitly selected editable project exists');
+// Una revisión de la geometría detallada debe verse también al acercar el mapa.
+const volumes=path.join(editableProject,'tools/red/volumenes.mjs');
+if(fs.existsSync(volumes))execFileSync(process.execPath,[volumes,'--actualizar'],{stdio:'inherit'});
 const manufacturerAssets=await buildManufacturerPhotos(editableProject,output);
 const interiorAssets=await buildTrainInteriors(editableProject,output);
 const narration=await buildNarrationVoices(editableProject,output);
@@ -372,7 +376,7 @@ if(output===root&&fs.existsSync(path.join(editableProject,'tools/red/voces.mjs')
   await roster({edition:{assets,recordings,availableWholeDialogues:available}});
 }
 const currentTake=publishedTakes(assets);
-const release={schema:1,version:'8.1.0',classicVersion:'7.0.1',liveFiles:liveFiles(editableProject,sha),
+const release={schema:1,version:'8.2.0',classicVersion:'7.0.1',liveFiles:liveFiles(editableProject,sha),
   timetable:{url:renfeURL,dates:renfe.dates,stations:renfe.stations.length,journeys:renfe.journeys.map(rows=>rows.length),sources:renfe.sources,license:'Renfe Operadora CC BY 4.0'},
   status:partial?'partial-preview':'complete-catalogue',
   availableWholeDialogues:available,expectedWholeDialogues:412,pendingWholeDialogues:pending,pacoWholeDialogues:pacoCount,

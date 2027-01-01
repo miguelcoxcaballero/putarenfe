@@ -1,13 +1,12 @@
 import * as T from './vendor/three.js';
-import {Batch,span,centers} from './geometry.js';
+import {taller} from './taller-luz.js';
+import {camaras} from './taller-vistas.js';
 import {normalise,rad,clamp} from './layout.js';
 import {displayedProduct} from './liveries.js';
 import {stockFor,makeTrain} from './train.js';
 import {orbitPose,pose} from './controls.js';
-import {signBox} from './infrastructure.js';
 import {trainViews,cabinPose,interiorAt} from './carriage.js';
 
-const rails=0x9a968d,steel=0x48535a,chrome=0xc4c6c3,light=0xfff0ce;
 const displayGauge=v=>v.width<2.6?1000:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?1435:1668;
 export function studioLayout(options){
   const {length}=stockFor(options,options.date,Infinity);
@@ -20,98 +19,6 @@ export function studioLayout(options){
   });
 }
 
-function trackBed(b,L,v){
-  const mid=L*.5,d=L+48;
-  b.floor(0,-.209,mid,650,650,0xf5f2ec,'granite');
-  b.box(0,-.186,mid,3.717,.064,d,0x646665,'paint');
-  const g=displayGauge(v)/2000+.0365;
-  for(const s of [-1,1]){
-    b.box(s*g,-.128,mid,.155,.037,d,0x5e4937,'rail');
-    b.box(s*g,-.067,mid,.051,.098,d,0x654b3f,'steel');
-    b.box(s*g,-.02,mid,.071,.044,d,0xd7d8d6,'metal');
-    b.box(s*1.867,-.145,mid,.057,.154,d,0x767774,'aluminium');
-    b.floor(s*2.32,-.183,mid,.096,d,0xd8af4b,'paint');
-    b.floor(s*2.47,-.183,mid,.021,d,0xf6f2df,'paint');
-    b.floor(s*4.68,-.184,mid,.034,d,0x7d817e,'paint');
-    for(let i=0;i<Math.floor(d);i++){
-      const z=-24+i;
-      const big=i%5===4,w=big?.171:.077;
-      b.floor(s*(4.68-w*.5),-.176,z,w,.025,0x424e52,'flat');
-    }
-    for(let z=0;z<L+.01;z+=10){
-      b.floorLabel(s*4.217,-.169,z,.451,.319,String(z)+' m',
-        {bg:'#6b7273',fg:'#f0f3ed',fontSize:.571,weight:570});
-    }
-  }
-  centers(-24,L+24,.646,(z)=>{
-    b.box(0,-.142,z,2.52,.087,.237,0xb1aea5,'paint');
-    if(b.detailed&&z<32)for(const s of [-1,1]){
-      b.box(s*g,-.106,z,.429,.083,.176,0x4c4945,'steel');
-      for(const q of [-1,1])b.column(s*g+q*.134,-.048,z,.031,.061,0x8e8272,'metal','tube');
-    }
-  });
-  // Contact shadows under the bogies and underfloor equipment remain
-  // visible in the non-shadow-mapped path used on battery-limited devices.
-  for(let z=1.8;z<L;z+=7.8)b.contact(0,-.057,z,5.77,14.4,1);
-}
-
-function glassShed(b,L){
-  const d=L+46,mid=L*.5,width=33.2,h=11.6;
-  b.at(0,0,mid,0,()=>{
-    b.box(0,h+.147,0,width,.302,d,0x838785,'paint');
-    for(const s of [-1,1]){
-      const x=s*width*.5;
-      b.wall(x,1.52,0,d,3.501,0x9a9a94,'concrete',s*Math.PI*.5);
-      b.wall(x,7.44,0,d,8.391,0x80a1af,'skylight',s*Math.PI*.5);
-      b.box(x,3.311,0,.409,.354,d,0x334651,'steel');
-      for(let y=4.91;y<h;y+=1.797)b.box(x,y,0,.117,.127,d,0x607079,'steel');
-      b.box(0,5.49,s*d*.5,width,11.337,.23,0xa9aea9,'paint');
-      b.box(0,2.76,s*d*.5-s*.251,6.712,5.548,.147,0x485059,'metal');
-      span(.212,5.383,.293,y=>b.box(0,y,s*d*.5-s*.336,6.641,.037,.067,0x8a8f92,'aluminium'));
-      signBox(b,0,6.931,s*d*.5-s*.428,5.473,.921,'ten fe',s===1?Math.PI:0,
-        {bg:'#5b1547',fg:'#fffaf3',style:'logo'},false);
-      for(const k of [-1,1])b.box(k*8.46,8.226,s*d*.5-s*.241,8.056,4.379,.161,0x889da7,'window');
-    }
-    span(-d*.5,d*.5,3.142,(z,i)=>{
-      for(const s of [-1,1]){
-        const x=s*width*.5;
-        b.box(x,7.532,z,.084,h-3.432,.093,steel,'steel');
-        if(!(i%3)){
-          b.box(x-s*.184,h*.5,z,.377,h,.416,steel,'steel');
-          b.box(x-s*.242,1.182,z,.54,2.4,.51,0xc0ad72,'paint');
-          b.beam([x-s*.324,6.88,z],[x*.647,h-.68,z],.314,.312,steel);
-        }
-      }
-      if(!(i%3)){
-        b.box(0,h-.542,z,width-.502,.514,.421,steel,'steel');
-        b.box(0,h-1.071,z,width-.456,.221,.209,chrome,'aluminium');
-        for(const s of [-1,1]){
-          b.box(s*6.375,h-1.324,z,8.327,.171,.387,steel,'metal');
-          b.box(s*6.375,h-1.436,z,8.161,.052,.281,light,'light');
-        }
-      }
-    });
-    for(const x of [-10.63,-3.826,3.826,10.63]){
-      b.box(x,h-.324,0,.285,.368,d,0x788385,'steel');
-      b.box(x,h-.56,0,.144,.069,d,0xf4f1de,'light');
-    }
-  });
-}
-function studioBackdrop(b,L){
-  // A seamless light cyclorama, with a gentle gradient that is unaffected
-  // by the camera yaw. A separate shed can be switched on for a sense of scale.
-  const n=48,x=0,z=L*.5,r=Math.max(150,L*.98);
-  const path=[];
-  for(let i=0;i<=n;i++){
-    const a=2*Math.PI*i/n;
-    path.push([x+r*Math.cos(a),z+r*Math.sin(a)]);
-  }
-  for(let i=1;i<=n;i++){
-    const a=path[i-1],q=path[i];
-    b.panel([[a[0],-.276,a[1]],[q[0],-.276,q[1]],[q[0],34,q[1]],[a[0],34,a[1]]],
-      [0xdddcd5,0xdddcd5,0xf1efe9,0xf1efe9],'flat');
-  }
-}
 function releaseStock(group,look) {
   if(!group)return;
   if(group.userData.addon){group.removeFromParent();group.userData.dispose?.();return}
@@ -129,22 +36,18 @@ export function studioModel(layout,look,options,rows,extra={}){
   let journey=null,loadingRoute=null,lastSpan=null,lastPosition=null,lastVehicle,doorSide='ambos';
   let doors=false,aperture=0,pantograph=true,reach=1;
   let entrances=[],pantos=null;
-  const fixed=new Batch(look,'Banco de exposición');
-  const hall=new Batch(look,'Nave de exposición');
-  const initial=stockFor(settings,settings.date,Infinity);
+  const room=taller(look),{backdrop,shed}=room;
+  let showHall=true;
   const loadFraction=row=>Number.isFinite(row.teu)?
     clamp(row.teu/Math.max(3,3*((row.coches||13)-1)),0,1):
     Number.isFinite(row.occupancy)?clamp(row.occupancy,0,1):1;
   let cargo=loadFraction(settings);
-  trackBed(fixed,initial.length,initial.v);
-  studioBackdrop(fixed,initial.length);
-  glassShed(hall,initial.length);
-  const backdrop=fixed.finish(),shed=hall.finish();
-  group.add(backdrop,shed);shed.visible=true;
+  group.add(backdrop,shed);
   const replace=g=>{
-    if(train)releaseStock(train,look);
+    if(train){room.release(train);releaseStock(train,look)}
     entrances=g.userData.posicionesPuertas?.('derecho')||[];
     pantos=g.userData.posicionesPantos?.()||null;
+    room.resize(selected.length,g.userData.trackGauge||settings.recorrido?.ancho||displayGauge(selected.v));
     train=g;group.add(g);look.invalidate();
   };
   const load=async row=>{
@@ -194,11 +97,12 @@ export function studioModel(layout,look,options,rows,extra={}){
         train?.userData.cambiarVia?.({ancho:displayGauge(selected.v),tension:displayGauge(selected.v)===1435?25000:3000});
         lastSpan=null;
       }
-      journey.show(on);backdrop.visible=!on;shed.visible=!on;
+      journey.show(on);backdrop.visible=!on;shed.visible=showHall&&!on;
       look.invalidate();return true;
     },
     daylight(amount,data){
       if(journey?.active)journey.day(amount,data);
+      else room.light(group.parent);
     },
     get interiors(){return trainViews(train)},
     get train(){return train},get stock(){return selected},
@@ -230,6 +134,7 @@ export function studioModel(layout,look,options,rows,extra={}){
     tick(dt,seconds,camera){
       const d=train?.userData;
       const outside=!!journey?.active;
+      if(!outside)room.eye(camera);
       const dist=outside?journey.tick(dt,camera):0;
       if(!d?.addon)return !!dist;
       const clock=outside&&journey.clock;
@@ -263,6 +168,7 @@ export function studioModel(layout,look,options,rows,extra={}){
         proxima:clock?clock.stop?.nombre||clock.nextStop?.nombre||'':'',
         llegada:clock&&!clock.stop?clock.nextStop?.arrival??null:null,
         lluvia:outside&&journey.tunnel<.18&&Boolean(settings.rain||settings.snow)});
+      room.show(train,camera,outside);
       return moving||aperture!==goal||reach!==raised||!!dist;
     },
     update(rows,changes){
@@ -276,9 +182,30 @@ export function studioModel(layout,look,options,rows,extra={}){
       }
       settings=next;
     },
-    section(level,enabled){shed.visible=enabled&&!journey?.active},
-    dispose(){closed=true;token++;journey?.dispose();releaseStock(train,look)}
+    section(level,enabled){showHall=enabled;shed.visible=showHall&&!journey?.active},
+    dispose(){closed=true;token++;journey?.dispose();room.dispose(train);releaseStock(train,look)}
   };
+}
+
+// Encaje de la sección completa. El voladizo de los pórticos y el extremo
+// cercano necesitan más margen que la mitad lejana de la composición.
+function wholeView(camera,length){
+  const portrait=clamp((1.28-camera.aspect)/.814,0,1);
+  const yaw=129+26*portrait,tilt=23+20*portrait;
+  const a=rad(yaw),b=rad(tilt),sx=Math.sin(a),cz=Math.cos(a);
+  const sb=Math.sin(b),cb=Math.cos(b),v=Math.tan(rad(camera.fov*.5));
+  const halfWidth=9.35,halfHeight=5.48,margin=19.1,centre=3.74;
+  const fx=v*camera.aspect*.908,fy=v*.754;
+  const rate=Math.min(.59,Math.max(-.59,cz*cb*fx/sx));
+  const focus=length*.5+(length*.5+margin)*rate;
+  let range=0;
+  for(const x of [-halfWidth,halfWidth])for(const y of [-halfHeight,halfHeight])
+    for(const z of [-margin-focus,length+margin-focus]){
+      const along=x*sx+z*cz;
+      const across=Math.abs(x*cz-z*sx)/fx,above=Math.abs(y*cb-along*sb)/fy;
+      range=Math.max(range,along*cb+y*sb+Math.max(across,above));
+    }
+  return orbitPose([0,centre,focus],range,yaw,tilt);
 }
 
 export class StudioNavigation{
@@ -312,11 +239,20 @@ export class StudioNavigation{
   followTrajectory(){
     if(!this.reference||this.rig.animation)return;
     const {rig,model,reference:r,inside}=this;
+    // Reencuadrar al girar el móvil o al llegar la longitud exacta de la
+    // composición, siempre que el jugador siga en la vista predefinida.
+    const p=rig.pose,f=this.frame;
+    if(f&&(f.aspect!==rig.camera.aspect||f.length!==model.stock.length)){
+      this.frame=null;
+      if(!model.journey?.active&&Math.cos(p.yaw-r.yaw)>.999999&&
+        Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z,p.range-r.range,p.tilt-r.tilt)<.0001){
+        this.focus(this.mode,{},true);return;
+      }
+    }
     const next=inside?cabinPose(this.aboard||model.journey?.active&&inside.travel||inside,model.train):
       this.centre?this.projectCentre(this.centre):null;
     if(!next)return;
     const a=next.yaw-r.yaw;
-    const p=rig.pose;
     p.x+=next.x-r.x;p.y+=next.y-r.y;p.z+=next.z-r.z;
     p.yaw+=Math.atan2(Math.sin(a),Math.cos(a));p.tilt+=next.tilt-r.tilt;
     this.reference=next;
@@ -337,6 +273,7 @@ export class StudioNavigation{
       const i=views.findIndex(v=>this.inside?.id===v.id);
       const q=views.find(v=>v.id===detail.id)||views[(i+1)%views.length];
       if(!q)return false;
+      this.frame=this.selection=null;
       this.inside=q;this.mode=q.id.startsWith('cabina')?'cabina':q.id.startsWith('ventanilla')?'ventanilla':'salon';this.roof=true;
       this.aboard=interiorAt(q);
       const point=model.journey?.active&&q.travel||q;
@@ -347,9 +284,8 @@ export class StudioNavigation{
       this.handlers.change?.(this.status);return true;
     }
     this.inside=null;this.aboard=null;
-    rig.lens();
+    this.selection=null;rig.lens();
     const fit=w=>w/(2*Math.tan(rad(camera.fov*.5))*camera.aspect);
-    const d=Math.max(10.98,fit(13.13)),z=v.cab*.737;
     let next;
     if(name==='home'||name==='train'||name==='facade')name='front';
     switch(name){
@@ -357,9 +293,23 @@ export class StudioNavigation{
         const rear=name==='rear';
         const s=rear?-1:1;
         const origin=rear?length:0;
-        const depth=d*Math.cos(.515);
-        next=pose([s*d*Math.sin(.605),2.491+.071*d,origin+s*(z-depth)],[0,v.height*.514,origin+s*z]);
-        this.roof=d<23;
+        if(model.journey?.active){
+          const d=Math.max(10.98,fit(13.13)),z=v.cab*.737;
+          next=pose([s*d*Math.sin(.605),2.491+.071*d,origin+s*(z-d*Math.cos(.515))],[0,v.height*.514,origin+s*z]);
+        }else{
+          // Cámara de catálogo. Un objetivo algo más largo mantiene las
+          // verticales y deja ver la composición a través del puente grúa.
+          const key=({s106f:'106',av2030:'future',ouigo:'euroduplex',iryo:'etr1000'})[v.model]
+            ||v.model.replace(/^[rs](?=\d)/,'');
+          const [x,y,z,turn,shift]=camaras[key]||camaras['103'];
+          const run=x/Math.tan(rad(turn)),rise=Math.hypot(run,x)*shift*2/3;
+          this.selection={get fov(){
+            return Math.atan(12/54*Math.max(1,1.5/camera.aspect))*360/Math.PI;
+          }};
+          rig.lens(this.selection.fov);
+          next=pose([s*x,y,origin+s*z],[0,y+rise,origin+s*(z+run)]);
+        }
+        this.roof=true;
         break;
       }
       case 'nose':
@@ -369,7 +319,7 @@ export class StudioNavigation{
         if(!v.freight)return false;
         const q=v.head+v.car*.57;
         next=orbitPose([0,2.072,q],Math.max(17,fit(24)),63,14.61);
-        this.roof=false;
+        this.roof=true;
         break;
       }
       case 'doors':{
@@ -377,7 +327,7 @@ export class StudioNavigation{
         if(!q)return false;
         const radius=Math.max(5.48,fit(Math.max(q.ancho*2.9,3.8)));
         next=pose([v.width*.5+radius,1.96,q.z-radius*.21],[v.width*.47,q.y+.841,q.z]);
-        this.roof=radius<13;
+        this.roof=true;
         if(Math.abs(rig.pose.z-q.z)>35)instant=true;
         break;
       }
@@ -386,7 +336,7 @@ export class StudioNavigation{
         if(!q)return false;
         const radius=Math.max(6.6,fit(4.54));
         next=pose([radius,6.31,q.z-radius*.24],[0,q.y+.54,q.z]);
-        this.roof=radius<14;
+        this.roof=true;
         if(Math.abs(rig.pose.z-q.z)>35)instant=true;
         break;
       }
@@ -394,20 +344,23 @@ export class StudioNavigation{
         const focus=v.power?v.head*.78:v.head*.47;
         const radius=Math.max(12.248,fit(v.head*1.16));
         next=orbitPose([0,v.height*.461,focus],radius,90,4.96);
-        this.roof=radius<15.68;break;
+        this.roof=true;break;
       }
       case 'top':{
         const radius=Math.max(14.972,fit(v.head*1.17));
         next=orbitPose([0,v.height*.673,v.head*.5],radius,90,72.414);
-        this.roof=false;break;
+        this.roof=true;break;
       }
       case 'exterior':case 'whole':case 'overview':{
-        next=orbitPose([0,2,length*.496],Math.max(length*.494,fit(length*.954)),64,13.687);
-        this.roof=false;name='whole';break;
+        next=model.journey?.active?
+          orbitPose([0,2,length*.496],Math.max(length*.494,fit(length*.954)),64,13.687):
+          wholeView(camera,length);
+        this.roof=true;name='whole';break;
       }
       default:return false;
     }
-    this.mode=name;this.rig.floor=-.23;
+    this.mode=name;this.rig.floor=model.journey?.active?-.23:-.04;
+    this.frame=model.journey?.active?null:{aspect:camera.aspect,length};
     this.centre={...next};this.reference=this.projectCentre(this.centre);
     rig.go({...this.reference},{instant:instant||!!model.journey?.clock,duration:759});
     this.model.section(this.level,this.roof);

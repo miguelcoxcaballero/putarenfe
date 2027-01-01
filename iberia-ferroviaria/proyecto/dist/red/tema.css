@@ -207,8 +207,15 @@ input[type=checkbox].switch:not(:checked){background:var(--line)}
 .visitor{background:var(--bar)}
 .visitor.over{background:none;transition:opacity .38s ease}
 .visitor.blending{opacity:0;pointer-events:none}
+.visitor.over.leaving{transition:opacity .18s ease-out}
+.train-plate{position:fixed;inset:0;z-index:299;background:#141d24;color:#fff}
+.train-plate img{display:block;width:100%;height:100%;object-fit:contain}
+.train-plate header{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(16px + var(--safe-top,0px)) 20px 46px calc(16px + var(--safe-left,0px));background:linear-gradient(#0b131bd4,transparent);text-shadow:0 1px 5px #0007}
+.train-plate .ib{background:#15232dbd;color:#fff;border-radius:10px;width:42px;height:42px}
+.train-plate b{display:block;font:650 clamp(20px,2.4vw,27px)/1.1 'Barlow Condensed',Arial,sans-serif}
+.train-plate small{font-size:13px;font-variant-numeric:tabular-nums}
 .game.approaching>:is(.cockpit,.sheet,#floater){opacity:0;visibility:hidden;transition:opacity .36s,visibility 0s .36s}
-.atlas-return{position:fixed;left:var(--safe-left,0px);top:var(--safe-top,0px);padding:14px;z-index:301}
+.atlas-return{display:flex;align-items:center;gap:8px;position:fixed;left:var(--safe-left,0px);top:var(--safe-top,0px);padding:14px;z-index:301}
 .atlas-return button.ib{color:#fff;background:#1f313be6;border-radius:10px;width:42px;height:42px}
 .atlas-return button.ib:hover{background:#12232e}
 @media(prefers-reduced-motion:reduce){

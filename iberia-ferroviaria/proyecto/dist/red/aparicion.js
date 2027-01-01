@@ -2,7 +2,8 @@
 // No se detiene el mapa ni se cede la entrada hasta que hay un primer cuadro.
 import {file,clamp,project,mix} from './geo.js';
 import {Survey,threshold,smooth} from './enlace.js';
-import {resolveStation} from '../estaciones/layout.js';
+import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
+import {PAREJAS} from '../estaciones/parejas.js';
 import {justa} from '../complementos/memoria.js';
 import {ib} from './ui.js';
 let pack=null;
@@ -25,10 +26,10 @@ export class Approach {
     this.atlas=atlas;this.tile=null;this.entry=null;this.compact=justa();
     const el=this.canvas=document.createElement('canvas');
     el.className='urban-relief';el.setAttribute('aria-hidden','true');
-    el.width=el.height=1;el.hidden=true;atlas.el.append(el);
+    el.width=el.height=1;el.hidden=true;atlas.canvas.canvas.before(el);
   }
   clear(){
-    this.tile?.ctrl.abort();this.tile=null;
+    this.tile?.ctrl.abort();this.tile?.warm?.abort();this.tile=null;
     this.canvas.hidden=true;
     this.scene?.clear();
     cancelAnimationFrame(this.frame);this.frame=0;
@@ -62,29 +63,65 @@ export class Approach {
     // El volumen y el barrio pueden terminar en cualquier orden.
     t.relieve=Promise.all([modules,t.plano]).then(([[,,city],{layout}])=>
       signal.aborted?null:city.leerCiudad(layout,signal)).catch(e=>{fail(e);return null});
+    const other=PAREJAS[t.id];
+    if(other&&!navigator.connection?.saveData){
+      t.vecina=resolveStation({station:other},signal).catch(()=>null);
+    }
     const exterior=modules.then(([m])=>signal.aborted?null:m.hull(t.id,signal)).catch(fail);
     Promise.all([modules,t.plano]).then(async([[m,{Town}],{layout}])=>{
       if(signal.aborted)return;
       if(!this.scene){
-        this.scene=new Town(this.canvas,this.compact);
+        if(!this.atlas.surface.software&&this.atlas.opts?.graphics!=='flat'){
+          try{
+            const scene=new Town(this.canvas,this.compact);
+            if(!scene.soft)this.scene=scene;
+            else{
+              const next=this.canvas.cloneNode();this.canvas.replaceWith(next);this.canvas=next;
+              scene.dispose();
+            }
+          }catch{
+            const next=this.canvas.cloneNode();this.canvas.replaceWith(next);this.canvas=next;
+          }
+        }
+        if(!this.scene){
+          const {CanvasTown}=await import('./maqueta-cpu.js');
+          if(signal.aborted)return;
+          this.scene=new CanvasTown(this.canvas);
+        }
       }
       const scene=this.scene;
       scene.paper(layout,t.survey);
       scene.batch('yard',m.yard(layout));
-      t.start=now();this.paint();
+      t.start=now();this.atlas.schedule();
       await next();
       if(signal.aborted)return;
       const station=async()=>{
         const hull=await exterior;if(signal.aborted)return;
         scene.batch('station',hull||m.massing(layout));
-        t.hull=!!hull;t.station=now();this.paint();
+        t.hull=!!hull;t.station=now();this.refresh();
       };
       const city=async()=>{
-        const block=await m.blocks(layout,t.relieve,this.compact,signal);
+        const block=await m.blocks(layout,t.relieve,scene.compact,signal);
         if(signal.aborted||!block)return;
-        scene.batch('city',block);t.blocks=block.count;t.city=now();this.paint();
+        scene.batch('city',block);t.blocks=block.count;t.city=now();this.refresh();
       };
-      await Promise.all([station(),city()]);
+      const pair=async()=>{
+        if(!t.vecina)return;
+        const twin=await t.vecina;
+        if(!twin||signal.aborted)return;
+        const shell=await m.hull(other,signal).catch(fail);
+        if(signal.aborted)return;
+        scene.batch('other',m.paired(layout,twin.layout,shell));t.pair=other;this.refresh();
+      };
+      t.stock=({minute,date,...data})=>{
+        if(signal.aborted)return;
+        t.sky=m.sky(layout,{minute,date,...data});
+        const rows=simulateTraffic(layout,{...data,minute,date});
+        const train=m.stock(layout,rows,minute,date,scene.compact?6:9);
+        scene.batch('trains',train);t.trains=train.indices.length;this.refresh();
+      };
+      if(t.board)t.stock(t.board);
+      await Promise.all([station(),city(),pair()]);
     }).catch(fail);
     return t;
   }
@@ -102,12 +139,16 @@ export class Approach {
       if(this.tile)this.clear();
       this.skip=null;return;
     }
-    if(this.skip===plan.id)return;
+    if(this.skip){
+      const pan=this.skip;
+      if(Math.hypot(pan.x-c.x,pan.y-c.y)*c.scale<Math.min(c.w,c.h)*.36)return;
+      this.skip=null;
+    }
     if(navigator.connection?.saveData&&c.scale<gate*.73)return;
     const t=this.prepare(plan);
     if(!t.warm&&c.scale>=gate*.72&&!navigator.connection?.saveData){
-      t.warm=true;
-      const {signal}=t.ctrl;
+      t.warm=new AbortController();
+      const {signal}=t.warm;
       engine().then(m=>{
         if(!signal.aborted&&this.entry?.tile!==t)return m?.[0].precarga(t.id,signal);
       }).catch(()=>{});
@@ -126,17 +167,39 @@ export class Approach {
     const age=t.start?time-t.start:0;
     const phase=e?.phase??this.returning?.phase??0;
     const alpha=k(age/360)*Math.max(fade,phase);
+    const sun=t.sky;
     const growth={
+      sun,
       yard:k(age/490),
       city:t.city?k((time-t.city)/925)*(.26+.74*fade):0,
       station:t.station?k((time-t.station)/990)*(.52+.48*fade):0
     };
+    const dark=sun?mix(a.surface.dark,sun.night,smooth(phase)):a.surface.dark;
+    if(!this.scene.draw(c,phase,dark,growth)){
+      this.refresh();
+      return t.drawnPhase===1&&phase===1;
+    }
     this.canvas.hidden=false;
     this.canvas.style.opacity=alpha.toFixed(3);
-    this.ink(1-.96*smooth(phase*1.14));
-    this.scene.draw(c,phase,a.surface.dark,growth);
+    this.ink(1-smooth(phase*1.14));
+    t.drawnPhase=phase;
     if(!reduced()&&(age<500||t.city&&time-t.city<930||t.station&&time-t.station<995))this.refresh();
     return phase>.998&&alpha>.997;
+  }
+  // Recorta sólo la infraestructura de la tinta. Los nombres, los hitos y
+  // los trenes se siguen pintando encima en su propia posición geográfica.
+  cut(ctx,c){
+    const t=this.tile;if(!t?.start)return;
+    const s=t.survey,{x,z}=s.bounds,[u,v]=c.xy(...s.map(x,z));
+    const r=this.scene.span*c.scale/s.k;
+    const opacity=smooth((c.scale-Math.min(60,threshold(c)*.30))/(threshold(c)*.63));
+    if(!opacity)return;
+    ctx.save();ctx.translate(u,v);ctx.scale(1,c.ct);
+    ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=opacity;
+    const wash=ctx.createRadialGradient(0,0,r*.26,0,0,r*.485);
+    wash.addColorStop(0,'black');wash.addColorStop(.38,'rgba(0,0,0,.92)');wash.addColorStop(1,'transparent');
+    ctx.fillStyle=wash;ctx.fillRect(-r*.5,-r*.5,r,r);
+    ctx.restore();
   }
   // Se llama también en los cuadros rápidos donde la tinta sólo se desplaza.
   draw(){
@@ -146,12 +209,12 @@ export class Approach {
   start(plan,mount,close,automatic){
     const a=this.atlas,c=a.cam;
     this.returning=null;this.skip=null;
-    a.interrupt();a.enterLock=true;a.click=null;a.overlay.hidden=true;
+    a.interrupt();a.click=null;a.overlay.hidden=true;
     const tile=this.prepare(plan),abort=new AbortController();
     const e=this.entry={tile,close,mount,automatic,abort,original:c.state(),phase:0,extra:1,last:0};
-    const root=a.el.parentElement;
+    const root=a.el.parentElement;e.locked=[];
     root.classList.add('approaching');
-    for(const n of root.children)if(n!==a.el)n.inert=true;
+    for(const n of root.children)if(n!==a.el&&!n.inert){n.inert=true;e.locked.push(n)}
     mount.inert=true;mount.classList.add('blending');
     const back=document.createElement('div');back.className='atlas-return';
     back.innerHTML=ib('back-to-map','Volver al mapa','arrow-left');
@@ -171,8 +234,13 @@ export class Approach {
       this.travel(e,{x,y,bearing:c.bearing,pitch:c.pitch,scale:threshold(c)*.72,cxRatio:.5,cyRatio:.5},900,false);
     }
     return {
-      plano:tile.plano,relieve:tile.relieve,
+      plano:tile.plano,relieve:tile.relieve,vecina:tile.vecina,
+      traffic:options=>{tile.board=options;tile.stock?.(options)},
       pose:()=>!e.live&&this.entry===e&&tile.survey?tile.survey.pose(e.goal?{...e.goal,w:c.w,h:c.h}:c):null,
+      leavePlan:pointers=>{
+        if(this.entry!==e||!e.live)return false;
+        close({reverse:true,pointers:new Map(pointers)});return true;
+      },
       pullBack:(pose,next,pointers)=>{
         if(this.entry!==e||!e.live||!tile.survey)return false;
         const limit=focalRange(c,tile.survey,e);
@@ -209,9 +277,33 @@ export class Approach {
     a.animation=requestAnimationFrame(step);
   }
   // Recibe rueda, botones, teclado y las dos direcciones de un pellizco.
-  zoom(mult){
+  drag(dx,dy,rotate){
+    const e=this.entry,s=e?.tile.survey;
+    if(!s||e.live)return;
+    const c=this.atlas.cam,goal={...e.goal};
+    if(rotate){
+      goal.bearing-=dx*.006;goal.pitch=clamp(goal.pitch+dy*.0045,.035,1.15);
+    }else{
+      const p=s.pose({...goal,w:c.w,h:c.h});
+      const ray=s.ray(c,p,c.w/2-dx,c.h/2-dy);
+      Object.assign(goal,s.center(p,ray.x,ray.z));
+    }
+    e.last=now();this.travel(e,goal,clamp(54+390*(1-e.phase),54,444),true);
+  }
+  zoom(mult,px,py){
     const e=this.entry,c=this.atlas.cam;
-    if(!e||e.live)return false;
+    // Un trackpad envía decenas de fracciones de rueda. Se acumulan sobre el
+    // destino en curso para no cortar la transición con el segundo impulso.
+    if(!e&&this.returning&&mult<=1){
+      this.returning.scale=Math.max(c.minScale,this.returning.scale*mult);
+      return true;
+    }
+    if(!e||e.live){
+      if(!e&&mult<1&&this.tile?.warm){
+        this.tile.warm.abort();this.tile.warm=null;this.skip=c.state();
+      }
+      return false;
+    }
     if(mult<.99999){
       e.close({reverse:true,factor:mult});return true;
     }
@@ -220,6 +312,11 @@ export class Approach {
       if(!e.tile.survey)e.extra=Math.min(3,e.extra*mult);
       else{
         const goal={...e.goal,scale:clamp(e.goal.scale*mult,c.minScale,c.maxScale)};
+        if(Number.isFinite(px)&&Number.isFinite(py)&&e.phase>.22){
+          const s=e.tile.survey,p=s.pose({...e.goal,w:c.w,h:c.h});
+          const q=s.ray(c,p,px,py),u=e.phase*(1-e.goal.scale/goal.scale);
+          Object.assign(goal,s.center(p,u*q.x,u*q.z));
+        }
         this.travel(e,goal,clamp(110+470*(1-e.phase),110,580),true);
       }
     }
@@ -228,11 +325,25 @@ export class Approach {
   async reveal(api){
     const a=this.atlas,e=this.entry;
     if(!e)return;
+    if(api.mode==='plan'&&e.automatic){
+      // Si no hay aceleración se puede seguir explorando el exterior en
+      // tres dimensiones. El diagrama se abre sólo si lo pide el viajero.
+      const option=document.createElement('button');
+      option.type='button';option.className='btn';option.textContent='Ver plano';
+      e.back.append(option);
+      await new Promise(resolve=>{
+        option.onclick=resolve;e.abort.signal.addEventListener('abort',resolve,{once:true});
+      });
+      if(this.entry!==e)return;
+    }
     // No se roba la captura al dedo que aún está en el mapa.
     for(;;){
       await next();
       if(this.entry!==e)return;
       if(e.done&&!a.pointer.size&&now()-e.last>75){
+        if(e.tile.start&&e.tile.drawnPhase!==1&&this.scene&&!this.scene.gl?.isContextLost()){
+          this.paint();continue;
+        }
         const moved=api.align?.(e.tile.survey.pose(a.cam));
         if(!moved)break;
         const frame=api.info().frames,start=now();
@@ -247,25 +358,26 @@ export class Approach {
   }
   end(back={}){
     const e=this.entry;if(!e)return;
-    this.entry=null;e.abort.abort();e.tile.ctrl.abort();e.back.remove();
+    this.entry=null;e.abort.abort();e.tile.ctrl.abort();e.tile.warm?.abort();e.back.remove();
     const a=this.atlas,c=a.cam,root=a.el.parentElement;
-    a.interrupt();a.enterLock=true;
-    this.skip=e.tile.id;this.cursor=null;
+    a.interrupt();
+    this.cursor=this.preferred=null;
     root.inert=false;root.classList.remove('approaching');
-    for(const n of root.children)if(n!==a.el)n.inert=false;
+    for(const n of e.locked)n.inert=false;
     if(a.hidden)a.setHidden(false);
     const s=e.tile.survey;
     if(back.pose&&s)c.assign(s.atlas(c,back.pose));
+    this.skip=c.state();
     if(back.pointers?.size>1)a.adopt(back.pointers);
     if(back.reverse||e.automatic){
       const start=now(),from=c.state(),scale=Math.min(from.scale*(back.factor||.92),threshold(c)*.77);
-      const state=this.returning={phase:e.phase};
-      const duration=back.pointers?.size>1?185:reduced()?0:495;
+      const state=this.returning={phase:e.phase,scale:Math.max(c.minScale,scale)};
+      const duration=reduced()?0:back.pointers?.size>1?185:495;
       const step=time=>{
         if(this.entry||this.returning!==state||a.disposed)return;
         const f=duration?smooth((time-start)/duration):1;
         state.phase=e.phase*(1-f);
-        c.assign({scale:mix(from.scale,Math.max(c.minScale,scale),f),pitch:mix(from.pitch,e.original.pitch,f),
+        c.assign({scale:Math.exp(mix(Math.log(from.scale),Math.log(state.scale),f)),pitch:mix(from.pitch,e.original.pitch,f),
           cxRatio:mix(from.cxRatio,e.original.cxRatio,f),cyRatio:mix(from.cyRatio,e.original.cyRatio,f)});
         a.schedule(true);
         a.animation=f<1?requestAnimationFrame(step):0;

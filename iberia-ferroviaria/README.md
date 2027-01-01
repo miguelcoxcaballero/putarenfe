@@ -1,4 +1,4 @@
-# Iberia Ferroviaria · Ten fe 8.1
+# Iberia Ferroviaria · Ten fe 8.2
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Sala de diálogos](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) · [Edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
 
@@ -21,9 +21,17 @@ En **Trazado** se puede dar prioridad a adquirir suelo, soterrar la línea o rod
 
 ## Visitar y reformar estaciones
 
+Acerca el mapa con la rueda o separa dos dedos sobre una estación con el distintivo **3D**. Primero se dibujan las calles y la playa de vías, con sus curvas y desvíos. A continuación aparecen el barrio y las cubiertas. Puedes mover la cámara o alejarte durante todo el recorrido. Si ya estás dentro, sigue alejándote tras rebasar la vista general para volver al mapa. La flecha superior y la tecla **Esc** también permiten salir.
+
+El zoom automático se puede desactivar en **Ajustes**. Al trazar una línea, el mapa permanece en modo de edición. En equipos sin aceleración gráfica puedes explorar el exterior y pulsar **Ver plano** para consultar las plantas.
+
 Abre una estación y elige una planta. **Construir** permite modificar el espacio, sustituir mobiliario y pintar una zona segura sin cerrar primero el recinto. En el paseo, los viajeros entran por el control de equipajes y salen por una puerta automática de sentido único. La cámara de inspección conserva libertad de movimiento. Hay [instrucciones de reforma](docs/REFORMAS.md) y un [inventario de referencias por estación](docs/FOTOS-ESTACIONES.md).
 
 [![Vestíbulo de Málaga María Zambrano en el juego](docs/capturas-8/malaga-vestibulo.jpg)](docs/REFORMAS.md#visita-de-prueba)
+
+## Visitar el taller
+
+En **Trenes** elige una serie y pulsa **Visitar 3D**. La nave tiene un foso de inspección, dos pasillos de servicio, cerchas, lucernarios y puentes grúa. Las paredes y la cubierta se retiran por secciones al girar la cámara o ver el tren entero. En **Comparar libreas de 2026 y 2027** puedes abrir el modelo en cualquiera de las dos fechas.
 
 ## Comparar voces
 

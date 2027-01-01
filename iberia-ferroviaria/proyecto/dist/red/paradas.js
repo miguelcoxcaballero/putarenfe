@@ -304,6 +304,36 @@ export function updateVisit(g){
   const minute=visitTime(g,g.s.minute);
   v.api.update({date:g.s.date,minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,minute,g.s.seed),...visitBoard(g.cat,g.sim,v.station,g.s.date,minute,g.preview?'real':'auto')});
 }
+// La lámina de catálogo y la cámara frontal comparten encuadre 3:2.
+// Conservamos la lámina hasta que el visor tenga las mallas y el primer
+// cuadro. El botón permite salir incluso si aún no llegó el módulo 3D.
+function showTrain(g,mount,train,close,signal){
+  const m=STOCK[train.model],day=train.date||g.s.date;
+  const id=m&&'train-photos/'+m.photo;
+  if(train.journey||!m||!g.photos.items.get(id)?.modelo3d)return;
+  const poster=document.createElement('section');
+  poster.className='train-plate';
+  poster.setAttribute('aria-label','Taller de material');
+  poster.innerHTML=g.photos.image(id,day,m.name,'',true)+
+    '<header>'+ib('leave-plate','Volver','arrow-left')+'<div><b>'+esc(m.name)+'</b><small>'+
+    esc(productName(m,day))+' · '+num(m.speed)+' km/h · '+num(m.length,1)+' m</small></div></header>';
+  mount.inert=true;mount.classList.add('over','blending');
+  mount.before(poster);
+  const back=poster.querySelector('button');
+  back.onclick=e=>{e.stopPropagation();close()};
+  back.focus({preventScroll:true});
+  const stop=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
+  window.addEventListener('keydown',stop,{signal,capture:true});
+  const remove=()=>poster.remove();
+  signal.addEventListener('abort',remove,{once:true});
+  return ()=>{
+    window.removeEventListener('keydown',stop,true);poster.inert=true;
+    mount.inert=false;mount.classList.remove('blending');
+    mount.querySelector('.estaciones-viewer')?.shadowRoot?.querySelector('canvas:not([hidden])')?.focus({preventScroll:true});
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)remove();
+    else setTimeout(remove,440);
+  };
+}
 export async function visit(g,id,mode='home',train=null){
   if(!g.ready||g.viewer)return;
   const n=g.cat.node(id,g.s),plan=train?null:g.cat.plan(n?.id||id,g.s);
@@ -312,13 +342,20 @@ export async function visit(g,id,mode='home',train=null){
   const mount=document.createElement('div'),controller=new AbortController();
   const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
   const arrival=!train&&mode!=='plan';
-  let entrada;
+  let entrada,show;
   const close=(back={})=>{
     if(view!==g.viewer)return;
     g.viewer=null;
+    const fade=arrival&&g.atlas.approach.entry?.live&&(back.reverse||mode==='atlas')
+      &&!matchMedia('(prefers-reduced-motion: reduce)').matches&&view.api?.park();
     if(arrival)g.atlas.approach.end(back);
     else{g.root.inert=false;g.atlas.setHidden(false)}
-    controller.abort();view.api?.dispose();mount.remove();vista(false);
+    const release=()=>{controller.abort();view.api?.dispose();mount.remove()};
+    if(fade){
+      mount.inert=true;mount.classList.add('blending','leaving');
+      setTimeout(release,205);
+    }else release();
+    vista(false);
     g.lastFrame=performance.now();g.closeViewer=null;
     g.updateMarkers();g.audio?.exitStation?.();
   };
@@ -333,7 +370,11 @@ export async function visit(g,id,mode='home',train=null){
   document.body.append(mount);
   try{
     if(arrival)entrada=g.atlas.approach.start(plan,mount,close,mode==='atlas');
-    else if(train){g.root.inert=true;g.atlas.setHidden(true);mount.innerHTML=progress('Preparando el tren…','')}
+    else if(train){
+      g.root.inert=true;g.atlas.setHidden(true);
+      show=showTrain(g,mount,train,close,controller.signal);
+      if(!show)mount.innerHTML=progress('Preparando el tren…','');
+    }
     else{mount.classList.add('blending');g.root.inert=true}
     const {openStation,openTrain}=await import(file('estaciones/index.js'));
     if(g.viewer!==view)return;
@@ -349,10 +390,17 @@ export async function visit(g,id,mode='home',train=null){
         if(key==='new-service')return act('new-line',candidate?.id);
         if(key==='timetable')return act('schedules',candidate?.id);
       },onSelectTrain:key=>act('trip',key),onTravel:(key,stop)=>act('ride',key+'|'+(stop||station.id))};
-    if(train)view.api=await openTrain(mount,{...identity,...train,onStation:id=>act('visit',id)});
+    if(train){
+      view.api=await openTrain(mount,{...identity,...train,embedded:!!show,onStation:id=>act('visit',id)});
+      if(show&&g.viewer===view){
+        await view.api.ready;
+        if(g.viewer===view)show();
+      }
+    }
     else{
       const getBoard=(iso,m)=>visitBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
       const data=getBoard(day,minute);
+      entrada?.traffic({date:day,minute,...weather,...data});
       mount.addEventListener('click',e=>{
         const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
       },true);

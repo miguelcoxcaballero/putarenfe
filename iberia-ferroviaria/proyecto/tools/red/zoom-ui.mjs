@@ -1,0 +1,181 @@
+// Desde proyecto, servir .. por HTTP. node tools/red/zoom-ui.mjs
+// MOTOR=webgl o MOTOR=webgpu para la prueba completa con el visor.
+// PRUEBAS=/ruta guarda capturas del atlas, del acercamiento y de la vuelta.
+import {chromium} from 'playwright';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const url=process.env.GAME_URL||'http://127.0.0.1:8271/proyecto/dist/red/';
+const engine=process.env.MOTOR||'cpu',out=process.env.PRUEBAS;
+if(!['localhost','127.0.0.1','[::1]'].includes(new URL(url).hostname))throw Error('Esta prueba requiere el inspector de desarrollo local');
+if(out)await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({
+  executablePath:process.env.CHROMIUM_PATH||undefined,
+  args:['--disable-dev-shm-usage','--disable-accelerated-2d-canvas','--disable-gpu-rasterization',
+    ...engine==='cpu'?['--disable-webgl','--disable-gpu']:['--enable-unsafe-swiftshader','--use-angle=swiftshader'],
+    ...engine==='webgpu'?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface']:[]]
+});
+const errors=[];
+async function run(mobile){
+  const viewport=mobile?{width:412,height:850}:{width:980,height:665};
+  const page=await browser.newPage({viewport,hasTouch:mobile,reducedMotion:mobile?'reduce':'no-preference'});
+  page.setDefaultTimeout(360000);
+  const mark=async name=>{
+    console.log(engine,mobile?'móvil':'ratón',name);
+    if(out)await page.screenshot({path:`${out}/${engine}-${mobile?'movil':'pc'}-${name}.jpg`,quality:93});
+  };
+  page.on('pageerror',e=>errors.push(String(e.stack||e)));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,250))});
+  const click=(key,id)=>page.locator(`[data-do="${key}"]${id?'[data-id="'+id+'"]':''}`).filter({visible:true}).first().click();
+  const fly=async(id,pitch=.59)=>{
+    const at=await page.evaluate(([id,pitch])=>{
+      const a=window.iberia.atlas,c=a.cam,plan=a.cat.byPlan[id];
+      a.interrupt();a.approach.cursor=null;a.approach.skip=null;
+      c.assign(c.target([[plan.lon,plan.lat]],{pitch,bearing:.24,scale:Math.min(c.w,c.h)*.32}));
+      a.settle();return c.screen([plan.lon,plan.lat]);
+    },[id,pitch]);
+    if(!mobile)await page.mouse.move(...at);
+    return at;
+  };
+  const cancel=async()=>{
+    await page.waitForFunction(()=>!iberia.viewer&&!iberia.atlas.approach.returning);
+    assert.deepEqual(await page.evaluate(()=>[window.requestCancelled,iberia.atlas.hidden,iberia.root.inert,
+      document.querySelectorAll('.visitor,.atlas-return,.rise,.blending').length,iberia.atlas.pointer.size]),[true,false,false,0,0]);
+  };
+  const cdp=mobile&&await page.context().newCDPSession(page);
+  const marker=(code,point)=>page.evaluate(([code,at])=>{
+    const a=iberia.atlas,target=a.targets.find(t=>t.node?.plan?.id===code);
+    if(!target)return at;
+    if(a.find(target.x,target.y,true)?.node.plan.id!==code)throw Error('Rótulo de la otra estación sobre '+code);
+    return [target.x,target.y];
+  },[code,point]);
+  try{
+    await page.goto(url);
+    await page.waitForFunction(()=>window.iberia?.pref);
+    await page.evaluate(()=>{
+      Object.assign(iberia.pref,{sound:false,online:false,graphics:'flat'});
+      // Un único plano deliberadamente retenido comprueba que la propia
+      // solicitud queda cancelada antes de recibir siquiera el edificio.
+      const real=window.fetch;
+      window.fetch=function(resource,opts){
+        if(window.hold&&String(resource).includes('/planos/'+window.hold+'.json')){
+          window.started=true;
+          return new Promise((resolve,reject)=>{
+            const stop=()=>{window.requestCancelled=true;reject(opts.signal.reason)};
+            if(opts.signal.aborted)stop();else opts.signal.addEventListener('abort',stop,{once:true});
+          });
+        }
+        return real.call(this,resource,opts);
+      };
+    });
+    await click('scenarios');await click('scenario','free');await click('launch');
+    await page.waitForFunction(()=>window.iberia.ready);
+    await page.evaluate(engine=>{
+      iberia.closePage();iberia.speed=0;iberia.s.minute=690;iberia.time=690;iberia.pref.graphics=engine==='cpu'?'auto':engine;
+      iberia.atlas.setStyle({light:'day',auto3d:true});window.hold='04040';
+    },engine);
+    const [x,y]=await fly('04040');
+    await page.waitForFunction(()=>window.started);
+    const touch=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:d?[{id:1,x:x-d,y},{id:2,x:x+d,y}]:[]});
+    if(mobile){
+      await touch('touchStart',40);await touch('touchMove',69);
+    }else await page.mouse.wheel(0,-172);
+    await page.waitForFunction(()=>iberia.viewer?.plan?.id==='04040');
+    assert.equal(await page.locator('.rise').count(),0);
+    assert.equal(await page.evaluate(()=>iberia.atlas.hidden||iberia.root.inert),false);
+    assert.equal(await page.locator('.visitor').evaluate(el=>getComputedStyle(el).opacity),'0');
+    if(mobile){
+      await touch('touchMove',44);await touch('touchEnd',0);
+    }else await page.mouse.wheel(0,95);
+    await cancel();await mark('cancelado');
+    assert.equal(await page.evaluate(()=>iberia.atlas.approach.tile?.ctrl.signal.aborted),true);
+    await page.evaluate(()=>{window.hold=null;iberia.atlas.setStyle({auto3d:false})});
+    await fly('60000');
+    await page.evaluate(()=>iberia.atlas.zoom(1.9));
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(()=>!!iberia.viewer),false);
+    await page.evaluate(()=>{
+      const a=iberia.atlas;a.setStyle({auto3d:true});a.data.focus={...a.data.focus,planning:true};a.zoom(1.16);
+    });
+    assert.equal(await page.evaluate(()=>!!iberia.viewer),false);
+    await page.evaluate(()=>{iberia.atlas.data.focus.planning=false});
+    const code=process.env.ESTACION||(engine==='cpu'?'60000':'17000');
+    const point=await fly(code);
+    await page.waitForFunction(id=>{
+      const t=iberia.atlas.approach.tile;
+      return t?.id===id&&t.start&&t.station&&t.blocks&&(id!=='60000'||t.pair==='18000');
+    },code);
+    await page.waitForTimeout(950);
+    // Los rótulos del mapa se desplazan para no solaparse, sobre todo
+    // los de las dos estaciones de Atocha. El usuario ve el icono.
+    const [u,v]=await marker(code,point);
+    await mark('barrio');
+    if(mobile){
+      const xy=d=>[{id:1,x:u-d,y:v},{id:2,x:u+d,y:v}];
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:xy(42)});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:xy(78)});
+      await touch('touchEnd',0);
+    }else{await page.mouse.move(u,v);await page.mouse.wheel(0,-175)}
+    await page.waitForFunction(()=>iberia.viewer?.plan?.id,null,{timeout:15000});
+    assert.equal(await page.evaluate(()=>iberia.viewer.plan.id),code);
+    await page.waitForFunction(id=>{
+      const e=iberia.atlas.approach.entry;
+      return iberia.viewer?.plan?.id===id&&e?.done&&e.tile.drawnPhase===1;
+    },code,{timeout:30000});
+    await mark('entrada');
+    if(engine==='cpu'){
+      await page.waitForSelector('.atlas-return .btn');
+      assert.equal(await page.locator('.rise').count(),0);
+      assert.equal(await page.evaluate(()=>iberia.atlas.hidden||iberia.root.inert),false);
+      await page.mouse.move(viewport.width*.5,viewport.height*.5);
+      await page.mouse.wheel(0,-120);
+      await page.waitForFunction(()=>iberia.atlas.approach.entry.done);
+      await page.mouse.wheel(0,90);await cancel();
+      await page.waitForTimeout(450);
+      assert.equal(await page.evaluate(()=>iberia.atlas.approach.tile?.id),code);
+      await mark('vuelta');
+      if(mobile&&code==='60000'){
+        await fly(code);
+        await page.waitForFunction(()=>iberia.atlas.targets.some(t=>t.node?.plan?.id==='18000'));
+        const [px,py]=await marker('18000',null);
+        const fingers=d=>[{id:1,x:px-d,y:py},{id:2,x:px+d,y:py}];
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers(36)});
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers(71)});
+        await touch('touchEnd',0);
+        await page.waitForFunction(()=>!!iberia.viewer,null,{timeout:15000});
+        assert.equal(await page.evaluate(()=>iberia.viewer.plan.id),'18000');
+        await page.keyboard.press('Escape');
+        await cancel();await mark('cercanias');
+      }
+      await fly(code);await page.keyboard.press('+');
+      await page.waitForSelector('.atlas-return .btn');
+      await page.locator('.atlas-return .btn').click();
+    }
+    await page.waitForFunction(()=>iberia.atlas.approach.entry?.live);
+    await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(()=>iberia.viewer.api.engine),({webgl:'webgl2',webgpu:'webgpu',cpu:'canvas2d'})[engine]);
+    assert.deepEqual(await page.evaluate(()=>[iberia.atlas.hidden,iberia.root.inert,iberia.viewer.mount.inert,!!document.querySelector('.rise')]),[true,true,false,false]);
+    await mark('visita');
+    await page.mouse.move(viewport.width*.5,viewport.height*.5);
+    for(let i=0;i<8;i++){
+      await page.mouse.wheel(0,162);
+      await page.waitForTimeout(160);
+      if(await page.evaluate(()=>!iberia.viewer))break;
+    }
+    await cancel();await mark('salida');
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(()=>!!iberia.viewer),false);
+  }catch(error){
+    console.error(await page.evaluate(()=>{
+      const g=window.iberia,a=g?.atlas,e=a?.approach.entry;
+      return {id:g?.viewer?.plan?.id,phase:e?.phase,done:e?.done,drawn:e?.tile.drawnPhase,
+        live:e?.live,cam:a?.cam.state(),pointers:a?.pointer.size,hidden:a?.hidden};
+    }).catch(()=>null),errors);
+    throw error;
+  }finally{await page.close()}
+}
+try{
+  if(process.env.SOLO!=='movil')await run(false);
+  if(process.env.SOLO==='movil'||!process.env.SOLO&&engine==='cpu')await run(true);
+  assert.deepEqual(errors,[]);
+}finally{await browser.close()}

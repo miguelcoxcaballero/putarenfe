@@ -13,7 +13,7 @@ import {selectiveDrawing} from './visibility.js';
 import {Revelado} from './revelado.js';
 import {traerVecina} from './vecina.js';
 import {PAREJAS} from './parejas.js';
-import {atmosphere,precipitation,roofMap} from './weather.js';
+import {solar,atmosphere,precipitation,roofMap} from './weather.js';
 export {studioLayout};
 
 const soft=/swiftshader|llvmpipe|softpipe|software|basic render|microsoft.*warp/i;
@@ -100,36 +100,6 @@ function buildSky(){
   return {sky,paint};
 }
 
-function solar(layout,minute,date,preset){
-  // Solar position on the Iberian peninsula. The simulation uses civil
-  // minutes, including the last-Sunday changes of time in Spain. Seasonal
-  // declination and equation of time use NOAA's fractional-year series.
-  const [year,month,day]=String(date||'2026-06-21').slice(0,10).split('-').map(Number);
-  const midnight=Date.UTC(year,month-1,day),start=Date.UTC(year,0,1);
-  const now=midnight+(minute||0)*60000;
-  const lastSunday=(month,h)=>{
-    const last=Date.UTC(year,month,0,h);
-    return last-new Date(last).getUTCDay()*86400000;
-  };
-  const summer=now>=lastSunday(3,2)&&now<lastSunday(10,3);
-  const gamma=2*pi*(now-start-43200000)/(Date.UTC(year+1,0,1)-start);
-  const c=Math.cos(gamma),s=Math.sin(gamma),c2=Math.cos(gamma*2),s2=Math.sin(gamma*2);
-  const eq=229.18*(.000075+.001868*c-.032077*s-.014615*c2-.040849*s2);
-  const lon=Number.isFinite(layout.lon)?layout.lon:-3.68;
-  const hour=preset==='day'?13:preset==='night'?23:(minute+4*lon+eq)/60-(summer?2:1);
-  const declination=.006918-.399912*c+.070257*s-.006758*c2+.000907*s2
-    -.002697*Math.cos(3*gamma)+.00148*Math.sin(3*gamma);
-  const latitude=rad(layout.lat||40);
-  const base=Math.sin(latitude)*Math.sin(declination),scale=Math.cos(latitude)*Math.cos(declination);
-  const angle=preset==='sunset'?Math.acos(clamp((Math.sin(.171)-base)/scale,-1,1)):rad(15*(hour-12));
-  const elevation=preset==='day'?.847:Math.asin(clamp(base+scale*Math.cos(angle),-1,1));
-  const daylight=clamp((elevation+.22)/.309,0,1);
-  const gold=clamp(1-Math.abs(elevation-.08)/.37,0,1);
-  const azimuth=pi+Math.atan2(Math.sin(angle),
-    Math.cos(angle)*Math.sin(latitude)-Math.tan(declination)*Math.cos(latitude));
-  const yaw=rad(layout.bearing||0)-azimuth;
-  return {daylight,gold,elevation,yaw};
-}
 const pi=Math.PI;
 function lighting(scene,layout,look,device,studio){
   const {sky,paint}=buildSky();
@@ -364,8 +334,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(studio){
       if(!pipeline)light.sky.visible=!model.journey?.active;
       model.journey?.sky(model.journey.active&&!pipeline,camera,light.data);
-      model.shed.visible=!model.journey?.active&&nav.roof&&Math.abs(camera.position.x)<15.59&&camera.position.y<10.72&&
-        camera.position.z>-21&&camera.position.z<model.stock.length+21;
+      // El taller retira sólo los paños y pórticos que ocultan la composición.
+      model.shed.visible=!model.journey?.active&&nav.roof;
       return;
     }
     if(nav.roof&&['hall','train','security','feature'].includes(nav.mode)&&!rig.walk){
@@ -393,10 +363,13 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       }else row.rails.visible=row.services.visible=true;
     }
   }
-  let pace=1,pulse=16,tuned=0,litAt=NaN;
+  let pace=1,pulse=16,tuned=0,litAt=NaN,presented=false;
   function draw(now){
     raf=0;
     if(disposed||!active||!loaded||document.hidden||busy)return;
+    // La maqueta del atlas ya es interactiva. Evita gastar cuadros en el
+    // visor oculto hasta tener las superficies que dominan el encuadre.
+    if(options.entrada&&!presented&&frameNumber&&revelado?.trabajando&&!revelado.estructura)return;
     const dt=clamp((now-(lastTime||now-16))*.001,.001,model.journey?.playing?.25:software?.184:.066);
     lastTime=now;
     let again=false;
@@ -467,6 +440,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
           select?.();renderer.render(scene,camera);
         }
       }else{select?.();renderer.render(scene,camera)}
+      const present=!presented&&(!options.entrada||!revelado||revelado.estructura);
+      if(present)presented=true;
       revelado?.avanza();
       ({drawCalls,triangles}=renderer.info.render);
       lastCost=performance.now()-before;
@@ -480,13 +455,13 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         waitForDrawing(gpu,aborter.signal).then(()=>{
           if(disposed)return;
           busy=false;lastCost=performance.now()-before;
-          if(frameNumber===1)handlers.ready?.(info());
+          if(present)handlers.ready?.(info());
           if(dirty||again)schedule();else settleFrame();
         });
       }else{
         // El primer cuadro no está en pantalla hasta que la gráfica compila sus
         // materiales: hasta entonces quien llama debe dejar puesto lo que había.
-        if(frameNumber===1)waitForDrawing(gpu,aborter.signal).then(()=>{if(!disposed)handlers.ready?.(info())});
+        if(present)waitForDrawing(gpu,aborter.signal).then(()=>{if(!disposed)handlers.ready?.(info())});
         // Sin postproceso la nitidez cede un poco antes que la fluidez.
         if(frameNumber>15&&!pipeline){
           pulse+=(dt*1000-pulse)*.06;

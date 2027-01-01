@@ -12,23 +12,13 @@ import {Fleet} from './fleet.js';
 import {destroyTree} from './geometry.js';
 import {PAREJAS} from './parejas.js';
 
-const rad=Math.PI/180;
-// Del plano de b al plano de a. Los dos están en metros y orientados con su propio rumbo.
-export function encaje(a,b){
-  const o=a.origin,q=b.origin,A=a.bearing*rad,B=b.bearing*rad;
-  const e=(q.lon-o.lon)*111320*Math.cos(o.lat*rad),n=(q.lat-o.lat)*111050;
-  const pasa=(x,z)=>{
-    const E=e-x*Math.cos(B)+z*Math.sin(B),N=n+x*Math.sin(B)+z*Math.cos(B);
-    return [-E*Math.cos(A)+N*Math.sin(A),E*Math.sin(A)+N*Math.cos(A)];
-  };
-  const [x,z]=pasa(0,0),[ux,uz]=pasa(1,0);
-  return {x,z,giro:Math.atan2(-(uz-z),ux-x),y:streetLevel(a)-streetLevel(b),pasa};
-}
+import {encaje} from './parejas.js';
+export {encaje};
 
 export async function traerVecina({layout,model,settings,extra,rig,signal,invalidate,noche}){
   const id=PAREJAS[layout.id];
   if(!id||!layout.origin||signal?.aborted)return null;
-  const {layout:otra}=await resolveStation({station:id},signal);
+  const {layout:otra}=await settings.entrada?.vecina||await resolveStation({station:id},signal);
   if(signal?.aborted||!otra.origin)return null;
   const q=encaje(layout,otra),look=new Look({software:true,detailed:false,textures:false,night:noche,invalidate});
   const opciones={date:settings.date,minute:settings.minute};

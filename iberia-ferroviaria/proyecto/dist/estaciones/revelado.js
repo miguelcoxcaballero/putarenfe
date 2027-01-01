@@ -35,6 +35,14 @@ export class Revelado{
     this.fn=(...a)=>this.dibuja(...a);
     renderer.setRenderObjectFunction(this.fn);
   }
+  // En la aproximación ya se ven el pavimento, la playa y los volúmenes del
+  // barrio. No los sustituyas por arcilla mientras se compilan los materiales
+  // de las superficies grandes. Los objetos pequeños sí pueden entrar después.
+  get estructura(){
+    for(const {o,t} of this.cola.values())
+      if(t>.06||o.name==='Volúmenes urbanos'||o.name==='Entorno cartográfico · OpenStreetMap')return false;
+    return true;
+  }
   get pendiente(){return !this.muerto&&(this.cola.size>0||this.trabajando)}
   sol(dir,brillo){if(dir)this.boceto.sol.value.copy(dir);if(brillo)this.boceto.brillo.value=brillo}
   tiene(o,m){const h=this.hechos.get(o);return h===m||h instanceof Set&&h.has(m)}
@@ -81,6 +89,7 @@ export class Revelado{
     this.trabaja().catch(()=>{}).finally(()=>{this.trabajando=false;if(!this.muerto)this.pide()});
   }
   async trabaja(){
+    let turno=performance.now();
     const lista=[...this.cola.values()].sort((a,b)=>b.t-a.t);
     for(let i=0;i<lista.length&&!this.muerto;i+=LOTE){
       const lote=lista.slice(i,i+LOTE).filter(({o,m})=>{
@@ -103,6 +112,11 @@ export class Revelado{
         this.cola.delete(o);
       }
       if(!this.muerto)this.pide();
+      // Un adaptador sin compilación paralela puede resolver muchos lotes
+      // en microtareas seguidas. Da paso a rueda y tacto entre esos lotes.
+      if(!this.muerto&&performance.now()-turno>14){
+        await new Promise(r=>setTimeout(r,0));turno=performance.now();
+      }
     }
   }
   dispose(){

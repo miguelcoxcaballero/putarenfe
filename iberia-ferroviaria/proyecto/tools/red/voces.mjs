@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 const root=new URL('../../../',import.meta.url);
 const dist=new URL('proyecto/dist/',root);
 // El auditorio conserva el guion original. En la partida la marca se escribe siempre «ten fe».
-const marca=t=>t.replace(/(^|[.!?]\s+)Tenfe\b/g,'$1Ten fe').replace(/\bTenfe\b/g,'ten fe');
+const marca=t=>t.replace(/(^|[.!?]\s+)Tenfe\b/g,'$1Ten fe').replace(/\bTenfe\b/g,'ten fe')
+  .replace('Benito Balasto, Adif:', 'Benito Balasto, de Admin:');
 const read=async p=>JSON.parse(await readFile(new URL(p,root),'utf8'));
 export async function roster({verify=true,write=true,edition}={}){
   const [dialogues,release]=await Promise.all([read('web-source/dialogue-catalogue.json'),edition||read('release.json')]);

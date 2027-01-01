@@ -25,12 +25,19 @@ async function open(mount,input,studio){
   const previous=document.activeElement;
   let view=null,plan=null,layout,siblings=[],rows=[],shell;
   let options={date:'2025-01-01',source:'simulated',...input,minute:normalTime(input.minute)};
-  let closed=false,inPlan=false,latest=null,replacing=false,busy=null;
+  let closed=false,inPlan=false,latest=null,replacing=false,busy=null,parked=false;
   let playback=null,beforeReplay=null,visit=null,seekTimer=0;
   const activeRows=()=>visit?.rows||rows;
   const activeOptions=()=>visit?.settings||options;
   const api={
     dispose,focus,update,close,activity,
+    // Deja el último fotograma en el compositor durante la salida al mapa.
+    // No se lee el framebuffer ni se mantiene un segundo bucle de dibujado.
+    park(){
+      if(closed||!input.entrada)return false;
+      parked=true;view?.visibility(false);plan?.visibility(false);
+      return true;
+    },
     get engine(){return view?.engine||'canvas2d'},
     // Alineación entre el primer fotograma y el último gesto sobre el atlas.
     align(pose){
@@ -93,11 +100,14 @@ async function open(mount,input,studio){
     visit?.clock.dispose();playback?.dispose();view?.dispose();plan?.dispose();shell?.dispose();
     if(mounts.get(mount)===api)mounts.delete(mount);
     host.remove();
-    if(previous?.isConnected)previous.focus?.({preventScroll:true});
+    if(!parked&&previous?.isConnected)previous.focus?.({preventScroll:true});
   }
   function close(){
     if(closed)return;
-    dispose();input.onClose?.();
+    if(input.entrada&&input.onClose){
+      input.onClose();
+      if(!parked)dispose();
+    }else{dispose();input.onClose?.()}
   }
   function update(patch={}){
     if(closed||!layout)return;

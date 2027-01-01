@@ -1,11 +1,25 @@
 // Geometría intermedia entre el mapa nacional y los detalles de la estación.
 // Un vértice son x, y, z en metros del plano, un color sRGB y el orden de
 // aparición. No se monta un motor de escenas o un material por edificio.
+import {situarEnVia} from '../estaciones/playa.js';
+import {stageTrains} from '../estaciones/fleet.js';
+import {encaje} from '../estaciones/parejas.js';
 import {railOffsets,rad,clamp} from '../estaciones/layout.js';
 import {surfacePlan,streetLevel,portalClearance} from '../estaciones/subsuelo.js';
 import {crearCiudad} from '../complementos/ciudad/index.js';
 import {descomprime} from '../complementos/estaciones3d/lector.js';
 import {file} from './geo.js';
+import {atmosphere,solar} from '../estaciones/weather.js';
+
+// Durante el vuelo el mapa adquiere la hora y la luz de la visita, incluso
+// si la capa cartográfica del jugador está fijada en modo claro u oscuro.
+export function sky(layout,board){
+  const {daylight,gold,elevation,yaw}=solar(layout,board.minute,board.date,board.lighting);
+  const {cloud,fog}=atmosphere(board),cover=clamp((cloud-.19)*1.13+fog*.32,0,1);
+  const length=clamp(1/Math.tan(Math.max(elevation,.15)),.32,1.63)*daylight;
+  return {night:1-daylight,warm:gold*(1-.76*cover),exposure:.803+.115*Math.sin(Math.max(0,elevation))-.034*cover,
+    dx:-Math.sin(yaw)*length,dz:-Math.cos(yaw)*length};
+}
 
 let index;
 export async function hull(id,signal){
@@ -102,7 +116,7 @@ export async function blocks(layout,relieve,compact,signal){
 
 // Los polígonos están en decímetros en playa.v y las vías del plano en
 // metros. El ancho mixto conserva su tercer carril. Ningún túnel se extruye.
-export function yard(layout){
+export function yard(layout,lines=layout.playa){
   const g=new Mesh(8500),floor=streetLevel(layout);
   const path=(p,track,y,old)=>{
     let a,b;
@@ -124,19 +138,24 @@ export function yard(layout){
     }
   };
   const above=layout.tracks.filter(t=>t.y>=floor-.3);
-  for(const v of layout.playa?.v||[]){
+  for(const v of lines?.v||[]){
     const y=layout.byId.get(v.l)?.y??floor+1.025;
     if(v.b||y<floor-.3)continue;
     path(v.p.map(n=>n*.1),{gauges:v.g},y,v.o);
   }
   for(const t of above)path([t.x,t.z0,t.x,t.z1],t,t.y,t.historical);
-  const sy=above.find(t=>layout.playa?.v?.some(v=>!v.b&&v.l===t.level))?.y??floor+1.025;
-  for(const [x0,x1,z] of layout.playa?.c||[]){
+  const sy=above.find(t=>lines?.v?.some(v=>!v.b&&v.l===t.level))?.y??floor+1.025;
+  for(const [x0,x1,z] of lines?.c||[]){
     for(const x of [x0,x1])g.box(x,sy-.9,z,.38,8,.38,0,0x828580,1);
     g.box((x0+x1)/2,sy+6.84,z,x1-x0,.5,.5,0,0x747873,1);
   }
-  for(const [x,z,r,l] of layout.playa?.t||[])if(!l)g.box(x,sy-.68,z,2.46,1.16,.32,rad(r),0xa54635,1);
-  for(const [x,z,r,l] of layout.playa?.s||[])if(!l)g.box(x+1.95*Math.cos(rad(r)),sy-.68,z-1.95*Math.sin(rad(r)),.53,4.2,.53,0,0x303338,1);
+  for(const [x,z,r,l] of lines?.t||[])if(!l)g.box(x,sy-.68,z,2.46,1.16,.32,rad(r),0xa54635,1);
+  for(const [x,z,r,l] of lines?.s||[])if(!l){
+    const yaw=rad(r),u=x+1.95*Math.cos(yaw),v=z-1.95*Math.sin(yaw);
+    g.box(u,sy-.89,v,.27,3.54,.27,yaw,0x6d747a,1);
+    g.box(u,sy+2.17,v,.48,1.15,.22,yaw,0x17191b,1);
+    g.box(u-.17*Math.sin(yaw),sy+2.98,v-.17*Math.cos(yaw),.34,.34,.19,yaw,0xe0251b,6);
+  }
   for(const a of layout.platforms){
     if(a.y<floor-.3)continue;
     const angle=rad(a.angle),c=Math.cos(angle),s=Math.sin(angle);
@@ -153,7 +172,7 @@ export function yard(layout){
 // del plano. Los accesos de las estaciones subterráneas quedan en la calle.
 export function massing(layout){
   const g=new Mesh(),{street,portals}=surfacePlan(layout);
-  for(const p of portals)g.box(p.x,street,p.z,p.w||5,2.7,p.d||3,0,0x59818c,4);
+  for(const p of portals)g.box(p.x,street,p.z,p.w||5,2.7,p.d||3,rad(p.angle),0x59818c,4);
   for(const r of [...layout.halls,...layout.roofs]){
     if(r.y<street-.3)continue;
     const angle=rad(r.angle),historic=/historic|classic|brick|toledo/.test(r.style);
@@ -180,4 +199,51 @@ export function massing(layout){
     }
   }
   return g.finish();
+}
+
+// Cada extremo de un coche se proyecta sobre su ruta, también en las agujas.
+// El material, longitud, vía y sentido salen de la misma escena que la visita.
+export function stock(layout,rows,minute,date,limit){
+  const g=new Mesh(),street=streetLevel(layout);
+  for(const item of stageTrains(layout,rows,minute,date,limit)){
+    if(item.track.y<street-.3)continue;
+    const {v,count}=item.stock,{track,y}=item;
+    let at=item.z;
+    const body=parseInt(v.enamel.slice(1),16),band=parseInt(v.band.slice(1),16);
+    for(let i=0;i<count;i++){
+      const cab=i===0||i===count-1&&!v.single,d=cab?v.head:v.car;
+      const a=situarEnVia(track,at,{}),b=situarEnVia(track,at+d,{});
+      const angle=Math.atan2(b.x-a.x,b.z-a.z);
+      const x=(a.x+b.x)*.5+(item.x-track.x),z=(a.z+b.z)*.5;
+      const l=Math.max(2,Math.hypot(b.x-a.x,b.z-a.z)-.23);
+      const h=v.height,w=v.width;
+      const box=(dy,width,H,length,tint,shift=0)=>g.box(x+shift*Math.sin(angle),y+dy,z+shift*Math.cos(angle),width,H,length,angle,tint,tint===0x31434b?5.5:5);
+      box(.02,w-.27,.59,l-.6,0x343437);
+      box(.55,w,h-.95,l,body);
+      box(.97,w+.06,.47,l,band);
+      box(h*.5,w+.08,.82,l-.6,0x31434b);
+      box(h-.42,w-.39,.4,l-.55,body);
+      box(h-.02,w*.59,.23,l*.45,0x7d8489);
+      if(cab)box(h-.37,w*.8,.4,1.32,0x2d3e48,(i===0?-1:1)*(l*.5-1.6));
+      at+=d+.32;
+    }
+  }
+  return g.finish();
+}
+
+export function paired(layout,other,model){
+  const q=encaje(layout,other);
+  // El conjunto comparte las vías de escape. De la segunda ficha se
+  // añaden únicamente los ejes interiores, las plataformas y su edificio.
+  const pieces=[model||massing(other),yard(other,null)];
+  const data=new Mesh(pieces.reduce((n,p)=>n+p.vertices.length/5,1));
+  for(const {vertices,indices} of pieces){
+    const base=data.n;
+    for(let i=0;i<vertices.length;i+=5){
+      const [x,z]=q.pasa(vertices[i],vertices[i+2]);
+      data.vertex(x,vertices[i+1]+q.y,z,vertices[i+3],vertices[i+4]);
+    }
+    for(let i=0;i<indices.length;i+=3)data.triangle(base+indices[i],base+indices[i+1],base+indices[i+2]);
+  }
+  return data.finish();
 }

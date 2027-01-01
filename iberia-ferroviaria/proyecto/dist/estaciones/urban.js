@@ -46,7 +46,7 @@ function way(pts,close=false) {
 }
 export function cartography(layout,span,detailed,n=detailed?4096:2048){
   const canvas=canvasOf(n,n);
-  const c=canvas.getContext('2d',{alpha:false});
+  const c=canvas.getContext('2d',{alpha:false,willReadFrequently:n<2048});
   const center=layout.bounds, random=seeded(layout.id+'-cartografía');
   const {roads=[],blocks=[],parks=[],water=[],rails=[]}=layout.urban;
   const p=palette;

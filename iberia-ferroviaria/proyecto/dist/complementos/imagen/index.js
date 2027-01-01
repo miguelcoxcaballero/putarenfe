@@ -312,7 +312,9 @@ class Imagen{
       n.borde.value.set(412,1287);
       return;
     }
-    if(this.studio){n.densidad.value=.0006;n.borde.value.set(70,240);return}
+    // La nave no tiene un borde de mapa. Desde la cabecera de un mercancías,
+    // su centro puede quedar a varios cientos de metros del observador.
+    if(this.studio){n.densidad.value=.0006;n.borde.value.set(1e5,2e5);return}
     const radio=Math.hypot(b?.w||200,b?.d||200)*.5;
     n.borde.value.set(radio*1.15+60,radio*2+480);
     n.densidad.value=.00024+.0002*this.cielo.noche+(this.bruma||0)*limita(100/(alcance||1),.23,1);

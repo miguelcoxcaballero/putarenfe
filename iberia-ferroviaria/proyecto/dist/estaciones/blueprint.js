@@ -217,7 +217,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
   const stop=new AbortController(),signal=stop.signal;
   const studio=layout.tier==='studio';
   let level=layout.byId.get(layout.main.level)||layout.levels[0],active=false;
-  let s=1,cx=0,cz=0,angle=0,width=0,height=0,ratio=1,raf=0,labels=[];
+  let s=1,cx=0,cz=0,angle=0,width=0,height=0,ratio=1,raf=0,labels=[],fitted=0;
   let stock,staged=[],pointer=null,selected=null,shot=studio?'side':'exterior',framed=null;
   const pointers=new Map();
   const status=()=>({level,mode:'plan',shot,room:studio?'Alzado lateral':selected?.name||level.name,roof:false,walk:false});
@@ -329,7 +329,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     angle=sideways?-Math.PI*.5:0;
     const w=sideways?rect.d:rect.w,d=sideways?rect.w:rect.d;
     s=clamp(Math.min((width-90)/Math.max(w,16),(height-174)/Math.max(d,14))*.94,.107,28);
-    cx=rect.x;cz=rect.z;
+    fitted=s;cx=rect.x;cz=rect.z;
   }
   function focus(name,detail={}){
     if(!active)return;
@@ -378,6 +378,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     handlers.change?.(status());invalidate();return true;
   }
   function zoom(ratio,at={x:width*.5,y:height*.5}){
+    if(!studio&&ratio<1&&s*ratio<fitted*.94&&settings.entrada?.leavePlan?.(pointers))return;
     framed=null;
     const before=world(at.x,at.y);s=clamp(s*ratio,.071,studio?280:85.7);
     const after=world(at.x,at.y);
