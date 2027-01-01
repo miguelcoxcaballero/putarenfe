@@ -102,6 +102,7 @@ def ciudad(p, codigo, radio=1500):
 def monta(clip, luz=True):
     import bpy, taller_est as t, ver_est as ve
     c = clip.c; E = t.cargar(os.path.join(EST, 'estaciones', 'e' + c['est'] + '.py'))
+    import leer_est; leer_est.HORA = c['hora'] + .4 / 60
     if not c.get('sin_objetos'): t.montar_objetos()
     import vida; bpy.context.view_layer.update()
     if luz: print('materiales gastados', vida.desgasta(bpy.data, c), flush=True)
