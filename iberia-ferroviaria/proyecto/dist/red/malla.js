@@ -70,7 +70,7 @@ function linked(g,m){
   const link=m.line.coordination?.items||[];
   const items=link.filter(r=>r.back===m.back&&r.i===m.i).sort((a,b)=>a.arrival-b.arrival);
   const times=timetableFor(m.line,m.back),t=time(m);
-  const calls=times.map((s,j)=>`<li><b>${esc(nameAt(g,s.id))}</b><span>${j?stamp(s.arrival+t):'—'}</span><span>${j===times.length-1?'—':stamp(s.departure+t)}</span></li>`);
+  const calls=times.map((s,j)=>`<li><b>${esc(nameAt(g,s.id))}</b><span>${j?stamp(s.arrival+t):'-'}</span><span>${j===times.length-1?'-':stamp(s.departure+t)}</span></li>`);
   const table=`<ul class="mesh-list"><li class="mesh-label"><b>Parada</b><span>Llegada</span><span>Salida</span></li>${calls.join('')}</ul>`;
   if(m.line.freight)return table;
   const list=items.map(o=>{

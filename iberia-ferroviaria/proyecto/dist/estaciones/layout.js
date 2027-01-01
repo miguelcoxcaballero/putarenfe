@@ -281,7 +281,7 @@ export function normalise(raw) {
   if(String(raw.id)==='17000')for(const f of features){
     if(f.kind!=='escalator'||f.to!=='P1')continue;
     const p=platforms.find(p=>p.level===f.level&&Math.abs(f.x-p.x)<p.w*.5);
-    if(p&&Number(p.tracks[0])>=14){f.ramp=true;f.name='Rampa mecánica · Vías '+p.tracks.join(' y ')}
+    if(p&&Number(p.tracks[0])>=14){f.ramp=true;f.name='Rampa mecánica, vías '+p.tracks.join(' y ')}
   }
   for(const f of features){
     if(f.kind==='escalator'&&/^Rampa\b/i.test(f.name))f.ramp=true;

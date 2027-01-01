@@ -42,7 +42,7 @@ function model(g,p){
     ${g.photos.image('train-photos/'+m.photo,s.date,m.name,'',true)}<i>${icon('box',16)} 3D</i>
     <span><b>${esc(productName(m,s.date))}</b><small>${num(m.speed)} km/h, ${m.freight?m.teu+' TEU':num(m.capacity)+' plazas'}</small></span></button>
     <p>${esc(m.description)}</p>`];
-  content.push(`<div class="metrics three">${metric('En parque',num(f.qty))}${metric('Libres',num(free))}${metric('Estado',f.qty?num(f.condition,1)+' %':'—')}</div>
+  content.push(`<div class="metrics three">${metric('En parque',num(f.qty))}${metric('Libres',num(free))}${metric('Estado',f.qty?num(f.condition,1)+' %':'-')}</div>
     <div>${pair('Ancho',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('Longitud',num(m.length,1)+' m')}
       ${m.freight?pair('Capacidad de carga',m.teu+' TEU, 12 Sgnss'):pair('Plazas sentadas',num(m.seats))}${m.standing?pair('De pie',num(m.standing)):''}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
     ${btn('compare-fleet','Comparar libreas de 2026 y 2027','palette',id,'wide')}`);
@@ -119,7 +119,7 @@ function finances(g,p){
       const index=clamp(p.index||0,0,s.reports.length-1),report=s.reports[index];
       blocks.push(graph(s.reports),`<select aria-label="Balance del mes" data-report>${options(s.reports.map((r,i)=>[i,initial(date(period(r.month),'month'))]),index)}</select>
         ${statement(report)}
-        <div>${pair('Viajeros',num(report.riders))}${report.teu?pair('Carga neta',num(report.tonnes)+' t, '+num(report.teu)+' TEU')+pair('Trabajo de transporte',num(report.tonneKm)+' t-km'):''}${pair('Trenes',num(report.trips))}${pair('Puntualidad',num(report.punctuality,1)+' %')}\n${pair('Línea más utilizada',report.top?.name||'—')}</div>
+        <div>${pair('Viajeros',num(report.riders))}${report.teu?pair('Carga neta',num(report.tonnes)+' t, '+num(report.teu)+' TEU')+pair('Trabajo de transporte',num(report.tonneKm)+' t-km'):''}${pair('Trenes',num(report.trips))}${pair('Puntualidad',num(report.punctuality,1)+' %')}\n${pair('Línea más utilizada',report.top?.name||'-')}</div>
         ${btn('money-csv','Exportar balances','download','','wide')}`);
     }else blocks.push(empty('Falta el primer cierre','Cada mes se guarda el balance de la empresa y un informe de circulación.','chart-line',btn('calendar','Avanzar el calendario','calendar-clock','','primary')));
   }else if(tab==='loans'){

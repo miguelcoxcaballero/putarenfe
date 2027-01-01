@@ -145,7 +145,7 @@ function platformFittings(b,layout,site,objects){
     }else if(id==='papelera')bin(b,x,y,z);
     else if(id==='monitor-colgado'){
       const via=q.datos?.via;
-      const label=via?'Vía '+via+'    ·    '+name:name;
+      const label=via?'Vía '+via+'        '+name:name;
       signBox(b,x,y-.424,z,2.214,.53,label,giro,{bg:'#173952',fg:'#ffffff',band:'#71cba9',weight:700},true);
     }else if(id==='topera'){
       b.at(x,y,z,giro,()=>{

@@ -125,7 +125,7 @@ function mansard(b,w,d,h,length){
         for(const k of [-1,1])b.box(x+k*.123,y+1.205,z,.056,.321,.091,iron,'steel',0,0,-.669*k);
       }
     });
-    if(s<0)signBox(b,0,y+.726,z-.063,w-4.409,.61,'MADRID · ZARAGOZA · ALICANTE',pi,
+    if(s<0)signBox(b,0,y+.726,z-.063,w-4.409,.61,'MADRID   ZARAGOZA   ALICANTE',pi,
       {bg:'#243939',fg:'#b8b39f',fontSize:.76,weight:570},false);
     b.box(s*(w*.5-2.06),y+.118,0,.163,.269,d-4.28,iron,'metal');
   }

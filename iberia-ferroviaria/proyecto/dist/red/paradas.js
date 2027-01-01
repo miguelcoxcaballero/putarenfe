@@ -23,7 +23,7 @@ const planLabel=(cat,plan)=>{
   const stat=cat.stats[plan.id];
   return stat?stat[0]+(stat[0]===1?' vía, ':' vías, ')+stat[1]+(stat[1]===1?' andén, ':' andenes, ')+stat[2]+(stat[2]===1?' nivel':' niveles'):'Visita 3D';
 };
-const shortLabel=n=>shortName(n.name).replaceAll('-',' · ');
+const shortLabel=n=>shortName(n.name);
 export function finder(action,{filter='all',placeholder='Buscar ciudad o estación',id='',value='',inline=false,limit=9,label=''}={}){
   return `<div class="finder ${inline?'inline':''}">
     ${label?'<label for="'+esc(id||'find-'+action)+'">'+esc(label)+'</label>':''}

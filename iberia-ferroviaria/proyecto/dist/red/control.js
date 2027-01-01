@@ -24,7 +24,7 @@ function dispatch(g,p){
   const risk=affected.reduce((n,t)=>n+t.passengers,0);
   const total=completed.length;
   const content=[`<div class="metrics">
-    ${metric('Puntualidad de hoy',total?pct(1-delayed.length/total,1):'—',num(total)+(total===1?' salida contabilizada':' salidas contabilizadas'))}
+    ${metric('Puntualidad de hoy',total?pct(1-delayed.length/total,1):'-',num(total)+(total===1?' salida contabilizada':' salidas contabilizadas'))}
     ${metric('Pendientes',num(affected.length),num(risk)+' viajeros previstos')}
     ${metric('Intervenciones',num(s.month.managed),'Este mes, '+money(s.month.incidents,0))}
     ${metric('Minutos recuperados',num(s.month.minutesSaved),'Este mes, en origen')}</div>`];

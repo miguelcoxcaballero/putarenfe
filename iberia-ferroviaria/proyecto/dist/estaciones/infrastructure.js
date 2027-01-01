@@ -7,10 +7,9 @@ import {deSerie,guardados} from '../complementos/objetos/epoca.js';
 const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5,steel=0x596573;
 const signBlue='#112844',signTeal='#10807b';
 export function shortName(name){
-  return String(name||'Estación').replace(/Madrid[-\s]+Puerta de Atocha.*$/i,'Madrid · Puerta de Atocha')
-    .replace(/Madrid[-\s]+Chamartín.*$/i,'Madrid · Chamartín')
-    .replace(/(?:[\s-]+)(Clara Campoamor|Almudena Grandes|María Zambrano|Fernando Zóbel)$/i,'')
-    .replace(/-/g,' · ');
+  return String(name||'Estación').replace(/Madrid[-\s]+Puerta de Atocha.*$/i,'Madrid-Puerta de Atocha')
+    .replace(/Madrid[-\s]+Chamartín.*$/i,'Madrid-Chamartín')
+    .replace(/(?:[\s-]+)(Clara Campoamor|Almudena Grandes|María Zambrano|Fernando Zóbel)$/i,'');
 }
 
 function repeatMap(look,key,w,h,draw,stepX,stepZ,alpha=false,rough=.75){
