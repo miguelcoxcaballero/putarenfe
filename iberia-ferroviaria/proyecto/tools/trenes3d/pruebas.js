@@ -352,7 +352,16 @@ async function verificar({T,trenes},modelo){
     const op={fecha:'2027-01-01',calidad:1,ancho:1435};
     const m=await poner(op), md=m.userData;
     exigir(md.trackGauge===1435,'no se adapta a la vía');
-    if(ficha.libreas.some(l=>l.endsWith('-nueva'))){
+    const rival={iryo:'etr1000',ouigo:'euroduplex'}[modelo];
+    if(rival){
+      // El mismo tren corre con los colores del competidor, que no cambian en
+      // 2027, y con los de ten fe cuando lo compra el jugador.
+      exigir(d.livery===modelo+'-antigua'&&md.livery===d.livery,'librea del competidor incorrecta');
+      for(const [fecha,epoca] of [['2026-12-31','antigua'],['2027-01-01','nueva']]){
+        const q=await poner({modelo:rival,fecha,calidad:1,nivel:'medio'});
+        exigir(q.userData.livery==='ave-'+epoca,'librea de ten fe incorrecta en '+rival);
+      }
+    }else if(ficha.libreas.some(l=>l.endsWith('-nueva'))){
       exigir(d.livery.endsWith('antigua'),'librea de 2026 incorrecta');
       exigir(md.livery.endsWith('nueva'),'librea de 2027 incorrecta');
     }else exigir(d.livery===md.livery,'cambio inesperado de pintura');

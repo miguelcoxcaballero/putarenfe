@@ -8,16 +8,17 @@ from series.partes import *
 
 def pendolino(nuevo):
     if nuevo:
+        # Cotas tomadas de vistas laterales reales: pendiente única desde la
+        # compuerta hasta la cornisa y un labio inferior que casi roza la vía.
         return Morro(7.21,
-            techo=[(0,1.128),(.031,1.268),(.176,1.477),(.598,1.711),(1.485,2.053),
-                   (2.141,2.302),(2.692,2.603),(3.523,3.257),(3.941,3.627),
-                   (4.356,3.888),(4.829,3.957),(5.958,4.016)],
-            bajo=[(0,1.128),(.039,.961),(.163,.782),(.522,.627),(1.571,.526),(4.788,.429)],
-            planta=[(0,0),(.026,.371),(.18,.751),(.514,.984),(1.273,1.137),
-                    (2.565,1.267),(3.713,1.342),(5.607,1.415)],
-            cintura=[(0,1.128),(.982,1.219),(3.174,1.525),(5.831,1.905)],
-            formas=[(0,2.21,2.677),(.598,2.414,2.965),(2.336,2.523,3.155),
-                    (3.694,2.398,3.524),(5.596,2.572,4.168)],tol=.003)
+            techo=[(0,1.02),(.03,1.205),(.1,1.375),(.25,1.525),(.5,1.655),(.82,1.825),(1.2,2.075),
+                   (1.87,2.56),(2.5,2.985),(3.05,3.305),(3.5,3.515),(4.0,3.695),(4.75,3.875),(6.1,4.016)],
+            bajo=[(0,1.02),(.04,.80),(.15,.60),(.42,.435),(1.2,.345),(3.2,.33),(4.8,.40)],
+            planta=[(0,0),(.03,.41),(.12,.73),(.35,.975),(.8,1.13),(1.6,1.255),
+                    (2.8,1.352),(4.2,1.415),(5.7,1.43)],
+            cintura=[(0,1.02),(1.,1.14),(3.2,1.45),(5.8,1.85)],
+            formas=[(0,2.3,2.7),(.6,2.45,3.),(1.8,2.3,3.1),(3.1,2.3,3.3),
+                    (4.5,2.45,3.7),(5.8,2.65,4.2)],tol=.003)
     return Morro(6.552,
         techo=[(0,1.139),(.029,1.308),(.193,1.539),(.492,1.749),(1.038,2.071),
                (1.66,2.337),(2.116,2.531),(3.165,3.605),(3.454,3.791),
@@ -52,26 +53,42 @@ def cara_104(v):
 
 
 def cara_114(v):
+    """Frente del Pendolino de segunda generación, según fotografías de la 114."""
     c=v.piel
-    luna=radios([(-.77,2.566,.081),(.77,2.566,.081),(.694,3.298,.07),
-                 (.486,3.469,.155),(-.486,3.469,.155),(-.694,3.298,.07)],5)
-    marco_frontal(v,luna,junta=.043,limpia=((.047,2.628),(-.233,3.011),((-.605,3.251),(.141,2.747)),82))
-    banda_lateral(v,[(3.189,2.354,.059),(4.226,2.228,.134),(5.807,2.458,.098),
-                     (5.996,3.227,.067),(5.426,3.114,.057),(4.306,2.823,.094)])
-    c.ventana(radios([(-.313,3.599,.053),(.313,3.599,.053),(.212,3.819,.056),
-                      (-.212,3.819,.056)],4),'frontal',vidrio='vidrio_claro',junta=.024)
-    faro_alto(v,.084,3.685,.065)
-    # La óptica se alarga por el hombro del morro hacia la luneta lateral.
-    v.faro(radios([(.587,1.625,.064),(.907,1.693,.096),(1.044,2.177,.095),
-                   (.936,2.268,.091),(.774,2.107,.046)],5),
-           lamparas=[(.914,2.049,.075),(.786,1.827,.041)],
-           pilotos=[(.736,1.758,.05)],hondo=.132,junta=.014)
-    cierre_morro(v,.659,1.612,.935,True,.146)
+    luna=radios([(-.62,2.43,.10),(.62,2.43,.10),(.735,2.95,.3),(.60,3.43,.09),
+                 (-.60,3.43,.09),(-.735,2.95,.3)],5)
+    marco_frontal(v,luna,junta=.03,limpia=((.06,2.36),(-.20,2.76),((-.42,3.02),(.10,2.50)),80))
+    banda_lateral(v,[(4.00,2.475,.05),(5.76,2.52,.05),(6.06,3.345,.05),(5.86,3.345,.1),(5.0,3.06,.5)])
+    # Foco superior tras su propia ventanilla trapezoidal.
+    c.ventana(radios([(-.20,3.545,.04),(.20,3.545,.04),(.29,3.765,.05),
+                      (-.29,3.765,.05)],4),'frontal',vidrio='vidrio_claro',junta=.02)
+    v.faro(ovalo(.002,3.655,.105,.082,16 if v.cerca else 8),lamparas=[(.002,3.655,.058)],
+           hondo=.07,lados='derecho',fondo='aluminio')
+    # Óptica almendrada, tumbada en el hombro del morro.
+    v.faro(radios([(1.50,1.545,.07),(1.72,1.475,.11),(2.34,1.70,.25),(2.66,1.955,.07),
+                   (2.50,2.035,.09),(1.93,1.865,.25)],6),vista='lateral',
+           lamparas=[(2.24,1.832,.072),(1.84,1.66,.05)],pilotos=[(1.66,1.575,.034)],
+           fondo='aluminio',hondo=.11,junta=.014,vidrio='vidrio_claro')
+    # Compuerta entera del morro, con la boca del enganche a la vista.
     if v.cerca:
-        c.junta([(1.602,1.158),(2.153,1.611),(2.763,2.014),
-                 (3.336,2.228),(4.036,2.29)],ancho=.01)
-        c.junta(rect(3.267,1.238,4.439,1.833,.067,3),cerrada=True,ancho=.009)
-    return 2.816,5.182,1.753,2.377
+        c.junta([(-1.0,1.565),(-.6,1.60),(0,1.612),(.6,1.60),(1.0,1.565)],'frontal',ancho=.013)
+        c.junta([(.52,1.60),(1.28,1.50),(1.66,1.22),(1.72,.86),(1.50,.55),(.95,.43)],ancho=.014)
+        franja_testero(v,[(.001,.84),(.001,1.60)],.009)
+        c.abrir(radios([(-.20,.67,.02),(.06,.67,.02),(.06,.80,.05),(-.20,.80,.02)],3),'frontal',
+                material='negro',hundido=.09,orden=9)
+        # Tapas de la máscara: rejilla bajo la luna y trampilla de la punta.
+        c.junta(rect(-.24,2.225,.24,2.325,.02,3),'frontal',ancho=.008,cerrada=True)
+        for y in (2.25,2.275,2.30):
+            c.junta([(-.20,y),(.20,y)],'frontal',ancho=.006)
+        c.junta(radios([(-.19,1.885,.05),(.19,1.885,.05),(.235,1.985,.05),(-.235,1.985,.05)],4),
+                'frontal',ancho=.008,cerrada=True)
+        # Cortes del carenado en el costado y portezuela inclinada.
+        c.junta([(4.06,2.43),(4.06,1.98),(4.06,.72)],ancho=.010)
+        c.junta([(5.86,2.47),(5.05,1.18),(4.92,.92)],ancho=.012)
+        c.junta([(2.92,.98),(3.94,1.12),(3.94,2.02),(2.98,1.66)],ancho=.010,cerrada=True)
+    else:
+        c.abrir(rect(-.20,.67,.06,.80,.02,2),'frontal',material='negro',hundido=0,orden=9)
+    return 2.50,5.0,1.72,2.33
 
 
 def morro_120():
@@ -89,17 +106,21 @@ def morro_120():
 
 def cara_120(v):
     c=v.piel
-    escudo(v,[(-.917,2.219,.173),(-.686,1.952,.231),(.686,1.952,.231),
-              (.917,2.219,.173),(.811,3.267,.034),(-.811,3.267,.034)])
+    # Panel gris atornillado bajo la luna, con las dos ópticas trapezoidales.
+    escudo(v,[(-.90,2.285,.03),(-.84,1.955,.10),(.84,1.955,.10),(.90,2.285,.03)])
     luna=radios([(-.792,2.342,.021),(.792,2.342,.021),(.732,3.178,.026),(-.732,3.178,.026)],4)
     marco_frontal(v,luna,junta=.041,limpia=((.11,2.271),(-.233,2.722),((-.631,3.044),(.161,2.451)),75))
-    v.faro(ovalo(.554,2.149,.142,.126,22 if v.cerca else 8),
-           lamparas=[(.541,2.156,.084)],pilotos=[(.643,2.126,.034)],hondo=.133,
-           junta=.008,fondo='negro')
-    escudo(v,[(-.791,3.471,.021),(.791,3.471,.021),(.728,3.703,.025),(-.728,3.703,.025)])
+    v.faro(radios([(.485,2.035,.035),(.775,2.035,.05),(.845,2.215,.035),(.455,2.215,.03)],4),
+           lamparas=[(.59,2.125,.07)],pilotos=[(.74,2.13,.036)],hondo=.12,
+           junta=.010,fondo='gris_oscuro',vidrio='vidrio_claro')
+    if v.cerca:
+        for lado in (-1,1):
+            for x,y in ((.05,2.255),(.38,2.255),(.72,2.255),(.07,1.985),(.40,1.985),(.74,1.99)):
+                p,n=c.en(x,y,'frontal',lado,.001)
+                v.malla.tornillos([p],n,.011,.004,'acero',7)
+    escudo(v,[(-.791,3.471,.021),(.791,3.471,.021),(.728,3.703,.025),(-.728,3.703,.025)],'negro')
     faro_alto(v,.094,3.583,.081)
-    banda_lateral(v,[(1.709,2.016,.031),(2.56,2.016,.031),(2.56,2.881,.05),
-                     (2.155,2.913,.033)])
+    banda_lateral(v,[(1.665,1.94,.03),(2.60,1.94,.03),(2.60,2.75,.03),(2.07,2.75,.03)])
     servicio(v,3.059,1.167,3.323,.785,True)
     if v.cerca:
         c.junta(radios([(-.802,.762,.168),(.802,.762,.168),(.748,1.578,.156),
@@ -112,6 +133,88 @@ def cara_120(v):
             v.malla.tubo([p,p+(.02*lado,-.053,-.037),p+(.023*lado,-.117,.009)],.014,'rojo',7)
         c.junta([(.592,.856),(.799,1.916),(1.395,2.502),(2.009,3.105),(2.817,3.775)],ancho=.014)
     return .852,3.383,1.419,2.168
+
+
+def morro_yaire():
+    """Perfil del ETR 1000 medido sobre fotografías laterales en Atocha.
+
+    La línea superior sube casi recta desde el enganche hasta la cornisa: no hay
+    pico de pato. Cotas en metros desde la punta."""
+    return Morro(6.72,
+        techo=[(0,.86),(.1,1.165),(.23,1.30),(.43,1.43),(1.05,1.77),(1.45,2.005),
+               (2.,2.345),(2.8,2.83),(3.26,3.09),(3.93,3.41),(4.63,3.69),(5.47,3.9),(6.2,3.992)],
+        bajo=[(0,.86),(.04,.60),(.15,.43),(.4,.30),(1.,.265),(3.,.275)],
+        planta=[(0,0),(.03,.42),(.12,.73),(.3,.94),(.62,1.075),(1.25,1.205),
+                (2.25,1.335),(3.5,1.42),(5.1,1.455)],
+        cintura=[(0,.86),(.5,.95),(1.5,1.08),(3.3,1.36),(5.3,1.72)],
+        formas=[(0,2.35,2.6),(.5,2.5,2.9),(1.8,2.3,3.1),(3.1,2.3,3.2),
+                (4.3,2.42,3.5),(5.5,2.78,4.1)],tol=.003)
+
+
+def cara_yaire(v):
+    c=v.piel
+    luna=radios([(-.47,2.27,.10),(.47,2.27,.10),(.70,3.08,.10),(.58,3.27,.12),
+                 (-.58,3.27,.12),(-.70,3.08,.10)],5)
+    marco_frontal(v,luna,junta=.03,limpia=((.20,2.18),(.40,2.52),((-.13,2.42),(.52,2.98)),-62))
+    banda_lateral(v,[(4.40,2.39,.05),(5.02,2.45,.05),(5.06,3.07,.06),(4.44,2.99,.06)])
+    # Foco redondo en la lengüeta negra que cuelga de la luna.
+    v.faro(ovalo(.002,2.135,.125,.108,20),lamparas=[(.002,2.135,.074)],hondo=.09,
+           lados='derecho',fondo='negro')
+    # Ópticas rasgadas que suben por el costado, con guías de LED delante.
+    v.faro(radios([(.64,1.385,.02),(.69,1.305,.03),(1.42,1.535,.2),(2.2,1.755,.05),
+                   (2.05,1.925,.06),(1.6,1.80,.3)],6),vista='lateral',
+           lamparas=[(1.965,1.785,.066),(1.62,1.69,.045)],fondo='negro',hondo=.10,junta=.016,vidrio='vidrio_oscuro')
+    cierre_morro(v,.44,1.44,.90,False,.12)
+    # Rejillas grises de la compuerta del acoplador.
+    c.abrir(radios([(.21,.79,.03),(.60,.80,.04),(.69,.98,.03),(.24,.945,.03)],4),'frontal',
+            material='gris_oscuro',hundido=.02,orden=8)
+    if v.cerca:
+        for i in range(4):
+            z=.86+.105*i
+            y=1.405+.033*i
+            c.abrir([(z,y),(z+.035,y-.005),(z+.10,y+.085),(z+.066,y+.088)],
+                    material='piloto',orden=10,hundido=.004)
+        for i in range(5):
+            y=.822+.03*i
+            c.junta([(.25+.01*i,y),(.60+.014*i,y)],'frontal',ancho=.006,orden=9)
+        # Cortes del carenado: capó, diagonal del costado y unión con la caja.
+        c.junta([(2.02,2.27),(2.38,1.62),(2.70,1.0),(2.72,.40)],ancho=.022)
+        c.junta([(2.70,1.0),(3.70,1.43),(4.89,1.97),(5.54,2.30),(6.45,2.69)],ancho=.018)
+        c.junta([(6.50,2.70),(6.52,3.3),(6.56,3.82)],ancho=.016)
+        c.junta([(1.44,1.50),(2.31,1.83),(2.50,1.37),(1.62,1.25)],ancho=.009,cerrada=True)
+        for z,y in ((1.75,1.31),(2.38,1.42)):
+            p,n=c.en(z,y,'lateral',1,.001)
+            for lado in (-1,1):
+                p,n=c.en(z,y,'lateral',lado,.001)
+                v.malla.tornillos([p],n,.02,.005,'acero',9)
+        # Faldón desmontable tras el corte, con su escalón y registros.
+        c.junta([(2.72,.86),(6.9,.86)],ancho=.014)
+        for z in (3.05,6.6):
+            for lado in (-1,1):
+                p,n=c.en(z,.66,'lateral',lado,.001)
+                v.malla.tornillos([p],n,.026,.006,'acero',9)
+    return 2.86,5.35,1.79,2.45
+
+
+def acceso_maquinista(v,z=7.52):
+    """Puerta estrecha del maquinista: hoja enrasada, tirador rojo y dos asideros."""
+    if v.lejano:
+        return
+    c=v.piel
+    y0,y1,w=1.20,3.10,.62
+    c.junta(rect(z-w/2,y0,z+w/2,y1,.11,5),ancho=.014,cerrada=True)
+    if not v.cerca:
+        return
+    c.junta(rect(z-w/2-.05,y0-.05,z+w/2+.05,y1+.05,.14,5),ancho=.008,cerrada=True)
+    c.abrir(rect(z-w*.34,y0+.16,z-w*.08,y0+.60,.05,4),material='negro',hundido=.035,orden=8)
+    c.abrir(rect(z-.28,.99,z+.28,1.13,.05,4),material='negro',hundido=.06,orden=8)
+    for lado in (-1,1):
+        p,n=c.en(z-w*.21,y0+.38,'lateral',lado)
+        v.malla.añadir(tirador_puerta(p,n))
+        for s in (-1,1):
+            zz=z+s*(w/2+.13)
+            q=[c.en(zz,y,'lateral',lado,a)[0] for y,a in ((1.06,0),(1.10,.05),(2.66,.05),(2.70,0))]
+            v.malla.tubo(q,.017,'acero',8)
 
 
 def morro_flecha(iryo):
@@ -161,16 +264,16 @@ def cara_flecha(v,iryo):
                  (6.256*k,2.686),(6.812*k,3.424)],ancho=.009)
         for z in (4.389*k,5.487*k):
             c.abrir(rect(z-.085,1.421,z+.085,1.471,.015,3),material='gris_oscuro',hundido=.021)
-    return 3.776*k,6.113*k,1.803,2.482
+    return (3.776 if iryo else 4.22)*k,6.113*k,1.803,2.482
 
 
 # Longitud, anchura, altura total, longitud nominal de cabina, suelo,
 # primer acceso de viajeros, primer bogie, número de coches y velocidad.
 SERIES={
     's104': (107.10,2.92,4.200,27.421,1.261,8.527,5.447,4,250),
-    's114': (107.90,2.92,4.123,27.718,1.269,7.236,5.901,4,250),
+    's114': (107.90,2.92,4.123,27.718,1.269,7.236,5.452,4,250),
     's120': (106.96,2.92,4.230,27.545,1.242,9.151,4.536,4,250),
-    'iryo': (202.,2.924,4.08,26.945,1.254,7.902,6.387,8,350),
+    'iryo': (202.,2.924,4.08,26.945,1.254,7.52,4.30,8,350),
     'av2030': (200.,3.15,4.02,27.214,1.019,9.357,7.918,8,350)
 }
 
@@ -198,7 +301,7 @@ def cobertura(v,con_panto,h):
         if tipo=='s120':
             v.pantografo(1,2.119,v.alto-.045,'dsa200',sentido=1,alto_aislador=.122)
             subestacion(v,2.119,1)
-    a=6.881 if v.cabina else 5.703 if con_panto and tipo=='s120' else .449
+    a=(8.35 if tipo=='av2030' else 6.881) if v.cabina else 5.703 if con_panto and tipo=='s120' else .449
     b=largo-5.597 if con_panto else largo-.486
     alt=max(.063,h-v.alto)
     an=1.814 if tipo in ('s104','s114') else 2.058
@@ -224,7 +327,9 @@ def salones(v):
     tipo=v.tren.id
     l=v.largo
     largo,w,alto,lc,suelo,puerta,b0,nc,vel=SERIES[tipo]
-    yy=(1.847 if tipo=='av2030' else 1.925,2.765 if tipo!='iryo' else 2.817)
+    yy=(1.847 if tipo=='av2030' else 1.925,2.765)
+    if tipo=='iryo':
+        yy=(1.865,2.635)
     p0=puerta if v.cabina else 1.559
     # Los cuatro coches del CAF llevan un acceso desplazado respecto al
     # centro. Los Pendolino y la rama italiana mantienen accesos extremos.
@@ -234,11 +339,17 @@ def salones(v):
         centros=[3.207,l-3.207]
     if tipo in ('s104','s114') and v.cabina:
         centros=[p0,l-1.697]
+    if tipo=='iryo':
+        # Accesos pegados al fuelle, fuera de los bogies. El coche extremo
+        # solo lleva viajeros por la cola.
+        centros=[l-1.02] if v.cabina else [1.02,l-1.02]
+        if v.cabina:
+            acceso_maquinista(v)
     for z in centros:
         hojas(v,z,.907 if tipo!='av2030' else 1.083,suelo-.158,3.249,yy,
-              1,'larga' if tipo in ('iryo','av2030') else 'recta',1 if z<l/2 else -1)
+              1,'recta',1 if z<l/2 else -1)
     ini=(3.657 if tipo=='s120' else 4.431 if tipo=='s104' else 5.332 if tipo=='s114'
-         else 6.189 if tipo=='iryo' else 7.24) if v.cabina else .068
+         else 8.25 if tipo=='iryo' else 7.24) if v.cabina else .068
     div=[ini]
     for z in centros:
         div.extend((z-.847,z+.847))
@@ -251,9 +362,9 @@ def salones(v):
         y=b-.343
         if tipo=='s120' and i==0 and v.cabina:
             x=a+.030
-        n=max(1,round((y-x)/(1.695 if tipo!='s120' else 1.982)))
-        huecos=ventanas(v,x,y,*yy,n,marco=.063,hueco=.074,radio=.124 if tipo=='s104' else .085,
-                         corrida=tipo in ('iryo','s120','av2030'))
+        n=max(1,round((y-x)/(1.89 if tipo=='iryo' else 1.695 if tipo!='s120' else 1.982)))
+        huecos=ventanas(v,x,y,*yy,n,marco=.063,hueco=.42 if tipo=='iryo' else .074,radio=.124 if tipo=='s104' else .085,
+                         corrida=tipo in ('s120','av2030'))
         salas.append((a,b,huecos))
     return centros,ini,salas,yy
 
@@ -315,26 +426,27 @@ def coche(t,vid):
         elif tipo in ('s104','s114'):
             mor=pendolino(tipo=='s114')
         else:
-            mor=morro_flecha(tipo=='iryo')
+            mor=morro_yaire() if tipo=='iryo' else morro_flecha(False)
     alto=dict(s104=4.101,s114=4.036,s120=4.101,iryo=4.017,av2030=4.014)[tipo]
-    v.casco(seccion(w,alto,.427,1.065,.129,.791 if tipo!='s120' else .56),mor)
+    v.casco(seccion(w,alto,.427 if tipo!='iryo' else .285,1.065,.129,.791 if tipo!='s120' else .56),mor)
     if v.cabina:
         puesto=(cara_120(v) if tipo=='s120' else cara_114(v) if tipo=='s114' else
-               cara_104(v) if tipo=='s104' else cara_flecha(v,tipo=='iryo'))
+               cara_104(v) if tipo=='s104' else cara_yaire(v) if tipo=='iryo' else cara_flecha(v,False))
     eq=salones(v)
     a=b0 if v.cabina else 3.102
     b=l-3.102
-    bogies(v,[a,b],altura=.996 if tipo=='av2030' else 1.112)
+    bogies(v,[a,b],altura=.996 if tipo=='av2030' else .76 if tipo=='iryo' else 1.112)
     bajos(v,a+2.115,b-2.115,.473,.926 if tipo=='av2030' else 1.008,(0,3,7))
     cobertura(v,vid in ('panto','primera'),h)
     if v.cabina and not v.lejano:
-        v.malla.añadir(quitapiedras([(0,.976),(.69,1.08),(.997,1.305),(1.13,1.976)],
-                                   .23,.718,'gris_oscuro',vuelo=.079))
+        if tipo!='s114': v.malla.añadir(quitapiedras([(0,.976),(.69,1.08),(.997,1.305),(1.13,1.976)] if tipo!='iryo'
+                                   else [(0,.80),(.45,.90),(.74,1.15),(.86,1.7)],
+                                   .23 if tipo!='iryo' else .15,.718 if tipo!='iryo' else .36,'gris_oscuro',vuelo=.079))
     articular(v,suelo,3.349,'fin' if v.cabina else 'ambos')
     v.cerrar_casco()
     if not v.lejano:
         if v.cabina and tipo!='s120':
-            capo(v,y=2.151 if tipo!='s104' else 2.106,ancho=.487,
+            capo(v,y=1.66 if tipo=='iryo' else 1.715 if tipo=='s114' else 2.151 if tipo!='s104' else 2.106,ancho=.70 if tipo=='iryo' else .487,
                  nx=11 if v.cerca else 5,ny=6 if v.cerca else 3)
         interior(v,eq,puesto)
 
@@ -352,7 +464,7 @@ def definir(id_):
     ficticio=id_=='av2030'
     bi=id_=='s120'
     nombre={'s104':'Serie 104 · Avant','s114':'Serie 114 · Avant',
-            's120':'Serie 120 · CAF','iryo':'Frecciarrosa · YaIré','av2030':'AV 2030 · Concepto'}[id_]
+            's120':'Serie 120 · CAF','iryo':'ETR 1000 · Frecciarrosa','av2030':'AV 2030 · Concepto'}[id_]
     sep=.526
     l=round((largo-2*lc)/(nc-2)-sep,3)
     vehiculos=[dict(id='cabeza',largo=round(lc-sep/2,3),cabina=True),dict(id='panto',largo=l)]
@@ -386,7 +498,7 @@ def definir(id_):
     if bi:
         libreas=('alvia-antigua','intercity-antigua','intercity-nueva','avant-antigua','avant-nueva')
     elif id_=='iryo':
-        libreas=('iryo-antigua',)
+        libreas=('iryo-antigua','ave-antigua','ave-nueva')
     elif ficticio:
         libreas=('ave-antigua','ave-nueva')
     else:
@@ -399,14 +511,23 @@ def definir(id_):
                  alto_capo=.228,z_faldon=1.309)
         if id_=='s120':
             cab.update(y_luna0=2.342,y_luna1=3.178,y_antifaz=1.935,
-                       z_rotulo=5.792,y_rotulo=1.664,y_frente=1.335,capo=False,frente=True,trampilla=True,
+                       z_rotulo=5.792,y_rotulo=1.664,y_frente=1.335,capo=False,frente=True,trampilla=True,alto_frente=.185,
+                       banda_larga=(1.70,3.72,1.895,2.795),
+                       mascara=[(.20,9),(.20,2.05),(.36,2.02),(.70,2.30),(1.25,2.86),(1.80,3.38),
+                                (2.35,3.60),(3.0,3.66),(3.6,3.62),(3.9,9)],
                        emblema_morro=(1.692,1.428))
         if id_=='s114':
-            cab.update(y_luna0=2.566,y_luna1=3.469,y_antifaz=2.258,z_capo=1.709,
-                       y_frente=1.959,z_rotulo=8.967,y_rotulo=2.141)
+            # Máscara oscura de la punta al techo y raya morada que la acompaña.
+            cab.update(y_luna0=2.43,y_luna1=3.43,z_capo=.66,alto_capo=.17,
+                       y_frente=1.70,z_rotulo=8.967,y_rotulo=2.141,y_franja_morro=.80,
+                       mascara=[(.80,9),(.80,1.83),(1.15,1.955),(1.7,2.105),(2.3,2.295),(3.3,2.68),
+                                (4.3,3.035),(5.3,3.34),(6.2,3.50),(6.62,3.53),(6.86,3.75),(6.95,9)],
+                       arco_morro=[(6.35,3.43),(5.4,3.19),(4.3,2.70),(3.4,2.235),(2.85,1.955),(2.4,1.68),
+                                   (1.8,1.415),(1.2,1.30),(.6,1.245),(0,1.235)])
         if id_ in ('iryo','av2030'):
             cab.update(y_luna0=2.671,y_luna1=3.669,y_antifaz=2.478,emblema_morro=(5.132,1.773),
                        z_capo=2.542,y_frente=1.967,y_rotulo=1.972,z_rotulo=6.821,alto_capo=.291)
-        return {'*':dict(y_faldon=.941,y_techo=3.521,y_franja=1.082,grosor_franja=.15),
+        return {'*':dict(y_faldon=.941,y_techo=3.521,y_franja=1.19 if id_=='s114' else 1.082,
+                         grosor_franja=.105 if id_=='s114' else .15),
                 'cabeza':cab}
     return t,montar,libreas,ajustes

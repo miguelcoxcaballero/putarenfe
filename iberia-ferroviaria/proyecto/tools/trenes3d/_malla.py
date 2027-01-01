@@ -39,6 +39,7 @@ MATERIALES = {
     'polvo': ('mate', 0x4a443c), 'mascara': ('carroceria', 0xffffff), 'aislador': ('satinado', 0x6b2c22),
     'aislador_gris': ('satinado', 0x9a9ea2), 'antideslizante': ('mate', 0x35373a),
     'gris_equipo': ('satinado', 0x8d9296), 'gris_bogie': ('satinado', 0x5c6266),
+    'gris_cabina': ('satinado', 0x7d8286), 'pantalla_cabina': ('mate', 0x123a5c),
     'gris_oscuro': ('satinado', 0x33373b), 'gris_claro': ('satinado', 0xb9bcbe),
     'amarillo': ('satinado', 0xe8b50e), 'blanco': ('satinado', 0xeceae4), 'rojo': ('satinado', 0xb3201b),
     'negro_brillo': ('carroceria', 0xffffff), 'boton_verde': ('satinado', 0x2f9e58),
@@ -133,7 +134,10 @@ class Malla:
         if not len(F):
             return self
         if N is None:
+            P0 = P
             P, N, F = suavizar(P, F, angulo)
+            if uv is not None:          # al suavizar cambian de orden: la textura sigue a su vértice
+                uv = np.asarray(uv)[np.argmin(((P[:, None] - P0[None]) ** 2).sum(2), 1)]
         self.trozos.append(Trozo(P, N, F, mat, uv, **k))
         return self
 

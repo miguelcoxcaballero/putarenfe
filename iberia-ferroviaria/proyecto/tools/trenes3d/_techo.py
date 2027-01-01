@@ -214,13 +214,21 @@ def caja_techo(z, largo, ancho, alto, y, mat='gris_equipo', rejas=0, ventiladore
         zz = z - largo / 2 + largo * (i + .5) / ventiladores
         r = min(ancho * .33, largo / ventiladores * .40)
         yy = y + alto + .012
-        m.torno([(r * .92, .004), (r, .035), (r * 1.06, .03), (r * 1.08, 0)][::-1], 'y', (0, yy, zz), 'gris_oscuro', 20)
-        m.torno([(0, .006), (r * .95, .006)][::-1], 'y', (0, yy, zz), 'negro', 20)
+        # Aro con fondo, siete palas inclinadas dentro y rejilla de protección encima.
+        m.torno([(r * .93, .004), (r * .93, .088), (r, .094), (r * 1.05, .086), (r * 1.09, .012), (r * 1.13, 0)][::-1], 'y', (0, yy, zz), 'gris_equipo', 24)
+        m.torno([(0, .005), (r * .935, .005)][::-1], 'y', (0, yy, zz), 'negro', 24)
+        for k in range(7):
+            a = 2 * math.pi * k / 7 + .3 * i
+            u, w = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)])
+            c = np.array([0, yy + .038, zz])
+            q = [c + u * r * .2 - w * r * .07 + (0, .016, 0), c + u * r * .89 - w * r * .2 + (0, .022, 0),
+                 c + u * r * .89 + w * r * .17 - (0, .022, 0), c + u * r * .2 + w * r * .07 - (0, .016, 0)]
+            m.cuadro([tuple(p) for p in q], 'gris_bogie', doble=True)
+        m.torno([(0, .07), (r * .2, .066), (r * .23, .02)][::-1], 'y', (0, yy, zz), 'gris_oscuro', 12)
         for k in range(4):
-            a = math.pi * k / 4
-            m.caja(0, yy + .028, zz, 2 * r * .96, .006, .012, 'acero_oscuro', giro=(0, math.degrees(a), 0))
-        m.torno([(0, .036), (r * .22, .034), (r * .24, .01)][::-1], 'y', (0, yy, zz), 'gris_oscuro', 10)
-        m.torno([(r * .56, .030), (r * .60, .034), (r * .64, .030)][::-1], 'y', (0, yy, zz), 'acero_oscuro', 20)
+            m.caja(0, yy + .089, zz, 2 * r * .97, .005, .008, 'acero_oscuro', giro=(0, 45. * k, 0))
+        for q in (.42, .62, .82):
+            m.torno([(r * q - .005, .086), (r * q, .093), (r * q + .005, .086)][::-1], 'y', (0, yy, zz), 'acero_oscuro', 24)
     return m
 
 

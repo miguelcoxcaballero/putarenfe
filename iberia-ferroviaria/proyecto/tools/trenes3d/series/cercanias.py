@@ -46,16 +46,9 @@ def cabina_plana(v):
     y0,y1=(2.218,3.247) if d else (2.125,3.132) if r else (2.098,3.079)
     exterior=1.173 if d else 1.274
     if r:
-        m=[(-1.264,1.413,.022),(1.264,1.413,.022),(1.253,3.221,.056),(-1.253,3.221,.056)]
-        escudo(v,m,'negro')
-    elif d:
-        # Panel rojo de la versión de dos pisos y marco independiente.
-        escudo(v,[(-1.379,2.053,.066),(1.379,2.053,.066),(1.304,3.898,.061),
-                  (-1.304,3.898,.061)],'carroceria:mascara')
-    else:
-        escudo(v,[(-1.376,3.057,.031),(1.376,3.057,.031),(1.337,3.711,.054),
-                  (-1.337,3.711,.054)],'carroceria:mascara')
+        pass    # el panel negro corrido y su marca van pintados en la lámina
     if r:
+        y0=2.20
         luna=radios([(.035,y0,.042),(exterior,y0,.039),(exterior-.018,y1,.038),(.034,y1,.032)],4)
     else:
         luna=radios([(-exterior,y0,.039),(exterior,y0,.039),(exterior-.045,y1,.041),(-exterior+.045,y1,.041)],5)
@@ -80,18 +73,39 @@ def cabina_plana(v):
             for dz in (-.226,.94):
                 pts=[c.en(z+dz,h,'lateral',lado,o)[0] for h,o in ((1.313,0),(1.356,.047),(2.013,.047),(2.069,0))]
                 v.malla.tubo(pts,.017,'aluminio',7)
+    if not d and not r and not v.lejano:
+        # Pilotos de gálibo en las esquinas de la visera.
+        c.abrir(rect(.87,3.43,1.20,3.61,.02,3),'frontal',material='negro',hundido=.01,canto='goma',orden=8)
+        for x in (.96,1.11):
+            c.abrir(ovalo(x,3.52,.048,.048,10),'frontal',material='piloto',hundido=.014,orden=9)
     # Ópticas rectangulares y dos faros superiores dentro de sus marcos.
-    y=1.648 if d else 1.588 if r else 1.316
-    escudo(v,[(-.281,3.532 if d else 3.353,.016),(.281,3.532 if d else 3.353,.016),
-              (.281,3.844 if d else 3.618,.016),(-.281,3.844 if d else 3.618,.016)],'negro')
+    y=1.648 if d else 1.588 if r else 1.292
+    if d:    # faros altos y teleindicador comparten un mismo panel negro
+        escudo(v,[(-.64,3.325,.03),(.64,3.325,.03),(.64,3.86,.03),(-.64,3.86,.03)],'negro')
+    else:
+        escudo(v,[(-.281,3.532 if d else 3.353,.016),(.281,3.532 if d else 3.353,.016),
+                  (.281,3.844 if d else 3.618,.016),(-.281,3.844 if d else 3.618,.016)],'negro')
     faro_alto(v,.106,3.693 if d else 3.489,.083)
-    v.faro(rect(.704 if d else .777,y-.112,1.214,y+.109,.026,4),
-           lamparas=[(.917 if d else 1.027,y,.076)],pilotos=[(1.116 if d else .867,y,.053)],
-           hondo=.126,fondo='gris_bogie',junta=.014)
+    if r:
+        # La reforma dejó un faro rectangular y, al lado, un piloto redondo saliente.
+        v.faro(rect(.70,y-.095,.965,y+.095,.03,4),lamparas=[(.832,y,.07)],hondo=.11,fondo='gris_oscuro',junta=.016)
+        v.faro(ovalo(1.13,y,.105,.105,18 if v.cerca else 8),pilotos=[(1.13,y,.085)],lamparas=[],hondo=.05,fondo='gris_bogie',junta=.02)
+    else:
+        v.faro(rect(.79 if d else .86,y-.112,1.214 if d else 1.31,y+.109,.026,4),
+           lamparas=[(.93 if d else 1.205,y,.076)],pilotos=[(1.11 if d else .985,y,.06)],
+           hondo=.126,fondo='gris_oscuro',junta=.024)
     acoplador(v,altura=1.002,hueco=.641 if d else .613,y0=.511,y1=1.28 if r or d else 1.174,z=.072)
     if not v.lejano:
         for s in (-1,1):
             m=v.malla
+            if not d:
+                # Tope de goma estriado, casi enrasado y vuelto hacia el costado.
+                m.caja(s*1.06,.905,.155,.53,.37,.32,'gris_oscuro',bisel=.055)
+                if v.cerca:
+                    m.caja(s*1.02,.905,-.006,.37,.27,.02,'gris_bogie',bisel=.008)
+                    for i in range(6):
+                        m.caja(s*(1.236+.014*i),.905,.012+.017*i,.007,.31,.02,'negro')
+                continue
             m.caja(s*1.013,.932 if d else .904,.075,.704,.42 if d else .354,.537,
                    'gris_oscuro',bisel=.061)
             if v.cerca:
@@ -178,7 +192,7 @@ def datar(v,dos):
     yv=(piso+.737,piso+1.713)
     for z in centros:
         hojas(v,z,ancho,piso-.087 if nueva else .943,2.994 if nueva else 3.312,yv,2,
-              'larga' if nueva else 'recta',1 if z<l/2 else -1,True)
+              'estrecha' if nueva else 'recta',1 if z<l/2 else -1,True)
     inicio=3.639 if nueva and motor else 2.333 if motor else .099
     if dos:
         a,b=centros[0]+fuera,centros[1]-fuera
@@ -378,6 +392,23 @@ def montar(t,nivel):
         coche(t,vid)
 
 
+def _frente_rojo(F,v,C):
+    # La versión de dos pisos lleva también en rojo el marco de la luna.
+    from trazos import rect as caja
+    if v.a('y_luna0')>2.2:
+        F.dibuja(caja(-1.6,2.10,1.6,3.31),C['mascara'])
+
+
+def _panel_440(F,v,C):
+    # Parabrisas, marca y faros comparten el mismo panel negro; debajo, tope gris.
+    import rotulos as R
+    from trazos import rect as caja
+    F.dibuja(caja(-.4,1.05,.4,1.45),C['caja'])
+    F.dibuja(caja(-1.262,1.40,1.262,3.20,.06),'#17191C')
+    F.dibuja(caja(-1.6,0,1.6,1.10),C['faldon'])
+    F.rotulo(R.ten_fe(),0,1.80,.15,'#FFFFFF')
+
+
 def definir(id_):
     r=id_=='s440'
     d=id_=='s450'
@@ -448,6 +479,11 @@ def definir(id_):
                 y_frente=1.856 if d else 1.661 if r else 1.816 if n else 1.727,
                 z_rotulo=3.821 if n else 2.115,y_rotulo=1.689 if n else 2.998,
                 z_marca=2.212,y_marca=1.632,y_antifaz=1.317 if r else 1.916)
+        if r:
+            op.update(extra_frente=_panel_440,y_paragolpes=1.10,z_paragolpes=.80,alto_frente=.001)
+        if not (n or r):
+            op.update(y_paragolpes=1.10 if not d else 1.02,z_paragolpes=.80,y_frente=1.80 if not d else 1.915,
+                      extra_frente=_frente_rojo if familia=='cercanias' and epoca=='antigua' else None)
         return {'*':dict(y_faldon=.721 if n else .889 if d else .977,
                          y_techo=3.962 if d else 3.517,y_franja=.702 if n else 1.163,
                          grosor_franja=.141,y_bajos=.656 if n or d else .806),

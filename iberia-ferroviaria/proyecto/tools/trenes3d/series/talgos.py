@@ -78,9 +78,11 @@ def cara_130(v):
     banda_lateral(v,[(2.847,2.465,.05),(4.109,2.621,.19),
                      (4.377,3.09,.23),(3.759,3.486,.12),(3.574,3.41,.03)])
     faro_alto(v,.153,3.624,.082)
-    v.faro(radios([(.51,1.538,.042),(.958,1.516,.085),(1.108,1.712,.145),
-                   (1.028,1.889,.06),(.745,1.925,.041)],5),
-           lamparas=[(.946,1.717,.091)],pilotos=[(.801,1.74,.083)],hondo=.128)
+    # Óptica en gota sobre el hombro: punta hacia el enganche y vientre atrás.
+    v.faro(radios([(.50,1.475,.03),(1.18,1.50,.20),(1.70,1.70,.13),(1.72,1.945,.10),
+                   (1.25,1.86,.3)],6),vista='lateral',
+           lamparas=[(1.47,1.77,.088)],pilotos=[(1.14,1.66,.055)],hondo=.13,
+           fondo='gris_oscuro',vidrio='vidrio_claro',junta=.016)
     cierre_morro(v,.667,1.45,.768,False,-.142)
     if v.cerca:
         for i in range(5):
@@ -96,7 +98,7 @@ def cara_130(v):
             for s in (-1,1):
                 for j in range(4):
                     v.malla.caja(.27*s,.315+.055*j,.355,.343,.023,.063,'negro',giro=(0,-s*9,0))
-    return 2.45,4.41,4.878,1.772
+    return 2.74,4.41,4.878,1.772
 
 
 def morro_106():
@@ -210,7 +212,7 @@ def pasajero(t,nivel,id_='remolque'):
     yv=(1.448,2.345) if abr else (1.563,2.382)
     puerta=1.357 if abr else 1.428
     hojas(v,puerta,.962 if abr else .839,t.suelo-.066,t.techo+.074,yv,
-          vent='larga' if abr else 'recta',sentido=1)
+          vent='recta',sentido=1)
     a,b=puerta+1.15,v.largo-1.35
     if extremo:
         a+=.34

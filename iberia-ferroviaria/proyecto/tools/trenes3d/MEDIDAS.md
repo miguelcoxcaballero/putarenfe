@@ -7,8 +7,8 @@ La columna de cotejos cuenta dimensiones con valor de referencia documentado. El
 | Clave | Modelo | Cajas | Longitud | Vía | Ejes | Capacidad | De pie | Cotejos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `av2030` | AV 2030 · Concepto | 8 | 200 | 1435 | 32 | 540 | — | 0 |
-| `iryo` | Frecciarrosa · YaIré | 8 | 202 | 1435 | 32 | 419 | — | 3 |
-| `ouigo` | Malstom de dos pisos · OuiOui | 10 | 200,19 | 1435 | 26 | 509 | — | 7 |
+| `iryo` | ETR 1000 · Frecciarrosa | 8 | 202 | 1435 | 32 | 419 | — | 3 |
+| `ouigo` | Euroduplex · Dos pisos | 10 | 200,19 | 1435 | 26 | 509 | — | 7 |
 | `r465` | Serie 465 · Civia | 5 | 98,05 | 1668 | 12 | 277 | 720 | 4 |
 | `r592` | Serie 592 · Camello | 3 | 70,214 | 1668 | 12 | 220 | — | 3 |
 | `r599` | Serie 599 · Media Distancia | 3 | 75,93 | 1668 | 12 | 187 | — | 1 |
@@ -56,17 +56,17 @@ Diseño ficticio sugerido por la fotografía conceptual de la partida. Sin cotas
 
 No hay cotas exteriores contrastadas para este modelo.
 
-### Frecciarrosa · YaIré
+### ETR 1000 · Frecciarrosa
 
 El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. La altura del equipo fijo se modela con carenas, ventilación y cubierta. Los dos bogies de cada coche comparten geometría, sin distinguir ejes motores y portadores.
 
 | Caja | L × A × H | Ø rueda | Bogie × empate | Puerta × ancho | Huecos | Morro |
 | --- | --- | --- | --- | --- | --- | --- |
-| cabeza | 26,682 × 2,924 × 4,017 | 0,896 | 6,387 × 2,679 · 23,58 × 2,679 | 7,902 × 0,907 · 25,121 × 0,907 | 4 | 8,522 |
-| panto | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,559 × 0,907 · 22,598 × 0,907 | 2 | — |
-| salon | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,559 × 0,907 · 22,598 × 0,907 | 2 | — |
-| cafeteria | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,559 × 0,907 · 22,598 × 0,907 | 2 | — |
-| preferente | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,559 × 0,907 · 22,598 × 0,907 | 2 | — |
+| cabeza | 26,682 × 2,924 × 4,017 | 0,896 | 4,3 × 2,679 · 23,58 × 2,679 | 25,662 × 0,907 | 18 | 6,72 |
+| panto | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,02 × 0,907 · 23,139 × 0,907 | 20 | — |
+| salon | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,02 × 0,907 · 23,139 × 0,907 | 20 | — |
+| cafeteria | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,02 × 0,907 · 23,139 × 0,907 | 20 | — |
+| preferente | 24,159 × 2,924 × 4,017 | 0,896 | 3,102 × 2,679 · 21,057 × 2,679 | 1,02 × 0,907 · 23,139 × 0,907 | 20 | — |
 
 | Cota contrastada | Referencia | Modelo | Diferencia | Fuente |
 | --- | --- | --- | --- | --- |
@@ -74,16 +74,16 @@ El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los p
 | anchura de caja | 2,924 | 2,924 | 0 | [es.wikipedia.org](https://es.wikipedia.org/wiki/Frecciarossa_1000) |
 | altura fija sobre el carril | 4,08 | 4,08 | 0 | [es.wikipedia.org](https://es.wikipedia.org/wiki/Frecciarossa_1000) |
 
-### Malstom de dos pisos · OuiOui
+### Euroduplex · Dos pisos
 
 El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los perfiles de cabina, el equipo eléctrico y los interiores son aproximaciones visuales. Los huecos se incluyen en la longitud total. La longitud de cada vehículo incluye el medio hueco de su acoplamiento. Los dos bogies extremos y los siete compartidos pertenecen a los ocho remolques. Diseño de cafetería inspirado en las fotografías de los coches bar.
 
 | Caja | L × A × H | Ø rueda | Bogie × empate | Puerta × ancho | Huecos | Morro |
 | --- | --- | --- | --- | --- | --- | --- |
-| cabeza | 21,883 × 2,904 × 4,01 | 0,92 | 5,464 × 3 · 18,842 × 3 | — | 2 | 7,46 |
-| extremo | 21,311 × 2,904 × 4,32 | 0,92 | 3,137 × 3 | 3,815 × 0,903 | 28 | — |
-| remolque | 18,166 × 2,904 × 4,32 | 0,92 | — | 2,998 × 0,903 | 28 | — |
-| cafeteria | 18,166 × 2,904 × 4,32 | 0,92 | — | 2,998 × 0,903 | 28 | — |
+| cabeza | 21,883 × 2,904 × 4,01 | 0,92 | 5,18 × 3 · 18,842 × 3 | — | 2 | 7,46 |
+| extremo | 21,311 × 2,904 × 4,32 | 0,92 | 3,137 × 3 | 18,551 × 0,903 | 30 | — |
+| remolque | 18,166 × 2,904 × 4,32 | 0,92 | — | 2,76 × 0,903 | 28 | — |
+| cafeteria | 18,166 × 2,904 × 4,32 | 0,92 | — | 2,76 × 0,903 | 28 | — |
 
 | Cota contrastada | Referencia | Modelo | Diferencia | Fuente |
 | --- | --- | --- | --- | --- |
@@ -147,7 +147,7 @@ El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los p
 | Caja | L × A × H | Ø rueda | Bogie × empate | Puerta × ancho | Huecos | Morro |
 | --- | --- | --- | --- | --- | --- | --- |
 | cabeza | 21,863 × 2,814 × 4,01 | 0,92 | 5,464 × 3 · 18,822 × 3 | — | 2 | 6,963 |
-| extremo | 21,311 × 2,904 × 3,873 | 0,92 | 3,137 × 3 | 3,731 × 0,868 | 18 | — |
+| extremo | 21,311 × 2,904 × 3,873 | 0,92 | 3,137 × 3 | 6,253 × 0,868 | 10 | — |
 | remolque | 18,166 × 2,904 × 3,873 | 0,92 | — | 2,408 × 0,868 | 16 | — |
 | cafeteria | 18,166 × 2,904 × 3,873 | 0,92 | — | 2,408 × 0,868 | 20 | — |
 | preferente | 18,166 × 2,904 × 3,873 | 0,92 | — | 2,408 × 0,868 | 16 | — |
@@ -247,7 +247,7 @@ El reparto de longitudes entre cajas, la posición de las ventanas y ejes, los p
 
 | Caja | L × A × H | Ø rueda | Bogie × empate | Puerta × ancho | Huecos | Morro |
 | --- | --- | --- | --- | --- | --- | --- |
-| cabeza | 27,455 × 2,92 × 4,036 | 0,896 | 5,901 × 2,679 · 24,353 × 2,679 | 7,236 × 0,907 · 25,758 × 0,907 | 22 | 7,21 |
+| cabeza | 27,455 × 2,92 × 4,036 | 0,896 | 5,452 × 2,679 · 24,353 × 2,679 | 7,236 × 0,907 · 25,758 × 0,907 | 22 | 7,21 |
 | panto | 25,706 × 2,92 × 4,036 | 0,896 | 3,102 × 2,679 · 22,604 × 2,679 | 1,559 × 0,907 · 24,145 × 0,907 | 24 | — |
 
 | Cota contrastada | Referencia | Modelo | Diferencia | Fuente |

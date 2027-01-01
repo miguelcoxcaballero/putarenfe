@@ -1,7 +1,7 @@
 """Interiores que se ven por la ventana, en malla barata: suelo, paredes con
 sus huecos, techo con tira de luz, butacas, mesas, maleteros y puesto de mando."""
 import numpy as np
-from _malla import Malla
+from _malla import Malla, radios
 
 
 def butaca(m, x, y, z, sentido=1, ancho=.47, alto=1.16, mat='tapizado:asiento', cabezal='tapizado:asiento2', brazo=True):
@@ -264,8 +264,13 @@ def interior_viajeros(v, z0, z1, suelo=1.25, techo=3.28, ventanas=(1.95, 2.79), 
                 zz=z0+(j+.5)*l/n
                 if luz:
                     m.caja(lado*xm,y[-1]-.026,zz,.131,.012,l/n-.057,'interior_luz')
-                for i in range(2):
-                    m.caja(lado*(.097+.041*i),y[-1]+.025,zz,.021,.022,min(.47,l/n-.11),'tapizado:equipo')
+                if lado>0:
+                    # Junta entre paneles, altavoz y detector sobre el pasillo.
+                    m.caja(0,y[-1]+.0295,z0+j*l/n+.02,2*xm-.17,.004,.006,'tapizado:equipo')
+                    m.cilindro((0,y[-1]+.046,zz),(0,y[-1]+.028,zz),.072,'tapizado:equipo',14)
+                    if j%2:
+                        m.cilindro((.0,y[-1]+.046,zz+.34),(0,y[-1]+.004,zz+.34),.045,'tapizado:equipo',12,r2=.034)
+                m.caja(lado*.285,y[-1]+.029,zz,.008,.006,l/n-.05,'tapizado:equipo')
             if lm <= z0:
                 m.caja(lado*(x[0]-.009),suelo+.052,(z0+z1)/2,.043,.109,l,'tapizado:equipo')
                 m.caja(lado*(x[1]-.021),ventanas[0]-.037,(z0+z1)/2,.064,.04,l,'tapizado:mesa')
@@ -273,10 +278,27 @@ def interior_viajeros(v, z0, z1, suelo=1.25, techo=3.28, ventanas=(1.95, 2.79), 
                     a,b=max(a,z0),min(b,z1)
                     if b-a<=.05:
                         continue
-                    for yv,xv in ((ventanas[0]-.016,x[1]),(ventanas[1]+.017,x[2])):
-                        m.caja(lado*(xv+.028),yv,(a+b)*.5,.117,.038,b-a,'tapizado:pared')
-                    for z in (a,b):
-                        m.caja(lado*(x[1]+.018),sum(ventanas)*.5,z,.113,ventanas[1]-ventanas[0]+.021,.038,'tapizado:pared')
+                    ya,yb=ventanas
+                    d=min(.085,(z1-z0)*.02)
+                    marco=Malla()
+                    fuera_=radios([(a-d,ya-.05,.10),(b+d,ya-.05,.10),(b+d,yb+.05,.10),(a-d,yb+.05,.10)],4)
+                    luz_=radios([(a+.02,ya+.012,.085),(b-.02,ya+.012,.085),(b-.02,yb-.012,.085),(a+.02,yb-.012,.085)],4)
+                    marco.prisma(fuera_,'x',-.024,.082,'tapizado:pared',agujeros=[luz_])
+                    # El costado se inclina: el marco sigue la pared en altura.
+                    for g in marco.trozos:
+                        t_=np.clip((g.P[:,1]-ya)/(yb-ya),-.1,1.1)
+                        g.P[:,0]=lado*(g.P[:,0]+x[1]+(x[2]-x[1])*t_)
+                        if lado<0:
+                            g.N[:,0]*=-1
+                            g.F=g.F[:,::-1]
+                    m.añadir(marco)
+                    if maletero and dist!='sin':
+                        # Cortinilla enrollable con su contrapeso, a medio palmo.
+                        m.cilindro((lado*(x[2]-.035),yb+.01,a+.05),(lado*(x[2]-.035),yb+.01,b-.05),.022,'tapizado:equipo',8)
+                        # Cada viajero la deja a su altura.
+                        cae=(.05,.05,.11,.05,.19,.07)[int(a*7+lado*2)%6]
+                        m.caja(lado*(x[2]-.012),yb+.01-cae/2,(a+b)/2,.005,cae,b-a-.14,'tapizado:equipo')
+                        m.caja(lado*(x[2]-.012),yb+.01-cae,(a+b)/2,.014,.016,b-a-.13,'aluminio')
     elif luz:
         m.caja(0,techo+.011,(z0+z1)/2,.47,.038,z1-z0,'interior_luz')
     if maletero:
@@ -288,13 +310,18 @@ def interior_viajeros(v, z0, z1, suelo=1.25, techo=3.28, ventanas=(1.95, 2.79), 
                 m.cuadro([(s * (xm - .44), ym - .022, z0 + .2), (s * (xm - .36), ym - .022, z0 + .2), (s * (xm - .36), ym - .022, z1 - .2), (s * (xm - .44), ym - .022, z1 - .2)][::s], 'interior_luz')
             if v.cerca:
                 rng = np.random.default_rng(int(z0 * 100) + 7 + s)
-                rail=s*(xm-.431)
-                m.cilindro((rail,ym+.044,z0+.151),(rail,ym+.044,z1-.151),.018,'aluminio',7)
+                rail=s*(xm-.437)
+                zc,lz=(z0+z1)/2,z1-z0-.302
+                # Canto redondeado, pletina de retención y ménsulas de fundición
+                # por debajo de la balda. Nada sube hasta el techo.
+                m.cilindro((rail,ym+.002,z0+.151),(rail,ym+.002,z1-.151),.021,'aluminio',8)
+                m.caja(rail+s*.012,ym+.058,zc,.008,.05,lz,'vidrio_claro')
+                m.cilindro((rail+s*.012,ym+.087,z0+.151),(rail+s*.012,ym+.087,z1-.151),.008,'aluminio',6)
                 n=max(1,round((z1-z0)/1.785))
                 for j,zz in enumerate(np.linspace(z0+.198,z1-.198,n+1)):
-                    m.tubo([(rail,ym+.018,zz),(rail+s*.029,ym+.219,zz),
-                            (rail+s*.178,ym+.371,zz),(rail+s*.23,ym+.421,zz)],
-                            .016,'aluminio',5)
+                    m.caja(rail+s*.012,ym+.05,zz,.014,.075,.03,'aluminio')
+                    m.prisma([(s*(xm-.40),ym-.017),(s*(xm-.02),ym-.017),(s*(xm-.02),ym-.115),(s*(xm-.07),ym-.105)],
+                             'z',zz-.014,zz+.014,'aluminio')
                     if j<n and (z1-z0-.396)/n>.83 and rng.random()<.64:
                         zm=zz+(z1-z0-.396)/n*rng.uniform(.396,.601)
                         _equipaje(m,s*(xm-.214),ym+.018,zm,s,rng)
@@ -441,6 +468,7 @@ def vestibulo(v, z0, z1, suelo, techo=3.25, grosor=.10, barras_=True, luz=True, 
                 m.caja(lado * (xx.mean() + .008), y_med, p['z'], .016, (yb - ya) * .68, 2 * w - .03, 'gris_oscuro')
             for lado in {'ambos': (1, -1), 'derecho': (1,), 'izquierdo': (-1,)}[p['lados']]:
                 retorno(techo, p['y1'], lado)
+                retorno(p['y1'] - .02, techo + .01, lado)      # dintel si la hoja queda más baja
                 retorno(p['y0'], suelo, lado)
                 # pared a los lados del hueco
                 for a, b in ((z0, p['z'] - w), (p['z'] + w, z1)):
@@ -505,6 +533,13 @@ def cabina(v, z0, z1, suelo=1.45, ancho=1.0, pupitre=2.0, asiento_z=None, techo=
     m = Malla()
     if not v.cerca:
         return m
+    # Tres escuelas de pupitre: la envolvente clara de la alta velocidad actual,
+    # la gris con alas de las unidades modernas y la recta de relojes.
+    id_=v.tren.id
+    clara=id_ in ('iryo','ouigo','s103','s106','av2030','s452','s104','s114','s120')
+    clasica=id_ in ('s440','s446','s450','s2400','r592','s594','s334','s333','s100','s3600')
+    if clara and mat=='gris_oscuro':
+        mat='gris_cabina'
     m.cuadro([(-ancho, suelo, z0 - .1), (-ancho, suelo, z1), (ancho, suelo, z1), (ancho, suelo, z0 - .1)], 'negro')
     te = techo or (v.alto - .35)
     y = np.linspace(suelo, te, 5)
@@ -524,8 +559,17 @@ def cabina(v, z0, z1, suelo=1.45, ancho=1.0, pupitre=2.0, asiento_z=None, techo=
             w=_anchos(v,z1,np.array([y]),.092)[0]
             m.caja(0,y,z1,2*w,.045,.039,'tapizado:fuelle')
     else:
-        m.poner(P, F, 'gris_oscuro', angulo=5)
-        m.poner(P, F[:, ::-1], 'gris_oscuro', angulo=5)
+        m.poner(P, F, 'gris_cabina' if clara else 'gris_oscuro', angulo=5)
+        # Del lado de los viajeros el tabique es una pared más, con la puerta
+        # de servicio, su mirilla y el tirador.
+        m.poner(P+(0,0,.022), F[:, ::-1], 'tapizado:pared', angulo=5)
+        hp=min(1.93,te-suelo-.12)
+        for zz,cara in ((z1-.008,-1),(z1+.030,1)):
+            col='tapizado:puerta' if cara>0 else 'gris_cabina' if clara else 'gris_oscuro'
+            m.caja(0,suelo+hp/2+.01,zz,.68,hp,.018,col,bisel=.006)
+            m.caja(.262,suelo+1.02,zz+cara*.022,.028,.17,.026,'aluminio',bisel=.006)
+            m.caja(0,suelo+1.52,zz+cara*.011,.21,.30,.006,'negro')
+            m.caja(-.02,suelo+.19,zz+cara*.011,.56,.22,.006,'aluminio')
     xp = np.clip(x_asiento,-.13,.13)
     # Posición de los ojos sobre el respaldo, ajustada a la inclinación de
     # la luna. Una cámara fija por extremo permite viajar en ambos sentidos.
@@ -585,6 +629,24 @@ def cabina(v, z0, z1, suelo=1.45, ancho=1.0, pupitre=2.0, asiento_z=None, techo=
         m.caja(lado*(w+.014),pupitre-.116,z0+.454,.098,.067,.513,'gris_bogie')
         for j in range(6):
             m.caja(lado*w*.794,pupitre+.134,z0+.069+.014*j,w*.28,.004,.006,'negro')
+        if clasica:
+            # Manómetros y voltímetro redondos sobre la visera, con su luneta.
+            for j in range(2):
+                x=xp+lado*(ancho_p*.5+.235+.112*j)
+                if abs(x)>w-.05:
+                    continue
+                m.cilindro((x,yp+.012,zp-.060),(x,yp+.030,zp-.008),.050,'aluminio',20)
+                m.cilindro((x,yp+.0302,zp-.0075),(x,yp+.0312,zp-.0045),.043,'blanco',20)
+                m.caja(x+.008,yp+.041,zp-.0035,.005,.034,.003,'rojo' if j else 'negro',giro=(-19,0,-24+40*j))
+                m.cilindro((x,yp+.031,zp-.005),(x,yp+.033,zp-.001),.007,'negro',10)
+        else:
+            # Alas laterales: pantalla de vídeo y de diagnosis, inclinadas
+            # hacia el maquinista, y teléfono de tren-tierra.
+            x=xp+lado*min(w-.12,ancho_p*.5+.315)
+            m.caja(x,yp+.006,zp-.012,.262,.198,.034,'negro',giro=(-19,-lado*24,0),bisel=.007)
+            m.caja(x-lado*.004,yp+.011,zp+.005,.226,.158,.006,'pantalla_cabina',giro=(-19,-lado*24,0))
+            for k in range(6):
+                m.caja(x+(-.08+.032*k)*.91,yp-.078,zp+.034+lado*(-.08+.032*k)*.40,.019,.011,.008,'gris_equipo',giro=(-19,-lado*24,0))
     # Pulsador de seta en resalte, giratorio de luces y radio enclavada.
     x = xp + .376
     z = z0+.541

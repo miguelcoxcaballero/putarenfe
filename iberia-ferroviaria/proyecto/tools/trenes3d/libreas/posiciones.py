@@ -60,6 +60,10 @@ def de_mallas(mallas, ficha):
                     suya = (np.abs(np.stack([px, py], -1) - t).max((1, 2)) < 6) & ((P[:, :, 0].mean(1) < 0) == (lado == 'izquierdo'))
                     for q in t[suya]:
                         d.polygon([tuple(p) for p in q], fill=1)
+            for q in v.get('cortes', ()):
+                if q['lados'] in ('ambos', lado):
+                    p = [((z if lado == 'izquierdo' else v['largo'] - z) * 128, (4.30 - y) * 128) for z, y in q['p']]
+                    d.line(p + p[:1], fill=0, width=24)
             r[(v['id'], lado, 'chapa')] = np.array(im)
         if not v.get('cabina'):
             continue

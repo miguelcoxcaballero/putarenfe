@@ -195,16 +195,21 @@ def alvia_fondo(L, v, C):
         _loco_fondo(L, v, C)
         return
     _fondo_blanco(L, v, C)
-    if v.cabina and not v.a('trampilla'):
-        mascara(L, v, C['mascara'], 'casco')
+    if v.cabina and (not v.a('trampilla') or v.a('mascara')):
+        mascara(L, v, C['techo'] if v.a('trampilla') else C['mascara'], 'casco')
+    if v.cabina and v.a('cabina_blanca'):               # capota blanca hasta el techo (334)
+        L.dibuja(rect(-1, v.yf, v.a('cabina_blanca'), 9), C['caja'])
     y = v.a('y_franja', v.yf + .12)
     g = v.a('grosor_franja', .15)
     z0 = v.a('z_franja', .30 if v.a('trampilla') else max(.9, v.zc * .34)) if v.cabina else None
     ym = v.a('y_franja_morro', y - .10) if v.cabina else None
-    recto = v.a('trampilla') or not v.cabina
+    recto = v.a('trampilla') or not v.cabina or v.a('cabina_blanca')
     franja(L, v, perfil(v, y, ym), g, C['franja'], z0=z0, bisel=0 if recto else .24)
     franja(L, v, perfil(v, y + g / 2 + .125, None if ym is None else ym + g / 2 + .115), .075, C['filete'],
            z0=None if z0 is None else z0 + (0 if recto else .32), bisel=0 if recto else .12)
+    b = v.a('banda_larga') if v.cabina else None
+    if b:                                               # cristalera corrida desde la cabina
+        L.caja(*b, '#0B0D11', r=.03)
     bandas_ventana(L, v)
     for p in v.de_lado(v.puertas, L.lado):
         L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .10), C['marco_puerta'], .022, .75)
@@ -259,6 +264,9 @@ def avant_fondo(L, v, C):
     if v.cabina and not v.a('trampilla'):
         mascara(L, v, C['mascara'], 'casco')
     franja(L, v, perfil(v, y, ym), g, C['franja'], grosor_morro=g * .7)
+    a = v.a('arco_morro') if v.cabina else None
+    if a:
+        L.traza(tray(*[('M' if i == 0 else 'L',) + tuple(q) for i, q in enumerate(a)]), C['franja'], .085)
     dy = g / 2 + .085
     franja(L, v, perfil(v, y + dy, ym + dy * .8), .075, C['filete'], grosor_morro=.055)
     bandas_ventana(L, v)
@@ -389,7 +397,9 @@ def md_rotular(L, v, C):
 
 def md_frente(F, v, C):
     """Antifaz gris del techo a los faros; franjas que cruzan la trampilla del enganche."""
-    s = v.W / 2 / 1.47
+    if v.a('mascara') is False:
+        return
+    s = v.W / 2 / 1.47 * v.a('ancho_antifaz', 1)
     y0, y1 = v.a('y_antifaz', v.yf + .62), v.yt + .4
     p = tray(('M', -.62 * s, y1), ('C', -.80 * s, y1 - .9, -.98 * s, y0 + .9, -1.0 * s, y0 + .22),
              ('C', -1.0 * s, y0 + .04, -.92 * s, y0, -.78 * s, y0), ('L', .78 * s, y0),
@@ -478,7 +488,7 @@ def _testero_plano(L, v, C, zq):
     L.dibuja(rect(-1, y1, zb, 9), C['mascara'])
     L.dibuja(rect(-1, y0, zb, y1), C['antifaz'])
     L.dibuja(rect(-1, y0 - .075, zb, y0), C['mascara'])
-    L.dibuja(rect(-1, 0, zb, v.a('y_bajos', v.yf - .22) + .10), C['faldon'])
+    L.dibuja(rect(-1, 0, v.a('z_paragolpes', zb), v.a('y_paragolpes', v.a('y_bajos', v.yf - .22) + .10)), C['faldon'])
     if v.a('cuna'):
         # 446: el rojo del techo baja por delante de la ventanilla y una cuña
         # oscura la envuelve y se afila hacia atrás, bajo la cornisa.
@@ -614,45 +624,70 @@ def _bajo(L, v, f, col, alfa=1.0):
     L.dibuja(tray(('M', a, -1), *[('L', z, f(z)) for z in zz], ('L', b, -1), ('Z',)), col, alfa)
 
 
+# Bandas del costado de la cabeza, medidas sobre fotografías laterales del ETR 1000:
+# (z desde la punta, altura). Cada línea es el borde superior del color que nombra.
+_YAIRE = dict(
+    plata_alta=[(-.6, 1.20), (.14, 1.21), (.52, 1.28), (.67, 1.31), (1.42, 1.545), (2.31, 1.85), (3.48, 2.32), (4.39, 2.60), (5.02, 2.78),
+                (5.60, 2.86), (6.53, 2.94), (8.2, 2.96), (9.4, 2.95)],
+    negro=[(-.6, 1.02), (1.05, 1.322), (1.86, 1.655), (2.36, 1.80), (3.48, 2.10), (4.30, 2.35), (5.60, 2.60), (6.53, 2.745), (7.04, 2.755),
+           (7.60, 2.735), (8.2, 2.72), (9.4, 2.72)],
+    plata_media=[(-.6, 1.02), (1.05, 1.318), (1.86, 1.585), (2.44, 1.66), (3.48, 1.90), (4.29, 2.13), (5.56, 2.30), (6.49, 2.26), (7.04, 2.13),
+                 (7.60, 1.98), (8.16, 1.86), (8.8, 1.77), (9.4, 1.745)],
+    rojo_bajo=[(-.6, 1.03), (.06, 1.05), (.52, 1.10), (1.08, 1.29), (1.86, 1.54), (2.44, 1.59), (3.48, 1.82), (4.29, 2.05), (5.56, 2.215), (6.49, 2.17),
+               (7.04, 2.04), (7.60, 1.90), (8.16, 1.78), (8.8, 1.69), (9.4, 1.665)],
+    plata_baja=[(-.6, .76), (.0, .76), (.47, .73), (.93, .83), (1.86, .98), (2.71, 1.12), (3.48, 1.23), (4.29, 1.32), (5.0, 1.355), (5.93, 1.29),
+                (7.04, 1.18), (8.2, 1.165), (9.4, 1.16)])
+
+
+def _linea_yaire(v, clave):
+    from scipy.interpolate import PchipInterpolator
+    p = _YAIRE[clave]
+    if not v.cabina:
+        return lambda z, y=p[-1][1]: y
+    g = PchipInterpolator([a for a, _ in p], [b for _, b in p])
+    return lambda z: float(g(min(max(z, -.6), 9.4)))
+
+
+def _bajo_fino(L, v, f, col):
+    a, b = -.6, v.L + .6
+    zz = [a + (10. - a) * i / 240 for i in range(241)] + [b] if v.cabina else [a, b]
+    L.dibuja(tray(('M', a, -1), *[('L', z, f(z)) for z in zz], ('L', b, -1), ('Z',)), col)
+
+
 def iryo_fondo(L, v, C):
     """Rojo arriba, banda de ventanas negra entre dos platas, banda roja y bajos plata.
 
-    En la cabina las bandas remontan y caen hacia el morro: la negra se afila hasta
-    el faro y la plata rodea la trampilla del enganche.
+    En la cabeza las bandas ondulan: suben hasta la ventanilla del maquinista y
+    caen afilándose hacia el morro, donde la plata da la vuelta a la compuerta.
     """
     L.llena(C['caja'])
-    L.dibuja(rect(-1, v.yt + .12, v.L + 1, 9) if not v.cabina else rect(v.zc * .95, v.yt + .12, v.L + 1, 9), C['techo'])
+    L.dibuja(rect(-1 if not v.cabina else 7.1, v.yt + .12, v.L + 1, 9), C['techo'])
     v.color_techo = C['techo']
-    yn = v.a('y_morro', 1.50)
-    s, r = C['plata'], C['caja']
-    _bajo(L, v, _nivel(v, v.yv1 + .19, yn + .10), s)
-    _bajo(L, v, _nivel(v, v.yv1 + .07, yn + .03, .16), C['negro'])
-    _bajo(L, v, _nivel(v, v.yv0 - .08, yn + .06, .10), s)
-    _bajo(L, v, _nivel(v, v.yv0 - .17, yn - .06, .10), r)
-    _bajo(L, v, _nivel(v, v.a('y_plata', v.yf + .38), 1.02, .02), s)
-    if v.cabina and v.a('mascara', True) is not False:
-        pb = v.v.get('parabrisas') or dict(z0=v.zc * .3, z1=v.zc * .65)
-        za, zb = pb['z0'] - .22, pb['z1'] + .30
-        ya = v.silueta(max(0, za))
-        L.dibuja(tray(('M', za, 9), ('L', za, ya - .02), ('C', za + .4, ya - .10, za + (zb - za) * .5, ya + .02, zb - .45, v.silueta(zb) - .62),
-                      ('C', zb - .1, v.silueta(zb) - .62, zb, v.silueta(zb) - .2, zb, 9), ('Z',)), C['mascara'])
+    for clave, color_ in (('plata_alta', 'plata_clara'), ('negro', 'negro'), ('plata_media', 'plata_clara'), ('rojo_bajo', 'caja'),
+                          ('plata_baja', 'plata')):
+        _bajo_fino(L, v, _linea_yaire(v, clave), C[color_])
+    if v.cabina:
+        # Máscara negra de la luna: nace en una lengüeta estrecha sobre el capó y
+        # se abre por los costados hasta la cornisa.
+        s = lambda z: v.silueta(z)
+        L.dibuja(tray(('M', 1.44, 9), ('L', 1.44, s(1.44) - .035), ('C', 1.62, s(1.62) - .10, 1.75, s(1.75) - .07, 1.95, 2.20),
+                      ('C', 2.25, 2.29, 2.6, 2.38, 3.0, 2.505), ('C', 3.25, 2.58, 3.45, 2.66, 3.62, 2.80),
+                      ('C', 3.78, 2.95, 3.88, 3.14, 3.98, 3.44), ('L', 4.02, 9), ('Z',)), C['mascara'])
     for p in v.de_lado(v.puertas, L.lado):
-        if v.cabina and p['z1'] < v.zc + 1.3:
-            L.traza(rect(p['z0'], p['y0'], p['z1'], p['y1'], .10), '#2A2B2E', .02, .7)
-        else:
-            L.traza(rect(p['z0'] - .03, p['y0'] - .03, p['z1'] + .03, p['y1'] + .03, .14), '#F1F0EE', .065)
+        # El cerco claro rodea el hueco y la hoja conserva las bandas del coche.
+        m = .105
+        L.traza(rect(p['z0'] - m / 2, p['y0'] - m / 2, p['z1'] + m / 2, p['y1'] + m / 2, .15), C['marco_puerta'], m)
 
 
 def iryo_rotular(L, v, C):
-    r = R.minuscula('yairé')                             # parodia: el caracol corre hacia el morro del vehículo
+    r = R.minuscula('yairé')
     if v.cabina:
-        p = v.puerta_cabina()
-        z = v.a('z_rotulo', (p['z0'] - 1.32) if p and p['z0'] > 2.6 else (p['z1'] + 1.32) if p else v.zc + .9)
-        L.rotulo(r, z, v.a('y_rotulo', (v.yf + .38 + v.yv0 - .17) / 2 + .17), v.a('alto_rotulo', .22), C['texto'])
-    else:
-        y = (v.yf + .38 + v.yv0 - .17) / 2
-        L.rotulo(r, v.L / 2 + .62, y, .16, C['texto'])
-        L.rotulo(R.caracol(L.izq), v.L / 2 - .62, y, .33, C['texto'])
+        L.rotulo(r, 5.86, 1.63, .42, C['texto'])
+    for p in v.de_lado(v.puertas, L.lado):
+        L.rotulo(R.minuscula('yaire.ole'), (p['z0'] + p['z1']) / 2 + (1 if p['z'] < v.L / 2 else -1) * 1.16, p['y1'] - .06, .115, C['texto'])
+    if not v.cabina:
+        L.rotulo(R.minuscula('caracol rossa'), v.L / 2, 1.50, .085, C['texto'])
+        L.rotulo(R.caracol(L.izq), v.L / 2 - .95 if L.izq else v.L / 2 + .95, 1.52, .2, C['texto'])
 
 
 def _discos_ouigo(v):
@@ -690,11 +725,21 @@ def ouigo_fondo(L, v, C):
             z += .10
     ds = _discos_ouigo(v)
     if v.cabina:
-        v.aj.setdefault('d_mascara', .70)                # el gris baja hasta cerca del enganche
-        mascara(L, v, C['mascara'], 'casco')
+        # Gris antracita continuo por el eje: techo, luna, capó y media compuerta.
+        sil = lambda z: v.silueta(max(0., z))
+        def borde(z):
+            t = min(1, max(0, (z - .07) / .42))
+            t = t * t * (3 - 2 * t)
+            return (1 - t) * 1.35 + t * (sil(z) - .13 - .035 * min(z, 4.6))
+        zz = [.02 + .06 * i for i in range(97)]
+        L.dibuja(tray(('M', .02, 9), *[('L', z, borde(z)) for z in zz], ('L', v.L + 1, borde(5.7)), ('L', v.L + 1, 9), ('Z',)), C['mascara'])
+        v.color_techo = C['mascara']
         v.aj.setdefault('z_unidad', ds[-1][0] - ds[-1][2] / 2 - .45)
     for z, y, d, k in ds:
         L.dibuja(circulo(z, y, d / 2), C[k])
+    if v.cabina:
+        yb = v.a('y_bajos', v.yf - .20)
+        L.dibuja(tray(('M', .75, -1), ('L', .75, .60), ('L', 1.7, .80), ('L', 3.0, 1.0), ('L', v.L + 1, 1.0), ('L', v.L + 1, -1), ('Z',)), C['faldon'])
     if v.a('banda') is True:
         bandas_ventana(L, v, '#2A2D31')
     for p in v.de_lado(v.puertas, L.lado):
@@ -713,6 +758,7 @@ def ouigo_rotular(L, v, C):
         L.rotulo(R.ouioui(), z, v.a('y_rotulo', y - .05), v.a('alto_rotulo', .50), C['texto'])
         z, y, d, _ = _discos_ouigo(v)[0]
         L.rotulo(R.guino(), z, y, d, C['texto'])
+        L.rotulo(R.minuscula('ouioui.ole'), 5.42, 3.40, .125, C['azul'])
         return
     z = v.a('z_rotulo', _sitio(v, v.L * .40, 3.0, y=0))
     ys = sorted({(round(w['y0'], 2), round(w['y1'], 2)) for w in v.pasaje})
@@ -804,25 +850,29 @@ FAMILIAS = {
 
 # --- testeros y capó --------------------------------------------------------------------------------
 
-def _panel_luna(F, v, C):
+def _panel_luna(F, v, C, familia='ave'):
     """Panel oscuro que recoge luna y faros sobre la trampilla del enganche (S-120, S-121)."""
     pb = v.v.get('parabrisas') or dict(z0=v.zc * .2, z1=v.zc * .55)
     y0 = v.a('y_luna0', v.silueta(pb['z0']) - .30)
-    y1 = v.a('y_luna1', v.silueta(pb['z1']) + .06)
+    y1 = v.a('y_luna1', v.silueta(pb['z1']) + .06) + (0 if familia == 'ave' else 1.2)
     s = v.W / 2 / 1.47
     F.dibuja(tray(('M', -.98 * s, y1), ('L', .98 * s, y1), ('L', 1.22 * s, y0 + .32), ('C', 1.22 * s, y0 + .10, 1.0 * s, y0, .72 * s, y0),
-                  ('L', -.72 * s, y0), ('C', -1.0 * s, y0, -1.22 * s, y0 + .10, -1.22 * s, y0 + .32), ('Z',)), '#1D2024')
+                  ('L', -.72 * s, y0), ('C', -1.0 * s, y0, -1.22 * s, y0 + .10, -1.22 * s, y0 + .32), ('Z',)), '#1D2024' if familia == 'ave' else C['techo'])
 
 
 def frente_fondo(F, v, familia, C):
     if v.a('frente', True) is False:
         return
     if v.a('trampilla') and familia in ('ave', 'alvia', 'euromed', 'intercity', 'avant'):
-        _panel_luna(F, v, C)
+        _panel_luna(F, v, C, familia)
     if familia == 'regional':
         md_frente(F, v, C)
     elif familia == 'rodalies':
         rodalies_frente(F, v, C)
+    elif familia == 'ouigo':
+        # Media luna antracita sobre la compuerta del acoplador.
+        F.dibuja(tray(('M', -.80, 3.2), ('L', .80, 3.2), ('L', .78, 1.62), ('C', .74, 1.47, .52, 1.35, 0, 1.35),
+                      ('C', -.52, 1.35, -.74, 1.47, -.78, 1.62), ('Z',)), C['mascara'])
     elif familia == 'mercancias':
         mercancias_frente(F, v, C)
     elif familia in ('cercanias', 'lottu'):
@@ -837,8 +887,7 @@ def frente_rotular(F, v, familia, C):
             F.rotulo(R.ten_fe(), 0, v.a('y_frente', v.yf + .58), .27, C['texto'])
             return
         y = v.a('y_frente', v.yf + .30)
-        F.rotulo(R.ten_fe(), 0, y, .27, C['texto'])
-        F.rotulo(R.producto(v.a('producto', {'ave': 'AVE'}.get(familia, familia.capitalize())), 'antigua'), 0, y - .36, .13, C['texto2'])
+        F.rotulo(R.ten_fe(), 0, y, v.a('alto_frente', .24), C['texto'])
         return
     if v.a('variante') == 'locomotora':
         F.rotulo(R.ten_fe(), v.a('x_frente', 0), v.a('y_frente', v.yf + .58), .20, C['texto'])
@@ -850,7 +899,7 @@ def frente_rotular(F, v, familia, C):
     if familia == 'cercanias':
         if es_plano(v):
             y0, y1 = _luna(v)
-            F.rotulo(R.ten_fe(), 0, v.a('y_frente', y0 - .33), .22, C['texto'])
+            F.rotulo(R.ten_fe(), 0, v.a('y_frente', y0 - .33), v.a('alto_frente', .165), C['texto'])
             F.rotulo(R.emblema_cercanias(), 0, y0 - .66, .27, C['franja'])
             n = v.numero or v.unidad
             if n:
@@ -876,7 +925,7 @@ def frente_rotular(F, v, familia, C):
             F.dibuja(rect(-.36, v.yf + .05, .36, v.yf + .24, .02), '#F3F2EE')
             F.rotulo(R.texto(n, 'barlow-condensed-500-normal'), 0, v.yf + .145, .13, '#26282B')
     elif familia == 'regional':
-        F.rotulo(R.ten_fe(), 0, v.a('y_frente', v.yf + .28), .24, C['texto'])
+        F.rotulo(R.ten_fe(), 0, v.a('y_frente', v.yf + .28), v.a('alto_frente', .24), C['texto'])
 
 
 def capo(v, familia, C):

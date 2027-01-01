@@ -519,24 +519,25 @@
    "archivo": "10400.bin",
    "ciudad": "avi",
    "nombre": "Ávila",
-   "bytes": 22220,
-   "edificios": 315,
-   "vertices": 4818,
-   "reales": 8,
-   "realesSuperficie": 3,
+   "bytes": 45338,
+   "edificios": 1777,
+   "vertices": 17991,
+   "reales": 99,
+   "realesSuperficie": 97,
    "fuentes": {
-    "estimada": 289,
-    "osm-plantas": 26
+    "estimada": 23,
+    "catastro": 1753,
+    "osm-plantas": 1
    },
-   "catastro": 0.0,
+   "catastro": 1.0,
    "arboles": {
-    "osm": 283,
-    "sembrados": 1584
+    "osm": 282,
+    "sembrados": 1583
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 9
+   "retirados": 6
   },
   "10600": {
    "archivo": "10600.bin",
@@ -591,24 +592,25 @@
    "archivo": "11014.bin",
    "ciudad": "bur",
    "nombre": "Burgos-Rosa Manzano",
-   "bytes": 11764,
-   "edificios": 127,
-   "vertices": 706,
-   "reales": 33,
-   "realesSuperficie": 61,
+   "bytes": 15700,
+   "edificios": 295,
+   "vertices": 3370,
+   "reales": 94,
+   "realesSuperficie": 97,
    "fuentes": {
-    "estimada": 85,
-    "osm-plantas": 42
+    "estimada": 18,
+    "osm-plantas": 9,
+    "catastro": 268
    },
-   "catastro": 0.0,
+   "catastro": 0.5,
    "arboles": {
     "osm": 76,
-    "sembrados": 2266
+    "sembrados": 2221
    },
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 10
+   "retirados": 17
   },
   "11200": {
    "archivo": "11200.bin",
@@ -1248,6 +1250,54 @@
    "osm": "2027-01-01",
    "nivel": 3,
    "retirados": 83
+  },
+  "20200": {
+   "archivo": "20200.bin",
+   "ciudad": "ppf",
+   "nombre": "Ponferrada",
+   "bytes": 54163,
+   "edificios": 2239,
+   "vertices": 20330,
+   "reales": 98,
+   "realesSuperficie": 94,
+   "fuentes": {
+    "estimada": 40,
+    "catastro": 2199
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 32,
+    "sembrados": 2968
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 7
+  },
+  "20309": {
+   "archivo": "20309.bin",
+   "ciudad": "lug",
+   "nombre": "Lugo",
+   "bytes": 77548,
+   "edificios": 3400,
+   "vertices": 31970,
+   "reales": 98,
+   "realesSuperficie": 95,
+   "fuentes": {
+    "osm-altura": 1817,
+    "estimada": 66,
+    "osm-plantas": 304,
+    "catastro": 1213
+   },
+   "catastro": 0.5,
+   "arboles": {
+    "osm": 364,
+    "sembrados": 2636
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 6
   },
   "22308": {
    "archivo": "22308.bin",

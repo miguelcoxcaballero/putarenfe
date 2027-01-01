@@ -52,25 +52,26 @@ def frontal_592(v):
     c=v.piel
     escudo(v,[(-1.428,2.043,.009),(1.428,2.043,.009),(1.402,3.33,.028),
               (1.192,3.502,.091),(.507,3.632,.054),(-.507,3.632,.054),
-              (-1.192,3.502,.091),(-1.402,3.33,.028)],'carroceria:mascara')
+              (-1.192,3.502,.091),(-1.402,3.33,.028)],'gris_oscuro')
+    # Las tres lunas se leen como una sola banda oscura bajo la visera gris.
+    escudo(v,[(-1.372,2.075,.03),(1.372,2.075,.03),(1.335,3.175,.03),(-1.335,3.175,.03)],'vidrio_oscuro',3.)
     marco_frontal(v,rect(.41,2.166,1.328,3.091,.084,5),junta=.038)
     marco_frontal(v,rect(-.248,2.227,.248,3.067,.078,4),junta=.034)
     faro_alto(v,.127,3.389,.088)
     if v.cerca:
         for lado in (-1,1):
             v.limpia((.894,3.151),(.842,2.634),((.63,2.347),(.701,2.921)),64,lado=lado)
-            # Dos bocinas por esquina y retrovisor rectangular sobre su brazo.
-            a=lado*1.044
-            v.malla.caja(a,3.341,.224,.319,.181,.159,'gris_oscuro',bisel=.021)
-            for x in (a-.073,a+.073):
-                v.malla.caja(x,3.341,.142,.126,.118,.053,'negro',bisel=.013)
-                v.malla.cilindro((x,3.341,.215),(x,3.341,.116),.041,'gris_bogie',7,r2=.052)
+            # Retrovisor rectangular sobre su brazo.
             z=.631
             v.malla.tubo([(lado*1.418,3.094,z),(lado*1.567,3.011,z),
                           (lado*1.578,2.463,z),(lado*1.412,2.359,z)],.016,'acero_oscuro',6)
-            v.malla.caja(lado*1.568,2.735,z,.16,.399,.069,'carroceria:mascara',bisel=.031)
+            v.malla.caja(lado*1.568,2.735,z,.16,.399,.069,'gris_oscuro',bisel=.031)
             v.malla.caja(lado*1.568,2.735,z+.035,.148,.372,.012,'acero',bisel=.005)
-        c.abrir(rect(1.055,1.772,1.211,1.849,.012,3),'frontal',material='rojo',hundido=.014)
+        # Pilotos ovalados en la visera y canto que la separa de las lunas.
+        c.abrir(ovalo(1.06,3.385,.115,.055,16),'frontal',material='negro',hundido=.01,orden=8)
+        c.abrir(ovalo(1.02,3.385,.045,.040,10),'frontal',material='piloto',hundido=.014,orden=9)
+        c.abrir(ovalo(1.10,3.385,.045,.040,10),'frontal',material='piloto',hundido=.014,orden=9)
+        c.junta([(-1.37,3.225),(1.37,3.225)],'frontal',ancho=.022)
     banda_lateral(v,[(.775,2.204,.033),(1.466,2.204,.032),
                      (1.466,3.107,.046),(.775,3.107,.043)])
     v.rejilla((1.527,2.696,1.818,3.117),laminas=6,hondo=.024)
@@ -79,8 +80,10 @@ def frontal_592(v):
         for lado in (-1,1):
             p,n=c.en(.561,1.922,'lateral',lado)
             v.malla.añadir(tirador_puerta(p,n))
-    v.faro(rect(.637,1.479,1.326,1.713,.046,4),lamparas=[(1.128,1.587,.081)],
-           pilotos=[(.814,1.59,.082)],fondo='gris_bogie',hondo=.13,junta=.016)
+    v.faro(rect(.945,1.50,1.285,1.69,.094,6),lamparas=[(1.20,1.595,.07)],
+           pilotos=[(1.035,1.595,.062)],fondo='gris_bogie',hondo=.13,junta=.02)
+    if not v.lejano:
+        v.malla.añadir(quitapiedras([(0,.33),(.9,.35),(1.13,.42)],.20,.60,'gris_oscuro',vuelo=.03))
     acoplador(v,altura=1.029,hueco=.641,y0=.786,y1=1.393,z=.074)
     topes(v,.017,1.058,1.006,longitud=.218)
     if v.cerca:
@@ -104,7 +107,7 @@ def frontal_594(v):
               (-.314,3.739,.046)],'gris_oscuro')
     faro_alto(v,.129,3.572,.083)
     v.faro(rect(.504,1.247,1.018,1.627,.039,4),lamparas=[(.747,1.432,.116)],
-           pilotos=[(.564,1.433,.048)],fondo='gris_bogie',hondo=.176,junta=.013)
+           pilotos=[(.564,1.433,.048)],fondo='gris_claro',hondo=.12,junta=.034)
     acoplador(v,altura=.763,hueco=.764,y0=.371,y1=.992,z=.084)
     servicio(v,1.663,y0=1.243,y1=3.291,w=.73,radio=.082)
     if v.cerca:
@@ -247,9 +250,9 @@ def definir(id_):
                     grosor_franja=.131,y_bajos=.848 if camello else .532),
                 'cabeza':dict(frontal='plano',y_luna0=2.166 if camello else 2.107,
                     y_luna1=3.091 if camello else 3.257,
-                    y_frente=1.813 if camello else 1.733,d_frente=.292 if camello else .397,
+                    y_frente=1.80 if camello else 1.71,alto_frente=.15 if camello else .155,mascara=False,d_frente=.292 if camello else .397,
                     y_antifaz=2.043 if camello else 2.003,z_anillo=.515 if camello else 1.79,
-                    z_marca=2.271,y_marca=1.611,z_rotulo=2.367,y_rotulo=1.748)}
+                    z_marca=2.271,y_marca=1.611,**(dict(z_rotulo=2.06,y_rotulo=2.43,alto_rotulo=.115) if camello else dict(z_rotulo=2.97,y_rotulo=1.748)))}
     return t,montaje_automotor,libs,ajustes
 
 
@@ -289,25 +292,36 @@ def cerrar_locomotora(v, largo, centro_bogie, puesto):
 
 def frontal_334(v):
     c=v.piel
-    luna=radios([(-.978,2.553,.041),(.978,2.553,.041),(.909,3.519,.064),(-.909,3.519,.064)],5)
+    luna=radios([(-.90,2.58,.03),(.90,2.58,.03),(.97,2.66,.03),(.945,3.33,.03),(.80,3.50,.03),
+                 (-.80,3.50,.03),(-.945,3.33,.03),(-.97,2.66,.03)],3)
     marco_frontal(v,luna,junta=.037,limpia=((.259,2.487),(.14,2.657),((-.207,2.648),(.619,2.672)),-69))
     faro_alto(v,.144,3.86,.102)
     banda_lateral(v,[(1.321,2.56,.026),(2.419,2.56,.033),(2.416,3.324,.063),
                       (1.866,3.324,.041)])
     if v.cerca:
-        c.junta([(1.119,2.34),(2.736,2.34),(2.733,3.522),(1.777,3.551)],ancho=.017)
-        c.junta([(-1.361,2.314),(1.361,2.314)],'frontal',ancho=.022)
+        # La capota de la cabina se remata con un junquillo negro continuo.
+        c.junta([(1.119,2.30),(2.10,2.30),(2.56,2.72),(2.72,3.62),(2.72,4.0)],ancho=.034)
+        c.junta([(-1.361,2.30),(1.361,2.30)],'frontal',ancho=.034)
+        c.junta([(-.86,2.52),(-.88,2.37),(.88,2.37),(.86,2.52)],'frontal',ancho=.007)
         c.junta([(1.957,2.546),(1.957,3.334)],ancho=.034)
         c.abrir(rect(-.331,3.687,.331,4.017,.086,4),'frontal',
                 material='gris_bogie',hundido=.061,orden=3)
         for lado in (-1,1):
             puntos=[]
-            for x,y,k in ((.187,2.077,.015),(.254,2.067,.06),(.921,2.067,.062),
+            for x,y,k in ((.47,2.06,.015),(.50,2.055,.06),(.921,2.067,.062),
                           (1.256,2.043,.056),(1.301,2.031,.0)):
                 puntos.append(c.en(x,y,'frontal',lado,k)[0])
             v.malla.tubo(puntos,.018,'aluminio',6)
-        c.abrir(rect(.162,1.856,.309,2.01,.028,5),'frontal',
-                material='rojo',hundido=.014,orden=9)
+        c.abrir(rect(.02,2.02,.42,2.215,.01,2),'frontal',material='blanco',hundido=.006,orden=8,lados='derecho')
+        for x,w in ((.05,.16),(.30,.085)):
+            c.abrir(rect(x,2.045,x+w,2.19,.02,4),'frontal',
+                    material='rojo',hundido=.02,orden=9,lados='derecho')
+        # Tomas de aire a los lados del foco superior y espejos.
+        v.rejilla((.40,3.735,.72,3.93),'frontal',laminas=8,a_lo_largo=False,mat='gris_claro')
+        for lado in (-1,1):
+            v.malla.caja(lado*1.63,2.93,1.30,.085,.42,.17,'negro',bisel=.03)
+            v.malla.tubo([(lado*1.43,3.05,1.50),(lado*1.56,3.09,1.38),(lado*1.62,3.05,1.31)],.014,'negro',6)
+            v.malla.tubo([(lado*1.46,2.74,1.50),(lado*1.56,2.77,1.38),(lado*1.62,2.80,1.31)],.014,'negro',6)
     for x in (.877,1.126):
         v.faro(ovalo(x,1.57,.108,.108,14),
                lamparas=[(x,1.57,.078)] if x>1 else [],
@@ -347,9 +361,14 @@ def locomotora_334(t,nivel):
                 for z in np.arange(4.079,7.965,.324):
                     m=v.malla
                     m.caja(lado*1.296,3.681,z,.054,.525,.031,'acero_oscuro',giro=(0,0,lado*19))
-                for y in np.arange(1.979,3.362,.139):
-                    p,_=v.piel.en(4.817,y,'lateral',lado)
-                    v.malla.cilindro((p[0],y,3.988),(p[0],y,l/2),.013,'gris_claro',5)
+            # Costado derecho: radiador junto a la cabina; el resto, persianas de
+            # chapa. El giro de la mitad trasera deja el otro lado como el real.
+            for a,b in ((1.66,2.19),(2.205,2.735),(2.75,3.28)):
+                v.rejilla((4.02,a,5.98,b),laminas=17,hondo=.05,lados='derecho',a_lo_largo=False,mat='gris_claro')
+            v.piel.junta(rect(6.16,1.66,6.82,3.28,.03,3),cerrada=True,ancho=.010,lados='derecho')
+            for y in np.arange(1.70,3.30,.123):
+                v.piel.junta([(7.02,y),(l/2,y)],ancho=.011,lados='derecho')
+                v.piel.junta([(4.02,y),(l/2,y)],ancho=.011,lados='izquierdo')
         v.malla.añadir(caja_techo(6.451,5.238,1.568,.128,4.111,'gris_equipo',
                         rejas=5,ventiladores=2,nivel=nivel,bisel=.021))
         if v.cerca:
@@ -411,6 +430,28 @@ def montar_remolcado(t,nivel):
         pasajero(t,nivel,vid)
 
 
+def _costado_334(L,v,C):
+    import rotulos as R
+    L.rotulo(R.ten_fe(),1.86,2.12,.15,C['texto'])
+
+
+def _frente_334(F,v,C):
+    import rotulos as R
+    from trazos import rect as caja
+    F.dibuja(caja(-1.6,3.2,1.6,4.4),C['caja'])   # la capota es blanca hasta arriba
+    for s in (-1,1):                     # carenados blancos de los faros
+        F.dibuja(rect_livrea(s),C['caja'])
+    F.rotulo(R.ten_fe(),-.06,1.895,.165,C['texto'])
+    n=v.numero or v.a('unidad')
+    F.rotulo(R.texto('334 %s'%str(n or '017')[-3:],'barlow-condensed-700-normal'),.52,1.335,.085,'#3A3D42')
+
+
+def rect_livrea(s):
+    from trazos import rect as caja
+    a,b=sorted((s*.72,s*1.30))
+    return caja(a,1.425,b,1.715,.13)
+
+
 def remolcado():
     # 1 Bo'Bo', 2 furgones y 11 remolques de viajeros y cafetería.
     vehiculos=[dict(id='cabeza',largo=21.5,cabina=True,rueda=.965),
@@ -433,9 +474,17 @@ def remolcado():
     t.cab.update(ejes=18,vmax=200,plazas=290,acoplable=False,intercirculaciones=12)
     libs=('alvia-antigua','intercity-antigua','intercity-nueva')
     def ajustes(familia,epoca):
+        clasica={} if epoca=='nueva' else dict(mascara=False,cabina_blanca=2.72,y_bajos=1.27,z_faldon=.72,
+            y_franja_morro=1.50,z_franja=-1,sin_producto=True,extra=_costado_334,extra_frente=_frente_334)
+        if clasica:
+            return {'*':dict(y_faldon=.842,y_techo=2.972,y_franja=.969,grosor_franja=.136),
+                    'furgon':dict(z_rotulo=5.9),
+                    'cabeza':dict(frontal='plano',y_luna0=2.58,y_luna1=3.50,y_antifaz=2.502,y_faldon=1.254,
+                                  y_franja=1.50,grosor_franja=.15,y_techo=3.43,z_rotulo=8.1,y_rotulo=2.72,
+                                  alto_rotulo=.30,**clasica)}
         return {'*':dict(y_faldon=.842,y_techo=2.972,y_franja=.969,grosor_franja=.136),
                 'cabeza':dict(frontal='plano',y_luna0=2.553,y_luna1=3.519,y_antifaz=2.502,
                          y_frente=1.885,d_frente=.334,y_faldon=1.254,y_franja=1.426,y_techo=3.324,
-                         z_rotulo=6.131,y_rotulo=2.651,alto_rotulo=.291)}
+                         z_rotulo=7.9,y_rotulo=2.72,alto_rotulo=.30,**clasica)}
     return t,montar_remolcado,libs,ajustes
 

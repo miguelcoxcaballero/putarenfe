@@ -63,6 +63,8 @@ class Vehiculo:
         """Corta la piel con todo lo pedido y cierra los testeros."""
         c = self.piel
         lc = c.morro.largo if self.cabina else 0.
+        if getattr(c, 'cortes', None):
+            self.ficha['cortes'] = c.cortes
         d, bd = c.mallar(1, self.hueco, self.atlas, lc)
         i, bi = c.mallar(-1, self.hueco, self.atlas, lc)
         self.malla.añadir(d).añadir(i)

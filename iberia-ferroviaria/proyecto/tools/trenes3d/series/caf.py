@@ -86,15 +86,19 @@ def testero_md(v,diesel):
     luna=radios([(-.716,2.316,.034),(.716,2.316,.034),(.648,3.119,.037),(-.648,3.119,.037)],5)
     marco_frontal(v,luna,junta=.047,limpia=((.017,2.206),(-.35,2.701),((-.59,3.024),(-.069,2.381)),71))
     indicador(v,3.279,1.091,.145)
-    faro_alto(v,.102,3.609,.067)
-    faro=ovalo(.623,1.984,.14,.133,23 if v.cerca else 10)
-    v.faro(faro,lamparas=[(.623,1.994,.087)],pilotos=[(.647,1.911,.03)],hondo=.113)
+    escudo(v,[(-.40,3.50,.10),(.40,3.50,.10),(.36,3.72,.10),(-.36,3.72,.10)],'negro',3.)
+    faro_alto(v,.095,3.609,.067)
+    # Ópticas de esquinas redondeadas, algo tumbadas hacia fuera.
+    v.faro(radios([(.475,1.875,.07),(.735,1.845,.08),(.775,2.115,.06),(.515,2.13,.06)],5),
+           lamparas=[(.625,2.005,.085)],pilotos=[(.66,1.90,.03)],hondo=.113)
     z=2.349 if diesel else 2.109
     banda_lateral(v,[(z,2.063,.025),(z+.453,2.063,.033),(z+.453,2.903,.031),(z,2.903,.041)])
     if v.cerca:
         compuerta=radios([(-.834,.63,.096),(.834,.63,.096),(.834,1.417,.12),
-                         (.495,1.667,.20),(-.495,1.667,.2),(-.834,1.417,.12)],6)
+                         (.74,1.655,.22),(-.74,1.655,.22),(-.834,1.417,.12)],6)
         c.junta(compuerta,'frontal',ancho=.022,hondo=.013,cerrada=True)
+        c.junta(ovalo(0,1.99,.27,.115,26),'frontal',cerrada=True,ancho=.009)
+        c.abrir(ovalo(0,1.98,.035,.035,12),'frontal',material='negro',hundido=.03,orden=9)
         franja_testero(v, [(-.832,1.057),(-.538,1.029),(0,1.016),(.538,1.029),(.832,1.057)],.01)
         c.junta([(1.029,.941),(1.16,1.514),(1.407,1.906),(1.745,2.244),(z-.1,2.919),(z+.19,3.211)],ancho=.01)
         c.junta(rect(z-.62,2.254,z-.17,2.673,.025,3),cerrada=True,ancho=.009)
@@ -105,10 +109,8 @@ def testero_md(v,diesel):
         servicio(v,z+.973,1.167,3.202,.697,ventana=False)
     if not v.lejano:
         for s in (-1,1):
-            v.malla.caja(1.016*s,1.113,.328,.295,.266,.296,'carroceria:caja',bisel=.055)
-            if v.cerca:
-                for i in range(3):
-                    v.malla.caja(1.016*s,1.041+i*.062,.174,.26,.012,.028,'carroceria:caja')
+            # Topes de absorción que sobresalen a cada lado del portón.
+            v.malla.caja(1.17*s,1.113,.43,.40,.31,.50,'carroceria:caja',bisel=.07)
         v.malla.añadir(quitapiedras([(0,.64),(.838,.686),(1.138,.934),(1.236,1.571)],.207,.781,'gris_oscuro',vuelo=.057))
     return (.984 if diesel else .736),z+.871,1.427,2.142
 
@@ -187,7 +189,7 @@ def plataformas(v,civia,diesel):
     techo=3.197 if bajo else 3.387
     for z in centros:
         hojas(v,z,ancho,ypuerta,3.146 if bajo else 3.275 if civia else 3.343,
-              (y0,y1),2 if civia else 1, 'larga' if civia else 'recta',1 if z<l/2 else -1)
+              (y0,y1),2 if civia else 1, 'recta',1 if z<l/2 else -1)
     fuera=ancho/2+.299
     division=[3.03 if civia and v.cabina else 3.814 if v.cabina else .087]
     for z in centros:
@@ -351,8 +353,10 @@ def definir(id_):
                      y_frente=1.19 if epoca=='nueva' else 1.37 if familia=='rodalies' else .985)
             return {'*':todo,'cabeza':cab,'accesible':dict(bici=1)}
         todo=dict(y_faldon=.965,y_techo=3.617,y_franja=1.067,grosor_franja=.145,y_bajos=.758)
-        cab=dict(y_frente=1.388,y_antifaz=1.743,y_luna0=2.316,y_luna1=3.119,
+        cab=dict(y_frente=1.36,alto_frente=.185,y_antifaz=1.743,y_luna0=2.316,y_luna1=3.119,
                  d_frente=.315,capo=False,emblema_morro=(1.433,1.65))
+        if diesel:
+            cab['ancho_antifaz']=.87                  # dentro de las caras que miran al frente
         if diesel and epoca=='nueva':
             # Cuña del techo sobre la cabina: el morro conserva el color de la caja.
             cab['mascara']=[(4.03,3.745),(2.9,3.73),(2.2,3.70),(1.75,3.585),(1.75,9),(4.03,9)]

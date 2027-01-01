@@ -194,10 +194,15 @@ def servicio(v,z,y0=1.16,y1=3.30,w=.72,ventana=True,radio=.08):
 def hojas(v, z, ancho, y0, y1, yv, n=1, vent='recta', sentido=1, accesible=True, vieja=False):
     if vent=='oval':
         luz=dict(ovalo=(ancho*.25, (yv[1]-yv[0])*.58),y=sum(yv)/2,exp=2.4)
+    elif vent=='estrecha':
+        # Mirilla vertical de extremos redondos (serie 100, Coradia).
+        luz=dict(ancho=.27,y0=max(yv[0]-.14,y0+.5),y1=yv[1]-.02,radio=.13)
     elif vent=='larga':
         luz=dict(ancho=ancho/(n*1.45),y0=y0+.35,y1=y1-.18,radio=.105)
     else:
-        luz=dict(ancho=ancho/(n*1.53),y0=yv[0],y1=yv[1],radio=.075)
+        # Medido en fotografías de andén: el cristal ocupa menos de media hoja
+        # en las puertas de una hoja y poco más de la mitad en las de dos.
+        luz=dict(ancho=ancho/(n*(2.15 if n==1 else 1.74)),y0=yv[0]+(.03 if n==1 else 0),y1=yv[1],radio=.095)
     v.puerta(z, ancho, y0, y1, radio=.064 if vieja else .095,
              hojas=n, ventana=luz, boton='hoja' if n==1 else 'lado',
              estribo=.045, estribo_movil=accesible, tirador=not vieja,
@@ -378,6 +383,15 @@ def escalera(v, x, a, b, ya, yb, ancho=.756, color='tapizado:equipo'):
         m.caja(x,y-abs(h)/2-.016,z,ancho,abs(h)+.032,abs(p)+.001,color)
         m.caja(x,y+.002,z,ancho-.024,.008,abs(p)-.032,'tapizado:suelo')
         m.caja(x,y+.004,z-(abs(p)*.5-.017)*np.sign(p*h),ancho-.012,.009,.023,'amarillo')
+    # Zancas laterales y fondo liso: por debajo no se ve el revés de los peldaños.
+    baja=abs(h)+.075
+    ci=np.sign(p)
+    A,B=a-.012*ci,b+.012*ci
+    for s in (-1,1):
+        xs=x+s*(ancho/2+.006)
+        m.cuadro([(xs,ya-baja,A),(xs,yb-baja,B),(xs,yb+.058,B),(xs,ya+.058,A)],'tapizado:pared',doble=True)
+    m.cuadro([(x-ancho/2-.006,ya-baja,A),(x-ancho/2-.006,yb-baja,B),
+              (x+ancho/2+.006,yb-baja,B),(x+ancho/2+.006,ya-baja,A)],'tapizado:pared',doble=True)
     for s in (-1,1):
         xa=x+s*(ancho/2-.022)
         m.tubo([(xa,ya,a),(xa,ya+.874,a),(xa,ya+.917,a+.043*np.sign(p)),

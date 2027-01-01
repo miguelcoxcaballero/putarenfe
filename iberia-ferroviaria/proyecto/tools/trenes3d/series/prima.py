@@ -21,7 +21,7 @@ FUENTES=[
 
 
 def ficha_prima(vehiculos,rama,notas,referencias):
-    from series.mercancias import rotulos_plataforma
+    from series.mercancias import rotulos_plataforma,cabina_blanca,techo_blanco
     t=ficha('s333','Serie 333.3 · Prima diésel con portacontenedores',vehiculos,rama,
             [('longitud de la locomotora','cabeza.largo',LARGO),
              ('anchura de la locomotora','cabeza.ancho',3.16),
@@ -34,7 +34,7 @@ def ficha_prima(vehiculos,rama,notas,referencias):
                  mercancias=True,diesel=True,acoplable=False,intercirculaciones=0,
                  tensiones=[],potencia=2460,motor='GM 16-645-E3',rodaje="Co′Co′")
     def ajustes(familia,epoca):
-        return {'cabeza':dict(z_techo=3.683,y_techo=3.62,y_faldon=1.317,y_bajos=1.268,
+        return {'cabeza':dict(**(dict(extra=cabina_blanca,extra_techo=techo_blanco) if epoca=='antigua' else {}),z_techo=3.683,y_techo=3.62,y_faldon=1.317,y_bajos=1.268,
                        panel=(3.703,LARGO-3.703),y_panel1=3.397,y_panel0=1.247,
                        y_franja=1.519,grosor_franja=.189,frontal='plano',y_luna0=2.633,
                        y_luna1=3.583,y_frente=1.839,placa='333.368.9',sin_marca_cabina=True,

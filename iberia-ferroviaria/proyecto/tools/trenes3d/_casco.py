@@ -634,6 +634,10 @@ class Casco:
         if self.nivel != 'cerca':
             return
         P = np.asarray(pts, float)
+        # Las puertas de servicio se anotan para que ningún rótulo las pise.
+        t = np.ptp(P, 0)
+        if vista == 'lateral' and cerrada and t[1] > 1.2 and t[0] < 1.8:
+            self.__dict__.setdefault('cortes', []).append(dict(lados=lados, p=np.round(P, 3).tolist()))
         Q = [P[0]]
         for a, b in zip(P[:-1], P[1:]):
             n = max(1, int(np.ceil(np.linalg.norm(b - a) / .05)))
@@ -720,6 +724,20 @@ class Casco:
             return [valores[i] for i in sal]
         fu = [float(self.morro.u_de_z(self.morro.largo))] if self.morro.largo else []
         lu = elige(P, N, uu, fu, paso)
+        # Junto a las puertas, dos líneas más: sin ellas la sombra del canto se
+        # estira por triángulos de varios metros y mancha la chapa.
+        if self.nivel == 'cerca':
+            extra = []
+            for r in (r for rs in self.regiones.values() for r in rs):
+                q = np.asarray(r.poli, float)
+                e = self.S(np.r_[q[:, 0].min(), q[:, 0].max()], np.full(2, .5))
+                h = np.ptp(self.S(np.full(2, q[:, 0].mean()), np.r_[q[:, 1].min(), q[:, 1].max()])[:, 1])
+                if h > 1.2 and .3 < np.ptp(e[:, 2]) < 2.4:
+                    extra += [q[:, 0].min() - d for d in (.07, .3)] + [q[:, 0].max() + d for d in (.07, .3)]
+            sep = .02
+            for v in sorted(extra):
+                if lu[0] + sep < v < lu[-1] - sep and min(abs(v - b) for b in lu) > sep:
+                    lu = sorted(lu + [v])
         # en t interesan todas las estaciones: se mira cada octava
         k = np.unique(np.r_[np.arange(0, len(uu), 6), len(uu) - 1])
         k = k[1:] if self.morro.largo else k
@@ -833,7 +851,16 @@ class Casco:
         # normales por esquina, empujadas hacia el centro del triángulo
         cuv = uv[F].mean(1)
         euv = uv[F] + (cuv[:, None] - uv[F]) * .012
-        N = self.normal(euv[..., 0], euv[..., 1])
+        # Un vértice a media franja (la esquina de una puerta) lleva la normal que
+        # ya interpolan sus bordes; con la exacta saldría una mancha de sombra.
+        j = np.clip(np.searchsorted(lt, cuv[:, 1], 'right') - 1, 0, len(lt) - 2)[:, None]
+        alto = lt[j + 1] - lt[j]
+        w = np.clip((euv[..., 1] - lt[j]) / alto, 0, 1)[..., None]
+        Na = self.normal(euv[..., 0], np.broadcast_to(lt[j] + alto * .012, w.shape[:2]))
+        Nb = self.normal(euv[..., 0], np.broadcast_to(lt[j + 1] - alto * .012, w.shape[:2]))
+        N = _unit(Na * (1 - w) + Nb * w)
+        mal = (np.linalg.norm(Na, axis=-1) < .5) | (np.linalg.norm(Nb, axis=-1) < .5)
+        N[mal] = self.normal(euv[..., 0], euv[..., 1])[mal]
         nulo = np.linalg.norm(N, axis=-1) < .5
         if nulo.any():
             nf = self.normal(cuv[:, 0], cuv[:, 1])

@@ -111,6 +111,35 @@ def locomotora(t,nivel):
     v.ficha['alto_fijo']=4.225
 
 
+def cabina_blanca(L,v,C):
+    # La capota de la cabina es blanca por completo, también en los hombros.
+    from trazos import rect as caja
+    z=v.a('z_techo')-.03
+    for a,b in ((-1,z),(v.L-z,v.L+1)):       # las dos cabinas
+        L.dibuja(caja(a,3.30,b,9),C['caja'])
+    y,g=v.a('y_franja'),v.a('grosor_franja')
+    L.dibuja(caja(v.L-v.a('panel')[0]+.06,y-g/2,v.L+1,y+g/2),C['franja'])
+
+
+def frente_blanco(F,v,C):
+    # Testero blanco con la banda morada en las esquinas y el bajo gris.
+    import rotulos as R
+    from trazos import rect as caja
+    F.dibuja(caja(-2,1.257,2,5),C['caja'])
+    for s in (-1,1):
+        a,b=sorted((s*.93,s*2))
+        F.dibuja(caja(a,1.373,b,1.581),C['franja'])
+    F.rotulo(R.ten_fe(),0,1.93,.15,C['texto'])
+    F.rotulo(R.texto('253 053-3','barlow-condensed-700-normal'),0,1.50,.13,'#3A3D42')
+
+
+def techo_blanco(T,v,C):
+    from trazos import rect as caja
+    z=v.a('z_techo')-.03
+    for a,b in ((-1,z),(v.L-z,v.L+1)):
+        T.dibuja(caja(a,-3,b,3),C['caja'])
+
+
 def rotulos_plataforma(L,v,C):
     """Tara, masa bruta, código dimensional y placa del bastidor."""
     import rotulos as R
@@ -207,7 +236,8 @@ def contenedor(t,clave,largo,nivel):
         y1,y2=1.907,2.251
         indice=2 if clave=='frigorifico' else 1 if largo>10 else 0
         origen=.511+indice*2.7
-        placa(m,t,[(a*1.002,y1,z1),(a*1.002,y1,z2),(a*1.002,y2,z2),(a*1.002,y2,z1)],
+        fuera=a+np.sign(a)*.012       # por delante de las grecas, para que se lea entera
+        placa(m,t,[(fuera,y1,z1),(fuera,y1,z2),(fuera,y2,z2),(fuera,y2,z1)],
               (origen+.011,1.315,origen+2.451,2.187))
         m.caja(a*1.003,.317,-z+.471,.008,.221,.24,'amarillo',giro=(45,0,0))
     cuerpo(0,h/2,-z+.036,2*x-.129,h-.145,.064)
@@ -350,7 +380,7 @@ def definir(id_='s253'):
                  mercancias=True,acoplable=False,intercirculaciones=0,
                  tensiones=['3 kV CC'],potencia=5400)
     def ajustes(familia,epoca):
-        return {'cabeza':dict(z_techo=3.494,y_techo=3.748,y_faldon=1.322,y_bajos=1.257,
+        return {'cabeza':dict(**(dict(extra=cabina_blanca,extra_techo=techo_blanco,extra_frente=frente_blanco) if epoca=='antigua' else {}),z_techo=3.494,y_techo=3.748,y_faldon=1.322,y_bajos=1.257,
                        panel=(3.521,15.379),y_panel1=3.642,y_panel0=.451,
                        y_franja=1.477,grosor_franja=.207,frontal='plano',y_luna0=2.776,
                        y_luna1=3.836,y_frente=1.948,placa='253 053-3',sin_marca_cabina=True,
