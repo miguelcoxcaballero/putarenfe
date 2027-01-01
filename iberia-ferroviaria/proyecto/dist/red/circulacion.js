@@ -2,7 +2,7 @@ import {sentidos,sentidosPropios,trenesDePaso} from './sentidos.js';
 import {referenceDay,addDays,shortName,getGeometry} from './catalogo.js';
 import {project,coordinates,clamp} from './geo.js';
 import {departuresOf,departureNo,duty,timetableFor,runs} from './operaciones.js';
-import {fromSchedule,rowProduct,colorFor,STOCK,productName,newBrand} from './material.js';
+import {fromSchedule,rowProduct,colorFor,STOCK,serviceProduct,newBrand} from './material.js';
 import {followPlan} from './red.js';
 import {clock,initial,date} from './ui.js';
 
@@ -100,7 +100,7 @@ function serviceCalls(sim,id,from,limit,withTomorrow,showArrivals,iso){
       const leg=showArrivals?i-1:i;
       const load=tripLoad(service,slot,back?calls.length-2-leg:leg);
       list.push({id:slot.id,number:departureNo(service,back,index),...load,model:service.model,
-        product:productName(STOCK[service.model],addDays(iso,Math.floor(at/1440))),dep,arrival,
+        product:serviceProduct(service,addDays(iso,Math.floor(at/1440))),dep,arrival,
         station:call.id,delay,first:i===0,last:i===calls.length-1,destination:cat.name(calls.at(-1).requested,s),
         origin:cat.name(calls[0].requested,s),line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false,...sentidosPropios(service.plan,i,calls.length,back),
         ...ownStops(cat,s,calls,i,slot.start-age,showArrivals)});
@@ -131,7 +131,7 @@ function serviceCalls(sim,id,from,limit,withTomorrow,showArrivals,iso){
             if(at+(withTomorrow?delay:0)<from||!withTomorrow&&at>=1440)continue;
             const number=departureNo(service,back,index);
             const load=tripLoad(service,slot,back?calls.length-2-leg:leg);
-            list.push({id,number,...load,product:productName(STOCK[service.model],addDays(iso,Math.floor(at/1440))),model:service.model,
+            list.push({id,number,...load,product:serviceProduct(service,addDays(iso,Math.floor(at/1440))),model:service.model,
               dep,arrival,station:call.id,delay,first:i===0,last:i===calls.length-1,
               destination,origin,line:service.name,local:!!STOCK[service.model]?.local,service:service.id,day,ref:false,...sentidosPropios(service.plan,i,calls.length,back),
               ...ownStops(cat,s,calls,i,start,showArrivals)});
@@ -266,7 +266,7 @@ function movingOwn(entry,day,minute,selected=false){
   if((elapsed<0||elapsed>service.plan.minutes)&&!selected)return null;
   const position=followPlan(service.plan,clamp(elapsed,0,service.plan.minutes),back);
   if(!position)return null;
-  const number=departureNo(service,back,index),product=productName(model,day);
+  const number=departureNo(service,back,index),product=serviceProduct(service,day);
   const waiting=elapsed<0||elapsed>service.plan.minutes;
   const load=waiting?{onboard:0,occupancy:0}:tripLoad(service,entry,position.stop);
   return {id,selected,position,number,...load,label:product+' '+number,service,model:model.id,meters:model.length,

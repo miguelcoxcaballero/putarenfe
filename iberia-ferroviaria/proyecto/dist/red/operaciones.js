@@ -1,7 +1,7 @@
 import {cargoMarket,cargoLoad,freightRate} from './logistica.js';
 import {clamp,distance,coordinates} from './geo.js';
 import {addDays,referenceDay,daysBetween} from './catalogo.js';
-import {STOCK,MODELS,FAMILIES,fareFor,colorFor,productName,newBrand,palette} from './material.js';
+import {STOCK,MODELS,FAMILIES,fareFor,colorFor,productName,serviceProduct,newBrand,palette} from './material.js';
 import {followPlan} from './red.js';
 
 import {patterns,runs,departuresOf,departureNo,checkedTimes,unitsFor,timetableFor} from './horas.js';
@@ -243,7 +243,7 @@ export function previewService(line,cat,net,s,operating){
 export function duty(service,out,index,day,delay=0){
   const table=timetableFor(service,!out),start=departuresOf(service,!out)[index],number=departureNo(service,!out,index);
   return {id:service.id+(out?'.i.':'.v.')+index,service,number,day,out,index,start,end:start+service.plan.minutes,
-    model:service.model,product:productName(STOCK[service.model],day),delay,
+    model:service.model,product:serviceProduct(service,day),delay,
     calls:table.map(row=>({...row,arrival:row.arrival+start,departure:row.departure+start}))};
 }
 export function allDuties(service,day){

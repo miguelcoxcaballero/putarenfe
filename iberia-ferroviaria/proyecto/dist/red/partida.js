@@ -8,7 +8,7 @@ import * as I from '../infra.js';
 import {sorteo} from '../complementos/estacion-viva/modelo.js';
 import {clamp} from './geo.js';
 import {addDays,daysBetween} from './catalogo.js';
-import {MODELS,STOCK,FAMILIES,ERA,palette,newBrand,fareFor,productName} from './material.js';
+import {MODELS,STOCK,FAMILIES,ERA,palette,newBrand,fareFor,productName,serviceProduct} from './material.js';
 import {scenario} from './campanas.js';
 import {RailNet} from './red.js';
 import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor,leaseEntry,TRACK_LIMIT} from './operaciones.js';
@@ -369,7 +369,7 @@ export class Simulation{
     else{
       s.services.push(line);
       const m=STOCK[line.model];
-      const product=productName(m,s.date);
+      const product=serviceProduct(line,s.date);
       const story=publish(s,{title:line.name+' estrena un nuevo servicio de '+product,
         lead:'Ten fe programa '+line.count+' trenes por sentido con '+m.name+'. El trayecto tendrá '+q.plan.stops.length+' paradas y un tiempo previsto de '+q.plan.minutes+' minutos.',
         image:'train-photos/'+m.photo,section:'Red',place:cat.name(q.stations[0],s),weight:2,

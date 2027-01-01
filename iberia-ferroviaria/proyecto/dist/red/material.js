@@ -1,4 +1,4 @@
-import {serieDe} from './asignacion.js';
+import {serieDe,retardies} from './asignacion.js';
 import {MODEL} from '../data.js';
 import {file,clamp} from './geo.js';
 import {MARCAS} from './rivales.js';
@@ -85,6 +85,7 @@ export const traction=m=>m.power==='diesel'?'Diésel':(m.power==='hybrid'?'Híbr
 export const trainName=(model,date)=>familyName(model.family,date)+', '+model.name;
 export const trainColor=(model,date)=>FAMILIES[model.family]?.[newBrand(date)?'renew':'color']||'#516879';
 export const productName=(model,date)=>familyName(model.family,date);
+export const serviceProduct=(service,date)=>retardies(service.plan,STOCK[service.model])?'Retardies':productName(STOCK[service.model],date);
 export function colorFor(id,date){
   if(MARCAS[id])return MARCAS[id].color;
   const m=STOCK[id];

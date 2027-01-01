@@ -2,6 +2,7 @@
 // sale del núcleo, de la relación y de la vía que pisa: ancho y catenaria mandan siempre.
 // Donde la flota real no tiene modelo propio se usa su pariente de carrocería:
 // 447 con el 446, 448 y 470 con el 440, 598 con el 599, 596 con el 594 y 121 con el 120.
+import {getGeometry} from './catalogo.js';
 export const enCatalunya=s=>s.lon>.42&&s.lat>40.55&&s.lat<42.6;
 const cerca=(s,lon,lat,r=.9)=>Math.abs(s.lon-lon)<r*1.3&&Math.abs(s.lat-lat)<r;
 const NUCLEOS=[
@@ -100,4 +101,15 @@ export function serieDe(row,cat,fecha=''){
   if(l==='AVE')return ave(row,cat,v);
   if(l==='Intercity'||l==='CHARTER')return intercity(row,cat,v);
   return row.local?cercanias(row,cat,v,fecha):regional(row,cat,v);
+}
+
+// Una línea propia de Cercanías que no sale de Cataluña también viste de Retardies.
+const zonas=new WeakMap();
+export function retardies(plan,model){
+  if(model?.family!=='local'||!plan?.segments?.length)return false;
+  if(!zonas.has(plan))zonas.set(plan,plan.segments.every(({edge})=>{
+    const p=getGeometry(edge);if(!p?.length)return false;
+    return [p[0],p.at(-1)].every(q=>enCatalunya({lon:q[0],lat:q[1]}));
+  }));
+  return zonas.get(plan);
 }

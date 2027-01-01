@@ -28,3 +28,9 @@ test('las líneas catalanas visten de Retardies y las demás, de Cercanías',()=
   for(const p of ['C1','C4a','C10','Cercanías'])assert.equal(familyOf(p,'r465'),'cercanias',p);
   for(const p of ['Regional','Media Distancia'])assert.equal(familyOf(p,'s449'),'regional',p);
 });
+test('tus Cercanías en Cataluña salen como Retardies y las de Madrid no',async()=>{
+  const {Simulation}=await import('../../../dist/red/partida.js');const {serviceProduct}=await import('../../../dist/red/material.js');
+  const sim=Simulation.start(cat,{id:'today',teach:false});
+  const de=(...c)=>{const plan=sim.net.plan(c.map(k=>cat.byCode[k].id),STOCK.r465,{});assert.ok(plan.ok,plan.reason);return serviceProduct({plan,model:'r465'},'2027-01-02')};
+  assert.equal(de('71801','79400'),'Retardies');assert.equal(de('17000','70103'),'Cercanías');
+});
