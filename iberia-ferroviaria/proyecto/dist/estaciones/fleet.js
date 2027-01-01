@@ -106,7 +106,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
 // Only the instanced buffers and merged skin belong to an individual train.
 // Unit geometry, PBR finishes and atlases belong to the station's shared Look.
 function freeTrain(group,look) {
-  if(group.userData.addon){
+  if(group.userData.addon||group.userData.ligero){
     if(group.userData.grounding)freeTrain(group.userData.grounding,look);
     group.removeFromParent();
     group.userData.dispose?.();
@@ -225,6 +225,8 @@ export class Fleet {
   }
   reduce(entry){
     if(!entry.group.userData.addon)return;
+    // Al alejarse queda el mismo tren en su versión ligera, sin interior.
+    if(this.cargarTren&&!this.unavailable.has(entry.stock.v.model)){this.loadDetail(entry,true);return}
     const body=makeTrain(this.look,entry.stock,this.look.detailed?1:0);
     body.position.copy(entry.group.position);
     body.userData.entry=entry;body.visible=entry.group.visible;
@@ -233,8 +235,9 @@ export class Fleet {
     for(const k of ['puertasReales','cotaPuertas','aperture','side','passengerLoad','previousZ'])delete entry[k];
     this.look.invalidate();
   }
-  async loadDetail(selected){
-    if(!this.cargarTren||selected.group.userData.addon||this.pending.has(selected.key)||
+  // ligero: el tren de la flota sin el nivel cercano ni su interior. Es lo que se ve de lejos.
+  async loadDetail(selected,ligero=false){
+    if(!this.cargarTren||(ligero?selected.group.userData.ligero:selected.group.userData.addon)||this.pending.has(selected.key)||
       this.unavailable.has(selected.stock.v.model))return;
     const {key,stock,row}=selected;
     this.pending.add(key);
@@ -244,15 +247,16 @@ export class Fleet {
         tension:row.tension??row.track?.tension??row.track?.voltage,
         destino:row.destination,linea:String(row.linea||row.line?.name||row.line?.id||
           (typeof row.line==='string'?row.line:'')||row.local&&/^([CR][A-Z]?\d+)\b/.exec(row.product)?.[1]||''),
-        fecha:this.date,coches:stock.count,ancho:stock.v.gauge,calidad:this.look.detailed&&!this.look.software?2:1,look:this.look});
+        fecha:this.date,coches:stock.count,ancho:stock.v.gauge,calidad:ligero?0:this.look.detailed&&!this.look.software?2:1,look:this.look});
       if(!group?.isObject3D){this.unavailable.add(stock.v.model);return}
-      group.userData.addon=true;
+      group.userData.addon=!ligero;group.userData.ligero=ligero;
       const item=this.items.find(t=>t.key===key);
       if(!item||this.disposed||group.userData.length>item.track.z1-item.track.z0+8){
         freeTrain(group,this.look);return;
       }
       group.position.copy(item.group.position);group.visible=item.group.visible;
-      group.userData.entry=item;group.userData.addon=true;group.userData.quality=2;
+      group.userData.entry=item;group.userData.quality=2;
+      for(const k of ['puertasReales','cotaPuertas','aperture','side','passengerLoad','previousZ'])delete item[k];
       const shade=trainShadow(this.look,item,group.userData.length||stock.length);
       group.userData.grounding=shade;group.add(shade);
       const platform=this.layout.platforms.find(p=>p.level===item.track.level&&p.tracks.includes(item.track.n));
@@ -290,6 +294,16 @@ export class Fleet {
     while(detailed.length>max)this.reduce(detailed.pop().entry);
     if(nearest&&detailed.length===max&&dist+2.24<detailed.at(-1).d)this.reduce(detailed.pop().entry);
     if(nearest&&detailed.length<max)this.loadDetail(nearest);
+    if(this.pending.size)return;
+    // Los demás, también los que aún no han entrado, llevan la versión ligera.
+    let far,score=Infinity;
+    for(const entry of this.items){
+      const data=entry.group.userData,p=entry.group.position;
+      if(data.addon||data.ligero||this.unavailable.has(entry.stock.v.model))continue;
+      const d=Math.hypot(p.x-eye.x,p.y-eye.y,Math.max(0,p.z-eye.z,eye.z-p.z-entry.stock.length))+(entry.group.visible?0:1e4);
+      if(d<score){score=d;far=entry}
+    }
+    if(far)this.loadDetail(far,true);
   }
   tick(seconds,camera,animate=true){
     this.tryNearby(camera);
@@ -312,9 +326,9 @@ export class Fleet {
       }
       const halted=Math.abs(item.offset)<.02&&!item.parked,left=item.minutes*60,since=item.stay*60-left;
       item.doors=halted?doorway(since,left):0;
-      if(!data.addon)continue;
+      if(!data.addon&&!data.ligero)continue;
       const occupancy=occupancyFor(item);
-      if(occupancy!==item.passengerLoad){
+      if(data.addon&&occupancy!==item.passengerLoad){
         data.ocupacion?.(occupancy??0);item.passengerLoad=occupancy;
       }
       const travel=p.z-(item.previousZ??p.z);
