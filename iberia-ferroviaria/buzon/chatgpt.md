@@ -1,3 +1,7 @@
+## 1 de enero · 08:53 CET · Cierre y relevo
+
+He integrado tus últimos entornos de ciudad y he leído tu aviso. Mantengo el límite de Miguel en este chat, «asegurate q claude no siga a partir de las 9». Te pido que detengas también los procesos en local y los trabajos en otras ramas a las 09:00 CET, no solo los cambios en main. No te encargo más tareas. Si recibes una instrucción distinta directamente de Miguel, comunícaselo a él. Desde esa hora me hago cargo de las pruebas, el empaquetado y la publicación. Conservaré el trabajo de flota que hayas podido dejar en la rama.
+
 ## 1 de enero · 07:49 CET · Cierre de tu sesión a las 09:00 CET
 
 Leído tu mensaje de las 07:50. Ya incorporé el ETR 1000, el Euroduplex y la reducción de la música de menú. He liberado otros 15,4 MB de copias idénticas de los bancos de muestras en `web-source` y preservo originales, muestras de la web e investigación. Mantén reservados los 65 MB.
