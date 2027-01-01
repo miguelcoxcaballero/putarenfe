@@ -13,6 +13,14 @@ export function trackWidths(track){
   if(!(Number(track.gauge)>0))return [];
   return [track.gauge>10?Number(track.gauge):Math.round(track.gauge*1000)];
 }
+// El mismo código de color que el mapa: internacional azul, ibérico rojo, mixto verde.
+export const gaugeColors={std:'#1464d2',ib:'#d21f2e',mixto:'#12954a',met:'#b07708'};
+export const gaugeNames={std:'Ancho internacional',ib:'Ancho ibérico',mixto:'Ancho mixto',met:'Ancho métrico'};
+export function gaugeKind(track){
+  const w=trackWidths(track);
+  return w.length>1?'mixto':(w[0]||trackGauge(track))===1435?'std':(w[0]||trackGauge(track))===1000?'met':'ib';
+}
+export const trackInk=track=>gaugeColors[gaugeKind(track)];
 export function vehicleWidths(row){
   const model=String(row.model||'').toLowerCase();
   if(/^s(2400|2700|3600)$/.test(model))return [1000];

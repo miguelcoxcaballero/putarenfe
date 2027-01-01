@@ -211,7 +211,7 @@ export function helpPanel(){
     <div>${sub('3 · Cambia la red')}<p>En Construir elige todas las localidades y orienta las estaciones nuevas. Encarga un estudio de viabilidad. Al cabo de unos meses podrás comparar trazados, suelo y estructuras. En Obras encontrarás los informes, las actuaciones históricas y tus proyectos.</p></div>
     <div>${sub('4 · Controla los gastos')}<p>El alquiler cubre las unidades que falten. Para reducirlo, adquiere material o separa las salidas. Las obras se pagan por fases. Reserva dinero para posibles desvíos de coste.</p></div>
     <details><summary>Vocabulario ferroviario</summary>${[
-      ['Ancho de vía','Distancia entre los carriles. En España conviven el ibérico (1.668 mm), el estándar de la alta velocidad (1.435 mm) y el métrico del norte (1.000 mm). Un tren solo entra donde cabe, salvo que sea de ancho variable y pase por un cambiador.'],
+      ['Ancho de vía','Distancia entre los carriles. En España conviven el ibérico (1.668 mm), el internacional de la alta velocidad (1.435 mm) y el métrico del norte (1.000 mm). Un tren solo entra donde cabe, salvo que sea de ancho variable y pase por un cambiador.'],
       ['Rodadura desplazable','Ruedas que se acercan o se separan en marcha lenta dentro de un cambiador para pasar de un ancho a otro.'],
       ['Tensión · 25 kV y 3 kV','La corriente de la catenaria. La alta velocidad usa 25 kV y casi toda la red convencional electrificada, 3 kV. Un tren eléctrico necesita una que admita. Los diésel no dependen de ella.'],
       ['LAV','Línea de alta velocidad.'],

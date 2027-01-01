@@ -1,5 +1,5 @@
 import {clamp,coordinates,toLat,toLon,regionFor} from './geo.js';
-import {citiesBeyond,disk,line,addPath,geoPath,Collision} from './carta.js';
+import {citiesBeyond,disk,line,addPath,geoPath,Collision,railInk} from './carta.js';
 import {getGeometry,townNode,shortName} from './catalogo.js';
 import {newBrand} from './material.js';
 import {COLORS} from './alineacion.js';
@@ -271,7 +271,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
 export function networkLines(ctx,c,v,data,style,night,quick,hits){
   const focus=data.focus||{},services=data.services||[];
   const civil=new Set();
-  const byTone=new Map(),scale=clamp(Math.pow(c.scale/.68,.21),.8,2.32);
+  const byTone=new Map(),byGauge=new Map(),scale=clamp(Math.pow(c.scale/.68,.21),.8,2.32);
   const emphasis=focus.id||focus.paths?.length||focus.planning;
   if(style.lines!==false){
     for(const service of services){
@@ -284,6 +284,9 @@ export function networkLines(ctx,c,v,data,style,night,quick,hits){
         const p=getGeometry(seg.edge);
         if(addPath(track,c,p,v,quick?3.3:1.04)){
           show=true;
+          const g=seg.edge.g||'';
+          if(!byGauge.has(g))byGauge.set(g,new Path2D());
+          addPath(byGauge.get(g),c,p,v,quick?3.3:1.04);
           if(!quick&&c.scale>3.1&&!emphasis){
             const r=data.net?.cat?.proposals?.[seg.edge.id]||
               (seg.edge.custom&&data.s.jobs?.find(j=>j.id===seg.edge.custom)?.route);
@@ -305,9 +308,11 @@ export function networkLines(ctx,c,v,data,style,night,quick,hits){
     }
     line(ctx,all,5.39*scale,night?'#1a2e3f':'#fffae5');
     for(const [color,path] of byTone){
-      line(ctx,path,3.15*scale,color);
-      if(night)line(ctx,path,1.46*scale,'#fff5cdcc');
+      line(ctx,path,3.5*scale,color);
     }
+    // El color de la línea va por fuera. El hilo central dice el ancho de la vía que pisa.
+    for(const path of byGauge.values())line(ctx,path,2*scale,night?'#0d2230':'#fffaf0');
+    for(const [g,path] of byGauge)line(ctx,path,1.15*scale,railInk(g,night));
     for(const route of civil)structures(ctx,c,v,route,scale,false,null,true);
     ctx.restore();
   }

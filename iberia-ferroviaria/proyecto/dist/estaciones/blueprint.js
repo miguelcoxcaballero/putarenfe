@@ -1,6 +1,6 @@
 // Orthographic fallback and inspection mode. Shares station coordinates,
 // simulated platform assignments and date-dependent stock with the 3D view.
-import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers,railOffsets} from './layout.js';
+import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers,railOffsets,trackInk} from './layout.js';
 import {stageTrains} from './fleet.js';
 import {approach} from './replay.js';
 import {paint,vehicleFor} from './liveries.js';
@@ -84,7 +84,7 @@ function infrastructure(g,l,s){
     rect(g,t.x,z,3.54,d,0,t.projected?'#f0d7b4':'#cac5b4');
     if(t.projected){
       g.save();g.setLineDash([6/s,4/s]);
-      for(const x of railOffsets(t))poly(g,[[t.x+x,t.z0],[t.x+x,t.z1]],'#9c5e33',Math.max(.16,1.35/s));
+      for(const x of railOffsets(t))poly(g,[[t.x+x,t.z0],[t.x+x,t.z1]],trackInk(t),Math.max(.16,1.35/s));
       g.restore();
       continue;
     }
@@ -92,7 +92,7 @@ function infrastructure(g,l,s){
       const step=Math.max(.68,3.8/s);
       for(let a=t.z0;a<t.z1;a+=step)rect(g,t.x,a,2.52,.221,0,'#a9a290');
     }
-    for(const x of railOffsets(t))rect(g,t.x+x,z,Math.max(.096,1/s),d,0,'#626863');
+    for(const x of railOffsets(t))rect(g,t.x+x,z,Math.max(.14,1.5/s),d,0,trackInk(t));
     if(!t.through)rect(g,t.x,t.z0,2.813,.603,.121,'#954936');
   }
   for(const p of l.platforms)drawOn(g,p,(w,d)=>{

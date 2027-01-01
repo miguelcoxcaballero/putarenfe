@@ -1,6 +1,6 @@
 import {stockItems} from './mobiliario.js';
 import {tools,clean,hit,isFloor,isZone,isGate,cost,bill,preview,fitGate,fitDoor,builtPieces,placementProblem} from './reformas.js';
-import {rad,clamp} from './layout.js';
+import {rad,clamp,trackInk} from './layout.js';
 
 const euros=n=>Math.round(n).toLocaleString('es-ES')+' €';
 const snap=x=>Math.round(x*4)/4;
@@ -155,7 +155,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
       if(edge){g.lineWidth=1.2/zoom;g.strokeStyle=edge;g.strokeRect(-r.w/2,-r.d/2,r.w,r.d)}
       g.restore();
     }
-    for(const t of l.tracks)for(const d of [-.8,.8])line(t.x+d,t.z0,t.x+d,t.z1,'#47606a');
+    for(const t of l.tracks)for(const d of [-.8,.8])line(t.x+d,t.z0,t.x+d,t.z1,trackInk(t),1.6);
     for(const r of [...l.halls,...l.platforms,...(l.aprons||[])])box(r,'#364952','#81949a');
     for(const r of state.items.filter(visible))if(isFloor(r.kind))box(r,tools[r.kind][4],'#bbb9ad',.76);
     const step=zoom>=34?.5:zoom>=11?1:zoom>=3?5:10;

@@ -213,7 +213,7 @@ export const budgetDetail=calc=>`<div class="stack tight">
     ${pair('Duración prevista',labelMonth(calc.duration))}${pair('Apertura estimada',date(calc.due,'month'))}</div></div>`;
 function controls(w){
   return `<div class="stack">
-    <div class="two">${field('Ancho de vía',`<select data-track="gauge">${options([['std','Estándar'],['ib','Ibérico'],['mixto','Mixto']],w.gauge)}</select>`)}
+    <div class="two">${field('Ancho de vía',`<select data-track="gauge">${options([['std','Internacional'],['ib','Ibérico'],['mixto','Mixto']],w.gauge)}</select>`)}
       ${field('Electrificación',`<select data-track="power">${options([['25kv','25 kV CA'],['3kv','3 kV CC'],['no','Sin catenaria']],w.power)}</select>`)}</div>
     ${tabs('n-tracks',[[1,'Vía única'],[2,'Vía doble']],w.tracks)}${toggle('mixed',w.mixed,'Viajeros y mercancías','Reduce la pendiente máxima a 15 ‰.','track')}
   </div>`;

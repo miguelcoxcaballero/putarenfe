@@ -892,6 +892,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
   --franja:linear-gradient(90deg,#e14924 0 34%,#5b064b 34% 100%); color-scheme:light;
 }
 .view[data-epoca=nueva] :is(.icon-btn,.floor,.tab,.replay-summary span,.drawer,.drawer p) { color:inherit }
+.view[data-epoca=nueva] .dock :is(.tab,.floor)[aria-pressed=true],.view[data-epoca=nueva]:is(.station,.studio) :is(.tab,.floor)[aria-pressed=true] { color:var(--sobre) }
 .panel { border:0; border-radius:4px; box-shadow:0 10px 30px #0006 }
 .primary,.wide.primary { background:var(--marca); color:var(--sobre); border-radius:3px }
 .primary:hover { background:color-mix(in srgb,var(--marca) 82%,white); color:var(--sobre) }

@@ -95,7 +95,7 @@ const dimensions={
   burgosvitoria:[1250,.19,'Vitoria-Gasteiz enlaza con la línea de Burgos sin cambiar de ancho.'],
   navarra:[2080,.29,'Una nueva salida hacia Pamplona desde el valle del Ebro.'],
   extremadura:[3700,.32,'Completa el acceso rápido entre Madrid y Plasencia por Talavera.'],
-  cartagena:[775,.14,'Nueva rama de ancho estándar hacia el puerto de Cartagena.'],
+  cartagena:[775,.14,'Nueva rama de ancho internacional hacia el puerto de Cartagena.'],
   cantabria:[4600,.61,'El paso hacia Santander exige atravesar la cordillera Cantábrica.'],
   huelva:[1430,.22,'Permite continuar desde Sevilla hasta Huelva sin transbordo.'],
   cerdedo:[2500,.58,'Enlace entre Ourense y Pontevedra por el interior de Galicia.']

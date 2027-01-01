@@ -8,13 +8,13 @@ export const historyInfo={
     'Hasta que se levante la catenaria harán falta trenes diésel o híbridos. Un tren eléctrico comprado hoy para Badajoz se quedaría en el garaje. La electrificación es la siguiente obra del corredor y tiene su propia ficha.',
     'Para la dirección, la pregunta es otra: cuántas de las ciudades del recorrido tendrán parada en cada salida. Un directo gana minutos. Una parada más gana viajeros.']},
   '2022-07-21':{title:'Burgos se incorpora a la red de alta velocidad',lead:'La nueva conexión con Venta de Baños abre una segunda puerta ferroviaria hacia el norte.',image:'train-photos/112',paragraphs:[
-    'La línea arranca en Venta de Baños, junto al nudo de Palencia, y termina en la estación Rosa Manzano, al nordeste de Burgos. Son 86 kilómetros de vía de ancho estándar a 25 kV.',
-    'Los trenes de ancho estándar ya pueden ir de Madrid a Burgos por Valladolid sin cambiar de vía. Los que sigan hacia Vitoria, Bilbao o la frontera necesitan ancho variable, porque más allá de Burgos continúa la red convencional.',
+    'La línea arranca en Venta de Baños, junto al nudo de Palencia, y termina en la estación Rosa Manzano, al nordeste de Burgos. Son 86 kilómetros de vía de ancho internacional a 25 kV.',
+    'Los trenes de ancho internacional ya pueden ir de Madrid a Burgos por Valladolid sin cambiar de vía. Los que sigan hacia Vitoria, Bilbao o la frontera necesitan ancho variable, porque más allá de Burgos continúa la red convencional.',
     'Conviene mirar las salidas de Valladolid y Palencia antes de añadir trenes. Un servicio que pare en las tres ciudades llena más asientos que otro que solo piense en Madrid.']},
-  '2022-12-20':{title:'El primer AVE comercial llega a Murcia',lead:'El nuevo enlace con Elche permite viajar a Madrid por vías de ancho estándar.',image:'train-photos/103',paragraphs:[
+  '2022-12-20':{title:'El primer AVE comercial llega a Murcia',lead:'El nuevo enlace con Elche permite viajar a Madrid por vías de ancho internacional.',image:'train-photos/103',paragraphs:[
     'Elche y Orihuela tenían alta velocidad desde febrero de 2021. Faltaba el final: los dieciséis kilómetros entre Beniel y Murcia, con la entrada a la ciudad y la estación del Carmen bajo tierra. En esta partida, el corredor desde Elche se abre entero en la misma fecha.',
     'Donde había pasos a nivel y vallas queda suelo por el que se puede cruzar andando. Es la parte de la obra que notarán también quienes no cojan nunca el tren.',
-    'El viaje a Madrid pasa por Alicante y Albacete en ancho estándar. La salida natural hacia Cartagena, Lorca y Almería sigue en obras o por la red convencional.']},
+    'El viaje a Madrid pasa por Alicante y Albacete en ancho internacional. La salida natural hacia Cartagena, Lorca y Almería sigue en obras o por la red convencional.']},
   '2023-11-29':{title:'Pajares abre una nueva puerta a Asturias bajo la cordillera',lead:'La variante entre La Robla y Pola de Lena evita la histórica rampa. Los servicios comerciales arrancan tras la inauguración.',image:'rescate/evento-tuneles',paragraphs:[
     'La cordillera Cantábrica ya tiene un paso de alta velocidad. La pieza central son los dos túneles de base, de cerca de 25 kilómetros cada uno. La nueva infraestructura permite dejar atrás las curvas de la rampa para buena parte de las circulaciones de viajeros.',
     'La apertura no elimina la línea histórica. En el mapa conviven los dos itinerarios y los trenes que ya estaban en marcha terminan su servicio. Los siguientes salen con los tiempos recalculados.',

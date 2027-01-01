@@ -202,22 +202,27 @@ function contours(ctx,c,night){
   line(ctx,lines[1],1.22,night?'#f7d8a38b':'#6a422789');
   return step;
 }
-export const gaugeInk={std:'#1b72af',ib:'#a4521b',met:'#007b62',mixto:'#813689'};
+// Un mismo código en todo el juego: internacional azul, ibérico rojo, mixto verde.
+export const gaugeInk={std:'#1464d2',ib:'#d21f2e',met:'#b07708',mixto:'#12954a'};
+const gaugeGlow={std:'#62a6ff',ib:'#ff6f72',met:'#eebb55',mixto:'#52d687'};
+export const railInk=(g,night=false)=>(night?gaugeGlow:gaugeInk)[g]||(night?'#a9b6bb':'#65666b');
+// Máscara de vias.bin: 1 ibérico, 2 internacional, 4 métrico. La suma es una vía mixta.
+const maskGauge=m=>m===1?'ib':m===2?'std':m===4?'met':m===3||m===5?'mixto':'';
 export const voltageInk={'25kv':'#126197','3kv':'#d18b10',no:'#514953',other:'#0a8675'};
 export function lineColor(layer,edge,night=false){
-  if(layer==='gauge')return gaugeInk[edge.g]||'#65666b';
+  if(layer==='gauge')return railInk(edge.g,night);
   if(layer==='power')return voltageInk[edge.e]||'#65666b';
   if(layer==='vmax')return edge.v>=250?'#952852':edge.v>=160?'#c16b12':'#126a78';
   return night?'#85abbc':'#2f4241';
 }
-function railOverlay(ctx,c,paths,night,close){
+function railOverlay(ctx,c,paths,night,close,ink){
   const track=clamp(c.scale*.006,2.6,10.6);
   line(ctx,paths,track+1.6,night?'#142d3eaf':'#e7dfc59c');
   if(close){
     line(ctx,paths,track+1.7,night?'#b8c5c6':'#64584b',[.83,2.5],'butt');
-    line(ctx,paths,track,night?'#dceae8':'#3e4144');
+    line(ctx,paths,track,ink);
     line(ctx,paths,track-1.7,night?'#364655':'#b3aca0');
-  }else line(ctx,paths,track-.5,night?'#b8c5c6':'#514c4c');
+  }else line(ctx,paths,track-.5,ink);
 }
 export class Cartographer{
   constructor(catalogue){
@@ -286,24 +291,31 @@ export class Cartographer{
   }
   detailed(ctx,c,v,style,night,quick){
     if(!this.rails||c.scale<3.6||style.track===false)return;
-    const groups=[new Path2D(),new Path2D(),new Path2D()],done=new Set();
+    const main=new Map(),tunnels=new Map(),bridges=new Map(),done=new Set();
     for(let i=Math.floor(v.w/64);i<=Math.floor(v.e/64);i++)for(let j=Math.floor(v.n/64);j<=Math.floor(v.s/64);j++){
       const rows=this.rails.get(i*10000+j);
       if(!rows)continue;
       for(const rail of rows){
         if(done.has(rail))continue;
         done.add(rail);
-        addPath(groups[rail.type]||groups[0],c,rail.pts,v,quick?3.5:.96);
+        const set=rail.type===1?tunnels:rail.type===2?bridges:main,g=maskGauge(rail.g);
+        let path=set.get(g);
+        if(!path)set.set(g,path=new Path2D());
+        addPath(path,c,rail.pts,v,quick?3.5:.96);
       }
     }
     ctx.save();ctx.globalAlpha=clamp((c.scale-3.6)/12,.04,.94);
-    if(c.scale>78)railOverlay(ctx,c,groups[0],night,c.scale>265);
+    if(c.scale>78)for(const [g,path] of main)railOverlay(ctx,c,path,night,c.scale>265,railInk(g,night));
     else{
-      line(ctx,groups[0],2.65,night?'#061b27a2':'#ede7d4be');
-      line(ctx,groups[0],1.24,night?'#b1ccd3':'#45565d');
+      for(const path of main.values())line(ctx,path,2.65,night?'#061b27a2':'#ede7d4be');
+      for(const [g,path] of main)line(ctx,path,1.3,railInk(g,night));
     }
-    line(ctx,groups[1],2.9,'#231e3289');line(ctx,groups[1],1.1,'#dacdbb',[3,2]);
-    line(ctx,groups[2],4,'#13283a');line(ctx,groups[2],2.2,'#efe5c3');
+    // El ancho manda también bajo tierra y sobre los puentes: trazo cortado en túnel, borde negro en viaducto.
+    for(const path of tunnels.values())line(ctx,path,2.9,night?'#061b27b0':'#fff8e5a8');
+    for(const [g,path] of tunnels)line(ctx,path,1.5,railInk(g,night),[3.4,2.2],'butt');
+    for(const path of bridges.values())line(ctx,path,4.4,'#13283a');
+    for(const path of bridges.values())line(ctx,path,3,'#f6ecd0');
+    for(const [g,path] of bridges)line(ctx,path,1.5,railInk(g,night));
     ctx.restore();
   }
   railways(ctx,c,v,net,style,night,quick){
@@ -321,28 +333,30 @@ export class Cartographer{
       if(edge.gtfs&&edge.gap>1.3)continue;
       const pts=getGeometry(edge);
       if(!visible(projected(pts).b,v))continue;
-      const type=edge.custom?'custom':technical?lineColor(style.layer,edge,night):edge.gtfs?'feeder':edge.v>=200?'trunk':'branch';
+      const type=(edge.custom?'custom':technical?lineColor(style.layer,edge,night):edge.gtfs?'feeder':edge.v>=200?'trunk':'branch')+(technical&&!edge.custom?'':'|'+(edge.g||''));
       if(!groups.has(type))groups.set(type,new Path2D());
       addPath(groups.get(type),c,pts,v,quick?4:1.15);
     }
-    for(const [k,path] of groups)if(k!=='feeder')entire.addPath(path);
+    for(const [k,path] of groups)if(!k.startsWith('feeder'))entire.addPath(path);
+    const each=(kind,fn)=>{for(const [k,path] of groups){const [type,g]=k.split('|');if(type===kind)fn(path,railInk(g,night))}};
     ctx.save();
     const k=clamp(Math.pow(c.scale/.66,.15),.77,2.1);
     ctx.globalAlpha*=technical?.94:clamp(1.02-c.scale/65,.28,.91);
     if(technical){
       line(ctx,entire,4.55*k,night?'#192635':'#fffce7c9');
-      for(const [color,path] of groups)if(color!=='custom')line(ctx,path,2.52*k,color);
+      for(const [color,path] of groups)if(!color.startsWith('custom'))line(ctx,path,2.52*k,color);
     }else{
-      line(ctx,groups.get('feeder'),2.1*k,night?'#223c47':'#f6eed393');
-      line(ctx,groups.get('feeder'),1*k,night?'#8faaa9a1':'#3445519e');
+      each('feeder',path=>line(ctx,path,2.1*k,night?'#223c47':'#f6eed393'));
+      each('feeder',(path,ink)=>line(ctx,path,1*k,ink+'b4'));
       line(ctx,entire,2.98*k,night?'#1a3244a6':'#fff6dcc9');
-      line(ctx,groups.get('branch'),1.08*k,night?'#99b3ae':'#364441ac');
-      line(ctx,groups.get('trunk'),1.81*k,night?'#afc9c7':'#273b3de8');
-      if(c.scale>=1.55)line(ctx,groups.get('trunk'),.7*k,night?'#344e5a':'#e8e2c9',[2*k,3*k],'butt');
+      each('branch',(path,ink)=>line(ctx,path,1.2*k,ink+'d9'));
+      each('trunk',(path,ink)=>line(ctx,path,1.9*k,ink));
+      if(c.scale>=1.55)each('trunk',path=>line(ctx,path,.7*k,night?'#1d3440':'#fff8e3',[2*k,3*k],'butt'));
     }
     ctx.globalAlpha=1;
-    line(ctx,groups.get('custom'),4.6*k,night?'#f7d08b':'#fff3c9');
-    line(ctx,groups.get('custom'),2.5*k,night?'#d77328':'#914416');
+    // Tus líneas se distinguen por el cerco dorado. El color del centro es el ancho.
+    each('custom',path=>line(ctx,path,5*k,night?'#f7d08b':'#e2a52c'));
+    each('custom',(path,ink)=>line(ctx,path,2.5*k,ink));
     ctx.restore();
   }
 }

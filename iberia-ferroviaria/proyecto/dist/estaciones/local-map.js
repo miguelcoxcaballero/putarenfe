@@ -1,6 +1,6 @@
 // Fixed plan orientation, with a rotating field of view. Work in a small
 // radius around the traveller. No canvas is allocated until the first walk.
-import {rad} from './layout.js';
+import {rad,trackInk} from './layout.js';
 
 const key=(x,z)=>Math.round(x/21)*100+Math.round(z/11);
 const colours={garden:'#487759',lift:'#efac65',escalator:'#efac65',stairs:'#efac65',gate:'#89e2cd',check:'#89e2cd',
@@ -31,7 +31,7 @@ function drawMap(c,status,p){
   for(const t of l.tracks){
     const x=u(t.x),z=v(t.z0);
     if(x<-5||x>w+5)continue;
-    m.fillStyle='#536877';
+    m.fillStyle=trackInk(t);
     for(const dir of [-1,1])m.fillRect(x+dir*1.76,z,.81,k*(t.z1-t.z0));
     if(z<h&&v(t.z1)>0)symbols.push([x,Math.min(h-8,Math.max(10,z+6)),t.n,'#a4bac8']);
   }

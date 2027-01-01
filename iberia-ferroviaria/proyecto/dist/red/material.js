@@ -24,7 +24,7 @@ export const FAMILIES={
   narrow:{label:'Ancho métrico',color:'#197788',renew:'#007974',fare:.059,service:'Cercanías'}
 };
 export const familyName=(family,date)=>newBrand(date)&&family==='intercity'?'Intercity':newBrand(date)&&family==='regional'?'Regional':FAMILIES[family]?.label||family;
-export const gaugeName=g=>({uic:'Estándar',std:'Estándar',ib:'Ibérico',met:'Métrico',mixto:'Mixto',variable:'Variable'})[g]||g;
+export const gaugeName=g=>({uic:'Internacional',std:'Internacional',ib:'Ibérico',met:'Métrico',mixto:'Mixto',variable:'Variable'})[g]||g;
 export const gaugeSize=g=>({uic:'1.435 mm',std:'1.435 mm',ib:'1.668 mm',met:'1.000 mm',mixto:'1.435 y 1.668 mm',variable:'1.435 ↔ 1.668 mm'})[g];
 export const powerName=p=>({'25kv':'25 kV','3kv':'3 kV','1.5kv':'1,5 kV',no:'Sin catenaria',other:'1,5 kV'})[p]||p;
 const types=[
@@ -32,7 +32,7 @@ const types=[
   ['s103','S-103 Velaro','ave','std','electric',350,404,33,'25kv',2007,'Ocho coches de tracción distribuida. Su punta técnica supera la velocidad autorizada en la red.'],
   ['s112','S-112 Pato','ave','std','electric',330,365,25,'25kv',2010,'Dos cabezas motrices y doce remolques articulados. Adecuado para enlaces de alta velocidad.'],
   ['s100','S-100','ave','std','electric',300,329,16,'25kv 3kv',1992,'La primera generación de alta velocidad en España, con dos motrices y ocho remolques articulados.'],
-  ['s106f','S-106 Avril','ave','std','electric',330,521,29,'25kv 3kv',2024,'Caja ancha y coches de piso bajo. Alta capacidad en líneas de ancho estándar.'],
+  ['s106f','S-106 Avril','ave','std','electric',330,521,29,'25kv 3kv',2024,'Caja ancha y coches de piso bajo. Alta capacidad en líneas de ancho internacional.'],
   ['s106avlo','S-106 Avlo','avlo','std','electric',330,581,30,'25kv 3kv',2024,'Configuración de alta densidad para competir en precio en corredores de gran demanda.'],
   ['s106v','S-106 Avril variable','ave','variable','electric',330,507,31,'25kv 3kv',2024,'Cambia de ancho sin transbordo. La velocidad efectiva depende del tramo y del ancho.'],
   ['etr1000','ETR 1000 Frecciarrosa','ave','std','electric',350,461,36,'25kv',2022,'Ocho coches con la mitad de los ejes motores. Es el mismo tren de YaIré, aquí con los colores de ten fe.'],

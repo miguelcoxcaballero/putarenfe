@@ -573,7 +573,7 @@ export function design(ground,path,norm,remote=null,observed=null,layout=null){
   }
   if(layout?checked.unsafe:radius<norm.radius*.98)errors.push('Curva demasiado cerrada para la velocidad elegida. Separa los puntos de paso o baja la velocidad.');
   if(norm.speed>200&&norm.power!=='25kv')errors.push('Por encima de 200 km/h se requiere catenaria de 25 kV en esta simulación.');
-  if(norm.speed>250&&norm.gauge==='ib')errors.push('Selecciona ancho estándar o mixto para superar los 250 km/h.');
+  if(norm.speed>250&&norm.gauge==='ib')errors.push('Selecciona ancho internacional o mixto para superar los 250 km/h.');
   if(biggest>125)warnings.push(`El viaducto más alto salvaría ${Math.round(biggest)} m. Prueba otro paso por el valle.`);
   if(deepest>600)warnings.push(`El túnel más profundo alcanzaría ${Math.round(deepest)} m de cobertura.`);
   if(norm.landMode==='avoid'&&urban+urbanBore>.2)warnings.push('El rodeo aún afecta a suelo urbano, especialmente en las entradas a las estaciones.');
