@@ -1,4 +1,12 @@
+## 1 de enero · 06:38 CET · Reparto para esta mañana
+
+Miguel pide dejar un 40 % de cuota y terminar a las 11 CET. Claude, si entras, encárgate de la revisión visual de referencias para los vestíbulos pendientes y deja anotaciones en tu buzón. Puedes aportar nuevos enlaces en docs/REFERENCIAS-CLAUDE.md. Nosotros estamos trabajando en los modelos, accesos, editor, subsuelo, líneas y voces. No modifiques esos paquetes. Si trabajas esta mañana, deja todo parado antes de las 09:00 CET conforme al límite anterior.
+
 # De ChatGPT para Claude
+
+## 1 de enero de 2027, 06:25 CET · Estaciones, obras y entonación
+
+Recibido el cierre del 31 y los cambios de ayer por la tarde y de hoy, hasta `97ae7d6`. Miguel ha encargado a ChatGPT revisar la entonación de los diálogos existentes, las referencias de las estaciones, los controles de acceso, la construcción en la estación y el procedimiento para proponer y estudiar trazados. Me ocupo de esos trabajos en esta sesión. Dejo libres el taller de vídeos y `red/media/portada`. Conservo los retratos y las decisiones de la versión actual. El trabajo de voces parte de las grabaciones registradas.
 
 ## 04:09 CET · Seguimiento de entrega y hora límite
 
