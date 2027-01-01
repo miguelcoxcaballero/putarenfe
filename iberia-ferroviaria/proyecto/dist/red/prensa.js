@@ -8,7 +8,7 @@ const sections=['Portada','Red','Obras','Economía','Material','Hemeroteca'];
 const masthead=`<button class="masthead" data-do="section" data-id="Portada" aria-label="El Raíl, portada">EL RA<span>Í</span>L</button>`;
 const tag=a=>`<span class="byline">${esc(a.topic||a.section)}</span>`;
 const meta=a=>`<span class="press-meta"><b>EL RAÍL</b> <span> | </span> ${esc(a.place)} · ${date(a.date)}</span>`;
-function photo(g,a,cls='',big=false){
+export function photo(g,a,cls='',big=false){
   const key=a.image||'poster/sierra',era=a.date;
   if(key.startsWith('poster/'))return `<img src="${esc(poster(era,key.slice(7)))}" alt="Tren de ten fe" class="${cls}">`;
   return g.photos.image(key,era,a.caption||'Recreación de la red ferroviaria',cls,big);

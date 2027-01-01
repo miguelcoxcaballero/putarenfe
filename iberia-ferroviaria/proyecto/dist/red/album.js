@@ -31,12 +31,12 @@ function hush(c){
   s.request.abort();s.media.pause();s.media.removeAttribute('src');s.media.load();
   s.source?.disconnect();s.gain?.disconnect();if(s.url)URL.revokeObjectURL(s.url);
 }
-// Cómo suena la misma pieza en cada sitio. «calma» elige el arreglo de menú (cuerda en pizzicato delante, teclas y bajos detrás, con la
-// melodía detrás); el resto es el filtro que lo aparta y el nivel. El compás nunca se pierde al cambiar.
+// Cómo suena la misma pieza en cada sitio. «calma» elige el arreglo de menú (sin batería ni metal, con un punteado leve de cuerda y la
+// melodía entera); el resto es el filtro que lo aparta y el nivel. El compás nunca se pierde al cambiar.
 const AMBIENTES={
   mapa:{calma:false,corte:20000,graves:0,brillo:0,nivel:.94},
   abierta:{calma:false,corte:20000,graves:0,brillo:0,nivel:1},
-  menu:{calma:true,corte:5600,graves:.8,brillo:0,nivel:.9},
+  menu:{calma:true,corte:5200,graves:.8,brillo:0,nivel:.9},
   estacion:{calma:false,corte:20000,graves:1.6,brillo:1.8,nivel:1.04},
   tren:{calma:true,corte:7200,graves:.6,brillo:0,nivel:.92}
 };
@@ -118,7 +118,7 @@ export class Album{
         s.gain=this.ctx.createGain();s.gain.gain.value=0;
         s.source=this.ctx.createMediaElementSource(s.media);s.source.connect(s.gain).connect(c.gain);
         // Entera en memoria (unos 2 MB): así el salto al compás es inmediato.
-        const r=await fetch(new URL('calma/'+c.song.id+'.mp3?v=pizz-'+c.song.version,globalThis.TENFE_MUSIC_ROOT||file('assets/musica/')).href,{signal:s.request.signal});
+        const r=await fetch(new URL('calma/'+c.song.id+'.mp3?v=acento-'+c.song.version,globalThis.TENFE_MUSIC_ROOT||file('assets/musica/')).href,{signal:s.request.signal});
         if(!r.ok)throw Error();
         const b=await r.blob();if(c.suave!==s)return;
         s.media.src=s.url=URL.createObjectURL(b);

@@ -197,6 +197,7 @@ export function preferencesPanel(g){
     ${g.sim?blurb('Motor en uso · '+g.engine+'. Los cambios de motor y detalle se aplican al volver a cargar la partida.','layers-3'):''}
     <div>${toggle('online',p.online,'Cargar terreno detallado','Pide teselas del relieve y datos del IGN al acercar el mapa y al trazar nuevas líneas.')}
     ${toggle('auto3d',p.map.auto3d!==false,'Entrar en 3D con el zoom','Acércate a una estación que tenga modelo.','map')}
+    ${toggle('titulares',p.titulares!==false,'Noticias en pantalla','Cada noticia de EL RAÍL se abre en el centro con su foto. El reloj espera mientras la lees.')}
     ${toggle('reference',p.reference,'Mostrar la oferta real','Dibuja los trenes de los horarios de referencia junto a tus servicios.')}\n${g.sim?toggle('coach',g.s.coach,'Objetivos de inicio','','session'):''}</div>
     <div>${toggle('sound',p.sound,'Activar sonido','Música, ambiente y voces')}
     ${toggle('autoSpeech',p.autoSpeech,'Intervenciones del reparto','En la guía de juego y al inaugurar obras históricas.')}
