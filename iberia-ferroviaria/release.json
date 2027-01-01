@@ -3715,8 +3715,8 @@
     },
     {
       "url": "proyecto/dist/red/carga/obrero.js",
-      "bytes": 4294,
-      "sha256": "51f90094402d498a6386f87b7449fb580626a49b59db312a6282e6a6d56f3557"
+      "bytes": 4304,
+      "sha256": "814e989507b49f14a3a69ab240aa53bc418afe48e6f93a82108ccb6d27d3ccc6"
     },
     {
       "url": "proyecto/dist/red/carga/palas-sonido.js",
@@ -3740,8 +3740,8 @@
     },
     {
       "url": "proyecto/dist/red/carga/ventanilla.js",
-      "bytes": 4890,
-      "sha256": "6d4bce0b69c2f85535b081bff005ee642a87c4a0d55e39b422db240b7fa9b324"
+      "bytes": 5504,
+      "sha256": "0565fb8025904aa6d8021abb343b8fb32a41600a467878fd9b99683975454089"
     },
     {
       "url": "proyecto/dist/red/carga.css",
@@ -3750,8 +3750,8 @@
     },
     {
       "url": "proyecto/dist/red/carga.js",
-      "bytes": 12037,
-      "sha256": "93b3412b348b3ef89856df4083b67d4be21f4c65da068015d4da93ef441d5d9d"
+      "bytes": 12089,
+      "sha256": "3101e36956af2fff83da82666c0ad6d79d077df6fb82977f6480caa596c5cd99"
     },
     {
       "url": "proyecto/dist/red/carta.js",
@@ -4267,6 +4267,66 @@
       "url": "proyecto/dist/red/media/carga/ventanilla/noche.webp",
       "bytes": 35390,
       "sha256": "09758f370c4cb265018cf30906f2514243822a7be0f4637de79be28dbba1bd9d"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-a-m.webp",
+      "bytes": 219620,
+      "sha256": "ec1b18425a76b64cd227a211420eaf0e94303faea3a70b5d21567d0fc4a9edbb"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-a.webp",
+      "bytes": 604736,
+      "sha256": "ab99512d842d525ecb20f1e04b2124c16c72cb3b64f0f4894d19b478172240ad"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-b-m.webp",
+      "bytes": 143290,
+      "sha256": "2af4be0dc2152a67e2e1d868c0463b2651e5e30a01ec6883961c70cde0d8ab19"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-b.webp",
+      "bytes": 406868,
+      "sha256": "a4336110ee6f41edcf1af2efd48d0a46f09a679bbf16047580e43e542a2f8531"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-c-m.webp",
+      "bytes": 55158,
+      "sha256": "a29f2e0344d3190b47cfac64869e06eb014724260a49ff14f15c1686e616dc74"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-c.webp",
+      "bytes": 137348,
+      "sha256": "0e241bb3596afdb502ec9eae866d9da4ec1e831741cb9e945959217ca00ede47"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-cielo.webp",
+      "bytes": 53278,
+      "sha256": "a05b5ab69f400bfdd7d481ce37f912e8442329c0fb5403823487c774db791bbb"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-d-m.webp",
+      "bytes": 37794,
+      "sha256": "b62412726673dafaebfdd3f0160f1ebbb8ca4386b2e2ecdbca2f686e7602e0b2"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-d.webp",
+      "bytes": 91512,
+      "sha256": "cd47c0cbb404805c0bc3ff3e183ccbfa6997a020aa865034e3868abe3f017fec"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-e-m.webp",
+      "bytes": 29028,
+      "sha256": "53376f355c2ee9ac94c08307524ce2d9ae3d77bfcec30af566cde5da6a1008cc"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte-e.webp",
+      "bytes": 66800,
+      "sha256": "a3b54c6b8d93b3b30ffba003daf2ad139411ed60070cbe87d4beaf74c5a79f71"
+    },
+    {
+      "url": "proyecto/dist/red/media/carga/ventanilla/norte.json",
+      "bytes": 197,
+      "sha256": "f0d54437d0b0071329b4c032e0d5d823b1a024d3d2c4abaf231ac2c5e593c464"
     },
     {
       "url": "proyecto/dist/red/media/estaciones/03216.webp",

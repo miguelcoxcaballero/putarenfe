@@ -6,7 +6,7 @@ import {getLocal} from './memoria.js';
 
 // Tiempo mínimo a la vista: con menos, la escena no llega a entenderse.
 const VER=2600;
-export const ESCENAS=['relieve','billete','paletas'];
+export const ESCENAS=['relieve','ventanilla','billete','paletas'];
 const CLAVE='iberia-8-carga';
 // Sin su hoja de estilos la escena existe pero no se ve. Si la página no la trae, se pone aquí.
 const hoja=()=>{
@@ -166,7 +166,7 @@ export function abreFaja({nombre='',id='',lat,lon,iso='2027-01-01',volumen=0}={}
   if(t){
     caja.prepend(t.cv);const a=caja.getBoundingClientRect(),b=via.getBoundingClientRect(),q=medidaFaja(),k=q.W/a.width;
     // La barra la pinta el mismo hilo que la escena: van siempre a la par y no se paran.
-    t.motor.manda({que:'abre',...q,iso,nombre,obra,plazo,via:{x:(b.left-a.left)*k,y:(b.top-a.top)*k,w:b.width*k,h:b.height*k}});
+    t.motor.manda({que:'abre',...q,iso,nombre,obra,lat:Number.isFinite(lat)?lat:undefined,plazo,via:{x:(b.left-a.left)*k,y:(b.top-a.top)*k,w:b.width*k,h:b.height*k}});
     if(volumen>0&&t.escena==='paletas')palas(t.motor,volumen*.6).then(f=>{if(vivo)calla=f;else f?.()});
   }
   const asoma=()=>{if(vivo&&!puesta){puesta=true;caja.classList.add('on')}};

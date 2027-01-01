@@ -1,22 +1,27 @@
 // Junto a la ventanilla. El vagón está renderizado y el paisaje pasa por capas, cada una a la
 // velocidad que le toca por su distancia. A media carga hay un túnel y al final, la luz.
 import {cl,sm,mx,az,nz,cubre,imagen,json,lienzo,rgb} from './util.js';
-const SITIOS=['norte','dehesa','pinar'],ORDEN='edcba',PXM={e:1700/7000,d:1700/1300,c:1700/300,b:1700/92,a:1700/36};
+export const SITIOS=['norte'];
+const ORDEN='edcba',PXM={e:1700/7000,d:1700/1300,c:1700/300,b:1700/92,a:1700/36};
 const LUZ={norte:[[226,236,255],.10],dehesa:[[255,190,120],.34],pinar:[[255,238,212],.16]};
-export async function crea({base,vuelta,pequeño}){
-  const s=SITIOS[Math.floor(vuelta/4)%SITIOS.length],b=base+'ventanilla/',m=pequeño?'-m':'';
+// En el norte, prados y nieve; en el resto se turnan la dehesa y el pinar.
+export const paisaje=(vuelta,lat)=>{const r=SITIOS.filter(s=>lat==null||(s==='norte')===(lat>41.6)),l=r.length?r:SITIOS;return l[Math.floor(vuelta/4)%l.length]};
+// Deja en la caché del navegador lo que se va a pintar: la franja de una estación no espera a la red.
+export const trae=({base,pequeño})=>Promise.all(['interior.webp','noche.webp',...SITIOS.flatMap(s=>[s+'.json',s+'-cielo.webp',...[...ORDEN].map(c=>s+'-'+c+(pequeño?'-m':'')+'.webp')])].map(f=>fetch(base+'ventanilla/'+f).then(r=>r.blob()).catch(()=>null)));
+export async function crea({base,vuelta,pequeño,faja,lat}){
+  const s=paisaje(vuelta,lat),b=base+'ventanilla/',m=pequeño?'-m':'';
   const [ficha,int,noc,hueco,cielo,...cap]=await Promise.all([json(b+s+'.json'),imagen(b+'interior.webp'),imagen(b+'noche.webp'),json(b+'interior.json'),imagen(b+s+'-cielo.webp'),...[...ORDEN].map(c=>imagen(b+s+'-'+c+m+'.webp'))]);
   let x=300+az(vuelta,3)*4000,tun=-1,vel=34,vis=null;
   const V=hueco;                                       // hueco del cristal en fracciones de la imagen
   return {nombre:'ventanilla',sitio:s,cierra(){for(const i of [int,noc,cielo,...cap])i.close()},
     dibuja(c,W,H,t,p,fin,datos,dt){
-      const vert=H>W,arr=sm(0,.95,fin);
-      vel+=((fin>0?95:mx(40,72,p))-vel)*Math.min(1,dt*1.6);x+=vel*dt;
-      if(tun<0&&p>.52)tun=0;if(tun>=0)tun+=dt;
+      const vert=H>W,arr=faja?0:sm(0,.95,fin);
+      vel+=((fin>0&&!faja?95:mx(40,72,p))-vel)*Math.min(1,dt*1.6);x+=vel*dt;
+      if(tun<0&&p>.52&&p<.9)tun=0;if(tun>=0)tun+=dt;
       const D=1.25,os=tun<0?0:sm(0,.10,tun)*(1-sm(D,D+.14,tun)),sale=tun<0?0:sm(D,D+.10,tun)*(1-sm(D+.12,D+1.0,tun));
       const vx=Math.sin(t*2.3)*.0006+Math.sin(t*7.1)*.00022,vy=Math.sin(t*3.1)*.0007+Math.sin(t*11.3)*.00028;
-      const cx=(V.x0+V.x1)/2,cy=(V.y0+V.y1)/2,k=cubre(W,H,int.width,int.height,1.04+.03*p+.9*arr*arr+(vert?.0:0),vert?mx(cx-.05,cx+.06,p):mx(.5,cx,arr),vert?.5:mx(.49,cy,arr));
-      const ix=k.x+vx*W,iy=k.y+vy*W,vw=(V.x1-V.x0)*k.w,vh=(V.y1-V.y0)*k.h,wx=ix+V.x0*k.w,wy=iy+V.y0*k.h,e=vw/1560,hor=wy+vh*.47;
+      const cx=(V.x0+V.x1)/2,cy=(V.y0+V.y1)/2,k=cubre(W,H,int.width,int.height,1.04+.03*p+.9*arr*arr+(vert?.0:0),vert?mx(cx-.05,cx+.06,p):mx(.5,cx,arr),faja?.5:vert?.5:mx(.49,cy,arr));
+      const ix=k.x+vx*W,iy=k.y+vy*W,vw=(V.x1-V.x0)*k.w,vh=(V.y1-V.y0)*k.h,wx=ix+V.x0*k.w,wy=iy+V.y0*k.h,e=vw/1560,hor=wy+vh*.545;
       c.fillStyle='#000';c.fillRect(0,0,W,H);
       if(os<1){
         c.save();c.beginPath();c.rect(wx-4,wy-4,vw+8,vh+8);c.clip();

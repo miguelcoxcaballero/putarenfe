@@ -60,7 +60,7 @@ export function recibe(d){
   else if(d.que==='cable')cable=d.cable;
   else if(d.que==='abre'){
     Object.assign(E,{W:d.W,H:d.H,meta:0,p:0,t:0,fin:0,ultimo:0,vivo:true,mal:0,vel:0,plazo:d.plazo||9,via:d.via||null,datos:{...E.datos,nombre:d.nombre,fecha:d.fecha,iso:d.iso}});
-    if(E.faja)crea({obra:d.obra});
+    if(E.faja)crea({obra:d.obra,lat:d.lat});
     if(!lista)return;
     turno(paso);
   }else if(d.que==='talla'){E.W=d.W;E.H=d.H}

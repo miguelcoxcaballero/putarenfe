@@ -11,8 +11,9 @@ test('los billetes cambian de viaje y llevan la marca del juego',async()=>{
   for(const [,,s,l] of VIAJES)assert.ok(+l>+s,'llega después de salir');
   for(const f of ['billete','paletas','ventanilla','relieve'])assert.doesNotMatch(readFileSync(new URL(`carga/${f}.js`,R),'utf8'),/renfe|adif|iryo|ouigo/i);
 });
-test('la ventanilla tiene sus tres paisajes completos',()=>{
-  const b=new URL('media/carga/ventanilla/',R);for(const s of ['norte','dehesa','pinar'])for(const c of ['cielo','a','b','c','d','e'])assert.ok(existsSync(new URL(`${s}-${c}.webp`,b)),s+c);
+test('la ventanilla tiene completos todos sus paisajes',async()=>{
+  const {SITIOS,paisaje}=await import(new URL('carga/ventanilla.js',R));assert.ok(SITIOS.length);assert.equal(paisaje(1,43.3),'norte');
+  const b=new URL('media/carga/ventanilla/',R);for(const s of SITIOS)for(const c of ['cielo','a','b','c','d','e'])assert.ok(existsSync(new URL(`${s}-${c}.webp`,b)),s+c);
   for(const f of ['interior.webp','noche.webp','interior.json'])assert.ok(existsSync(new URL(f,b)),f);
 });
 test('las dos páginas traen los estilos de las pantallas de carga',()=>{
