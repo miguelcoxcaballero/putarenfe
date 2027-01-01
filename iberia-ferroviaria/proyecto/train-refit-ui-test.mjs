@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 const root=path.resolve('..'),out=path.resolve('../outputs/tenfe-qa');fs.mkdirSync(out,{recursive:true});
 const server=http.createServer((req,res)=>{try{const p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!p.startsWith(root+path.sep)&&p!==root){res.writeHead(403);res.end();return;}const file=fs.statSync(p).isDirectory()?path.join(p,'index.html'):p;res.writeHead(200,{'content-type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});
-await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=process.env.GAME_TEST_URL||('http://127.0.0.1:'+server.address().port+'/');
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=process.env.GAME_TEST_URL||('http://127.0.0.1:'+server.address().port+'/clasico.html');
 const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errors=[],checks=[];
 const check=m=>{checks.push(m);console.log('✓ '+m);};
 const screenshot=async(page,name)=>{await page.screenshot({path:path.join(out,name+'.png')});console.log('QA_IMAGE:'+name+':'+(await page.screenshot({type:'jpeg',quality:40})).toString('base64'));};

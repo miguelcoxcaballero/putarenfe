@@ -7,7 +7,7 @@ import {chromium,firefox,webkit} from 'playwright';
 const root=path.resolve('..');
 const server=http.createServer((req,res)=>{try{const p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(p!==root&&!p.startsWith(root+path.sep))throw Error('path');const file=fs.statSync(p).isDirectory()?path.join(p,'index.html'):p;res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.webp':'image/webp','.png':'image/png'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const engines={brave:chromium,chromium,firefox,webkit},base=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/',failures=[];
+const engines={brave:chromium,chromium,firefox,webkit},base=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/clasico.html',failures=[];
 
 function levels(file){
  const b=fs.readFileSync(file);let p=12,data;while(p+8<b.length){const n=b.readUInt32LE(p+4);if(b.toString('ascii',p,p+4)==='data'){data=b.subarray(p+8,Math.min(b.length,p+8+n));break;}p+=8+n+(n%2);}

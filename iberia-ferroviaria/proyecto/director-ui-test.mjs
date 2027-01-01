@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
   }catch{res.writeHead(404);res.end();}
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
-const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/';
+const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/clasico.html';
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 const errors=[];
 try{

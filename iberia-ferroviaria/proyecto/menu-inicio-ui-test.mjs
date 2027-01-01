@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{try{
  res.writeHead(200,{'content-type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
 }catch{res.writeHead(404);res.end();}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/';
+const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/clasico.html';
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 const KEY='iberia-ferroviaria-v2',checks=[],errors=[],external=[];
 const check=s=>{checks.push(s);console.log('✓ '+s);};

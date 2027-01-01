@@ -2,6 +2,7 @@
 // Comprueba por HTTPS una publicación de GitHub Pages contra su release.json:
 // páginas, assets actuales, grabaciones y assets conservados (estado HTTP, bytes y SHA-256).
 // Uso: node tools/verify-pages.mjs [URL_BASE] [salida.json]
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 
@@ -20,7 +21,17 @@ async function get(url) {
 const rel = await get(base + 'release.json?nocache=' + Date.now());
 if (rel.status !== 200) { console.error('release.json HTTP ' + rel.status); process.exit(1); }
 const release = JSON.parse(rel.bytes.toString('utf8'));
-const rows = [...(release.live?[release.live]:[]),...(release.liveFiles||[]),release.game, release.listening, ...release.assets, ...release.recordings, ...(release.retainedAssets || [])];
+const takes = [...release.recordings,...(release.narration?.recordings||[]),...(release.rescue?.recordings||[])];
+const files = new Map();
+for (const row of [...(release.live?[release.live]:[]),...(release.liveFiles||[]),release.game,release.listening,
+  ...release.assets,...takes.flatMap(t=>t.original?[t,t.original]:[t]),...(release.retainedAssets||[])]) {
+  const prior=files.get(row.url);
+  if (prior) {
+    assert.equal(prior.sha256,row.sha256,row.url);
+    assert.equal(prior.bytes,row.bytes,row.url);
+  } else files.set(row.url,row);
+}
+const rows = [...files.values()];
 const results = [];
 let next = 0;
 async function worker() {

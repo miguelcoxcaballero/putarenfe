@@ -7,7 +7,7 @@ import {chromium} from 'playwright';
 const root=path.resolve('..'),out=path.resolve('../outputs/audio-qa');fs.mkdirSync(out,{recursive:true});
 const server=http.createServer((req,res)=>{try{const p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(p!==root&&!p.startsWith(root+path.sep))throw Error('path');const file=fs.statSync(p).isDirectory()?path.join(p,'index.html'):p;res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/';
+const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/clasico.html';
 const browser=await chromium.launch({headless:!process.env.AUDIO_SYSTEM_CAPTURE,ignoreDefaultArgs:['--mute-audio'],args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 function observe(){
  const connect=AudioNode.prototype.connect,taps=new WeakMap();

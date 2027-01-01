@@ -42,6 +42,21 @@ export function direction(root,output,catalogue,dialogues,assets,originals){
   return script=>script.replace(/assets\/(?:narracion|rescate-voces|voces)\/[\w-]+\.mp3/g,url=>mapping.get(url)||url);
 }
 
+// El juego, la sala y los verificadores de reproducción identifican la misma
+// toma. Se conserva la fuente íntegra para el selector A/B y las reconstrucciones.
+export function publishedTakes(assets){
+  const edits=new Map(assets.filter(t=>t.kind==='voice-edit').map(t=>[t.id,t]));
+  return take=>{
+    const edit=edits.get(take.id);
+    if(!edit)return take;
+    assert.equal(take.person,edit.person);
+    assert.equal(take.sha256,edit.source);
+    const {url,bytes,sha256,duration}=take;
+    return {...take,url:edit.url,bytes:edit.bytes,sha256:edit.sha256,duration:edit.duration,
+      original:{url,bytes,sha256,duration}};
+  };
+}
+
 // Permite comparar una frase sin duplicar reproductores ni descargar dos
 // grabaciones al abrir la sala. El juego permanece en la versión dirigida.
 export function compareTake(text,replace){

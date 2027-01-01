@@ -26,7 +26,7 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   const read=file=>{const bytes=fs.readFileSync(path.join(dist,file));sources.push({file,bytes:bytes.length,sha256:sha(bytes)});return bytes.toString('utf8');};
   const baselineOrder=['assets/geography.js','assets/railways.js','assets/timetable.js','assets/infra.js','data.js','story.js','schedule.js','infra.js','network.js',
     'induction.js','induction-runtime.js','encounters.js','tycoon.js','engine.js','operations.js','map-v3.js','train-art.js','train3d.js','city-art.js','assets/samples-index.js','music.js','assets/voices.js','assets/voice-dialogues.js','assets/narration-voices.js','voice.js','dialogue-presentation.js','sfx.js','assets/portraits.js','faces.js','tycoon-ui.js','main-menu.js','induction-task-ui.js','app.js'];
-  const optionalBefore={'data.js':['brands.js'],'tycoon.js':['marketplace.js'],'engine.js':['verdad.js','rescate-data.js','conexiones.js','tenfe.js','track-preview.js'],'train3d.js':['assets/train-photos.js'],'main-menu.js':['nueva-partida.js'],
+  const optionalBefore={'data.js':['marcas-rivales.js','brands.js'],'tycoon.js':['marketplace.js'],'engine.js':['verdad.js','rescate-data.js','conexiones.js','tenfe.js','track-preview.js'],'train3d.js':['assets/train-photos.js'],'main-menu.js':['nueva-partida.js'],
     'app.js':['narration-data.js','narration-runtime.js','partidas-anteriores.js','conexiones-ui.js','tenfe-ui.js','train-refit.js','lines.js','delegate.js','dispatch-ui.js','station-board.js']};
   const order=baselineOrder.flatMap(file=>[...(optionalBefore[file]||[]).filter(extra=>fs.existsSync(path.join(dist,extra))),file]);
   function bundle(file){
@@ -44,7 +44,13 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
       assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(text),'no browser voice fallback');
       assert(text.includes('NARRATION_VOICES[id]')&&text.includes('await response.arrayBuffer()'),'whole-message URL playback');
     }
-    const dir=path.posix.dirname(file),resolve=spec=>path.posix.normalize(path.posix.join(dir,spec));
+    const dir=path.posix.dirname(file);
+    const resolve=spec=>{
+      const dep=path.posix.normalize(path.posix.join(dir,spec));
+      const index=order.indexOf(dep);
+      if(index<0||index>=order.indexOf(file))throw Error(file+' necesita incluir antes '+dep);
+      return dep;
+    };
     text=text.replace(/^import\s+\*\s+as\s+(\w+)\s+from\s+'([^']+)';?\s*$/gm,(_,name,spec)=>`const ${name} = __m[${JSON.stringify(resolve(spec))}];`);
     text=text.replace(/^import\s+\{([^}]*)\}\s+from\s+'([^']+)';?\s*$/gm,(_,names,spec)=>`const {${names.replace(/\s+as\s+/g,': ')}} = __m[${JSON.stringify(resolve(spec))}];`);
     const exported=new Set();

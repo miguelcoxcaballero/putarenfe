@@ -18,8 +18,9 @@ export async function roster({verify=true,write=true,edition}={}){
   for(const entry of rows){
     const {id,person,mood,title,kind,text}=entry;
     assert.ok(!keys.has(id),'Diálogo duplicado '+id);keys.add(id);
-    const rec=recordings.get(id);
-    if(!rec)continue;
+    const playing=recordings.get(id);
+    if(!playing)continue;
+    const rec=playing.original?{...playing,...playing.original}:playing;
     assert.equal(rec.person,person);
     if(entry.sha256)assert.equal(rec.sha256,entry.sha256);
     if(verify){
@@ -34,6 +35,10 @@ export async function roster({verify=true,write=true,edition}={}){
       if(verify)assert.equal(createHash('sha256').update(await readFile(new URL(edit.url,root))).digest('hex'),edit.sha256);
     }
     const audio=edit||rec;
+    if(playing.original){
+      assert.ok(edit,'edición ausente '+id);
+      for(const field of ['sha256','url','bytes','duration'])assert.equal(playing[field],edit[field],id+' '+field);
+    }
     takes.push({id,person,mood,title,kind,text:marca(text),url:audio.url,duration:audio.duration});
   }
   assert.equal(takes.length,release.availableWholeDialogues);

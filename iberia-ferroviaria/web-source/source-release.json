@@ -82,6 +82,11 @@
       "sha256": "798730cfe9cbff2094800257eba000a409dd8824984b7e4c43e77e2dee7ea4bf"
     },
     {
+      "file": "marcas-rivales.js",
+      "bytes": 17826,
+      "sha256": "825149922eedf1c8bc9d85edbfa549c08189ddc49c2206d55ab48da00deb1c47"
+    },
+    {
       "file": "brands.js",
       "bytes": 2228829,
       "sha256": "d1381fd951cda00d83bf42842659db47a2901b95076db32a7ff567cada22350f"

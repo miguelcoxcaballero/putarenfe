@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {refreshGameSource} from './extract-game-source.mjs';
 import {buildTrainInteriors} from './build-train-interiors.mjs';
 import {liveFiles} from './inventario-red.mjs';
-import {direction,compareTake} from './direccion-vocal.mjs';
+import {direction,compareTake,publishedTakes} from './direccion-vocal.mjs';
 import {buildNarrationVoices} from './build-narration-voices.mjs';
 import {buildManufacturerPhotos} from './build-manufacturer-photos.mjs';
 
@@ -185,7 +185,9 @@ for(const [id,take] of Object.entries(manifest.takes||{})){
   assert.equal(take.validated,true);assert.equal(take.raw_validated,true);assert.equal(take.finite,true);
   assert.equal(take.eos_observation?.eos_found,true);
   assert(Number.isFinite(take.duration)&&take.duration>0);
-  const previous=priorRelease?.recordings?.find(item=>item.id===id&&item.sha256===take.sha256);
+  const published=priorRelease?.recordings?.find(item=>item.id===id);
+  const previous=published?.original??published;
+  if(!audioStage&&previous)assert.equal(previous.sha256,take.sha256,'source recording '+id);
   const input=audioStage?path.join(audioStage,take.mp3):previous?path.join(output,previous.url):null;
   assert(input,'new recordings require --audio-stage pointing to their frozen physical snapshot');
   assert(!fs.lstatSync(input).isSymbolicLink(),'physical MP3 is not a link');
@@ -212,7 +214,7 @@ const renfe=JSON.parse(renfeBytes), renfeURL='assets/renfe-'+sha(renfeBytes).sli
 write(renfeURL,renfeBytes);
 assets.push({url:renfeURL,bytes:renfeBytes.length,sha256:sha(renfeBytes),kind:'renfe-gtfs'});
 // Rescate de Tenfe (4.0): imágenes con nombre fijo (assets/rescate/) y una grabación entera por diálogo con el SHA en el nombre.
-const rescue={photos:[],recordings:[],expectedDialogues:0};
+const rescue={photos:[],recordings:[],takes:[],expectedDialogues:0};
 for(const [sub,kind] of [['rescate','rescue-photo'],['rescate-voces','rescue-recording']]){
   const dir=path.join(editableProject,'dist','assets',sub);
   if(!fs.existsSync(dir))continue;
@@ -240,6 +242,8 @@ if(fs.existsSync(rescueVoiceManifest)){
     catalogue.rows.push({id:'rescate-'+take.id,person:take.person,name:names[take.person]||take.person,mood:take.mood,emotion:catalogue.emotions?.[take.mood]||take.mood,
       kind:'Rescate de Tenfe',title:take.id,text:take.text,available:true,duration:take.duration,sha256:take.sha256});
     catalogue.audio['rescate-'+take.id]=url;
+    rescue.takes.push({...rescue.recordings.find(r=>r.url===url),id:'rescate-'+take.id,
+      person:take.person,duration:take.duration});
   }
   catalogue.label+=` · Rescate de Tenfe: ${meta.takes.length}/${meta.expected}`;
 }
@@ -364,6 +368,7 @@ if(output===root&&fs.existsSync(path.join(editableProject,'tools/red/voces.mjs')
   const {roster}=await import('../proyecto/tools/red/voces.mjs');
   await roster({edition:{assets,recordings,availableWholeDialogues:available}});
 }
+const currentTake=publishedTakes(assets);
 const release={schema:1,version:'8.1.0',classicVersion:'7.0.1',liveFiles:liveFiles(editableProject,sha),
   timetable:{url:renfeURL,dates:renfe.dates,stations:renfe.stations.length,journeys:renfe.journeys.map(rows=>rows.length),sources:renfe.sources,license:'Renfe Operadora CC BY 4.0'},
   status:partial?'partial-preview':'complete-catalogue',
@@ -378,9 +383,9 @@ const release={schema:1,version:'8.1.0',classicVersion:'7.0.1',liveFiles:liveFil
   listening:{url:'dialogos.html',bytes:Buffer.byteLength(listeningHTML),sha256:sha(listeningHTML)},
   trainWorkshop:{models:14,images:28,duration:5,costFraction:.12,restoredCondition:98,resolution:[1536,1024],photographicReferences:12,approvedViews:26,art:'Individual edits using actual attached photographs; paired camera and cabin geometry; three fictional models marked as concepts'},
   trackWorkshop:{configurations:27,atlases:trackAtlases.map(x=>x.url),gauges:[1668,1435,'1668/1435'],catenary:['none','3kv','25kv'],tracks:[1,2,3]},
-  rescue:{photos:rescue.photos.filter(r=>r.kind==='rescue-photo').length,recordedDialogues:rescue.recordings.filter(r=>r.kind==='rescue-recording').length,expectedDialogues:rescue.expectedDialogues},
-  narration:{messages:narration.messages,recorded:narration.recorded,pending:narration.pending,aliases:narration.aliases,characters:narration.characters,recordings:narration.recordings,wholeMessages:true},
-  assets,recordings,validation:{physicalMP3Hashes:true,pairedFrozenHTMLHashes:true,registeredEOS:true,
+  rescue:{photos:rescue.photos.filter(r=>r.kind==='rescue-photo').length,recordedDialogues:rescue.recordings.filter(r=>r.kind==='rescue-recording').length,expectedDialogues:rescue.expectedDialogues,recordings:rescue.takes.map(currentTake)},
+  narration:{messages:narration.messages,recorded:narration.recorded,pending:narration.pending,aliases:narration.aliases,characters:narration.characters,recordings:narration.recordings.map(currentTake),wholeMessages:true},
+  assets,recordings:recordings.map(currentTake),validation:{physicalMP3Hashes:true,pairedFrozenHTMLHashes:true,registeredEOS:true,
     javascriptSyntax:true,relativeURLs:true,browserTested:false,humanListening:false}};
 // Preserve the rollout cache while local previews are rebuilt before publication.
 // The first public preview remains useful to clients that still have its HTML.
@@ -388,7 +393,7 @@ const keep=new Set([...assets.map(row=>row.url),...recordings.map(row=>row.url)]
 const historicalAssets=[{url:'assets/game-script-5-8dfb0e86a8df.js',bytes:11320929,
   sha256:'8dfb0e86a8dfeb8e61cf6358898ab9d96b4f6ef64553849f3b4619b56fb60f4f'}]
   .filter(row=>fs.existsSync(path.join(output,row.url)));
-const previousAssets=[...(priorRelease?.assets||[]),...(priorRelease?.recordings||[]),
+const previousAssets=[...(priorRelease?.assets||[]),...(priorRelease?.recordings||[]).flatMap(r=>r.original?[r,r.original]:[r]),
   ...(priorRelease?.retainedAssets||[]),...historicalAssets];
 const retainedAssets=[];
 for(const row of previousAssets){
