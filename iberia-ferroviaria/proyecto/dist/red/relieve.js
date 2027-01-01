@@ -1,7 +1,10 @@
 import {justa,suelta} from '../complementos/memoria.js';
-import {Ground,clamp,file,KM,toLon,toLat,RAD,mix} from './geo.js';
-import {rectangle,inside,grow} from './camara.js';
-import {printRelief} from './grabado.js';
+import {Ground,clamp,file,KM,toLon,toLat} from './geo.js';
+import {rectangle,inside,grow,extent} from './camara.js';
+import {registration,drift,cssMatrix} from './movimiento.js';
+import {grids,geometry,elevation} from './fotograma.js';
+import {Cartographer,fits} from './fondo.js';
+import {raw,tint,clipImage,photoBlend} from './relieve-capa.js';
 import {fetchPatch,requestFor} from './lidar.js';
 
 const make=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -9,36 +12,24 @@ const asImage=async url=>{
   const source=new Image();
   source.decoding='async';source.src=url;await source.decode();return source;
 };
+// El fundido se aplica solo al asomar los bordes de la textura de detalle.
+const feather=42;
+const softEdges=['right','bottom'].map(dir=>
+  `linear-gradient(to ${dir},transparent,#000 ${feather}px,#000 calc(100% - ${feather}px),transparent)`).join(',');
 const cancelled=e=>e?.name==='AbortError';
-const iq=(x,y,n)=>Math.round(n*clamp(x/y,0,1));
-function imageFade(img){
-  const w=img.width,h=img.height,c=make(w,h),ctx=c.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(img,0,0);
-  ctx.globalCompositeOperation='destination-in';
-  for(let i=0;i<2;i++){
-    const g=ctx.createLinearGradient(0,0,i?w:0,i?0:h);
-    g.addColorStop(0,'#0000');g.addColorStop(.065,'#000');g.addColorStop(.93,'#000');g.addColorStop(1,'#0000');
-    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+// La proyección inversa de las cuatro esquinas determina si el margen
+// sigue tapando la pantalla incluso al girar e inclinar el mapa.
+export function contains(m,c,pad){
+  if(!m)return false;
+  const [a,b,u,v,x,y]=m,d=a*v-b*u;
+  if(Math.abs(d)<1e-10)return false;
+  for(const i of [0,c.w])for(const j of [0,c.h]){
+    const p=((i-x)*v-(j-y)*u)/d,q=((j-y)*a-(i-x)*b)/d;
+    if(p< -pad||p>c.w+pad||q< -pad||q>c.h+pad)return false;
   }
-  return c;
-}
-function makeNoise(){
-  const c=make(256,256),ctx=c.getContext('2d',{willReadFrequently:true}),im=ctx.createImageData(256,256);
-  let seed=5011;
-  for(let i=0;i<im.data.length;i+=4){
-    seed=Math.imul(seed,1664525)+1013904223|0;
-    im.data[i]=im.data[i+1]=im.data[i+2]=seed>0?255:0;im.data[i+3]=(seed>>>28);
-  }
-  ctx.putImageData(im,0,0);
-  return c;
+  return true;
 }
 const isLowPower=()=>navigator.deviceMemory<=4||navigator.hardwareConcurrency<=3;
-function paintImage(ctx,img,rect,box){
-  if(!img)return;
-  const sx=ctx.canvas.width/box.width,sy=ctx.canvas.height/box.height;
-  const x=(rect.w-box.w)*sx,y=(rect.n-box.n)*sy;
-  ctx.drawImage(img,x,y,rect.width*sx,rect.height*sy);
-}
 const imageUrl=(z,x,y)=>'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&FORMAT=image/jpeg';
 const tiles=new Map();
 async function getTile(z,x,y,signal){
@@ -49,6 +40,7 @@ async function getTile(z,x,y,signal){
   const r=await fetch(imageUrl(z,x,y),{signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!r.ok)throw Error('Mosaico no disponible.');
   const bitmap=await createImageBitmap(await r.blob());
+  if(signal.aborted){bitmap.close();throw signal.reason}
   tiles.set(key,bitmap);
   if(tiles.size>(justa()?56:104))tiles.delete(tiles.keys().next().value);
   return bitmap;
@@ -88,15 +80,19 @@ export class Terrain {
   constructor(parent,camera,options,callbacks){
     this.parent=parent;this.cam=camera;this.opts=options;this.events=callbacks;
     this.style='atlas';this.dark=0;this.engine='2D';
-    this.noise=makeNoise();this.prepared=false;this.disposed=false;
-    this.resetCanvas();
+    this.version=0;this.prepared=false;this.disposed=false;
+    this.cartographer=new Cartographer(this,work=>this.receive(work));
+    this.base=make(1,1);this.base.className='terrain-fringe';
+    this.base.setAttribute('aria-hidden','true');
+    this.paper=this.base.getContext('2d',{alpha:false});
+    this.resetCanvas();this.canvas.before(this.base);
     this.cam.heightAt=(x,y)=>this.zAt(x,y);
   }
   resetCanvas(){
     const node=make(1,1);node.className='terrain';
     node.setAttribute('aria-hidden','true');
     if(this.canvas)this.canvas.replaceWith(node);else this.parent.prepend(node);
-    this.canvas=node;
+    this.canvas=node;this.feather=false;this.joined=null;
   }
   async open(){
     const extra=this.loadSheet('marco').then(x=>this.outer=x).catch(()=>null);
@@ -110,11 +106,17 @@ export class Terrain {
   }
   async loadSheet(name){
     const [ground,img]=await Promise.all([Ground.get(name),asImage(file('red/atlas/'+name+'.webp'))]);
-    return {name,box:rectangle(name),ground,img:imageFade(img)};
+    return {name,box:rectangle(name),ground,img};
   }
   async setRegion(name){
     this.cancel();this.local=null;this.ortho=null;
-    this.sheet=await this.loadSheet(name);this.grid=null;
+    const sheet=await this.loadSheet(name);
+    if(this.disposed)return;
+    this.sheet=sheet;this.version++;
+    this.frame=this.edges=this.job=null;
+    this.ready?.grid.surface?.close?.();this.ready=null;
+    this.grid?.surface?.close?.();this.grid=null;
+    grids.delete(this.cam);
     this.cam.region=name;
     this.cam.home();
   }
@@ -162,40 +164,38 @@ export class Terrain {
     const old=this.renderer;this.renderer=null;
     this.shade?.remove();this.shade=null;
     try{old?.dispose()}catch{}
-    this.grid=null;this.resetCanvas();
+    this.grid=null;grids.delete(this.cam);this.resetCanvas();
     this.ctx=this.canvas.getContext('2d',{alpha:false});
     if(this.prepared){this.resize();this.paint(true);this.events.engine?.(this.engine)}
   }
   resize(){
     const cam=this.cam;
-    this.dpr=Math.min(devicePixelRatio||1,this.opts.quality==='high'?2:isLowPower()?1.15:1.55)*(this.ease||1);
+    this.join(null);
+    const dpr=Math.min(devicePixelRatio||1,this.opts.quality==='high'?2:isLowPower()?1.15:1.55)*(this.ease||1);
+    const pad=Math.round(Math.min(cam.bleed||134,this.software?75:justa()?98:180));
+    const w=cam.w+pad*2,h=cam.h+pad*2;
+    if(this.canvas.width>1&&this.width===w&&this.height===h&&this.pad===pad&&this.dpr===dpr)return;
+    this.width=w;this.height=h;this.pad=pad;this.dpr=dpr;
+    this.version++;this.frame=this.edges=this.job=null;
+    this.ready?.grid.surface?.close?.();this.ready=null;
+    this.fade?.cancel();
+    for(const node of [this.base,this.canvas]){
+      Object.assign(node.style,{position:'absolute',willChange:'transform',pointerEvents:'none',transformOrigin:'0 0',
+        left:-pad+'px',top:-pad+'px',right:'auto',bottom:'auto',width:w+'px',height:h+'px',transform:''});
+    }
     if(this.renderer){
-      this.renderer.setPixelRatio(this.dpr);
-      this.renderer.setSize(cam.w,cam.h,false);
+      this.renderer.setPixelRatio(dpr);
+      this.renderer.setSize(w,h,false);
     }else{
-      this.canvas.width=Math.round(cam.w*this.dpr);
-      this.canvas.height=Math.round(cam.h*this.dpr);
-      this.ctx?.setTransform(this.dpr,0,0,this.dpr,0,0);
+      this.canvas.width=Math.round(w*dpr);this.canvas.height=Math.round(h*dpr);
+      this.ctx?.setTransform(dpr,0,0,dpr,0,0);
     }
-    this.grid=null;
   }
-  raw(x,y){
-    if(this.local){
-      const p=this.local.at(toLon(x),toLat(y));
-      if(Number.isFinite(p))return Math.max(0,p);
-    }
-    const sheet=this.sheet;
-    if(!sheet)return 0;
-    const b=sheet.box;
-    if(x>=b.w&&x<=b.e&&y>=b.n&&y<=b.s)return sheet.ground.elevation(x,y);
-    return this.outer?.ground.elevation(x,y)||0;
-  }
+  raw(x,y){return raw(this,x,y)}
   zAt(x,y){
     const g=this.grid;
     if(!g||x<g.w||x>=g.e||y<g.n||y>=g.s)return this.raw(x,y);
-    const a=(x-g.w)*g.rx,b=(y-g.n)*g.ry,i=Math.floor(a),j=Math.floor(b);
-    const k=j*g.cols+i,l=k+g.cols,h=g.heights;
-    return mix(mix(h[k],h[k+1],a-i),mix(h[l],h[l+1],a-i),b-j);
+    return elevation(g,x,y);
   }
   destroyMesh(){
     if(this.mesh){
@@ -204,80 +204,143 @@ export class Terrain {
       this.mesh.material.dispose();this.mesh=null;
     }
   }
-  rebuild(view,quick){
-    const cam=this.cam;
-    const low=this.opts.quality==='low'||isLowPower()||this.software;
-    const box=grow(view,quick?.42:cam.zoom>2?.24:.16);
-    const sz=clamp(Math.max(box.width,box.height)*cam.scale*this.dpr,820,quick?1580:low?2048:justa()?2560:3328);
-    const w=Math.ceil(sz*Math.min(1,box.width/box.height)),h=Math.ceil(sz*Math.min(1,box.height/box.width));
-    const surface=make(w,h);
-    const base=surface.getContext('2d',{alpha:false,willReadFrequently:this.software||!this.renderer});
-    base.fillStyle='#153645';base.fillRect(0,0,w,h);
-    base.imageSmoothingEnabled=true;
-    base.imageSmoothingQuality='high';
-    if(this.outer)paintImage(base,this.outer.img,this.outer.box,box);
-    paintImage(base,this.sheet.img,this.sheet.box,box);
-    if(this.ortho&&this.ortho.region===cam.region&&this.ortho.scale>cam.scale*.33&&this.ortho.scale<cam.scale*3.1){
-      paintImage(base,this.ortho.img,this.ortho.box,box);
+  // La lámina exacta tiene margen alrededor del encuadre. En el gesto se
+  // mueve por el compositor. Si se ve más allá, una segunda lámina de la
+  // propia cartografía cubre inmediatamente los cuatro bordes.
+  preview(c){
+    const base=this.base,old=this.edges;
+    const m=drift(old,c),alpha=photoBlend(this.ortho,c.region,c.scale);
+    if(m&&contains(m,c,old.pad)&&c.scale/old.scale<2.32&&old.version===this.version&&
+      old.dark===this.dark&&Math.abs(alpha-old.alpha)<.17){
+      base.style.transform=cssMatrix(m,old.pad,old.sx,old.sy);return;
     }
-    if(this.style==='atlas'&&!quick&&cam.scale>1.85){
-      printRelief(base,cam,{...box,raw:(x,y)=>this.raw(x,y)},
-        {software:low,local:this.local,night:this.renderer?0:this.dark,gpu:!!this.renderer});
+    // El lienzo de fondo siempre tiene el norte arriba. El compositor hace
+    // el giro y la inclinación junto con el desplazamiento del jugador.
+    const corners=[[0,0],[c.w,0],[0,c.h],[c.w,c.h]].map(p=>c.groundAt(...p,true));
+    const b=extent(corners),x=(b.w+b.e)/2,y=(b.n+b.s)/2;
+    const pad=Math.ceil(Math.max(c.w,c.h)*.45+Math.max(b.width*c.scale-c.w,b.height*c.scale-c.h,0)*.5);
+    const w=c.w+pad*2,h=c.h+pad*2;
+    const box={w:x-w/(2*c.scale),n:y-h/(2*c.scale),e:x+w/(2*c.scale),s:y+h/(2*c.scale)};
+    // En un barrio caben unos pocos píxeles de la hoja de España. Muestrear
+    // solo su resolución nativa abarata las panorámicas y evita picos en 4K.
+    const source=alpha?this.ortho:this.sheet,density=source.img.width/source.box.width;
+    const ratio=Math.min(1,Math.sqrt((justa()?320000:660000)/(w*h)),Math.max(.055,density*1.52/c.scale));
+    const width=Math.round(w*ratio),height=Math.round(h*ratio);
+    if(base.width!==width||base.height!==height){base.width=width;base.height=height}
+    // Que el compositor transforme la textura en su tamaño nativo, sin
+    // preparar una capa de varios megapíxeles para cada gesto del usuario.
+    Object.assign(base.style,{left:-pad+'px',top:-pad+'px',width:width+'px',height:height+'px'});
+    const ctx=this.paper;
+    ctx.save();ctx.fillStyle='#153645';ctx.fillRect(0,0,width,height);
+    const draw=src=>clipImage(ctx,src,box,box.w,box.n,width*c.scale/w,height*c.scale/h);
+    draw(this.outer);draw(this.sheet);
+    if(alpha){ctx.globalAlpha=alpha;draw(this.ortho);ctx.globalAlpha=1}
+    tint(ctx,width,height,this.style,this.shade?this.dark*.7:this.dark,true);
+    ctx.restore();
+    const dx=c.w/(2*c.scale),dy=c.h/(2*c.scale);
+    this.edges={region:c.region,w:c.w,h:c.h,height:c.factor?c.h0/c.factor:0,
+      corners:[[x-dx,y-dy],[x+dx,y-dy],[x-dx,y+dy]],
+      scale:c.scale,pad,sx:w/width,sy:h/height,version:this.version,dark:this.dark,alpha};
+    base.style.transform=cssMatrix(drift(this.edges,c),pad,w/width,h/height);
+  }
+  slide(){
+    const c=this.cam,m=drift(this.frame,c),node=this.canvas;
+    if(this.fade?.playState==='running')this.fade.cancel();
+    const k=m?c.scale/this.frame.scale:0;
+    const alpha=clamp(Math.min((k-.38)*2.65,(3.25-k)*.78),0,1);
+    const fadeEdge=alpha>0&&!contains(m,c,this.pad-feather);
+    if(alpha<1||fadeEdge)this.preview(c);
+    if(fadeEdge!==this.feather){
+      this.feather=fadeEdge;
+      node.style.maskImage=fadeEdge?softEdges:'';
+      node.style.maskComposite=fadeEdge?'intersect':'';
     }
-    // Preserve the geographic colours, then unify paper, ocean and roads.
-    if(this.style!=='aerial'){
-      base.globalCompositeOperation='soft-light';base.fillStyle='rgba(221,218,191,.24)';base.fillRect(0,0,w,h);
-      base.globalCompositeOperation='source-over';
-      base.fillStyle='rgba(241,234,201,.046)';base.fillRect(0,0,w,h);
+    node.style.transform=alpha?cssMatrix(m,this.pad):'';
+    node.style.opacity=alpha===1?'':String(alpha);
+    if(this.shade)this.shade.hidden=!this.dark;
+  }
+  // En 2D la carta y el relieve tienen una proyección idéntica. Una sola
+  // lámina opaca reduce mucho la composición por software. El exterior de
+  // la estación vuelve a disponer de las capas independientes que necesita.
+  print(ctx,c,pad){
+    if(this.renderer||!this.grid||c.region!==this.job?.region)return false;
+    const g=this.grid,view=c.bounds(pad+1),zoom=c.scale/g.scale;
+    ctx.save();
+    if(!inside(g,view)||zoom<.5||zoom>3){
+      this.preview(this.cam);
+      const m=drift(this.edges,c);
+      const p=this.edges.pad;
+      ctx.fillStyle='#153645';ctx.fillRect(-pad,-pad,c.w+2*pad,c.h+2*pad);
+      if(m){
+        ctx.save();ctx.transform(...m);
+        ctx.drawImage(this.base,-p,-p,c.w+2*p,c.h+2*p);ctx.restore();
+      }
     }
-    if(this.style==='schematic'){
-      base.globalCompositeOperation='saturation';base.fillStyle='rgba(83,83,83,.90)';base.fillRect(0,0,w,h);
-      base.globalCompositeOperation='source-over';base.fillStyle='rgba(246,242,224,.50)';base.fillRect(0,0,w,h);
+    if(zoom>=.5&&zoom<=3){
+      ctx.translate(c.cx,c.cy);ctx.scale(c.scale,c.scale*c.ct);
+      ctx.rotate(-c.bearing);
+      ctx.drawImage(g.surface,g.w-c.x,g.n-c.y,g.width,g.height);
     }
-    // Con tarjeta gráfica la noche es un tinte sobre la lámina: no hay que volver a pintarla.
-    const dim=this.renderer?0:this.dark;
-    if(dim>0){
-      base.globalCompositeOperation='multiply';base.fillStyle=`rgba(32,59,103,${dim*.92})`;base.fillRect(0,0,w,h);
-      base.globalCompositeOperation='source-over';base.fillStyle=`rgba(7,21,39,${dim*.55})`;base.fillRect(0,0,w,h);
+    ctx.restore();
+    return true;
+  }
+  join(registration,pad){
+    if(!registration){
+      if(!this.joined)return;
+      this.joined=null;
+      this.canvas.hidden=this.base.hidden=false;
+      if(this.prepared&&!this.disposed)this.paint(false,this.moving);
+      return;
     }
-    base.globalAlpha=.44;base.fillStyle=base.createPattern(this.noise,'repeat');base.fillRect(0,0,w,h);base.globalAlpha=1;
-    const res=this.engine==='2D'?52:quick?142:low?236:this.opts.quality==='high'?584:408;
-    const cols=Math.max(16,Math.floor(w*res/sz)+1),rows=Math.max(16,Math.floor(h*res/sz)+1);
-    const heights=new Float32Array(rows*cols),rx=(cols-1)/box.width,ry=(rows-1)/box.height;
-    for(let j=0;j<rows;j++){
-      const y=box.n+j/ry;
-      for(let i=0;i<cols;i++)heights[j*cols+i]=this.raw(box.w+i/rx,y);
-    }
-    this.grid={...box,rx,ry,cols,rows,heights,surface,scale:cam.scale,quick};
+    this.joined=registration;this.joinPad=pad;
+    this.canvas.hidden=true;
+    this.fringe();
+  }
+  fringe(){
+    const c=this.cam,m=drift(this.joined,c);
+    const show=this.underlay||!contains(m,c,this.joinPad-28);
+    if(show)this.preview(c);
+    if(this.base.hidden===show)this.base.hidden=!show;
+  }
+  queue(view){
+    const c=this.cam,latest=this.cartographer.next||this.cartographer.running;
+    if(fits(latest,view,c,this.version)||fits(this.ready?.job,view,c,this.version))return;
+    const box=grow(view,c.zoom>2?.16:.11);
+    this.cartographer.request({box,region:c.region,latitudeScale:c.latitudeScale,version:this.version,
+      low:this.opts.quality==='low'||isLowPower()||this.software,compact:justa(),high:this.opts.quality==='high',
+      scale:c.scale,gpu:!!this.renderer,style:this.style,dpr:this.dpr,night:this.renderer?0:this.dark});
+  }
+  receive(work){
+    if(this.disposed||work.job.region!==this.cam.region){work.grid.surface?.close?.();return}
+    this.ready?.grid.surface?.close?.();this.ready=work;
+    if(!this.moving)this.events.change?.('surface');
+  }
+  install(work){
+    const g=work.grid;
+    this.grid?.surface?.close?.();
+    this.grid=g;this.job=work.job;
+    grids.set(this.cam,geometry(g));
     if(this.renderer)this.makeMesh();
-    else this.destroyMesh();
+    this.cam.update();
   }
   makeMesh(){
     this.destroyMesh();
-    const cam=this.cam,T=this.T,g=this.grid;
-    const {cols,rows,heights:h,surface}=g;
-    const geom=new T.PlaneGeometry(g.width,g.height,cols-1,rows-1);
-    geom.rotateX(-Math.PI/2);
-    const positions=geom.getAttribute('position'),colour=new Float32Array(positions.count*3);
-    const kx=g.rx/(2*1000*cam.latitudeScale),ky=g.ry/(2*1000*cam.latitudeScale);
-    const intensity=(this.style==='schematic'?.38:1)*1*
-      (this.style==='atlas'&&!g.quick&&cam.scale>1.85?1-.40*clamp((cam.scale-1.6)/2.75,0,1):1);
-    const maxLift=clamp(7/Math.sqrt(Math.max(.9,cam.scale)),1.6,6);
-    for(let j=0;j<rows;j++){
-      for(let i=0;i<cols;i++){
-        const k=j*cols+i,z=h[k];
-        positions.setY(k,z);
-        const dx=(h[k+(i<cols-1?1:0)]-h[k-(i?1:0)])*kx;
-        const dy=(h[k+(j<rows-1?cols:0)]-h[k-(j?cols:0)])*ky;
-        const sun=(dx*.79+dy*.61)*maxLift;
-        const shade=clamp(sun,-.58,.44)*intensity*clamp(z/35,.1,1);
-        const snow=clamp((z-1700)/1250,0,1);
-        colour[k*3]=1+shade*1.12+snow*.06;
-        colour[k*3+1]=1+shade+snow*.07;
-        colour[k*3+2]=1+shade*.78+snow*.12;
-      }
+    const T=this.T,g=this.grid;
+    const geom=new T.BufferGeometry();
+    for(const [name,array] of Object.entries(g.buffers)){
+      const a=new T.BufferAttribute(array,name==='index'?1:name==='uv'?2:3);
+      if(name==='index')geom.setIndex(a);else geom.setAttribute(name,a);
     }
-    geom.setAttribute('color',new T.Float32BufferAttribute(colour,3));
+    delete g.buffers;
+    let surface=g.surface;
+    if(surface.close){
+      // Three espera un lienzo con la orientación de CanvasTexture. Transferir
+      // el bitmap evita una lectura de vuelta desde la tarjeta gráfica.
+      const sheet=make(surface.width,surface.height),ctx=sheet.getContext('bitmaprenderer');
+      if(ctx)ctx.transferFromImageBitmap(surface);
+      else{sheet.getContext('2d').drawImage(surface,0,0);surface.close()}
+      surface=g.surface=sheet;
+    }
     const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace;
     if(this.software){map.generateMipmaps=false;map.minFilter=T.LinearFilter}
     suelta(map);
@@ -305,30 +368,59 @@ export class Terrain {
   }
   paint(force=false,quick=false){
     if(this.disposed||!this.prepared)return;
+    if(force)this.version++;
     const cam=this.cam;
+    this.moving=quick;
+    const search=this.search;
+    if(search&&(cam.scale<1.85||Math.abs(Math.log(search.scale/cam.scale))>.69||
+      cam.x<search.box.w||cam.x>search.box.e||cam.y<search.box.n||cam.y>search.box.s))this.cancel();
     cam.update();
-    const view=cam.bounds(10);
-    if(force||!this.grid||!inside(this.grid,view)||this.grid.scale<cam.scale*(quick?.37:.64)||(!quick&&this.grid.quick)){
-      this.rebuild(view,quick);cam.update();
+    const view=cam.bounds(this.pad+2);
+    const fresh=fits(this.ready?.job,view,cam,this.version);
+    if(fresh&&(!quick||this.joined)){
+      const work=this.ready;this.ready=null;
+      this.install(work);
     }
-    const g=this.grid;
+    const covered=fits(this.job,view,cam,this.version);
+    if(!covered){
+      const urgent=!this.grid||cam.scale/this.grid.scale>1.8||cam.scale/this.grid.scale<.62||
+        !inside(this.grid,cam.bounds(-Math.min(cam.w,cam.h)*.12));
+      if(!quick||urgent&&this.cartographer.worker&&performance.now()>=(this.rushUntil||0)&&performance.now()-(this.sentAt||0)>340){
+        this.sentAt=performance.now();this.queue(view);
+      }
+    }
+    if(this.joined){this.fringe();return}
+    if(quick||!covered){this.slide();return}
+    this.present();
+  }
+  present(){
+    const cam=this.cam,g=this.grid,pad=this.pad;
     if(this.renderer){
       const c=this.aperture,D=20000;
-      c.left=-cam.cx/cam.scale;c.right=(cam.w-cam.cx)/cam.scale;c.top=cam.cy/cam.scale;c.bottom=-(cam.h-cam.cy)/cam.scale;
+      c.left=-(cam.cx+pad)/cam.scale;c.right=(cam.w+pad-cam.cx)/cam.scale;
+      c.top=(cam.cy+pad)/cam.scale;c.bottom=-(cam.h+pad-cam.cy)/cam.scale;
       c.position.set(-cam.s*cam.st*D,cam.ct*D,cam.c*cam.st*D);
       c.up.set(cam.s*cam.ct,cam.st,-cam.c*cam.ct);
       c.lookAt(0,0,0);c.updateProjectionMatrix();
       this.mesh.position.set(g.w+g.width/2-cam.x,-cam.h0,g.n+g.height/2-cam.y);
       this.mesh.scale.set(1,Math.max(1e-8,cam.factor),1);
       try{this.renderer.render(this.scene,c)}
-      catch(e){this.fallback(e)}
+      catch(e){this.fallback(e);return}
+      if(this.shade)this.shade.hidden=!this.dark;
     }else{
       const ctx=this.ctx;
-      ctx.save();ctx.translate(cam.cx,cam.cy);ctx.scale(cam.scale,cam.scale*cam.ct);
+      ctx.save();ctx.translate(cam.cx+pad,cam.cy+pad);ctx.scale(cam.scale,cam.scale*cam.ct);
       ctx.rotate(-cam.bearing);
       ctx.drawImage(g.surface,g.w-cam.x,g.n-cam.y,g.width,g.height);
       ctx.restore();
     }
+    const node=this.canvas,from=node.style.opacity;
+    node.style.opacity='';node.style.transform='';
+    if(this.feather){node.style.maskImage='';node.style.maskComposite='';this.feather=false}
+    this.frame={...registration(cam),scale:cam.scale};
+    this.fade?.cancel();
+    if(from&&Number(from)<.98&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      this.fade=node.animate?.([{opacity:Number(from)},{opacity:1}],{duration:148,easing:'ease-out'});
   }
   async detail(){
     const cam=this.cam;
@@ -362,7 +454,7 @@ export class Terrain {
       // misma colección de imágenes en caché.
       if(!last&&(published||list.length<8||ok<Math.ceil(list.length*.4)))return;
       if(!last&&this.ortho?.z===list[0].z&&inside(this.ortho.box,view))return;
-      this.ortho={region,box,img:imageFade(img),scale,z:list[0].z,count:ok,total:list.length};
+      this.ortho={region,box,img,scale,z:list[0].z,count:ok,total:list.length};
       published=ok;
       this.events.change?.('photo');
     };
@@ -388,6 +480,10 @@ export class Terrain {
   cancel(){this.request?.abort();this.request=null;this.search=null}
   dispose(){
     this.disposed=true;this.cancel();this.destroyMesh();
+    this.cartographer.dispose();this.fade?.cancel();
+    this.base.remove();this.shade?.remove();
+    this.grid?.surface?.close?.();this.ready?.grid.surface?.close?.();this.ready=null;
+    grids.delete(this.cam);
     this.renderer?.dispose();this.canvas.remove();
     this.grid=null;this.ortho=null;this.sheet=null;this.outer=null;
   }

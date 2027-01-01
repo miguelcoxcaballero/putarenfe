@@ -215,9 +215,18 @@ input[type=checkbox].switch:not(:checked){background:var(--line)}
 .train-plate b{display:block;font:650 clamp(20px,2.4vw,27px)/1.1 'Barlow Condensed',Arial,sans-serif}
 .train-plate small{font-size:13px;font-variant-numeric:tabular-nums}
 .game.approaching>:is(.cockpit,.sheet,#floater){opacity:0;visibility:hidden;transition:opacity .36s,visibility 0s .36s}
-.atlas-return{display:flex;align-items:center;gap:8px;position:fixed;left:var(--safe-left,0px);top:var(--safe-top,0px);padding:14px;z-index:301}
-.atlas-return button.ib{color:#fff;background:#1f313be6;border-radius:10px;width:42px;height:42px}
+.atlas-return{display:flex;align-items:center;gap:10px;position:fixed;inset:0 0 auto;padding:calc(13px + var(--safe-top,0px)) 14px 43px calc(13px + var(--safe-left,0px));z-index:301;background:linear-gradient(#15151bb8,transparent);color:white;pointer-events:none;text-shadow:0 1px 5px #000b}
+.atlas-return button{pointer-events:auto;flex-shrink:0}
+.atlas-return button.ib{color:inherit;background:transparent;border-radius:10px;width:42px;height:42px}
+.atlas-return div{min-width:0}
+.atlas-return b{display:block;font:700 clamp(20px,2.7vw,26px)/1.12 'Barlow Condensed',Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atlas-return small{display:block;margin-top:3px;font:500 13px/1.2 Barlow,Arial,sans-serif}
+.atlas-return .btn{margin-left:auto}
 .atlas-return button.ib:hover{background:#12232e}
+@media(prefers-reduced-motion:no-preference){
+  .atlas-return{animation:titulo-estacion .28s ease-out both}
+  @keyframes titulo-estacion{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+}
 @media(prefers-reduced-motion:reduce){
   .visitor.over,.game.approaching>:is(.cockpit,.sheet,#floater){transition:none}
 }

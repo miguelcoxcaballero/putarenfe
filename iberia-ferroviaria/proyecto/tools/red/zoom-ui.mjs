@@ -46,8 +46,10 @@ async function run(mobile){
   const marker=(code,point)=>page.evaluate(([code,at])=>{
     const a=iberia.atlas,target=a.targets.find(t=>t.node?.plan?.id===code);
     if(!target)return at;
-    if(a.find(target.x,target.y,true)?.node.plan.id!==code)throw Error('Rótulo de la otra estación sobre '+code);
-    return [target.x,target.y];
+    const m=a.moved||[1,0,0,1,0,0];
+    const x=m[0]*target.x+m[2]*target.y+m[4],y=m[1]*target.x+m[3]*target.y+m[5];
+    if(a.find(x,y,true)?.node.plan.id!==code)throw Error('Rótulo de la otra estación sobre '+code);
+    return [x,y];
   },[code,point]);
   try{
     await page.goto(url);
@@ -103,9 +105,11 @@ async function run(mobile){
     const point=await fly(code);
     await page.waitForFunction(id=>{
       const t=iberia.atlas.approach.tile;
-      return t?.id===id&&t.start&&t.station&&t.blocks&&(id!=='60000'||t.pair==='18000');
+      return t?.id===id&&t.start&&t.station&&t.complete&&t.blocks&&(id!=='60000'||t.pair==='18000')&&
+        (!['60000','17000','61200'].includes(id)||t.works===t.fase);
     },code);
     await page.waitForTimeout(950);
+    await page.waitForFunction(()=>!iberia.atlas.ink.veil&&!iberia.atlas.ink.fade&&!iberia.atlas.ink.job);
     // Los rótulos del mapa se desplazan para no solaparse, sobre todo
     // los de las dos estaciones de Atocha. El usuario ve el icono.
     const [u,v]=await marker(code,point);
@@ -130,13 +134,31 @@ async function run(mobile){
       await page.mouse.move(viewport.width*.5,viewport.height*.5);
       await page.mouse.wheel(0,-120);
       await page.waitForFunction(()=>iberia.atlas.approach.entry.done);
+      if(!mobile){
+        // Invertir el sentido dos veces dentro del mismo gesto no debe
+        // teletransportar la cámara o empezar otra descarga del barrio.
+        const roundtrip=await page.evaluate(()=>{
+          const a=iberia.atlas,e=a.approach.entry,focus=a.cam.state(),at=[a.cam.cx,a.cam.cy];
+          a.scroll(.91,...at);
+          const leaving=a.approach.returning?.phase;
+          a.scroll(1.13,...at);
+          const next=a.approach.entry;
+          return [e!==next&&e.tile===next?.tile,leaving===next?.phase,
+            a.cam.scale===focus.scale&&a.cam.pitch===focus.pitch,!e.tile.ctrl.signal.aborted];
+        });
+        assert.deepEqual(roundtrip,[true,true,true,true]);
+        await page.waitForFunction(()=>iberia.atlas.approach.entry?.done);
+      }
       await page.mouse.wheel(0,90);await cancel();
       await page.waitForTimeout(450);
       assert.equal(await page.evaluate(()=>iberia.atlas.approach.tile?.id),code);
       await mark('vuelta');
       if(mobile&&code==='60000'){
         await fly(code);
-        await page.waitForFunction(()=>iberia.atlas.targets.some(t=>t.node?.plan?.id==='18000'));
+        await page.waitForFunction(()=>{
+          const a=iberia.atlas;
+          return !a.ink.job&&!a.drawFrame&&!a.ink.fade&&!a.ink.veil&&a.targets.some(t=>t.node?.plan?.id==='18000');
+        });
         const [px,py]=await marker('18000',null);
         const fingers=d=>[{id:1,x:px-d,y:py},{id:2,x:px+d,y:py}];
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers(36)});
@@ -156,6 +178,21 @@ async function run(mobile){
     assert.equal(await page.evaluate(()=>iberia.viewer.api.engine),({webgl:'webgl2',webgpu:'webgpu',cpu:'canvas2d'})[engine]);
     assert.deepEqual(await page.evaluate(()=>[iberia.atlas.hidden,iberia.root.inert,iberia.viewer.mount.inert,!!document.querySelector('.rise')]),[true,true,false,false]);
     await mark('visita');
+    const phase=await page.evaluate(()=>{
+      const {viewer,atlas}=iberia;
+      return [viewer.api.layout.fase,atlas.approach.entry.tile.fase];
+    });
+    assert.equal(phase[0],phase[1]);
+    if(process.env.CAMBIAR_FASE&&phase[0]){
+      const target=phase[0]==='despues'?'durante':'despues';
+      const button=(key,id)=>page.locator('.estaciones-viewer [data-action="'+key+'"]'+
+        (id?'[data-id="'+id+'"]':'')).filter({visible:true}).first().click({timeout:20000});
+      await button('obra');await button('obra-apartado','fases');
+      await button('obra-fase',target);await button('obra-ver',target);
+      await page.waitForFunction(fase=>iberia.viewer?.api?.layout?.fase===fase,target);
+      await page.evaluate(()=>iberia.viewer.api.ready);
+      await mark('fase-'+target);
+    }
     await page.mouse.move(viewport.width*.5,viewport.height*.5);
     for(let i=0;i<8;i++){
       await page.mouse.wheel(0,162);

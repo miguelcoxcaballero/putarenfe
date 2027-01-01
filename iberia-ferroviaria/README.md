@@ -1,6 +1,12 @@
-# Iberia Ferroviaria · Ten fe 8.2
+# Iberia Ferroviaria · Ten fe 8.3
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Sala de diálogos](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) · [Edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
+
+## Moverse por el mapa
+
+Arrastra para recorrer la red. Puedes soltar con impulso y volver a tocar para parar. La rueda y los gestos de dos dedos mantienen el lugar señalado bajo el cursor. Con **Mayús** y la rueda inclinas el mapa. **N** recupera el norte y **Inicio** vuelve a la vista general. Al pasar de una ciudad a otra, la cámara sube para mostrar la distancia que las separa.
+
+El mapa conserva el encuadre mientras prepara calles, relieve y vías. Si acercas varias escalas de golpe, las líneas principales y los nombres siguen legibles. Las hojas de acceso a las estaciones proceden del callejero de OpenStreetMap incluido en el juego. La vista de detalle las sustituye al llegar. Con ahorro de datos se omite la descarga anticipada.
 
 ## Construir una vía
 
@@ -21,9 +27,13 @@ En **Trazado** se puede dar prioridad a adquirir suelo, soterrar la línea o rod
 
 ## Visitar y reformar estaciones
 
+El exterior del atlas parte de los mismos planos y piezas que se abren al llegar. En los edificios con malla propia se conserva una versión reducida de la fachada. En las estaciones subterráneas aparecen las bocas de calle y los ascensores. En los apeaderos al aire libre se ven el andén y su alumbrado. El grado de detalle depende de cada plano.
+
 Acerca el mapa con la rueda o separa dos dedos sobre una estación con el distintivo **3D**. Primero se dibujan las calles y la playa de vías, con sus curvas y desvíos. A continuación aparecen el barrio y las cubiertas. Puedes mover la cámara o alejarte durante todo el recorrido. Si ya estás dentro, sigue alejándote tras rebasar la vista general para volver al mapa. La flecha superior y la tecla **Esc** también permiten salir.
 
 El zoom automático se puede desactivar en **Ajustes**. Al trazar una línea, el mapa permanece en modo de edición. En equipos sin aceleración gráfica puedes explorar el exterior y pulsar **Ver plano** para consultar las plantas.
+
+En las estaciones con obras históricas, el plano, la playa de vías y las piezas de obra del acercamiento corresponden a la fecha de la partida. Abre la ficha de obra, elige **Fases** y pulsa **Recorrer esta fase** para ver el proyecto en otra fecha sin adelantar la simulación.
 
 Abre una estación y elige una planta. **Construir** permite modificar el espacio, sustituir mobiliario y pintar una zona segura sin cerrar primero el recinto. En el paseo, los viajeros entran por el control de equipajes y salen por una puerta automática de sentido único. La cámara de inspección conserva libertad de movimiento. Hay [instrucciones de reforma](docs/REFORMAS.md) y un [inventario de referencias por estación](docs/FOTOS-ESTACIONES.md).
 

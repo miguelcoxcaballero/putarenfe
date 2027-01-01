@@ -376,7 +376,7 @@ if(output===root&&fs.existsSync(path.join(editableProject,'tools/red/voces.mjs')
   await roster({edition:{assets,recordings,availableWholeDialogues:available}});
 }
 const currentTake=publishedTakes(assets);
-const release={schema:1,version:'8.2.0',classicVersion:'7.0.1',liveFiles:liveFiles(editableProject,sha),
+const release={schema:1,version:'8.3.0',classicVersion:'7.0.1',liveFiles:liveFiles(editableProject,sha),
   timetable:{url:renfeURL,dates:renfe.dates,stations:renfe.stations.length,journeys:renfe.journeys.map(rows=>rows.length),sources:renfe.sources,license:'Renfe Operadora CC BY 4.0'},
   status:partial?'partial-preview':'complete-catalogue',
   availableWholeDialogues:available,expectedWholeDialogues:412,pendingWholeDialogues:pending,pacoWholeDialogues:pacoCount,

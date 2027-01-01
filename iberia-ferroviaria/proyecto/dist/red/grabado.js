@@ -53,7 +53,7 @@ export function printRelief(ctx,camera,height,{software,local,night,gpu}){
   const scale=clamp((camera.scale-1.6)/2.75,0,1)*clamp(2.5-Math.log2(camera.scale/56),.48,1);
   const level=scale*(gpu?.83:1.04)*(1-night*.42);
   const image=reliefInk(field,cols,rows,dx*1000*camera.latitudeScale,dy*1000*camera.latitudeScale,level);
-  const layer=document.createElement('canvas');
+  const layer=typeof document==='undefined'?new OffscreenCanvas(cols,rows):document.createElement('canvas');
   layer.width=cols;layer.height=rows;
   layer.getContext('2d').putImageData(new ImageData(image,cols,rows),0,0);
   ctx.drawImage(layer,0,0,ctx.canvas.width,ctx.canvas.height);

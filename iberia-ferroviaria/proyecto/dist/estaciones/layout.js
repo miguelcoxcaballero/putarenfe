@@ -7,6 +7,11 @@ import {cargarPlaya,tenderPlaya} from './playa.js';
 import {cargarObra,faseDe,planoDeFase,archivoPlaya} from './obras.js';
 import {dwellTime,clearanceAt} from './replay.js';
 export const gameName=name=>String(name??'').replace(/\bRenfe\b/gi,'ten fe');
+export function stationName(name) {
+  return gameName(name||'Estación').replace(/^Madrid[- ]Puerta de Atocha(?:[- ]Almudena Grandes)?$/i,'Madrid Puerta de Atocha')
+    .replace(/^Madrid[- ]Chamartín(?:[- ]Clara Campoamor)?$/i,'Madrid Chamartín')
+    .replace(/^(Barcelona|Sevilla|Málaga|València|Madrid|Zaragoza|Valladolid|Bilbao)[- ](?!·)(.+)$/i,'$1 $2');
+}
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 export const rad = deg => deg * Math.PI / 180;
 export const deg = angle => angle * 180 / Math.PI;

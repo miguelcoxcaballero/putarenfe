@@ -93,7 +93,7 @@ class Iberia{
     this.clean();this.reset();
     this.overlay.innerHTML=progress(preview==='stations'?'Abriendo las estaciones…':preview==='schedules'?'Cargando horarios…':save||raw?'Recuperando tu red…':'Preparando la red…','Cartografía de España · Material · Horarios',true);
     this.modalName='loading';
-    this.root.inert=true;precalienta();
+    this.root.inert=true;
     try{
       const data=await Promise.all([this.catalogue(),save?this.archive.read(save):raw]);
       if(this.session!==token)return;
@@ -126,6 +126,7 @@ class Iberia{
       if(this.session!==token)return;
       this.modalName='';this.overlay.replaceChildren();this.root.inert=false;
       this.ready=true;
+      precalienta(atlas);
       this.lastFrame=now();this.lastMinute=-1;this.lastDate=sim.s.date;
       this.lastTick=0;this.lastPaint=0;this.lastAutosave=now();
       this.update(true);atlas.draw();this.frame=requestAnimationFrame(t=>this.loop(t));
@@ -154,7 +155,7 @@ class Iberia{
     }
   }
   clean(){
-    cancelAnimationFrame(this.frame);this.frame=0;this.closeViewer?.();
+    cancelAnimationFrame(this.frame);this.frame=0;this.closeViewer?.({depart:true});
     this.saveTimer&&clearTimeout(this.saveTimer);
     this.closeFloat();this.dismiss();this.atlas?.dispose();
     if(this.sim)for(const m of modules)m.dispose?.(this);
@@ -618,7 +619,7 @@ class Iberia{
       case 'calendar':return this.modal('calendar','Calendario',calendarPanel(this));
       case 'skip':return this.advance(id);
       case 'jump':return this.advance($('#jump-to').value);
-      case 'zoom':return this.atlas.zoom(Number(id));
+      case 'zoom':return this.atlas.scroll(Number(id));
       case 'north':return this.atlas.north();
       case 'tilt':return this.atlas.tilt();
       case 'home':this.stopFollow();return this.atlas.home();

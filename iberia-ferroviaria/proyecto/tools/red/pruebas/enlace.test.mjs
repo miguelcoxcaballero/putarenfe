@@ -6,6 +6,7 @@ import {Survey,focal,threshold} from '../../../dist/red/enlace.js';
 import {normalise,simulateTraffic} from '../../../dist/estaciones/layout.js';
 import {yard,massing,stock,outline,paired} from '../../../dist/red/maqueta.js';
 import {PAREJAS} from '../../../dist/estaciones/parejas.js';
+import {tieneObra,cargarObra,planoDeFase} from '../../../dist/estaciones/obras.js';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {Rig} from '../../../dist/estaciones/controls.js';
@@ -36,6 +37,48 @@ test('La silueta que se ve desde el aire procede de la revisión instalada del e
     assert.equal(mesh.indices.length,3*item.cara,id);
     geometry(mesh,id);
   }
+});
+test('La visita y el acceso usan las mismas fachadas por estación y fase',async()=>{
+  const root=new URL('../../../dist/red/atlas/volumenes/fachadas/',import.meta.url);
+  const list=JSON.parse(fs.readFileSync(new URL('indice.json',root)));
+  const ids=new Set();
+  for(const {id} of files){
+    ids.add(id);
+    if(!tieneObra(id))continue;
+    const obra=await cargarObra(id);
+    for(const [fase,info] of Object.entries(obra.fases))if(info.plano)ids.add(id+'-'+fase);
+  }
+  assert.deepEqual(new Set(Object.keys(list)),ids);
+  for(const [key,row] of Object.entries(list)){
+    if(!row.cara){assert.equal(row.bytes,0);continue}
+    const data=fs.readFileSync(new URL(key+'.bin',root)),raw=gunzipSync(data);
+    assert.equal(data.length,row.bytes,key);
+    assert.equal(createHash('sha256').update(data).digest('hex').slice(0,16),row.revision,key);
+    const mesh=outline(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
+    assert.equal(mesh.indices.length,3*row.cara,key);
+    geometry(mesh,key);
+  }
+});
+test('Grúas, cubiertas y plazas se corresponden con la fase de la visita',async()=>{
+  const url=new URL('../../../dist/red/atlas/volumenes/obras/',import.meta.url);
+  const list=JSON.parse(fs.readFileSync(new URL('indice.json',url)));
+  const expected=[];
+  for(const entry of files.filter(p=>tieneObra(p.id))){
+    const obra=await cargarObra(entry.id);
+    for(const fase of Object.keys(obra.fases)){
+      const id=entry.id+'-'+fase;
+      const plan=planoDeFase(read(entry.file),obra,fase);
+      if(!plan.piezas?.length)continue;
+      expected.push(id);
+      const row=list[id],data=fs.readFileSync(new URL(id+'.bin',url)),raw=gunzipSync(data);
+      assert.equal(row.bytes,data.length,id);
+      assert.equal(row.revision,createHash('sha256').update(data).digest('hex').slice(0,16),id);
+      const mesh=outline(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length));
+      assert.equal(mesh.indices.length,3*row.cara,id);
+      geometry(mesh,id);
+    }
+  }
+  assert.deepEqual(Object.keys(list).sort(),expected.sort());
 });
 test('Vías, edificios contiguos y trenes de cada barrio admiten las dos épocas',()=>{
   const fetchLayout=entry=>normalise({...entry,...read(entry.file),playa:read('../playas/'+entry.id+'.json')});

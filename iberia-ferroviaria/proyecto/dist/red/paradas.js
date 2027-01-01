@@ -414,7 +414,14 @@ export async function visit(g,id,mode='home',train=null){
         },lengua:lenguaDe(g.cat,station),getBoard,
         getDia:(iso,m,llegadas)=>visitDayBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data,
         // Otra fase de la obra: se levanta de nuevo la estación con ese plano.
-        onFase:async fase=>{if(view===g.viewer){view.api=null;view.api=await openStation(mount,{...ficha,fase})}}};
+        onFase:async fase=>{
+          if(view!==g.viewer)return;
+          view.api=null;
+          // El plano precargado pertenece a la fecha de la partida. Una
+          // visita histórica explícita necesita también su playa de vías.
+          const entrada=ficha.entrada&&{...ficha.entrada,plano:null};
+          view.api=await openStation(mount,{...ficha,entrada,fase});
+        }};
       view.api=await openStation(mount,ficha);
       if(view===g.viewer)await view.api?.ready;
       if(view===g.viewer){

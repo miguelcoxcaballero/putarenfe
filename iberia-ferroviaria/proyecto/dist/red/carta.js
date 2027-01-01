@@ -237,9 +237,17 @@ export class Cartographer{
   }
   async railDetails(){
     if(!this.railTask){
-      this.railTask=json('red/atlas/vias.bin').then(raw=>{
+      this.railTask=json('red/atlas/vias.bin').then(async raw=>{
         const cells=new Map();
+        let start=performance.now(),i=0;
         for(const [g,e,v,type,geom] of raw){
+          // La vista de cabina reutiliza estos tramos. No monopolizar el
+          // hilo al abrirla por primera vez mientras el jugador navega.
+          if((++i&127)===0&&performance.now()-start>(typeof document==='undefined'?18:3)){
+            await (globalThis.scheduler?.yield?.()||new Promise(res=>setTimeout(res,0)));
+            if(this.disposed)return;
+            start=performance.now();
+          }
           const pts=decode(geom),xy=projected(pts),{w,n,s,e:right}=xy.b;
           const rail={g,e,v,type,pts};
           for(let i=Math.floor(w/64);i<=Math.floor(right/64);i++)for(let j=Math.floor(n/64);j<=Math.floor(s/64);j++){
@@ -282,9 +290,6 @@ export class Cartographer{
       line(ctx,river,clamp(c.scale*.19+.45,.82,1.7),night?'#63a9bd7a':'#29839e9e');
     }
     if(style.layer==='altitude'&&!quick)this.equidistance=contours(ctx,c,night);
-    const glow=ctx.createRadialGradient(c.w*.51,c.h*.49,Math.min(c.w,c.h)*.23,c.w*.5,c.h*.5,Math.hypot(c.w,c.h)*.56);
-    glow.addColorStop(0,'#00000000');glow.addColorStop(.64,'#1526250f');glow.addColorStop(1,'#0c1829a3');
-    ctx.fillStyle=glow;ctx.fillRect(0,0,c.w,c.h);
   }
   placeNames(ctx,c,space,night){
     for(const entry of cartography[c.region]||[])note(ctx,c,entry,space,night);

@@ -85,10 +85,10 @@ export class Camera {
     // ranges enough to be legible from a country-wide viewpoint.
     const kmScale=this.scale/this.latitudeScale;
     this.factor=this.flat?0:clamp(16/Math.pow(kmScale,.52),1,19)*this.exaggeration/(1000*this.latitudeScale);
-    this.h0=this.heightAt(this.x,this.y)*this.factor*clamp((kmScale-1.6)/7,0,1);
+    this.h0=this.factor&&kmScale>1.6?this.heightAt(this.x,this.y)*this.factor*clamp((kmScale-1.6)/7,0,1):0;
   }
   xy(x,y,height){
-    const z=(height===undefined?this.heightAt(x,y):height)*this.factor-this.h0;
+    const z=this.factor?(height===undefined?this.heightAt(x,y):height)*this.factor-this.h0:0;
     const dx=x-this.x,dy=y-this.y;
     return [this.cx+(this.c*dx+this.s*dy)*this.scale,this.cy+((-this.s*dx+this.c*dy)*this.ct-z*this.st)*this.scale];
   }
@@ -104,7 +104,7 @@ export class Camera {
       const v=(b+h*this.st)/this.ct;
       x=this.x+this.c*a-this.s*v;
       y=this.y+this.s*a+this.c*v;
-      if(flat)break;
+      if(flat||!this.factor)break;
       const next=this.heightAt(x,y)*this.factor-this.h0;
       if(Math.abs(next-h)*this.scale<.4)break;
       h=next;
@@ -164,9 +164,26 @@ export class Camera {
     return {x:x*c-y*s,y:x*s+y*c,scale:clamp(scale,this.minScale,this.maxScale),bearing:r,pitch:t,cxRatio:center[0]/this.w,cyRatio:center[1]/this.h};
   }
   transition(target,progress,from){
-    const u=progress<.5?4*progress**3:1-(-2*progress+2)**3/2;
-    const t={};for(const key of Object.keys(from))t[key]=lerp(from[key],target[key]??from[key],u);
-    t.scale=Math.exp(lerp(Math.log(from.scale),Math.log(target.scale||from.scale),u));
+    if(progress>=1){this.assign({...from,...target});return}
+    if(progress<=0){this.assign(from);return}
+    // Vuelo de van Wijk y Nuij. Al ir de un barrio a otra ciudad la cámara
+    // sube lo suficiente para orientarse, y desciende ya sobre su destino.
+    const u=progress*progress*(3-2*progress);
+    const t={},goal=target.scale??from.scale,dx=(target.x??from.x)-from.x,dy=(target.y??from.y)-from.y;
+    for(const key of ['pitch','cxRatio','cyRatio'])t[key]=lerp(from[key],target[key]??from[key],u);
+    const angle=(target.bearing??from.bearing)-from.bearing;
+    t.bearing=from.bearing+Math.atan2(Math.sin(angle),Math.cos(angle))*u;
+    const d=Math.hypot(dx,dy),span=Math.min(this.w,this.h);
+    const a=span/from.scale,b=span/goal;
+    let f=u;
+    if(d>Math.min(a,b)*.0001){
+      const e=b*b-a*a,k=4*d*d;
+      const r0=-Math.asinh((e+k)/(4*a*d)),r1=-Math.asinh((e-k)/(4*b*d));
+      const r=lerp(r0,r1,u);
+      f=clamp(a*(Math.cosh(r0)*Math.tanh(r)-Math.sinh(r0))/(2*d),0,1);
+      t.scale=from.scale*Math.cosh(r)/Math.cosh(r0);
+    }else t.scale=Math.exp(lerp(Math.log(from.scale),Math.log(goal),u));
+    t.x=from.x+dx*f;t.y=from.y+dy*f;
     this.assign(t);
   }
   compass(){return ((degrees(this.bearing)%360)+360)%360}

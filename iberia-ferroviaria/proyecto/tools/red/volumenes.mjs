@@ -34,7 +34,10 @@ function bake(id){
     const rec=materials[m.material]||{},base=materials[rec.base]||{};
     const glass=(rec.clase||base.clase)==='vidrio'||/vidrio|cristal/.test(m.material);
     const color=glass?[.22,.345,.39]:rec.media||rec.color||base.media||base.color||[.49,.47,.42];
-    const paint=Array.from(color,(v,i)=>Math.max(0,v*(m.tinte?.[i]??1)));
+    // El albedo de cinc y aluminio incluye reflexión especular. Al reducir
+    // la malla, una chapa blanca sin el cielo resultaría casi emisiva.
+    const metal=clamp(rec.metal??base.metal??0,0,1);
+    const paint=Array.from(color,(v,i)=>Math.max(0,v*(m.tinte?.[i]??1)/(1+metal*[4.6,3.8,2.9][i])));
     for(const matrix of m.copias?copias(f,m):[null]){
       const pos=matrix?g.attributes.position.clone().applyMatrix4(matrix).array:g.attributes.position.array;
       for(let j=0;j<ix.length;j+=3){
@@ -72,9 +75,16 @@ const fingerprint=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex
 for(const id of filter.length?filter:Object.keys(models).sort()){
   if(!Object.hasOwn(models,id))throw Error('No hay malla de estación para '+id);
   const tile=out+id+'.bin',row=index[id];
-  if(update&&row?.fuente===models[id].sha256&&fs.existsSync(tile)&&row.revision===fingerprint(tile))continue;
+  const source=[fileURLToPath(import.meta.url),src+'materiales.json',src+'modelos/'+id+'/ficha.json',root+'estaciones/planos/'+id+'.json'].map(fingerprint).join('.');
+  if(update&&row?.fuente===models[id].sha256&&row.receta===source&&fs.existsSync(tile)&&row.revision===fingerprint(tile))continue;
   bake(id);
+  index[id].receta=source;
 }
 for(const id of Object.keys(index))if(!models[id])delete index[id];
 const file=out+'indice.json',text=JSON.stringify(index,null,2)+'\n';
 if(!fs.existsSync(file)||fs.readFileSync(file,'utf8')!==text)fs.writeFileSync(file,text);
+
+if(!filter.length){
+  await (await import('./volumenes-fachadas.mjs')).exteriors();
+  await (await import('./volumenes-obra.mjs')).works();
+}

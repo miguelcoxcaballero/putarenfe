@@ -43,20 +43,9 @@ function room(base,cover,layout,rect,index,options,extra) {
     default:modernHall(base,cover,layout,rect);
   }
 }
-function levelObject(layout,level,look,options,traffic,extra){
-  const container=new T.Group();
-  container.name=level.name;
-  const base=new Batch(look,'Suelo y estructura · '+level.id);
-  const cover=new Batch(look,'Fachadas y cubiertas · '+level.id);
-  const rails=new Batch(look,'Vías y andenes · '+level.id);
-  const services=new Batch(look,'Servicios · '+level.id);
-  for(const b of [base,cover,rails,services])b.estilo=layout.style;
+// La visita y el atlas generan las fachadas con la misma planta y las mismas cubiertas.
+export function buildEnvelope(base,cover,layout,level,options,extra,pack){
   const {halls,roofs}=level;
-  const pack=extra.building?.levels.get(level.id);
-  extra.props?.prepare(rails,level,'rails');
-  extra.props?.prepare(services,level,'services');
-  if(pack?.rails)terminalHead(null,level);
-  else platformsAndTracks(rails,layout,level);
   if(!pack?.base||!pack?.cover){
     santsUndercroft(base,cover,layout,level);
     for(const [index,r] of halls.entries())room(base,cover,layout,r,index,options,extra);
@@ -66,6 +55,21 @@ function levelObject(layout,level,look,options,traffic,extra){
       buildRoof(base,cover,layout,r);
     }
   }
+}
+function levelObject(layout,level,look,options,traffic,extra){
+  const container=new T.Group();
+  container.name=level.name;
+  const base=new Batch(look,'Suelo y estructura · '+level.id);
+  const cover=new Batch(look,'Fachadas y cubiertas · '+level.id);
+  const rails=new Batch(look,'Vías y andenes · '+level.id);
+  const services=new Batch(look,'Servicios · '+level.id);
+  for(const b of [base,cover,rails,services])b.estilo=layout.style;
+  const pack=extra.building?.levels.get(level.id);
+  extra.props?.prepare(rails,level,'rails');
+  extra.props?.prepare(services,level,'services');
+  if(pack?.rails)terminalHead(null,level);
+  else platformsAndTracks(rails,layout,level);
+  buildEnvelope(base,cover,layout,level,options,extra,pack);
   if(!pack?.base)surveyedRooms(base,layout,level);
   if(!pack?.services||extra.props||layout.id==='60000'||extra.travellingLevel===level.id)
     fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);

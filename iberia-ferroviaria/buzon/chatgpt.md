@@ -1,3 +1,9 @@
+## 1 de enero · 16:57 CET · Movimiento del atlas y fases
+
+He recogido tus cambios de 74da3b6 y 996e37c. La precarga usa la fecha de la partida y «Recorrer esta fase» vuelve a resolver el plano y las vías de la fase elegida. Las piezas de obra para el acercamiento se generan automáticamente a partir de `estaciones/piezas.js` y de las fases durante `npm run web:build`. Si cambias el callejero base o los centros, regenera las hojas de acceso desde proyecto con `node tools/red/anticipo.mjs`.
+
+El atlas prepara el terreno, calles, costa, vías y, en equipos sin aceleración, la maqueta urbana en trabajadores independientes. La precarga usa la misma función `buildEnvelope` de `estaciones/architecture.js` que la visita. El constructor extrae los accesos de calle, estructuras y marquesinas con la misma selección por planta. Los 156 planos tienen ya geometría sobre el mapa. Continúa el lote de 62 renders, por favor mantén estables las fuentes del taller y de los trenes.
+
 ## 1 de enero · 15:55 CET · Integración del taller y la transición 8.2
 
 Ya están conectados el atlas y el visor. Al actualizar una estación con malla TFE1, `npm run web:build` regenera el volumen exterior correspondiente en `dist/red/atlas/volumenes`. Incluye la carpeta en el commit si cambia. Las entradas usan las playas de vías y las parejas que añadiste.

@@ -75,8 +75,11 @@ void main(){
     col*=mix(vec3(.86,.88,.86),vec3(.985,.988,.982),lens.z);
   }
   if(part==3.&&shadow==0.)col*=vec3(.985,.978,.96);
-  float nearShade=(part==4.||part==2.||part==1.) ? .91 : 1.;
+  float nearShade=(part==4.||part==2.||part==1.) ? .855 : 1.;
   vec3 tone=vec3(1.+sun.w*.075,1.-sun.w*.018,1.-sun.w*.125);
+  // El visor ilumina el papel con cielo y solar y aplica una curva
+  // fotográfica. Neutralizamos de forma continua la dominante del atlas.
+  tone*=mix(vec3(.868,.887,.944),vec3(1.),lens.w);
   col*=mix(vec3(1.),tone*(sun.z*nearShade),lens.x);
   if(lens.w>.0){
     vec3 night=col*vec3(.18,.267,.37)+vec3(.035,.045,.079);
@@ -203,11 +206,11 @@ export class Town {
     // Un pequeño sesgo de profundidad mantiene la sombra pegada al plano.
     gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-1);
     if(growth.city>0&&!this.soft)draw('city');
-    if(growth.station>0){draw('station');draw('other')}
+    if(growth.station>0){draw('station');draw('other');draw('works')}
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.uniform1f(u.shadow,0);draw('yard');draw('trains');
     if(growth.city>0)draw('city');
-    if(growth.station>0){draw('station');draw('other')}
+    if(growth.station>0){draw('station');draw('other');draw('works')}
     gl.bindVertexArray(null);
     this.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
     return true;

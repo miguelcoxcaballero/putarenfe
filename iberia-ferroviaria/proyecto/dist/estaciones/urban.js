@@ -433,7 +433,7 @@ export function buildTable(layout,look,building) {
   return group;
 }
 
-function streetEntrance(b,p,layout){
+export function streetEntrance(b,p,layout){
   footprint(b,p,()=>{
     if(p.lift)return ascensorCalle(b,p);
     const style=tipoBoca(layout,p);

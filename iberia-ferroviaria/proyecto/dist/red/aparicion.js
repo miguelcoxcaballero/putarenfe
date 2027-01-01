@@ -2,18 +2,46 @@
 // No se detiene el mapa ni se cede la entrada hasta que hay un primer cuadro.
 import {file,clamp,project,mix} from './geo.js';
 import {Survey,threshold,smooth} from './enlace.js';
-import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
+import {resolveStation,simulateTraffic,stationName} from '../estaciones/layout.js';
+import {faseDe} from '../estaciones/obras.js';
 import {PAREJAS} from '../estaciones/parejas.js';
 import {justa} from '../complementos/memoria.js';
 import {ib} from './ui.js';
 let pack=null;
 export const engine=()=>pack||=Promise.all(['complementos/estaciones3d','estaciones','complementos/objetos','complementos/imagen','complementos/personas','complementos/acabados',
   'complementos/trenes','complementos/ciudad','complementos/estaciones','complementos/jardin'].map(f=>import(file(f+'/index.js'))).concat(import(file('estaciones/renderer.js')))).catch(()=>{pack=null});
-// Con la partida ya en marcha se trae el visor en un rato muerto: así la primera visita no lo espera.
-export const precalienta=()=>{if(!navigator.connection?.saveData)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>engine().then(m=>{
-  m?.[0].materialesComunes?.().catch(()=>{});
-  for(const id of ['banco-anden','banco-vestibulo','papelera','monitor-colgado','teleindicador','reloj-doble','escalera-mecanica','ascensor','torno-paso','expendedora-tenfe'])m?.[2].modelo?.(id);
-}),{timeout:4000}),5000)};
+// Las descargas de una visita que aún no se ha pedido ceden el sitio al
+// gesto. No se envían diez modelos juntos a competir con las calles.
+export function precalienta(atlas){
+  if(navigator.connection?.saveData||!atlas.style.auto3d)return;
+  const {signal}=atlas.abort;
+  let timer=0,handle=0,modules;
+  const jobs=[
+    async()=>{modules=await engine()},
+    ()=>modules?.[0].materialesComunes?.(),
+    ...['banco-anden','banco-vestibulo','papelera','monitor-colgado','teleindicador','reloj-doble',
+        'escalera-mecanica','ascensor','torno-paso','expendedora-tenfe'].map(id=>()=>modules?.[2].modelo?.(id))
+  ];
+  const schedule=delay=>{
+    if(signal.aborted||!jobs.length)return;
+    timer=setTimeout(()=>{
+      if(window.requestIdleCallback)handle=requestIdleCallback(step,{timeout:1600});
+      else step();
+    },delay);
+  };
+  const step=async()=>{
+    if(signal.aborted||navigator.connection?.saveData||!atlas.style.auto3d)return;
+    if(document.hidden||atlas.hidden||atlas.quick||atlas.animation||atlas.pointer.size||
+       atlas.ink.job||atlas.approach.entry||performance.now()-atlas.inkAt<425)return schedule(460);
+    try{await jobs.shift()()}catch{}
+    schedule(42);
+  };
+  signal.addEventListener('abort',()=>{
+    clearTimeout(timer);
+    if(handle)window.cancelIdleCallback?.(handle);
+  },{once:true});
+  schedule(3100);
+}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const next=()=>new Promise(r=>requestAnimationFrame(r));
 const pieces=()=>Promise.all([import('./maqueta.js'),import('./relieve-urbano.js'),import('../complementos/ciudad/index.js')]);
@@ -30,6 +58,7 @@ export class Approach {
   }
   clear(){
     this.tile?.ctrl.abort();this.tile?.warm?.abort();this.tile=null;
+    this.atlas.refreshInk=true;
     this.canvas.hidden=true;
     this.scene?.clear();
     cancelAnimationFrame(this.frame);this.frame=0;
@@ -38,9 +67,8 @@ export class Approach {
   ink(opacity){
     const a=this.atlas;
     const value=opacity===1?'':opacity.toFixed(3);
-    if(a.canvas.canvas.style.opacity!==value){
-      a.canvas.canvas.style.opacity=value;a.top.canvas.style.opacity=value;
-    }
+    if(a.top.canvas.style.opacity!==value)a.top.canvas.style.opacity=value;
+    a.ink.opacity();
   }
   dispose(){
     this.clear();this.scene?.dispose();this.canvas.remove();
@@ -48,15 +76,17 @@ export class Approach {
   }
   // Descarga una única zona. El plano y la playa se reutilizan en openStation.
   prepare(plan){
-    if(this.tile?.id===plan.id&&!this.tile.ctrl.signal.aborted)return this.tile;
+    const date=this.atlas.data.s?.date,prev=this.tile;
+    if(prev?.id===plan.id&&!prev.ctrl.signal.aborted&&(!prev.obra||faseDe(prev.obra,date)===prev.fase))return prev;
     this.clear();
     const ctrl=new AbortController(),{signal}=ctrl;
     const t=this.tile={id:plan.id,plan,ctrl};
     const fail=e=>{if(!signal.aborted)console.warn('Entorno de '+plan.name,e.message)};
     const modules=pieces();
-    t.plano=resolveStation({station:plan.id},signal);
+    t.plano=resolveStation({station:plan.id,date},signal);
     t.plano.then(({layout})=>{
       if(signal.aborted)return;
+      t.obra=layout.obra;t.fase=layout.fase;
       t.survey=new Survey(layout);
       if(this.entry?.tile===t)this.fly(this.entry);
     }).catch(()=>{});
@@ -65,9 +95,9 @@ export class Approach {
       signal.aborted?null:city.leerCiudad(layout,signal)).catch(e=>{fail(e);return null});
     const other=PAREJAS[t.id];
     if(other&&!navigator.connection?.saveData){
-      t.vecina=resolveStation({station:other},signal).catch(()=>null);
+      t.vecina=resolveStation({station:other,date},signal).catch(()=>null);
     }
-    const exterior=modules.then(([m])=>signal.aborted?null:m.hull(t.id,signal)).catch(fail);
+    const exterior=Promise.all([modules,t.plano]).then(([[m],{layout}])=>signal.aborted?null:m.hull(t.id,signal,layout)).catch(fail);
     Promise.all([modules,t.plano]).then(async([[m,{Town}],{layout}])=>{
       if(signal.aborted)return;
       if(!this.scene){
@@ -100,6 +130,11 @@ export class Approach {
         scene.batch('station',hull||m.massing(layout));
         t.hull=!!hull;t.station=now();this.refresh();
       };
+      const works=async()=>{
+        const batch=await m.works(layout,signal).catch(fail);
+        if(!batch||signal.aborted)return;
+        scene.batch('works',batch);t.works=layout.fase;this.refresh();
+      };
       const city=async()=>{
         const block=await m.blocks(layout,t.relieve,scene.compact,signal);
         if(signal.aborted||!block)return;
@@ -109,9 +144,9 @@ export class Approach {
         if(!t.vecina)return;
         const twin=await t.vecina;
         if(!twin||signal.aborted)return;
-        const shell=await m.hull(other,signal).catch(fail);
+        const [shell,site]=await Promise.all([m.hull(other,signal,twin.layout).catch(fail),m.works(twin.layout,signal).catch(fail)]);
         if(signal.aborted)return;
-        scene.batch('other',m.paired(layout,twin.layout,shell));t.pair=other;this.refresh();
+        scene.batch('other',m.paired(layout,twin.layout,shell,site));t.pair=other;this.refresh();
       };
       t.stock=({minute,date,...data})=>{
         if(signal.aborted)return;
@@ -121,7 +156,8 @@ export class Approach {
         scene.batch('trains',train);t.trains=train.indices.length;this.refresh();
       };
       if(t.board)t.stock(t.board);
-      await Promise.all([station(),city(),pair()]);
+      await Promise.all([station(),city(),pair(),works()]);
+      if(!signal.aborted)t.complete=true;
     }).catch(fail);
     return t;
   }
@@ -166,7 +202,6 @@ export class Approach {
     const k=phase=>reduced()?1:clamp(phase,0,1);
     const age=t.start?time-t.start:0;
     const phase=e?.phase??this.returning?.phase??0;
-    const alpha=k(age/360)*Math.max(fade,phase);
     const sun=t.sky;
     const growth={
       sun,
@@ -175,16 +210,18 @@ export class Approach {
       station:t.station?k((time-t.station)/990)*(.52+.48*fade):0
     };
     const dark=sun?mix(a.surface.dark,sun.night,smooth(phase)):a.surface.dark;
-    if(!this.scene.draw(c,phase,dark,growth)){
+    if(!this.scene.draw(c,phase,dark,growth,a.quick&&phase<1)){
       this.refresh();
       return t.drawnPhase===1&&phase===1;
     }
+    const shown=this.scene.visiblePhase??phase;
+    const alpha=k(age/360)*Math.max(fade,shown);
     this.canvas.hidden=false;
     this.canvas.style.opacity=alpha.toFixed(3);
-    this.ink(1-smooth(phase*1.14));
-    t.drawnPhase=phase;
-    if(!reduced()&&(age<500||t.city&&time-t.city<930||t.station&&time-t.station<995))this.refresh();
-    return phase>.998&&alpha>.997;
+    this.ink(1-smooth(shown*1.14));
+    t.drawnPhase=this.scene.pending?Math.min(shown,.999):shown;
+    if(this.scene.pending||!reduced()&&(age<500||t.city&&time-t.city<930||t.station&&time-t.station<995))this.refresh();
+    return shown>.998&&alpha>.997;
   }
   // Recorta sólo la infraestructura de la tinta. Los nombres, los hitos y
   // los trenes se siguen pintando encima en su propia posición geográfica.
@@ -208,16 +245,21 @@ export class Approach {
   }
   start(plan,mount,close,automatic){
     const a=this.atlas,c=a.cam;
+    const reverse=this.tile?.id===plan.id&&this.tile.complete&&this.returning;
     this.returning=null;this.skip=null;
-    a.interrupt();a.click=null;a.overlay.hidden=true;
+    a.interrupt();a.ink.finish();a.click=null;a.overlay.hidden=true;
     const tile=this.prepare(plan),abort=new AbortController();
-    const e=this.entry={tile,close,mount,automatic,abort,original:c.state(),phase:0,extra:1,last:0};
+    const e=this.entry={tile,close,mount,automatic,abort,original:reverse?.original||c.state(),phase:reverse?.phase||0,extra:1,last:0};
     const root=a.el.parentElement;e.locked=[];
     root.classList.add('approaching');
     for(const n of root.children)if(n!==a.el&&!n.inert){n.inert=true;e.locked.push(n)}
     mount.inert=true;mount.classList.add('blending');
     const back=document.createElement('div');back.className='atlas-return';
     back.innerHTML=ib('back-to-map','Volver al mapa','arrow-left');
+    const heading=document.createElement('div'),title=document.createElement('b'),subtitle=document.createElement('small');
+    title.textContent=stationName(plan.name);
+    subtitle.textContent='Vista general';
+    heading.append(title,subtitle);back.append(heading);
     back.querySelector('button').onclick=()=>close({reverse:true});
     document.body.append(back);e.back=back;
     a.el.focus({preventScroll:true});
@@ -271,7 +313,8 @@ export class Approach {
       c.assign(dest);
       if(finish)e.phase=was+(1-was)*smooth(clamp((c.scale/threshold(c)-.65)/.95,0,1)*t);
       if(f>=1&&finish){e.phase=1;e.done=true}
-      a.quick=f<1;a.schedule(true);
+      if(f<1)a.rollingFrame();
+      else{a.quick=false;a.schedule(true)}
       a.animation=f<1?requestAnimationFrame(step):0;
     };
     a.animation=requestAnimationFrame(step);
@@ -294,9 +337,18 @@ export class Approach {
     const e=this.entry,c=this.atlas.cam;
     // Un trackpad envía decenas de fracciones de rueda. Se acumulan sobre el
     // destino en curso para no cortar la transición con el segundo impulso.
-    if(!e&&this.returning&&mult<=1){
-      this.returning.scale=Math.max(c.minScale,this.returning.scale*mult);
-      return true;
+    if(!e&&this.returning){
+      if(mult<=1&&!this.returning.released){
+        this.returning.scale=Math.max(c.minScale,this.returning.scale*mult);
+        return true;
+      }
+      if(mult>1&&this.tile?.complete&&this.returning.phase>0&&this.atlas.style.auto3d&&
+        !this.atlas.data.focus?.planning&&c.scale*mult>=threshold(c)){
+        // Si el dedo cambia de dirección a mitad de la salida sigue habiendo
+        // una maqueta válida a la vista. No se vuelve a erigir desde cero.
+        this.atlas.events.visit?.(this.tile.plan,'atlas');
+        if(this.entry)return this.zoom(mult,px,py);
+      }
     }
     if(!e||e.live){
       if(!e&&mult<1&&this.tile?.warm){
@@ -358,12 +410,17 @@ export class Approach {
   }
   end(back={}){
     const e=this.entry;if(!e)return;
-    this.entry=null;e.abort.abort();e.tile.ctrl.abort();e.tile.warm?.abort();e.back.remove();
+    this.entry=null;e.abort.abort();
+    if(!e.tile.complete)e.tile.ctrl.abort();
+    e.tile.warm?.abort();e.tile.warm=null;e.back.remove();
     const a=this.atlas,c=a.cam,root=a.el.parentElement;
     a.interrupt();
     this.cursor=this.preferred=null;
     root.inert=false;root.classList.remove('approaching');
-    for(const n of e.locked)n.inert=false;
+    for(const n of e.locked){
+      n.inert=false;
+      if(!reduced()&&n.matches('.cockpit,.sheet,#floater')&&!n.hidden)n.animate?.([{opacity:0},{opacity:1}],{duration:245,easing:'ease-out'});
+    }
     if(a.hidden)a.setHidden(false);
     const s=e.tile.survey;
     if(back.pose&&s)c.assign(s.atlas(c,back.pose));
@@ -371,7 +428,7 @@ export class Approach {
     if(back.pointers?.size>1)a.adopt(back.pointers);
     if(back.reverse||e.automatic){
       const start=now(),from=c.state(),scale=Math.min(from.scale*(back.factor||.92),threshold(c)*.77);
-      const state=this.returning={phase:e.phase,scale:Math.max(c.minScale,scale)};
+      const state=this.returning={phase:e.phase,scale:Math.max(c.minScale,scale),original:e.original};
       const duration=reduced()?0:back.pointers?.size>1?185:495;
       const step=time=>{
         if(this.entry||this.returning!==state||a.disposed)return;
@@ -379,7 +436,7 @@ export class Approach {
         state.phase=e.phase*(1-f);
         c.assign({scale:Math.exp(mix(Math.log(from.scale),Math.log(state.scale),f)),pitch:mix(from.pitch,e.original.pitch,f),
           cxRatio:mix(from.cxRatio,e.original.cxRatio,f),cyRatio:mix(from.cyRatio,e.original.cyRatio,f)});
-        a.schedule(true);
+        if(f<1)a.rollingFrame();
         a.animation=f<1?requestAnimationFrame(step):0;
         if(f===1){this.returning=null;a.settle()}
       };
@@ -391,10 +448,22 @@ export class Approach {
     a.el.focus({preventScroll:true});
   }
   interrupt(){
-    if(!this.returning)return;
-    this.returning=null;
-    this.atlas.cam.scale=Math.min(this.atlas.cam.scale,threshold(this.atlas.cam)*.93);
-    this.atlas.cam.update();
+    const state=this.returning,a=this.atlas;
+    if(!state||state.released)return;
+    if(a.disposed||a.hidden||reduced()||!state.phase){this.returning=null;return}
+    // Arrastrar durante la vuelta entrega inmediatamente la cámara al
+    // usuario. Se desvanece sólo la perspectiva, sin saltar de escala.
+    state.released=true;
+    const start=now(),phase=state.phase;
+    const step=time=>{
+      if(this.returning!==state||a.disposed||a.hidden)return;
+      const f=clamp((time-start)/175,0,1);
+      state.phase=phase*(1-smooth(f));
+      if(f<1)requestAnimationFrame(step);
+      else this.returning=null;
+      a.schedule(true);
+    };
+    requestAnimationFrame(step);
   }
 }
 function focalRange(c,s,e){

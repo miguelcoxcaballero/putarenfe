@@ -65,7 +65,8 @@ function labelPosition(boxes,c,x,y,w,h,r,prefer='',prominent=false){
     }
   }
   for(const [a,b] of directions){
-    if(a<4||b<8||a+w>c.w-4||b+h>c.h-8)continue;
+    const bleed=x<0||y<0||x>=c.w||y>=c.h?c.bleed||0:0;
+    if(a<4-bleed||b<8-bleed||a+w>c.w-4+bleed||b+h>c.h-8+bleed)continue;
     if(boxes.register(a-2.2,b-1.6,w+4.4,h+3.2))return [a,b];
   }
   return null;
@@ -128,8 +129,9 @@ function drawLabel(ctx,item,night,local){
   }
   ctx.restore();
 }
-export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view,dark){
+export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view,dark,preview=false){
   const s=data.s||{},focus=data.focus||{},ids=new Set(focus.ids||[]),colors=new Map();
+  const pad=preview?0:c.bleed||0;
   for(const service of data.services||[]){
     if(!service.plan?.ok||service.paused)continue;
     for(const stop of service.plan.stops){
@@ -144,8 +146,10 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
   const objects=[],extra=Object.values(s.nodes||{});
   const candidates=[];
   const reserved=new Set();
+  const west=toLon(view.w),east=toLon(view.e),south=toLat(view.s),north=toLat(view.n);
   const add=n=>{
-    if(!n||reserved.has(n.id)||!c.onMap(c.screen(coordinates(n)),35))return;
+    if(!n||n.lat<south||n.lat>north||n.lon<west||n.lon>east||reserved.has(n.id))return;
+    if(!c.onMap(c.screen(coordinates(n)),pad+24))return;
     if(regionFor(coordinates(n))!==c.region)return;
     const spot=ids.has(n.id),hot=colors.get(n.id);
     const station=n.kind==='station'||n.kind==='new',city=n.kind==='city',town=n.kind==='town';
@@ -173,9 +177,9 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
   for(const n of extra)add(n);
   for(const n of cat.terminals)if(focus.freight||colors.has(n.id)||style.cargo)add(n);
   for(const n of cat.sortedCities)add(n);
-  for(const n of cat.sortedStations)add(n);
-  const west=toLon(view.w),east=toLon(view.e),south=toLat(view.s),north=toLat(view.n);
-  if((style.towns!==false||focus.planning)&&!focus.freight){
+  if(!preview)for(const n of cat.sortedStations)add(n);
+  else if(c.scale>2.25)for(const n of cat.sortedStations)if(n.plan||n.count>190||n.kind==='new')add(n);
+  if(!preview&&(style.towns!==false||focus.planning)&&!focus.freight){
     const min=(focus.planning?1:1.55)*(c.scale<1.6?Math.max(23000,Math.round(118000/c.scale**2)):c.scale<14?Math.max(800,Math.round(98000/c.scale**2)):Math.max(0,Math.round(210000/c.scale**2)));
     
     const rows=c.scale<2.9?cat.towns.rows.slice(0,420):cat.towns.area(west,south,east,north,min);
@@ -197,7 +201,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
         const center=n.stations.find(a=>colors.has(a.id))||n.stations[0];
         if(center)[x,y]=c.screen(coordinates(center));
       }
-      if(x<1||y<1||x>=c.w-1||y>=c.h-1)continue;
+      if(!c.onMap([x,y],pad-1))continue;
       const type=n.kind;
       const pic=!!(n.plan&&near);
       const radius=n.cargo?(c.scale>4?8.6:6.4):pic?11.2:station?(active?4.6:n.plan?3.8:3.1):city?(rank>=3?5.3:active?4.6:3.7):town?(n.population>90000?2.9:2.2):2.6;
@@ -220,7 +224,7 @@ export function assignCitySigns(ctx,c,space,cat,data,style,night,quick,hits,view
       Object.assign(item,{x,y,radius,pic,paint});
       objects.push(item);
       space.register(x-radius-1.5,y-radius-1.5,radius*2+3,radius*2+3,true);
-      if(objects.length>285)break;
+      if(objects.length>(preview?24:285))break;
     }
     for(const item of objects){
       const {x,y,n,rank,radius,active,station,city,town,pic,highlight,paint}=item;

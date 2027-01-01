@@ -143,11 +143,12 @@ export function navActive(g){
 export function viewport(g,cam){
   const north=$('.north svg'),ruler=$('.scale-bar');
   if(!north||!ruler)return;
-  north.style.transform='rotate('+(-cam.bearing/RAD-45)+'deg)';
+  const heading='rotate('+(-cam.bearing/RAD-45).toFixed(2)+'deg)';
+  if(north.style.transform!==heading)north.style.transform=heading;
   const km=cam.kmPerPixel*93,base=10**Math.floor(Math.log10(km));
   const size=base*(km/base<2?1:km/base<5?2:5),px=Math.round(size/cam.kmPerPixel);
   setText(el('scale-value'),size>=1?num(size)+' km':num(size*1000)+' m');
-  ruler.style.width=px+'px';
+  if(ruler.style.width!==px+'px')ruler.style.width=px+'px';
   const k=el('map-legend'),layer=g.atlas?.style?.layer;
   if(k&&k.dataset.layer!==layer){
     k.innerHTML=legend(layer);
@@ -155,7 +156,8 @@ export function viewport(g,cam){
   }
   const tilt=$('.toggle-tilt');
   setText(tilt,cam.pitch<.1?'3D':Math.round(cam.pitch/RAD)+'°');
-  tilt.title='Perspectiva '+Math.round(cam.pitch/RAD)+'° · Cambiar con T';
+  const title='Perspectiva '+Math.round(cam.pitch/RAD)+'° · Cambiar con T';
+  if(tilt.title!==title)tilt.title=title;
 }
 export const speedsPanel=g=>`<section class="speed-menu">
   <h3>Tiempo de juego</h3>
@@ -267,5 +269,5 @@ export function creditsPanel(){
       ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>
-    <small class="smallprint">Iberia Ferroviaria 8.2.0 · ten fe</small></div>`;
+    <small class="smallprint">Iberia Ferroviaria 8.3.0 · ten fe</small></div>`;
 }

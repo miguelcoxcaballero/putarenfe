@@ -21,15 +21,40 @@ export function sky(layout,board){
     dx:-Math.sin(yaw)*length,dz:-Math.cos(yaw)*length};
 }
 
-let index;
-export async function hull(id,signal){
-  const root='red/atlas/volumenes/';
-  const rows=await (index??=fetch(file(root+'indice.json')).then(r=>r.ok?r.json():{}).catch(()=>({})));
-  if(!rows[id]||signal.aborted)return;
+const catalogs=new Map();
+async function volume(id,signal,group='',phase){
+  const root='red/atlas/volumenes/'+group;
+  if(!catalogs.has(root))catalogs.set(root,fetch(file(root+'indice.json')).then(r=>{
+    if(!r.ok)throw Error('No se pudo leer el índice de volúmenes');
+    return r.json();
+  }).catch(()=>{catalogs.delete(root);return {}}));
+  const rows=await catalogs.get(root);
+  if(phase&&rows[id+'-'+phase])id+='-'+phase;
+  if(!rows[id]?.cara||signal.aborted)return;
   const r=await fetch(file(root+id+'.bin')+'?v='+rows[id].revision,{signal});
   if(!r.ok||signal.aborted)return;
   return outline(await descomprime(r));
 }
+// Hay edificios con sólo una planta de taller. La parte construida por el
+// visor de forma procedural se superpone únicamente donde éste la utiliza.
+export async function hull(id,signal,layout){
+  const [main,extra]=await Promise.all([
+    volume(layout?.modelo3d||id,signal).catch(()=>null),
+    volume(id,signal,'fachadas/',layout?.fase).catch(()=>null)
+  ]);
+  if(signal.aborted)return;
+  if(!extra)return main;
+  if(!main)return extra;
+  const vertices=new Float32Array(main.vertices.length+extra.vertices.length);
+  const indices=new Uint32Array(main.indices.length+extra.indices.length);
+  vertices.set(main.vertices);vertices.set(extra.vertices,main.vertices.length);
+  indices.set(main.indices);
+  const shift=main.vertices.length/5;
+  for(let i=0;i<extra.indices.length;i++)indices[i+main.indices.length]=extra.indices[i]+shift;
+  return {vertices,indices};
+}
+export const works=(layout,signal)=>layout.fase&&layout.piezas?.length?
+  volume(layout.id+'-'+layout.fase,signal,'obras/'):Promise.resolve(null);
 
 const shade=(color,k)=>((color>>16)*k|0)<<16|((color>>8&255)*k|0)<<8|((color&255)*k|0);
 class Mesh {
@@ -231,11 +256,12 @@ export function stock(layout,rows,minute,date,limit){
   return g.finish();
 }
 
-export function paired(layout,other,model){
+export function paired(layout,other,model,works){
   const q=encaje(layout,other);
   // El conjunto comparte las vías de escape. De la segunda ficha se
   // añaden únicamente los ejes interiores, las plataformas y su edificio.
   const pieces=[model||massing(other),yard(other,null)];
+  if(works)pieces.push(works);
   const data=new Mesh(pieces.reduce((n,p)=>n+p.vertices.length/5,1));
   for(const {vertices,indices} of pieces){
     const base=data.n;

@@ -1,4 +1,4 @@
-import {esc,clock,preciseTime,localDate,arrivalAt,featureLabels,servesPassengers,trackWidths,gameName} from './layout.js';
+import {esc,clock,preciseTime,localDate,arrivalAt,featureLabels,servesPassengers,trackWidths,gameName,stationName} from './layout.js';
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 import {locator} from './local-map.js';
@@ -32,11 +32,6 @@ const safeLink=url=>/^https?:\/\//i.test(String(url))?esc(url):'#';
 const matchText=s=>String(s??'').toLocaleLowerCase('es').normalize('NFD')
   .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
 function uiText(value){return esc(String(value??'').replace(/\bRenfe\b/gi,'Operador ferroviario'))}
-function stationName(name) {
-  return gameName(name||'Estación').replace(/^Madrid[- ]Puerta de Atocha(?:[- ]Almudena Grandes)?$/i,'Madrid Puerta de Atocha')
-    .replace(/^Madrid[- ]Chamartín(?:[- ]Clara Campoamor)?$/i,'Madrid Chamartín')
-    .replace(/^(Barcelona|Sevilla|Málaga|València|Madrid|Zaragoza|Valladolid|Bilbao)[- ](?!·)(.+)$/i,'$1 $2');
-}
 function modelLabel(model){
   const n=String(model||'').replace(/^[sr](?=\d)/i,'').replace(/(avlo|f|v)$/i,'');
   return /^\d+$/.test(n)?'Serie '+n:String(model||'Tren').toUpperCase();
