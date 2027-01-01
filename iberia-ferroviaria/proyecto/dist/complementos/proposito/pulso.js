@@ -230,7 +230,7 @@ const PRODUCTO = {
 };
 const sinTilde = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const ALIAS = { ave: 'AVE', avlo: 'AVLO', alvia: 'Alvia', intercity: 'Intercity', avant: 'Avant', regional: 'Regional', cercanias: 'Cercanías',
-  rodalies: 'Cercanías', mercancias: 'Mercancías', 'media distancia': 'Regional', 'larga distancia': 'Intercity', euromed: 'Intercity', 'tren hotel': 'Intercity' };
+  rodalies: 'Cercanías', retardies: 'Cercanías', mercancias: 'Mercancías', 'media distancia': 'Regional', 'larga distancia': 'Intercity', euromed: 'Intercity', 'tren hotel': 'Intercity' };
 const productoDe = s => ALIAS[sinTilde(s.producto)] ?? 'Regional';
 
 // ───────────────────────────────────────────────────────────── núcleos

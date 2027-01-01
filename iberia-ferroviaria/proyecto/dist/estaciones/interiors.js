@@ -215,7 +215,7 @@ function ticketOffice(b,w,d,r,info=false){
   }
   if(w<2.8||d<1.88||/automática|máquina/i.test(r.name)){
     const n=clamp(Math.round(w/1.01),1,16);
-    for(let i=0;i<n;i++)fareMachine(b,(i-(n-1)*.5)*.949,0,pi,/rodalies/i.test(r.name));
+    for(let i=0;i<n;i++)fareMachine(b,(i-(n-1)*.5)*.949,0,pi,/rodalies|retardies/i.test(r.name));
     return;
   }
   const color=info?teal:ruby;
@@ -438,7 +438,7 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
         case 'ticket':case 'info':{
           if(baked&&f.kind==='ticket'){
             const n=clamp(Math.floor(w/1.07),1,5);
-            for(let i=0;i<n;i++)fareMachine(b,(i-(n-1)*.5)*1.02,0,pi,/rodalies/i.test(f.name));
+            for(let i=0;i<n;i++)fareMachine(b,(i-(n-1)*.5)*1.02,0,pi,/rodalies|retardies/i.test(f.name));
           }else ticketOffice(b,w,d,f,f.kind==='info');
           break;
         }

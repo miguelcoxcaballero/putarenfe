@@ -35,14 +35,14 @@ def vasco(s):
     for a,b in [('qu','k'),('Qu','K'),('ce','ze'),('ci','zi'),('cé','zé'),('cí','zí'),('Ce','Ze'),('Ci','Zi'),('ch','tx'),('Ch','Tx'),('ç','z'),('gue','ge'),('gui','gi'),('v','b'),('V','B'),('c','k'),('C','K')]: s=s.replace(a,b)
     return s.replace('ll','il') if 'lla' not in s else s
 def clave(s): return re.sub(r'[^a-z0-9]+',' ',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip()
-PR=dict(ave='AVE',avlo='Avlo',avant='Avant',alvia='Alvia',intercity='Intercity',euromed='Euromed',ouigo='Uí Uí',iryo='Ia Iré')
+PR=dict(ave='AVE',avlo='Avmi',avant='Avant',alvia='Alvia',intercity='Intercity',euromed='Euromed',ouigo='Uí Uí',iryo='Ia Iré')
 def textos(l,fin,lineas,parte,dicho=str):
     c={}
     if l in('ca','va'):
         va=l=='va';N=lambda n,g='m':nca(n,g,va);su='seua' if va else 'seva';sal='eixida' if va else 'sortida'
         for k,t in PR.items(): c['p:'+k]=f'Tren {t},'
-        c.update({'p:md':'Tren de Mitjana Distància,','p:regional':'Tren regional,','p:cercanias':'Tren de Rodalia,' if va else 'Tren de Rodalies,','p:tren':'Tren,'})
-        for x in lineas: a,n,b=parte(x);c['l:'+x]=('Tren de Rodalia, línia ' if va else 'Tren de Rodalies, línia ')+{'C':'ce','R':'erra','RG':'erra ge','RT':'erra te','RL':'erra ela','T':'te'}[a]+' '+(N(n) if n>1 else 'u')+(f' {b}' if b else '')+','
+        c.update({'p:md':'Tren de Mitjana Distància,','p:regional':'Tren regional,','p:cercanias':'Tren de Rodalia,' if va else 'Tren de Retardies,','p:tren':'Tren,'})
+        for x in lineas: a,n,b=parte(x);c['l:'+x]=('Tren de Rodalia, línia ' if va else 'Tren de Retardies, línia ')+{'C':'ce','R':'erra','RG':'erra ge','RT':'erra te','RL':'erra ela','T':'te'}[a]+' '+(N(n) if n>1 else 'u')+(f' {b}' if b else '')+','
         for h in range(24): c[f'h:{h}']=f'efectuarà la {su} {sal} a '+('la ' if h==1 else 'les ')+N(h,'f')+(' hora' if h==1 else ' hores')
         for m in range(1,60): c[f'm:{m}']='i '+N(m)+(' minuts,' if m>1 else ' minut,')
         for v in range(1,41): q=N(v) if v>1 else 'u';c[f'v:{v}']=f'per la via {q}.';c[f'V:{v}']=f'estacionat en la via {q},' if va else f'estacionat a la via {q},'

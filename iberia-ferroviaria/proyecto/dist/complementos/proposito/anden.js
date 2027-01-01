@@ -238,7 +238,7 @@ const FRIO = new Set(['05', '09', '16', '19', '22', '24', '34', '40', '42', '44'
 const HORNO = new Set(['02', '06', '10', '13', '14', '18', '21', '23', '28', '30', '41', '45', '50']);
 const CAPITAL_RUIDO = 120000;        // a partir de aquí, un sitio ya no habla de sí mismo en primera persona
 const RIVALES = { barcelona: '2021-05', zaragoza: '2021-05', tarragona: '2021-05', valencia: '2022-10', cordoba: '2023-03', sevilla: '2023-03', malaga: '2023-03', alicante: '2023-06', albacete: '2023-06', valladolid: '2024-04', murcia: '2024-09' };
-const NOMBRE_TREN = { AVE: 'el AVE', AVLO: 'el AVLO', Avant: 'el Avant', Intercity: 'el Intercity', Regional: 'el regional', 'Cercanías': 'el cercanías', 'Mercancías': 'el mercancías' };
+const NOMBRE_TREN = { AVE: 'el AVE', AVLO: 'el Avmi', Avant: 'el Avant', Intercity: 'el Intercity', Regional: 'el regional', 'Cercanías': 'el cercanías', 'Mercancías': 'el mercancías' };
 const km = (a, b) => { const R = Math.PI / 180, x = (b.lon - a.lon) * R * Math.cos((a.lat + b.lat) * R / 2), y = (b.lat - a.lat) * R; return 6371 * Math.sqrt(x * x + y * y); };
 
 /** Todo lo que se puede preguntar de la red este mes. Lo caro se calcula solo para lo que se va a contar. */

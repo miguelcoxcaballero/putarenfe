@@ -1386,9 +1386,9 @@ def torre_hotel():
             m.caja(-4.031,-3.677,y0-.704,y1,-.164,.146)
             m.caja(.182,.534,y0-.704,y1,-.164,.146)
             m.mat='mz-menta'
-            for i,(l,r) in enumerate([(-1.417,.242),(-1.183,1.486),(-.83,1.06)]):
-                v=30.958+i*.473
-                m.cara([(5.991+l,v,.183),(5.991+r,v,.183),(6.093,33.422,.183)])
+            from parodia import emblema
+            for q in emblema():
+                m.extruir([(4.62+2.8*a,30.93+2.56*b) for a,b in q],[(0,0,.16),(0,0,.19)])
             m.mat='mz-merida'
             F.texto(m,'adif',6.014,29.132,.178,1.269,ancho=3.993,extrude=.154)
             m.objeto('Remate de la torre y distintivo ferroviario',luz=1.322)

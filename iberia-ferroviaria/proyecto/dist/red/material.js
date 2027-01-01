@@ -15,7 +15,7 @@ export const brandImage=iso=>file('red/media/tenfe'+(newBrand(iso)?'-2027':'')+'
 export const poster=(iso,scene='anden')=>file('red/media/'+scene+(newBrand(iso)?'-2027':'')+'.webp');
 export const FAMILIES={
   ave:{label:'AVE',color:'#871858',renew:'#1375a9',fare:.155,service:'Larga distancia'},
-  avlo:{label:'Avlo',color:'#ce4b8e',renew:'#008c83',fare:.077,service:'Larga distancia'},
+  avlo:{label:'Avmi',color:'#ce4b8e',renew:'#008c83',fare:.077,service:'Larga distancia'},
   avant:{label:'Avant',color:'#956329',renew:'#497ab8',fare:.115,service:'Regional'},
   intercity:{label:'Alvia',color:'#87347f',renew:'#750854',fare:.134,service:'Larga distancia'},
   regional:{label:'Media Distancia',color:'#ea7536',renew:'#e14924',fare:.085,service:'Regional'},
@@ -33,7 +33,7 @@ const types=[
   ['s112','S-112 Pato','ave','std','electric',330,365,25,'25kv',2010,'Dos cabezas motrices y doce remolques articulados. Adecuado para enlaces de alta velocidad.'],
   ['s100','S-100','ave','std','electric',300,329,16,'25kv 3kv',1992,'La primera generación de alta velocidad en España, con dos motrices y ocho remolques articulados.'],
   ['s106f','S-106 Avril','ave','std','electric',330,521,29,'25kv 3kv',2024,'Caja ancha y coches de piso bajo. Alta capacidad en líneas de ancho internacional.'],
-  ['s106avlo','S-106 Avlo','avlo','std','electric',330,581,30,'25kv 3kv',2024,'Configuración de alta densidad para competir en precio en corredores de gran demanda.'],
+  ['s106avlo','S-106 Avmi','avlo','std','electric',330,581,30,'25kv 3kv',2024,'Configuración de alta densidad para competir en precio en corredores de gran demanda.'],
   ['s106v','S-106 Avril variable','ave','variable','electric',330,507,31,'25kv 3kv',2024,'Cambia de ancho sin transbordo. La velocidad efectiva depende del tramo y del ancho.'],
   ['etr1000','ETR 1000 Frecciarrosa','ave','std','electric',350,461,36,'25kv',2022,'Ocho coches con la mitad de los ejes motores. Es el mismo tren de YaIré, aquí con los colores de ten fe.'],
   ['euroduplex','Euroduplex de dos pisos','ave','std','electric',320,509,31,'25kv',2022,'Dos motrices y ocho coches de dos pisos articulados. Es el tren de OuiOui: más plazas en los mismos doscientos metros.'],
@@ -112,7 +112,7 @@ export function rowProduct(row,date){
   if(row.rival)return MARCAS[row.rival].nombre;
   if(row.local)return row.product;
   if(row.product==='AVE Euromed')return newBrand(date)?(date<'2027-07-01'?'AVE Euromed':'AVE'):'Euromed';
-  if(row.product==='AVLO')return 'Avlo';
+  if(row.product==='AVLO')return 'Avmi';
   if(row.product.startsWith('AVANT'))return row.product.replace('AVANT','Avant');
   if(row.product==='Regional'&&!newBrand(date))return 'Media Distancia';
   if(row.product==='Intercity'&&!newBrand(date))return 'Alvia';

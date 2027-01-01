@@ -95,8 +95,8 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
       if(!choicesFor.length&&type!=='cer'&&type!=='av')choicesFor=reserve.ld.filter(compatible);
       if(!choicesFor.length)continue;
       const model=choicesFor[i%choicesFor.length];
-      const product=model==='s106avlo'?'Avlo':model==='s104'?'Avant':
-        type==='cer'&&['bcn','gir','lle','tar'].includes(layout.city)?'Rodalies':productFor[type]||'Regional';
+      const product=model==='s106avlo'?'Avmi':model==='s104'?'Avant':
+        type==='cer'&&['bcn','gir','lle','tar'].includes(layout.city)?'Retardies':productFor[type]||'Regional';
       place(track,{parked:true,key:'depósito-'+track.n,product,type,model,dep:minute,delay:0,track,
         platform:track.n,destination:'Sin servicio',number:''},true);
       if(staged.length>=target)break;

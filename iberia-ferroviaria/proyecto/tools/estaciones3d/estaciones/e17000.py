@@ -597,8 +597,9 @@ def pictograma(x, y, z):
 def logo(x, y, z):
     material_propio('verde-corporativo', 'pintura', color=(.004, .16, .075), rug=[.3, .45])
     m = Malla('verde-corporativo')
-    for c in ([(0, 0), (.42, .95), (.52, .30), (.30, 0)], [(.50, .92), (.98, .06), (.62, .06), (.58, .45)]):
-        m.extruir([(-p[0], p[1]) for p in c], [(x, y, z - .05), (x, y, z + .02)])
+    from parodia import emblema
+    for c in emblema():
+        m.extruir([(-p[0] * .98, p[1] * .95) for p in c], [(x, y, z - .05), (x, y, z + .02)])
     m.objeto('emblema', luz=0)
     letrero('adif', x - 1.15, y + .06, z - .01, .62, .10, 'negro', ancho=2.0)
 

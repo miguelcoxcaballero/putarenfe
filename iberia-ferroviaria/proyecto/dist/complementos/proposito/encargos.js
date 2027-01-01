@@ -145,7 +145,7 @@ const sitio = x => (typeof x === 'string' ? L[x] : x);
 // ------------------------------------------------------------------ la red, vista para los encargos
 
 const GRUPO = {
-  'Cercanías': 'Cercanías', 'Rodalies': 'Cercanías', 'Regional': 'Regional', 'Avant': 'Regional', 'Media Distancia': 'Regional', 'Regional Exprés': 'Regional',
+  'Cercanías': 'Cercanías', 'Rodalies': 'Cercanías', 'Retardies': 'Cercanías', 'Regional': 'Regional', 'Avant': 'Regional', 'Media Distancia': 'Regional', 'Regional Exprés': 'Regional',
   'Proximidad': 'Regional', 'Mercancías': 'Mercancías',
 };
 const grupo = p => GRUPO[p] ?? 'Larga distancia';
@@ -646,7 +646,7 @@ export const HISTORICOS = [
     ]),
 
   H('abono-gratis', '2022-08', '2022-12', 'madrid', 'Gratis, que se dice pronto', 'plantilla', 'Interventoras e interventores de Cercanías',
-    c => `${c.ya('2022-09-01') ? 'Desde el 1 de septiembre de 2022' : 'El 1 de septiembre de 2022'} los abonos de Cercanías, Rodalies y Media Distancia cuestan cero euros, con fianza. Es una noticia preciosa y un problema de física: los mismos vagones y más gente. Nosotros ponemos la sonrisa. ¿Quién pone los trenes?`, [
+    c => `${c.ya('2022-09-01') ? 'Desde el 1 de septiembre de 2022' : 'El 1 de septiembre de 2022'} los abonos de Cercanías, Retardies y Media Distancia cuestan cero euros, con fianza. Es una noticia preciosa y un problema de física: los mismos vagones y más gente. Nosotros ponemos la sonrisa. ¿Quién pone los trenes?`, [
       op('trenes', 'Poner los trenes', 'Llena menos cada vagón y vacía un poco la caja.', RE('Cercanías', 0.05, { mas: 6 }), 9, { c: 30, s: 3 }, { s: -2 }, { d: { C: 1.03 }, m: 6 }),
       op('hora', 'Prometer solo puntualidad', 'Irán de pie, pero irán a su hora.', PU(90, { prod: 'Cercanías' }), 8, { c: 15, s: 2 }, { s: -2 }, { d: { C: 1.02 }, m: 6 }),
       no('Que se aprieten', 'Se aprietan. Y lo cuentan.', { s: -2, m: 5 }),
@@ -701,8 +701,8 @@ export const HISTORICOS = [
       no('Que la inaugure otro', 'La inaugura otro. Sale muy bien en la foto.', { s: -2, m: 5 }),
     ], { pronto: true, w: 2, ok: 'En Oviedo escancian una sidra en el andén. Cae la mitad fuera, como es debido.' }),
 
-  H('rodalies', '2023-11', '2024-06', 'barcelona', 'De quién es el retraso', 'viajeros', 'Plataforma de viajeros de Rodalies',
-    c => `En noviembre de 2023 se ${c.ya('2023-11-30') ? 'acordó' : 'acuerda'} traspasar la gestión de Rodalies. A nosotros, que cogemos la R3 a las seis y media, lo del organigrama nos emociona lo justo. El tren puede ser de quien quiera; el retraso, a ser posible, de nadie.`, [
+  H('rodalies', '2023-11', '2024-06', 'barcelona', 'De quién es el retraso', 'viajeros', 'Plataforma de viajeros de Retardies',
+    c => `En noviembre de 2023 se ${c.ya('2023-11-30') ? 'acordó' : 'acuerda'} traspasar la gestión de Retardies. A nosotros, que cogemos la R3 a las seis y media, lo del organigrama nos emociona lo justo. El tren puede ser de quien quiera; el retraso, a ser posible, de nadie.`, [
       op('hora', 'Dejar la casa ordenada', 'Traspasar un servicio puntual es una rareza que merece la pena.', PU(89, { en: 'barcelona', prod: 'Cercanías' }), 10, { c: 30, s: 3 }, { s: -2 }),
       op('mas', 'Más trenes a Granollers', 'La R2 va llena mientras se decide el membrete.', S('barcelona', 'granollers', 0, { mas: 5, max: 60 }), 9, { c: 22, d: { C: 1.03 } }, { s: -1 }),
       no('Que lo arregle el siguiente', 'El siguiente dirá lo mismo del anterior.', { s: -2, d: { C: 0.98 } }),
@@ -835,7 +835,7 @@ export const HISTORICOS = [
     ]),
 
   H('avlo', '2025-08', '2026-01', 'barcelona', 'Lo barato se va de Barcelona', 'taller', 'Encargada del taller de Can Tunis',
-    c => `Han salido fisuras en los bogies de los trenes de bajo coste y ${c.ya('2025-09-08') ? 'desde el 8 de septiembre de 2025 no hay' : 'el 8 de septiembre de 2025 deja de haber'} Avlo entre Madrid y Barcelona. En el taller lo tenemos claro: primero se mira, luego se rueda. La duda es del despacho: quién les da ahora un billete barato a los que lo compraban.`, [
+    c => `Han salido fisuras en los bogies de los trenes de bajo coste y ${c.ya('2025-09-08') ? 'desde el 8 de septiembre de 2025 no hay' : 'el 8 de septiembre de 2025 deja de haber'} Avmi entre Madrid y Barcelona. En el taller lo tenemos claro: primero se mira, luego se rueda. La duda es del despacho: quién les da ahora un billete barato a los que lo compraban.`, [
       op('taller', 'Primero, el taller', 'Revisar la flota a fondo. No sale en los anuncios.', { t: 'material', sube: 6 }, 12, { c: 25, s: 2, k: 0.99, m: 12 }, { s: -1 }),
       op('ave', 'Más AVE en su lugar', 'Mismas horas, tren más noble. Y tarifas que habrá que pelear.', S('madrid', 'barcelona', 0, { mas: 3, max: 200 }), 9, { c: 30, d: { L: 1.02 } }, { d: { L: 0.98 } }),
       no('Que elijan a otro', 'Eligen a otro. Había dos.', { d: { L: 0.96 } }),
@@ -954,7 +954,7 @@ export const HISTORICOS = [
     ], { w: 2 }),
 
   H('rodalies-trenes', '2027-01', '2027-08', 'mataro', 'Los trenes nuevos huelen a nuevo', 'viajeros', 'Viajeros de la R1',
-    'Los primeros trenes nuevos de Rodalies salen a probar por la vía en 2027. Son 72 y caben hasta un 20 % más de personas, que calculadas a las ocho de la mañana son muchas. Los hemos visto pasar vacíos por el Maresme. Ha sido bonito y cruel.', [
+    'Los primeros trenes nuevos de Retardies salen a probar por la vía en 2027. Son 72 y caben hasta un 20 % más de personas, que calculadas a las ocho de la mañana son muchas. Los hemos visto pasar vacíos por el Maresme. Ha sido bonito y cruel.', [
       op('flota', 'Poner la flota al día', 'Entran los nuevos, se jubilan los que ya pedían silla.', { t: 'material', sube: 7 }, 14, { c: 40, s: 3, d: { C: 1.03 } }, { s: -2 }),
       op('maresme', 'Estrenarlos con más trenes', 'De Barcelona a Mataró, y llenos no: cómodos.', S('barcelona', 'mataro', 0, { mas: 6, max: 65 }), 10, { c: 28, d: { C: 1.03 } }, { s: -1 }),
       no('Enseñarlos en una feria', 'En la feria no llueve ni es lunes.', { s: -1 }),
@@ -1046,7 +1046,7 @@ export const HISTORICOS = [
 
   H('sagrera', '2031-06', '2033-06', 'sagrera', 'La estación de las tres generaciones', 'vecinos', 'Vecinos con vistas a La Sagrera',
     'Cuando empezaron, el balcón daba a un descampado. Luego a un agujero, luego a una losa y ahora a una cosa que se parece bastante a una estación. Abrirá, dicen, por estos años. Mi abuelo la dibujaba con vapor. No vamos a exigir nada: solo queremos ver bajarse a alguien.', [
-      op('abrir', 'Que paren trenes', 'Rodalies primero. Los de colores bonitos, después.', P('sagrera', 20, { mas: 10, nueva: true, tope: 120 }), 16, { c: 60, s: 3, d: { C: 1.03 } }, { s: -2 }),
+      op('abrir', 'Que paren trenes', 'Retardies primero. Los de colores bonitos, después.', P('sagrera', 20, { mas: 10, nueva: true, tope: 120 }), 16, { c: 60, s: 3, d: { C: 1.03 } }, { s: -2 }),
       op('ampliar', 'Rematar el edificio', 'Lo que falta es lo que se ve.', { t: 'obra', lugares: ['sagrera'], basta: 1, tipo: 'estacion', coste: 110, que: 'la estación de La Sagrera con las máquinas dentro' }, 18, { c: 80, d: { L: 1.02 } }, { s: -2 }),
       no('Organizar visitas guiadas', 'A la losa. Tienen buena acogida.', { s: -1 }),
     ]),

@@ -166,7 +166,7 @@ def expendedora(marca, nuevo=False, rodalies=False):
         if rodalies:
             rec(c, 19, 17, 95, 98, BLANCO, 16)
             texto(c, 'R', 66, 94, 78, NARANJA, peso=800, ancla='c')
-            texto(c, 'Rodalies', 145, 85, 59, BLANCO)
+            texto(c, 'Retardies', 138, 85, 59, BLANCO, maximo=360)
         else:
             firma(c, 17, 31, 63, nuevo, False)
             texto(c, 'Billetes', 485, 63, 35, BLANCO, ancla='d')
@@ -179,7 +179,7 @@ def expendedora(marca, nuevo=False, rodalies=False):
     def pan(c, w, h):
         ca = rodalies
         rec(c, 0, 0, w, 49, base)
-        texto(c, 'Rodalies de Catalunya' if ca else 'Venta y recogida de billetes', 21, 33, 19)
+        texto(c, 'Retardies de Catalunya' if ca else 'Venta y recogida de billetes', 21, 33, 19)
         texto(c, 'CA' if ca else 'ES', 439, 32, 18, BLANCO, ancla='d')
         texto(c, 'Com et podem ajudar?' if ca else '¿En qué podemos ayudarte?', 21, 89, 24, TINTA)
         for i, t in enumerate(('Comprar bitllets', 'Títols de transport', 'Recollir bitllets', 'Informació')

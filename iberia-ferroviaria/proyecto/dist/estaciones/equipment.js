@@ -26,7 +26,7 @@ const needs=(layout,building)=>{
   if(layout.city!=='vlc')requested.delete('taxi-valencia');
   if(layout.city!=='bil')requested.delete('taxi-bilbao');
   if(layout.city!=='bcn'&&layout.id!=='71801')requested.delete('taxi-barcelona');
-  if(!layout.features.some(f=>/rodalies/i.test(f.name)))requested.delete('expendedora-rodalies');
+  if(!layout.features.some(f=>/rodalies|retardies/i.test(f.name)))requested.delete('expendedora-rodalies');
   return requested;
 };
 

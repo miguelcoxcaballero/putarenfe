@@ -15,7 +15,7 @@ def saca(cod, salida, carpeta=None):
     def texto(m, *a, **k): m.con_letras = True; return viejo(m, *a, **k)
     def objeto(m, *a, **k):
         g = hace(m, *a, **k); nombre = a[0] if a else k.get('nombre', '')
-        if getattr(m, 'con_letras', False) or str(nombre).startswith(('letrero', 'letras')): toca.append((str(nombre), list(g)))
+        if getattr(m, 'con_letras', False) or str(nombre).startswith(('letrero', 'letras', 'emblema', 'símbolo')): toca.append((str(nombre), list(g)))
         return g
     F.texto, T.Malla.objeto = texto, objeto; T.cargar(os.path.join(carpeta, 'e' + cod + '.py')); L = []; vivos = set(T.bpy.data.objects)
     for nombre, g in toca:

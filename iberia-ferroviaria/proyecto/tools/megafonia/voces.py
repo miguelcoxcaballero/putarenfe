@@ -60,8 +60,8 @@ c={}
 def parte(l): m=re.match(r'([A-Z]+)(\d+)([a-z]?)',l);return m[1],int(m[2]),m[3]
 if LANG in('ca','va','gl','eu'): c=textos(LANG,fin,LINEAS,parte,dicho)
 elif LANG=='es':
-    for k,t in dict(ave='Tren ave,',avlo='Tren avlo,',avant='Tren Avánt,',alvia='Tren alvia,',intercity='Tren intersiti,',euromed='Tren euroméd,',md='Tren de Media Distancia,',regional='Tren regional,',cercanias='Tren de Cercanías,',ouigo='Tren uí uí,',iryo='Tren yá iré,',tren='Tren,').items(): c['p:'+k]=t
-    for l in LINEAS: c['l:'+l]=('Tren de Rodalíes, línea ' if l[0]=='R' else 'Tren de Cercanías, línea ')+letra(l)+','
+    for k,t in dict(ave='Tren ave,',avlo='Tren avmi,',avant='Tren Avánt,',alvia='Tren alvia,',intercity='Tren intersiti,',euromed='Tren euroméd,',md='Tren de Media Distancia,',regional='Tren regional,',cercanias='Tren de Cercanías,',ouigo='Tren uí uí,',iryo='Tren yá iré,',tren='Tren,').items(): c['p:'+k]=t
+    for l in LINEAS: c['l:'+l]=('Tren de Retardíes, línea ' if l[0]=='R' else 'Tren de Cercanías, línea ')+letra(l)+','
     for h in range(24):
         c[f'h:{h}']='efectuará su salida a '+('las ' if h!=1 else 'la ')+nes(h,True)+' horas'
     for m in range(1,60): c[f'm:{m}']='y '+nes(m)+' minutos,' if m>1 else 'y un minuto,'
@@ -74,7 +74,7 @@ elif LANG=='es':
     for n in todas: c['d:'+clave(n)]=f'con destino {dicho(n)},'
     for n in fin: c['o:'+clave(n)]=f'procedente de {dicho(n)},'
 else:
-    for k,t in dict(ave=('The','ˈɑːveɪ','train'),avlo=('The','ˈavləʊ','train'),avant=('The','avˈant','train'),alvia='The alvia train',intercity='The intercity train',euromed=('The','jˈʊəɹəʊmˌɛd','train'),md='The regional train',regional='The regional train',cercanias='The commuter train',ouigo=('The','wˈiːwˈiː','train'),iryo=('The','jˌɑːiːɹˈeɪ','train'),tren='The train').items(): c['p:'+k]=t
+    for k,t in dict(ave=('The','ˈɑːveɪ','train'),avlo=('The','ˈavmiː','train'),avant=('The','avˈant','train'),alvia='The alvia train',intercity='The intercity train',euromed=('The','jˈʊəɹəʊmˌɛd','train'),md='The regional train',regional='The regional train',cercanias='The commuter train',ouigo=('The','wˈiːwˈiː','train'),iryo=('The','jˌɑːiːɹˈeɪ','train'),tren='The train').items(): c['p:'+k]=t
     for h in range(24): c[f'h:{h}']='will depart at '+nen(h) if h else 'will depart at zero hours'
     c['m:0']='hundred hours,'
     for m in range(1,60): c[f'm:{m}']=('oh ' if m<10 else '')+nen(m)+','

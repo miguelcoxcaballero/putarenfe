@@ -643,8 +643,9 @@ def membrete(a,b,centro,escala):
         if escala>.95:
             m.mat='js-menta'
             x0=c+L/2+.72
-            m.cara([(x0-.37,h-.742,.161),(x0-.092,h-.144,.161),(x0+.38,h-.443,.161)])
-            m.cara([(x0-.302,h-.795,.171),(x0+.428,h-.459,.171),(x0+.12,h-.799,.171)])
+            from parodia import emblema
+            for q in emblema():
+                m.extruir([(x0-.35+.72*a,h-.795+.66*b) for a,b in q[::-1]],[(0,0,.166),(0,0,.176)])
             m.mat='js-negro'
             F.texto(m,'adif',c+L/2+1.885,h-.622,.188,.332,extrude=.056)
         m.V=[(u,y+k*(u-c),v) for u,y,v in m.V]

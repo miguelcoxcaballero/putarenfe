@@ -46,7 +46,7 @@ export function brandEdition(s){
     image:'poster/anden',caption:'Un tren de alta velocidad con la nueva librea de ten fe. Recreación de la edición de 2027.',
     paragraphs:[
       'Las primeras circulaciones del año salen con una imagen distinta. Una vía con el carril partido forma la nueva galleta de ten fe. El dibujo aparece junto al nombre de la compañía en trenes, carteles y comunicaciones.',
-      'AVE conserva su nombre y pasa a vestir de azul profundo con bandas diagonales. Avlo mantiene las tarifas de bajo coste y suma trazos turquesa. Los círculos enlazados distinguen a los Avant de media distancia y alta velocidad.',
+      'AVE conserva su nombre y pasa a vestir de azul profundo con bandas diagonales. Avmi mantiene las tarifas de bajo coste y suma trazos turquesa. Los círculos enlazados distinguen a los Avant de media distancia y alta velocidad.',
       'Alvia deja paso a Intercity. Las series de rodadura desplazable seguirán entrando en vías de dos anchos. Regional reúne Media Distancia, Regional Exprés y Proximidad. Los dos servicios comparten una base ciruela, con motivos naranjas propios de cada familia.',
       'En el Mediterráneo, Euromed se integra en AVE tras una transición como AVE Euromed. El rojo identifica a Cercanías. Las redes territoriales conservan sus identificadores.',
       'La renovación se aplica hoy a toda la flota de esta partida. Los billetes, el mantenimiento, las reservas y los horarios no cambian por la pintura.'

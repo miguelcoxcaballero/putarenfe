@@ -198,36 +198,39 @@ def ave_antigua():
 
 
 def _avlo_letras():
-    """Las cuatro letras de «avlo», sueltas, con la base en 0 y la «x» de 100.
+    """Las cuatro letras de «avmi», el avlo del juego, sueltas, con la base en 0 y la «x» de 100.
 
     Proporciones tomadas de los costados de 2027: caja ancha, contraformas
-    ovaladas y altas, y la «l» con pie recto.
+    ovaladas y altas.
     """
     a = une(resta(ovalo(44, -50, 44, 52), ovalo(45, -50, 21.5, 30.5)),
             resta(rect(65, -99, 91, 0), ovalo(45, -50, 21.5, 30.5)))
     v = tray(('M', 0, -100), ('L', 27.5, -100), ('L', 50, -18.5), ('L', 74, -100), ('L', 100, -100),
              ('L', 67.5, 0), ('L', 33, 0), ('Z',))
-    l = tray(('M', 0, -131), ('L', 27, -131), ('L', 27, -35), ('Q', 27, -22, 40, -22), ('L', 43, -22),
-             ('L', 43, 0), ('L', 30, 0), ('Q', 0, 0, 0, -31), ('Z',))
-    o = resta(ovalo(50, -50, 50, 52), ovalo(50, -50, 22.5, 30))
-    return {'a': (a, 91), 'v': (v, 100), 'l': (l, 43), 'o': (o, 100)}
+    m = tray(('M', 0, 0), ('L', 0, -100), ('L', 25, -100), ('L', 25, -90), ('C', 33, -98, 42, -102, 52, -102),
+             ('C', 66, -102, 77, -96, 83, -85), ('C', 92, -97, 104, -102, 117, -102), ('C', 138, -102, 150, -88, 150, -64),
+             ('L', 150, 0), ('L', 123, 0), ('L', 123, -60), ('C', 123, -73, 118, -79, 108, -79),
+             ('C', 96, -79, 88.5, -70, 88.5, -56), ('L', 88.5, 0), ('L', 61.5, 0), ('L', 61.5, -60),
+             ('C', 61.5, -73, 56, -79, 46.5, -79), ('C', 34.5, -79, 27, -70, 27, -56), ('L', 27, 0), ('Z',))
+    i = une(rect(0, -100, 27, 0), ovalo(13.5, -127, 16.5, 15.5))
+    return {'a': (a, 91), 'v': (v, 100), 'm': (m, 150), 'i': (i, 27)}
 
 
 @lru_cache(None)
 def avlo(variante='recto'):
-    """«avlo» en cuatro composiciones: recto, baja, sube y gigante.
+    """«avmi» en cuatro composiciones: recto, baja, sube y gigante.
 
     En las libreas nuevas las letras cambian de tamaño y de altura; «gigante»
     es la del costado de la motriz, que se sale por arriba y por abajo.
     """
     q = _avlo_letras()
     # (x, bajada de la línea base, escala horizontal, escala vertical) por letra
-    comp = {'recto': [(0, 0, 1, 1), (95, 0, 1, 1), (201, 0, 1, 1), (246, 0, 1, 1)],
-            'baja': [(0, 0, 1, 1), (98, 0, .67, .67), (169, 33, .72, .75), (199, 33, .69, .67)],
-            'sube': [(0, 0, .69, .675), (57, -32, .67, .67), (128, 32, 1, 1), (159, 0, 1, 1)],
-            'gigante': [(0, 0, 1, 1), (93, 46, 1.47, 1.47), (244.5, 3, 1.14, 1.15), (281.5, -49, 1.07, 1.07)]}[variante]
+    comp = {'recto': [(0, 0, 1, 1), (95, 0, 1, 1), (203, 0, 1, 1), (366, 0, 1, 1)],
+            'baja': [(0, 0, 1, 1), (98, 0, .67, .67), (172, 33, .67, .67), (281, 33, .7, .67)],
+            'sube': [(0, 0, .69, .675), (57, -32, .67, .67), (129, 30, .88, .88), (270, 0, 1, 1)],
+            'gigante': [(0, 0, 1, 1), (93, 46, 1.47, 1.47), (245, 3, 1.04, 1.1), (414, 24, .98, .84)]}[variante]
     r = None
-    for n, (x, dy, ex, ey) in zip('avlo', comp):
+    for n, (x, dy, ex, ey) in zip('avmi', comp):
         p = mueve(q[n][0], dx=x, dy=dy, ex=ex, ey=ey)
         r = p if r is None else une(r, p)
     return _r(r, 100)
@@ -235,20 +238,23 @@ def avlo(variante='recto'):
 
 @lru_cache(None)
 def avlo_antiguo():
-    """«avlo» de 2021: letras redondas y anchas, todas de la misma altura."""
+    """«avmi» de 2021: letras redondas y anchas, todas de la misma altura."""
     g = 21.0
     a = une(contorno(ovalo(42, -40, 31.5, 31.5), g), rect(66, -82, 86, 0, 9))
     v = tray(('M', 96, -78), ('C', 94, -84, 98, -86, 104, -86), ('C', 111, -86, 114, -84, 116, -79), ('L', 135, -27),
              ('L', 155, -79), ('C', 157, -84, 160, -86, 167, -86), ('C', 173, -86, 177, -84, 175, -78), ('L', 146, -5),
              ('C', 143, 1, 128, 1, 125, -5), ('Z',))
-    l = contorno(tray(('M', 194, -112), ('L', 194, -22), ('C', 194, -12, 200, -9, 210, -10)), g, 'redondo')
-    o = contorno(ovalo(256, -41, 33, 32), g)
-    return _r(une(a, v, l, o), 84)
+    m = contorno(tray(('M', 200, -75), ('L', 200, -10)), g, 'redondo')
+    for x in (200, 250):
+        m = une(m, contorno(tray(('M', x, -44), ('C', x, -62, x + 10, -74, x + 25, -74), ('C', x + 40, -74, x + 50, -62, x + 50, -44),
+                                 ('L', x + 50, -10)), g, 'redondo'))
+    i = une(contorno(tray(('M', 330, -75), ('L', 330, -10)), g, 'redondo'), circulo(330, -106, 13.5))
+    return _r(une(a, v, m, i), 84)
 
 
 @lru_cache(None)
 def sonrisa():
-    """Trazo blanco bajo la «o» de avlo."""
+    """Trazo blanco bajo el final de avmi."""
     p = tray(('M', 0, -26), ('C', 40, 14, 120, 14, 168, -30), ('L', 178, -22), ('C', 128, 34, 34, 34, -4, -16), ('Z',))
     return _r(p, 60)
 
@@ -333,7 +339,7 @@ ROTULOS = {
     'media-distancia-antigua': lambda: _cursiva('Media Distancia'),
     'cercanias': cercanias, 'cercanias-antigua': lambda: _cursiva('Cercanías'),
     'alvia-antigua': alvia, 'euromed-antigua': lambda: _cursiva('Euromed'),
-    'rodalies-antigua': lambda: _cursiva('Rodalies'),
+    'rodalies-antigua': lambda: _cursiva('Retardies'),
 }
 
 

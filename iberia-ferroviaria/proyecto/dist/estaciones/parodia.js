@@ -2,7 +2,7 @@
 // y en los textos. Es la única lista; el taller de Blender lee este mismo fichero.
 // Los créditos y las licencias de los datos conservan siempre el nombre real.
 export const PARODIAS={
-"Adif":"Admin","Renfe":"ten fe","Ouigo":"OuiOui","iryo":"YaIré",
+"Adif":"Admin","Rodalies":"Retardies","Avlo":"Avmi","Renfe":"ten fe","Ouigo":"OuiOui","iryo":"YaIré",
 "Burger King":"Burguer Ring","Starbucks":"Estarbién","McDonald’s":"MacRonald","KFC":"QFC","Taco Bell":"Taco Vale",
 "Popeyes":"Popeyas","Foster’s Hollywood":"Faster’s Jolibud","100 Montaditos":"99 Montaditos","Dunkin":"Dónquin",
 "Ginos":"Guiños","Vips":"Bips","Udon":"Udónde","Rodilla":"Codillo","Manolo Bakes":"Manolo Vuelves",

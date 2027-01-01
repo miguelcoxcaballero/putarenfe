@@ -1085,8 +1085,9 @@ def rotulo_estacion():
             tren_icono(-10.9, .95 if giro else 1.5, zz + .12, 1.9, 0, (.05, .055, .07))
             letras('BARCELONA-SANTS', -9.9, .55 if giro == 0 else .12, zz, 1.55, tinte=(.88, .88, .87), fondo=.16, centro='LEFT', ancho=14.0)
             m = Malla('pintura')
-            q = redondea([(0, 0), (2.1, .55), (.55, 1.75)], .18, 4)
-            m._plana(_ccw(q), [], lambda p: (p[0] + 4.7, p[1] + (.55 if giro == 0 else .1), zz + .10))
+            from parodia import emblema
+            for q in emblema():
+                m._plana(_ccw([(2. * u, 1.75 * v) for u, v in q]), [], lambda p: (p[0] + 4.75, p[1] + (.55 if giro == 0 else .1), zz + .10))
             m.objeto('símbolo adif', tinte=(.02, .16, .09), luz=0)
             letras('adif', 7.0, .75 if giro == 0 else .25, zz, 1.15, tinte=(.09, .10, .105), fondo=.12, centro='LEFT', negrita=True)
 

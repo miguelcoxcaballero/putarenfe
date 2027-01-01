@@ -1,9 +1,9 @@
 {
   "estaciones": {
     "03216": {
-      "bytes": 2819905,
+      "bytes": 2823604,
       "nombre": "València-Joaquín Sorolla",
-      "sha256": "b4420d0c34fa0911"
+      "sha256": "719281a5a489b05f"
     },
     "04040": {
       "bytes": 2165633,
@@ -16,9 +16,9 @@
       "sha256": "7d88775a7a1b0cf6"
     },
     "17000": {
-      "bytes": 4631520,
+      "bytes": 4633476,
       "nombre": "Madrid-Chamartín-Clara Campoamor",
-      "sha256": "9084c446305dc7df"
+      "sha256": "ce2ea74a191e9f30"
     },
     "51003": {
       "bytes": 2399297,
@@ -26,9 +26,9 @@
       "sha256": "b497911fda77c791"
     },
     "54413": {
-      "bytes": 3733360,
+      "bytes": 3738695,
       "nombre": "Málaga María Zambrano",
-      "sha256": "eca3ca2562f3cf26"
+      "sha256": "779a3c4809cf0dbf"
     },
     "60000": {
       "bytes": 4366381,
@@ -36,14 +36,14 @@
       "sha256": "d0d62efa6a5a6707"
     },
     "65000": {
-      "bytes": 2782523,
+      "bytes": 2783735,
       "nombre": "València-Estació del Nord",
-      "sha256": "2dbe8fbb3bceaef5"
+      "sha256": "ddb4bd890059176f"
     },
     "71801": {
-      "bytes": 5820472,
+      "bytes": 5823047,
       "nombre": "Barcelona-Sants",
-      "sha256": "d87d716b732ce85f"
+      "sha256": "b0c7610f23c5e2ca"
     },
     "79400": {
       "bytes": 3543557,

@@ -10,7 +10,7 @@
 import {RIVALES} from '../../marcas-rivales.js';
 import {drawBadge} from '../../red/galleta.js';
 
-const LOGO=["M78,18.4c1.9,1.4,25.6,20.6,60.2,63.9c4.6,5.8,9.1,12.8,9.4,17c0.6,7.1-6.7,13.1-19.4,17.7 c-8.4,3-41.8,15.5-65.1,23.9c6.5-8.7,13.1-18.6,19.2-29.4c21.5-38,23.7-49.3,20.7-58c-2.8-8.2-8.8-7.9-10.8-7.5 c1.8-0.3,7.9,0.6,9.1,8.9c1.5,10.4-4.7,19.7-35.7,59.6c-10.1,13-20.4,24.9-30,35c-10.1,1.3-30.9,0.8-19.1-31.7 c0.8-2.1,1.6-4.3,2.4-6.5c12.5-8.2,35.2-24.2,54.6-40.6c28.8-24.4,15.7-25,15.7-25s11.4,2.2-19.6,23.5C54.3,79.8,37.8,89,25,95.7 c13.5-33.6,30.2-68.5,32.8-72.8C62.5,15.5,69.6,12.3,78,18.4",
+const LOGO=["M42.3,25.5L43.3,23.4L44.7,21.5L46.2,19.8L48.0,18.4L50.0,17.1L52.1,16.1L54.4,15.5L56.7,15.1L59.0,15.0L61.4,15.2L63.6,15.8L65.8,16.6L67.9,17.7L69.8,19.1L71.5,20.7L143.5,98.7L144.9,100.5L146.1,102.4L147.0,104.4L147.6,106.6L148.0,108.8L148.0,111.0L147.8,113.2L147.2,115.4L146.4,117.5L145.3,119.4L144.0,121.2L142.4,122.8L140.6,124.2L138.7,125.4L136.6,126.3L134.4,127.0L113.8,131.6L55.6,17.5L53.9,17.9L34.7,149.5L34.5,149.6L32.3,149.9L30.0,150.0L27.8,149.8L25.5,149.3L23.4,148.5L21.4,147.5L19.6,146.2L17.9,144.7L16.4,143.0L15.2,141.2L14.2,139.2L13.5,137.1L13.1,134.9L13.0,132.7L13.2,130.5L13.6,128.3L41.5,27.7ZM47.0,146.7L48.8,118.9L91.2,109.3L101.5,134.4ZM55.4,21.6L75.1,70.0L51.8,75.3ZM51.4,81.2L77.3,75.3L87.7,100.6L49.5,109.2Z",
 "M211.6,105.9c-5.3,0-10-1.6-14.4-4.8c-5.1-3.6-7.7-8.4-7.7-14.5c0-5.3,2.2-9.8,6.5-13.5 c4.3-3.8,9.5-5.7,15.6-5.7c6.2,0,11.4,1.9,15.6,5.7c4.3,3.8,6.5,8.3,6.5,13.5c0,5.3-2.2,9.9-6.5,13.7 C223,104.1,217.7,105.9,211.6,105.9 M253.3,85.6c-0.1-7.3-4.2-13.5-12.5-18.6c-8.2-5.2-18.1-7.8-29.7-7.8c-11.7,0-21.7,2.6-30,7.9 c-8.3,5.2-12.5,11.4-12.5,18.7c0,7.4,4.1,13.7,12.4,19c8.3,5.2,18.2,7.8,29.9,7.8c7.7,0,14.9-1.2,21.5-3.6v2.3h21V85.6z",
 "M343.4,32h-14.3c-2.3,0-3.7,1.9-3.7,3.7v26.9c-6.3-2.2-13.2-3.3-20.4-3.3c-11.7,0-21.7,2.6-30,7.9 c-8.2,5.2-12.4,11.4-12.4,18.7c0,7.3,4.2,13.6,12.5,18.9c8.3,5.2,18.3,7.7,30.1,7.7c11.6,0,21.5-2.6,29.6-7.7 c8.2-5.2,12.3-11.4,12.3-18.9V35.7C347.1,34,345.9,32,343.4,32 M320.7,99.9c-4.2,3.7-9.4,5.6-15.4,5.6c-6,0-11.2-1.9-15.5-5.6 c-4.2-3.8-6.4-8.4-6.4-13.7c0-5.3,2.1-9.9,6.4-13.6c4.3-3.8,9.4-5.7,15.4-5.7c6,0,11.2,1.9,15.4,5.7c4.3,3.7,6.5,8.3,6.5,13.6 C327.1,91.5,325,96.1,320.7,99.9z",
 "M362 111.2V59.6H380.5V65C386 60.8 393 58.6 401 58.6C412 58.6 420 61.5 425 67.5C432 61.5 441 58.6 451 58.6C470 58.6 483 68 483 85V111.2H462.5V87C462.5 75.5 457 69.5 448 69.5C438.5 69.5 432.8 76 432.8 87V111.2H412.3V87C412.3 75.5 407 69.5 398 69.5C388.5 69.5 382.7 76 382.7 87V111.2Z",
@@ -104,29 +104,29 @@ function rival(g,nombre,x,y,w,h,k){
 // Placa de la compañía y el producto. Cambia con la identidad de ten fe de 2027.
 export function placa(g,x,y,w,h,r,fecha){
   const p=String(r.product||''),k=h/40,nueva=String(fecha||'')>=ERA,l=lineaDe(r),cx=x+w/2;
-  const local=!!(r.local||l||/cercan|rodali/i.test(p));
+  const local=!!(r.local||l||/cercan|rodali|retardi/i.test(p));
   g.save();g.textBaseline='alphabetic';g.textAlign='center';
   if(/ouigo|ouioui/i.test(p)){rival(g,'OuiOui',x,y,w,h,k)}
   else if(/iryo|yair/i.test(p)){rival(g,'YaIré',x,y,w,h,k)}
   else if(local&&l&&l.k[0]==='R'){
     caja(g,x,y,w,h,5*k,'#fff');caja(g,x+9*k,y+7*k,26*k,26*k,3*k,'#ef7d00');
     g.fillStyle='#fff';pon(g,800,22*k);g.fillText('R',x+22*k,y+28*k);
-    g.fillStyle='#4c4a4c';g.textAlign='left';pon(g,500,20*k);justo(g,'Rodalies',x+42*k,y+27*k,w-48*k);
+    g.fillStyle='#4c4a4c';g.textAlign='left';pon(g,500,20*k);justo(g,'Retardies',x+42*k,y+27*k,w-48*k);
   }else if(nueva&&local){
     caja(g,x,y,w,h,5*k,'#e5303c');caja(g,x+31*k,y+9*k,w-39*k,22*k,11*k,'#fff');
     drawBadge(g,x+7*k,y+10*k,20*k,'#fff');
     g.fillStyle='#e5303c';pon(g,700,17*k);g.textAlign='left';justo(g,'cercanías',x+41*k,y+25.5*k,w-58*k);
   }else if(nueva){
-    const alta=/^(ave|avlo|avant)/i.test(p),color=alta?'#0b1f4f':'#6b1450';
+    const alta=/^(ave|avlo|avmi|avant)/i.test(p),color=alta?'#0b1f4f':'#6b1450';
     caja(g,x,y,w,h,5*k,'#f1efeb');drawBadge(g,x+11*k,y+10*k,21*k,color);g.fillStyle=color;
-    const t=/^avlo/i.test(p)?'avlo':p.toUpperCase(),ave=t==='AVE';
+    const t=/^(avlo|avmi)/i.test(p)?'avmi':p.toUpperCase(),ave=t==='AVE';
     g.translate(x+(w+34*k)/2,y+(ave?28.5:26.5)*k);
-    pon(g,ave||t==='avlo'?800:600,(ave?24:t==='avlo'?24:17)*k);
+    pon(g,ave||t==='avmi'?800:600,(ave?24:t==='avmi'?24:17)*k);
     const a=g.measureText(t).width*(ave?1.28:1);g.scale(Math.min(1,(w-46*k)/a)*(ave?1.28:1),1);g.fillText(t,0,0);
   }else{
     caja(g,x,y,w,h,5*k,'#82155b');g.fillStyle='#fff';
     g.textAlign='left';pon(g,700,16*k);g.save();g.translate(x+9*k,y+16*k);g.transform(1,0,-.2,1,0,0);g.fillText('ten fe',0,0);g.restore();
-    const t=/^avlo/i.test(p)?'avlo':local?'Cercanías':p,ave=/^AVE$/.test(p);
+    const t=/^(avlo|avmi)/i.test(p)?'avmi':local?'Cercanías':p,ave=/^AVE$/.test(p);
     pon(g,ave?800:500,(ave?20:16)*k);g.textAlign='right';
     const a=g.measureText(t).width*(ave?1.25:1);g.translate(x+w-8*k,y+34*k);g.scale(Math.min(1,(w-16*k)/a)*(ave?1.25:1),1);g.fillText(t,0,0);
   }

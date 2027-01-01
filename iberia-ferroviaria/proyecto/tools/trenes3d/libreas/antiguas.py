@@ -586,7 +586,7 @@ def rodalies_rotular(L, v, C):
     d = 1 if L.izq else -1
     L.caja(z - d * .62 - s / 2, z - d * .62 + s / 2, y - s / 2, y + s / 2, C['franja'], r=.03)
     L.rotulo(R.texto('R', 'outfit-700-normal', 0), z - d * .62, y, .20, '#FFFFFF')
-    L.rotulo(R.texto('Rodalies', 'figtree-500-normal', 0), z + d * .02, y, .125, C['texto'])
+    L.rotulo(R.texto('Retardies', 'figtree-500-normal', 0), z + d * .02, y, .125, C['texto'])
     z = _sitio(v, v.L * .62, .9)
     L.rotulo(R.ten_fe(), z, y, .12, C['texto2'])
 

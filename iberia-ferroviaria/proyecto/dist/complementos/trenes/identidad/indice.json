@@ -35,27 +35,27 @@
   "uso": "Rótulo de producto"
  },
  "avlo": {
-  "ancho": 1.903,
+  "ancho": 2.857,
   "epoca": "nueva",
   "uso": "Rótulo de producto"
  },
  "avlo-recto": {
-  "ancho": 2.602,
+  "ancho": 2.74,
   "epoca": "nueva",
   "uso": "Rótulo de producto"
  },
  "avlo-antigua": {
-  "ancho": 2.406,
+  "ancho": 2.827,
   "epoca": "antigua",
   "uso": "Rótulo de producto"
  },
  "avlo-baja": {
-  "ancho": 1.966,
+  "ancho": 2.237,
   "epoca": "nueva",
   "uso": "Rótulo de producto"
  },
  "avlo-sube": {
-  "ancho": 1.933,
+  "ancho": 1.739,
   "epoca": "nueva",
   "uso": "Rótulo de producto"
  },
@@ -115,7 +115,7 @@
   "uso": "Rótulo de producto"
  },
  "rodalies-antigua": {
-  "ancho": 5.119,
+  "ancho": 5.765,
   "epoca": "antigua",
   "uso": "Rótulo de producto"
  },
