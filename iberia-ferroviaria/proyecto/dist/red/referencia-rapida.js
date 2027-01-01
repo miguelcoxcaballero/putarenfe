@@ -67,7 +67,10 @@ export class Bearings{
     const v=c.bounds(16);
     ctx.save();ctx.globalAlpha=alpha;
     a.streets.draw(ctx,c,v,a.style,night,true);
-    if(a.style.track!==false)this.rails(ctx,c,v,a.style,night);
+    if(a.style.track!==false){
+      a.ink.press.imprint(ctx,c,night,a.wheelMotion);
+      this.rails(ctx,c,v,a.style,night);
+    }
     a.approach.cut(ctx,c);
     const space=new Collision();
     for(const r of a.events.obstacles?.()||[])space.register(...r,true);

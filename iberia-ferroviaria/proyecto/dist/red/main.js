@@ -28,7 +28,7 @@ import * as dispatch from './control.js';
 import * as council from './consejo.js';
 import * as rivalry from './competencia.js';
 import * as audio from './sonido.js';
-import {abreCarga,precarga,preparaFaja} from './carga.js';
+import {abreCarga,precarga} from './carga.js';
 
 const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch,rivalry];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
@@ -135,7 +135,7 @@ class Iberia{
       if(this.session!==token)return;
       this.carga=null;this.modalName='';this.overlay.replaceChildren();this.root.inert=false;
       this.ready=true;
-      precalienta(atlas);setTimeout(preparaFaja,2500);
+      precalienta(atlas);
       this.lastFrame=now();this.lastMinute=-1;this.lastDate=sim.s.date;
       this.lastTick=0;this.lastPaint=0;this.lastAutosave=now();
       this.update(true);atlas.draw();this.frame=requestAnimationFrame(t=>this.loop(t));

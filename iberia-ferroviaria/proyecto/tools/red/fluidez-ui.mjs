@@ -160,9 +160,21 @@ try{
     });
     await page.waitForFunction(()=>{
       const a=iberia.atlas;
-      return window.guided&&a.cam.scale>150&&a.ink.veil===1&&a.ink.bearings.targets.some(p=>p.node?.plan?.id==='71801');
+      const paper=a.streets.district?.current,ink=a.ink.press?.sketch;
+      const district=!a.streets.district||paper?.id==='71801'&&paper.paper?.width;
+      const tracks=!a.ink.press?.imprint||ink?.image.width&&ink.camera.scale>a.cam.scale*.62;
+      return window.guided&&district&&tracks&&a.cam.scale>150&&a.ink.veil===1&&a.ink.bearings.targets.some(p=>p.node?.plan?.id==='71801');
     },null,{timeout:45000});
     await shot('sants-acceso');
+    if(await page.evaluate(()=>!!iberia.atlas.streets.district)){
+      await page.evaluate(()=>iberia.atlas.setStyle({light:'night'}));
+      await page.waitForFunction(()=>{
+        const a=iberia.atlas;
+        return a.streets.district?.current?.tone===true&&a.ink.press.sketch?.night===true;
+      },null,{timeout:45000});
+      await shot('sants-noche');
+      await page.evaluate(()=>iberia.atlas.setStyle({light:'day'}));
+    }
     await page.evaluate(()=>window.restore());
     await page.waitForFunction(()=>{
       const a=iberia.atlas,s=a.streets.sheet,c=a.cam;

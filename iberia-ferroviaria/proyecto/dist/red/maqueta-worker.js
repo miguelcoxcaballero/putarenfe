@@ -14,6 +14,6 @@ onmessage=({data})=>{
     camera.heightAt=()=>height;
     raster.draw(camera,phase,light,growth);
     const image=raster.canvas.transferToImageBitmap();
-    postMessage(image,[image]);
+    postMessage({image,rect:raster.rect},[image]);
   }
 };

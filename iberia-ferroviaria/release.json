@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "8.3.1",
+  "version": "8.3.2",
   "classicVersion": "7.0.1",
   "liveFiles": [
     {
@@ -35,8 +35,8 @@
     },
     {
       "url": "proyecto/dist/red/aparicion.js",
-      "bytes": 23603,
-      "sha256": "b2a1c9a6bdf4471ebe98deba8db430798b567c6335ac153831a3c3ab3b312d62"
+      "bytes": 25553,
+      "sha256": "251935d342bf15ec28bf2693805ce976f385b726734f4f7922781c576c4aec9f"
     },
     {
       "url": "proyecto/dist/red/atlas/calendario.bin",
@@ -3501,12 +3501,12 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/indice.json",
       "bytes": 21896,
-      "sha256": "2ff2a46f808aee6335cdb7af35e0b763b5ff8de5b7030c39cf9044d79015d821"
+      "sha256": "6279a8ce5feaaf19dce0a808e05aa0ac6757d2df3af21c9490bd79fb7f068e71"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/indice.json",
       "bytes": 2134,
-      "sha256": "005345369ec74949e70bec6dc794457468f5e85251ee411761b964385425d638"
+      "sha256": "fc4c058c7711121898d18a7245cf2d53b03226c17be86976b7d70420feb3104d"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/03216-despues.bin",
@@ -3641,22 +3641,22 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/indice.json",
       "bytes": 3451,
-      "sha256": "2a8ce914ee004e2dc661f3178dc5753e29192205fbbb15238c86420dcc630b45"
+      "sha256": "b8a14462a15b625378cdfeb2f8289a5c2fbfb4265bceab4f69c1c40584fa329e"
     },
     {
       "url": "proyecto/dist/red/atlas.js",
-      "bytes": 24791,
-      "sha256": "7bddc6cbf8689f93d8d86c09d6ff9f74db46a0723cc669d126ef8c46817b8dde"
+      "bytes": 25165,
+      "sha256": "eeb3fb9e948e54455d026d65329088c1af03a0ffae8388b1c272dd9d30018185"
     },
     {
       "url": "proyecto/dist/red/barrio.js",
-      "bytes": 2416,
-      "sha256": "8206a3b181ed22e296e6da43b598fdbc657ae8204a9b69a2eb4d8544fdb3be47"
+      "bytes": 4796,
+      "sha256": "90ebcc147570dc992ea72c6ced1ebb6c7e047a6c6b3d8b03a278c17bfab17592"
     },
     {
       "url": "proyecto/dist/red/barrios.js",
-      "bytes": 9088,
-      "sha256": "c087612fd69870f009661fa7bbeb4939b495557c6a276a9ca0e05d44a3884bf1"
+      "bytes": 9162,
+      "sha256": "cd635914a2cd2d640d0fd79a369a9194ddf5cb1a4f00d1f96eaad5f636749b0d"
     },
     {
       "url": "proyecto/dist/red/cabina.css",
@@ -3666,17 +3666,17 @@
     {
       "url": "proyecto/dist/red/cabina.js",
       "bytes": 22028,
-      "sha256": "59ddbf40b8396cc10e3bdc23577bf78fae32f444011db7f67118249f00228709"
+      "sha256": "07cff203f91a3674377e882b8574f02b1852d5aba16a0dfbd96c4ea266110c7e"
     },
     {
       "url": "proyecto/dist/red/calcografia-worker.js",
-      "bytes": 1860,
-      "sha256": "36dda927343b777445dfa7b897677b8613e68d50cd7cb4356548a330001dd1dd"
+      "bytes": 2628,
+      "sha256": "5b32786f6d54c737169f0e2265d4adbdd5182e88ad08cade2a70503b787e2545"
     },
     {
       "url": "proyecto/dist/red/calcografia.js",
-      "bytes": 2755,
-      "sha256": "700eb41df9e42a48086c0ac9fc18f32db13eb17f6bb704ef89aa1290bf731703"
+      "bytes": 5093,
+      "sha256": "d43a3451a6ab60766dda93f6958d37bef76c311e4872ccbd0174c962a44fb2fe"
     },
     {
       "url": "proyecto/dist/red/calles-capa.js",
@@ -3865,8 +3865,8 @@
     },
     {
       "url": "proyecto/dist/red/estilo.css",
-      "bytes": 15757,
-      "sha256": "e746b70fee9988830101af0e4cebda1717a83d38bf770e830c371ac762b2b66b"
+      "bytes": 15838,
+      "sha256": "a57f960a01c8f3c64b73faae67bb7eb79ad7d736acaa6f857b935935d74ea10a"
     },
     {
       "url": "proyecto/dist/red/estudios.js",
@@ -4045,8 +4045,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 40732,
-      "sha256": "a50fbe79a90e682da04ea568330c4c6995b616f8c2f428666ed716a2900d3372"
+      "bytes": 40691,
+      "sha256": "8326b9d339da62e25131f786bbc2552b126fca6b6d3b9844f4a788ae4e691926"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -4060,18 +4060,18 @@
     },
     {
       "url": "proyecto/dist/red/maqueta-cpu.js",
-      "bytes": 4029,
-      "sha256": "fea1b3d155bac59dcd84a6c8e655b9497212dfcd2d7c12695549867a1b3579bf"
+      "bytes": 5078,
+      "sha256": "b5a46a7cdd908b1a72ef64d99d115936ca47292a7b8e35ece798c8304e2c8734"
     },
     {
       "url": "proyecto/dist/red/maqueta-worker.js",
-      "bytes": 635,
-      "sha256": "c2ff24523025d465ee94a8b7ac7121ecbc8e5bfa066e0174c415b7a56d2692af"
+      "bytes": 654,
+      "sha256": "93ab6bb6d6ab8df9b694c7159001fdb0fad951c524a2b77d2cb13c90a979d8b6"
     },
     {
       "url": "proyecto/dist/red/maqueta.js",
-      "bytes": 15061,
-      "sha256": "4849a6110963033e43af6779873c9af4cd5b3a7186a3125cf2dcf1ca0e760fa2"
+      "bytes": 15286,
+      "sha256": "712bbda54dae5bbe0f4a851bccda38c963ee50bbe639a7997e39d93234923283"
     },
     {
       "url": "proyecto/dist/red/material.js",
@@ -4470,8 +4470,8 @@
     },
     {
       "url": "proyecto/dist/red/movimiento.js",
-      "bytes": 3565,
-      "sha256": "db70a4f501b98e1d943ce4455a0518115b5445dba9373c0a3454a40e60f8e5b3"
+      "bytes": 4222,
+      "sha256": "b9dce820f6fc455aa2ca76e8467ef0d400fd95d2a03f9511ca4dd5d7bac0377c"
     },
     {
       "url": "proyecto/dist/red/nocturnos.js",
@@ -4505,8 +4505,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 33372,
-      "sha256": "ba118044a72d155fe920f3221deae605e3bab407687dd15b5e1dbb70963f9376"
+      "bytes": 33471,
+      "sha256": "2641e06d6c5680dd3603fd9b239baf89e4c557a91b8eaedc0d4dbcf23d19991c"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -4534,14 +4534,24 @@
       "sha256": "10a56c9d85bb1effa5b2742dd3a04770ac5aebc31e796bcf7a7467eb90a153c0"
     },
     {
+      "url": "proyecto/dist/red/preparador-worker.js",
+      "bytes": 2727,
+      "sha256": "364efd37216441a9af071bbb924e6e9d9a015e9538b841c4baf1a02850365246"
+    },
+    {
+      "url": "proyecto/dist/red/preparador.js",
+      "bytes": 2941,
+      "sha256": "055272904a706055ebc3337ee469926d3169d1cfb341d5f39bb07752b869c276"
+    },
+    {
       "url": "proyecto/dist/red/proyectos.js",
       "bytes": 14887,
       "sha256": "d2f0ff384d88187e37e357c38bdb7a2e2af3607c3549ed0cd1792baaa7a5a70c"
     },
     {
       "url": "proyecto/dist/red/raster-urbano.js",
-      "bytes": 7269,
-      "sha256": "09a2f763c3fd6d28250650cc3882281b22b49b08e5e7abca403de00c8e187efb"
+      "bytes": 8852,
+      "sha256": "c594cb4dca16e55aa073cedb0bf71111c2043cc335347b6f5f17ba7b42f961d8"
     },
     {
       "url": "proyecto/dist/red/recorrido.js",
@@ -4555,8 +4565,8 @@
     },
     {
       "url": "proyecto/dist/red/referencia-rapida.js",
-      "bytes": 3093,
-      "sha256": "618dd8882355ccc5e35fe2429540c400dad765ead35f040d8203712f8e4078f8"
+      "bytes": 3161,
+      "sha256": "3766c5f998454dfd434e387dedbec68586ed7f786c88841d176ca8469cef41ea"
     },
     {
       "url": "proyecto/dist/red/regulacion.js",
@@ -4570,8 +4580,8 @@
     },
     {
       "url": "proyecto/dist/red/relieve-urbano.js",
-      "bytes": 11116,
-      "sha256": "1b44255303e1c84748385a55311f57cbcfc79506b0f5381da2a276cb0d5e9489"
+      "bytes": 11466,
+      "sha256": "a9d064dca5bac91fa881c69ae70d2df86b96999c2aa4cdc54f778216c38d6d46"
     },
     {
       "url": "proyecto/dist/red/relieve-worker.js",
@@ -4670,8 +4680,8 @@
     },
     {
       "url": "proyecto/dist/red/tinta.js",
-      "bytes": 12990,
-      "sha256": "cfd076c096b25bee35c28f2eded127a26c88e6cb448be144a56f1872d3f92d7e"
+      "bytes": 12571,
+      "sha256": "e6be39c83e8a039be75a0469fb2fbfae4632bcbfa106d6d4847395cc07a95fe1"
     },
     {
       "url": "proyecto/dist/red/titular.js",
@@ -4694,9 +4704,14 @@
       "sha256": "47ab58400a494790d5a75fe6207b575c2e9a8a8f191e5b1cf0fc6b9779caf48c"
     },
     {
+      "url": "proyecto/dist/red/turno-acceso.js",
+      "bytes": 863,
+      "sha256": "31f35622a3e052c07dd0e007ed148a26ce7ee11250a1ddef80aa69e3e61a8476"
+    },
+    {
       "url": "proyecto/dist/red/ui.js",
       "bytes": 10185,
-      "sha256": "fc9d0ff83af664cb200381c6d35c726e5730a2b688d033de9e87d00925c6c10a"
+      "sha256": "afe44052c76117260eb1c1e3c4c3f73ff003ff326123142000077c259c8be8ac"
     },
     {
       "url": "proyecto/dist/red/ventanas.css",
@@ -8020,8 +8035,8 @@
     },
     {
       "url": "proyecto/dist/complementos/ciudad/index.js",
-      "bytes": 12039,
-      "sha256": "67263c89021eed7246cfe972112503f44c83f1139e30c1e9143dde27027b69d7"
+      "bytes": 12996,
+      "sha256": "6b38ba5e6b5128e2663b8bba29b32acf5ece8b15d46522e20909cbe4a0811b69"
     },
     {
       "url": "proyecto/dist/complementos/estacion-viva/LEEME.md",
@@ -12197,8 +12212,8 @@
   "systemVoiceFallback": false,
   "live": {
     "url": "index.html",
-    "bytes": 1926,
-    "sha256": "c18b230046272f3145c795afd9f8f57c6e33e29a90fd22bec42a0489a83da58f"
+    "bytes": 1970,
+    "sha256": "f4b36ef0c3d98497858ea29b6b072cd7b6dcdca94d2f1c75015515211b3c6c18"
   },
   "editedTakes": 545,
   "webPlayback": "Whole edited performances, original cast, native playback rate",

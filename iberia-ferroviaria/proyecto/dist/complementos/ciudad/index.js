@@ -110,7 +110,7 @@ function zonaEstacion(layout){
   };
 }
 
-async function extruir(datos,layout,look,excluir,signal){
+async function extruir(datos,layout,look,excluir,signal,turno){
   const posiciones=[],normales=[],tintas=[],caras=[],bloque=[],dentro=zonaEstacion(layout);
   const techo=new T.Color(0xe4e3d9),muro=new T.Color(0xc0c7ca),hito=new T.Color(0xdedbc9);
   const {x:ox,z:oz}=layout.bounds,radio=look.software?438:790;
@@ -123,7 +123,7 @@ async function extruir(datos,layout,look,excluir,signal){
   };
   let vuelta=0;
   for(const f of datos.edificios){
-    if(++vuelta%48===0){await respira(signal);if(signal?.aborted)return null}
+    if(++vuelta%48===0){await turno(signal);if(signal?.aborted)return null}
     const contorno=f.anillos[0],base=f.abajo,h=f.arriba;
     let x=0,z=0;
     for(const p of contorno){x+=p.x;z+=p.y}
@@ -217,37 +217,62 @@ function aparta(malla,material,suelo){
 
 // El atlas y la visita comparten la lectura de la manzana. La geometría de
 // cada motor se libera por separado, sin retener la escena ni la cámara.
-export async function leerCiudad(layout,signal){
+export async function leerCiudad(layout,signal,conservar=false){
   const idx=await catalogo(),fila=idx?.estaciones?.[layout.id];
   if(signal?.aborted)return null;
-  let datos;
+  let datos,raw;
   if(fila?.archivo){
     try{
       const res=await fetch(new URL(fila.archivo,raiz),{signal});
-      if(res.ok)datos=leerRelieve(await descomprime(res),layout);
+      if(res.ok){
+        const bytes=await descomprime(res);
+        datos=leerRelieve(bytes,layout);
+        if(conservar)raw=bytes;
+      }
     }catch(error){if(!signal?.aborted)console.warn('Relieve urbano de reserva',error)}
   }
   if(signal?.aborted)return null;
   datos??=desdePlanta(layout);
-  return {datos,idx,fila};
+  return {datos,idx,fila,raw};
 }
 
 const trazados=new WeakMap();
-export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excluir,relieve,compartir=false}={}){
-  const capa=await relieve||await leerCiudad(layout,signal);
+// La visita recibe los mismos búferes ya triangulados en el asistente del
+// mapa. Sólo si cambia el radio de detalle necesita volver a leer los anillos.
+// Evita copiar decenas de miles de Vector2 sin sus métodos entre hilos.
+export function recibirCiudad(layout,corto,{datos,idx,fila,raw,buf}){
+  const capa={datos,idx,fila};
+  Object.defineProperty(datos,'edificios',{configurable:true,get(){
+    const {edificios}=raw?leerRelieve(raw,layout):desdePlanta(layout);
+    Object.defineProperty(datos,'edificios',{value:edificios});
+    return edificios;
+  }});
+  if(buf)trazados.set(capa,{layout,corto,task:Promise.resolve(buf)});
+  return capa;
+}
+
+export async function trazarCiudad(capa,{layout,look,signal,excluir,compartir=false,turno=respira}){
   if(!capa||signal?.aborted)return null;
-  const {datos,idx,fila}=capa;
+  const {datos}=capa;
   // Sólo la pareja atlas/visita usa la misma exclusión de bocas. Un cambio
   // de planta, de fase o de radio obliga a levantar los polígonos de nuevo.
   const prev=compartir&&trazados.get(capa),corto=!!look.software;
   let buf;
   if(prev&&prev.layout===layout&&prev.corto===corto)buf=await prev.task;
   if(!buf&&!signal?.aborted){
-    const task=extruir(datos,layout,look,excluir,signal);
+    const task=extruir(datos,layout,look,excluir,signal,turno);
     if(compartir)trazados.set(capa,{layout,corto,task});
     buf=await task;
   }
+  return signal?.aborted?null:buf;
+}
+
+export async function crearCiudad(opts={}){
+  const {layout,y=layout.bottom-1.025,signal,relieve}=opts;
+  const capa=await relieve||await leerCiudad(layout,signal);
+  const buf=await trazarCiudad(capa,opts);
   if(!buf||signal?.aborted)return null;
+  const {datos,idx,fila}=capa;
   const grupo=montar(buf,datos,y);
   const fuentes=datos.cab?[...datos.cab.fuentes,'conjunto']:['osm'];
   grupo.userData.fuentes=fuentes.filter(n=>n!=='osm').map(n=>idx?.licencias?.[n]).filter(Boolean)

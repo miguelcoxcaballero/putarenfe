@@ -17,7 +17,7 @@ uniform float shadow;
 out vec3 colour;
 out vec2 uv;
 out vec3 point;
-flat out float part;
+flat out float part, reach;
 void main(){
   vec3 p=position;
   float floorY=ground.z;
@@ -25,7 +25,8 @@ void main(){
   float phase=fract(material.y);
   float raised=1.;
   float high=max(0.,p.y-floorY);
-  if(part==3.)raised=smoothstep(.34*phase,.34*phase+.54,growth.x);
+  reach=part==3.?1.-smoothstep(.59,.994,phase)*(1.-lens.x):1.;
+  if(part==3.)raised=smoothstep(.34*phase,.34*phase+.54,growth.x)*(.22+.78*reach);
   if(part==7.)raised=smoothstep(.34*phase,.34*phase+.54,growth.w);
   if(part==4.)raised=smoothstep(.21*phase,.21*phase+.67,growth.y);
   if(part==2.)raised=smoothstep(0.,.5,growth.z);
@@ -63,20 +64,21 @@ uniform float shadow;
 in vec3 colour;
 in vec2 uv;
 in vec3 point;
-flat in float part;
+flat in float part, reach;
 out vec4 outPixel;
 void main(){
   float r=length(point.xz)/min(1950.,ground.w);
   float margin=r+.026*sin(26.*uv.x+3.)+.026*cos(21.*uv.y);
   float cover=mix(1.-smoothstep(.226,.505,margin),1.,smoothstep(.08,.98,lens.z));
   vec3 col=colour;
-  if(part<.5||shadow>0.){
-    col=texture(paper,clamp(uv,.001,.999)).rgb;
-    if(shadow>0.)col*=vec3(.75,.775,.815);
-    // El papel toma el tono del terreno y se aclara al acercarse.
-    col*=mix(vec3(.86,.88,.86),vec3(.985,.988,.982),lens.z);
-  }
   if(part==3.&&shadow==0.)col*=vec3(.985,.978,.96);
+  if(part<.5||shadow>0.||reach<1.){
+    vec3 surface=texture(paper,clamp(uv,.001,.999)).rgb;
+    surface*=mix(vec3(.932,.934,.869),vec3(.985,.988,.982),lens.z);
+    if(shadow>0.)col=surface*mix(vec3(1.),vec3(.75,.775,.815),reach);
+    else if(part<.5)col=surface;
+    else col=mix(surface,col,reach);
+  }
   float nearShade=(part==4.||part==2.||part==1.) ? .855 : 1.;
   vec3 tone=vec3(1.+sun.w*.075,1.-sun.w*.018,1.-sun.w*.125);
   // El visor ilumina el papel con cielo y solar y aplica una curva
@@ -102,7 +104,7 @@ void main(){
       float glow=1.-smoothstep(.05,.56,abs(fract(point.y/3.5)-.55));
       vec2 grad=vec2(dFdx(point.y),dFdy(point.y));
       float side=smoothstep(.04,.44,length(grad));
-      night+=vec3(.44,.286,.122)*glow*side*step(.5,fract(dot(floor(point.xz/4.),vec2(.127,.414))));
+      night+=reach*vec3(.44,.286,.122)*glow*side*step(.5,fract(dot(floor(point.xz/4.),vec2(.127,.414))));
     }
     col=mix(col,night,lens.w);
   }
@@ -146,14 +148,18 @@ export class Town {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   }
-  paper(layout,survey){this.replacePaper(layout,survey)}
-  replacePaper(layout,survey){
+  paperSpan(layout){return paperSpan(layout)}
+  paperSize(layout){return this.compact?(layout.district?1024:768):(layout.district?2048:1536)}
+  paper(layout,survey,sheet){this.replacePaper(layout,survey,sheet)}
+  replacePaper(layout,survey,sheet){
     const gl=this.gl,{x,z}=layout.bounds;
     this.survey=survey;
-    this.span=paperSpan(layout);
-    const map=cartography(layout,this.span,false,this.compact?(layout.district?1024:768):(layout.district?2048:1536));
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map);
-    gl.generateMipmap(gl.TEXTURE_2D);map.width=map.height=1;
+    this.span=sheet?.span??paperSpan(layout);
+    const map=sheet?.image||cartography(layout,this.span,false,this.paperSize(layout));
+    try{
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }finally{if(sheet)map.close();else map.width=map.height=1}
     this.batch('ground',floorMesh(x,survey.floor,z));
   }
   remove(name){

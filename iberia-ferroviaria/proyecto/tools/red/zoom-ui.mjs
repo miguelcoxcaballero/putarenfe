@@ -57,6 +57,14 @@ async function run(mobile){
   try{
     await page.goto(url);
     await page.waitForFunction(()=>window.iberia?.pref);
+    await page.evaluate(()=>{
+      window.cortinasDeEstacion=0;
+      new MutationObserver(records=>{
+        for(const record of records)for(const n of record.addedNodes){
+          if(n.nodeType===1&&(n.matches('.carga-faja')||n.querySelector('.carga-faja')))window.cortinasDeEstacion++;
+        }
+      }).observe(document.body,{childList:true});
+    });
     await page.evaluate(graphics=>{
       Object.assign(iberia.pref,{sound:false,online:false,graphics});
       // Un único plano deliberadamente retenido comprueba que la propia
@@ -231,6 +239,7 @@ async function run(mobile){
       await page.locator('.atlas-return .btn').click();
     }
     await page.waitForFunction(()=>iberia.atlas.approach.entry?.live);
+    assert.equal(await page.evaluate(()=>window.cortinasDeEstacion),0,'Apareció una franja encima de la aproximación 3D');
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(()=>iberia.viewer.api.engine),({webgl:'webgl2',webgpu:'webgpu',cpu:'canvas2d'})[engine]);
     assert.deepEqual(await page.evaluate(()=>[iberia.atlas.hidden,iberia.root.inert,iberia.viewer.mount.inert,!!document.querySelector('.rise')]),[true,true,false,false]);

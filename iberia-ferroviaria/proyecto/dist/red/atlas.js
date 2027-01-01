@@ -317,15 +317,21 @@ export class Atlas{
   scroll(mult,px=this.cam.cx,py=this.cam.cy){
     if(motion()||this.approach.entry||this.approach.returning||this.pointer.size)return this.zoom(mult,px,py);
     this.approach.zoom(mult,px,py);
-    const c=this.cam,hit=c.scale>24&&this.find(px,py,true)?.node.plan;
+    const c=this.cam;
     if(this.wheelMotion){
       const m=this.wheelMotion;
-      if(hit||Math.hypot(m.px-px,m.py-py)>20)m.hit=hit;
+      // Si una etiqueta se recoloca bajo la rueda no hemos cambiado de
+      // estación. Sólo un desplazamiento deliberado cambia el destino.
+      if(Math.hypot(m.anchorX-px,m.anchorY-py)>20){
+        m.anchorX=px;m.anchorY=py;
+        m.hit=c.scale>24&&this.find(px,py,true)?.node.plan;
+      }else if(!m.hit&&c.scale>24)m.hit=this.approach.tile?.plan||this.find(px,py,true)?.node.plan;
       m.add(mult,px,py);return;
     }
+    const hit=c.scale>24&&this.find(px,py,true)?.node.plan;
     this.interrupt();this.events.manual?.();
     const m=this.wheelMotion=new WheelMotion(now()-12);
-    m.hit=hit;m.add(mult,px,py);
+    m.anchorX=px;m.anchorY=py;m.hit=hit;m.add(mult,px,py);
     const step=t=>{
       if(this.wheelMotion!==m||this.hidden||this.disposed)return;
       const factor=m.step(t);

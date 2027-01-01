@@ -11,7 +11,7 @@ import {stationSnapshot,assumeStation,manageStation} from './terminales.js';
 import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
 import {juntaDia} from '../complementos/pantallas/dia.js';
-import {abreFaja,preparaFaja} from './carga.js';
+import {abreFaja} from './carga.js';
 import * as S from '../complementos/estacion-viva/index.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial} from './ui.js';
 
@@ -342,11 +342,13 @@ export async function visit(g,id,mode='home',train=null){
   const mount=document.createElement('div'),controller=new AbortController();
   const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
   const arrival=!train&&mode!=='plan';
-  const faja=train?null:abreFaja({nombre:plan.name,id:code,lat:n?.lat,lon:n?.lon,iso:g.s.date,volumen:g.pref.sound?(g.pref.effects??.55):0});
+  // El atlas ya dibuja el exterior y deja retroceder durante toda la
+  // aproximación. La franja solo corresponde a la apertura directa del plano.
+  const faja=!train&&!arrival?abreFaja({nombre:plan.name,id:code,lat:n?.lat,lon:n?.lon,iso:g.s.date,volumen:g.pref.sound?(g.pref.effects??.55):0}):null;
   let entrada,show;
   const close=(back={})=>{
     if(view!==g.viewer)return;
-    g.viewer=null;faja?.corta();setTimeout(()=>{if(!g.viewer)preparaFaja()},1500);
+    g.viewer=null;faja?.corta();
     const fade=arrival&&g.atlas.approach.entry?.live&&(back.reverse||mode==='atlas')
       &&!matchMedia('(prefers-reduced-motion: reduce)').matches&&view.api?.park();
     if(arrival)g.atlas.approach.end(back);

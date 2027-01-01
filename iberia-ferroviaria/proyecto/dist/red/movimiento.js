@@ -61,6 +61,20 @@ export function cssMatrix(m,pad,sx=1,sy=1){
   const [a,b,c,d,e,f]=m;
   return 'matrix('+[a*sx,b*sx,c*sy,d*sy,e+pad*(1-a-c),f+pad*(1-b-d)].map(q=>Math.round(q*1e6)/1e6).join(',')+')';
 }
+// Al arrastrar se puede llegar a ver la orla de la imagen anterior. El
+// fundido se aplica una sola vez en la parte que no se ve en reposo.
+export function softenEdges(ctx,c,pad,width=26){
+  const edge=(x,y,w,h,dx,dy)=>{
+    const ramp=ctx.createLinearGradient(x,y,x+dx,y+dy);
+    ramp.addColorStop(0,'#000');ramp.addColorStop(1,'#0000');
+    ctx.fillStyle=ramp;ctx.fillRect(x,y,w,h);
+  };
+  const w=c.w+pad*2,h=c.h+pad*2,r=Math.min(pad,width);
+  ctx.save();ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=1;
+  edge(-pad,-pad,r,h,r,0);edge(c.w+pad,-pad,-r,h,-r,0);
+  edge(-pad,-pad,w,r,0,r);edge(-pad,c.h+pad,w,-r,0,-r);
+  ctx.restore();
+}
 // Margen que falta en las cuatro esquinas de pantalla, en píxeles del
 // fotograma original. Si es negativo aún hay papel de sobra al girar.
 export function marginNeeded(m,c){

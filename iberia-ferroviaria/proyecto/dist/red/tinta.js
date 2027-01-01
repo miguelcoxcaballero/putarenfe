@@ -1,6 +1,6 @@
 // La cartografía vectorial se dibuja fuera de la vista. Hasta terminarla,
 // el compositor mueve la versión anterior con la misma cámara que el relieve.
-import {drift,cssMatrix,registration} from './movimiento.js';
+import {drift,cssMatrix,registration,softenEdges} from './movimiento.js';
 import {communityLayer} from './demografia.js';
 import {Cartographer,Collision} from './carta.js';
 import {Press} from './calcografia.js';
@@ -18,7 +18,9 @@ export class Ink {
   constructor(atlas,buff){
     this.a=atlas;this.back=buff;
     this.painter=new Cartographer(atlas.cat);
-    this.press=new Press(()=>{atlas.refreshInk=true;atlas.schedule()});
+    this.press=new Press(()=>{atlas.refreshInk=true;atlas.schedule()},()=>{
+      if(this.veil&&!atlas.quick&&!atlas.animation)atlas.schedule();
+    });
     this.bearings=new Bearings(atlas);this.veil=0;
   }
   layout(w,h,dpr){
@@ -238,18 +240,7 @@ export class Ink {
     if(style.names!==false&&!quick)painter.placeNames(ctx,c,labels,night);
     if(style.names!==false&&!quick)a.streets.annotate(ctx,labels,night);
     surveyPins(ctx,c,data,targets,labels);
-    if(joined){
-      // Fundir solo el collar, fuera de pantalla en reposo.
-      ctx.globalCompositeOperation='destination-out';
-      const edge=(x,y,w,h,dx,dy)=>{
-        const ramp=ctx.createLinearGradient(x,y,x+dx,y+dy);
-        ramp.addColorStop(0,'#000');ramp.addColorStop(1,'#0000');
-        ctx.fillStyle=ramp;ctx.fillRect(x,y,w,h);
-      };
-      const w=c.w+margin*2,h=c.h+margin*2;
-      edge(-margin,-margin,26,h,26,0);edge(c.w+margin,-margin,-26,h,-26,0);
-      edge(-margin,-margin,w,26,0,26);edge(-margin,c.h+margin,w,-26,0,-26);
-    }
+    if(joined)softenEdges(ctx,c,margin);
     this.next={targets,places,joined};
     ctx.restore();
   }

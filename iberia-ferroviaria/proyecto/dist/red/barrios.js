@@ -163,7 +163,10 @@ export class Streets{
       const frame={camera:capture(c),view:c.bounds(pad),night,layer,pad,ratio,revision,keys:[...this.loaded.keys()]};
       this.submit({frame,grid});
     }
-    const early=()=>this.preview.draw(ctx,c,view,night,quick);
+    const early=()=>{
+      this.preview.draw(ctx,c,view,night,quick);
+      if(layer==='atlas')this.district?.draw(ctx,c,night);
+    };
     if(!sheet||sheet.features===0||sheet.camera.region!==c.region||sheet.night!==night||sheet.layer!==layer)return early();
     const k=sheet.camera,zoom=c.scale/k.scale;
     if(zoom<.45||zoom>2.65||c.x>sheet.view.e||c.x<sheet.view.w||c.y>sheet.view.s||c.y<sheet.view.n)return early();

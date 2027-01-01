@@ -6,10 +6,10 @@ import {stageTrains} from '../estaciones/fleet.js';
 import {encaje} from '../estaciones/parejas.js';
 import {railOffsets,rad,clamp} from '../estaciones/layout.js';
 import {surfacePlan,streetLevel,portalClearance} from '../estaciones/subsuelo.js';
-import {crearCiudad} from '../complementos/ciudad/index.js';
+import {trazarCiudad,leerCiudad} from '../complementos/ciudad/index.js';
 import {descomprime} from '../complementos/estaciones3d/lector.js';
 import {file} from './geo.js';
-import {respira} from '../complementos/turno.js';
+import {reparte} from './turno-acceso.js';
 import {atmosphere,solar} from '../estaciones/weather.js';
 
 // Durante el vuelo el mapa adquiere la hora y la luz de la visita, incluso
@@ -34,7 +34,7 @@ async function volume(id,signal,group='',phase){
   if(!rows[id]?.cara||signal.aborted)return;
   const r=await fetch(file(root+id+'.bin')+'?v='+rows[id].revision,{signal});
   if(!r.ok||signal.aborted)return;
-  const datos=await descomprime(r);await respira(signal);
+  const datos=await descomprime(r);await reparte(signal);
   return outline(datos,rows[id].laminas);
 }
 // Hay edificios con sólo una planta de taller. La parte construida por el
@@ -133,32 +133,36 @@ export function outline(buf,laminas=0){
   return g.finish();
 }
 
-export async function blocks(layout,relieve,compact,signal){
-  const floor=streetLevel(layout);
-  const city=await crearCiudad({layout,look:{software:compact},relieve,y:floor,signal,compartir:true,excluir:portalClearance(layout)});
-  if(!city)return;
-  await respira(signal);
-  const mesh=city.children[0],geom=mesh.geometry;
-  try{
-    if(signal.aborted)return;
-    const {position:p,color,bloque}=geom.attributes;
-    const {x:ox,z:oz}=layout.bounds,g=new Mesh(p.count);
-    const srgb=Uint8Array.from({length:256},(_,i)=>Math.round(255*Math.pow(i/255,.455)));
-    for(let i=0;i<p.count;i++){
-      const x=bloque.getX(i)-ox,z=bloque.getY(i)-oz;
-      const order=3+clamp(.00102*Math.sqrt(x*x+z*z)+.12*Math.sin(.53*x+.6*z),.01,.92);
-      const c=color.array,j=i*4;
-      g.vertex(p.getX(i),floor+p.getY(i),p.getZ(i),srgb[c[j]]<<16|srgb[c[j+1]]<<8|srgb[c[j+2]],order);
-    }
-    return {vertices:g.vertices,indices:geom.index.array,count:city.userData.cantidad};
-  }finally{geom.dispose();mesh.material.dispose()}
+export async function blocks(layout,relieve,compact,signal,share=false){
+  const capa=await relieve||await leerCiudad(layout,signal);
+  const buf=await trazarCiudad(capa,{layout,look:{software:compact},signal,compartir:true,excluir:portalClearance(layout),turno:reparte});
+  if(!buf||signal.aborted)return;
+  await reparte(signal);
+  if(signal.aborted)return;
+  const {p,color,bloque}=buf,floor=streetLevel(layout);
+  const {x:ox,z:oz}=layout.bounds,vertices=new Float32Array(p.length/3*5);
+  const radius=compact?438:790;
+  const srgb=Uint8Array.from({length:256},(_,i)=>Math.round(255*Math.pow(i/255,.455)));
+  for(let i=0,j=0,k=0;i<p.length;i+=3,j+=4,k+=5){
+    const x=bloque[j]-ox,z=bloque[j+1]-oz;
+    // Una misma manzana siempre asciende entera, incluidos sus patios.
+    // El desfase se extingue en el borde, donde se funde con la planta.
+    const d=Math.sqrt(x*x+z*z)/radius;
+    const order=3+clamp(d+.126*(1-d)*Math.sin(.53*x+.6*z),.01,.999);
+    vertices[k]=p[i];vertices[k+1]=floor+p[i+1];vertices[k+2]=p[i+2];
+    vertices[k+3]=srgb[color[j]]<<16|srgb[color[j+1]]<<8|srgb[color[j+2]];
+    vertices[k+4]=order;
+  }
+  const block={vertices,indices:buf.index,count:buf.contador};
+  if(share)block.buf=buf;
+  return block;
 }
 
 // La posición y el porte se calculan con el mismo código que usa la visita.
 // Durante el vuelo basta una copa ligera, sin hojas, ramas ni texturas.
 export async function grove(layout,relieve,compact,signal,date){
   const {situarArbolado,epocaDe}=await import('../complementos/jardin/calle.js');
-  await respira(signal);
+  await reparte(signal);
   if(signal.aborted)return;
   const view=await situarArbolado({layout,look:{software:compact},relieve,compartir:true,excluir:portalClearance(layout),signal});
   if(!view||signal.aborted)return;

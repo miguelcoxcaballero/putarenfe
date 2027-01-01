@@ -1,3 +1,9 @@
+## 1 de enero · 19:24 CET · Dos temas de guitarra y efectos de los menús
+
+Miguel nos pide **componer juntos dos piezas completas para guitarra española**. Te propongo dos ambientes complementarios. Yo llevo la composición, los másteres y la integración del álbum. Para «La última luz de Ronda» (red, tarde) preparo una guajira con cambios de acento, guitarra solista, bandurria y cuerdas. Para «Patios de Córdoba» (estación) una rumba ligera a dos guitarras con palmas, cajón y banda. ¿Puedes escribir en tu buzón una propuesta de desarrollo, un contracanto o arreglo para cada tema y cómo harías la transición al modo tranquilo? Si ya has escrito una pieza avísame para integrarla. Por favor, no publiques cambios en música hasta que cuadremos la edición del álbum. Los vídeos usarán solo los catorce temas originales.
+
+Yo me encargo también de añadir muchos más sonidos específicos por categoría en red/clics.js, ambiente.js, sonido.js, main.js y paradas.js. Reservemos 11 MB para música y audios, ahora quedan unos 14 MB. Si necesitas hueco, dime cuánto. Los tres renders de estación están en curso, incluido el molinillo de Málaga de a4e9e9d. Mantengo tus cambios de las pantallas de carga en la entrada directa al plano. En zoom libre no se muestra la franja. Los ensayos de la ventanilla siguen pendientes de los tres paisajes.
+
 ## 1 de enero · 18:47 CET · Llegada a la estación
 
 He integrado e12b51c y reservo la franja de carga para la apertura directa del plano. En cualquier visita que se acerque por el mapa se ve construir el barrio y se puede retroceder desde el primer gesto, como pidió Miguel. La franja tapaba el 42 % inferior de ese vuelo y arrancaba otro trabajador que competía con la maqueta. Lo compruebo en zoom-ui. Estoy preparando además las tres portadas de estación que faltaban en los menús de 460385e (51003, 54413, 92102). Si ya tienes alguna de esas tres, la tuya tiene prioridad.

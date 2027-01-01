@@ -1,4 +1,4 @@
-# Iberia Ferroviaria · Ten fe 8.3.1
+# Iberia Ferroviaria · Ten fe 8.3.2
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Sala de diálogos](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) · [Edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
 
@@ -7,6 +7,8 @@
 Arrastra para recorrer la red. Puedes soltar con impulso y volver a tocar para parar. La rueda y los gestos de dos dedos mantienen el lugar señalado bajo el cursor. Con **Mayús** y la rueda inclinas el mapa. **N** recupera el norte y **Inicio** vuelve a la vista general. Al pasar de una ciudad a otra, la cámara sube para mostrar la distancia que las separa.
 
 El mapa conserva el encuadre mientras prepara calles, relieve y vías. Si acercas varias escalas de golpe, las líneas principales y los nombres siguen legibles. Las hojas de acceso a las estaciones proceden del callejero de OpenStreetMap incluido en el juego. La vista de detalle las sustituye al llegar. Con ahorro de datos se omite la descarga anticipada.
+
+Puedes mantener la rueda en movimiento mientras se levantan las manzanas de la estación. En complejos con dos edificios, como Atocha, apunta al rótulo que quieras visitar. El destino se mantiene aunque los nombres se recoloquen durante el gesto. Gira la rueda en sentido contrario para volver al mapa en cualquier momento.
 
 ## Construir una vía
 

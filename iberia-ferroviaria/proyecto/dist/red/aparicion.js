@@ -2,12 +2,14 @@
 // No se detiene el mapa ni se cede la entrada hasta que hay un primer cuadro.
 import {file,clamp,project,mix} from './geo.js';
 import {District} from './barrio.js';
+import {StationBuilder} from './preparador.js';
 import {Survey,threshold,smooth} from './enlace.js';
 import {resolveStation,simulateTraffic,stationName} from '../estaciones/layout.js';
 import {faseDe} from '../estaciones/obras.js';
 import {PAREJAS} from '../estaciones/parejas.js';
 import {justa} from '../complementos/memoria.js';
-import {toca,respira} from '../complementos/turno.js';
+import {toca} from '../complementos/turno.js';
+import {reparte} from './turno-acceso.js';
 import {ib} from './ui.js';
 let pack=null;
 export const engine=()=>pack||=Promise.all(['complementos/estaciones3d','estaciones','complementos/objetos','complementos/imagen','complementos/personas','complementos/acabados',
@@ -53,7 +55,10 @@ const now=()=>performance.now();
 // solicitar una estación cancelada mientras siga bajo el cursor.
 export class Approach {
   constructor(atlas){
-    this.district=new District();this.atlas=atlas;this.tile=null;this.entry=null;this.compact=justa();
+    this.district=new District(atlas.streetChange,atlas.ink.press,()=>atlas.surface.dark>.42);
+    atlas.streets.district=this.district;
+    this.atlas=atlas;this.tile=null;this.entry=null;this.compact=justa();
+    this.builder=new StationBuilder(this.compact);
     const el=this.canvas=document.createElement('canvas');
     el.className='urban-relief';el.setAttribute('aria-hidden','true');
     el.width=el.height=1;el.hidden=true;atlas.canvas.canvas.before(el);
@@ -74,7 +79,7 @@ export class Approach {
     a.ink.opacity();
   }
   dispose(){
-    this.district.dispose();this.clear();this.scene?.dispose();this.canvas.remove();
+    this.district.dispose();this.clear();this.builder.stop();this.scene?.dispose();this.canvas.remove();
     this.entry?.abort.abort();this.entry=null;
   }
   // Descarga una única zona. El plano y la playa se reutilizan en openStation.
@@ -87,11 +92,19 @@ export class Approach {
     const fail=e=>{if(!signal.aborted)console.warn('Entorno de '+plan.name,e.message)};
     t.periphery=this.district.seek(plan.id);
     const modules=pieces();
+    const builder=this.builder;
+    builder.warm();
+    const compact=this.scene?.compact??(this.compact||this.atlas.surface.software||this.atlas.opts?.graphics==='flat');
     t.plano=resolveStation({station:plan.id,date},signal);
     t.plano.then(({layout})=>{
       if(signal.aborted)return;
       t.obra=layout.obra;t.fase=layout.fase;
       t.survey=new Survey(layout);
+      builder.open(layout,signal);
+      t.yard=builder.run(signal,'yard');
+      t.shell=builder.run(signal,'station');
+      t.buildings=builder.run(signal,'city',{compact});
+      if(layout.fase&&layout.piezas?.length)t.site=builder.run(signal,'works');
       // El visor puede empezar antes que la maqueta. Los dos reciben la
       // misma hoja aunque termine de llegar con la cámara ya en vuelo.
       if(!this.district.attach(layout,t.survey)&&t.periphery){
@@ -102,15 +115,25 @@ export class Approach {
       if(this.entry?.tile===t)this.fly(this.entry);
     }).catch(()=>{});
     // El volumen y el barrio pueden terminar en cualquier orden.
-    t.relieve=Promise.all([modules,t.plano]).then(([[,,city],{layout}])=>
-      signal.aborted?null:city.leerCiudad(layout,signal)).catch(e=>{fail(e);return null});
+    t.relieve=Promise.all([modules,t.plano]).then(async([[,,city],{layout}])=>{
+      const prepared=await t.buildings;
+      if(signal.aborted)return null;
+      if(!prepared)return city.leerCiudad(layout,signal);
+      t.block=prepared.block;t.prepared=true;
+      t.buildings=null;
+      return city.recibirCiudad(layout,compact,prepared);
+    }).catch(e=>{fail(e);return null});
     const other=PAREJAS[t.id];
     if(other&&!navigator.connection?.saveData){
       t.vecina=resolveStation({station:other,date},signal).catch(()=>null);
     }
-    const exterior=Promise.all([modules,t.plano]).then(([[m],{layout}])=>signal.aborted?null:m.hull(t.id,signal,layout)).catch(fail);
+    const exterior=Promise.all([modules,t.plano]).then(async([[m],{layout}])=>{
+      const batch=await t.shell;
+      t.shell=null;
+      return signal.aborted?null:batch||m.hull(t.id,signal,layout);
+    }).catch(fail);
     Promise.all([modules,t.plano]).then(async([[m,{Town}],{layout}])=>{
-      await respira(signal);
+      await reparte(signal);
       if(signal.aborted)return;
       if(!this.scene){
         if(!this.atlas.surface.software&&this.atlas.opts?.graphics!=='flat'){
@@ -132,33 +155,44 @@ export class Approach {
         }
       }
       const scene=this.scene;
-      scene.paper(layout,t.survey);
-      layout.districtReady?.then(async painted=>{
+      const late=layout.districtReady;
+      const sheet=await builder.paper(signal,layout,scene);
+      if(signal.aborted){sheet?.image.close?.();return}
+      scene.paper(layout,t.survey,sheet);
+      late?.then(async painted=>{
         if(!painted||signal.aborted)return;
         // Deja responder a la rueda aun si el papel ha tardado en llegar.
-        await respira(signal);
+        await reparte(signal);
         if(signal.aborted||!layout.district?.image.width)return;
-        scene.replacePaper(layout,t.survey);this.refresh();
+        const fresh=await builder.paper(signal,layout,scene);
+        if(signal.aborted){fresh?.image.close?.();return}
+        scene.replacePaper(layout,t.survey,fresh);this.refresh();
       }).catch(fail);
-      await respira(signal);if(signal.aborted)return;
-      scene.batch('yard',m.yard(layout));
-      t.start=now();this.atlas.schedule();
-      await respira(signal);
+      await reparte(signal);if(signal.aborted)return;
+      const yard=await t.yard;t.yard=null;
+      if(signal.aborted)return;
+      scene.batch('yard',yard||m.yard(layout));
+      t.start=now();this.atlas.refreshInk=true;this.atlas.schedule();
+      await reparte(signal);
       if(signal.aborted)return;
       const station=async()=>{
-        const hull=await exterior;await respira(signal);if(signal.aborted)return;
+        const hull=await exterior;await reparte(signal);if(signal.aborted)return;
         scene.batch('station',hull||m.massing(layout));
         t.hull=!!hull;t.station=now();this.refresh();
       };
       const works=async()=>{
-        const batch=await m.works(layout,signal).catch(fail);
+        const site=await t.site;t.site=null;
+        if(signal.aborted)return;
+        const batch=site||await m.works(layout,signal).catch(fail);
         if(!batch||signal.aborted)return;
         scene.batch('works',batch);t.works=layout.fase;this.refresh();
       };
       const city=async()=>{
-        const block=await m.blocks(layout,t.relieve,scene.compact,signal);
+        await t.relieve;if(signal.aborted)return;
+        const block=t.prepared&&scene.compact===compact?t.block:await m.blocks(layout,t.relieve,scene.compact,signal);
+        t.block=null;
         if(signal.aborted||!block)return;
-        await respira(signal);if(signal.aborted)return;
+        await reparte(signal);if(signal.aborted)return;
         scene.batch('city',block);t.blocks=block.count;t.city=now();this.refresh();
       };
       const trees=async()=>{
@@ -170,9 +204,15 @@ export class Approach {
         if(!t.vecina)return;
         const twin=await t.vecina;
         if(!twin||signal.aborted)return;
-        const [shell,site]=await Promise.all([m.hull(other,signal,twin.layout).catch(fail),m.works(twin.layout,signal).catch(fail)]);
-        await respira(signal);if(signal.aborted)return;
-        scene.batch('other',m.paired(layout,twin.layout,shell,site));t.pair=other;this.refresh();
+        let pair=await builder.pair(signal,twin.layout);
+        if(signal.aborted)return;
+        if(!pair){
+          const [shell,site]=await Promise.all([m.hull(other,signal,twin.layout).catch(fail),m.works(twin.layout,signal).catch(fail)]);
+          if(signal.aborted)return;
+          pair=m.paired(layout,twin.layout,shell,site);
+        }
+        await reparte(signal);if(signal.aborted)return;
+        scene.batch('other',pair);t.pair=other;this.refresh();
       };
       t.stock=({minute,date,...data})=>{
         if(signal.aborted)return;
@@ -193,16 +233,18 @@ export class Approach {
     const a=this.atlas,c=a.cam,gate=threshold(c);
     if(!a.style.auto3d||a.data.focus?.planning||c.scale<Math.min(62,gate*.31)){
       if(this.tile)this.clear();
-      if(c.scale>18&&a.style.auto3d&&!a.data.focus?.planning){
+      if(c.scale>18&&a.style.streets!==false&&a.style.layer!=='aerial'){
         const plan=a.closest(...(this.cursor||[c.cx,c.cy]),Math.min(246,c.w*.42));
+        if(plan&&a.style.auto3d&&!a.data.focus?.planning&&!navigator.connection?.saveData)this.builder.warm();
+        else this.builder.cool();
         this.district.seek(plan?.id);
-      }else this.district.cancel();
+      }else{this.district.cancel();this.builder.cool()}
       this.skip=null;return;
     }
     const focus=this.cursor||[c.cx,c.cy];
     const plan=a.closest(...focus,Math.max(145,Math.min(c.w,c.h)*.39));
     if(!plan){
-      this.district.cancel();
+      this.district.cancel();this.builder.cool();
       if(this.tile)this.clear();
       this.skip=null;return;
     }

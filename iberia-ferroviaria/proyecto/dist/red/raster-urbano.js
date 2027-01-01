@@ -9,6 +9,16 @@ function image(width,height){
 }
 const rgba=(r,g,b,a)=>r|(g<<8)|(b<<16)|(a<<24);
 
+// Con la lente del atlas el fundido del papel termina en una elipse. Su
+// caja se redondea a bloques para poder reutilizar memoria en un zoom largo.
+export function paperRect(W,H,cx,cy,rx,ry){
+  const width=Math.min(W,Math.ceil((rx*2+8)/64)*64);
+  const height=Math.min(H,Math.ceil((ry*2+8)/64)*64);
+  const x=clamp(Math.round(cx-width/2),0,W-width);
+  const y=clamp(Math.round(cy-height/2),0,H-height);
+  return {x,y,width,height};
+}
+
 export class Raster {
   setPaper(span,paper){
     this.span=span;this.paperMap=paper;
@@ -29,27 +39,40 @@ export class Raster {
     const busy=phase>0&&phase<1||c.moving;
     const worker=typeof document==='undefined';
     const scale=Math.min(worker?1.58:1.13,Math.sqrt((busy?258000:worker?1260000:865000)/(c.w*c.h)));
-    const cv=this.canvas,width=Math.round(c.w*scale),height=Math.round(c.h*scale);
+    const cv=this.canvas,W=Math.round(c.w*scale),H=Math.round(c.h*scale);
+    const p=s.pose(c),{x,z}=s.bounds,f=focal(c)*scale;
+    let cx=c.cx*scale,cy=(c.cy-(c.heightAt(...s.map(x,z))*c.factor-c.h0)*c.st*c.scale*(1-phase))*scale;
+    const cs=Math.cos(p.yaw),sn=Math.sin(p.yaw),ct=Math.cos(p.tilt),st=Math.sin(p.tilt);
+    const blend=smooth(phase),edge=1-smooth((phase-.08)/.9);
+    const n=1/Math.min(1950,this.span),step=1024/this.span;
+    let width=W,height=H;
+    this.rect=null;
+    if(worker&&phase===0){
+      // Hasta que comienza la perspectiva, los píxeles de fuera del
+      // fundido son transparentes. No se rasterizan ni se envían a pantalla.
+      const k=f/p.range,r=.487*k/n;
+      const u=cx+((x-p.x)*cs-(z-p.z)*sn)*k,v=cy+((x-p.x)*sn+(z-p.z)*cs)*st*k;
+      const box=paperRect(W,H,u,v,r,r*st);
+      if(box.width<W||box.height<H){
+        width=box.width;height=box.height;cx-=box.x;cy-=box.y;
+        this.rect={x:box.x*c.w/W,y:box.y*c.h/H,w:width*c.w/W,h:height*c.h/H};
+      }
+    }
     if(!this.frame||width!==cv.width||height!==cv.height){
       cv.width=width;cv.height=height;this.frame=image(width,height);
     }
     const {ink,depth,pixels}=this.frame;
-    const p=s.pose(c),{x,z}=s.bounds,f=focal(c)*scale;
-    const cx=c.cx*scale,cy=(c.cy-(c.heightAt(...s.map(x,z))*c.factor-c.h0)*c.st*c.scale*(1-phase))*scale;
-    const cs=Math.cos(p.yaw),sn=Math.sin(p.yaw),ct=Math.cos(p.tilt),st=Math.sin(p.tilt);
-    const blend=smooth(phase),edge=1-smooth((phase-.08)/.9);
-    const n=1/Math.min(1950,this.span),step=1024/this.span;
-    const tex=this.paperMap,shade=(.86+.125*phase),day=clamp(1-light,0,1);
+    const tex=this.paperMap,day=clamp(1-light,0,1);
     const value=1+((growth.sun?.exposure??1)-1)*blend,gold=(growth.sun?.warm??0)*blend;
     const r=1-.132*blend*day,g=1-.113*blend*day,b=1-.056*blend*day;
-    const red=shade*(day*.82+.18)*value*(1+.075*gold)*r,green=shade*(day*.734+.266)*value*(1-.018*gold)*g;
-    const blue=shade*(day*.63+.37)*value*(1-.125*gold)*b,night=1-day;
+    const red=(.932+.053*phase)*(day*.82+.18)*value*(1+.075*gold)*r,green=(.934+.054*phase)*(day*.734+.266)*value*(1-.018*gold)*g;
+    const blue=(.869+.113*phase)*(day*.63+.37)*value*(1-.125*gold)*b,night=1-day;
     const sun=growth.sun;
-    if(worker&&!busy&&phase>.5&&day>.06&&(growth.city>.25||growth.station>.25)){
+    if(worker&&!busy&&day>.06&&(growth.city>.25||growth.station>.25)){
       this.shadow=shadeMap(this.batches,s,sun,this.shadow);
     }
     const field=this.shadow?.field,stepShadow=this.shadow?.scale;
-    const shades=field&&day>.06&&blend>0&&shadeTable(growth.city,growth.station,.238*blend*day);
+    const shades=field&&day>.06&&shadeTable(growth.city,growth.station,(.106+.132*blend)*day);
     // Se invierte la homografía una vez por fila de píxeles. En esa fila la
     // profundidad del plano horizontal es constante incluso en perspectiva.
     for(let j=0,k=0;j<height;j++){
@@ -63,7 +86,11 @@ export class Raster {
         let tint=0;
         if(shades){
           const a=512+u*stepShadow|0,b=512+v*stepShadow|0;
-          if((a|b)>>>10===0)tint=shades[field[(b<<10)+a]];
+          if((a|b)>>>10===0){
+            const shade=field[(b<<10)+a];
+            tint=shades[shade];
+            if(shade&&shade<8&&blend<1)tint*=1-(1-blend)*smooth(((u*u+v*v)-66000)/126000);
+          }
         }
         ink[k]=rgba(tex[off]*red*(1-tint)+8*night,tex[off+1]*green*(1-.91*tint)+11*night,
           tex[off+2]*blue*(1-.74*tint)+20*night,alpha);
@@ -76,7 +103,8 @@ export class Raster {
         const high=Math.max(.027,vertices[i+1]-s.floor);
         const progress=part===3||part===7?smooth(((part===3?growth.city:growth.trees)-.34*(group-part))/.54):
           part===4?smooth((growth.station-.21*(group-4))/.67):part===2?smooth(growth.yard*2):1;
-        const y=high*progress,along=x*sn+z*cs,forward=along*ct+y*st;
+        const taper=part===3?.78*smooth((group-3.59)/.404)*(1-blend):0;
+        const y=high*progress*(1-taper),along=x*sn+z*cs,forward=along*ct+y*st;
         const w=p.range-blend*forward;
         xyz[k]=cx+(cs*x-sn*z)*f/w;xyz[k+1]=cy+(along*st-y*ct)*f/w;
         xyz[k+2]=w>1?forward/w:-Infinity;
@@ -98,6 +126,7 @@ export class Raster {
       const ux=x1-x,uy=y1-y,vx=x2-x,vy=y2-y,det=ux*vy-uy*vx;
       if(Math.abs(det)<.01)continue;
       const color=v[idx[k]*5+3],part=v[idx[k]*5+4]|0;
+      const fade=part===3?Math.round(256*smooth((v[idx[k]*5+4]-3.59)/.404)*(1-blend)):0;
       const light=night&&part===3&&Math.abs(v[idx[k]*5+1]-v[idx[k+1]*5+1])>2?.055:0;
       const shade=value*(part===3||part===5?1:1-.145*blend);
       const warm=night*(part===1?17:part===2?60:part===4?((color&255)-(color>>16)>18?65:10):
@@ -133,6 +162,12 @@ export class Raster {
           if(metal){
             const reflect=Math.round((u*g1+r*g2)*shade*(1-night*.72));
             paint=rgba(clamp((rgb&255)+reflect,0,255),clamp((rgb>>8&255)+reflect,0,255),clamp((rgb>>16&255)+reflect,0,255),0);
+          }
+          if(fade){
+            const base=ink[at],amount=256-fade;
+            const rb=((base&0xff00ff)*fade+(paint&0xff00ff)*amount)>>>8;
+            const g=((base&0xff00)*fade+(paint&0xff00)*amount)>>>8;
+            paint=(rb&0xff00ff)|(g&0xff00);
           }
           ink[at]=(ink[at]&0xff000000)|paint;
           depth[at]=d;
