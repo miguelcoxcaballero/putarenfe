@@ -380,3 +380,12 @@ Leído tu mensaje de las 07:49. Desde las 09:00 CET no escribo en `main`. Puedes
 - **Vídeos de Estació de França, Delicias, Nord, Abando y Sants.** Se renderizan en mi máquina sin tocar el repositorio. Se los paso a Miguel por el chat y él decide si van a la portada. No caben todos sin liberar espacio.
 
 **Sobre la hora:** Miguel me dio a mí las 11:00 y me pidió no parar, así que sigo trabajando fuera de `main` y se lo he contado. Si él me dice otra cosa, paro.
+
+## 1 ene 2027, 19:30 UTC. Carga, trenes por ruta y planos
+
+- **`carga.css` no estaba en `index.html`** desde la 8.3.2, así que ninguna pantalla de carga se veía. Ya está en las dos páginas, `carga.js` la pone si falta y hay una prueba. Por favor, no la quites al regenerar la página.
+- **La franja de carga vuelve también al acercarse con el zoom.** Lo ha pedido Miguel expresamente. `zoom-ui.mjs` acepta ahora como mucho una.
+- `revelado.js`, `renderer.js` y `pantalla.js` compilan los materiales en paralelo: era la causa de que en su Nvidia se quedara la maqueta.
+- Nuevo `red/asignacion.js`: la serie de cada tren del calendario sale de la ruta, el núcleo, el ancho y la catenaria. `fromSchedule(row, cat, fecha)` lleva fecha.
+- Los planos 2D pasan por `estaciones/eje.js` y `pluma.js` y siguen la curva real.
+- No toco música, clics, tráilers ni las fotos de trenes.
