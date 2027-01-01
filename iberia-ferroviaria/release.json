@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "8.3.2",
+  "version": "8.3.3",
   "classicVersion": "7.0.1",
   "liveFiles": [
     {
@@ -14,9 +14,14 @@
       "sha256": "695ad453e1b15bdf737abd9c784be9381a786b99f86c3372b15424c3142199e8"
     },
     {
+      "url": "proyecto/dist/red/acciones-sonoras.js",
+      "bytes": 7077,
+      "sha256": "aedc2dd66850cf98eb532930416f4e4ccedb492beed4182759df7e6378c9aeff"
+    },
+    {
       "url": "proyecto/dist/red/album.js",
-      "bytes": 12539,
-      "sha256": "60d43c81460fc4470a391cd0546918d5f4b67fad1233250c85b5c312583dffa3"
+      "bytes": 12933,
+      "sha256": "a35f068233f0ea019915d2a193d25d6dca7a00bfd8b2e5a8b6255c84cff3c297"
     },
     {
       "url": "proyecto/dist/red/alineacion.js",
@@ -25,8 +30,8 @@
     },
     {
       "url": "proyecto/dist/red/ambiente.js",
-      "bytes": 11193,
-      "sha256": "cfae94c80ec41533e295301a0e03be93ef7048d5961f1dcbca3a45994fb1c9a9"
+      "bytes": 11202,
+      "sha256": "7fc80d715b70fe64b1e087f9c4d74f87accea3c2f40a5bf218964451d2f46f81"
     },
     {
       "url": "proyecto/dist/red/anticipo.js",
@@ -3670,8 +3675,8 @@
     },
     {
       "url": "proyecto/dist/red/cabina.js",
-      "bytes": 22028,
-      "sha256": "07cff203f91a3674377e882b8574f02b1852d5aba16a0dfbd96c4ea266110c7e"
+      "bytes": 22124,
+      "sha256": "31274efd6049b55b4e355c23cb992dcfc291555d31725bbb3aec9073db7a6502"
     },
     {
       "url": "proyecto/dist/red/calcografia-worker.js",
@@ -3765,8 +3770,8 @@
     },
     {
       "url": "proyecto/dist/red/clics.js",
-      "bytes": 8866,
-      "sha256": "30e1542c0ed9aabbcb0e9fb290e8e18516a565de2f43174168ab491e94f07bbe"
+      "bytes": 7678,
+      "sha256": "b089d0b5739701ac1d3dd815ca693867b0d651cdb15d9741249554ab7ec6d84a"
     },
     {
       "url": "proyecto/dist/red/combinaciones.js",
@@ -4050,13 +4055,13 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 40792,
-      "sha256": "b0826da14cde058558a7a02c286a39062e70c1111eb42ea0053afe5068705f8d"
+      "bytes": 40885,
+      "sha256": "8526b63ca4f57ab47861102706993aa84a8e436e203f2a6659a3e032b77926ad"
     },
     {
       "url": "proyecto/dist/red/malla.css",
-      "bytes": 4216,
-      "sha256": "ac766b205c58b9d45c0154a8067ee01ff881c74380dfec2df99ff2697f41833e"
+      "bytes": 4301,
+      "sha256": "71a865d636b13e0268e0989dae05d5989280113e89824de348286fdc57ae17af"
     },
     {
       "url": "proyecto/dist/red/malla.js",
@@ -4284,6 +4289,16 @@
       "sha256": "1a9e4d576494fb14343dd2c6d1082e506bfeeb878d30124ece169137e0b8410a"
     },
     {
+      "url": "proyecto/dist/red/media/estaciones/51003.webp",
+      "bytes": 45230,
+      "sha256": "0c03a9e3b3ecfd567fc19f8a6908b7b8cb61f87f2fd3249552049c5ae5d1b949"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/54413.webp",
+      "bytes": 60916,
+      "sha256": "11a4c475cf1a6fd27f1651d267c0bdff84aec3b5cbe74310a1b03b5324045069"
+    },
+    {
       "url": "proyecto/dist/red/media/estaciones/60000.webp",
       "bytes": 29508,
       "sha256": "0f7df01bcf2a55a9e460331f2f1231f2a4765b2d6532546fa76d07023cd7e74c"
@@ -4302,6 +4317,11 @@
       "url": "proyecto/dist/red/media/estaciones/79400.webp",
       "bytes": 55256,
       "sha256": "9ea03971bb60e46e22a34e122c11af339fc385bd66f5059627a14fb68f68deca"
+    },
+    {
+      "url": "proyecto/dist/red/media/estaciones/92102.webp",
+      "bytes": 59428,
+      "sha256": "f8c1da3764fa9b1cbcea722a3cd3fdb54b6252919e196119d1873da24d56a5c1"
     },
     {
       "url": "proyecto/dist/red/media/galleta.svg",
@@ -4510,8 +4530,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 33481,
-      "sha256": "0ee11aa1dac136abf1c6a1b515355654b2a55faa9f5aa7c7f7dcaf0da6a6b840"
+      "bytes": 33933,
+      "sha256": "128b94e83e0ae4396f97f282b686b857ffe79767d5f45594a02708eb8c6af8e4"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -4605,8 +4625,8 @@
     },
     {
       "url": "proyecto/dist/red/repertorio.js",
-      "bytes": 9385,
-      "sha256": "e044a5835391c13b21a68eefcb39441e5a2ba0dd4f2cdb1c003f7108439fef6d"
+      "bytes": 10478,
+      "sha256": "e3a678bb41c29d69755a4103cce9e2797f78ec7c02655ba3ed403256347d6e61"
     },
     {
       "url": "proyecto/dist/red/riesgos.js",
@@ -4640,8 +4660,8 @@
     },
     {
       "url": "proyecto/dist/red/sonido.js",
-      "bytes": 9371,
-      "sha256": "f32aa6ec8d90e74247cde31da54f67668911a90d67828c74842a255be08683cb"
+      "bytes": 9544,
+      "sha256": "01a82d58e3d1e508ad1cdb2c939177421d0b14b74457c6ec1fc6b295628f2498"
     },
     {
       "url": "proyecto/dist/red/sonidos/botones.json",
@@ -4652,6 +4672,16 @@
       "url": "proyecto/dist/red/sonidos/botones.mp3",
       "bytes": 381118,
       "sha256": "cd377cb5e9d9b9761acb99d6d1132de86ad7d82fdeb8eef206862dfc60f4f715"
+    },
+    {
+      "url": "proyecto/dist/red/sonidos/gestos.json",
+      "bytes": 1145,
+      "sha256": "2f602cb3a1ba796f0d3aa9d73c48bb4ea2f7b72bfe4976da94ff26db1b51c419"
+    },
+    {
+      "url": "proyecto/dist/red/sonidos/gestos.mp3",
+      "bytes": 318572,
+      "sha256": "9951f303530f5f374a86ff897923f7a52ab218c5d5972a57facb6fc364b423c6"
     },
     {
       "url": "proyecto/dist/red/suelo.js",
@@ -4695,8 +4725,8 @@
     },
     {
       "url": "proyecto/dist/red/trazado.js",
-      "bytes": 42569,
-      "sha256": "a0432e7f99ae097d787d699f69b56b6afa9eca4671e8c90c1c12bb75eb21120a"
+      "bytes": 42597,
+      "sha256": "d89830e1609b9406f340820e4f73c54e6dd0d8aefc08913aae5345aba8db1934"
     },
     {
       "url": "proyecto/dist/red/trenespop.css",
@@ -4716,7 +4746,7 @@
     {
       "url": "proyecto/dist/red/ui.js",
       "bytes": 10185,
-      "sha256": "afe44052c76117260eb1c1e3c4c3f73ff003ff326123142000077c259c8be8ac"
+      "sha256": "147f980a3d3f5522c0439dcc04f0d43533fba32b5e5e7c9426711ffddf61f289"
     },
     {
       "url": "proyecto/dist/red/ventanas.css",
@@ -4870,8 +4900,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/construir.js",
-      "bytes": 19177,
-      "sha256": "451faa078b47488b90a20bbd39292f6e84f4405c061c6e364d4c3750c06a5738"
+      "bytes": 19321,
+      "sha256": "acfcab912078e234495bcd91e3a1a1b10746b0934ddf56cd19b24b622e249d84"
     },
     {
       "url": "proyecto/dist/estaciones/control3d.js",
@@ -12049,6 +12079,11 @@
       "sha256": "88589ce13f1e045988b5e37e267012d456eeed53110eaf3384f78273653c3174"
     },
     {
+      "url": "proyecto/dist/assets/musica/calma/patios.mp3",
+      "bytes": 1856409,
+      "sha256": "449109122bbe7be43d5fa82ff08144dcaa228dc318a5e475408f51ca2f99ef7b"
+    },
+    {
       "url": "proyecto/dist/assets/musica/calma/primera.mp3",
       "bytes": 2965987,
       "sha256": "1ee2792a5cf11e235346957c15a33510d7cc1d390e01f260aea08924e4eb6edc"
@@ -12067,6 +12102,11 @@
       "url": "proyecto/dist/assets/musica/calma/relevo.mp3",
       "bytes": 2098878,
       "sha256": "081a1e8e69cfdd1ea7dcaaddb6a4b083bcbb8973446d1f784cf12a35cfc02fe3"
+    },
+    {
+      "url": "proyecto/dist/assets/musica/calma/ronda.mp3",
+      "bytes": 1884203,
+      "sha256": "337befdc19b3c0b0522f2bf7898afb848ea54f075f01c060f0e622cab338ae6d"
     },
     {
       "url": "proyecto/dist/assets/musica/calma/tarifa.mp3",
@@ -12129,6 +12169,11 @@
       "sha256": "be3d96d44ba6979690c29757aee1b5f7a7eb63f3f5df127df015dbcc19115227"
     },
     {
+      "url": "proyecto/dist/assets/musica/patios.mp3",
+      "bytes": 2857579,
+      "sha256": "8a4f02615078af17795947d5cb60347f1c806c24a4f21bf9590a87a71c939acb"
+    },
+    {
       "url": "proyecto/dist/assets/musica/primera.mp3",
       "bytes": 4376240,
       "sha256": "7c22e5ed91ab3f9671373f736d206ca4555a6f2fdde24b793418f00a7f8efdba"
@@ -12147,6 +12192,11 @@
       "url": "proyecto/dist/assets/musica/relevo.mp3",
       "bytes": 3174038,
       "sha256": "72d16443d21ada7456374c0c88b814a59044d62d4dbc33f9a8a6eb0fcd6866e7"
+    },
+    {
+      "url": "proyecto/dist/assets/musica/ronda.mp3",
+      "bytes": 2749815,
+      "sha256": "4b5e1f70dfa46298c1e71cf28cf4416989ba9f78a60a91bb86f6309ac3f8eac9"
     },
     {
       "url": "proyecto/dist/assets/musica/tarifa.mp3",
@@ -12237,8 +12287,8 @@
   "systemVoiceFallback": false,
   "live": {
     "url": "index.html",
-    "bytes": 1970,
-    "sha256": "f4b36ef0c3d98497858ea29b6b072cd7b6dcdca94d2f1c75015515211b3c6c18"
+    "bytes": 2011,
+    "sha256": "c531dc9b07431d543b5ae7c8f84a570a7fdd070e05f0eb298832c206a418ee23"
   },
   "editedTakes": 545,
   "webPlayback": "Whole edited performances, original cast, native playback rate",

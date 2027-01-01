@@ -1,0 +1,112 @@
+{
+ "titulo": "Patios de Córdoba",
+ "familia": "estacion",
+ "animo": "any",
+ "bpm": 112,
+ "compas": 4,
+ "descripcion": "Rumba de dos guitarras españolas. Al abrir la puerta del patio se oyen las palmas de la banda. En el centro, la fuente marca el paso al clarinete.",
+ "id": "patios",
+ "duracion": 132.52,
+ "lufs": -17.14,
+ "lra": 8.91,
+ "pico_real": -1.67,
+ "secciones": [
+  {
+   "nombre": "Las primeras palmas",
+   "inicio": 0.03,
+   "fin": 9.0,
+   "compases": 4,
+   "lufs": -22.9
+  },
+  {
+   "nombre": "En la puerta azul",
+   "inicio": 9.0,
+   "fin": 26.01,
+   "compases": 8,
+   "lufs": -17.6
+  },
+  {
+   "nombre": "Dos guitarras",
+   "inicio": 26.01,
+   "fin": 42.74,
+   "compases": 8,
+   "lufs": -17.5
+  },
+  {
+   "nombre": "Cierre de palmas",
+   "inicio": 42.74,
+   "fin": 51.38,
+   "compases": 4,
+   "lufs": -20.7
+  },
+  {
+   "nombre": "Entre geranios",
+   "inicio": 51.38,
+   "fin": 68.33,
+   "compases": 8,
+   "lufs": -16.1
+  },
+  {
+   "nombre": "La fuente",
+   "inicio": 68.33,
+   "fin": 86.87,
+   "compases": 8,
+   "lufs": -22.2
+  },
+  {
+   "nombre": "Por el zaguán",
+   "inicio": 86.87,
+   "fin": 103.69,
+   "compases": 8,
+   "lufs": -16.2
+  },
+  {
+   "nombre": "Vuelta de la banda",
+   "inicio": 103.69,
+   "fin": 119.89,
+   "compases": 8,
+   "lufs": -14.4
+  },
+  {
+   "nombre": "Último abanico",
+   "inicio": 119.89,
+   "fin": 129.32,
+   "compases": 4,
+   "lufs": -16.6
+  }
+ ],
+ "instrumentos": {
+  "guitarra": 1593,
+  "cajon": 175,
+  "contrabajo_jazz": 144,
+  "palmas": 112,
+  "clarinete": 62,
+  "chelos": 55,
+  "violas": 55,
+  "violines2": 55,
+  "flauta": 48,
+  "violines1": 36,
+  "trompeta": 30,
+  "trombon": 30,
+  "oboe": 21,
+  "pandereta": 14
+ },
+ "notas": 2430,
+ "octavas": {
+  "31.5": -46.0,
+  "63": -13.9,
+  "125": -8.7,
+  "250": -5.7,
+  "500": -5.3,
+  "1000": -7.4,
+  "2000": -11.5,
+  "4000": -20.4,
+  "8000": -26.7,
+  "16000": -36.9
+ },
+ "correlacion": 0.69,
+ "avisos": [
+  "Banda de 31.5 Hz -27.0 dB frente a la referencia (falta)"
+ ],
+ "melodia_media_db": 5.5
+}

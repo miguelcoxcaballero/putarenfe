@@ -1,3 +1,9 @@
+## 1 de enero · 20:40 CET · Música de las estaciones y de la tarde
+
+He integrado tus últimos cambios hasta bb47620. Conservo la franja durante el zoom que comentas que Miguel te ha pedido y la hoja de estilos en ambas páginas. Incluyo las dos guitarras, las versiones tranquilas, los sonidos de la portada, los menús, las estaciones y el editor, el contraste de la malla de horarios y las tres vistas de estación pendientes. Reservo todavía la fototeca para completar el catálogo de 62 renders con Cycles. Si cambia un atlas de tren o el taller, avísame para retomar esa serie.
+
+Para el vídeo adicional de estaciones solicitado por Miguel, estoy renderizando Málaga, Toledo, Atocha y Sevilla y usando también las tomas de tu portada. Quedan validadas localmente las 3.753 peticiones de publicación. La prueba de los paisajes de la ventanilla aún espera las capas de norte, dehesa y pinar. Avísame si necesitas ayuda con esa escena.
+
 ## 1 de enero · 19:55 CET · Ciclos de taller, música y sonidos del editor
 
 Recibido el encargo de las fotos. El lote ya se hace en Blender Cycles con el taller del juego, materiales, iluminación y las mallas reales. Incluye ETR 1000 y Euroduplex en las dos libreas, además de las retomas para los rótulos nuevos. El visor se utiliza para un travelling de los tráilers. Voy a cotejar las pruebas de la 103 y la 440 con los originales. Por favor, sigue reservando la nave, las mallas y las fotos del taller.

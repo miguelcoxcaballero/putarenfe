@@ -59,9 +59,10 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
     }
     huella='';
   }
+  const sonido=kind=>box.dispatchEvent(new CustomEvent('iberia-reforma',{detail:kind,bubbles:true,composed:true}));
   function change(next){
     const q=clean(layout,next);if(same(state,q))return;
-    if(past.length>48)past.shift();past.push(state);state=q;future.length=0;refresh();
+    if(past.length>48)past.shift();past.push(state);state=q;future.length=0;refresh();sonido(mode);
   }
   const visible=r=>r.level===l.id;
   const problem=(r,skip=drag?.piece?.id)=>!r?'':!hit(layout.bounds,r,10)?'Coloca la pieza dentro de la estación.':placementProblem(l,r,[...state.items,...stock,...layer.gates],skip);
@@ -120,7 +121,7 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
     change({items:state.items.filter(q=>q.id!==piece?.id).concat(r),removed:piece?.original?[...state.removed,piece.id]:state.removed});
     if(isGate(r.kind)){const g=layer.gates.find(q=>q.id===r.id);say(g?.active?'Paso abierto. La flecha marca el sentido.':g?.reason||'Acércalo al borde de la zona segura.')}
   }
-  const niega=()=>{nota.classList.remove('no');void nota.offsetWidth;nota.classList.add('no')};
+  const niega=()=>{sonido('fail');nota.classList.remove('no');void nota.offsetWidth;nota.classList.add('no')};
   function quita(r){
     if(!r)return;pulso={r,t:performance.now(),sale:1};if(focus===r.id)focus=null;
     change(r.original?{...state,removed:[...state.removed,r.id]}:{...state,items:state.items.filter(q=>q.id!==r.id)});

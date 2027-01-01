@@ -351,7 +351,7 @@ function order(g){
   g.ask('Estudio de viabilidad','Se abonarán '+money(q.fee,3)+' por el estudio de '+name(w)+'. Entrega prevista el '+date(q.due,'long')+'. La obra se contratará por separado.','Encargar',()=>{
     const item=g.sim.requestStudy(w);
     g.changed(false);review(g,item.id);
-  });
+  },false,'study');
 }
 function landPanel(r){
   const l=r.land;
@@ -600,7 +600,7 @@ function authorize(g){
     clearTimeout(g.workTimer);g.solver?.postMessage({type:'cancel'});g.work=null;
     g.changed(false);g.open('project',job.id,{reset:true});
     notice('Obra contratada. Avanza el calendario para ver las fases.','work','calendar','Calendario');
-  });
+  },false,'works');
 }
 export function leavePanel(g,kind){
   if(kind==='build'&&g.atlas)g.atlas.crosshair=null;

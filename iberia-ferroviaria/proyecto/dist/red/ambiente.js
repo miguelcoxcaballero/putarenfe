@@ -109,8 +109,8 @@ export class Ambiente{
     this.pulse(freq*2.7,.73*level,.056,offset,pan,true);
     this.pulse(freq*.42,.23*level,.082,offset,pan,false,freq*.32);
   }
-  gesture(key,visita=false){
-    if(!skip.includes(key))this.clic(receta(this.g,key,visita));
+  gesture(key,visita=false,id=''){
+    if(!skip.includes(key))this.clic(receta(this.g,key,visita,id));
   }
   clic(lista){if(this.active)this.clics.toca(lista)}
   station(view){

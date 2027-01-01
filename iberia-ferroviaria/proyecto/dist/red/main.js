@@ -208,7 +208,7 @@ class Iberia{
     if(name==='game-menu'||name==='saves')precarga(this.day);
     const previous=name===this.modalName&&opts.keep?$('.modal-body',this.overlay):null;
     const scroll=previous?.scrollTop||0,otra=name===this.modalName;
-    this.closeFloat();this.modalName=name;
+    this.closeFloat();this.modalName=name;this.confirmSound=opts.confirmSound||'';
     this.modalCancel=opts.cancel||null;this.modalSubmit=opts.submit||null;
     this.returnFocus=this.returnFocus?.isConnected?this.returnFocus:document.activeElement;
     this.root.inert=true;
@@ -221,14 +221,14 @@ class Iberia{
     focusInput(opts.focus||'.modal-header .close');
     this.lastFrame=now();
   }
-  ask(title,message,caption,submit,destructive=false){
+  ask(title,message,caption,submit,destructive=false,confirmSound=''){
     this.modal('confirm',title,`<div class="stack"><p>${esc(message)}</p>
-      <div class="actions even">${btn('close-modal','Cancelar')}${btn('confirm',caption,'','','tall '+(destructive?'danger':'primary'))}</div></div>`,'slim',{submit});
+      <div class="actions even">${btn('close-modal','Cancelar')}${btn('confirm',caption,'','','tall '+(destructive?'danger':'primary'))}</div></div>`,'slim',{submit,confirmSound});
   }
   dismiss(){
     const closing=this.modalName,after=this.modalCancel;
     this.overlay.replaceChildren();this.root.inert=false;
-    this.modalName='';this.modalSubmit=this.modalCancel=null;this.lastFrame=now();
+    this.modalName='';this.confirmSound='';this.modalSubmit=this.modalCancel=null;this.lastFrame=now();
     if(this.returnFocus?.isConnected)this.returnFocus.focus?.({preventScroll:true});
     this.returnFocus=null;
     if(closing==='paper')press.leave?.(this);
@@ -582,7 +582,7 @@ class Iberia{
   async do(key,id='',el=null){
     if(!key)return;
     if(key!=='speeds')this.closeFloat();
-    if(!['sound','music','song','audio-play','prev-song','next-song','song-cue'].includes(key))audio.gesture?.(this,key);
+    if(!['sound','music','song','audio-play','prev-song','next-song','song-cue'].includes(key))audio.gesture?.(this,key,id);
     if(['stations','schedules','explore'].includes(key)&&!this.ready){
       return this.start({preview:key==='schedules'?'schedules':'stations',scenario:{id:'today',teach:false}});
     }

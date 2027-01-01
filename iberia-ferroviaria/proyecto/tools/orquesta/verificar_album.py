@@ -6,7 +6,7 @@ import soundfile as sf
 from render import cargar, AQUI
 from partitura import melodias
 
-NUEVAS=['puerto','bergara','cristal','regional','relevo']
+NUEVAS=['puerto','bergara','cristal','regional','relevo','ronda','patios']
 TODAS=list(melodias())+NUEVAS
 
 

@@ -1,0 +1,97 @@
+{
+ "titulo": "La última luz de Ronda",
+ "familia": "red",
+ "animo": "dusk",
+ "bpm": 100,
+ "compas": 6,
+ "descripcion": "Guajira sobre el Tajo de Ronda. La guitarra española reparte doce corcheas entre dos acentos largos y tres cortos. Un trémolo en menor detiene el viaje.",
+ "id": "ronda",
+ "duracion": 134.52,
+ "lufs": -17.05,
+ "lra": 9.41,
+ "pico_real": -1.65,
+ "secciones": [
+  {
+   "nombre": "El filo de la tarde",
+   "inicio": 0.03,
+   "fin": 15.22,
+   "compases": 4,
+   "lufs": -21.5
+  },
+  {
+   "nombre": "Copla del puente",
+   "inicio": 15.22,
+   "fin": 43.73,
+   "compases": 8,
+   "lufs": -17.7
+  },
+  {
+   "nombre": "El otro balcón",
+   "inicio": 43.73,
+   "fin": 64.97,
+   "compases": 6,
+   "lufs": -19.5
+  },
+  {
+   "nombre": "Sombra en la piedra",
+   "inicio": 64.97,
+   "fin": 80.44,
+   "compases": 4,
+   "lufs": -18.5
+  },
+  {
+   "nombre": "La cuesta",
+   "inicio": 80.44,
+   "fin": 101.26,
+   "compases": 6,
+   "lufs": -14.8
+  },
+  {
+   "nombre": "Última luz",
+   "inicio": 101.26,
+   "fin": 122.38,
+   "compases": 6,
+   "lufs": -14.8
+  },
+  {
+   "nombre": "Queda el eco",
+   "inicio": 122.38,
+   "fin": 131.32,
+   "compases": 2,
+   "lufs": -25.6
+  }
+ ],
+ "instrumentos": {
+  "guitarra": 1068,
+  "palmas": 111,
+  "cajon": 50,
+  "clarinete": 43,
+  "flauta": 31,
+  "arpa": 28,
+  "chelos": 26,
+  "violas": 26,
+  "violines2": 24,
+  "contrabajos": 24,
+  "violines1": 19,
+  "oboe": 17,
+  "trompa": 6
+ },
+ "notas": 1473,
+ "octavas": {
+  "31.5": -41.9,
+  "63": -13.3,
+  "125": -9.9,
+  "250": -5.5,
+  "500": -5.3,
+  "1000": -7.2,
+  "2000": -11.4,
+  "4000": -20.8,
+  "8000": -28.1,
+  "16000": -38.8
+ },
+ "correlacion": 0.7,
+ "avisos": [
+  "Banda de 31.5 Hz -22.9 dB frente a la referencia (falta)"
+ ],
+ "melodia_media_db": 6.1
+}

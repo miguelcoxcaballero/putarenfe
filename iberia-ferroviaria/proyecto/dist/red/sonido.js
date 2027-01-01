@@ -23,6 +23,9 @@ export function preload(g){
 export function arranque(g){
   const t=preload(g),gestos=['pointerdown','pointerup','touchend','click','keydown'];
   if(!t.enabled)t.prepara();else t.unlock();
+  // Los botones de portada funcionan antes de que exista la simulación.
+  // El mismo contexto y los mismos bancos se reutilizan al abrir la partida.
+  mixAll(g);
   const suena=()=>t.current&&!t.current.media.paused&&t.ctx?.state!=='suspended';
   const toca=()=>{
     if(g.pref.sound&&!t.paused){if(!suena())t.unlock()}
@@ -80,7 +83,7 @@ function status(g){
 }
 function mixAll(g){
   const t=preload(g);
-  if(g.pref.sound&&g.sim&&g.pref.effects&&!g.audio){
+  if(g.pref.sound&&g.pref.effects&&!g.audio){
     const context=t.createContext();
     if(context)g.audio=new Ambiente(g,context);
   }
@@ -122,12 +125,12 @@ export function refresh(g){
   if(t.enabled!==g.pref.sound)return toggle(g,g.pref.sound);
   t.setVolume(g.pref.music);mixAll(g);status(g);
 }
-export function gesture(g,key){
+export function gesture(g,key,id=''){
   if(!g.pref.sound)return;
   const t=preload(g);
   if(!t.paused&&(!t.current||t.blocked||t.ctx?.state==='suspended'))t.unlock();
   else if(t.paused&&t.ctx?.state==='suspended')t.createContext();
-  g.audio?.gesture(key);
+  g.audio?.gesture(key,false,id);
   if(g.speaker?.playing&&['close-modal','section','read','menu','title','music','trip-view','visit'].includes(key))g.speaker.stop();
 }
 export function visibility(g){

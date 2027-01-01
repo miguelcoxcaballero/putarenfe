@@ -382,6 +382,14 @@ export async function visit(g,id,mode='home',train=null){
     const {openStation,openTrain}=await import(file('estaciones/index.js'));
     if(g.viewer!==view)return;
     if(train)mount.replaceChildren();
+    // Una sola escucha en captura incluye las botoneras del tren y el editor en el árbol de sombra.
+    mount.addEventListener('click',e=>{
+      const b=e.composedPath().find(n=>n.dataset&&(n.dataset.action||n.dataset.o||n.dataset.g||n.dataset.l||n.id==='build-editor'));
+      if(!b||b.disabled)return;
+      const {action,id,o,g:grupo,l}=b.dataset;
+      g.audio?.gesture(action||(b.id==='build-editor'?'editor':l?'level':'tool'),true,id||o||grupo||l);
+    },{capture:true,signal:controller.signal});
+    mount.addEventListener('iberia-reforma',e=>g.audio?.gesture('place-piece',true,e.detail),{signal:controller.signal});
     const day=train?.date||g.s.date,minute=train?g.time:visitTime(g,g.time);
     const c=g.atlas.state(),[lon,lat]=unproject([c.x,c.y]);
     const weather=localWeather(g.cat,station||n||(Number.isFinite(train?.lon)?train:{lon,lat}),day,minute,g.s.seed);
@@ -405,9 +413,6 @@ export async function visit(g,id,mode='home',train=null){
       const data=getBoard(day,minute);
       faja?.datos({salen:(data.departures||[]).filter(r=>r.dep>=minute&&!r.last).slice(0,12).map(r=>({dep:r.dep,fin:r.fin,destination:r.destination,product:r.product,number:r.number,platform:r.platform??r.track?.n}))});
       entrada?.traffic({date:day,minute,...weather,...data});
-      mount.addEventListener('click',e=>{
-        const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
-      },true);
       const ficha={...identity,onProgress:(texto,v)=>faja?.avanza(.06+v*.62,texto),embedded:true,station:code,city:plan.city,
         reforma:g.s.reformas?.[code],freeReform:!!(g.preview||g.s.unlimited),
         checkReform:euro=>{if(!g.preview&&!g.s.unlimited&&euro/1e6>g.s.cash)throw Error('Falta saldo para contratar la reforma.')},

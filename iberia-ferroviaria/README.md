@@ -1,6 +1,12 @@
-# Iberia Ferroviaria · Ten fe 8.3.2
+# Iberia Ferroviaria · Ten fe 8.3.3
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Sala de diálogos](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) · [Edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
+
+## Música y efectos
+
+En **Banda sonora** puedes escuchar las 21 piezas de la partida. «La última luz de Ronda» acompaña el atardecer en la red y «Patios de Córdoba» suena en las estaciones. Al volver al menú, el arreglo tranquilo entra en el mismo compás. El [cuaderno de orquesta](proyecto/tools/orquesta/BANDA_SONORA.md) recoge los instrumentos y las versiones.
+
+En **Ajustes** puedes regular los efectos por separado. La firma de una obra, los sondeos, los horarios y las compras de trenes tienen sonidos propios. En la estación se oye el cambio de planta y también se distingue entre escoger un objeto, colocarlo y aprobar el presupuesto.
 
 ## Moverse por el mapa
 

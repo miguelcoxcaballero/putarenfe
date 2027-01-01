@@ -136,11 +136,23 @@ export class Album{
         s.adelanto=clamp(s.adelanto-d,-.1,.5);
       }
       if(AMBIENTES[this.lugar].calma)this.cruza(c,true);
-    }catch{if(c.suave)hush(c)}      // sin red o sin permiso: sigue la completa, amortiguada
+    }catch{
+      // Si falla la segunda toma durante una búsqueda, recupera también su nivel.
+      if(!c.released){this.cruza(c,false);if(c.suave)hush(c)}
+    }
     finally{c.casando=false}
   }
   cruza(c,calma){
-    const t=this.ctx.currentTime,va=(g,v)=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,.38)}};
+    // Los dos másteres comparten ataques. Mantener la suma de ganancias en uno
+    // al invertir el fundido y terminar de silenciar la otra capa en 1,2 s.
+    const t=this.ctx.currentTime,va=(g,v)=>{
+      if(!g)return;
+      const a=g.gain,inicio=a.value;
+      if(a.cancelAndHoldAtTime)a.cancelAndHoldAtTime(t);
+      else a.cancelScheduledValues(t);
+      a.setValueAtTime(inicio,t);
+      a.linearRampToValueAtTime(v,t+1.2);
+    };
     va(c.lleno,calma?0:1);va(c.suave?.gain,calma?1:0);
   }
   attenuate(factor=1){this.duck=factor;this.setVolume(this.volume)}

@@ -247,7 +247,7 @@ export function atlasSources(g){
 export function creditsPanel(){
   return `<div class="stack">
     <div>${sub('Iberia Ferroviaria')}<p>Un juego de gestión de Miguel Cox Caballero. Ten fe es una compañía ficticia. Esta simulación independiente emplea nombres de lugares y datos ferroviarios públicos.</p></div>
-    <div>${sub('Arte y sonido')}<p>La portada muestra escenas de las estaciones 3D del juego. Las fotografías de trenes y retos y los retratos del reparto se han recreado con generación de imágenes. Música original de Iberia Ferroviaria y voces de su reparto. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
+    <div>${sub('Arte y sonido')}<p>La portada muestra escenas de las estaciones 3D del juego. Las fotografías de trenes y retos y los retratos del reparto se han recreado con generación de imágenes. Música original de Iberia Ferroviaria y voces de su reparto. El segundo banco de efectos de los menús se ha creado con Sound y se ha editado para el juego. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
     <div>${sub('Diseño y tecnología')}<p>Three.js, Lucide, Barlow, Inter, Archivo y Manrope, también en los rótulos de las estaciones. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
     <div>${sub('Instrumentos y datos con licencia')}${[
       ['Salamander Grand Piano: Alexander Holm, CC BY 3.0','https://sfzinstruments.github.io/pianos/salamander/'],
@@ -269,5 +269,5 @@ export function creditsPanel(){
       ['Maqueta de ciudad: derivada de OpenStreetMap, ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>
-    <small class="smallprint">Iberia Ferroviaria 8.3.2, ten fe</small></div>`;
+    <small class="smallprint">Iberia Ferroviaria 8.3.3, ten fe</small></div>`;
 }
