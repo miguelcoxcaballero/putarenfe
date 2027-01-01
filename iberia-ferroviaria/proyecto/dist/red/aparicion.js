@@ -5,6 +5,7 @@ import {Survey,threshold,smooth} from './enlace.js';
 import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
 import {PAREJAS} from '../estaciones/parejas.js';
 import {justa} from '../complementos/memoria.js';
+import {toca,respira} from '../complementos/turno.js';
 import {ib} from './ui.js';
 let pack=null;
 export const engine=()=>pack||=Promise.all(['complementos/estaciones3d','estaciones','complementos/objetos','complementos/imagen','complementos/personas','complementos/acabados',
@@ -69,6 +70,7 @@ export class Approach {
     }
     const exterior=modules.then(([m])=>signal.aborted?null:m.hull(t.id,signal)).catch(fail);
     Promise.all([modules,t.plano]).then(async([[m,{Town}],{layout}])=>{
+      await respira(signal);
       if(signal.aborted)return;
       if(!this.scene){
         if(!this.atlas.surface.software&&this.atlas.opts?.graphics!=='flat'){
@@ -91,18 +93,20 @@ export class Approach {
       }
       const scene=this.scene;
       scene.paper(layout,t.survey);
+      await respira(signal);if(signal.aborted)return;
       scene.batch('yard',m.yard(layout));
       t.start=now();this.atlas.schedule();
-      await next();
+      await respira(signal);
       if(signal.aborted)return;
       const station=async()=>{
-        const hull=await exterior;if(signal.aborted)return;
+        const hull=await exterior;await respira(signal);if(signal.aborted)return;
         scene.batch('station',hull||m.massing(layout));
         t.hull=!!hull;t.station=now();this.refresh();
       };
       const city=async()=>{
         const block=await m.blocks(layout,t.relieve,scene.compact,signal);
         if(signal.aborted||!block)return;
+        await respira(signal);if(signal.aborted)return;
         scene.batch('city',block);t.blocks=block.count;t.city=now();this.refresh();
       };
       const pair=async()=>{
@@ -110,7 +114,7 @@ export class Approach {
         const twin=await t.vecina;
         if(!twin||signal.aborted)return;
         const shell=await m.hull(other,signal).catch(fail);
-        if(signal.aborted)return;
+        await respira(signal);if(signal.aborted)return;
         scene.batch('other',m.paired(layout,twin.layout,shell));t.pair=other;this.refresh();
       };
       t.stock=({minute,date,...data})=>{
@@ -263,6 +267,7 @@ export class Approach {
     // hacia un lado al entrar desde un mapa de toda la península.
     const step=time=>{
       if(this.entry!==e||a.disposed)return;
+      toca(70);
       const f=reduced()?1:clamp((time-start)/duration,0,1),t=smooth(f);
       const scale=Math.exp(mix(Math.log(from.scale),Math.log(goal.scale),t));
       const d=(1-t)*Math.min(1,from.scale/scale);
@@ -278,6 +283,7 @@ export class Approach {
   }
   // Recibe rueda, botones, teclado y las dos direcciones de un pellizco.
   drag(dx,dy,rotate){
+    toca();
     const e=this.entry,s=e?.tile.survey;
     if(!s||e.live)return;
     const c=this.atlas.cam,goal={...e.goal};
@@ -291,6 +297,7 @@ export class Approach {
     e.last=now();this.travel(e,goal,clamp(54+390*(1-e.phase),54,444),true);
   }
   zoom(mult,px,py){
+    toca(220);
     const e=this.entry,c=this.atlas.cam;
     // Un trackpad envía decenas de fracciones de rueda. Se acumulan sobre el
     // destino en curso para no cortar la transición con el segundo impulso.
@@ -375,6 +382,7 @@ export class Approach {
       const duration=reduced()?0:back.pointers?.size>1?185:495;
       const step=time=>{
         if(this.entry||this.returning!==state||a.disposed)return;
+        toca(90);
         const f=duration?smooth((time-start)/duration):1;
         state.phase=e.phase*(1-f);
         c.assign({scale:Math.exp(mix(Math.log(from.scale),Math.log(state.scale),f)),pitch:mix(from.pitch,e.original.pitch,f),

@@ -786,147 +786,10 @@ def bajo_plaza():
             objeto('bolardo', 'P0', -121., 0., z)
 
 
-# ---------------------------------------------------------------- 4 · vestíbulo subterráneo
+# ---------------------------------------------------------------- 4 · los dos recintos soterrados
 def galeria_metro():
-    y, techo = E.y('N1'), -1.10
-    esc = [f for f in E.elementos if f.get('to') == 'P0']
-    hs = [F.rec(h) for h in E.vestibulos if h['level'] == 'N1']
-    hs.extend(F.rec(f, .28) for f in esc)
-    # Los dos corredores se ensanchan ante las desembocaduras de las escaleras.
-    hs.extend([box(-16.5, -105.5, 120.5, -88.6), box(-121.5, -119., -16.12, -101.5)])
-    # Tramos en L que se ven en las vías peatonales OSM 1454914753 y
-    # 714623608. El paso nuevo tiene 9 m de ancho [ADIF]. El acceso al
-    # vestíbulo de Metro se prolonga hasta el cambio de dirección real.
-    hs.extend([box(-116.7, -125.9, -15.7, -116.9),
-               box(-121.2, -143.4, -112.2, -121.4),
-               box(-125.5, -147.9, -112.2, -138.9),
-               box(-20.2, -121.4, -11.2, -104.6),
-               box(110.8, -172.8, 119.8, -151.51),
-               box(115.3, -173.6, 123.3, -163.81)])
-    g = unary_union(hs)
-    vacio = F.pasos('P0', .025)
-    with capa(nivel='N1', parte='base', luz=3):
-        F.pavimento(g, y, 'granito-miel', 'vestíbulo inferior', 4)
-        F.pavimento(g.difference(vacio), techo, 'bandeja-gris', 'techo de la galería', 2, False)
-        muro = Malla('panel-blanco')
-        for c, huecos in F.partes(g):
-            for (x0, z0), (x1, z1) in zip(c, c[1:]+c[:1]):
-                if abs(x0+125.5) < .02 and abs(x1-x0) < .02:
-                    continue
-                if min(z0, z1) < -173.59 and abs(z1-z0) < .02:
-                    continue
-                muro.cara([(x0, y, z0), (x1, y, z1), (x1, techo, z1), (x0, techo, z0)])
-                muro.mat = 'banda-oscura'
-                barra(muro, (x0, y+.14, z0), (x1, y+.14, z1), 'pletina70x280')
-                muro.mat = 'panel-blanco'
-        muro.objeto('paredes moduladas de la galería')
-        cintas = Malla('banda-oscura')
-        luz = Malla('lampara-fria')
-        for x0, x1, z in ((-12.6, 119.5, -103.4), (-123., -16., -117.)):
-            for s in (-1, 1):
-                q = z+s*.88
-                cintas.caja(x0, x1, y+.001, y+.004, q-.12, q+.12, 0, '-y')
-                luz.caja(x0, x1, techo-.087, techo-.033, q-.064, q+.064, 0, '+y')
-            for x in np.arange(x0+5., x1-.5, 12.):
-                luz_panel(x, techo-.095, z, 7., 2.5, lm=17300, color=(.96, .98, 1.))
-        for x in (108.5, 119.5):
-            luz.caja(x-.071,x+.071, techo-.079, techo-.051, -157., -104., 0, '+y')
-        for z in (-112., -125., -141., -153.):
-            luz_panel(113., techo-.1, z, 6., 6., lm=19500)
-        for xa,xb,za,zb in ((-125.4,-116.7,-143.51,-143.19),(-116.86,-116.54,-143.19,-121.37),
-                            (-116.86,-15.60,-121.39,-121.07),(-15.92,-15.60,-121.07,-104.5),
-                            (113.76,114.21,-168.3,-158.26),(114.21,122.99,-168.3,-167.87)):
-            cintas.caja(xa,xb,y+.001,y+.004,za,zb,0,'-y')
-        for z in (-129.8,-141.4):
-            luz_panel(-116.7,techo-.09,z,4.3,8.,lm=12400)
-        luz_panel(115.64,techo-.08,-165.69,5.,9.1,lm=16200)
-        cintas.objeto('guías oscuras de suelo')
-        luz.objeto('líneas de luz del paso inferior', luz=0)
-        # Camisas cilíndricas de acero con los anillos rojos de orientación.
-        m = Malla('acero-inox')
-        m.torno([(.425, 0), (.425, .18), (.378, .22), (.378, techo-y)], n=20)
-        m.mat = 'coral'
-        for h in (1.10, 1.22):
-            m.torno([(.382, h), (.382, h+.062)], n=20)
-        sitios = [((a+b)/2, y, -96. if a in CER else -108.)
-                  for a,b in zip(A,A[1:]) if (a in CER)==(b in CER)]
-        sitios.extend([(x,y,z) for x in (106.6,120.8) for z in (-148.,-130.)])
-        repetir(m.objeto('pilares de la conexión del Metro', luz=0), sitios)
-    with capa(nivel='N1', parte='services', luz=0):
-        for x, z in ((-95.,-117.), (-39.,-117.), (16.1,-103.), (70.,-103.)):
-            J.placa('Metro    1   10      →', x, y+2.44, z, 3.6, .56, -90,
-                    'senaletica', techo=techo, doble=True)
-        J.panel('N1', 123.12, techo-.31, -126.7, 8., -90, reloj=True, suelo=y)
-        J.placa('MADRID-CHAMARTÍN    •    CLARA CAMPOAMOR',
-                113., y+2.54, -122.3, 13.42, .65, 180, 'panel-blanco', 'antracita', techo=techo)
-        J.placa('Madrid-Chamartín-Clara Campoamor     |     Vestíbulo central     |     Vías   1 a 13',
-                113.8, y+2.63, -146.15, 11.9, .54, 180, 'antracita', 'tipografia', techo=techo)
-        J.placa('Salida exterior', -123., y+2.5, -112., 5.42, .5, 90, techo=techo)
-        J.placa('Salida    →', -116.7,y+2.47,-141.73,3.54,.56,0,techo=techo)
-        J.locales('N1', [('Café', 'cafe', 123.35, -136., 7.62, 3.78, -90)], h=3.35)
-        for x, z in ((75., -90.), (43.,-90.), (-56.,-102.4)):
-            objeto('banco-vestibulo', 'N1', x, y, z, 180)
-            objeto('papelera', 'N1', x+1.54, y, z)
-
-
-        # Frente opal de las escaleras. El rótulo perpendicular permite
-        # identificar la pareja de vías desde los dos sentidos del pasillo.
-        for f in esc:
-            u, v = f['x'], f['z']-f['d']/2-.26
-            a = next(a for a in E.andenes if abs(a['x']-u) < .03)
-            n = '   '.join(map(str, a['tracks']))
-            m = Malla('panel-blanco')
-            for signo in (-1, 1):
-                j = u+signo*2.35
-                m.caja(j-.49, j+.49, y+.68, techo, v-.16, v+1.6, .024, '-y +y')
-                m.mat = 'acero-inox'
-                m.caja(j-.495, j+.495, y, y+.68, v-.165, v+1.6, .021, '-y +y')
-                m.mat = 'panel-blanco'
-                J.placa(str(a['tracks'][0 if signo==1 else -1]), j, y+2.12,
-                        v-.214, .51, .38, 180)
-            m.caja(u-1.92, u+1.92, y+3.09, techo, v-.08, v+.5, 0, '+y')
-            m.mat = 'acero-inox'
-            m.caja(u-.04, u+.04, y+3.01, techo, v-1.24, v-.1)
-            m.objeto('arranque de los corredores al andén')
-            J.placa(n, u, y+2.53, v-.15, 3.72, .57, 180, 'opalo', 'antracita')
-            J.placa(n, u, y+2.54, v-.88, 1.32, .55, 90, 'opalo', 'antracita', doble=True)
-            if u in CER[::2]+AVE[1::2]:
-                objeto('reloj-doble', 'N1', u, techo-.11, v-2.85, 90)
-        # Vestíbulo de enlace con el Metro. Las bandas de orientación y los
-        # hombros blancos delimitan la salida visible en la fotografía pública.
-        m = Malla('panel-blanco')
-        for a,b in ((104.62,107.86),(119.74,123.48)):
-            m.caja(a,b,y,techo,-146.09,-145.39,.011,'-y +y')
-            m.mat='senaletica'
-            m.caja(a,b,y+2.63,y+3.174,-146.151,-146.081,0,'+z')
-            m.mat='banda-oscura'
-            m.caja(a,b,y,y+.256,-146.16,-146.081,0,'-y +z')
-            m.mat='panel-blanco'
-        m.caja(107.84,119.76,y+3.14,techo,-146.08,-145.41,.006,'+y')
-        m.mat='acero-inox'
-        m.caja(112.92,113.06,y,y+2.66,-146.13,-145.94,.014,'-y')
-        m.mat='banda-oscura'
-        m.caja(113.76,114.21,y+.004,y+.007,-158.26,-119.1,0,'-y')
-        m.caja(104.7,113.76,y+.004,y+.007,-151.4,-151.14,0,'-y')
-        m.caja(108.98,109.26,y+.004,y+.007,-158.26,-151.4,0,'-y')
-        m.caja(104.7,113.76,y+.004,y+.007,-124.4,-124.14,0,'-y')
-        m.objeto('hombros del paso y guías táctiles')
-        # Bastidores iluminados en la articulación de ambos corredores [Adif 2025].
-        m = Malla('opalo')
-        m.caja(-.165, .165, 0, 3.67, -2.57, -1.88, 0, '-y +y')
-        m.caja(-.165, .165, 0, 3.67, 1.88, 2.57, 0, '-y +y')
-        m.caja(-.165, .165, 3.10, 3.68, -1.88, 1.88)
-        m.mat = 'aluminio'
-        for z in (-2.58, -1.89, 1.89, 2.58):
-            m.caja(-.182, .182, 0, 3.70, z-.026, z+.026)
-        for v in (3.10, 3.68):
-            m.caja(-.177, .177, v-.025, v+.025, -2.58, 2.58)
-        repetir(m.objeto('pórticos de luz del vestíbulo central'),
-                [(x, y, -103.5) for x in (4., 7.6, 11.2)])
-        m = Malla('panel-blanco')
-        m.caja(-.09, .09, techo-.31, techo-.019, -105.48, -89., 0, '+y')
-        repetir(m.objeto('costillas de techo del vestíbulo central'),
-                [(x, 0., 0.) for x in np.arange(2.2, 102., 2.35)])
+    import chamartin_bajo
+    chamartin_bajo.construir()
 
 # ---------------------------------------------------------------- 5 · tablero de viajeros
 SEPARACION, XOESTE = -7.3, 127.
@@ -1526,12 +1389,12 @@ def documentar():
                  (-46.5, 2.36, -191.9), 44.0, 'File:Estación_de_Madrid-Chamartín-Clara_Campoamor_(2026-08-14).jpg', 'i53')
     J.referencia('alta-velocidad', 'Andenes de ancho internacional', (-19.22, 1.6, -205.6),
                  (-33.51, 2.02, -161.5), 21.85, 'File:S02_788_Bf_Madrid_Chamartín,_Gleis_15_und_16.jpg', 'i89')
-    J.referencia('metro', 'Acceso desde el Metro', (113.48, -3.39, -157.4),
-                 (113.64, -3.41, -132.3), 35.0, 'File:Acceso_a_Madrid-Chamartín-Clara_Campoamor_desde_el_metro_1.jpg', 'i7', luces=True)
-    J.referencia('galeria', 'Vestíbulo central', (42.51, -3.39, -102.72),
-                 (89.59, -3.13, -103.4), 25.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/20124/4633445/Chamartin+vestibulo+inferior.jpg/7ed2c7a6-99b7-3117-c908-9fcfa4c7eea3?t=1710255448908&download=true', 'of29', luces=True)
-    J.referencia('porticos', 'Corredor al andén 12 y 13', (-6.48, -3.4, -104.54),
-                 (-0.14, -3.05, -101.0), 53.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/20124/0/VestibuloCercaniasyaccesoPIAV4.jpeg/7e611861-5836-47f9-1763-a3dccb9d0021?t=1760518680038', 'of60', luces=True)
+    J.referencia('metro', 'Acceso desde el Metro', (115.3, -5.98, -168.),
+                 (115.3, -5.7, -132.3), 35.0, 'File:Acceso_a_Madrid-Chamartín-Clara_Campoamor_desde_el_metro_1.jpg', 'i7', luces=True)
+    J.referencia('galeria', 'Vestíbulo central', (24.0, -5.98, -96.6),
+                 (60., -5.6, -93.4), 58.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/20124/4633445/Chamartin+vestibulo+inferior.jpg/7ed2c7a6-99b7-3117-c908-9fcfa4c7eea3?t=1710255448908&download=true', 'of29', luces=True)
+    J.referencia('porticos', 'Corredor al andén 12 y 13', (-3.2, -5.98, -84.4),
+                 (-14.5, -5.6, -90.5), 62.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/20124/0/VestibuloCercaniasyaccesoPIAV4.jpeg/7e611861-5836-47f9-1763-a3dccb9d0021?t=1760518680038', 'of60', luces=True)
     J.referencia('entrada', 'Entrada por el frente sur', (7.13, 8.52, -300.67),
                  (17.19, 15.2, -278.1), 47.0, 'https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/34745/0/PlazaAccesoChamart%C3%ADn-ClaraCampoamor+%281%29.jpeg/890545cf-f2c8-759e-eecb-15479de84bc3?t=1765364342840', 'of48', luces=True)
     J.referencia('pasillo', 'Vestíbulo común y lamas de roble', (-53.6, 8.64, -267.5),

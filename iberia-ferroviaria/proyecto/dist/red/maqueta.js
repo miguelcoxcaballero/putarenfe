@@ -9,6 +9,7 @@ import {surfacePlan,streetLevel,portalClearance} from '../estaciones/subsuelo.js
 import {crearCiudad} from '../complementos/ciudad/index.js';
 import {descomprime} from '../complementos/estaciones3d/lector.js';
 import {file} from './geo.js';
+import {respira} from '../complementos/turno.js';
 import {atmosphere,solar} from '../estaciones/weather.js';
 
 // Durante el vuelo el mapa adquiere la hora y la luz de la visita, incluso
@@ -28,7 +29,8 @@ export async function hull(id,signal){
   if(!rows[id]||signal.aborted)return;
   const r=await fetch(file(root+id+'.bin')+'?v='+rows[id].revision,{signal});
   if(!r.ok||signal.aborted)return;
-  return outline(await descomprime(r));
+  const datos=await descomprime(r);await respira(signal);
+  return outline(datos);
 }
 
 const shade=(color,k)=>((color>>16)*k|0)<<16|((color>>8&255)*k|0)<<8|((color&255)*k|0);
@@ -98,6 +100,7 @@ export async function blocks(layout,relieve,compact,signal){
   const floor=streetLevel(layout);
   const city=await crearCiudad({layout,look:{software:compact},relieve,y:floor,signal,excluir:portalClearance(layout)});
   if(!city)return;
+  await respira(signal);
   const mesh=city.children[0],geom=mesh.geometry;
   try{
     if(signal.aborted)return;

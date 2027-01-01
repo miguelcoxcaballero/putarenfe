@@ -11,6 +11,7 @@ import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
 import {Revelado} from './revelado.js';
+import {respira,quieto,toca} from '../complementos/turno.js';
 import {traerVecina} from './vecina.js';
 import {PAREJAS} from './parejas.js';
 import {solar,atmosphere,precipitation,roofMap} from './weather.js';
@@ -284,7 +285,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function onMove(){
     if(nav?.guide)nav.guide=null;
-    gestureUntil=performance.now()+181;
+    gestureUntil=performance.now()+181;toca(190);
     moveVersion++;
     moved=true;
     hideLabels();
@@ -363,13 +364,17 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       }else row.rails.visible=row.services.visible=true;
     }
   }
-  let pace=1,pulse=16,tuned=0,litAt=NaN,presented=false;
+  let firstTry=0,pace=1,pulse=16,tuned=0,litAt=NaN,presented=false;
   function draw(now){
     raf=0;
     if(disposed||!active||!loaded||document.hidden||busy)return;
     // La maqueta del atlas ya es interactiva. Evita gastar cuadros en el
     // visor oculto hasta tener las superficies que dominan el encuadre.
-    if(options.entrada&&!presented&&frameNumber&&revelado?.trabajando&&!revelado.estructura)return;
+    if(options.entrada&&!presented){
+      if(frameNumber&&revelado?.trabajando&&!revelado.estructura)return;
+      // El primer cuadro completo es lo más pesado: nunca en mitad de un gesto.
+      if(!quieto()&&now-(firstTry||=now)<2600){raf=requestAnimationFrame(draw);return}
+    }
     const dt=clamp((now-(lastTime||now-16))*.001,.001,model.journey?.playing?.25:software?.184:.066);
     lastTime=now;
     let again=false;
@@ -598,7 +603,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       handlers.progress?.('Preparando la estación',.56);
       building=await loadBuilding(layout,look,settings,extra,signal);
       abort(signal);
-      extra.building=building;
+      extra.building=building;extra.signal=signal;
       handlers.progress?.('Organizando las plantas',.72);
     }
     if(!studio&&extra.objetos){
@@ -606,19 +611,23 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       catch(error){extra.issue('objetos',error)}
       abort(signal);
     }
-    model=studio?studioModel(layout,look,settings,traffic,extra):stationModel(layout,look,settings,traffic,extra);
+    await respira(signal);abort(signal);
+    model=studio?studioModel(layout,look,settings,traffic,extra):await stationModel(layout,look,settings,traffic,extra);
     if(studio&&options.journey){
       try{await model.setJourney(true)}catch(error){extra.issue('paisaje',error)}
       abort(signal);
     }
+    if(signal.aborted){model.dispose();abort(signal)}
     scene.add(model.group);
+    await respira(signal);abort(signal);
     if(extra.crearImagen&&gpu.shadows&&!software&&(!slow||options.extensions?.imagen)){
       pipeline=extra.crearImagen({renderer,scene,camera,layout,model,gpu,studio,nivel:options.imageQuality});
     }
     // Nada se compila dentro de un cuadro: primero la maqueta, después los acabados.
     revelado=new Revelado({renderer,scene,camera,pide:invalidate,compacto:compact,
       entorno:fn=>pipeline?pipeline.comoEscena(fn):fn()});
-    if(pipeline)pipeline.revelado=revelado;
+    if(pipeline){pipeline.revelado=revelado;revelado.alAbrir=()=>pipeline?.preparaPases()}
+    await respira(signal);abort(signal);
     if(!studio)cull=selectiveDrawing(model,{software:!detailed,sun:gpu.shadows?light.sun:null,hdr:!!pipeline});
     const lights=detailed&&!pipeline?look.environment(scene):null;
     const entrada=studio?null:options.entrada;
@@ -656,6 +665,13 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);
     document.addEventListener('visibilitychange',()=>{lastTime=0;invalidate()},{signal:aborter.signal});
     renderer.onDeviceLost=reason=>{if(!disposed)handlers.issue?.(reason)};
+    // Mientras se ve la maqueta del mapa, los materiales que llenan el encuadre y los
+    // pases de imagen se compilan a trozos. El primer cuadro sale ya vestido.
+    if(entrada&&!software){
+      dimensions(false);updateVisible();rig.tick(.016,performance.now());
+      if(pipeline){scene.background=null;await pipeline.preparaPases(1);abort(signal)}
+      await maxWait(revelado.prepara(.05,signal),9000);abort(signal);
+    }
     loaded=true;invalidate();
     // La estación de al lado entra cuando esta ya está vestida.
     if(!studio&&PAREJAS[layout.id]){

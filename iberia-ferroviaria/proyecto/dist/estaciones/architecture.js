@@ -1,6 +1,7 @@
 import * as T from './vendor/three.js';
 import {Batch,destroyTree} from './geometry.js';
 import {fittingsLayer} from './reforma3d.js';
+import {respira} from '../complementos/turno.js';
 import {metroEnclosure} from './tuneles.js';
 import {trench,portalClearance} from './subsuelo.js';
 import {buildTable} from './urban.js';
@@ -110,22 +111,28 @@ export function journeyStation(layout,look,options,extra={}){
   group.add(...levels.map(l=>l.container));
   return {group,levels,building:extra.building,fleet:{items:[]}};
 }
-export function stationModel(layout,look,options,traffic,extra={}){
+// Se levanta por plantas, cediendo el paso entre una y otra.
+export async function stationModel(layout,look,options,traffic,extra={}){
   const group=new T.Group();
   group.name=layout.name;
   const table=buildTable(layout,look,extra.building);
+  await respira(extra.signal);
   const playa=construirPlaya(layout,look);if(playa)table.add(playa);
-  const levels=layout.levels.map(l=>levelObject(layout,l,look,options,traffic,extra));
+  const levels=[];
+  for(const l of layout.levels){await respira(extra.signal);levels.push(levelObject(layout,l,look,options,traffic,extra))}
   const sheltered=new Set(levels.filter(row=>row.level.y<table.userData.street-.3&&!trench(row.level)).map(row=>row.level.id));
   let exterior=false,visibleLevel=null;
   const fleet=new Fleet(layout,look,extra);
+  await respira(extra.signal);
   fleet.update(traffic,options);
+  await respira(extra.signal);
   extra.building?.update(traffic,options);
   const decks=new Map(levels.filter(row=>row.deck).map(row=>[row.level.id,row.deck]));
   const benches=extra.props?.benches??extra.building?.benches;
   const inclines=extra.props?.inclines;
   const walkways=extra.building?.walkways;
   const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines,walkways});
+  await respira(extra.signal);
   const reform=fittingsLayer(layout,levels,look,options,traffic);
   const security=securityLayer(layout,levels,look,options,extra,crowd);
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);

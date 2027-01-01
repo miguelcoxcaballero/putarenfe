@@ -3,6 +3,7 @@
 // en tools/complementos/ciudad/FORMATO.md.
 import * as T from '../../estaciones/vendor/three.js';
 import {descomprime} from '../estaciones3d/lector.js';
+import {respira} from '../turno.js';
 
 const raiz=globalThis.TENFE_COMPLEMENTOS_ROOT?
   new URL('ciudad/datos/',new URL(globalThis.TENFE_COMPLEMENTOS_ROOT.replace(/\/?$/,'/'),location.href)):
@@ -97,7 +98,7 @@ function zonaEstacion(layout){
   };
 }
 
-function extruir(datos,layout,look,y,excluir){
+async function extruir(datos,layout,look,y,excluir,signal){
   const posiciones=[],normales=[],tintas=[],caras=[],bloque=[],dentro=zonaEstacion(layout);
   const techo=new T.Color(0xe4e3d9),muro=new T.Color(0xc0c7ca),hito=new T.Color(0xdedbc9);
   const {x:ox,z:oz}=layout.bounds,radio=look.software?438:790;
@@ -108,7 +109,9 @@ function extruir(datos,layout,look,y,excluir){
     const a=255*luz;
     tintas.push(Math.round(col.r*a),Math.round(col.g*a),Math.round(col.b*a),255);
   };
+  let vuelta=0;
   for(const f of datos.edificios){
+    if(++vuelta%48===0){await respira(signal);if(signal?.aborted)return null}
     const contorno=f.anillos[0],base=f.abajo,h=f.arriba;
     let x=0,z=0;
     for(const p of contorno){x+=p.x;z+=p.y}
@@ -213,7 +216,7 @@ export async function crearCiudad({layout,look,y=layout.bottom-1.025,signal,excl
   const capa=await relieve||await leerCiudad(layout,signal);
   if(!capa||signal?.aborted)return null;
   const {datos,idx,fila}=capa;
-  const grupo=extruir(datos,layout,look,y,excluir);
+  const grupo=await extruir(datos,layout,look,y,excluir,signal);
   if(!grupo)return null;
   const fuentes=datos.cab?[...datos.cab.fuentes,'conjunto']:['osm'];
   grupo.userData.fuentes=fuentes.filter(n=>n!=='osm').map(n=>idx?.licencias?.[n]).filter(Boolean)

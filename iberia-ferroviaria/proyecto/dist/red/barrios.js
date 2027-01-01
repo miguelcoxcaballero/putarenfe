@@ -3,8 +3,8 @@
 import {toLon,toLat,toX,toY,clamp} from './geo.js';
 import {json,decode} from './catalogo.js';
 import {line} from './carta.js';
+import {respira} from '../complementos/turno.js';
 const source='red/atlas/calles/';
-const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 const chunk=2.2;
 const cell=(a,b)=>a*65536+b;
 function boundingCells(box){
@@ -32,8 +32,8 @@ class Tile{
         if(!this.cells.has(key))this.cells.set(key,[]);
         this.cells.get(key).push(feature);
       }
-      if(i%7200===7199){
-        await nextFrame();
+      if(i%600===599){
+        await respira();
         if(gone())return false;
       }
     }

@@ -3,11 +3,12 @@
 // Se calcula al asentar la cámara sobre el mismo DEM que usa la malla.
 import {clamp} from './geo.js';
 
-export function reliefInk(z,w,h,mx,my,weight){
+export function *reliefInk(z,w,h,mx,my,weight){
   const pixels=new Uint8ClampedArray(w*h*4);
   const ax=.39/mx,ay=.31/my,at=1/Math.sqrt(mx*my);
   const noon=clamp(Math.log2(Math.max(15,mx)/15)*.065,0,.32);
   for(let y=1;y<h-1;y++){
+    if(y%40===0)yield;
     const up=Math.min(y,4)*w,dn=Math.min(h-y-1,4)*w;
     for(let x=1;x<w-1;x++){
       const i=y*w+x,value=z[i];
@@ -37,7 +38,7 @@ export function reliefInk(z,w,h,mx,my,weight){
   return pixels;
 }
 
-export function printRelief(ctx,camera,height,{software,local,night,gpu}){
+export function *printRelief(ctx,camera,height,{software,local,night,gpu}){
   const box=height;
   const max=software?472:748;
   const target=Math.max(box.width,box.height);
@@ -47,12 +48,13 @@ export function printRelief(ctx,camera,height,{software,local,night,gpu}){
   const field=new Float32Array(cols*rows);
   const dx=box.width/cols,dy=box.height/rows;
   for(let j=0;j<rows;j++){
+    if(j%32===31)yield;
     const y=box.n+(j+.5)*dy;
     for(let i=0;i<cols;i++)field[j*cols+i]=height.raw(box.w+(i+.5)*dx,y);
   }
   const scale=clamp((camera.scale-1.6)/2.75,0,1)*clamp(2.5-Math.log2(camera.scale/56),.48,1);
   const level=scale*(gpu?.83:1.04)*(1-night*.42);
-  const image=reliefInk(field,cols,rows,dx*1000*camera.latitudeScale,dy*1000*camera.latitudeScale,level);
+  const image=yield* reliefInk(field,cols,rows,dx*1000*camera.latitudeScale,dy*1000*camera.latitudeScale,level);
   const layer=document.createElement('canvas');
   layer.width=cols;layer.height=rows;
   layer.getContext('2d').putImageData(new ImageData(image,cols,rows),0,0);

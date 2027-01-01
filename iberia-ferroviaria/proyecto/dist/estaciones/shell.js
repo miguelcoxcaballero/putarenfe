@@ -103,6 +103,7 @@ export function createShell(root,route,studio,signal){
             <strong id="title">Iberia Ferroviaria</strong>
           </button>
           <div class="sibling-symbol" hidden>${icon('down',15)}</div>
+          <button id="ver-obra" type="button" data-action="obra" aria-expanded="false" title="Informe de la obra de esta estación" aria-label="Informe de obra" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.6 4h4.8L19 20H5zM7.9 10h8.2M6.6 15h10.8M3 20.2h18"/></svg><span>En obras</span></button>
         </div>
         <button type="button" class="context" id="context" data-action="locations"
           title="Explorar la estación" aria-label="Explorar la estación" aria-expanded="false" hidden>
@@ -122,8 +123,6 @@ export function createShell(root,route,studio,signal){
         </div>
         <div id="floors" class="floors panel" role="toolbar" aria-label="Plantas y cubierta" hidden></div>
         <div class="right-tools">
-          <button id="ver-obra" type="button" data-action="obra" aria-expanded="false" title="Ficha de la obra de esta estación" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.6 4h4.8L19 20H5zM7.9 10h8.2M6.6 15h10.8M3 20.2h18"/></svg>Obra</button>
-          ${studio?'':'<button id="build-editor" title="Reformar la estación" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18M4 17l-1 4 4-1L21 6l-4-4zM14 5l4 4M3 3h7v4H7v4H3z"/></svg>Construir</button>'}
           <button type="button" class="compass panel" data-action="north" title="Orientar al norte" aria-label="Orientar al norte" ${studio?'hidden':''}>
             <svg aria-hidden="true" viewBox="0 0 52 52">
               <g id="needle"><path fill="#ff7853" d="M26 10 32 27 26 24 20 27Z"/><path fill="#c6d5d4" d="M26 42 20 27 26 30 32 27Z"/>
@@ -211,6 +210,7 @@ export function createShell(root,route,studio,signal){
         </section>
         <div class="dock" id="dock">
           <nav class="tabs panel" id="tabs" aria-label="Vistas rápidas"></nav>
+          ${studio?'':'<button class="tab construir" id="build-editor" title="Reformar la estación" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18M4 17l-1 4 4-1L21 6l-4-4zM14 5l4 4M3 3h7v4H7v4H3z"/></svg><span>Construir</span></button>'}
         </div>
         <div class="foot">
           <button type="button" class="source" data-action="sources" aria-label="Fuentes y fidelidad del modelo">

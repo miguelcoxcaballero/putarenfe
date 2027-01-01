@@ -4,6 +4,7 @@
 // Lo que va con «?» es optativo: sin `fleet` nadie sube a los trenes y sin cámara no se
 // descarta a quien queda fuera de plano. Si el navegador no puede, pinta la multitud de siempre.
 import * as T from '../../estaciones/vendor/three.js';
+import {respira} from '../turno.js';
 import {medir,hornear,GESTO} from './animacion.js';
 import {cargarModelos,detector,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
 import {Vestuario} from './reparto.js';
@@ -12,7 +13,7 @@ import {Crowd as Sencilla} from '../../estaciones/people.js';
 
 const {hypot,tan,PI,max,min}=Math;
 let modelos;                                     // una sola lectura para todas las estaciones
-const enTramos=()=>new Promise(r=>setTimeout(r));
+
 
 export class Crowd{
   constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla,decks,benches,inclines,walkways}={}){
@@ -43,11 +44,11 @@ export class Crowd{
     if(this.cerrada){color.dispose();relieve?.dispose();return}
     this.modelos=m;
     // Movimiento: cada cuerpo tarda unos milisegundos; se reparte para no congelar la página.
-    const a=this.mov=texturaMovimiento(m.cuerpos.length);let t=performance.now();
+    const a=this.mov=texturaMovimiento(m.cuerpos.length);
     for(const [i,c] of m.cuerpos.entries()){
       if(!c.med){c.med=Object.assign(medir(c.juntas,c.fin),{espalda:c.espalda,busto:c.busto,flanco:c.flanco});c.kp=c.med.kp}
       hornear(c.med,a.d,a.w,i*56);
-      if(performance.now()-t>24){await enTramos();if(this.cerrada)return;t=performance.now()}
+      await respira();if(this.cerrada)return;
     }
     aMedia(a.d,a.q);a.d=null;a.t.needsUpdate=true;
     const mats=this.materiales=crearMateriales({movimiento:a.t,color,relieve,detalle});

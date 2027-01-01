@@ -1,4 +1,5 @@
 import {justa,suelta} from '../complementos/memoria.js';
+import {atrozos,deuna} from '../complementos/turno.js';
 import {Ground,clamp,file,KM,toLon,toLat,RAD,mix} from './geo.js';
 import {rectangle,inside,grow} from './camara.js';
 import {printRelief} from './grabado.js';
@@ -204,10 +205,23 @@ export class Terrain {
       this.mesh.material.dispose();this.mesh=null;
     }
   }
-  rebuild(view,quick){
+  rebuild(view,quick){this.obra=null;deuna(this.levanta(view,quick))}
+  // La lámina fina se prepara a trozos y sustituye a la anterior cuando está entera.
+  mejora(view){
+    const cam=this.cam,o=this.obra;
+    if(o&&inside(o.box,view)&&o.scale>cam.scale*.64&&o.scale<cam.scale*1.9&&!this.otraVez)return;
+    this.otraVez=false;
+    const nueva=this.obra={box:null,scale:cam.scale};
+    const paso=this.levanta(view,false,nueva);
+    atrozos(paso,()=>this.obra===nueva&&!this.disposed&&nueva.box&&inside(nueva.box,cam.bounds(4))||!nueva.box&&this.obra===nueva)
+      .then(()=>{if(this.obra===nueva){this.obra=null;if(!this.disposed)this.events.change?.('relief')}})
+      .catch(()=>{if(this.obra===nueva)this.obra=null});
+  }
+  *levanta(view,quick,obra=null){
     const cam=this.cam;
     const low=this.opts.quality==='low'||isLowPower()||this.software;
-    const box=grow(view,quick?.42:cam.zoom>2?.24:.16);
+    const box=grow(view,quick?.42:cam.zoom>2?.24:.16),escala=cam.scale;
+    if(obra)obra.box=box;
     const sz=clamp(Math.max(box.width,box.height)*cam.scale*this.dpr,820,quick?1580:low?2048:justa()?2560:3328);
     const w=Math.ceil(sz*Math.min(1,box.width/box.height)),h=Math.ceil(sz*Math.min(1,box.height/box.width));
     const surface=make(w,h);
@@ -216,12 +230,15 @@ export class Terrain {
     base.imageSmoothingEnabled=true;
     base.imageSmoothingQuality='high';
     if(this.outer)paintImage(base,this.outer.img,this.outer.box,box);
+    yield;
     paintImage(base,this.sheet.img,this.sheet.box,box);
+    yield;
     if(this.ortho&&this.ortho.region===cam.region&&this.ortho.scale>cam.scale*.33&&this.ortho.scale<cam.scale*3.1){
       paintImage(base,this.ortho.img,this.ortho.box,box);
+      yield;
     }
     if(this.style==='atlas'&&!quick&&cam.scale>1.85){
-      printRelief(base,cam,{...box,raw:(x,y)=>this.raw(x,y)},
+      yield* printRelief(base,cam,{...box,raw:(x,y)=>this.raw(x,y)},
         {software:low,local:this.local,night:this.renderer?0:this.dark,gpu:!!this.renderer});
     }
     // Preserve the geographic colours, then unify paper, ocean and roads.
@@ -240,21 +257,22 @@ export class Terrain {
       base.globalCompositeOperation='multiply';base.fillStyle=`rgba(32,59,103,${dim*.92})`;base.fillRect(0,0,w,h);
       base.globalCompositeOperation='source-over';base.fillStyle=`rgba(7,21,39,${dim*.55})`;base.fillRect(0,0,w,h);
     }
+    yield;
     base.globalAlpha=.44;base.fillStyle=base.createPattern(this.noise,'repeat');base.fillRect(0,0,w,h);base.globalAlpha=1;
     const res=this.engine==='2D'?52:quick?142:low?236:this.opts.quality==='high'?584:408;
     const cols=Math.max(16,Math.floor(w*res/sz)+1),rows=Math.max(16,Math.floor(h*res/sz)+1);
     const heights=new Float32Array(rows*cols),rx=(cols-1)/box.width,ry=(rows-1)/box.height;
     for(let j=0;j<rows;j++){
+      if(j%24===0)yield;
       const y=box.n+j/ry;
       for(let i=0;i<cols;i++)heights[j*cols+i]=this.raw(box.w+i/rx,y);
     }
-    this.grid={...box,rx,ry,cols,rows,heights,surface,scale:cam.scale,quick};
-    if(this.renderer)this.makeMesh();
-    else this.destroyMesh();
+    const grid={...box,rx,ry,cols,rows,heights,surface,scale:escala,quick};
+    if(this.renderer)yield* this.makeMesh(grid);
+    else{this.grid=grid;this.destroyMesh()}
   }
-  makeMesh(){
-    this.destroyMesh();
-    const cam=this.cam,T=this.T,g=this.grid;
+  *makeMesh(g){
+    const cam=this.cam,T=this.T;
     const {cols,rows,heights:h,surface}=g;
     const geom=new T.PlaneGeometry(g.width,g.height,cols-1,rows-1);
     geom.rotateX(-Math.PI/2);
@@ -264,6 +282,7 @@ export class Terrain {
       (this.style==='atlas'&&!g.quick&&cam.scale>1.85?1-.40*clamp((cam.scale-1.6)/2.75,0,1):1);
     const maxLift=clamp(7/Math.sqrt(Math.max(.9,cam.scale)),1.6,6);
     for(let j=0;j<rows;j++){
+      if(j%32===0)yield;
       for(let i=0;i<cols;i++){
         const k=j*cols+i,z=h[k];
         positions.setY(k,z);
@@ -284,6 +303,7 @@ export class Terrain {
     const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide});
     material.toneMapped=false;
     this.tint(material);
+    this.destroyMesh();this.grid=g;
     this.mesh=new T.Mesh(geom,material);this.mesh.frustumCulled=false;
     this.scene.add(this.mesh);
   }
@@ -308,7 +328,14 @@ export class Terrain {
     const cam=this.cam;
     cam.update();
     const view=cam.bounds(10);
-    if(force||!this.grid||!inside(this.grid,view)||this.grid.scale<cam.scale*(quick?.37:.64)||(!quick&&this.grid.quick)){
+    const falta=!this.grid||!inside(this.grid,view)||this.grid.scale<cam.scale*.37;
+    if(this.renderer&&!this.software&&this.grid){
+      // Con tarjeta gráfica nunca se para el gesto: si la lámina se queda corta se
+      // levanta una ligera, y la buena llega detrás.
+      if(falta){this.rebuild(view,true);cam.update()}
+      if(force)this.otraVez=true;
+      if(!quick&&(this.otraVez||this.grid.quick||this.grid.scale<cam.scale*.64))this.mejora(view);
+    }else if(force||falta||this.grid.scale<cam.scale*(quick?.37:.64)||(!quick&&this.grid.quick)){
       this.rebuild(view,quick);cam.update();
     }
     const g=this.grid;

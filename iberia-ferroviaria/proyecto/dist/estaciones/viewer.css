@@ -1039,9 +1039,13 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .studio .floors .horizontal-rule { display:none }
 
 /* Reforma de la estación. El plano pertenece a la visita, incluso sin GPU. */
-#build-editor { min-height:42px;display:grid;place-items:center;gap:3px;padding:8px 7px;background:#183439ed;color:#b1f5da;font-size:10px;font-weight:650;border:1px solid #68aa93;border-radius:6px;cursor:pointer }
-#build-editor:hover { background:#29565b }
-#build-editor svg { height:19px;width:19px }
+/* Construir cierra la barra de vistas: mismo botón que los demás, al otro lado de una raya. */
+.station .dock .construir { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-left:17px; border:0; background:none; cursor:pointer }
+.station .dock .construir::before { content:""; position:absolute; left:-9px; top:12px; bottom:12px; width:1px; background:var(--line) }
+.station .dock .construir svg { color:var(--obra,#ffb13d) }
+.view[data-epoca=nueva] { --obra:#e14924 }
+.station .dock .construir:hover { background:var(--line); color:var(--paper) }
+@container (max-width:900px) { .station .dock .construir { flex:0 0 13%; min-width:0; margin-left:9px } .station .dock .construir::before { left:-5px } .station .dock .tabs { flex:1 } }
 .refit { --bar:#20343e;box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(1440px,97vw);height:94dvh;max-height:100dvh;max-width:100vw;background:#14252f;color:#f2f4ed;border:1px solid #41555e;border-radius:12px;box-shadow:0 12px 70px #00141db3;overflow:hidden;font:14px/1.35 system-ui,sans-serif }
 .refit[open] { display:grid;grid-template:62px minmax(0,1fr) 48px / 194px minmax(0,1fr) }
 .refit::backdrop { background:#06141deb }
@@ -1094,10 +1098,13 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .board-pair button { min-height:36px; padding:0 2px; font-size:14px; border-radius:0; background:none; color:#aeb6bd; border-bottom:3px solid transparent; white-space:nowrap }
 .board-pair [aria-pressed=true] { color:#fff; border-bottom-color:#5fe0af }
 @media (max-width:640px) { .board-head { flex-wrap:wrap } .board-pair { order:3; width:100%; margin:0; padding:0 4px 4px } }
-#ver-obra { min-height:42px;display:grid;place-items:center;gap:3px;padding:8px 7px;background:#f0a321;color:#241703;font-size:10.5px;font-weight:720;border-radius:6px;cursor:pointer }
+/* La obra es un estado de la estación: va con su nombre, como un aviso. */
+#ver-obra { align-self:center; display:flex; align-items:center; gap:6px; margin-left:8px; padding:5px 4px; border:0; background:none; color:#ffc04d; font:600 16px/1 var(--head); cursor:pointer; white-space:nowrap }
 #ver-obra[hidden] { display:none }
-#ver-obra:hover { background:#ffbb45 }
-#ver-obra svg { width:20px;height:20px }
+#ver-obra:hover,#ver-obra[aria-expanded=true] { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px }
+#ver-obra svg { width:20px; height:20px }
+@container (max-width:620px) { #ver-obra { margin-left:2px } #ver-obra span { display:none } }
+.view[data-epoca=nueva].station .floors :is(.icon-btn,.floor):not([aria-pressed=true]) { color:#fff }
 /* Informe de obra: carpeta de cartulina con hojas de papel. */
 .drawer[data-panel=obra] { inset:0;margin:auto;width:min(1240px,100% - 2*clamp(10px,2.4vw,40px));height:min(860px,100% - 2*clamp(10px,2.6vh,30px));max-height:none;z-index:30;background:none;box-shadow:none;overflow:visible }
 .carpeta { --tinta:#23252b;--papel:#fbfaf6;--raya:#23252b2e;position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:var(--tinta);font-family:Archivo,var(--body) }

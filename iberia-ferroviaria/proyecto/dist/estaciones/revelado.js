@@ -2,9 +2,10 @@
 // sus materiales mientras ya se puede recorrer. Ningún material se compila dentro
 // de un fotograma: cada objeto espera su turno y entra cuando la gráfica lo tiene listo.
 import * as T from './vendor/three.js';
+import {respira} from '../complementos/turno.js';
 
 const esfera=new T.Sphere(),ojo=new T.Vector3();
-const LOTE=20,MENUDO=.018;
+const LOTE=4,MENUDO=.018;
 
 function bocetos(){
   const S=T.TSL,sol=S.uniform(new T.Vector3(.35,.8,.45)),brillo=S.uniform(.62);
@@ -73,7 +74,14 @@ export class Revelado{
   avanza(){
     if(this.muerto||this.trabajando||!this.cola.size){
       if(this.muerto||this.trabajando||this.todo)return;
-      if(!this.abierto){if(++this.vistos>2){this.abierto=true;this.alAcabar?.();this.pide()}return}
+      if(!this.abierto){
+        // Antes de encender los efectos, sus pases tienen que estar compilados.
+        if(++this.vistos>2&&!this.abriendo){
+          this.abriendo=true;
+          Promise.resolve(this.alAbrir?.()).catch(()=>{}).then(()=>{if(!this.muerto){this.abierto=true;this.alAcabar?.();this.pide()}});
+        }
+        return;
+      }
       // Con la vista ya completa se prepara el resto del edificio, para que al girar
       // no haya huecos. En una tableta no: cada sala sube sus texturas al entrar.
       this.todo=true;
@@ -88,10 +96,26 @@ export class Revelado{
     this.vistos=0;this.trabajando=true;
     this.trabaja().catch(()=>{}).finally(()=>{this.trabajando=false;if(!this.muerto)this.pide()});
   }
-  async trabaja(){
-    let turno=performance.now();
-    const lista=[...this.cola.values()].sort((a,b)=>b.t-a.t);
-    for(let i=0;i<lista.length&&!this.muerto;i+=LOTE){
+  // Antes del primer cuadro: deja listo lo que llena el encuadre, para que la
+  // estación sustituya a la maqueta ya con sus materiales.
+  async prepara(minimo=.06,signal){
+    const {scene,camera}=this;
+    scene.updateMatrixWorld();camera.updateMatrixWorld();
+    const marco=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem);
+    const lista=[];
+    scene.traverseVisible(o=>{
+      if(!o.isMesh||!o.material||!o.geometry?.attributes.position||!o.layers.test(camera.layers))return;
+      const t=this.tamano(o,o.geometry,camera);
+      if(t<minimo||o.frustumCulled&&!marco.intersectsSphere(esfera))return;
+      for(const m of [o.material].flat())if(!m.userData?.directo&&!this.tiene(o,m)){lista.push({o,m,t});break}
+    });
+    this.trabajando=true;
+    try{await this.trabaja(lista,signal)}finally{this.trabajando=false}
+  }
+  async trabaja(propia=null,signal){
+    const lista=(propia||[...this.cola.values()]).sort((a,b)=>b.t-a.t);
+    for(let i=0;i<lista.length&&!this.muerto&&!signal?.aborted;i+=LOTE){
+      await respira(signal);if(this.muerto||signal?.aborted)return;
       const lote=lista.slice(i,i+LOTE).filter(({o,m})=>{
         // Mientras esperaba puede haber cambiado de material o salir de escena.
         const vale=o.parent&&(o.material===m||Array.isArray(o.material)&&o.material.includes(m));
@@ -111,12 +135,7 @@ export class Revelado{
         for(const m of [o.material].flat())this.apunta(o,m);
         this.cola.delete(o);
       }
-      if(!this.muerto)this.pide();
-      // Un adaptador sin compilación paralela puede resolver muchos lotes
-      // en microtareas seguidas. Da paso a rueda y tacto entre esos lotes.
-      if(!this.muerto&&performance.now()-turno>14){
-        await new Promise(r=>setTimeout(r,0));turno=performance.now();
-      }
+      if(!this.muerto&&!propia)this.pide();
     }
   }
   dispose(){

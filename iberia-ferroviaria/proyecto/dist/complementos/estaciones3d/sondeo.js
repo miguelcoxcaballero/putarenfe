@@ -8,7 +8,7 @@ import {posiciones,copias} from './lector.js';
 
 const CARAS=['+x','-x','+y','-y','+z','-z'];
 const SOL=[7.6,7.1,6.2],CIELO=[1.1,1.5,2.2];            // la misma referencia que Luz
-const respira=()=>new Promise(r=>setTimeout(r));
+import {respira} from '../turno.js';
 const limita=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 export async function sondea({geo:f,catalogo,niveles,signal,rayos=40,tope=2.6e6,pasoMinimo=3}){

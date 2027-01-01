@@ -1,4 +1,5 @@
 import {Approach} from './aparicion.js';
+import {toca} from '../complementos/turno.js';
 import {threshold} from './enlace.js';
 import {communityLayer} from './demografia.js';
 import {Streets} from './barrios.js';
@@ -39,7 +40,7 @@ export class Atlas{
     this.style={...STYLE_DEFAULT,...opts.map};
     this.surface=new Terrain(el,this.cam,opts,{
       engine:engine=>events.engine?.(engine),
-      change:what=>{this.detailDirty=true;this.schedule()},
+      change:what=>{if(what==='relief')this.dirty=true;else this.detailDirty=true;this.schedule()},
     });
     this.approach=new Approach(this);
     this.overlay=document.createElement('div');this.overlay.className='map-tip';this.overlay.hidden=true;
@@ -210,8 +211,9 @@ export class Atlas{
     this.quick=quick;this.dirty=true;this.schedule();
     this.overlay.hidden=true;
     if(quick){
+      toca(240);
       clearTimeout(this.timer);
-      this.timer=setTimeout(()=>this.settle(),165);
+      this.timer=setTimeout(()=>this.settle(),220);
     }
   }
   settle(){
