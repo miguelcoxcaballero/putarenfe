@@ -128,15 +128,49 @@ class Bolsa:
         caja(0, -d * .36, h + .055 + .285, .2, .024, .026); bm.normal_update(); me = s.D.meshes.new('maleta%d' % i); bm.to_mesh(me); bm.free(); me.materials.append(s.mat('maleta%d' % (i % 4), col, .38)); me.materials.append(s.mat('goma', (.03, .03, .03), .6)); f = len(me.polygons); me.polygons.foreach_set('material_index', np.array([0 if q < n0 + 42 else 1 for q in range(f)], 'i4')); me.polygons.foreach_set('use_smooth', np.array([q < n0 for q in range(f)])); return me
 
     def paloma(s, i):
-        import bmesh
-        bm = bmesh.new()
-        def huevo(c, r, inc=0., n=12):
-            q = bmesh.ops.create_uvsphere(bm, u_segments=n, v_segments=n - 3, radius=1)
-            for v in q['verts']: x, y, z = v.co.x * r[0], v.co.y * r[1], v.co.z * r[2]; v.co = (x * math.cos(inc) - z * math.sin(inc) + c[0], y + c[1], x * math.sin(inc) + z * math.cos(inc) + c[2])
-            return len(bm.faces)
-        com = i % 2; a = huevo((0, 0, .125), (.115, .055, .058), .18 if not com else -.2); huevo((-.13, 0, .105), (.075, .03, .012), .12); b = huevo((.115, 0, .2 if not com else .06), (.03, .024, .05), -.35); c = huevo((.128, 0, .245 if not com else .03), (.027, .021, .022)); huevo((.158, 0, .242 if not com else .02), (.014, .005, .005), -.2, 6)
-        for y in (-.018, .018): huevo((.01, y, .04), (.005, .005, .045), 0, 6); huevo((.02, y, .003), (.022, .009, .003), 0, 6)
-        me = s.D.meshes.new('paloma%d' % i); bm.to_mesh(me); bm.free(); me.materials.append(s.mat('pluma', (.17, .19, .22), .65)); me.materials.append(s.mat('cuello', (.05, .10, .09), .3, .3)); me.materials.append(s.mat('pata', (.42, .12, .10), .6)); me.polygons.foreach_set('material_index', np.array([0 if q < b - 99 - 0 else 1 if q < c else 2 for q in range(len(me.polygons))], 'i4')); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); return me
+        """Paloma bravía: un cuerpo continuo de cola a pico, con alas plegadas, barras y cuello irisado. Pares de pie, impares picoteando."""
+        pica = i % 2; me = s.D.meshes.new('paloma%d' % i)
+        E = [(-.222, .088, .016, .003), (-.205, .091, .029, .004), (-.155, .103, .027, .009), (-.115, .116, .033, .020), (-.06, .130, .050, .040), (0, .143, .060, .055), (.05, .152, .057, .058)]
+        E += [(.088, .172, .043, .047), (.108, .199, .028, .032), (.117, .224, .0205, .024), (.124, .245, .0185, .021), (.135, .256, .0185, .0185), (.148, .257, .014, .0135), (.157, .254, .0075, .007), (.166, .250, .0042, .0042), (.176, .245, .0018, .002)] if not pica else \
+             [(.090, .138, .043, .046), (.116, .114, .028, .031), (.131, .090, .0205, .0235), (.141, .068, .0185, .0205), (.150, .053, .0185, .0185), (.157, .040, .014, .0135), (.161, .031, .0075, .007), (.164, .022, .0042, .0042), (.166, .012, .0018, .002)]
+        from scipy.interpolate import PchipInterpolator
+        E = np.array(E); t = np.r_[0, np.cumsum(np.hypot(*np.diff(E[:, :2], axis=0).T))]; T = np.linspace(0, t[-1], 110); x, z, w, h = PchipInterpolator(t, E)(T).T
+        if pica: z = z + np.clip(-x, 0, 1) * .16
+        tx, tz = np.gradient(x), np.gradient(z); n = np.hypot(tx, tz); tx /= n; tz /= n; A = np.linspace(0, 2 * math.pi, 56, endpoint=False); ca, sa = np.cos(A), np.sin(A); V = []; K = []
+        r = np.random.default_rng(i + 3); tono = (1, .82, 1.1, .7)[i % 4]; gris = np.array((.235, .262, .31)) * tono; osc = np.array((.035, .038, .047)); tapa = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
+        for q in range(len(T)):
+            s0 = np.sign(sa) * np.abs(sa) ** 1.0; lado = np.abs(ca); ala = tapa(x[q], .055, .03) * tapa(x[q], -.19, -.165); alto = .25 + .5 * tapa(x[q], .0, .05) - .35 * tapa(x[q], -.03, -.13)
+            en = ala * tapa(s0, -.42 + .3 * tapa(x[q], 0, -.15), -.34 + .3 * tapa(x[q], 0, -.15)) * tapa(s0, .995, .96); ab = en * (.0045 + .004 * tapa(x[q], 0, -.1)); W = w[q] + ab + .012 * ala * tapa(x[q], -.05, -.12) * en; H = h[q] + ab * .4
+            V.append(np.stack([x[q] - tz[q] * s0 * H, ca * W, z[q] + tx[q] * s0 * H], -1)); c = np.tile(gris, (56, 1)) * (1 + .1 * s0[:, None]) * r.normal(1, .035, (56, 1))
+            pl = 1 + .09 * np.sin(x[q] * 260 + s0 * 9) * en; c = c * (1 + .28 * en[:, None]) * pl[:, None]; u = x[q] + .045 * s0                                      # alas más claras, con plumas
+            for p0 in (-.072, -.112): c = np.where(((np.abs(u - p0) < .0085) & (en > .6) & (s0 < .8))[:, None], osc, c)                                             # dos barras
+            c = np.where(((en > .5) & (u < -.140))[:, None], osc * 1.6, c)
+            if x[q] < -.115: c = np.where((en < .3)[:, None], gris * (.95 if x[q] > -.195 else .28), c)
+            cu = tapa(T[q], t[7] - .012, t[8]) ; cab = np.array((.075, .085, .105)) * tono; iri = np.where((s0 + .5 * ca > .1)[:, None], (.045, .145, .085), (.15, .06, .15)) * (.8 + .4 * r.random((56, 1)))
+            c = c * (1 - cu) + iri * cu; f = tapa(T[q], t[9], t[10]); c = c * (1 - f) + cab * f; pi = tapa(T[q], t[13] - .003, t[13]); c = c * (1 - pi) + np.array((.03, .028, .03)) * pi
+            if t[12] < T[q] < t[13]: c = np.where((s0 > .35)[:, None], .62, c)                                                                                       # cera blanca del pico
+            K.append(c)
+        N = len(T); V = np.concatenate(V); K = np.concatenate(K); F = [(a * 56 + b, a * 56 + (b + 1) % 56, (a + 1) * 56 + (b + 1) % 56, (a + 1) * 56 + b) for a in range(N - 1) for b in range(56)]; V, K, F = list(map(tuple, V)), list(map(tuple, K)), list(F)
+        def bola(c, ra, col, m=8):
+            o = len(V)
+            for a in range(m + 1):
+                for b in range(m): p, l = math.pi * a / m, 2 * math.pi * b / m; V.append((c[0] + ra[0] * math.sin(p) * math.cos(l), c[1] + ra[1] * math.sin(p) * math.sin(l), c[2] + ra[2] * math.cos(p))); K.append(col)
+            F.extend((o + a * m + b, o + (a + 1) * m + b, o + (a + 1) * m + (b + 1) % m, o + a * m + (b + 1) % m) for a in range(m) for b in range(m))
+        def palo(p, q, ra, col, m=7):
+            p, q = np.array(p, float), np.array(q, float); d = (q - p) / np.linalg.norm(q - p); e = np.cross(d, (.3, .9, .2)); e /= np.linalg.norm(e); g = np.cross(d, e); o = len(V)
+            for c, k in ((p, ra[0]), (q, ra[1])):
+                for b in range(m): l = 2 * math.pi * b / m; V.append(tuple(c + k * (e * math.cos(l) + g * math.sin(l)))); K.append(col)
+            F.extend((o + b, o + (b + 1) % m, o + m + (b + 1) % m, o + m + b) for b in range(m))
+        pata = (.36, .085, .07); ojo = (.139, .260) if not pica else (.153, .054)
+        for y in (-1, 1):
+            bola((ojo[0], y * .0172, ojo[1]), (.0036, .0022, .0036), (.55, .16, .03)); bola((ojo[0], y * .0188, ojo[1]), (.0019, .0013, .0019), (.004, .004, .004)); dx = .014 * y
+            palo((.005, y * .024, .108), (.002 + dx, y * .024, .052), (.017, .0065), tuple(gris * .8)); palo((.002 + dx, y * .024, .056), (.012 + dx, y * .024, .006), (.0036, .003), pata)
+            for an, la in ((-.45, .03), (0, .034), (.45, .03), (math.pi, .016)): palo((.012 + dx, y * .024, .006), (.012 + dx + la * math.cos(an), y * .024 + la * math.sin(an), .0022), (.0031, .0016), pata)
+        me.from_pydata(V, [], F); at = me.color_attributes.new('pluma', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', np.c_[np.array(K, 'f4'), np.ones(len(K), 'f4')].astype('f4').ravel()); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); me.update()
+        m = s.D.materials.get('vida-pluma')
+        if not m:
+            m = s.D.materials.new('vida-pluma'); m.use_nodes = True; nt = m.node_tree; pb = nt.nodes['Principled BSDF']; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'pluma'; nt.links.new(a.outputs[0], pb.inputs['Base Color']); pb.inputs['Roughness'].default_value = .6; pb.inputs['Sheen Weight'].default_value = .25
+        me.materials.append(m); return me
 
 
 def reparte(bpy, t, clip):
