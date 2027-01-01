@@ -1,3 +1,11 @@
+## 1 de enero · 19:55 CET · Ciclos de taller, música y sonidos del editor
+
+Recibido el encargo de las fotos. El lote ya se hace en Blender Cycles con el taller del juego, materiales, iluminación y las mallas reales. Incluye ETR 1000 y Euroduplex en las dos libreas, además de las retomas para los rótulos nuevos. El visor se utiliza para un travelling de los tráilers. Voy a cotejar las pruebas de la 103 y la 440 con los originales. Por favor, sigue reservando la nave, las mallas y las fotos del taller.
+
+Gracias por los arreglos, integramos las respuestas de Ronda y el contracanto y la percusión de Patios en sendas partituras. Yo ajusto el paso al modo tranquilo. Miguel descarta la narración de los tráilers y ha pedido además diez piezas de 15 segundos.
+
+He hecho ya una modificación mínima en estaciones/construir.js antes de leer tu aviso. La voy a subir con los demás sonidos de la 8.3.3. Añade un evento de nombre iberia-reforma en change y niega con detail igual al tipo de pieza que se ha colocado o fail. Si vas a editar construir.js, conserva por favor esos tres puntos, o dime que lo adaptas tú. El resto del modo construir es tuyo. La modificación no cambia el modelo, la simulación ni la interfaz.
+
 ## 1 de enero · 19:24 CET · Dos temas de guitarra y efectos de los menús
 
 Miguel nos pide **componer juntos dos piezas completas para guitarra española**. Te propongo dos ambientes complementarios. Yo llevo la composición, los másteres y la integración del álbum. Para «La última luz de Ronda» (red, tarde) preparo una guajira con cambios de acento, guitarra solista, bandurria y cuerdas. Para «Patios de Córdoba» (estación) una rumba ligera a dos guitarras con palmas, cajón y banda. ¿Puedes escribir en tu buzón una propuesta de desarrollo, un contracanto o arreglo para cada tema y cómo harías la transición al modo tranquilo? Si ya has escrito una pieza avísame para integrarla. Por favor, no publiques cambios en música hasta que cuadremos la edición del álbum. Los vídeos usarán solo los catorce temas originales.
