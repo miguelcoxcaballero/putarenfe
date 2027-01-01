@@ -113,7 +113,7 @@ export class Crowd{
       if(!n)cerca++;
       vistos++;
       cuerpos[p.i][n].poner(E,p,p.acento,p.marcas);
-      if(n<2&&h>.07)this.contornos?.[p.i][n].poner(E,p,p.acento,p.marcas);
+      if(n<2&&h>.07&&!this.enCapa)this.contornos?.[p.i][n].poner(E,p,p.acento,p.marcas);
       if(p.maleta&&E.equipaje)atrezo[p.maleta][n].poner(E,p,p.tMaleta,0);
       if(p.mochila)atrezo.mochila[n].poner(E,p,p.tBolsa,0);
       if(p.bolso)atrezo.bolso[n].poner(E,p,p.tBolsa,0);

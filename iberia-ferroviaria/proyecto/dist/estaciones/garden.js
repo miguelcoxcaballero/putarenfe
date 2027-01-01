@@ -1,3 +1,4 @@
+import {posicionPlano} from './curva.js';
 import {footprint,TAU,tone,blend,span,centers} from './geometry.js';
 import {seeded} from './layout.js';
 import {bench,signBox} from './infrastructure.js';
@@ -24,7 +25,7 @@ export function gardenPond(look,f){
   const S=T.TSL,material=look.software?new T.MeshBasicNodeMaterial():
     new T.MeshStandardNodeMaterial({roughness:.093,metalness:.017});
   const a=(f.angle||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-  const p=S.positionWorld,dx=p.x.sub(f.x),dz=p.z.sub(f.z);
+  const p=posicionPlano(),dx=p.x.sub(f.x),dz=p.z.sub(f.z);
   const x=dx.mul(c).sub(dz.mul(s)),z=dx.mul(s).add(dz.mul(c));
   const wave=S.time.mul(.86);
   const ripple=x.mul(7.43).add(z.mul(4.29)).add(wave).sin()

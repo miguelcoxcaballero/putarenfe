@@ -128,8 +128,8 @@ function dibujo(nombre) {
   return pintados.get(nombre);
 }
 const COLUMNA=3584,FILA=512,CASILLA=64,ANCHO_LAMINA=4096;
-function tono(textura,ficha,n) {
-  const img=textura.image,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+function tono(img,ficha,n) {
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
   const c=document.createElement('canvas');c.width=c.height=1;
   const ctx=c.getContext('2d',{willReadFrequently:true});
   const px=(COLUMNA+CASILLA*(n%8)+32)*w/ANCHO_LAMINA,py=(FILA+CASILLA*(n>>3)+32)*h/ficha.lamina[1];
@@ -140,9 +140,9 @@ function tono(textura,ficha,n) {
 // Una misma lámina puede vestir muchos trenes. Al subirla a la GPU se
 // cierra el ImageBitmap. Conservar solo los dos colores que usa el interior.
 const tonosInteriores=new WeakMap();
-export function paletaInterior(textura,ficha){
+export function paletaInterior(textura,ficha,img=textura.image){
   if(!tonosInteriores.has(textura))tonosInteriores.set(textura,{
-    11:tono(textura,ficha,11),12:tono(textura,ficha,12)
+    11:tono(img,ficha,11),12:tono(img,ficha,12)
   });
   return tonosInteriores.get(textura);
 }

@@ -1,6 +1,7 @@
 // Pases de pantalla: oclusión de contacto, reflejos, haces de sol, acumulación
 // temporal, resplandor de las luces, exposición y revelado final.
 import {T,TSL,Pase,lienzoMedio} from './nucleo.js';
+import {Siluetas} from './siluetas.js';
 
 export class Pantalla{
   constructor(renderer,{sombra,cielo,claridad}){
@@ -39,6 +40,9 @@ export class Pantalla{
     const vista=(q,d)=>TSL.getViewPosition(q,d,u.inv);
     const z=q=>prof.sample(q).level(0).r;
     const lumi=c=>c.dot(vec3(.2126,.7152,.0722));
+    // Lo que se acumula: la escena sola o, si hay gente a la vista, con ella ya difuminada.
+    this.gente=new Siluetas(renderer,{u,color,prof,vista});
+    const conGente=this.conGente=texture(p.textures[0]);
 
     // ---- Oclusión de contacto por horizontes (GTAO), a media resolución.
     const oclusion=(cortes,pasos)=>Fn(()=>{
@@ -181,7 +185,7 @@ export class Pantalla{
         const rayo=Hz.sample(q).level(0).rgb.mul(u.haces).toConst();
         const m1=vec3(0).toVar(),m2=vec3(0).toVar(),cur=vec3(0).toVar(),dm=float(1).toVar(),qm=q.toVar();
         for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
-          const s=q.add(px.mul(vec2(i,j))).toConst(),c=ida(color.sample(s).level(0).rgb.max(0).min(400).add(rayo)).toConst();
+          const s=q.add(px.mul(vec2(i,j))).toConst(),c=ida(conGente.sample(s).level(0).rgb.max(0).min(400).add(rayo)).toConst();
           m1.addAssign(c);m2.addAssign(c.mul(c));
           if(!i&&!j)cur.assign(c);
           if((i&&j)||(!i&&!j)){const d=z(s).toConst();If(d.lessThan(dm),()=>{dm.assign(d);qm.assign(s)})}
@@ -396,8 +400,10 @@ export class Pantalla{
     await Promise.all(marcha);
   }
   // Pases tras dibujar la escena. `n` es el nivel de calidad.
-  compone(n){
+  compone(n,gente=false){
     const p=this.pases,u=this.U;
+    if(gente)this.gente.dibuja();
+    this.conGente.value=gente?this.gente.junta.texture:this.escena.textures[0];
     if(n>=2){
       p[n>2?'ao3':'ao2'].dibuja(this.oc[0]);p.aoL.dibuja(this.oc[1]);
       p[n>2?'re3':'re2'].dibuja(this.re[0]);p.reL.dibuja(this.re[1]);
@@ -418,6 +424,7 @@ export class Pantalla{
   }
   revelar(destino=null){this.pases.fin.dibuja(destino)}
   dispose(){
+    this.gente.dispose();
     for(const r of [this.escena,...this.oc,...this.re,...this.haz,...this.hist,...this.brillo,...this.sube,...this.expo])r.dispose();
     for(const p of [...Object.values(this.pases),...this.bajadas,...this.subidas,this.negro,this.unos])p.dispose();
   }

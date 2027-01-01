@@ -35,7 +35,7 @@ export async function traerVecina({layout,model,settings,extra,rig,signal,invali
     piezas.building=building;
     if(signal?.aborted){limpia();return null}
     const m=journeyStation(otra,look,opciones,piezas);
-    grupo=m.group;grupo.name='Estación vecina';
+    grupo=m.group;grupo.name='Estación vecina';grupo.userData.curva=false;
     // Las plantas bajo la calle quedan tapadas por el suelo: no se dibujan.
     const calle=streetLevel(otra);
     for(const l of m.levels)l.container.visible=l.level.y>=calle-.3;

@@ -9,7 +9,8 @@
 //   tren.userData.cambiarVia({ancho:1435, tension:25000});  // mm y V, 0 sin catenaria
 //   tren.userData.pantografo(0..1); .luces({cabeza, cola, interior, cabina}); .limpiar(0..1); .noche(si)
 //   tren.userData.liberar();
-import {justa,ladoMax,suelta} from '../memoria.js';
+import {aprieto,justa,ladoMax,suelta} from '../memoria.js';
+import {admite,comprimida} from './bc7.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {familyOf, newLook} from '../../estaciones/liveries.js';
 import {leerMalla, unir, encajarMarco} from './malla.js';
@@ -34,7 +35,10 @@ const LAMINA = {2: 4096, 1: 2048, 0: 1024};
 // Solo dos trenes a la vez la llevan entera; los demás, a la mitad, que a unos metros no se distingue.
 const enteras = () => {let n=0;for(const m of modelos.values())for(const k of m.esperas.keys())if(k.endsWith('@4096'))n++;return n};
 const anchoLamina = (c, m, librea) => {
-  const w = Math.min(LAMINA[c], ladoMax());
+  // Comprimida ocupa 20 MB: va entera siempre, salvo con la memoria al mínimo.
+  if (c && admite()) return aprieto() > 2 ? 2048 : 4096;
+  // Sin compresión, la pintura de un tren no baja de 2048: a 1024 se ve borrosa desde el andén.
+  const w = Math.min(LAMINA[c], Math.max(ladoMax(), aprieto() > 2 ? 1024 : 2048));
   if (w < 4096 || m.esperas.has(`${librea}@4096`)) return w;
   return m.esperas.has(`${librea}@2048`) || enteras() > 1 ? 2048 : w;
 };
@@ -149,16 +153,18 @@ const cargarLamina = (m, librea, ancho) => unaVez(m, `${librea}@${ancho}`, async
   if (!r.ok) throw new Error(`${m.id}: sin librea ${librea}`);
   const [w, h] = m.ficha.lamina, k = Math.min(1, ancho / w);
   const b = await imagen(await r.blob(), Math.round(w*k), Math.round(h*k));
-  const t = new T.CanvasTexture(b);
+  const junta = ancho > 1024 ? await comprimida(b) : null, t = junta || new T.CanvasTexture(b);
   t.flipY = false;                       // v = 0 es la primera fila de la lámina
   t.colorSpace = T.SRGBColorSpace;
-  t.generateMipmaps = true;
+  t.generateMipmaps = !junta;
   t.minFilter = T.LinearMipmapLinearFilter;
   t.magFilter = T.LinearFilter;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   t.name = `${m.id} ${librea}`;
-  paletaInterior(t,m.ficha);
-  suelta(t);
+  paletaInterior(t,m.ficha,b);
+  // Lo que ya está en la gráfica no se guarda dos veces.
+  if (junta) {b.close?.();t.onUpdate=()=>{t.onUpdate=null;for(const q of t.mipmaps)q.data=null;}}
+  else suelta(t);
   const l = {clave: `${librea}@${ancho}`, textura: t, usos: 0};
   m.laminas.set(l.clave, l);
   return l;

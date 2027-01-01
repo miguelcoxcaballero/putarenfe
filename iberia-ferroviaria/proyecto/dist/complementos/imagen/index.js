@@ -13,6 +13,7 @@ import {Nubes} from './nubes.js';
 import {Claridad} from './claridad.js';
 import {SombraSol} from './sombras.js';
 import {Pantalla} from './pantalla.js';
+import {CAPA_GENTE} from './siluetas.js';
 import {luzAmbiente,Sonda} from './ambiente.js';
 import {Niveles} from './niveles.js';
 
@@ -285,15 +286,52 @@ class Imagen{
     this.nubes?.avanza();
     this.cielo.sigue(camera);
     this.enEscena(()=>{r.setRenderTarget(this.pantalla.escena);r.render(scene,camera)});
+    let gente=false;
+    if(!this.sinCapa)try{gente=this.dibujaGente()}catch(e){console.warn('Gente sin desenfoque.',e?.stack||e);this.sinCapa=true;this.sueltaGente()}
     U.vpAO.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     camera.clearViewOffset();
     this.estela();
-    this.pantalla.compone(n);this.conAO=n>=2;
+    this.pantalla.compone(n,gente);this.conAO=n>=2;
     this.pantalla.revelar(null);
     r.setRenderTarget(null);
     this.salto=corte&&this.serie===0;
     this.serie++;if(this.restan>0)this.restan--;
     this.niveles.acaba(this,!quieta);
+  }
+  // Si la imagen se retira, la gente vuelve a la escena con su contorno propio.
+  sueltaGente(){
+    const k=this.model?.crowd;if(!k?.enCapa)return;
+    k.enCapa=false;k.materiales.cuerpo.userData.encoge.value=k.materiales.cuerpo.userData.encoge.de;
+    for(const l of k.lotes)l.malla.layers.set(0);
+  }
+  // La gente va en su propia capa. La cámara principal no la ve; las sombras sí.
+  dibujaGente(){
+    const k=this.model?.crowd,r=this.renderer,{scene,camera}=this,G=this.pantalla.gente;
+    if(!k?.lotes||k.reserva)return false;
+    if(!k.enCapa){
+      k.enCapa=true;
+      for(const l of k.lotes)if(l!==k.contacto)l.malla.layers.set(CAPA_GENTE);
+      k.materiales.cuerpo.userData.encoge.value=0;
+      for(const s of this.sombra.luces||[]){const c=(s.shadow||s).camera;c?.layers.enable(0);c?.layers.enable(CAPA_GENTE)}
+      this.escenaSucia=true;
+    }
+    if(!k.cuenta?.personas||!k.group.visible)return false;
+    // Las luces también tienen capa: se repasan de vez en cuando, por si entra alguna nueva.
+    if(!(this.serie%40)||!this.lucesGente){this.lucesGente=true;scene.traverse(o=>{if(o.isLight)o.layers.enable(CAPA_GENTE)})}
+    G.ajusta();
+    const capas=camera.layers.mask,c=r.contextNode,m=r.getMRT(),a=r.autoClear,sol=scene.matrixWorldAutoUpdate;
+    camera.layers.set(CAPA_GENTE);r.contextNode=this.antes.contexto;r.setMRT(null);r.autoClear=true;r.setClearColor(0,0);
+    r.setRenderTarget(G.escena);scene.matrixWorldAutoUpdate=false;
+    try{
+      if(this.genteLista!==k){
+        // La primera vez se traduce sin parar la imagen; mientras, todavía no hay nadie.
+        if(this.gentePide!==k){this.gentePide=k;const listo=()=>{this.genteLista=k;if(!this.muerta)this.pide(8)};
+          Promise.all([r.compileAsync(scene,camera),G.prepara()]).then(listo,listo)}
+        return false;
+      }
+      r.render(scene,camera);
+    }finally{camera.layers.mask=capas;r.contextNode=c;r.setMRT(m);r.autoClear=a;scene.matrixWorldAutoUpdate=sol}
+    return true;
   }
   // Cuánto avanza cada tren visible en un cuadro: de ahí sale su estela, mayor cuanto más corre el reloj.
   estela(){
@@ -357,6 +395,7 @@ class Imagen{
       llamadas:i.drawCalls,triangulos:i.triangles,claridad:this.claridad?.n,pendiente:this.pendiente};
   }
   dispose(){
+    this.sueltaGente();
     if(this.muerta)return;this.muerta=true;
     const r=this.renderer,s=this.scene,a=this.antes;
     if(!a)return;

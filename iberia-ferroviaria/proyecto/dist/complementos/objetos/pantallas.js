@@ -3,6 +3,7 @@
 // comparten lienzo. Los textos que no caben, el segundero y la hora del tren que sale solo
 // se mueven en las pantallas que hay cerca; el resto se redibuja cuando cambia algo.
 import {zonaDe,deZona,esDe,rotuloZona} from '../pantallas/zonas.js';
+import {aprieto} from '../memoria.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {departureAt,arrivalAt,upcoming,upcomingArrivals,gameName} from '../../estaciones/layout.js';
 import {tablero,vertical,via as pantallaVia,reloj,medidas,cargaLetra,LETRA,hora} from '../pantallas/adif.js';
@@ -57,7 +58,9 @@ export class Pantallas{
     const k=[uso,(w/h).toFixed(2),via,uso==='anuncio'?Math.floor((s.azar||0)*4):'',texto?JSON.stringify(texto):'',d.nivel||'',pagina,zona||''].join('|');
     let q=this.hechas.get(k);
     if(!q){
-      const a=limita(w/h,.2,12),max=this.calidad>1?1280:1024,W=a>=1?max:Math.round(max*a/64)*64||64,H=a>=1?Math.max(64,Math.round(max/a/8)*8):max;
+      const a=limita(w/h,.2,12),tope=this.calidad>1?[1280,1024,768,640][aprieto()]:1024,
+        // Una pantalla pequeña no necesita tantos puntos como el panel del vestíbulo.
+        max=Math.min(tope,Math.max(768,Math.ceil(Math.max(w,h)*800/64)*64)),W=a>=1?max:Math.round(max*a/64)*64||64,H=a>=1?Math.max(64,Math.round(max/a/8)*8):max;
       const cv=lienzo(W,H),t=new T.CanvasTexture(cv);
       t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
       // Hay 1 mm entre la lámina del teleindicador y la carcasa. Desde la
@@ -76,10 +79,19 @@ export class Pantallas{
     const v=minute??0,m=Math.floor(v),f=dia(date);
     if(rows!==this.rows||m!==this.minute||f!==this.fecha){this.rows=rows||[];this.minute=m;this.fecha=f;this.sucio=true}
     this.ahora=v;this.t+=dt*1000;this.reloj+=dt;
-    if(this.sucio){this.sucio=false;for(const q of this.hechas.values())if(!q.fijo)this.pinta(q)}
+    // Al cambiar el minuto no se repintan todas de golpe: van de dos en dos, primero las más cercanas.
+    if(this.sucio){this.sucio=false;for(const q of this.hechas.values())if(!q.fijo)q.toca=true}
+    let lista=null;
+    for(const q of this.hechas.values())if(q.toca){
+      let d=ojo?1e4:0;
+      if(ojo)for(const s of q.sitios)d=Math.min(d,Math.hypot(s.x-ojo.x,s.y-ojo.y,s.z-ojo.z)+(s.lod>=2?500:0));
+      (lista||=[]).push([d,q]);
+    }
+    const pendientes=!!lista&&lista.length>2;
+    if(lista)for(const [,q] of (ojo?lista.sort((a,b)=>a[0]-b[0]).slice(0,2):lista)){q.toca=false;this.pinta(q)}
     // El segundero nunca se para: cada fotograma se repasa, como mucho, la pantalla
     // visible que lleve más tiempo con un segundo viejo. Así no hay tirones.
-    let puesta=false;
+    let puesta=pendientes;
     // Va aparte de las animaciones: con gráficos ligeros o movimiento reducido también corre.
     const real=performance.now();
     if(ojo&&real-(this.turno||0)>(this.calidad<2?90:30)){

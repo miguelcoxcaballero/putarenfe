@@ -123,7 +123,7 @@ const BLANCO=.3185;
 // Suavidad de la gente: [metros que encoge el cuerpo macizo, metros que sobresale la última
 // capa, número de capas, cuánto se ablanda la textura].
 const SUAVIDAD=[[0,.0165,3,2.2],[.004,.018,4,2.6],[.008,.028,5,3.2],[.012,.042,6,3.8],[.016,.06,7,4.4]];
-const [DENTRO,FUERA,CAPAS,BLANDO]=SUAVIDAD[(globalThis.iberiaSuavidad??4)-1];
+const [DENTRO,FUERA,CAPAS,BLANDO]=SUAVIDAD[(globalThis.iberiaSuavidad??2)-1];
 export {CAPAS};
 // Opacidad de cada capa para que, sumadas, el contorno caiga en curva suave de dentro afuera.
 const CUBRE=i=>{const t=(CAPAS-i)/(CAPAS+1);return t*t*(3-2*t)};
@@ -134,6 +134,8 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
   const hu=attribute('hueso','vec4'),pe=attribute('peso','vec4');
   const rota=(q,v)=>v.add(cross(q.xyz,cross(q.xyz,v).add(v.mul(q.w))).mul(2));
   // Esqueleto: tres huesos por vértice, dos fotogramas mezclados.
+  // Con capa propia (imagen/siluetas.js) el cuerpo va entero: el desenfoque lo pone la imagen.
+  const encoge=T.TSL.uniform(DENTRO);encoge.de=DENTRO;
   const mover=(sombra,capa)=>Fn(()=>{
     const f0=mod(i1.x,2048).add(.5).toInt().toVar(),f1=floor(i1.x.div(2048)).add(.5).toInt().toVar(),m=i1.y,col=i1.w.add(.5).toInt().toVar();
     const p=attribute('position','vec3'),n=attribute('normal','vec3'),P=vec3(0).toVar();
@@ -157,7 +159,7 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
       const z=hu.w.mul(255),k=floor(i3.w.div(2)).toVar();
       P.mulAssign(select(z.greaterThan(8.5),select(k.greaterThan(1.5),float(1),float(0)),select(z.greaterThan(7.5),select(mod(k,2).greaterThan(.5),float(1),float(0)),float(1))));
     }
-    if(!sombra)P.addAssign(normalize(N).mul(capa?floor(i1.z.div(4)).add(1).mul((DENTRO+FUERA)/CAPAS).sub(DENTRO):float(-DENTRO)));
+    if(!sombra)P.addAssign(normalize(N).mul(capa?floor(i1.z.div(4)).add(1).mul((DENTRO+FUERA)/CAPAS).sub(DENTRO):encoge.negate()));
     const s=sin(i0.w),c=cos(i0.w),g=v=>vec3(v.x.mul(c).add(v.z.mul(s)),v.y,v.z.mul(c).sub(v.x.mul(s)));
     if(!sombra)normalLocal.assign(normalize(g(N)));
     return g(P.mul(mod(i1.z,4))).add(i0.xyz);
@@ -187,7 +189,7 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
   const borde=viste(new T.MeshStandardNodeMaterial({metalness:0,roughness:.8,transparent:true,depthWrite:false}),mover(false,true),BLANDO);borde.name='Viajeros · contorno';
   const filo=dot(normalize(normalViewGeometry),positionViewDirection).abs();
   borde.opacityNode=smoothstep(0,.5,filo).mul(varying(OPACA.reduceRight((q,a,i)=>select(floor(i1.z.div(4)).lessThan(i+.5),float(a),q),float(0)),'vCapa')).mul(fund);
-  cuerpo.userData.borde=borde;cuerpo.addEventListener('dispose',()=>borde.dispose());
+  cuerpo.userData.borde=borde;cuerpo.userData.encoge=encoge;cuerpo.addEventListener('dispose',()=>borde.dispose());
   const s=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,color:0});
   s.name='Viajeros · contacto';s.polygonOffset=true;s.polygonOffsetFactor=-1;s.polygonOffsetUnits=-2;
   s.positionNode=mover(true);
