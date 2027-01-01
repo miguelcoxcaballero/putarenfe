@@ -17,6 +17,18 @@ export function preload(g){
   setInterval(()=>place(g),180);
   return t;
 }
+// La primera pieza se pide antes que nada y suena en cuanto el navegador lo permite: al abrir la
+// página si ya confía en ella, o con el primer toque o tecla en cualquier parte, sin buscar un botón.
+export function arranque(g){
+  const t=preload(g),gestos=['pointerdown','pointerup','touchend','click','keydown'];
+  if(!t.enabled)t.prepara();else t.unlock();
+  const suena=()=>t.current&&!t.current.media.paused&&t.ctx?.state!=='suspended';
+  const toca=()=>{
+    if(g.pref.sound&&!t.paused){if(!suena())t.unlock()}
+    if(suena()||!g.pref.sound||t.paused)for(const n of gestos)removeEventListener(n,toca,true);
+  };
+  for(const n of gestos)addEventListener(n,toca,{capture:true,passive:true});
+}
 // Dónde está el jugador: cada sitio tiene su arreglo de la misma pieza.
 function place(g){
   const t=g.track,now=performance.now();

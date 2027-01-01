@@ -67,9 +67,11 @@ export class Album{
     return this.ctx;
   }
   channel(song){
-    const media=new Audio();
-    media.preload='auto';
-    media.src=new URL(song.id+'.mp3?v='+song.version,globalThis.TENFE_MUSIC_ROOT||file('assets/musica/')).href;
+    const src=new URL(song.id+'.mp3?v='+song.version,globalThis.TENFE_MUSIC_ROOT||file('assets/musica/')).href;
+    // La página ya ha empezado a pedir (y quizá a tocar) la primera pieza antes de cargar el juego.
+    const temprana=globalThis.TENFE_PRIMERA,media=temprana?.src===src?temprana:new Audio();
+    if(media===temprana){globalThis.TENFE_PRIMERA=null;media.volume=1}
+    else{media.preload='auto';media.src=src}
     const c={song,media};
     if(this.ctx)try{
       c.gain=this.ctx.createGain();c.gain.gain.value=0;
@@ -162,13 +164,18 @@ export class Album{
     if(hidden){this.silence();this.ctx?.suspend().catch(()=>{})}
     else if(this.live)this.unlock();
   }
+  // Va descargando la primera pieza aunque todavía no pueda sonar.
+  prepara(){
+    if(this.current||this.queue)return;
+    this.createContext();this.queue=this.channel(nextSong(null,this.mode,this.mood()));
+  }
   unlock(song=null){
     if(!this.enabled)return;
     this.createContext();
     if(song)this.paused=false;
     if(!this.live)return;
-    if(song||!this.current)this.play(song||nextSong(null,this.mode,this.mood()));
-    else if(this.current.media.paused||this.blocked)this.start(this.current);
+    if(song||!this.current)this.play(song||this.queue?.song||nextSong(null,this.mode,this.mood()));
+    else if(this.current.media.paused||this.blocked||this.current.espera)this.start(this.current);
   }
   seek(seconds){
     if(!this.current)return;
@@ -245,12 +252,15 @@ export class Album{
     };
     this.change();
     if(this.live)this.start(c);
+    if(!c.media.paused)c.media.onplaying();
   }
   start(c){
     this.blocked=this.lost=false;
     // Tras un corte de red el elemento queda en error: hay que pedir la pista otra vez.
     if(c.media.error){const t=c.media.currentTime;c.media.load();if(t>1)this.seek(t)}
-    c.media.play().catch(e=>{
+    c.espera=true;
+    c.media.play().then(()=>{c.espera=false}).catch(e=>{
+      c.espera=false;
       if(this.current!==c||e.name==='AbortError')return;
       if(e.name==='NotAllowedError'){this.blocked=true;this.change();return}
       this.paused=this.lost=true;this.silence();

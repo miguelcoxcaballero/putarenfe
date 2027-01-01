@@ -55,6 +55,7 @@ class Iberia{
     this.day=this.archive.latest?.date||'2026-03-16';
     this.launch={id:'today',company:'ten fe',teach:true,difficulty:'standard',startYear:2027};
     this.session=0;this.modalName='';this.sessionKey='';this.reset();
+    audio.arranque?.(this);
     arranca();this.bind();this.title();
     this.archive.pending.then(()=>{
       if(opening()&&!this.modalName&&this.archive.latest&&$('.opening-play')?.dataset.do!=='resume'){
@@ -62,7 +63,7 @@ class Iberia{
       }
     });
     this.photos.load();
-    idle(()=>{this.catalogue().catch(()=>{});audio.preload?.(this)});
+    idle(()=>{this.catalogue().catch(()=>{})});
   }
   reset(){
     this.speed=1;this.previous=1;this.lastShown=null;this.lastPaint=0;this.dayStart=0;
