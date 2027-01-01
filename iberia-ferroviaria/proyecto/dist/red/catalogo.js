@@ -101,13 +101,16 @@ function makeLink([a,b,k,geom,km,gauge,power,speed,tunnel,bridge,gap,src,general
 // al minuto en casi todas sus paradas. Se queda el más largo, con las paradas y
 // los permisos de subida y bajada de los dos.
 function markSections(rows,cat){
-  const list=rows.filter(r=>!r.bus&&!r.rival),at=new Map();
+  const list=rows.filter(r=>!r.bus&&!r.rival),at=new Map(),numbers=new Map();
   list.sort((a,b)=>b.arr-b.dep-(a.arr-a.dep)||b.calls.length-a.calls.length||!!a.local-!!b.local||a.i-b.i);
   for(const row of list){
     const c=row.calls,hits=new Map();
     for(let i=0;i<c.length-4;i+=4)for(const o of at.get(c[i]*4096+c[i+2])||[])hits.set(o,(hits.get(o)||0)+1);
+    // Con el mismo número basta con que se parezcan las horas.
+    for(const o of numbers.get(row.number)||[])if(!hits.has(o)&&o.dep<=row.arr&&o.arr>=row.dep)hits.set(o,0);
     for(const o of [...hits.keys()].sort((a,b)=>hits.get(b)-hits.get(a)||a.i-b.i))
       if(row.section=absorb(o,row,cat))break;
+    if(!row.section){const n=numbers.get(row.number);n?n.push(row):numbers.set(row.number,[row])}
     if(!row.section)for(let i=0;i<c.length-4;i+=4){const k=c[i]*4096+c[i+2];at.has(k)?at.get(k).push(row):at.set(k,[row])}
   }
 }
@@ -115,16 +118,19 @@ function absorb(train,row,cat){
   const calls=train.calls.slice(),part=row.calls,last=part.length-4,extra=[];
   // 00190 y 37090, o 13009 y 35009: el producto cambia el número, no el final.
   const same=train.number===row.number||train.number.slice(-3)===row.number.slice(-3);
-  let hits=0,ends=0;
+  const twin=train.number===row.number,near=(a,b)=>twin?Math.abs(a-b)<4:a===b;
+  let hits=0,ends=0,common=0;
   for(let i=0,j=-4;i<=last;i+=4){
     let q=j+4;while(q<calls.length&&calls[q]!==part[i])q+=4;
     if(q>=calls.length){extra.push(i);continue}
-    j=q;
-    if(i&&calls[q+1]===part[i+1]||i<last&&calls[q+2]===part[i+2]){hits++;if(!i||i===last)ends++}
+    j=q;common++;
+    if(i&&near(calls[q+1],part[i+1])||i<last&&near(calls[q+2],part[i+2])){hits++;if(!i||i===last)ends++}
     calls[q+3]&=part[i+3]|(i?0:2)|(i<last?0:1);
   }
   const share=hits/(last/4+1);
-  if(hits<2||!(share>=(same?.34:ends===2?.6:.8)))return false;
+  // Un número no circula dos veces a la vez: si las horas no casan, es otra versión del mismo tren.
+  if(twin&&common>1&&train.dep<row.arr&&row.dep<train.arr&&hits<common*.6)return true;
+  if(hits<2||!(twin&&hits>=common*.6)&&!(share>=(same?.34:ends===2?.6:.8)))return false;
   for(const i of extra){
     // Una cabecera que el otro no pisa es otra rama: dos trenes que se acoplan.
     const branch=(!i||i===last)&&train.number!==row.number&&!(row.local&&!train.local);
