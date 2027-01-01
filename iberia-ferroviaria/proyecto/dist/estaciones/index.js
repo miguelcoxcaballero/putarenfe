@@ -2,6 +2,10 @@
 // One mount owns one viewer. Closing aborts fetches, disarms controls and
 // releases both the GPU backend and all resources created for that view.
 import {normalTime,servesPassengers,resolveStation,simulateTraffic} from './layout.js';
+import {workbench} from './editor.js';
+import {applyStock} from './mobiliario.js';
+import {clean,securityEdits} from './reformas.js';
+import {configureSecurity} from './seguridad.js';
 import {createShell} from './shell.js';
 import {Replay,VisitClock,approach,nextMove} from './replay.js';
 
@@ -315,7 +319,7 @@ async function open(mount,input,studio){
     frame(data){if(inPlan===(data.status?.mode==='plan'))shell?.frame(data)},
     travel(row){
       if(!visit?.clock.running||typeof options.onTravel!=='function'||row.id===undefined)return false;
-      queueMicrotask(()=>{if(!closed)options.onTravel(row.id)});return true;
+      queueMicrotask(()=>{if(!closed)options.onTravel(row.id,row.station)});return true;
     },
     hide(){shell?.pick(null)},
     progress(text,amount){shell?.progress(text,amount)},
@@ -337,6 +341,45 @@ async function open(mount,input,studio){
       const {studioLayout}=await import('./studio.js');
       layout=studioLayout(options);
     }else({layout,siblings}=await resolveStation(options,signal));
+    if(!studio){
+      const key='tenfe.reformas.1.'+layout.id;
+      let saved=input.reforma;
+      if(!input.onReform)try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+      options.reforma=clean(layout,saved);
+      applyStock(layout,options.reforma);
+      configureSecurity(layout,securityEdits(options.reforma));
+      root.getElementById('build-editor')?.addEventListener('click',e=>{
+        e.stopPropagation();
+        const paused=!inPlan&&!!view;
+        if(paused)view.visibility(false);
+        workbench(root,layout,options.reforma,view?.nav.level?.id||plan?.status?.level,
+        async (draft,price,level)=>{
+          const edits=securityEdits(draft);
+          input.checkReform?.(price);
+          const base=options.reforma;
+          try{
+            applyStock(layout,draft);
+            if(view?.model){
+              await view.model.security.refresh(edits);
+              view.model.reform.show(draft,activeRows(),activeOptions().minute);
+            }else configureSecurity(layout,edits);
+            if(closed)return;
+            if(input.onReform)input.onReform(draft,price);
+            else localStorage.setItem(key,JSON.stringify(draft));
+          }catch(err){
+            applyStock(layout,base);
+            configureSecurity(layout,securityEdits(base));
+            await view?.model?.security.refresh();
+            view?.model?.reform.show(base,activeRows(),activeOptions().minute);
+            throw err;
+          }
+          options.reforma=draft;
+          if(visit)visit.settings.reforma=draft;
+          if(view&&!inPlan){view.focus(level.id,{},true);view.invalidate()}
+          else plan?.update(activeOptions(),activeRows());
+        },signal,input.freeReform||!input.onReform,()=>{if(!closed&&paused&&!inPlan)view?.visibility(true)});
+      },{signal});
+    }
     await shell.styles;
     if(closed)return api;
     rows=simulateTraffic(layout,options);

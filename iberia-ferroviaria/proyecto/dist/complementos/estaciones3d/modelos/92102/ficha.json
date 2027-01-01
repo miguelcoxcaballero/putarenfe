@@ -1,0 +1,600 @@
+{
+  "codigo": "92102",
+  "exactitud": [
+    {
+      "dif": 0.0,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 84.0,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Longitud del frente con la torre",
+      "real": 84.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 16.7,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Fondo del vestíbulo central",
+      "real": 16.7
+    },
+    {
+      "dif": 0.054,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 22.054,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Longitud interior del vestíbulo",
+      "real": 22.0
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 4.3,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Paso entre las cinco puertas",
+      "real": 4.3
+    },
+    {
+      "dif": -0.076,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 2.324,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Luz de las cinco puertas",
+      "real": 2.4
+    },
+    {
+      "dif": 0.006,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 5.306,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Vuelo del despacho histórico",
+      "real": 5.3
+    },
+    {
+      "dif": -0.14,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 12.26,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Longitud del frente de taquillas",
+      "real": 12.4
+    },
+    {
+      "dif": 0.333,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 2.033,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Galería entre oficinas",
+      "real": 1.7
+    },
+    {
+      "dif": -0.164,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 3.736,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Pasos a la galería del andén",
+      "real": 3.9
+    },
+    {
+      "dif": 0.508,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-estacion-de-toledo-en-la-linea-castillejo-toledo",
+      "modelo": 13.708,
+      "nota": "Fondo, huecos y salas a escala gráfica del proyecto MZA 0431-IF, registrado sobre el edificio actual.",
+      "que": "Salón de espera, profundidad",
+      "real": 13.2
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-nueva-estacion-de-toledo-de-la-linea-castillejo-a-toledo",
+      "modelo": 5.1,
+      "nota": "Estimación de escala del alzado histórico 0430-IF y fotos de fachada. No hay altura topográfica publicada.",
+      "que": "Ancho de la torre",
+      "real": 5.1
+    },
+    {
+      "dif": -0.11,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-nueva-estacion-de-toledo-de-la-linea-castillejo-a-toledo",
+      "modelo": 19.59,
+      "nota": "Estimación de escala del alzado histórico 0430-IF y fotos de fachada. No hay altura topográfica publicada.",
+      "que": "Cota del centro de la esfera",
+      "real": 19.7
+    },
+    {
+      "dif": 0.01,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-nueva-estacion-de-toledo-de-la-linea-castillejo-a-toledo",
+      "modelo": 2.63,
+      "nota": "Estimación de escala del alzado histórico 0430-IF y fotos de fachada. No hay altura topográfica publicada.",
+      "que": "Diámetro de la esfera",
+      "real": 2.62
+    },
+    {
+      "dif": -0.14,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-nueva-estacion-de-toledo-de-la-linea-castillejo-a-toledo",
+      "modelo": 23.76,
+      "nota": "Estimación de escala del alzado histórico 0430-IF y fotos de fachada. No hay altura topográfica publicada.",
+      "que": "Cornisa de la torre",
+      "real": 23.9
+    },
+    {
+      "dif": -0.03,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-nueva-estacion-de-toledo-de-la-linea-castillejo-a-toledo",
+      "modelo": 29.07,
+      "nota": "Estimación de escala del alzado histórico 0430-IF y fotos de fachada. No hay altura topográfica publicada.",
+      "que": "Altura del remate de la torre",
+      "real": 29.1
+    },
+    {
+      "dif": 0.1,
+      "fuente": "https://archivo.docutren.com/index.php/reproduccion-del-proyecto-para-la-nueva-estacion-de-toledo-de-la-linea-castillejo-a-toledo",
+      "modelo": 8.73,
+      "nota": "Estimación de escala del alzado histórico 0430-IF y fotos de fachada. No hay altura topográfica publicada.",
+      "que": "Alero en las alas",
+      "real": 8.63
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/218663861",
+      "modelo": 301.4,
+      "nota": "Proyección longitudinal. Se conserva la posición de cada topera.",
+      "que": "Longitud del eje de la vía 1",
+      "real": 301.4
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/218656752",
+      "modelo": 290.8,
+      "nota": "Proyección longitudinal. Se conserva la posición de cada topera.",
+      "que": "Longitud del eje de la vía 2",
+      "real": 290.8
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/24074780",
+      "modelo": 448.5,
+      "nota": "Proyección longitudinal. Se conserva la posición de cada topera.",
+      "que": "Longitud del eje de la vía 3",
+      "real": 448.5
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/723888226",
+      "modelo": 294,
+      "nota": "Dimensiones del polígono en el encaje sobre PNOA, regularizado al eje de vía.",
+      "que": "Longitud de andén 1",
+      "real": 294
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/723888226",
+      "modelo": 3.9,
+      "nota": "Dimensiones del polígono en el encaje sobre PNOA, regularizado al eje de vía.",
+      "que": "Ancho de andén 1",
+      "real": 3.9
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/723888225",
+      "modelo": 283,
+      "nota": "Dimensiones del polígono en el encaje sobre PNOA, regularizado al eje de vía.",
+      "que": "Longitud de andén 2, 3",
+      "real": 283
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/723888225",
+      "modelo": 9.34,
+      "nota": "Dimensiones del polígono en el encaje sobre PNOA, regularizado al eje de vía.",
+      "que": "Ancho de andén 2, 3",
+      "real": 9.34
+    }
+  ],
+  "geometria": {
+    "bytes": 1582915,
+    "instancias": 1748,
+    "luces": 80,
+    "mallas": 286,
+    "objetos": 29,
+    "triangulos": 143410,
+    "visibles": 683398
+  },
+  "huella": "2079f8f462574064d223",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.077571,
+        "escala_dia": 2.495959
+      }
+    ],
+    "motor": "Cycles",
+    "muestras": 10,
+    "muestras_sonda": 20,
+    "rebotes": 3,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 1.0,
+      "islas": 13609,
+      "laminas": 1,
+      "ocupacion": [
+        0.278
+      ]
+    }
+  },
+  "niveles": {
+    "P0": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ]
+  },
+  "nombre": "Toledo",
+  "notas": [
+    "El Archivo Histórico Ferroviario conserva la planta y alzados de proyecto. Se leen sobre el contorno cartografiado de la estación actual. Las alturas están inferidas por proporción.",
+    "Se han recreado las cinco puertas, la posición de la torre y las salidas a cada lado del mueble de taquillas. Las celosías y vidrieras son motivos geométricos interpretados a partir de las fotos.",
+    "El embarque, filtros, señalización, posición de bancos y detalles de las marquesinas son elementos de juego. Se omiten las dependencias privadas."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "caja": [
+        -20.4,
+        0,
+        -168.15,
+        -9.6,
+        10.43,
+        -145.55
+      ],
+      "centro": [
+        -17.467,
+        1.572,
+        -151.437
+      ],
+      "escala": 5.751835,
+      "escala_art": 0.342976,
+      "id": "vestibulo",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-andenes.webp",
+      "archivo_art": "reflejo-andenes-art.webp",
+      "caja": [
+        -1,
+        0,
+        -195,
+        21.32,
+        6.52,
+        162
+      ],
+      "centro": [
+        13.41,
+        1.622,
+        -87.29
+      ],
+      "escala": 2.314215,
+      "escala_art": 0.317812,
+      "id": "andenes",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-exterior.webp",
+      "centro": [
+        -53.11,
+        1.66,
+        -223.71
+      ],
+      "escala": 1.43457,
+      "id": "exterior",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "53291f94f61cfe1fa2a7936d0b0920d3fe2b4ff4529771c5688c09e162d9240c",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo_railway_station_exterior.jpg",
+      "fov": 51.8,
+      "id": "portada",
+      "luces": false,
+      "mira": [
+        -18.45,
+        10.866,
+        -179.752
+      ],
+      "nombre": "La fachada desde la plaza",
+      "ojo": [
+        -53.11,
+        1.66,
+        -223.71
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo_Capital_-_202_(38194417046).jpg",
+      "fov": 65.0,
+      "id": "torre",
+      "luces": false,
+      "mira": [
+        -15.775,
+        14.46,
+        -196.177
+      ],
+      "nombre": "Torre de los cuatro relojes",
+      "ojo": [
+        -33.71,
+        1.66,
+        -207.61
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_de_tren_de_Toledo_009.JPG",
+      "fov": 45.0,
+      "id": "reloj",
+      "luces": false,
+      "mira": [
+        -16.41,
+        20.22,
+        -196.154
+      ],
+      "nombre": "La esfera y la linterna",
+      "ojo": [
+        -26.775,
+        15.711,
+        -208.48
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_de_tren_de_Toledo_007.JPG",
+      "fov": 32.54,
+      "id": "ala",
+      "luces": false,
+      "mira": [
+        -17.958,
+        5.724,
+        -129.3
+      ],
+      "nombre": "Pabellón oriental y ala de oficinas",
+      "ojo": [
+        -45.72,
+        1.653,
+        -129.3
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo,_stazione_ferroviaria,_1919,_porta.jpg",
+      "fov": 52.0,
+      "id": "doble",
+      "luces": false,
+      "mira": [
+        -17.94,
+        2.38,
+        -122.768
+      ],
+      "nombre": "Puerta del pabellón",
+      "ojo": [
+        -23.19,
+        1.571,
+        -122.768
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo_station_June_2016_panorama.jpg",
+      "fov": 48.86,
+      "id": "lateral",
+      "luces": false,
+      "mira": [
+        -9.498,
+        9.455,
+        -192.554
+      ],
+      "nombre": "La marquesina histórica desde el patio",
+      "ojo": [
+        11.439,
+        1.694,
+        -218.478
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Train_station_of_Toledo,_Spain_02.jpg",
+      "fov": 42.1,
+      "id": "marquesina",
+      "luces": false,
+      "mira": [
+        -4.224,
+        4.114,
+        -120.88
+      ],
+      "nombre": "Llegada a la estación de Toledo",
+      "ojo": [
+        13.826,
+        1.664,
+        -68.49
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Andenes_estación_toledo.jpg",
+      "fov": 49.0,
+      "id": "andenes",
+      "luces": false,
+      "mira": [
+        15.953,
+        1.584,
+        -64.975
+      ],
+      "nombre": "Andén central entre las vías 2 y 3",
+      "ojo": [
+        13.41,
+        1.622,
+        -87.29
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Bufferstop_toledo.JPG",
+      "fov": 48.2,
+      "id": "topes",
+      "luces": false,
+      "mira": [
+        9.596,
+        0.448,
+        -87.466
+      ],
+      "nombre": "Toperas de alta velocidad",
+      "ojo": [
+        12.503,
+        1.629,
+        -89.626
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo_railwaystation_01.jpg",
+      "fov": 55.5,
+      "id": "control",
+      "luces": false,
+      "mira": [
+        5.987,
+        1.492,
+        -120.88
+      ],
+      "nombre": "Acceso al embarque",
+      "ojo": [
+        7.633,
+        1.702,
+        -131.28
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Hall_of_the_train_station_of_Toledo_(Spain).jpg",
+      "fov": 66.52,
+      "id": "vestibulo",
+      "luces": true,
+      "mira": [
+        -11.353,
+        4.453,
+        -164.123
+      ],
+      "nombre": "Vestíbulo de viajeros",
+      "ojo": [
+        -17.467,
+        1.572,
+        -151.437
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo,_stazione_ferroviaria,_1919,_atrio_02.jpg",
+      "fov": 61.19,
+      "id": "vidrieras",
+      "luces": true,
+      "mira": [
+        -19.847,
+        4.707,
+        -156.223
+      ],
+      "nombre": "Los cinco ventanales de la fachada",
+      "ojo": [
+        -11.104,
+        1.783,
+        -147.543
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo,_stazione_ferroviaria,_1919,_atrio,_biglietteria_con_intarsi_a_mashrabiya.jpg",
+      "fov": 57.8,
+      "id": "taquillas",
+      "luces": true,
+      "mira": [
+        -9.638,
+        2.041,
+        -156.75
+      ],
+      "nombre": "Despacho histórico de billetes",
+      "ojo": [
+        -13.801,
+        1.624,
+        -156.849
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Antigues_taquilles_de_l'estació_de_Toledo.jpg",
+      "fov": 28.55,
+      "id": "laceria",
+      "luces": true,
+      "mira": [
+        -9.608,
+        1.53,
+        -156.71
+      ],
+      "nombre": "Esmalte, madera y celosías",
+      "ojo": [
+        -12.085,
+        1.31,
+        -156.691
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_de_Toledo_-_Artesonado.jpg",
+      "fov": 77.5,
+      "id": "artesonado",
+      "luces": true,
+      "mira": [
+        -14.72,
+        9.214,
+        -156.857
+      ],
+      "nombre": "El alfarje de madera",
+      "ojo": [
+        -14.63,
+        1.421,
+        -156.732
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Interior_estación_de_Toledo.jpg",
+      "fov": 54.7,
+      "id": "lamparas",
+      "luces": true,
+      "mira": [
+        -14.917,
+        7.817,
+        -154.732
+      ],
+      "nombre": "Arcos polilobulados y lámparas",
+      "ojo": [
+        -15.952,
+        3.98,
+        -165.69
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Toledo,_stazione_ferroviaria,_1919,_atrio_01.jpg",
+      "fov": 59.79,
+      "id": "salida",
+      "luces": true,
+      "mira": [
+        -11.642,
+        4.062,
+        -153.241
+      ],
+      "nombre": "Acceso al andén",
+      "ojo": [
+        -17.912,
+        1.588,
+        -167.277
+      ]
+    }
+  ]
+}

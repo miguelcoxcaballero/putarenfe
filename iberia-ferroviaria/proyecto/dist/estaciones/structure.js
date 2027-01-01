@@ -59,7 +59,7 @@ export function hallFloor(b,layout,r,index){
   const holes=landingHoles(layout,r);
   const stripes=[...new Set([N,F,...holes.flatMap(h=>[h.c,h.e])])].sort((a,b)=>a-b);
   const top=r.y>layout.bottom+.1,close=r.style==='atocha-historic';
-  const baseColor=r.style==='sants'?0xe6ded0:close?0xf9edda:0xf5f2eb;
+  const baseColor=layout.id==='78806'?0x777e81:layout.id==='78804'?0x8c9395:layout.id==='78805'?0xbbbdbb:r.style==='sants'?0xe6ded0:close?0xf9edda:0xf5f2eb;
   const depth=top?.461:.881;
   const grain=close?'concrete':'granite';
   footprint(b,r,()=>{
@@ -152,9 +152,53 @@ function column(b,x,z,h,style){
   b.contact(x,0,z,2.9+r,2.9+r,.81);
 }
 
+// Acabados de los vestíbulos soterrados. Las juntas de la pared se
+// interrumpen en accesos, pasillos y comunicaciones entre dos salas.
+function sotano(b,layout,r){
+  const {w,d,h}=r;
+  const sagrera=layout.id==='78806',arc=layout.id==='78804',passeig=layout.id==='71802';
+  const oscuro=sagrera||arc;
+  const techo=oscuro?0x34383b:passeig?0xe8e5de:0xbabcbb;
+  b.box(0,h-.156,0,w,.296,d,techo,'paint');
+  if(sagrera&&w>9){
+    // Grandes discos luminosos sobre el pavimento de granito oscuro.
+    centers(-w/2,w/2,4.87,(x,dx)=>{
+      centers(-d/2,d/2,4.87,(z,dz)=>{
+        const radius=Math.min(1.38,dx*.32,dz*.32);
+        b.column(x,h-.346,z,radius+.065,.132,0x151d22,'steel');
+        b.column(x,h-.424,z,radius,.06,0xf6f8f2,'light');
+      });
+    });
+    return;
+  }
+  centers(-w/2,w/2,passeig?3.7:4.7,(x,step)=>{
+    b.box(x-step*.49,h-.33,0,.032,.069,d,oscuro?0x15191e:0x858783,'metal');
+    centers(-d/2,d/2,arc?6.2:3.34,(z,dz)=>{
+      const lum=arc?dz*.91:.55;
+      if(passeig){
+        b.column(x,h-.333,z,.135,.05,0x9ea0a2,'steel');
+        b.column(x,h-.364,z,.105,.032,0xfff3dd,'light');
+      }else{
+        b.box(x,h-.336,z,arc?.116:Math.min(step*.68,.95),.053,lum,0xfff6e5,'light');
+      }
+    });
+  });
+  centers(-d/2,d/2,2.1,z=>b.box(0,h-.325,z,w,.061,.018,0x767a7b,'steel'));
+}
+function subterraneanWall(b,layout,len,h,passage){
+  const dark=layout.id==='78806'||layout.id==='78804';
+  const tone=layout.id==='79009'?0xdac6a0:dark?0x778387:0xd9d8d1;
+  centers(-len*.5,len*.5,1.386,(x,step)=>{
+    if(passage(x)||passage(x-step*.41)||passage(x+step*.41))return;
+    b.box(x,h/2,0,step-.01,h,.117,tone,'paint');
+    b.box(x,.121,-.068,step,.241,.046,0x6d7274,'steel');
+    b.box(x,h-.298,-.069,step,.398,.051,dark?0x374245:0xc2c3bd,'metal');
+  });
+}
 function glassHall(b,cover,layout,r) {
   const {w,d,h,style}=r;
   const sants=style==='sants',atocha=style==='atocha-av',chamartin=style==='chamartin';
+  const underground=r.y<0&&!layout.byId.has('P0');
   const clearance=Math.max(2.5,chamartin?h*.58-.12:h-.32);
   const tier=layout.byId.get(r.level);
   const occupied=(x,z,margin)=>{
@@ -177,10 +221,11 @@ function glassHall(b,cover,layout,r) {
       cover.at(x,0,z,yaw,()=>{
         const passage=t=>{
           const p=cover.point(t,0,.226);
-          return tier.halls.some(hall=>hall!==r&&contains(hall,p[0],p[2],.748))||
+          return (tier.connector&&contains(tier.connector,p[0],p[2],.16))||tier.halls.some(hall=>hall!==r&&contains(hall,p[0],p[2],.748))||
             tier.features.some(f=>(f.kind==='entry'||f.kind==='gate')&&contains(f,p[0],p[2],1.847))||
             tier.platforms.some(f=>contains(f,p[0],p[2],.72));
         };
+        if(underground)return subterraneanWall(cover,layout,len,clearance,passage);
         glazedSide(cover,len,clearance,{spacing:sants?2.54:2.198,frame:mat,perforate:passage,
           tint:sants?0x72949d:0x96aeb0,low:.48});
         cover.box(0,clearance-.032,.047,len,.302,.29,mat,'steel');
@@ -202,7 +247,7 @@ function glassHall(b,cover,layout,r) {
       });
       // Thin railings persist when the exterior façade is hidden. Keep all
       // entrances and inter-hall paths clear.
-      if(r.y>layout.bottom+.1){
+      if(r.y>layout.bottom+.1&&!underground){
         b.at(x,0,z,yaw,()=>{
           centers(-len*.5,len*.5,5.1,(d0,k)=>{
             const [px,,pz]=b.point(d0,0,.325);
@@ -213,6 +258,7 @@ function glassHall(b,cover,layout,r) {
         });
       }
     }
+    if(underground)return sotano(cover,layout,r);
     if(chamartin&&r.w>60&&r.d>30)return;
     // Light coffers along the ceiling also leave structure visible from a
     // traveller's eye height and in a deliberate vertical section.

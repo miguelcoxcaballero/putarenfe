@@ -151,7 +151,6 @@ def main():
         presta('bolardo',2.254,.684)
     elif a.zona=='control':
         presta('escaner-equipajes',-.544,.27)
-        presta('arco-detector',.735,.139)
         presta('torno-paso',1.982,.07)
         presta('poste-cinta',.103,.058)
     elif a.zona=='taxis':

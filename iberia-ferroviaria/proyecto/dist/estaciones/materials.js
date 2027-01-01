@@ -164,6 +164,12 @@ class Signs {
       ctx.font='600 '+lh*.53+'px "IF Station Inter",Arial,sans-serif';
       ctx.fillText(time,w*.698,lh*.57,w*.132);
       ctx.fillText('Vía',w*.892,lh*.57,w*.088);
+      if(!lines.length){
+        ctx.fillStyle='#1f2c3b';ctx.fillRect(0,lh*1.17,w,lh*2.15);
+        ctx.fillStyle='#f0f3f4';ctx.fillText('Sin salidas anunciadas',w*.043,lh*1.97,w*.92);
+        ctx.font='450 '+lh*.407+'px "IF Station Inter",Arial,sans-serif';
+        ctx.fillStyle='#bacbd6';ctx.fillText('No departures announced',w*.043,lh*2.68,w*.92);
+      }
       lines.forEach((s,i)=>{
         const j=(i+1.17)*lh;
         const [hora,destino,via,delay]=s.split('\t');
@@ -271,6 +277,16 @@ export class Look {
       case 'screen':
         m=pbr(.21,.17,{map:patternedGlass(),transparent:true,opacity:.965,depthWrite:false,envMapIntensity:2.08});
         m.forceSinglePass=true;flags.order=4;break;
+      case 'cutConcrete':case 'cutBed':{
+        // La caja de obra queda fuera de las sondas de luz del edificio.
+        // Conserva algo de luz de rebote incluso con la losa retirada.
+        const wall=name==='cutConcrete';
+        const [asset,size,roughness,strength,boost]=surfaces[wall?'concrete':'ballast'];
+        m=pbr(roughness,.03,{emissive:wall?0x343b40:0x25292b});
+        if(this.textures)this.loadMaps(m,asset,size,strength,boost);
+        flags.noCast=true;
+        break;
+      }
       case 'window':m=pbr(.145,.26,{envMapIntensity:1.32});break;
       case 'floor':m=pbr(.34,.06);break;
       case 'leaf':m=pbr(.79,.025);break;

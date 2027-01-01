@@ -1,12 +1,26 @@
 # Publicación en GitHub Pages
 
+## Entrega 8.1
+
+`index.html` sirve el simulador de la carpeta `proyecto/dist/red/`. La ruta relativa base de la portada mantiene la resolución de módulos, datos y texturas desde el subdirectorio de GitHub Pages. `clasico.html` conserva el juego por turnos y `dialogos.html` comparte las tomas dirigidas con ambas ediciones.
+
+Desde `proyecto`, ejecuta `npm test`, `node --test --test-concurrency=1 tools/red/pruebas/*.test.mjs` y `node estaciones-ui-test.mjs --packs`. Para validar las estaciones también están las pruebas de [recorridos y reformas](REFORMAS.md). La [preparación de voces](../proyecto/tools/entonacion/README.md) se hace por separado. El juego se abre sin modelos de reconocimiento ni herramientas de generación.
+
+`npm run web:build` valida los originales y sus ediciones, actualiza el reparto, genera las páginas y registra las huellas en `release.json`. `live` y `liveFiles` identifican la portada y los recursos de la edición actual. `game` identifica la edición clásica, `listening` la sala y `recordings` mantiene la procedencia del primer catálogo de 412 tomas. Las ediciones se distinguen en `assets` por el tipo `voice-edit` y por la huella de su original. Los cuatro bancos de muestras se leen directamente de `proyecto/dist/assets` y la versión pública se conserva en `assets`. Al exportar un directorio de fuentes independiente se incluyen las muestras.
+
+Para comprobar el mando de construcción, sirve la web en local y ejecuta `node tools/red/estudio-ui.mjs` con `GAME_URL` apuntando a la portada. Las pruebas de distancia de los trenes se ejecutan con `node tools/estaciones/distancia-tren.test.mjs`. El inventario fotográfico se valida con `python3 tools/planos/fotos.py --check`.
+
+Después de publicar, `node ../tools/verify-pages.mjs` comprueba la respuesta HTTP, longitud y SHA-256 de las rutas registradas. El comprobador también acepta la dirección base y la ruta de un informe JSON. Espera al despliegue de la revisión que se quiere verificar.
+
 ## Entrega 7.0 · Iberia Ferroviaria
 
 Desde `proyecto/`, ejecuta `npm test` y `npm run web:build`. Con Playwright y Chromium instalados, ejecuta `npm run director-ui`, `npm run menu-ui`, `npm run conexiones-ui` y `node mapa-voces-ui-test.mjs` sobre la publicación generada. El constructor solo comprueba los ficheros y la sintaxis. Las pruebas de navegador se ejecutan por separado.
 
 Se publica el catálogo GTFS comprimido en formato JSON mediante una URL con huella de contenido. Los datos locales ya permiten reconstruir la web. Para renovar el catálogo con nuevos ZIP de Renfe ejecuta `python3 tools/import_renfe.py google_transit.zip fomento_transit.zip --dates AAAA-MM-DD AAAA-MM-DD AAAA-MM-DD` desde `proyecto/`, actualiza las fechas de referencia y verifica el resultado con `node service-game-test.mjs`. Conserva los ZIP fuera de Git. El manifiesto identifica la fuente, la fecha y la huella de cada archivo original.
 
-El juego carga los horarios y las muestras musicales bajo demanda. Las ilustraciones externas se guardan con su huella en `assets/arte/`. Se conserva la colección de voces compartida con el auditorio. Después de publicar, comprueba que el `release.json` remoto coincide con el local y ejecuta `node ../tools/verify-pages.mjs` desde `proyecto/`.
+El juego carga los horarios y las muestras musicales bajo demanda. Las ilustraciones externas se guardan con su huella en `assets/arte/`. Se conserva la colección de voces compartida con el auditorio. Para comprobar el mando de construcción, sirve la web en local y ejecuta `node tools/red/estudio-ui.mjs` con `GAME_URL` apuntando a la portada. Las pruebas de distancia de los trenes se ejecutan con `node tools/estaciones/distancia-tren.test.mjs`. El inventario fotográfico se valida con `python3 tools/planos/fotos.py --check`.
+
+Después de publicar, comprueba que el `release.json` remoto coincide con el local y ejecuta `node ../tools/verify-pages.mjs` desde `proyecto/`.
 
 La [verificación de la 7.0.0](pages-700-https-proof.json) recoge las 837 rutas comprobadas tras su despliegue. La 7.0.1 incorpora los paneles de salidas de cada ciudad y separa los avisos de la partida del mapa de horarios.
 

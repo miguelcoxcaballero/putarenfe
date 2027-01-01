@@ -310,6 +310,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     dirty=true;schedule();
   }
   function onMove(){
+    if(nav?.guide)nav.guide=null;
     gestureUntil=performance.now()+181;
     moveVersion++;
     moved=true;
@@ -364,14 +365,15 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
         camera.position.z>-21&&camera.position.z<model.stock.length+21;
       return;
     }
-    const ground=layout.byId.get('P0');
-    if(ground)model.street(nav.level.y>ground.y-1||nav.roof&&!rig.walk&&camera.position.y>ground.y+.4);
     if(nav.roof&&['hall','train','security','feature'].includes(nav.mode)&&!rig.walk){
       const r=nav.selection||layout.main;
       const ceiling=(r.y??nav.level.y)+(r.h||6.48);
-      const cut=camera.position.y>Math.max(ceiling+.19,nav.level.y+5.73)&&rig.pose.tilt>.287;
+      const cut=(camera.position.y>Math.max(ceiling+.19,nav.level.y+5.73)&&rig.pose.tilt>.287)||
+        (nav.level.y<model.table.userData.street-.3&&camera.position.y>model.table.userData.street+.01);
       model.section(nav.level,!cut,false);
     }
+    model.exterior(nav.roof&&!rig.walk&&camera.position.y>model.table.userData.street+.14&&
+      !model.table.userData.cut&&['exterior','facade','view'].includes(nav.mode));
     if(!gpu.software)return;
     const range=rig.pose.range;
     const [x,y,z]=camera.position.toArray();
@@ -398,14 +400,15 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     try{
       const travel=!!model.journey?.active&&model.journey.playing;
       const animate=travel||!reduced()&&settings.animate!==false;
+      if(rig.moving&&nav.guide)nav.guide=null;
       const changedRig=rig.tick(dt,now);
       // Las puertas automáticas y los tornos también se abren para quien pasea.
       camera.userData.paseante=!!rig.walk&&!rig.inside;
-      const changed=nav.follow?.()||changedRig||(animate||nav.lift)&&nav.ride?.(studio?dt:dt*(pace||1));
+      const changed=nav.follow?.()||changedRig||(animate||nav.lift||nav.guide)&&nav.ride?.(studio||nav.guide?dt:dt*(pace||1));
       // On software drivers a frame can run longer than the idle debounce.
       // Keep presenting lightweight geometry while fresh gestures are queued
       // and only restore full quality after the last input reached the screen.
-      const gesture=now<gestureUntil||!!rig.animation||rig.moving||software&&moveVersion!==paintedMove;
+      const gesture=now<gestureUntil||!!rig.animation||!!nav.guide||rig.moving||software&&moveVersion!==paintedMove;
       paintedMove=moveVersion;
       // La vida de la estación va al ritmo del reloj de visita; la cámara, no.
       const life=studio?dt:dt*pace;
@@ -537,7 +540,6 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       settings.minute=minute;
       if(stage){
         model.fleet.update(traffic,settings);
-        model.fleet.visible(nav.roof?null:nav.level);
         if(nav.item)nav.item=nav.findTrain(nav.item);
       }
     }

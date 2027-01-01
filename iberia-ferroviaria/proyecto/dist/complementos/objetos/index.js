@@ -7,6 +7,7 @@
 //   o.tick(dt,{camera,trenes,personas,rows,minute,date});  o.actualizar({minute,date,rows});  o.dispose();
 //
 // También sueltos: colocar(grupo,objetos) y tick(dt,ctx) usan un conjunto común.
+import {stockSeat,stockRevision} from '../../estaciones/mobiliario.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {trae,geometria} from '../estaciones3d/lector.js';
 import {TallerMateriales,raiz} from '../estaciones3d/materiales.js';
@@ -51,8 +52,8 @@ export function crearObjetos(o={}){return new Conjunto(o)}
 export function crearPaleta(look){return new Paleta(look)}
 
 class Conjunto{
-  constructor({taller=null,luz=null,look=null,layout=null,date=null,minute=720,calidad=null}){
-    Object.assign(this,{look,layout,date,minute,luz});
+  constructor({taller=null,luz=null,look=null,layout=null,date=null,minute=720,calidad=null,seguridad=false}){
+    Object.assign(this,{look,layout,date,minute,luz,seguridad});
     this.calidad=calidad??(look?.software?0:look?.detailed===false?1:2);
     this.taller=taller;this.tipos=new Map();this.moviles=[];this.rows=[];this.cerrado=false;
     this.pantallas=new Pantallas({look,layout,calidad:this.calidad});
@@ -71,6 +72,9 @@ class Conjunto{
   async colocar(grupo,objetos){
     const taller=await this.taller_(),obstaculos=[];
     await Promise.all(normaliza(objetos).map(async d=>{
+      // Compatibilidad con los primeros paquetes del juego. Las obras
+      // pueden retirar cada cinta de serie sin dejar duplicados en el modelo.
+      if(d.id==='arco-detector'||d.id==='escaner-equipajes'&&this.layout&&!this.seguridad)return;
       const mod=await modelo(d.id);if(!mod||this.cerrado)return;
       for(const [n,f] of Object.entries(mod.cab.materiales||{}))taller.catalogo[n]||=f;
       const clave=grupo.uuid+'|'+d.id+'|'+(d.variante??0);
@@ -86,10 +90,10 @@ class Conjunto{
         const a=s.giro||0,cs=Math.cos(a),sn=Math.sin(a);
         const pieza=(dx,dz,w,fondo)=>obstaculos.push({
           x:s.x+cs*dx+sn*dz,z:s.z-sn*dx+cs*dz,w,d:fondo,angle:a*180/Math.PI,
-          r:Math.max(w,fondo)*.5,height:alto
+          r:Math.max(w,fondo)*.5,height:alto,stock:stockSeat(this.layout,d.id,s)
         });
-        if(d.id==='torno-paso'||d.id==='arco-detector'){
-          const x=d.id==='torno-paso'?.397:.467;
+        if(d.id==='torno-paso'){
+          const x=.397;
           for(const k of [-1,1])pieza(x*k,0,.121,c.max.z-c.min.z);
         }else if(d.id==='poste-cinta')pieza(0,0,.083,.083);
         else pieza((c.min.x+c.max.x)*.5,(c.min.z+c.max.z)*.5,c.max.x-c.min.x,c.max.z-c.min.z);
@@ -113,8 +117,9 @@ class Conjunto{
       const lejos=ojo.distanceToSquared(this.ojo)>(this.calidad>1?.6:2.5);
       const gesto=!!this.look?.preview;
       if(this.marco)this.actual.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-      if(lejos||this.marco&&(!this.ultimo.equals(this.actual)||gesto!==this.gesto)){
-        this.ojo.copy(ojo);
+      const revision=stockRevision(this.layout);
+      if(this.revision!==revision||lejos||this.marco&&(!this.ultimo.equals(this.actual)||gesto!==this.gesto)){
+        this.revision=revision;this.ojo.copy(ojo);
         if(this.marco){
           this.gesto=gesto;this.ultimo.copy(this.actual);
           this.marco.setFromProjectionMatrix(this.actual,camera.coordinateSystem);
@@ -192,7 +197,7 @@ class Tipo{
     if(s.escala)m.scale(_v.setScalar(s.escala));
     const d={...datos,...s.datos};
     this.radio=Math.max(this.radio,Math.hypot(d.largo||0,d.alto||0)*.62);
-    this.sitios.push({m,x:s.x,y:s.y,z:s.z,giro:s.giro||0,datos:d,est:{},azar:azar(s.x,s.z)});
+    this.sitios.push({stock:stockSeat(this.casa.layout,this.id,s),m,x:s.x,y:s.y,z:s.z,giro:s.giro||0,datos:d,est:{},azar:azar(s.x,s.z)});
   }
   geo(i){
     const g=this.mod.geos,t=this.casa.taller,k=t.prepara?'p'+i:i;
@@ -243,6 +248,7 @@ class Tipo{
     const escala=marco&&gesto?.44:1;
     this.cerca=Infinity;
     this.sitios.forEach((s,i)=>{
+      if(s.stock?.retired){s.lod=3;s.d=Infinity;return}
       if(marco){
         const radio=this.radio,altura=(s.datos?.alto||this.caja.max.y)*.5;
         const y=s.y+altura;

@@ -59,6 +59,7 @@ class Plan:
     tier: str = "rail"
     name: str | None = None
     public_entry: tuple | None = None
+    stair_angle: float = 0
 
     def __call__(self, code, clip):
         axes = {str(k): x for k, x in self.axes.items()}
@@ -187,7 +188,7 @@ class Plan:
             for a in p.scene["platforms"]:
                 z = max(a["z"] - a["d"] / 2 + 10, min(a["z"] + a["d"] / 2 - 10, self.building[1]))
                 upper, lower = ("P0", platform_level) if self.arrangement == "above" else (platform_level, "P0")
-                p.feature("stairs", "Acceso al andén", a["x"], z, min(3.4, a["w"] - 0.35), 13, lower, to=upper)
+                p.feature("stairs", "Acceso al andén", a["x"], z, min(3.4, a["w"] - 0.35), 13, lower, to=upper, angle=self.stair_angle)
         for feature in self.features:
             p.feature(*feature)
         rects = p.scene["halls"] + p.scene["platforms"]

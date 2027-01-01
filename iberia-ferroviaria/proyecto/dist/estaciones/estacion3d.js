@@ -86,7 +86,7 @@ export async function loadBuilding(layout,look,settings,extra,signal){
     const manualByLevel=new Map(layout.levels.map(l=>[l.id,new Set(equipment
       .filter(t=>t.grupo.userData.nivel===l.id).map(t=>t.id))]));
     const benches=equipment.filter(t=>/^banco-/.test(t.id))
-      .flatMap(t=>t.sitios.map(({x,y,z,giro})=>({id:t.id,x,y,z,giro})));
+      .flatMap(t=>t.sitios.map(({x,y,z,giro,stock})=>({id:t.id,x,y,z,giro,stock})));
     const walkways=equipment.filter(t=>t.id==='pasillo-rodante').flatMap(t=>t.sitios.map(s=>{
       const {x,y,z,giro,datos}=s;
       const cfg=t.mod.cab.anima,length=datos.largo||cfg.largo;

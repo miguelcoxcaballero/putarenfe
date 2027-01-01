@@ -1210,7 +1210,10 @@ def hipostila():
 # 6. Ampliación de 2010. Las 42 piezas de la gran cubierta no son un diente
 #    de sierra plano: la sección cambia continuamente al cruzar el andén.
 # ---------------------------------------------------------------------------
-PASARELA=E.vestibulos[8]['z']
+# Se identifica por planta y nombre. Añadir otra sala en P1 no debe desplazar
+# la referencia de la pasarela de llegadas que gobierna las marquesinas.
+[TABLERO]=[h for h in E.vestibulos if h['level']=='P2' and h['name']=='Pasarela sobre las vías']
+PASARELA=TABLERO['z']
 LIM_H=FILA0+(len(FILAS)-.5)*MOD_Z
 LIM_R=PASARELA-3*MOD_Z
 FIN_R=PASARELA+3*MOD_Z
@@ -1369,7 +1372,7 @@ def marquesinas():
 def cimbra_galeria(longitud):
     """Tramo con bóveda de arista, óculo central y cuatro lunetos."""
     a,b=5.04,longitud/2
-    m=Malla(LAMAS)
+    m=Malla(BLANCO)
     def p(u,v,h):
         x,z=2*u-1,2*v-1
         return x*a,h+1.88*(1-x*x)*(1-z*z),z*b
@@ -1392,6 +1395,21 @@ def cimbra_galeria(longitud):
     m.mat='lampara'
     for s in (-1,1):
         m.caja(s*4.74-.041,s*4.74+.041,12.46,12.54,-b+.11,b-.11)
+    # En la foto de Falk2 «S02 779 Bf Madrid Atocha, Fahrsteige Ri.
+    # Ausgang» el arranque de cada bóveda es un arco luminoso de opalina.
+    # La retícula queda bajo el travesaño y fuera del gálibo de viajeros.
+    def arco(t,z,h=0.):
+        x=4.79*(2*t-1)
+        return x,12.46-1.10*(x/4.79)**2+h,z
+    m.mat='opalo'
+    m.rejilla(lambda u,v:arco(u,-b+.15+v*1.12),20,1)
+    m.mat=BLANCO
+    for z in (-b+.15,-b+.71,-b+1.27):
+        m.extruir([(-.025,-.03),(.025,-.03),(.025,.03),(-.025,.03)],
+                  [arco(t,z,-.022) for t in np.linspace(0,1,21)],(0,0,1))
+    for t in np.linspace(0,1,21):
+        x,y,_=arco(t,0)
+        m.caja(x-.018,x+.018,y-.036,y+.008,-b+.15,-b+1.27)
     return m.objeto('cúpulas de la galería de conexión',luz=0)
 
 
@@ -1421,7 +1439,8 @@ def corredor():
             for s in (-1,1):
                 objeto('pasillo-rodante','P2',x+s*1.03,Y2,z,180,largo=20.)
             if i%3==0:
-                J.placa('↑   Salida   ·   Exit       Cercanías     Metro',x,11.67,z+11.7,7.3,.56,techo=13.22)
+                J.placa('↑   Salida   ·   Exit       Cercanías     Metro',x,11.67,
+                        ini+(1.5+4*i//3)*dz,7.3,.56,techo=14.32)
                 objeto('papelera','P2',x+4.19,Y2,z+9.)
         # El travesaño se apoya en el eje alto de la cúpula. El canto del
         # monitor mide 2,485 m desde su anclaje y debe librar la pasarela.
@@ -1647,9 +1666,12 @@ def aparcamiento():
     # El acceso histórico conserva el quiebro del cerramiento junto a la torre.
     andador=unary_union([box(62,-157.75,121,-123.7),box(66.2,-138.,122.,-105.55),
                          box(86.,-128.,124.,-100.55)])
-    x0,z0=72.29,-47.65
+    # Los apoyos de 1,64 m quedaban medio metro dentro del acristalamiento
+    # de la galería. El borde del forjado enlaza con la galería, mientras
+    # que la primera línea de pilares queda completamente al exterior.
+    x0,z0=73.,-47.65
     x1,z1=x0+4*ANCHO_CUPULA,z0+14*PASO_CUPULA
-    exterior=calle.union(box(x0,-94.5,x1+2.3,z1+17.)).union(andador)
+    exterior=calle.union(box(72.,-94.5,x1+2.3,z1+17.)).union(andador)
     exterior=exterior.union(box(72.,-111.7,124.,-71.))
     paso=planta_llegadas()
     # La estación de Cercanías es otro plano. Aquí solo se cierra el volumen
@@ -1788,8 +1810,8 @@ def referencias():
         ('Cubierta de 2010, número de módulos',42,len(EJES_T)*6,365,'Primera fase, seis módulos en cada una de las siete filas.'),
         ('Cubierta alta, altura de los pilares',14,14.06,366,'Cota de entrega al faldón.'),
         ('Cubierta alta, diámetro de los pilares',1.,1.,366,'Tubo sin zócalo de acero.'),
-        ('Longitud del tablero de llegadas',103.7,E.vestibulos[8]['w'],367,'El enlace lateral y las orejas de salida de los ascensores son adicionales.'),
-        ('Ancho de la pasarela',33.15,E.vestibulos[8]['d'],367,'Sobre los ejes de vías, en metros.'),
+        ('Longitud del tablero de llegadas',103.7,TABLERO['w'],367,'El enlace lateral y las orejas de salida de los ascensores son adicionales.'),
+        ('Ancho de la pasarela',33.15,TABLERO['d'],367,'Sobre los ejes de vías, en metros.'),
         ('Altura de la pasarela',9.,Y2,367,'Sobre la rasante del andén.'),
         ('Paso de los pórticos al sur',4.15,MOD_Z/4,367,'La marquesina intermedia ajusta el paso al hueco disponible.'),
         ('Altura de las marquesinas nuevas',10.,10.,367,'Altura de referencia del ala superior.'),

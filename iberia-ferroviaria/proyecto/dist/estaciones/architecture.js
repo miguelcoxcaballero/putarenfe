@@ -1,5 +1,7 @@
 import * as T from './vendor/three.js';
 import {Batch,destroyTree} from './geometry.js';
+import {fittingsLayer} from './reforma3d.js';
+import {trench,portalClearance} from './subsuelo.js';
 import {buildTable} from './urban.js';
 import {floorLighting} from './lightmap.js';
 import {platformsAndTracks,terminalHead} from './infrastructure.js';
@@ -8,6 +10,7 @@ import {hallFloor,modernHall} from './structure.js';
 import {historicNave,historicPavilion,nordFacade} from './historic.js';
 import {buildRoof,archedCanopy,santsUndercroft} from './canopies.js';
 import {Crowd} from './people.js';
+import {securityLayer} from './control3d.js';
 import {Fleet} from './fleet.js';
 import {surveyedRooms} from './survey.js';
 import {clearances} from './clearance.js';
@@ -91,6 +94,8 @@ export function stationModel(layout,look,options,traffic,extra={}){
   group.name=layout.name;
   const table=buildTable(layout,look,extra.building);
   const levels=layout.levels.map(l=>levelObject(layout,l,look,options,traffic,extra));
+  const sheltered=new Set(levels.filter(row=>row.level.y<table.userData.street-.3&&!trench(row.level)).map(row=>row.level.id));
+  let exterior=false,visibleLevel=null;
   const fleet=new Fleet(layout,look,extra);
   fleet.update(traffic,options);
   extra.building?.update(traffic,options);
@@ -99,13 +104,15 @@ export function stationModel(layout,look,options,traffic,extra={}){
   const inclines=extra.props?.inclines;
   const walkways=extra.building?.walkways;
   const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines,walkways});
+  const reform=fittingsLayer(layout,levels,look,options,traffic);
+  const security=securityLayer(layout,levels,look,options,extra,crowd);
   group.add(table,...levels.map(l=>l.container),fleet.group,crowd.group);
   let context=null,trees=null,contextOn=false,closed=false,started=false;
   const urbanController=new AbortController();
   function loadContext(){
     if(!extra.crearCiudad||started||closed)return;
     started=true;
-    const input={layout,look,y:layout.bottom-1.025,date:options.date,signal:urbanController.signal};
+    const input={layout,look,excluir:portalClearance(layout),y:table.userData.street,date:options.date,signal:urbanController.signal};
     Promise.resolve().then(()=>extra.crearCiudad(input))
       .then(city=>{
         if(!city?.isObject3D)return;
@@ -122,7 +129,7 @@ export function stationModel(layout,look,options,traffic,extra={}){
     }
   }
   return {
-    group,levels,fleet,crowd,table,building:extra.building,inclines,
+    group,levels,fleet,crowd,reform,security,table,building:extra.building,inclines,
     lift:f=>extra.props?.lift?.(f)||extra.building?.lift?.(f),
     get city(){return context},
     context(show){contextOn=show;if(show)loadContext();if(context)context.visible=show;if(trees)trees.visible=show},
@@ -132,26 +139,31 @@ export function stationModel(layout,look,options,traffic,extra={}){
       extra.building?.daylight(amount,sun);
     },
     tick(dt,seconds,camera){
-      extra.props?.tick(dt,camera,fleet,crowd);
-      return extra.building?.tick(dt,seconds,camera,fleet,crowd);
+      const props=extra.props?.tick(dt,camera,fleet,crowd);
+      const access=security.tick(dt,camera,fleet);
+      return extra.building?.tick(dt,seconds,camera,fleet,crowd)||access||props;
     },
-    // The street rises to the ground floor unless the camera is below it.
-    street(up){
-      const lift=table.userData.raise?.(up)||0;
-      for(const layer of [context,trees])if(layer){
-        layer.userData.ground??=layer.position.y;
-        layer.position.y=layer.userData.ground+lift;
+    exterior(outside){
+      if(outside!==exterior&&sheltered.size){
+        exterior=outside;
+        fleet.visible(visibleLevel,outside?sheltered:null);
+        if(sheltered.size===levels.length)crowd.group.visible=!outside;
+      }
+      for(const row of levels)if(sheltered.has(row.level.id)){
+        row.container.visible=!outside&&row.shown!==false;
       }
     },
     section(level,roof,walk=false){
       const cut=level&&!roof;
+      table.userData.section(level,cut&&!walk);
       extra.building?.illumination?.seccion?.(cut&&!walk?level.y:null);
       for(const row of levels){
-        row.container.visible=!cut||row.level.y<=level.y+.051;
+        row.container.visible=row.shown=!cut||row.level.y<=level.y+.051;
         row.cover.visible=roof||walk;
         row.lighting.cover?.(roof||walk);
       }
-      fleet.visible(cut?level:null);
+      visibleLevel=cut?level:null;
+      fleet.visible(visibleLevel,exterior?sheltered:null);
       crowd.level=cut?level:null;
     },
     update(rows,settings){
@@ -161,6 +173,6 @@ export function stationModel(layout,look,options,traffic,extra={}){
       extra.building?.update(rows,settings);
       extra.props?.update(rows,settings);
     },
-    dispose(){closed=true;urbanController.abort();fleet.dispose();crowd.dispose?.();extra.props?.dispose();extra.building?.dispose()}
+    dispose(){closed=true;urbanController.abort();security.dispose();fleet.dispose();crowd.dispose?.();extra.props?.dispose();extra.building?.dispose()}
   };
 }

@@ -97,3 +97,45 @@ export class Guion{
     return true;
   }
 }
+
+// Validate the final, rounded paths, including the short sections added by a
+// train at a platform. Checking only start/end points misses thin repaints and
+// excursions into the other district. Hidden cuts restart the same scene.
+export function recorridoValido(layout,plan,level,script){
+  const first=plan.level(level);
+  if(!first.zones.length&&!first.solids.length&&!first.gates.length&&layout.levels.length===1)return true;
+  const point=p=>({x:p[0],z:p[2]});
+  const floor=p=>{
+    if(Math.abs(level.y-p[1])<.9)return first;
+    let best=level;
+    for(const l of layout.levels)if(Math.abs(l.y-p[1])<Math.abs(best.y-p[1]))best=l;
+    return plan.level(best);
+  };
+  let previous=null,sector=null;
+  function test(p){
+    const l=floor(p),q=point(p);
+    if(l.blocked(q.x,q.z,.185))return false;
+    if(previous){
+      if(l===sector){
+        if(!l.canMove(previous,q,.185))return false;
+      }else{
+        const mid={x:(q.x+previous.x)*.5,z:(q.z+previous.z)*.5};
+        if(!plan.linked(sector,previous,l,q)||!sector.canMove(previous,mid,.185)||
+          !plan.linked(sector,mid,l,mid)||!l.canMove(mid,q,.185))return false;
+      }
+    }
+    previous=q;sector=l;
+    return true;
+  }
+  for(const t of script.t){
+    if(t.q===9||t.entra)previous=null;
+    if(t.q===9)continue;
+    if(t.q===1){
+      for(const p of t.c.p)if(!test(p))return false;
+    }else if(t.q===2){
+      if(!test(t.a)||!test(t.b))return false;
+    }else if(!test(t.p))return false;
+    if(t.sale)previous=null;
+  }
+  return true;
+}

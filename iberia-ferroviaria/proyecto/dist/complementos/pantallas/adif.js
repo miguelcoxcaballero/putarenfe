@@ -157,6 +157,14 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
     pon(g,400,px);g.fillText(s,xe,base);pon(g,700,px);justo(g,uno.join(' '),xe+w0,base,w-w0);
     if(dos.length)justo(g,dos.join(' '),xe,base+32,w);
   }
+  if(!filas.length&&H/u>h*1.9){
+    g.textAlign='left';g.fillStyle=c.texto;pon(g,600,38);
+    justo(g,llega?'Sin llegadas anunciadas':'Sin salidas anunciadas',32,h*1.79,A-64);
+    if(H/u>h*2.7){
+      g.fillStyle=c.previa;pon(g,400,28);
+      justo(g,llega?'No arrivals announced':'No departures announced',32,h*2.29,A-64);
+    }
+  }
   const pw=136,xv=A-54,xn=compacta?0:A-112,xp=compacta?A-110-pw:xn-74-12-pw;
   // `desde` admite decimales: las filas pasan por debajo de la cabecera al desplazarse.
   const d0=Math.floor(desde),resto=desde-d0;

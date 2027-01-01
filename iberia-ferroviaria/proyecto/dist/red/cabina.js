@@ -208,7 +208,7 @@ export function helpPanel(){
   return `<div class="stack">
     <div>${sub('1 · Pon un tren en marcha')}<p>Abre Líneas y crea una línea. Pulsa en dos ciudades del mapa o busca las estaciones por su nombre. El juego te sugiere un tren compatible. Revisa la tarifa y las salidas antes de confirmar.</p></div>
     <div>${sub('2 · Viaja en él')}<p>Pulsa sobre un tren en movimiento o en una salida del horario. Puedes seguirlo por el mapa. Acerca la vista a una estación y abre la visita en 3D.</p></div>
-    <div>${sub('3 · Cambia la red')}<p>En Construir dibujas la infraestructura. Elige dos puntos, añade los pasos obligados que prefieras y compara rutas y estructuras. En Obras encontrarás las actuaciones históricas y tus proyectos.</p></div>
+    <div>${sub('3 · Cambia la red')}<p>En Construir elige todas las localidades y orienta las estaciones nuevas. Encarga un estudio de viabilidad. Al cabo de unos meses podrás comparar trazados, suelo y estructuras. En Obras encontrarás los informes, las actuaciones históricas y tus proyectos.</p></div>
     <div>${sub('4 · Controla los gastos')}<p>El alquiler cubre las unidades que falten. Para reducirlo, adquiere material o separa las salidas. Las obras se pagan por fases. Reserva dinero para posibles desvíos de coste.</p></div>
     <details><summary>Vocabulario ferroviario</summary>${[
       ['Ancho de vía','Distancia entre los carriles. En España conviven el ibérico (1.668 mm), el estándar de la alta velocidad (1.435 mm) y el métrico del norte (1.000 mm). Un tren solo entra donde cabe, salvo que sea de ancho variable y pase por un cambiador.'],
@@ -266,5 +266,5 @@ export function creditsPanel(){
       ['Maqueta de ciudad · derivada de OpenStreetMap · ODbL 1.0','https://www.openstreetmap.org/copyright']
     ].map(([name,url])=>`<a href="${url}" class="row" target="_blank" rel="noopener">${icon('scroll-text',16)}<span>${name}</span>${icon('arrow-up-right',16)}</a>`).join('')}</div>
     <div class="actions">${btn('sources','Cartografía y datos','map')}<a class="btn" href="${web('dialogos.html')}">${icon('mic',16)}Auditorio</a><a class="btn" href="${web('clasico.html')}">${icon('folder-open',16)}Versión clásica</a></div>
-    <small class="smallprint">Iberia Ferroviaria 8.0.0 · ten fe</small></div>`;
+    <small class="smallprint">Iberia Ferroviaria 8.1.0 · ten fe</small></div>`;
 }

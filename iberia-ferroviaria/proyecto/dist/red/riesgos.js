@@ -19,7 +19,7 @@ export function exposure(route,{study=false,accelerate=false}={}){
   const city=route.urban+.65*(route.urbanBore||0);
   const adjust=(study?.64:1)*(accelerate?1.32:1);
   const hazards=[
-    ['urban',.13,city>.1?.02+.54*city/total+.003*city:0,.08,4],
+    ['urban',.09,route.land?.risk??(city>.1?.02+.54*city/total+.003*city:0),.08,4],
     ['ground',.24,.018+.17*relief+.33*underground+route.earth/(total*2.8),.16,7],
     ['water',.42,route.tunnels>.05?.046+.36*underground+.00009*route.depth:0,.18,9],
     ['deck',.53,route.bridges>.05?.03+.39*bridges+.0013*route.height:0,.14,6],

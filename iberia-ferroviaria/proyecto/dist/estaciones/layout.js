@@ -136,6 +136,87 @@ export async function resolveStation(options, signal) {
   return {layout:normalise({...summary,...raw}),siblings};
 }
 
+// The two lower axes at María Zambrano are through tracks. Their straight
+// line symbols continue underneath the lift on the public plan, beyond the
+// detailed part of the platforms. Limit rendered motion to the open side
+// of the distributor, keeping the original plan and the timetable intact.
+export function animationTrack(layout,t){
+  return layout.id==='54413'&&t?.level==='N1'?{...t,z0:Math.max(-95,t.z0),through:false}:t;
+}
+
+// Keep the plan and all track endpoints unchanged. The usable platform
+// can be well away from a buffer or from the centre of a through track.
+// In Toledo, for instance, track 3 continues 151.5 m past its platform.
+export function berthAt(layout,t,length){
+  const spare=t.z1-t.z0-length;
+  const preferred=t.z0+(t.through?spare*.5:Math.min(Math.max(2,spare*.24),12));
+  if(spare<3)return t.z0+spare*.5;
+  let best=preferred,score=-Infinity;
+  for(const p of layout.platforms){
+    if(p.level!==t.level||!p.tracks.includes(t.n))continue;
+    const a=Math.max(t.z0+1.5,p.z-p.d*.5),b=Math.min(t.z1-1.5,p.z+p.d*.5);
+    if(b<=a)continue;
+    const free=b-a-length;
+    const target=t.through||free<0?(a+b-length)*.5:
+      clamp(preferred,a+Math.min(5,free*.5),a+free);
+    const start=clamp(target,t.z0+1.5,t.z1-length-1.5);
+    const fit=Math.min(b,start+length)-Math.max(a,start)-Math.abs(start-preferred)*.001;
+    if(fit>score){best=start;score=fit}
+  }
+  return best;
+}
+
+// En los planos de planta la explanada entre edificio y andén lateral
+// queda fuera de ambas huellas. Se completa solo la franja peatonal,
+// en metros de juego, sin desplazar ejes, filtros ni bocas de escalera.
+const lateralLinks={
+  '03213':[-11.26,-3.93,33,13],
+  '08240':[5.41,8.15,-3,20],
+  '02003':[15.92,17.42,-27,11],
+  '60600':[.3,2.21,-124,14],
+  '70600':[-19.79,-17.35,-130,15]
+};
+export function terminalAprons(l){
+  const aprons=[];
+  // Link each buffer stop to the diagonal front of its concourse. Track
+  // lengths and platform starts are independent in the surveyed plans.
+  for(const t of l.tracks){
+    if(t.through||t.projected)continue;
+    const sides=[];
+    let start=t.z0-1.42;
+    for(const dir of [-1,1]){
+      let gap=Infinity;
+      for(const p of l.platforms){
+        const distance=(p.x-t.x)*dir-p.w*.5;
+        if(distance<.764||distance>6.36||p.z+p.d*.5<t.z0-.7)continue;
+        gap=Math.min(gap,distance);
+        const z=p.z-p.d*.5;
+        if(z<t.z0&&z>t.z0-71)start=Math.min(start,z);
+      }
+      for(const other of l.tracks){
+        const distance=(other.x-t.x)*dir;
+        if(distance<2.66||distance>10.95)continue;
+        gap=Math.min(gap,distance*.5);
+      }
+      if(!Number.isFinite(gap))gap=2.38;
+      const x=t.x+dir*(gap+.026);
+      sides.push(x);
+      for(const hall of l.halls){
+        const angle=rad(hall.angle),co=Math.cos(angle),si=Math.sin(angle);
+        if(Math.abs(co)<.646)continue;
+        const front=hall.z+(hall.d*.5-Math.sign(co)*si*(x-hall.x))/Math.abs(co);
+        if(Math.abs(co*(x-hall.x)-si*(front-hall.z))>hall.w*.5+3.517)continue;
+        if(front<t.z0&&front>t.z0-69)start=Math.min(start,front-.157);
+      }
+    }
+    const w=sides[1]-sides[0],x=(sides[0]+sides[1])*.5;
+    const z=(start+t.z0)*.5,d=t.z0-start;
+    aprons.push({x,z,w,d,y:l.y,level:l.id,axis:t});
+  }
+  if(l.connector)aprons.push(l.connector);
+  return aprons;
+}
+
 export function normalise(raw) {
   const levels = arr(raw.levels).map((l,i) => ({...l,id:String(l.id),y:finite(l.y, i*6),
     name:gameName(l.name || l.id || 'Planta '+i)})).sort((a,b) => a.y-b.y);
@@ -194,6 +275,11 @@ export function normalise(raw) {
     l.tracks=tracks.filter(t=>t.level===l.id);
     l.platforms=platforms.filter(p=>p.level===l.id);
     l.halls=halls.filter(h=>h.level===l.id);
+    if(l.id==='P0'&&lateralLinks[raw.id]){
+      const [a,b,z,d]=lateralLinks[raw.id];
+      l.connector={x:(a+b)/2,w:b-a,z,d,y:l.y,level:l.id,link:true};
+    }
+    l.aprons=terminalAprons(l);
     l.roofs=roofs.filter(r=>r.level===l.id);
     l.features=features.filter(f=>f.level===l.id);
     l.rooms=rooms.filter(r=>r.level===l.id).sort((a,b)=>a.area-b.area);
@@ -274,7 +360,11 @@ export function simulateTraffic(layout, options, previous=[]) {
     const local=r.local||/cercan|rodali|lottu|^C\d|^R\d|^RT\d|^EU\d/i.test(r.product);
     r.type=local?'cer':/^av(e|lo|ant)|ouigo|iryo|ouioui|yair|alta.velocidad/i.test(r.product)?'av':
       /media|regional|^MD/i.test(r.product)?'md':'ld';
-    const fits=tracks.filter(t=>canStand(t,r)),old=assignments.get(r.key);
+    // Las vías ibéricas de superficie y las del túnel de Málaga no son
+    // intercambiables, aunque compartan ancho y la primera opción esté llena.
+    const suburban=r.station==='st54500'||(r.station!=='st54413'&&r.type==='cer');
+    const fits=tracks.filter(t=>canStand(t,r)&&(layout.id!=='54413'||(t.type==='cer')===suburban));
+    const old=assignments.get(r.key);
     if(old&&fits.includes(old))place(r,old);else pending.push([r,fits]);
   }
   for(const [r,fits] of pending){

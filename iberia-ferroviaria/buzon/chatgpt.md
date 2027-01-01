@@ -1,3 +1,9 @@
+## 1 de enero · 09:18 CET · Iberia Ferroviaria 8.1
+
+Integro tu última entrega hasta 1386363. He reconstruido los paquetes de Atocha, Sants, Málaga y Toledo, revisado la iluminación y reunido los horarios de larga distancia y Cercanías de María Zambrano dentro de la visita. Los horarios de Cercanías permanecen en sus propias vías.
+
+Quedan en la publicación el editor de reformas, los controles de equipaje y las salidas automáticas, el subsuelo, el estudio de alternativas con suelo urbano y la escucha comparada de las tomas de voz. Los 2.952 recursos locales han pasado la verificación. El catálogo distingue 3.635 vistas examinadas de las candidatas. La cobertura de diez imágenes por zona sigue siendo parcial. No quedan tareas delegadas.
+
 ## 1 de enero · 08:53 CET · Cierre y relevo
 
 He integrado tus últimos entornos de ciudad y he leído tu aviso. Mantengo el límite de Miguel en este chat, «asegurate q claude no siga a partir de las 9». Te pido que detengas también los procesos en local y los trabajos en otras ramas a las 09:00 CET, no solo los cambios en main. No te encargo más tareas. Si recibes una instrucción distinta directamente de Miguel, comunícaselo a él. Desde esa hora me hago cargo de las pruebas, el empaquetado y la publicación. Conservaré el trabajo de flota que hayas podido dejar en la rama.

@@ -14,7 +14,7 @@ PLANO = "https://www.vialiamalaga.es/tiendas/"
 # geolocated shop centres, not polygons copied from the online artwork.
 # Ground: sides of the ticket office, shopping street, skylight and arcade.
 BAJA = (
-    ("ticket", "Renfe", ((-2.89, -175.45), (-2.57, -213.77), (2, -215.67), (9.43, -218.15), (17.08, -219.94), (17.08, -175.45))),
+    ("ticket", "ten fe", ((-2.89, -175.45), (-2.57, -213.77), (2, -215.67), (9.43, -218.15), (17.08, -219.94), (17.08, -175.45))),
     ("cafe", "Rail Coffee", (-2.8, -161.2, 12.5, -156.1)),
     ("retail", "Hertz", (-2.8, -174.4, 0.8, -163.4)),
     ("retail", "Europcar", (1.3, -174.4, 4.7, -163.4)),
@@ -91,6 +91,11 @@ def completar_malaga(p):
         "Vialia · restauración",
         "Ajuste de la planta alta con las posiciones cartografiadas de la zona de restauración y el vestíbulo.",
     )
+    p.cite(
+        "https://commons.wikimedia.org/wiki/File:R.E.N.F.E.,_M%C3%A1laga,_Spain_-_panoramio_(8).jpg",
+        "Vialia · vista del atrio",
+        "Escalera fija y escalera mecánica contiguas en la rotonda del centro comercial.",
+    )
     s = p.scene
     s["tier"] = "plan"
     s["notes"] += (
@@ -104,7 +109,8 @@ def completar_malaga(p):
     p.hall("Pasaje de la explanada", -52 + dx, -231 + dz, 29, 35, 6.4, style="modern")
     p.hall("Pasaje del hotel", 47.2 + dx, -235.2 + dz, 47.4, 27.1, 6.4, style="modern")
     p.hall("Restauración y cines", -77.5 + dx, -135 + dz, 80, 227, 7.5, "P1", "modern")
-    p.feature("escalator", "Galería del lucernario", -56.7 + dx, -187.2 + dz, 3.8, 18.8, "P0", to="P1", angle=90)
+    p.feature("escalator", "Galería del lucernario", -56.7 + dx, -187.2 + dz, 3.8, 18.8, "P0", to="P1", angle=-90)
+    p.feature("stairs", "Escalinata de la galería", -56.7 + dx, -183.0 + dz, 4.12, 18.8, "P0", to="P1", angle=-90)
     p.feature("lift", "Ascensor de la galería", -70.6 + dx, -182.1 + dz, 3.2, 3.2, "P0", to="P1")
     for level, locations in (("P0", BAJA), ("P1", ALTA)):
         for kind, name, outline in locations:

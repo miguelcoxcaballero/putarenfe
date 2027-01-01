@@ -438,6 +438,7 @@ PLANS.update(
             [side(3, -180, 215, -5.4), island(4, 13, -180, 214)],
             (-2.5, -2.4, 43.3, 34.9, 8.5),
             kind="hybrid",
+            stair_angle=180,
             arrangement="above",
             service="av",
             services={11: "md", 13: "md"},

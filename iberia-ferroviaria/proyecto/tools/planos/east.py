@@ -202,6 +202,39 @@ def murcia(code, clip):
     return p
 
 
+def carrus(code, clip):
+    # La boca está desplazada de los ejes. La escalinata baja desde la
+    # esquina de Óscar Esplá al distribuidor bajo la avenida de la Libertad.
+    p = Scene(code, clip, 57.5, center=(30.4, 5))
+    node = next(n for n in clip["nodes"] if n[0] == 382984855)
+    x, z = p.project(*node[2:4])
+    p.cite("https://www.openstreetmap.org/node/382984855", "OpenStreetMap · acceso a Carrús",
+           "Posición de la boca. Vías 27701738 y 569284150 en el tramo subterráneo.")
+    p.cite(wiki("Estación de Elche-Carrús"), "Estación de Elche-Carrús",
+           "Tramo bajo la avenida de la Libertad, cruce con Óscar Esplá y vestíbulo reformado.")
+    p.scene["notes"] = (
+        "Estación subterránea. Se mantienen los dos ejes del levantamiento ferroviario y la posición "
+        "de la boca de acceso. El andén, las profundidades y la distribución bajo la avenida se han "
+        "estimado para la simulación. Numeración de vías orientativa."
+    )
+    p.level("N2", "Andén central", -10.8)
+    p.level("N1", "Vestíbulo de Óscar Esplá", -4.7)
+    p.track(1, 25.3, -106, 114, "N2", "cer")
+    p.track(2, 35.5, -106, 114, "N2", "cer")
+    p.platform_between(1, 2, -90, 100)
+    for a, b in ((-106, z - 11), (z + 11, 114)):
+        p.roof(30.4, (a + b) / 2, 15, b - a, 5.75, "N2", "slab")
+    # El borde exterior de la escalera coincide con el nodo de calle.
+    landing = x + 4.7 * 1.91 + 1.6
+    p.hall("Distribuidor de Carrús", (landing + 36) / 2, z, 36 - landing, 22, 4.1, "N1")
+    p.feature("entry", "Avenida de la Libertad · Óscar Esplá", landing, z, 4.1, 1.6, "N1", angle=90)
+    p.feature("ticket", "Venta de billetes", 16.7, z + 8.6, 5, 2.4, "N1")
+    p.feature("gate", "Cercanías", 22.1, z, 7.3, 1.8, "N1", angle=90)
+    p.feature("stairs", "Acceso al andén central", 29.2, z, 3.1, 12, "N2", to="N1")
+    p.feature("lift", "Ascensor al andén", 32.2, z - 6, 2.1, 2.2, "N2", to="N1")
+    return p
+
+
 PLANS = {
     "03216": sorolla,
     "65000": nord,
@@ -310,15 +343,7 @@ PLANS = {
         inferred=True,
         extras=(("Galería de acceso", 29, 10.4, 36, 18, 4, "P0", "modern"),),
     ),
-    "62102": Plan(
-        57.5,
-        {1: 25.3, 2: 35.5},
-        [island(1, 2, -90, 100)],
-        service="cer",
-        inferred=True,
-        roof=None,
-        notes="Tramo subterráneo del corredor de Elx. Se representa la sección ferroviaria cartografiada.",
-    ),
+    "62102": carrus,
     "03213": Plan(
         119,
         {3: 20.4, 1: 26.9, 2: 31.3, 4: 39.2},

@@ -383,6 +383,13 @@ export function focusRoutes(ctx,c,v,data,night,quick,hits){
       line(ctx,path,6.15*k,black);
       line(ctx,path,4*k,color,group.dash);
       if(group.civil)structures(ctx,c,v,group.civil,k,quick,hits);
+    }else if(group.reference){
+      // El borde continuo se lee también sobre nieve o relieve en sombra.
+      // Al compartir vía prevalece el trazado elegido, dibujado encima.
+      const dash=group.dash||[10*k,4*k];
+      line(ctx,path,7.2*k,'#fcf5dcd9');
+      line(ctx,path,5.6*k,black);
+      line(ctx,path,3.8*k,color,dash,'butt');
     }else{
       line(ctx,path,4.6*k,'#112434cf');
       line(ctx,path,2.6*k,color,group.dash||[7*k,3*k]);

@@ -151,13 +151,13 @@
     }
   ],
   "geometria": {
-    "bytes": 5793445,
+    "bytes": 5816104,
     "instancias": 6224,
     "luces": 2552,
     "mallas": 859,
-    "objetos": 504,
-    "triangulos": 595293,
-    "visibles": 1226858
+    "objetos": 480,
+    "triangulos": 597561,
+    "visibles": 1229126
   },
   "huella": "2d77a7d37564780ff2d7",
   "luz": {
@@ -166,12 +166,12 @@
       {
         "art": "luz-art-0.webp",
         "dia": "luz-dia-0.webp",
-        "escala_art": 0.350665,
-        "escala_dia": 2.757379
+        "escala_art": 0.339777,
+        "escala_dia": 2.759126
       }
     ],
     "motor": "Embree",
-    "muestras": 48,
+    "muestras": 36,
     "rebotes": 2,
     "referencia": {
       "azimut": 200,
@@ -188,11 +188,11 @@
       ]
     },
     "uv": {
-      "factor": 0.461,
-      "islas": 15049,
+      "factor": 0.459,
+      "islas": 15349,
       "laminas": 1,
       "ocupacion": [
-        0.956
+        0.952
       ]
     }
   },
@@ -236,13 +236,45 @@
         1.65,
         -36.6
       ],
-      "escala": 0.754844,
-      "escala_art": 1.651963,
+      "escala": 0.790708,
+      "escala_art": 1.643135,
       "id": "vestibulo",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-andenes.webp",
+      "archivo_art": "reflejo-andenes-art.webp",
+      "caja": [
+        -66,
+        -7,
+        -150,
+        67,
+        -1,
+        65
+      ],
+      "centro": [
+        43.8,
+        -5.4,
+        -20.0
+      ],
+      "escala": 0.035038,
+      "escala_art": 1.695,
+      "id": "andenes",
+      "nivel": "N1"
+    },
+    {
+      "archivo": "reflejo-exterior.webp",
+      "centro": [
+        12.0,
+        1.7,
+        47.0
+      ],
+      "escala": 1.281337,
+      "id": "exterior",
       "nivel": "P0"
     }
   ],
-  "sha256": "799c0efb8afe99974c1d1daff0eff77af5cbeeff2d4792a54051b0a0dc70ffcd",
+  "sha256": "fcfbe7a78dcfa97c178b653d8daa0d9ed9faab3c1fd52f877caebfe9d1515099",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,

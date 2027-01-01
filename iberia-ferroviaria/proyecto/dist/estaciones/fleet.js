@@ -1,7 +1,7 @@
 import * as T from './vendor/three.js';
 import {stockFor,makeTrain} from './train.js';
 import {Batch} from './geometry.js';
-import {servesPassengers,trackGauge,trackWidths,canStand} from './layout.js';
+import {animationTrack,berthAt,servesPassengers,trackGauge,trackWidths,canStand} from './layout.js';
 import {approach,dwellTime,clearanceAt} from './replay.js';
 
 const productFor={av:'AVE',cer:'Cercanías',ld:'Alvia',md:'Media Distancia'};
@@ -35,17 +35,15 @@ function wantsPower(item){
 function minutesTo(row,minute){
   return clearanceAt(row,minute)-minute;
 }
-function startZ(track,stock){
-  const space=track.z1-track.z0-stock.length;
-  return track.z0+(track.through?space*.5:Math.min(Math.max(2,space*.24),12));
-}
+
 
 // An attribution in the UI distinguishes simulated platform use from a
 // published departure. Never add invented trains to the real timetable.
 export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
   const seen=new Set(),staged=[];
-  const place=(track,row,parked=false)=>{
-    if(!track||seen.has(track)||staged.length>=limit)return;
+  const place=(reference,row,parked=false)=>{
+    if(!reference||seen.has(reference)||staged.length>=limit)return;
+    const track=animationTrack(layout,reference);
     const available=track.z1-track.z0;
     const gauge=trackGauge(track,row),widths=trackWidths(track);
     const spec={...row,gauge};
@@ -53,7 +51,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
     const stock=stockFor(spec,date,available-8);
     if(stock.length>available+8)return;
     const t=minutesTo(row,minute);
-    const berth=startZ(track,stock);
+    const berth=berthAt(layout,track,stock.length);
     const stay=dwellTime(row,track);
     // Near the stopping point speed tends continuously to zero. The front
     // of a terminating service runs towards the buffer, then reverses.
@@ -64,7 +62,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
     const offsetX=widths.length>1?(gauge-Math.max(...widths))/2000:0;
     staged.push({row,track,stock,parked,berth,z,inScene,x:track.x+offsetX,y:track.y-.68,
       level:track.level,minutes:t,offset,stay,key:track.n+'|'+stock.key+'|'+row.key});
-    seen.add(track);
+    seen.add(reference);
   };
   const sorted=traffic.filter(r=>r.track)
     .map(r=>[r,minutesTo(r,minute)])
@@ -81,7 +79,7 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
   const available=layout.tracks.filter(t=>servesPassengers(t)&&layout.platforms.some(p=>
     p.level===t.level&&p.tracks.includes(t.n)));
   const target=Math.min(limit,Math.ceil(available.length*.34));
-  const year=Number(String(date||'').slice(0,4))||2026;
+  const year=date instanceof Date?date.getFullYear():Number(String(date||'').slice(0,4))||2026;
   if(staged.length<target){
     const choices=available.slice();
     for(let i=0;i<target;i++){
@@ -89,8 +87,12 @@ export function stageTrains(layout,traffic,minute,date,limit=9,priority=null){
       const track=choices[index];
       if(!track||seen.has(track))continue;
       const type=track.type||'md';
-      const choicesFor=(trackGauge(track)===1000?['s3600','s2700','s2400']:[
-        ...reserve[type]||reserve.md,...reserve.ld]).filter(model=>canStand(track,{model})&&year>=introduction[model]);
+      // Una vía vacía de Cercanías mantiene su tipo de material. El
+      // ancho variable por sí solo no convierte un Alvia en un tren local.
+      const options=trackGauge(track)===1000?['s3600','s2700','s2400']:reserve[type]||reserve.md;
+      const compatible=model=>canStand(track,{model})&&year>=introduction[model]&&(model!=='s440'||year<2022);
+      let choicesFor=options.filter(compatible);
+      if(!choicesFor.length&&type!=='cer'&&type!=='av')choicesFor=reserve.ld.filter(compatible);
       if(!choicesFor.length)continue;
       const model=choicesFor[i%choicesFor.length];
       const product=model==='s106avlo'?'Avlo':model==='s104'?'Avant':
@@ -166,7 +168,7 @@ export class Fleet {
       }
       if(!old||this.replayKey||options.visiting)entry.group.position.set(entry.x,entry.y,entry.z);
       entry.group.userData.entry=entry;
-      entry.group.visible=entry.inScene&&entry.exposed!==false;
+      this.showEntry(entry);
     }
     for(const item of existing.values()){
       item.inScene=false;
@@ -180,11 +182,16 @@ export class Fleet {
     }
     this.used=used;
   }
-  visible(level){
-    for(const item of this.items){
-      item.exposed=!level||item.track.y<=level.y+.01;
-      item.group.visible=item.exposed&&item.inScene;
-    }
+  // Las visitas actualizan la oferta cada cinco segundos de juego, también
+  // entre dos refrescos del minuto. Un tren nuevo hereda el corte de planta
+  // y la ocultación de los andenes subterráneos desde su primer fotograma.
+  showEntry(item){
+    item.exposed=(!this.cut||item.track.y<=this.cut.y+.01)&&!this.hiddenLevels?.has(item.track.level);
+    item.group.visible=item.exposed&&item.inScene;
+  }
+  visible(level,hidden){
+    this.cut=level;this.hiddenLevels=hidden;
+    for(const item of this.items)this.showEntry(item);
   }
   seek(minute){
     this.minute=minute;
@@ -237,7 +244,7 @@ export class Fleet {
   }
   // ligero: el tren de la flota sin el nivel cercano ni su interior. Es lo que se ve de lejos.
   async loadDetail(selected,ligero=false){
-    if(!this.cargarTren||(ligero?selected.group.userData.ligero:selected.group.userData.addon)||this.pending.has(selected.key)||
+    if(!this.cargarTren||selected.noFit||(ligero?selected.group.userData.ligero:selected.group.userData.addon)||this.pending.has(selected.key)||
       this.unavailable.has(selected.stock.v.model))return;
     const {key,stock,row}=selected;
     this.pending.add(key);
@@ -251,8 +258,12 @@ export class Fleet {
       if(!group?.isObject3D){this.unavailable.add(stock.v.model);return}
       group.userData.addon=!ligero;group.userData.ligero=ligero;
       const item=this.items.find(t=>t.key===key);
-      if(!item||this.disposed||group.userData.length>item.track.z1-item.track.z0+8){
-        freeTrain(group,this.look);return;
+      if(!item||this.disposed){freeTrain(group,this.look);return}
+      // El modelo exacto puede ser más largo que la aproximación. Si no
+      // cabe, conserva el de reserva solo en esta vía. Sin esta marca se
+      // volvería a pedir el mismo tren en cada fotograma y bloquearía al resto.
+      if(group.userData.length>item.track.z1-item.track.z0+8){
+        item.noFit=true;freeTrain(group,this.look);return;
       }
       group.position.copy(item.group.position);group.visible=item.group.visible;
       group.userData.entry=item;group.userData.quality=2;
@@ -285,7 +296,7 @@ export class Fleet {
         detailed.push({entry,d:keep?-Infinity:entry.group.visible?d:Infinity});
         continue;
       }
-      if(!entry.group.visible||this.unavailable.has(entry.stock.v.model))continue;
+      if(!entry.group.visible||entry.noFit||this.unavailable.has(entry.stock.v.model))continue;
       if(d<dist){dist=d;nearest=entry}
     }
     // Keep the inspected consist resident. While walking, a small distance
@@ -299,7 +310,7 @@ export class Fleet {
     let far,score=Infinity;
     for(const entry of this.items){
       const data=entry.group.userData,p=entry.group.position;
-      if(data.addon||data.ligero||this.unavailable.has(entry.stock.v.model))continue;
+      if(data.addon||data.ligero||entry.noFit||this.unavailable.has(entry.stock.v.model))continue;
       const d=Math.hypot(p.x-eye.x,p.y-eye.y,Math.max(0,p.z-eye.z,eye.z-p.z-entry.stock.length))+(entry.group.visible?0:1e4);
       if(d<score){score=d;far=entry}
     }

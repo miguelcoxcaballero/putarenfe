@@ -174,6 +174,26 @@ export function board(cat,sim,station,day,minute,which='auto'){
   return {...base,departures:mezcla(departures,rivalCalls(cat,sim,station,day,minute,false),'dep'),
     arrivals:mezcla(arrivals,rivalCalls(cat,sim,station,day,minute,true),'arrival')};
 }
+// La visita de María Zambrano incluye las dos vías del túnel urbano.
+// El GTFS y las partidas distinguen ambas estaciones. Combinamos las
+// llamadas únicamente al mirar el edificio completo, sin tocar el grafo.
+const localNode=(cat,id)=>id==='st54413'?cat.byCode['54500']?.id:null;
+function joinCalls(primary,local,field){
+  return primary.concat(local).sort((a,b)=>a[field]-b[field]);
+}
+export function visitBoard(cat,sim,id,day,minute,which='auto'){
+  const base=board(cat,sim,id,day,minute,which),also=localNode(cat,id);
+  if(!also)return base;
+  const local=board(cat,sim,also,day,minute,which);
+  return {...base,source:local.source==='simulated'?local.source:base.source,
+    departures:joinCalls(base.departures,local.departures,'dep'),
+    arrivals:joinCalls(base.arrivals,local.arrivals,'arrival')};
+}
+export function visitDayBoard(cat,sim,id,day,minute,which='auto',arrivals=false){
+  const read=node=>tablonDelDia(cat,sim,node,day,minute,which,arrivals);
+  const base=read(id),also=localNode(cat,id);
+  return also?joinCalls(base,read(also),arrivals?'arrival':'dep'):base;
+}
 // Todas las salidas o llegadas del día, hasta la madrugada siguiente. Se guarda media hora de juego.
 const dias=new Map();
 export function tablonDelDia(cat,sim,id,day,minute,which='auto',llegadas=false){

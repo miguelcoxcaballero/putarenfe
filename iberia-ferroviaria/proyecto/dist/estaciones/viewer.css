@@ -1036,3 +1036,55 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .studio .floors :is(.icon-btn,.floor) { color:#fff; background:none; border-radius:3px }
 .studio .floors [aria-pressed=true] { background:var(--marca); color:var(--sobre) }
 .studio .floors .horizontal-rule { display:none }
+
+/* Reforma de la estación. El plano pertenece a la visita, incluso sin GPU. */
+#build-editor { min-height:42px;display:grid;place-items:center;gap:3px;padding:8px 7px;background:#183439ed;color:#b1f5da;font-size:10px;font-weight:650;border:1px solid #68aa93;border-radius:6px;cursor:pointer }
+#build-editor:hover { background:#29565b }
+#build-editor svg { height:19px;width:19px }
+.refit { --bar:#20343e;box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(1440px,97vw);height:94dvh;max-height:100dvh;max-width:100vw;background:#14252f;color:#f2f4ed;border:1px solid #41555e;border-radius:12px;box-shadow:0 12px 70px #00141db3;overflow:hidden;font:14px/1.35 system-ui,sans-serif }
+.refit[open] { display:grid;grid-template:62px minmax(0,1fr) 48px / 194px minmax(0,1fr) }
+.refit::backdrop { background:#06141deb }
+.refit button,.refit select { color:inherit;background:#304753;border:1px solid #415d67;cursor:pointer;border-radius:6px;font:550 13px/1.2 system-ui;min-height:34px;padding:5px 10px;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap }
+.refit button:hover,.refit button:focus-visible { background:#405c68 }
+.refit button:disabled { opacity:.5;cursor:default }
+.refit .chosen,.refit button[data-ed=apply] { color:#102f32;background:#93e5c4;border-color:#a6f1d2 }
+.refit header,.refit footer { background:var(--bar);grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:13px;padding:8px 15px }
+.refit header>div:first-child,.refit footer span { min-width:0;flex:1 }
+.refit header strong,.refit footer span { display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
+.refit header small,.refit h4 { display:block;color:#9eb8c2;font:650 10px/1.4 system-ui;letter-spacing:1.2px;text-transform:uppercase }
+.refit header select { width:min(30vw,320px);min-width:0;display:block }
+.refit .rw-actions,.rw-modes,.rw-zoom { display:flex;gap:4px }
+.refit .rw-actions button:nth-child(-n+2),.refit .rw-zoom button:not(:first-child) { width:35px;font-size:20px;line-height:1 }
+.refit aside { background:#1b2e39;overflow:auto;padding:0 12px 12px;scrollbar-width:thin }
+.refit h4 { margin:16px 6px 6px }
+.refit aside button { width:100%;margin-bottom:3px;justify-content:flex-start;background:#233b47;border:none;min-height:35px }
+.refit aside svg { color:var(--sw);width:19px;height:19px;flex-shrink:0 }
+.refit .chosen svg { color:inherit }
+.refit section { position:relative;min-width:0;min-height:0;overflow:hidden }
+.refit canvas { position:absolute;inset:0;display:block;width:100%;height:100%;outline:none;touch-action:none }
+.refit output,.refit .rw-info { pointer-events:none;position:absolute;bottom:10px;left:12px;background:#10212bf2;color:#deebe9;font:12px/1.3 system-ui;max-width:calc(100% - 190px);border-radius:5px;padding:7px 10px }
+.refit .rw-info { left:auto;right:12px;display:flex;gap:7px;align-items:center }
+.refit .rw-info i { height:7px;border:1px solid #eff5ee;border-top:none }
+.refit .rw-modes,.refit .rw-zoom { position:absolute;top:12px;left:12px }
+.refit .rw-zoom { left:auto;right:12px }
+.refit footer { font-size:12px;color:#afd1d4 }
+.refit footer strong { font-size:15px;color:#a1edcb;font-variant-numeric:tabular-nums }
+@media(max-width:850px) {
+  .refit[open] { width:100vw;height:100dvh;grid-template:80px minmax(0,1fr) 91px 64px / minmax(0,1fr);border-radius:0 }
+  .refit header { display:grid;grid-template:1fr 1fr / 1fr auto;gap:4px;padding:4px 8px }
+  .refit header>div:first-child { grid-column:1/3 }
+  .refit header small { display:none }
+  .refit header select { width:100%;padding:5px }
+  .refit button { font-size:12px;padding:6px }
+  .refit section { grid-row:2 }
+  .refit aside { display:flex;gap:12px;grid-row:3;padding:3px 8px 7px;overscroll-behavior:contain }
+  .refit aside div { display:grid;grid-template-rows:16px 1fr;grid-auto-flow:column;gap:3px }
+  .refit h4 { margin:0;grid-column:1/-1 }
+  .refit aside button { grid-row:2;flex-direction:column;gap:4px;margin:0;font-size:11px;min-width:66px;width:max-content;justify-content:center }
+  .refit .rw-modes { top:6px;left:6px }
+  .refit .rw-zoom { top:49px;right:6px;flex-direction:column;align-items:flex-end }
+  .refit output { left:5px;max-width:calc(100% - 10px);bottom:5px }
+  .refit .rw-info { bottom:58px;right:6px;padding:3px 6px }
+  .refit footer { padding:2px 9px;display:grid;grid-template:21px 34px / auto auto;gap:1px }
+  .refit footer span { grid-column:1/3 }
+}

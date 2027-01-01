@@ -3,8 +3,11 @@
 import * as T from './vendor/three.js';
 import {canvasOf,drawnTexture} from './materials.js';
 import {seeded,clamp,rad} from './layout.js';
+import {detallesBoca,tipoBoca} from './bocas.js';
 import {Batch,footprint,tone} from './geometry.js';
 
+import {streetLevel,trench,excavation,surfacePlan,contour} from './subsuelo.js';
+export {streetLevel};
 const palette={
   paper:'#e3e3da', water:'#91bbc1',waterEdge:'#75aab2',
   park:'#b2c4ac', green:'#93af98', building:'#c5c6bf', outline:'#acafa8', building2:'#cdd0c7',
@@ -126,6 +129,7 @@ export function cartography(layout,span,detailed){
   // A cut-paper edge under the building gives a feeling of scale, yet costs no
   // extra geometry. The urban painting deliberately never occludes a rail.
   for(const r of [...layout.halls,...layout.roofs,...layout.platforms]){
+    if(r.y<streetLevel(layout))continue;
     c.save();c.translate(r.x,r.z);c.rotate(-rad(r.angle||0));
     const s=empty?.68:.88;
     // Soft edges pin the footprint to the map when directional shadows
@@ -190,6 +194,7 @@ function paving(layout,detailed,alongLine=false){
     line(path,'#716960',1.34);c.setLineDash([.25,.39]);line(path,'#514f4c',2.52,.72);c.setLineDash([]);
   }
   for(const r of [...layout.halls,...layout.roofs,...layout.platforms]){
+    if(r.y<streetLevel(layout))continue;
     c.save();c.translate(r.x,r.z);c.rotate(-rad(r.angle||0));
     const shade=clamp((r.h||.7)*.32,.9,6.53);
     for(let i=8;i>0;i--){
@@ -329,39 +334,6 @@ function forecourt(layout,look,base){
   return b.finish();
 }
 
-// Height of the street around the station. It belongs to the ground floor. The
-// deepest level is only the street where nothing runs below it.
-export function streetLevel(layout,building){
-  const base=layout.bottom-1.025,ground=layout.byId.get('P0');
-  if(building||!ground||ground.y<layout.bottom+.1)return base;
-  return ground.y-(ground.tracks.length||ground.platforms.length?1.025:.16);
-}
-const access=new Set(['lift','stairs','escalator']),buried=new Set(['slab','sants','atocha-cercanias','oviedo','logrono']);
-function box(r,pad=0){
-  const a=rad(r.angle||0),c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
-  const w=(c*r.w+s*r.d)*.5+pad,d=(s*r.w+c*r.d)*.5+pad;
-  return [r.x-w,r.x+w,r.z-d,r.z+d];
-}
-// Openings in the street: every flight or lift through it, and the cutting of
-// the tracks where the platforms below are not roofed by a slab.
-function openings(layout,street){
-  const holes=[],cuts=[];
-  for(const f of layout.features){
-    const to=access.has(f.kind)&&layout.byId.get(f.to);
-    if(to&&Math.min(f.y,to.y)<street-.3&&Math.max(f.y,to.y)>street)holes.push(box(f,.15));
-  }
-  for(const l of layout.levels){
-    if(l.y>street-3||!l.tracks.length)continue;
-    if(l.roofs.some(r=>buried.has(r.style||layout.style)))continue;
-    const rows=[...l.platforms,...l.tracks.map(t=>({x:t.x,z:(t.z0+t.z1)*.5,w:3.4,d:t.z1-t.z0}))].map(r=>box(r,1.2));
-    const x0=Math.min(...rows.map(r=>r[0])),x1=Math.max(...rows.map(r=>r[1])),z1=Math.max(...rows.map(r=>r[3]));
-    // The square at the doors stays whole: the cutting starts behind the hall.
-    const z0=Math.max(Math.min(...rows.map(r=>r[2])),...layout.halls.filter(h=>h.y>street-.5).map(h=>box(h))
-      .filter(h=>h[1]>x0&&h[0]<x1).map(h=>h[3]));
-    if(z1-z0>20)cuts.push([x0,x1,z0,z1,l.y-1.025]);
-  }
-  return {holes:[...holes,...cuts],cuts};
-}
 function pavement(span,cx,cz,holes){
   const inside=(v,c)=>Math.abs(v-c)<span*.5;
   const xs=[...new Set([cx-span*.5,...holes.flatMap(h=>[h[0],h[1]]).filter(v=>inside(v,cx)),cx+span*.5])].sort((a,b)=>a-b);
@@ -386,8 +358,8 @@ function pavement(span,cx,cz,holes){
 export function buildTable(layout,look,building) {
   const {x,z,w,d}=layout.bounds;
   const span=Math.max(1550,Math.max(w,d)*2.65);
-  const base=layout.bottom-1.025,street=streetLevel(layout,building);
-  const {holes,cuts}=street>base?openings(layout,street):{holes:[],cuts:[]};
+  const {street,holes,cuts,portals}=surfacePlan(layout),base=street;
+
   const plane=new T.Mesh(pavement(span,x,z,holes),cityMaterial(layout,look,span));
   plane.rotation.x=-Math.PI*.5;plane.position.set(x,base,z);
   plane.name='Entorno cartográfico · OpenStreetMap';
@@ -410,30 +382,98 @@ export function buildTable(layout,look,building) {
   group.name='Ciudad en planta';
   group.userData.wet=plane.material.userData.wet;
   group.add(plane,surround);
-  if(street>base){
-    const b=new Batch(look,'Trinchera de las vías');
-    for(const [x0,x1,z0,z1,y] of cuts){
-      const h=street-y,cx=(x0+x1)*.5,cz=(z0+z1)*.5;
-      b.floor(cx,y,cz,x1-x0,z1-z0,0xaaa59e,'ballast');
-      for(const s of [-1,1]){
-        b.box(cx+s*((x1-x0)*.5+.2),y+h*.5+.45,cz,.4,h+.9,z1-z0+.8,0xb9b3a6,'concrete');
-        b.box(cx,y+h*.5+.45,cz+s*((z1-z0)*.5+.2),x1-x0,h+.9,.4,0xb9b3a6,'concrete');
-      }
+  group.userData.street=street;
+  group.userData.cut=null;
+  const surface=new Batch(look,'Accesos a nivel de calle');
+  for(const p of portals)streetEntrance(surface,p,layout);
+  for(const [x0,x1,z0,z1,y] of cuts){
+    const h=street-y,cx=(x0+x1)*.5,cz=(z0+z1)*.5;
+    surface.floor(cx,y,cz,x1-x0,z1-z0,0x928d81,'ballast');
+    for(const s of [-1,1]){
+      const x=cx+s*((x1-x0)*.5+.2);
+      surface.box(x,y+h*.5+.12,cz,.4,h+.24,z1-z0,0xb9b3a6,'concrete');
+      surface.box(x,street+1.12,cz,.072,.076,z1-z0,0x3c5355,'steel');
+      for(let z=z0;z<=z1;z+=2.2)surface.box(x,street+.64,z,.06,1.02,.06,0x3c5355,'steel');
     }
-    const trench=b.finish();
-    trench.visible=false;
-    group.add(trench);
-    // Seen from a platform or in a section through one, the city goes back
-    // below the tracks. From outside it lies at the door of the building.
-    group.userData.raise=up=>{
-      plane.position.y=surround.position.y=up?street:base;
-      trench.visible=up;
-      return up?street-base:0;
-    };
   }
+  const access=surface.finish();group.add(access);
+  // Solo cambia la abertura del plano. El mapa y los bloques mantienen su
+  // posición y UV, también al seleccionar un segundo o tercer sótano.
+  const sections=new Map();
+  for(const level of layout.levels){
+    if(level.y>=street-.3)continue;
+    const extent=excavation(level),q=new T.Group();
+    const sheet=new T.Mesh(pavement(span,x,z,extent),plane.material);
+    sheet.position.copy(plane.position);sheet.rotation.copy(plane.rotation);sheet.receiveShadow=true;
+    q.name='Sección constructiva · '+level.name;
+    q.add(sheet,lining(look,level,extent,street));
+    q.visible=false;group.add(q);sections.set(level.id,q);
+  }
+  group.userData.section=(level,cut)=>{
+    const id=cut&&sections.has(level?.id)?level.id:null;
+    if(id===group.userData.cut)return;
+    group.userData.cut=id;
+    plane.visible=access.visible=!id;
+    for(const [key,q] of sections)q.visible=key===id;
+  };
   if(layout.id==='60000'&&building?.levels.get('P0')?.base){
     const plaza=forecourt(layout,look,base);
     if(plaza)group.add(plaza);
   }
   return group;
+}
+
+function streetEntrance(b,p,layout){
+  footprint(b,p,()=>{
+    const style=tipoBoca(layout,p);
+    const {w,d,drop}=p,n=Math.ceil(drop/.17),run=(d-1.2)/n;
+    for(let i=0;i<n;i++){
+      const y=-drop*(1-i/n),z=-d/2+run*(i+.5);
+      b.box(0,y-.09,z,w,.18,run+.008,0xbcb7aa,'concrete');
+      b.box(0,y+.006,z-run*.42,w,.012,.042,0x726f65,'steel');
+    }
+    b.floor(0,0,d/2-.6,w,1.21,0xcac7ba,'concrete');
+    b.floor(0,.012,d/2-.97,w-.2,.29,0xe6b64e,'paint');
+    // Trasdós y desembarco. Desde la calle se ve el acceso al vestíbulo
+    // aunque la geometría del nivel inferior esté descargada u oculta.
+    b.box(0,-drop/2+.065,-d/2-.072,w+.12,drop+.13,.15,0x939789,'concrete');
+    b.box(0,1.17-drop,-d/2+.009,w-.5,2.34,.04,0x344447,'paint');
+    b.box(0,2.31-drop,-d/2+.052,w-.31,.057,.12,0xffedcd,'light');
+    for(let i=1;i<drop/.58;i++)b.box(0,-i*.58,-d/2+.014,w,.012,.02,0x666d69,'paint');
+    b.box(0,-drop*.51,d/2-.57,w,drop,1.13,0x888d89,'concrete');
+    for(const s of [-1,1]){
+      const x=s*(w/2+.065);
+      b.box(x,-drop/2+.14,0,.2,drop+.28,d,0x898c8b,'concrete');
+      b.box(x-s*.11,-.22,0,.048,.095,d-.14,0xffedcd,'light');
+      b.tube([x-s*.19,.87-drop,-d/2],[x-s*.19,.87,d/2-1.2],.04,0x858d90);
+    }
+    detallesBoca(b,p,layout,style);
+  });
+}
+function lining(look,level,rects,street){
+  const {floor,edges}=contour(rects),base=level.y-1.052;
+  const b=new Batch(look,'Muros pantalla · '+level.id);
+  for(const [a,c,n,f] of floor)b.floor((a+c)/2,base,(n+f)/2,c-a,f-n,0x837c74,'cutBed');
+  for(const [x,z,u,v,side] of edges){
+    const len=Math.hypot(u-x,v-z);if(len<.002)continue;
+    const h=street-base;
+    b.at((x+u)/2,base,(z+v)/2,x===u?Math.PI*.5*side:side>0?0:Math.PI,()=>{
+      b.wall(0,h/2,0,len,h,0x9a9c9b,'cutConcrete');
+      b.wall(0,.29,.012,len,.58,0x545e62,'cutConcrete');
+      b.wall(0,h-.23,.013,len,.46,0x3e5057,'paint');
+      b.wall(0,h-.058,.022,len,.073,0xc6975b,'steel');
+      b.floor(0,h+.025,-.18,len,.39,0x425057);
+      for(let q=1.5;q<len;q+=3)b.wall(q-len/2,h/2,.009,.033,h-.9,0x666766);
+      if(len>6&&h>3.5){
+        const n=Math.max(1,Math.floor(len/6.5));
+        for(let i=0;i<n;i++){
+          const x=len*((i+.5)/n-.5),y=Math.min(3.9,h-.83);
+          b.wall(x,y,.021,2.52,.184,0x293d45,'flat');
+          b.wall(x,y,.027,2.34,.071,0xf8ebc9,'light');
+        }
+      }
+      if(len>12)b.sign(0,h-.244,.035,3.4,.318,level.id+'    '+level.y.toFixed(2).replace('.',',')+' m',0,{bg:'#36494e',fg:'#fbf6ed'});
+    });
+  }
+  return b.finish();
 }

@@ -295,9 +295,11 @@ export class Rig {
   }
   apply(){
     const p=this.pose,c=this.camera;
-    const horizontal=Math.cos(p.tilt)*p.range;
-    c.position.set(p.x+Math.sin(p.yaw)*horizontal,p.y+Math.sin(p.tilt)*p.range,p.z+Math.cos(p.yaw)*horizontal);
-    c.rotation.set(-p.tilt,p.yaw,0,'YXZ');
+    c.userData.paseante=this.walk&&!this.inside;
+    const tilt=!this.walk&&this.sectionTilt?this.sectionTilt(p):p.tilt;
+    const horizontal=Math.cos(tilt)*p.range;
+    c.position.set(p.x+Math.sin(p.yaw)*horizontal,p.y+Math.sin(tilt)*p.range,p.z+Math.cos(p.yaw)*horizontal);
+    c.rotation.set(-tilt,p.yaw,0,'YXZ');
     // Keep fine depth resolution from a human eye to a city-wide overview.
     const near=this.walk?.044:clamp(p.range*.00335,.052,1.9);
     if(Math.abs(c.near-near)>.0004){c.near=near;c.updateProjectionMatrix()}

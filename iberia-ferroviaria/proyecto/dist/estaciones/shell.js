@@ -120,6 +120,7 @@ export function createShell(root,route,studio,signal){
         </div>
         <div id="floors" class="floors panel" role="toolbar" aria-label="Plantas y cubierta" hidden></div>
         <div class="right-tools">
+          ${studio?'':'<button id="build-editor" title="Reformar la estación" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18M4 17l-1 4 4-1L21 6l-4-4zM14 5l4 4M3 3h7v4H7v4H3z"/></svg>Construir</button>'}
           <button type="button" class="compass panel" data-action="north" title="Orientar al norte" aria-label="Orientar al norte" ${studio?'hidden':''}>
             <svg aria-hidden="true" viewBox="0 0 52 52">
               <g id="needle"><path fill="#ff7853" d="M26 10 32 27 26 24 20 27Z"/><path fill="#c6d5d4" d="M26 42 20 27 26 30 32 27Z"/>
@@ -1185,7 +1186,7 @@ export function createShell(root,route,studio,signal){
   },signal);
   for(const name of ['pointerup','pointercancel','lostpointercapture'])on(root,name,release,signal);
   on(window,'keydown',e=>{
-    if(signal.aborted||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||!view.isConnected)return;
+    if(root.querySelector('.refit[open]')||signal.aborted||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||!view.isConnected)return;
     if(e.code==='Escape'){
       e.preventDefault();e.stopPropagation();
       if(clean)return cleanView(false);

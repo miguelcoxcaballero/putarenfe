@@ -57,7 +57,10 @@ export class Pantallas{
       const a=limita(w/h,.2,12),max=this.calidad>1?1280:1024,W=a>=1?max:Math.round(max*a/64)*64||64,H=a>=1?Math.max(64,Math.round(max/a/8)*8):max;
       const cv=lienzo(W,H),t=new T.CanvasTexture(cv);
       t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
-      const mat=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.FrontSide});
+      // Hay 1 mm entre la lámina del teleindicador y la carcasa. Desde la
+      // entrada del vestíbulo ambas pueden caer en el mismo valor de profundidad.
+      const mat=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.FrontSide,
+        polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-4});
       mat.name=texto?'rotulo':'pantalla';mat.userData.noCast=true;
       if(texto){mat.toneMapped=true}
       q={cv,g:cv.getContext('2d',{alpha:false}),t,mat,W,H,uso,via,pagina,texto,zona,sitios:new Set(),n:Math.floor((s.azar||0)*4)};

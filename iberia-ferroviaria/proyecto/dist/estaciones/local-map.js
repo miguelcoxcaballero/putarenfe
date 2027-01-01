@@ -44,9 +44,30 @@ function drawMap(c,status,p){
     m.closePath();m.strokeStyle='#7695a3';m.lineWidth=.67;m.stroke();
   }
   for(const f of l.features){
+    if(f.kind==='check'&&status.access)continue;
     const color=colours[f.kind];if(!color||f.to)continue;
     tile(f,color);
     if(f.kind==='info')symbols.push([u(f.x),v(f.z),'i','#f2f1e9']);
+  }
+  if(status.access){
+    const {solids,borders,gates}=status.access;
+    for(const s of solids)tile(s,'#637788');
+    for(const e of borders){
+      if(e.kind==='check'||e.kind==='exit')continue;
+      m.beginPath();m.moveTo(u(e.a.x),v(e.a.z));m.lineTo(u(e.b.x),v(e.b.z));
+      m.strokeStyle=e.kind==='glass'?'#9cc9ce':'#b9bec2';m.lineWidth=1.28;m.stroke();
+    }
+    for(const g of gates){
+      const x=u(g.x),z=v(g.z);
+      if(x< -8||z< -8||x>w+8||z>h+8)continue;
+      m.save();m.translate(x,z);m.rotate(-rad(g.angle));
+      m.fillStyle=g.active?g.kind==='check'?'#57d6c1':'#f6c477':'#af5761';
+      m.fillRect(-3.48,-4.5,6.96,9);
+      m.strokeStyle='#132937';m.lineWidth=1.3;
+      m.beginPath();m.moveTo(-2.2,-.4);m.lineTo(0,g.active?2.45:-.4);m.lineTo(2.2,-.4);
+      if(g.active){m.moveTo(0,2.37);m.lineTo(0,-2.62)}
+      m.stroke();m.restore();
+    }
   }
   for(const link of status.links||[]){
     const {feature:f}=link;
@@ -76,12 +97,12 @@ function drawMap(c,status,p){
 }
 
 export function locator(canvas){
-  let x=0,z=0,yaw=0,level=null,width=0;
+  let x=0,z=0,yaw=0,level=null,access=null,width=0;
   return (status,p,force=false)=>{
     if(!status?.walk||!p||!canvas.isConnected)return;
-    if(!force&&level===status.level&&Math.abs(x-p.x)<.095&&Math.abs(z-p.z)<.095&&
+    if(!force&&access===status.access&&level===status.level&&Math.abs(x-p.x)<.095&&Math.abs(z-p.z)<.095&&
       Math.abs(yaw-p.yaw)<.009&&canvas.clientWidth===width)return;
     if(!drawMap(canvas,status,p))return;
-    x=p.x;z=p.z;yaw=p.yaw;level=status.level;width=canvas.clientWidth;
+    x=p.x;z=p.z;yaw=p.yaw;level=status.level;access=status.access;width=canvas.clientWidth;
   };
 }

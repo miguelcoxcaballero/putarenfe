@@ -119,11 +119,13 @@ class Estacion3d{
     const taller=this.taller=new TallerMateriales({catalogo:this.catalogo,look:this.look,luz,nivel:this.calidad});
     const niveles=layout?.levels?.map(l=>({id:l.id,y:l.y}))||[...new Set(cab.mallas.map(m=>m.nivel))].map(id=>({id,y:0}));
     const partes=capasDe(cab,this.hoja,niveles);
-    // The part labelled «techo-inferior» in the Delicias archive shares
-    // the base group with the subway floor. Keep it with the removable
-    // roof instead, so a plan cut exposes the gallery and all six stairs.
-    const subway=m=>layout?.id==='04040'&&m.nivel==='N1'&&m.parte==='base'&&
-      (m.material==='hormigon-oscuro'||m.nombre==='techo-inferior');
+    // Los paquetes originales de Delicias y Chamartín guardan el cielo
+    // raso con la base. En sección debe levantarse con sus luminarias.
+    const subway=m=>m.nivel==='N1'&&m.parte==='base'&&(
+      layout?.id==='04040'&&(m.material==='hormigon-oscuro'||m.nombre==='techo-inferior')||
+      layout?.id==='17000'&&(m.material==='bandeja-gris'||m.material==='lampara-fria')&&
+        m.caja?.[1]>-1.5&&m.caja[4]<=-1
+    );
     if(cab.mallas.some(subway))partes.get('N1')?.add('cover');
     this.sustituye=Object.fromEntries(PARTES.map(p=>[p,[...partes.values()].every(s=>s.has(p))]));
     this.primero=[];

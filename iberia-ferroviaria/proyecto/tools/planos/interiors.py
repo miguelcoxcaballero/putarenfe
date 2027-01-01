@@ -551,7 +551,7 @@ def passeig(a):
             (555777780, "corridor", "Pasillo de acceso a la vía 2"),
         ),
     )
-    p.hall("Vestíbulo secundario", 20.5, 7.7, 15.6, 17, 5.3, "N1")
+    p.hall("Vestíbulo secundario", 20.5, 7.7, 15.6, 17, 4.5, "N1")
     p.hall("Paso sobre las vías", 31.7, 1, 6.8, 5.6, 4.1, "N1")
     p.hall("Enlace con el Metro", 68.1, 2.4, 6.2, 5.1, 4.1, "N1")
     p.hall("Paso a la vía 1", 46.1, 167.9, 11.9, 3.1, 4.1, "N2")

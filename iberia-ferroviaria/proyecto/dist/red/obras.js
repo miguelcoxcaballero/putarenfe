@@ -2,6 +2,7 @@ import {PROJECTS} from '../data.js';
 import * as I from '../infra.js';
 import {project,coordinates,clamp,distance,lengths,pointAt} from './geo.js';
 import {getGeometry,plainNode,addDays,daysBetween} from './catalogo.js';
+import {consultationEnd} from './estudios.js';
 import {exposure,riskEvents} from './riesgos.js';
 import {sorteo} from '../complementos/estacion-viva/modelo.js';
 import {publish,historicEdition} from './diario.js';
@@ -16,7 +17,8 @@ export const publicJobs=(s,cat=null)=>I.publicWorks(s).map(job=>{
 const specials=['basque','almeria'];
 export const PROJECT_LIST=PROJECTS.filter(j=>!specials.includes(j.id));
 export const PHASES=['Estudio informativo','Expropiaciones','Plataforma y estructuras','Montaje de vía','Energía y señalización','Pruebas de circulación','En servicio'];
-export const jobPhase=job=>job.done?PHASES[6]:job.paused?'Obra pausada':PHASES[[.07,.15,.65,.82,.93,1.01].findIndex(x=>job.progress<x)];
+export const jobPhase=job=>job.done?PHASES[6]:job.paused?'Obra pausada':
+  job.noticeRemaining>0?'Información pública':job.studyId&&job.progress<.07?'Proyecto constructivo':PHASES[[.07,.15,.65,.82,.93,1.01].findIndex(x=>job.progress<x)];
 export const jobDate=(s,job)=>job.done?job.completed||job.due:job.paused?'':job.type==='public'?job.date:addDays(s.date,job.remaining);
 export const jobPaths=(net,job)=>job.route?.pts?[job.route.pts]:job.segments?.map(id=>net.byId.get(id)).filter(Boolean).map(getGeometry)||[];
 export function stateShare(s){
@@ -24,19 +26,24 @@ export function stateShare(s){
 }
 export function budget(s,route,options={},stopCount=0){
   const exp=exposure(route,options);
-  const stations=stopCount*(route.speed>=220?21:8.5);
+  const adaptations=route.markers?.filter(t=>t.adapt).length||0;
+  const connections=adaptations*(route.tracks===1?3.2:5.4);
+  const stations=stopCount*(route.speed>=220?21:8.5)+connections;
   const gross=exp.base+stations,subsidy=stateShare(s),total=gross*(1-subsidy);
   const deposit=total*.12,remaining=total-deposit;
-  const duration=exp.duration;
-  return {...exp,gross,subsidy,stations,total,deposit,monthly:remaining/duration,riskReserve:exp.reserve*(1-subsidy),duration,
-    due:addDays(s.date,Math.round(duration*30.4375))};
+  const consultation=route.markers?consultationEnd(s.date):null;
+  const noticeDays=consultation?daysBetween(s.date,consultation):0;
+  const days=noticeDays+Math.round(exp.duration*30.4375);
+  return {...exp,gross,subsidy,stations,connections,adaptations,total,deposit,monthly:remaining/exp.duration,
+    riskReserve:exp.reserve*(1-subsidy),duration:exp.duration+Math.ceil(noticeDays/30.4375),
+    consultation,noticeDays,days,due:addDays(s.date,days)};
 }
 function seeded(s,label){
   let i=0;
   return ()=>sorteo(s.seed,label,s.next,s.date,++i);
 }
 function jobRecord(s,opts,plan,events,fields){
-  const days=Math.max(1,Math.round(plan.duration*30.4375));
+  const days=plan.days??Math.max(1,Math.round(plan.duration*30.4375));
   return {id:'W'+s.next++,start:s.date,progress:0,totalDays:days,remaining:days,paused:false,done:false,
     cost:plan.total,gross:plan.gross,subsidy:plan.subsidy,paid:plan.deposit,
     originalCost:plan.total,originalDays:days,initialDate:addDays(s.date,days),events,options:{...opts},...fields};
@@ -44,33 +51,44 @@ function jobRecord(s,opts,plan,events,fields){
 export function authorizeTrack(s,cat,draft,route){
   if(!route?.valid)throw Error(route?.errors?.[0]||'Termina de calcular la vía antes de contratarla.');
   const requested=draft.nodes;
-  const a=requested[0],b=requested.at(-1);
+  const a=requested[0],b=requested.at(-1),marks=route.markers;
   if(!a||!b||a.id===b.id)throw Error('Faltan las dos cabeceras.');
-  if(distance(coordinates(a),route.pts[0])>.18||distance(coordinates(b),route.pts.at(-1))>.18)throw Error('El estudio corresponde a otros puntos. Vuelve a calcularlo.');
-  const extra=(route.catchment?.stops||[]).filter(n=>draft.stops?.includes(n.id)).sort((u,v)=>u.km-v.km);
-  const norm=(value,km)=>{
+  if(marks){
+    if(marks.length!==requested.length||marks.some((m,i)=>m.id!==requested[i].id))throw Error('El informe corresponde a otras estaciones.');
+    if(draft.stops?.length)throw Error('Para incluir nuevas estaciones hay que revisar primero sus emplazamientos.');
+  }else if(distance(coordinates(a),route.pts[0])>.18||distance(coordinates(b),route.pts.at(-1))>.18){
+    throw Error('El estudio corresponde a otros puntos. Vuelve a calcularlo.');
+  }
+  const station=(value,km,index,point,m={})=>{
     const existing=cat.node(value.id,s);
+    const [lon,lat]=point;
+    const axis={lon,lat,km,bearing:m.bearing,half:m.half,altitude:m.altitude,terminal:m.terminal};
     if(existing&&['city','station','junction','new','terminal'].includes(existing.kind)){
       const node=cat.terminal(value.id,s);
-      return {...plainNode(node),km};
+      if(!node)throw Error('Selecciona una estación concreta.');
+      return {...plainNode(node),...axis};
     }
-    return {id:'nx'+s.next+'-'+(km===0?'a':'b'),name:value.name||'Nueva estación',lon:value.lon,lat:value.lat,
-      population:Math.max(500,value.population||1000),town:value.town,kind:'new',km};
+    return {id:'nx'+s.next+'-'+index,name:value.name||'Nueva estación',...axis,
+      population:Math.max(500,value.population||1000),town:value.town,kind:'new'};
   };
-  const stops=[norm(a,0)];
-  const cum=lengths(route.pts);
-  for(const n of extra){
-    if(n.km-stops.at(-1).km<.7||route.km-n.km<.7)throw Error('Separa las nuevas estaciones al menos 700 metros.');
-    const [lon,lat]=pointAt(route.pts,cum,n.km/route.km*cum.at(-1));
-    stops.push({id:'nx'+s.next+'-'+stops.length,km:n.km,name:n.name,population:n.population,lon,lat,town:n.id,kind:'new'});
+  const stops=marks?marks.map((m,i)=>station(requested[i],m.km,i,route.pts[m.index],m)):[station(a,0,'a',route.pts[0])];
+  if(!marks){
+    const extra=(route.catchment?.stops||[]).filter(n=>draft.stops?.includes(n.id)).sort((u,v)=>u.km-v.km);
+    const cum=lengths(route.pts);
+    for(const n of extra){
+      const [lon,lat]=pointAt(route.pts,cum,n.km/route.km*cum.at(-1));
+      stops.push({id:'nx'+s.next+'-'+stops.length,km:n.km,name:n.name,population:n.population,lon,lat,town:n.id,kind:'new'});
+    }
+    stops.push(station(b,route.km,'b',route.pts.at(-1)));
   }
-  stops.push(norm(b,route.km));
+  for(let i=1;i<stops.length;i++)if(stops[i].km-stops[i-1].km<.7)throw Error('Separa las nuevas estaciones al menos 700 metros.');
   const options={study:!!draft.study,accelerate:!!draft.accelerate};
   const calc=budget(s,route,options,stops.filter(n=>n.kind==='new').length);
   if(!s.unlimited&&s.cash<calc.deposit)throw Error('No hay saldo para el anticipo de '+money(calc.deposit)+'. Puedes solicitar crédito en Finanzas.');
   const events=riskEvents(route,options,seeded(s,'obra')).map(e=>({...e,gross:e.amount,amount:e.amount*(1-calc.subsidy)}));
   const name=String(draft.name||a.name+' – '+b.name).trim().slice(0,72);
   return jobRecord(s,options,calc,events,{type:'track',name,stops,route,km:route.km,
+    studyId:draft.studyId,consultation:calc.consultation,noticeRemaining:calc.noticeDays,
     risk:calc.probability,riskReserve:calc.riskReserve});
 }
 const dimensions={
@@ -201,6 +219,12 @@ export function authorizeUpgrade(s,net,id,op){
 }
 export function tickJob(s,job,charge,emit){
   if(job.done||job.paused)return false;
+  if(job.noticeRemaining>0){
+    // La información pública no acelera con bonificaciones de obra. Las
+    // certificaciones mensuales comienzan después de cerrar este trámite.
+    job.noticeRemaining--;job.remaining--;
+    return false;
+  }
   const advance=(1-job.progress)/Math.max(1,job.remaining);
   job.progress=Math.min(1,job.progress+advance);
   job.remaining=Math.max(0,job.remaining-1);

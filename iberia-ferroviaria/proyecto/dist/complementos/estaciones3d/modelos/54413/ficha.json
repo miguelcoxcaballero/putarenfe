@@ -1,0 +1,700 @@
+{
+  "codigo": "54413",
+  "exactitud": [
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/400333417",
+      "modelo": 469.6,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 1",
+      "real": 469.6
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/400333419",
+      "modelo": 467.5,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 2",
+      "real": 467.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/400333425",
+      "modelo": 467.5,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 3",
+      "real": 467.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/185127047",
+      "modelo": 453.6,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 4",
+      "real": 453.6
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/185127049",
+      "modelo": 453.1,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 5",
+      "real": 453.1
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/191501885",
+      "modelo": 413,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 6",
+      "real": 413
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/185127043",
+      "modelo": 414,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 7",
+      "real": 414
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/185127045",
+      "modelo": 327,
+      "nota": "Proyección sobre el eje del plano. El tramo arranca en la topera y termina en el límite del recorte.",
+      "que": "Eje representado de la vía 8",
+      "real": 327
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/329530858",
+      "modelo": 455,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Longitud del andén · vías 1",
+      "real": 455
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/329530858",
+      "modelo": 4,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Anchura regularizada · vías 1",
+      "real": 4
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/329530861",
+      "modelo": 452,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Longitud del andén · vías 2, 3",
+      "real": 452
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329530861",
+      "modelo": 6.04,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Anchura regularizada · vías 2, 3",
+      "real": 6.04
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/329530857",
+      "modelo": 437,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Longitud del andén · vías 4, 5",
+      "real": 437
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329530857",
+      "modelo": 7.94,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Anchura regularizada · vías 4, 5",
+      "real": 7.94
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/329530859",
+      "modelo": 398,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Longitud del andén · vías 6, 7",
+      "real": 398
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329530859",
+      "modelo": 6.84,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Anchura regularizada · vías 6, 7",
+      "real": 6.84
+    },
+    {
+      "dif": 0,
+      "fuente": "https://www.openstreetmap.org/way/329539550",
+      "modelo": 310,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Longitud del andén · vías 8",
+      "real": 310
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329539550",
+      "modelo": 4.5,
+      "nota": "Tamaño del andén cartografiado, alineado con las vías para generar su losa en el modelo.",
+      "que": "Anchura regularizada · vías 8",
+      "real": 4.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329530858",
+      "modelo": -34.2,
+      "nota": "Abscisa local respecto al origen del plano. Las columnas se alinean con los centros de andén.",
+      "que": "Eje de pilares sobre el andén 1",
+      "real": -34.2
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329530861",
+      "modelo": -19.5,
+      "nota": "Abscisa local respecto al origen del plano. Las columnas se alinean con los centros de andén.",
+      "que": "Eje de pilares sobre el andén 2, 3",
+      "real": -19.5
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329530857",
+      "modelo": -4.75,
+      "nota": "Abscisa local respecto al origen del plano. Las columnas se alinean con los centros de andén.",
+      "que": "Eje de pilares sobre el andén 4, 5",
+      "real": -4.75
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329530859",
+      "modelo": 10.9,
+      "nota": "Abscisa local respecto al origen del plano. Las columnas se alinean con los centros de andén.",
+      "que": "Eje de pilares sobre el andén 6, 7",
+      "real": 10.9
+    },
+    {
+      "dif": 0.0,
+      "fuente": "https://www.openstreetmap.org/way/329539550",
+      "modelo": 25.0,
+      "nota": "Abscisa local respecto al origen del plano. Las columnas se alinean con los centros de andén.",
+      "que": "Eje de pilares sobre el andén 8",
+      "real": 25
+    }
+  ],
+  "geometria": {
+    "bytes": 3667707,
+    "instancias": 5063,
+    "luces": 240,
+    "mallas": 965,
+    "objetos": 186,
+    "triangulos": 298119,
+    "visibles": 1123142
+  },
+  "huella": "3f9850fb237b0581197a",
+  "luz": {
+    "lado": 2048,
+    "laminas": [
+      {
+        "art": "luz-art-0.webp",
+        "dia": "luz-dia-0.webp",
+        "escala_art": 0.278707,
+        "escala_dia": 3.817184
+      }
+    ],
+    "motor": "Embree",
+    "muestras": 36,
+    "rebotes": 2,
+    "referencia": {
+      "azimut": 200,
+      "cielo": [
+        1.1,
+        1.5,
+        2.2
+      ],
+      "elevacion": 50,
+      "sol": [
+        7.6,
+        7.1,
+        6.2
+      ]
+    },
+    "uv": {
+      "factor": 0.61,
+      "islas": 47154,
+      "laminas": 1,
+      "ocupacion": [
+        0.986
+      ]
+    }
+  },
+  "niveles": {
+    "N1": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ],
+    "P0": [
+      "base",
+      "cover",
+      "rails",
+      "services"
+    ],
+    "P1": [
+      "base",
+      "cover",
+      "services"
+    ]
+  },
+  "nombre": "Málaga María Zambrano",
+  "notas": [
+    "Las cotas de los ejes y andenes expresan fidelidad al plano de partida. No constituyen una medición topográfica independiente.",
+    "La cubierta de cuatro vanos sigue cinco alineaciones de apoyos. La altura de los lucernarios y los acabados se interpretan a partir de las fotos de la estación.",
+    "La planta de Cercanías se sitúa a ocho metros bajo el vestíbulo. Se representan los dos andenes y un tramo del túnel. Las alturas y los enlaces interiores son aproximados."
+  ],
+  "reflejos": [
+    {
+      "archivo": "reflejo-vestibulo.webp",
+      "archivo_art": "reflejo-vestibulo-art.webp",
+      "caja": [
+        -56,
+        0,
+        -249.1,
+        45,
+        11.44,
+        -169.3
+      ],
+      "centro": [
+        -17.155,
+        1.755,
+        -211.386
+      ],
+      "escala": 0.748099,
+      "escala_art": 0.591484,
+      "id": "vestibulo",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-andenes.webp",
+      "archivo_art": "reflejo-andenes-art.webp",
+      "caja": [
+        -34.35,
+        0,
+        -150.82,
+        25.13,
+        10.05,
+        206.375
+      ],
+      "centro": [
+        -21.035,
+        1.594,
+        -49.742
+      ],
+      "escala": 1.280156,
+      "escala_art": 0.268174,
+      "id": "andenes",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-cercanias.webp",
+      "archivo_art": "reflejo-cercanias-art.webp",
+      "caja": [
+        34.15,
+        -8.0,
+        -95.0,
+        55.16,
+        -1.4,
+        113.5
+      ],
+      "centro": [
+        47.293,
+        -6.354,
+        -81.354
+      ],
+      "escala": 0.031485,
+      "escala_art": 0.387058,
+      "id": "cercanias",
+      "nivel": "N1"
+    },
+    {
+      "archivo": "reflejo-exterior.webp",
+      "centro": [
+        -1.915,
+        1.695,
+        -281.472
+      ],
+      "escala": 12.925621,
+      "id": "exterior",
+      "nivel": "P0"
+    }
+  ],
+  "sha256": "e0de38c9e8925b77059e14d188a9b1e5db6d59cce26ce4616afeeae268627896",
+  "singular": true,
+  "sondas": "sondas.bin",
+  "version": 1,
+  "vistas": [
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_de_Málaga_María_Zambrano_001.jpg",
+      "fov": 33,
+      "id": "portada",
+      "mira": [
+        -13.766,
+        6.631,
+        -249.096
+      ],
+      "nombre": "La fachada de Explanada de la Estación",
+      "ojo": [
+        -46.541,
+        2.316,
+        -277.619
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Málaga_estación.JPG",
+      "fov": 29,
+      "id": "plaza",
+      "mira": [
+        -18.329,
+        6.57,
+        -249.217
+      ],
+      "nombre": "El acceso central de Vialia",
+      "ojo": [
+        -1.915,
+        1.695,
+        -281.472
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Málaga_-_Estación_María_Zambrano_02.jpg",
+      "fov": 34,
+      "id": "cubierta",
+      "mira": [
+        18.607,
+        11.864,
+        -245.677
+      ],
+      "nombre": "Marquesina y hotel junto a los taxis",
+      "ojo": [
+        93.441,
+        3.892,
+        -276.429
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Malaga,_España_-_panoramio_(2).jpg",
+      "fov": 51,
+      "id": "alero",
+      "mira": [
+        -11.338,
+        3.472,
+        -248.878
+      ],
+      "nombre": "Bajo el gran vuelo del porche",
+      "ojo": [
+        -25.991,
+        1.668,
+        -255.867
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/malaga-maria-zambrano.jpg",
+      "fov": 39,
+      "id": "rotulo",
+      "mira": [
+        -16.781,
+        6.497,
+        -249.663
+      ],
+      "nombre": "Letras de la estación",
+      "ojo": [
+        -13.617,
+        2.366,
+        -271.566
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:The_station_hall_of_Malaga-Maria_Zambrano,_15.08.2014.jpg",
+      "fov": 37,
+      "id": "vestibulo",
+      "luces": true,
+      "mira": [
+        -17.082,
+        5.634,
+        -176.197
+      ],
+      "nombre": "Vestíbulo de llegadas y salidas",
+      "ojo": [
+        -17.155,
+        1.755,
+        -211.386
+      ]
+    },
+    {
+      "foto": "https://www.seat61.com/images2/malaga-maria-zambrano2.jpg",
+      "fov": 34,
+      "id": "panel",
+      "luces": true,
+      "mira": [
+        -17.137,
+        4.28,
+        -176.414
+      ],
+      "nombre": "El panel de información y el reloj",
+      "ojo": [
+        -17.54,
+        1.689,
+        -200.66
+      ]
+    },
+    {
+      "foto": "https://web.archive.org/web/20100113063903im_/http://ave.sur.es/images/stories/estacion/vialia2.jpg",
+      "fov": 45,
+      "id": "taquillas",
+      "mira": [
+        -3.013,
+        3.954,
+        -197.348
+      ],
+      "nombre": "La banda de billetes junto a la galería",
+      "ojo": [
+        -17.42,
+        1.689,
+        -185.79
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Malaga_Maria_Zambrano.jpg",
+      "fov": 44,
+      "id": "entrada",
+      "mira": [
+        -17.477,
+        5.453,
+        -248.896
+      ],
+      "nombre": "Hacia la salida principal",
+      "ojo": [
+        -17.814,
+        1.688,
+        -206.831
+      ]
+    },
+    {
+      "foto": "https://www.exteriorplus.es/images/2024/06/05/2024_06_05-aquarius_001.jpg",
+      "fov": 48,
+      "id": "lateral",
+      "mira": [
+        14.91,
+        3.945,
+        -232.856
+      ],
+      "nombre": "Alquileres y galería del hotel",
+      "ojo": [
+        10.797,
+        1.684,
+        -219.918
+      ]
+    },
+    {
+      "foto": "https://upload.wikimedia.org/wikipedia/commons/2/2b/M%C3%A1laga_-_Hotel_Barcel%C3%B3_M%C3%A1laga_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "fov": 46,
+      "id": "hotel",
+      "mira": [
+        36.55,
+        15.791,
+        -178.577
+      ],
+      "nombre": "Acceso al hotel desde Héroe de Sostoa",
+      "ojo": [
+        80.166,
+        2.144,
+        -157.751
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Barcelo_Malaga.jpg",
+      "fov": 55,
+      "id": "tobogan",
+      "luces": true,
+      "mira": [
+        32.978,
+        4.888,
+        -181.331
+      ],
+      "nombre": "El tobogán del hotel",
+      "ojo": [
+        27.171,
+        1.619,
+        -173.844
+      ]
+    },
+    {
+      "foto": "https://www.exteriorplus.es/images/2024/06/05/2024_06_05-aquarius_001-2.jpg",
+      "fov": 53,
+      "id": "lucernario",
+      "luces": true,
+      "mira": [
+        -56.606,
+        11.978,
+        -186.797
+      ],
+      "nombre": "La rotonda del centro comercial",
+      "ojo": [
+        -73.893,
+        8.018,
+        -188.608
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:R.E.N.F.E.,_Málaga,_Spain_-_panoramio_(8).jpg",
+      "fov": 48,
+      "id": "galeria",
+      "luces": true,
+      "mira": [
+        -57.268,
+        5.842,
+        -185.087
+      ],
+      "nombre": "Escaleras y lucernario de Vialia",
+      "ojo": [
+        -39.606,
+        1.686,
+        -183.386
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Malaga,_Estación_María_Zambrano.jpg",
+      "fov": 36,
+      "id": "embarque",
+      "mira": [
+        -10.719,
+        4.118,
+        -138.612
+      ],
+      "nombre": "Acceso al área de embarque",
+      "ojo": [
+        -10.716,
+        1.643,
+        -171.094
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:2009_08_-_Malaga_Railway_Station.JPG",
+      "fov": 52,
+      "id": "control",
+      "mira": [
+        -8.97,
+        3.314,
+        -154.168
+      ],
+      "nombre": "Zona de embarque junto a la galería",
+      "ojo": [
+        -22.678,
+        1.647,
+        -168.938
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Estación_Mariá_Zambrano_(1142313387).jpg",
+      "fov": 26,
+      "id": "salidas",
+      "mira": [
+        11.231,
+        2.912,
+        -133.842
+      ],
+      "nombre": "Los andenes desde la galería superior",
+      "ojo": [
+        6.696,
+        8.115,
+        -164.059
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Málaga-María_Zambrano_II.JPG",
+      "fov": 38,
+      "id": "tope",
+      "mira": [
+        11.054,
+        3.035,
+        -112.713
+      ],
+      "nombre": "Las dos vías junto al andén cuatro",
+      "ojo": [
+        11.562,
+        1.693,
+        -141.493
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Málaga-María_Zambrano_I.JPG",
+      "fov": 37,
+      "id": "andenes",
+      "mira": [
+        -21.399,
+        3.476,
+        -12.149
+      ],
+      "nombre": "Plataformas de alta velocidad",
+      "ojo": [
+        -21.035,
+        1.594,
+        -49.742
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:Ave_Málaga.jpg",
+      "fov": 42,
+      "id": "estructura",
+      "mira": [
+        -14.719,
+        4.034,
+        -76.109
+      ],
+      "nombre": "Apoyos de la nave",
+      "ojo": [
+        -3.814,
+        1.661,
+        -74.087
+      ]
+    },
+    {
+      "foto": "https://commons.wikimedia.org/wiki/File:MLG-María_Zambrano_2.jpg",
+      "fov": 35,
+      "id": "trenes",
+      "mira": [
+        -19.734,
+        10.116,
+        268.728
+      ],
+      "nombre": "Extremo de la marquesina y vías de salida",
+      "ojo": [
+        -19.054,
+        10.802,
+        302.817
+      ]
+    },
+    {
+      "foto": "https://upload.wikimedia.org/wikipedia/commons/5/53/Estaci%C3%B3n_Mar%C3%ADa_Zambrano_Andenes_Subterr%C3%A1neos_Cercan%C3%ADas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "fov": 36,
+      "id": "cercanias",
+      "luces": true,
+      "mira": [
+        42.324,
+        -5.976,
+        -56.382
+      ],
+      "nombre": "Andenes subterráneos de Cercanías",
+      "ojo": [
+        47.293,
+        -6.354,
+        -81.354
+      ]
+    }
+  ]
+}

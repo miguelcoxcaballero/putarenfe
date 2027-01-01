@@ -1,6 +1,7 @@
 import * as T from './vendor/three.js';
 import {seeded,clamp} from './layout.js';
 import {contains,worldPoint} from './structure.js';
+import {gatePoint,securityPlan} from './seguridad.js';
 import {colour,TAU} from './geometry.js';
 
 const coats=[0x243753,0x243440,0x38435b,0x595546,0xcac0a9,0x9b493e,0x493f3c,0x345768,
@@ -23,11 +24,13 @@ function persona(rand,a,b,level,still=false){
     bag:pick(rand,luggage),type,scarf:rand()>.668,wide:.931+rand()*.159,eye:rand()};
 }
 function routeClear(layout,level,a,b,margin=.347){
+  const lane=securityPlan(layout).level(level);
+  if(!lane.canMove(a,b,margin)||!lane.canMove(b,a,margin))return false;
   const count=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)*.59);
   for(let i=0;i<=count;i++){
     const u=count?i/count:0;
     const x=a.x+(b.x-a.x)*u,z=a.z+(b.z-a.z)*u;
-    if(level.features.some(f=>!['entry','taxi','bus','gate'].includes(f.kind)&&contains(f,x,z,margin)))return false;
+    if(level.features.some(f=>!['entry','taxi','bus','gate','check'].includes(f.kind)&&contains(f,x,z,margin)))return false;
   }
   return true;
 }
@@ -67,8 +70,15 @@ function routes(layout,detailed){
         }
       }
     }
+    const access=securityPlan(layout).level(l);
+    for(const g of access.gates){
+      const a=gatePoint(g,-2.62),b=gatePoint(g,2.62);
+      if(!g.active||!access.canMove(a,b,.2))continue;
+      const p=persona(rand,a,b,l);p.gate=g;p.type='case';p.speed=.93;
+      list.push(p);
+    }
     for(const f of l.features){
-      if(f.kind!=='check'&&f.kind!=='gate')continue;
+      if(f.kind!=='gate')continue;
       if(f.kind==='gate'&&!detailed)continue;
       const n=f.kind==='check'?(detailed?5:3):1;
       for(let i=0;i<n;i++){
@@ -93,6 +103,16 @@ export class Crowd{
   constructor(layout,look){
     this.look=look;this.layout=layout;this.people=routes(layout,look.detailed);
     this.group=new T.Group();this.group.name='Viajeros';
+    this.actual=[];this.populate();
+    this.level=null;this.last=-1e6;
+  }
+  posiciones(){return this.actual}
+  replan(){
+    for(const mesh of this.meshes.values()){mesh.removeFromParent();mesh.dispose()}
+    this.people=routes(this.layout,this.look.detailed);this.actual.length=0;this.last=-1e6;this.populate();
+  }
+  populate(){
+    const {look}=this;
     this.meshes=new Map();
     const n=this.people.length;
     for(const [shape,count,material] of [['tube',13,'cloth'],['taper',4,'cloth'],
@@ -106,7 +126,6 @@ export class Crowd{
       mesh.frustumCulled=false;mesh.count=0;
       this.meshes.set(shape,mesh);this.group.add(mesh);
     }
-    this.level=null;this.last=-1e6;
   }
   put(shape,color){
     const mesh=this.meshes.get(shape);
@@ -134,8 +153,15 @@ export class Crowd{
     const interval=p.length/Math.max(.15,speed),cycle=interval+1.13;
     const tau=t%(cycle*2),forward=tau<cycle,phase=tau%cycle;
     const movement=clamp(phase/interval,0,1);
-    const u=forward?movement:1-movement;
+    if(p.gate&&(!forward||phase>interval))return;
+    const u=!speed?0:forward?movement:1-movement;
     const x=p.a.x+p.dx*u,z=p.a.z+p.dz*u;
+    const pos=p.pos||={};
+    Object.assign(pos,{x,y:p.y,z});
+    if(p.gate?.kind==='check'){
+      pos.canal=p.gate.id;pos.maleta=true;pos.progreso=u;p.type='';
+    }
+    this.actual.push(pos);
     const dx=x-camera.x,dy=p.y-camera.y,dz=z-camera.z;
     const distance=Math.hypot(dx,dy,dz);
     const close=distance<(this.look.detailed?76:31);
@@ -201,7 +227,7 @@ export class Crowd{
   }
   refresh(time,camera,force=false){
     if(!force&&time-this.last<(this.look.detailed?.05:.137))return false;
-    this.last=time;
+    this.last=time;this.actual.length=0;
     for(const mesh of this.meshes.values())mesh.count=0;
     for(const p of this.people)if(!this.level||p.y<this.level.y+.015)this.draw(p,time,camera);
     for(const mesh of this.meshes.values()){

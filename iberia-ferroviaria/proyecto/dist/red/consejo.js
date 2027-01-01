@@ -81,11 +81,11 @@ function goal(g,q){
     ];
   }
   if(q.id==='route')return [
-    'Elige dos cabeceras y marca una velocidad. Compara los trazados, consulta el perfil y añade paradas en superficie. El estudio geotécnico reduce la probabilidad de sobrecoste.',
+    'Elige las cabeceras y las localidades intermedias. Orienta los andenes nuevos y encarga el estudio de viabilidad. Cuando llegue el informe, compara los trazados y decide si merece la pena construir.',
     `<div>${sub('Dos estudios para empezar')}
       ${row('example-work','vll,sal','Valladolid – Salamanca','Compara poblaciones y longitud','train-track')}
       ${row('example-work','ovi,leo','Oviedo – León','Prueba a cruzar la cordillera Cantábrica','mountain')}</div>
-      ${blurb('El estudio es gratuito. Solo desembolsas el anticipo cuando firmas la obra.','coins')}`,
+      ${blurb('El estudio se paga al encargarlo. La obra requiere otro anticipo y solo se inicia al elegir un trazado.','coins')}`,
     ['build','Proyectar otra línea','pencil']
   ];
   const deficit=worst(g);

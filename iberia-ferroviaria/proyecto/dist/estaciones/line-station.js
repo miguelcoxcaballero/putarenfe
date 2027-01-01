@@ -1,3 +1,4 @@
+import {streetLevel,trench} from './subsuelo.js';
 // Use the very same passenger plans and digitised structures as the
 // station visit. A passing train needs just its platform and surroundings.
 // Load a single station at a time; incompatible, obsolete or short tracks
@@ -65,6 +66,7 @@ function forecourt(b,layout,site){
     const x0=a+(c-a)*i/8,x1=a+(c-a)*(i+1)/8;
     b.floor((x0+x1)*.5,y,z,x1-x0,d+24,0x97918a,'concrete');
   }
+  if(site.y<streetLevel(layout)-1&&!trench(layout.byId.get(site.level)))return;
   for(const s of [-1,1]){
     const edge=x+s*(w*.5+2);
     b.box(edge,y+.149,z,.32,.298,south-north,0x988f84,'concrete');
@@ -203,7 +205,9 @@ async function prepare(stop,axis,profile,master,settings,signal){
     forecourt(apron,layout,site);
     const benches=platformFittings(apron,layout,site,objects);
     model.group.add(apron.finish());
-    const datum=site.y-.568;
+    const level=layout.byId.get(site.level);
+    const under=level.y<streetLevel(layout)-.3&&!trench(level);
+    const datum=under?streetLevel(layout):site.y-.568;
     const streets=passingMap(layout,datum);
     if(streets){
       model.group.add(streets);
@@ -223,8 +227,6 @@ async function prepare(stop,axis,profile,master,settings,signal){
     const camera=new T.PerspectiveCamera();
     const origin=new T.Vector3(-site.x,-site.y,-site.z);
     const centre=new T.Vector3();
-    const level=layout.byId.get(site.level);
-    const under=level.y<-.5&&layout.levels.some(l=>l.y>level.y&&l.halls.length);
     const loading=boarding(site,axis,settings);
     if(flags.personas!==false){
       import('../complementos/personas/index.js').then(({Crowd})=>{

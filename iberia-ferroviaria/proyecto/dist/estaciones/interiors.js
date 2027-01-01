@@ -1,5 +1,6 @@
 import {footprint,span,centers,blend} from './geometry.js';
 import {clamp,seeded} from './layout.js';
+import {securityPlan} from './seguridad.js';
 import {bench,bin,poster,signBox,shortName} from './infrastructure.js';
 import {tropicalGarden,gardenPond} from './garden.js';
 import {boardContent} from './materials.js';
@@ -14,8 +15,7 @@ const sign={bg:'#133251',fg:'#ffffff',band:'#17a2a3',weight:650};
 const whiteSign={bg:'#f7f5ea',fg:'#0e3448',weight:720};
 const purpleSign={bg:'#77214d',fg:'#ffffff',weight:680};
 const ticketSign={bg:'#206b70',fg:'#ffffff',weight:650};
-const stopSign={bg:'#152c4b',fg:'#fff9f0',band:'#eab446',weight:710};
-const signs={entry:'Acceso  ·  Entrance',wc:'Aseos  ·  Toilets',check:'Control de equipajes  ·  Security',
+const signs={entry:'Acceso  ·  Entrance',wc:'Aseos  ·  Toilets',
    ticket:'Venta de billetes  ·  Tickets',info:'Información  ·  Information',
    lift:'Ascensor  ·  Lift',stairs:'Escaleras',gate:'Control de acceso',metro:'Metro'};
 function archSign(b,w,y,z,text,col=blue,opt=sign){
@@ -27,117 +27,6 @@ function archSign(b,w,y,z,text,col=blue,opt=sign){
   b.box(0,y+.231,z,w+.23,.49,.282,col,'paint');
   signBox(b,0,y+.252,z-.097,w+.141,.472,text,0,opt);
   b.box(0,y-.027,z,w-.271,.032,.157,0xfff4d8,'light');
-}
-
-function stanchion(b,x,z,h=.972){
-  b.column(x,h*.5,z,.031,h,steel,'metal','tube');
-  b.column(x,.031,z,.171,.061,steel,'rail');
-  b.column(x,h-.047,z,.045,.147,black,'paint','tube');
-}
-function queue(b,x,a,c){
-  if(c<a+.5)return;
-  if(b.hasModel?.('poste-cinta')){
-    const n=Math.max(1,Math.ceil((c-a)/2.12)),tramo=(c-a)/n;
-    for(let i=0;i<=n;i++)b.place('poste-cinta',x,.014,a+tramo*i,0,{tramo:i===n?0:tramo});
-    return;
-  }
-  span(a,c,2.417,z=>stanchion(b,x,z));
-  b.box(x,.895,(a+c)*.5,.018,.064,c-a,0x542949,'cloth');
-}
-
-function suitcase(b,x,y,z,color,size=1){
-  const w=size*.362,h=size*.288,d=size*.589;
-  b.box(x,y+h*.5,z,w,h,d,color,'cloth');
-  b.box(x,y+h*.516,z,w+.023,.037,d+.02,0x363840,'paint');
-  for(const side of [-1,1]){
-    b.box(x+side*w*.287,y+h*.505,z,.039,h+.018,d+.057,0x555966,'cloth');
-    b.ball(x+side*w*.379,y+.098,z+d*.52,.067,.071,.06,black,'steel');
-  }
-  b.box(x,y+h+.021,z,.156,.051,.035,black,'paint');
-}
-
-// Scenic public-facing screening area only. These interchangeable props are
-// deliberately generic and do not encode procedures or real equipment layouts.
-function baggageHall(b,r,portal=true){
-  const {w,d}=r;
-  const fitted=b.hasModel?.('escaner-equipajes')&&(!portal||b.hasModel?.('arco-detector'));
-  const n=clamp(Math.floor(w/(fitted?2.978:2.611)),1,b.detailed?9:6);
-  const a=-d*.5,c=d*.5;
-  const width=Math.min(w-.191,n*3.295),space=width/n;
-  const apron=Math.min(c-.4,1.399);
-  archSign(b,width,2.745,a+.599,signs.check,navy,stopSign);
-  b.floor(0,.009,0,width,d-.168,0xa9a498,'floor');
-  b.floor(0,.013,a+.379,width-.21,.126,0xe2ba46,'paint');
-  for(let i=0;i<n;i++){
-    const x=-width*.5+space*(i+.5);
-    const scanner=x+space*(fitted?.141:.209),arch=x-space*(fitted?.293:.239);
-    const z=.113;
-    const tint=i%2?0xa9b8bc:0xbfc6c9;
-    b.contact(scanner,.015,0,2.741,4.729,.93);
-    if(fitted){
-      b.place('escaner-equipajes',scanner,.014,z,pi);
-      if(portal){
-        b.place('arco-detector',arch,.014,z,pi);
-        b.contact(arch,.014,z,1.71,1.51,.49);
-        b.sign(arch,2.191,z-.295,.33,.109,String(i+1).padStart(2,'0'),pi,
-          {bg:'#16283c',fg:'#9cf2da',weight:750});
-      }
-      if(i<n-1){
-        const f=x+space*.5;
-        b.wall(f,.776,.117,d*.715,1.426,glass,'glass',pi*.5);
-        b.box(f,1.506,.117,.037,.056,d*.711,alu,'metal');
-      }
-      queue(b,x-space*.5,a+.72,-.591);
-      b.floorLabel(arch,.019,a+1.123,.632,.568,'↑',{bg:'#335c63',fg:'#f0f3e7',fontSize:.86});
-      continue;
-    }
-    // Closed housing, conveyor rollers, and a few carry-ons.
-    b.box(scanner,.581,z,1.023,1.159,1.571,0x69757c,'steel');
-    b.box(scanner,1.044,z,1.182,1.306,1.483,tint,'aluminium');
-    b.box(scanner,1.714,z,1.069,.107,1.351,silver,'paint');
-    b.box(scanner,.657,0,.957,.216,Math.min(d-.461,4.416),steel,'metal');
-    b.box(scanner,.794,0,.819,.066,Math.min(d-.483,4.321),black,'paint');
-    for(const s of [-1,1]){
-      const zz=z+s*.762;
-      b.box(scanner,1.112,zz,.832,.642,.077,0x1b2129,'paint');
-      b.box(scanner,1.461,zz+s*.034,.881,.067,.134,teal,'steel');
-      b.box(scanner+.486,1.473,zz+s*.036,.081,.083,.045,lime,'light');
-      const p=Math.min(1.891,d*.409)*s;
-      b.box(scanner,.31,p,.769,.631,.092,alu,'metal');
-      if(b.detailed){
-        for(let k=0;k<8;k++)b.box(scanner-.356+k*.101,1.126,zz+s*.048,.077,.589,.025,0x2a3036,'cloth');
-        for(let j=0;j<7;j++){
-          const q=s*(.911+j*.143);
-          if(Math.abs(q)>d*.43)break;
-          b.tube([scanner-.383,.844,q],[scanner+.383,.844,q],.041,alu,'metal');
-        }
-      }
-    }
-    suitcase(b,scanner,.88,-1.401,i%3===0?0x436a8b:i%3===1?0x6a3641:0x68774e,.91);
-    if(i%2)suitcase(b,scanner,.884,1.399,0x74452d,.817);
-    // Walk-through portal, glazed side dividers and one wayfinding number.
-    if(portal)for(const s of [-1,1]){
-      const dx=arch+s*.481;
-      b.box(dx,1.165,z,.151,2.33,.589,0x576574,'paint');
-      b.box(dx,1.147,z-.311,.115,2.192,.065,0x9caab4,'aluminium');
-      b.box(dx,2.002,z-.353,.072,.237,.036,0x8ee4d7,'light');
-      b.box(dx,.136,z,.23,.27,.711,0x434d5b,'steel');
-    }
-    if(portal){
-      b.box(arch,2.286,z,1.119,.21,.631,0x586579,'paint');
-      b.sign(arch,2.294,z-.329,.409,.183,String(i+1).padStart(2,'0'),pi,
-        {bg:'#16283c',fg:'#85e2ca',weight:750});
-      b.box(arch,2.165,z,.801,.043,.115,light,'light');
-    }
-    if(i<n-1){
-      const f=x+space*.5;
-      b.wall(f,.776,.117,d*.715,1.426,glass,'glass',pi*.5);
-      b.box(f,1.506,.117,.037,.056,d*.711,alu,'metal');
-    }
-    if(i<3||b.detailed)queue(b,x-space*.5,a+.72,-.591);
-    b.floorLabel(arch,.019,a+1.123,.632,.568,'↑',{bg:'#335c63',fg:'#f0f3e7',fontSize:.86});
-  }
-  signBox(b,0,2.692,apron,Math.min(width*.587,4.61),.393,'↑   Sala de embarque',0,sign);
 }
 
 function turnstiles(b,r){
@@ -504,15 +393,17 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
   // The ten surveyed buildings can include their own furnishings. Complete
   // the public services left to the viewer, without rebuilding a whole hall.
   const manual=extra.props?.manualByLevel?.get(level.id)??extra.props?.manual,code=String(layout.id);
-  const skip={gate:'torno-paso',check:'escaner-equipajes',ticket:'expendedora-tenfe',info:'mostrador-info',
+  const skip={gate:'torno-paso',ticket:'expendedora-tenfe',info:'mostrador-info',
     escalator:'escalera-mecanica',lift:'ascensor'};
   for(const f of level.features){
+    // Baggage controls, glass screens and the exits form an editable layer.
+    if(f.kind==='check')continue;
     if(extra.travelling&&baked&&(extra.travellingLevel!==level.id||
         !['escalator','stairs','lift','gate'].includes(f.kind)))continue;
-    const automatic=code==='60000'&&(['garden','gate','lift','check','taxi'].includes(f.kind)||f.ramp);
+    const automatic=code==='60000'&&(['garden','gate','lift','taxi'].includes(f.kind)||f.ramp);
     if(!automatic&&manual?.has(f.ramp?'rampa-mecanica':skip[f.kind]))continue;
     if(baked){
-      if(!automatic&&!['stairs','escalator','lift','check','ticket','gate'].includes(f.kind)&&
+      if(!automatic&&!['stairs','escalator','lift','ticket','gate'].includes(f.kind)&&
         !(code==='60000'&&f.kind==='info'))continue;
       if(code==='71801'&&['stairs','lift'].includes(f.kind))continue;
     }
@@ -529,7 +420,6 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
     footprint(b,f,()=>b.at(0,0,0,lateral?(f.x<layout.bounds.x?-1:1)*pi*.5:0,()=>{
       switch(f.kind){
         case 'gate':turnstiles(b,f);break;
-        case 'check':baggageHall(b,f,code!=='03216');break;
         case 'lift':elevator(b,f,layout);break;
         case 'stairs':case 'escalator':escalator(b,f,layout);break;
         case 'entry':case 'metro':entry(b,w,d,f,layout);break;
@@ -547,6 +437,7 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
     }));
   }
   if(baked)return;
+  const access=securityPlan(layout).level(level);
   const rooms=level.halls.filter(r=>r.style!=='sants-hotel'&&r.style!=='atocha-historic'&&
     r.w>=14&&r.d>=10).sort((a,b)=>b.w*b.d-a.w*a.d);
   for(const [index,r] of rooms.entries()){
@@ -558,7 +449,7 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
       for(let i=0;i<n;i++)for(let j=0;j<d;j++){
         const x=r.w*((i+.5)/n-.5),z=r.d*((j+.5)/d-.5);
         const point=worldPoint(r,x,z);
-        if(level.features.some(q=>contains(q,point.x,point.z,3.71)))continue;
+        if(level.features.some(q=>contains(q,point.x,point.z,3.71))||access.blocked(point.x,point.z,3))continue;
         if(!index&&Math.abs(z+r.d*.254)<5&&Math.abs(x)<6.31)continue;
         const yaw=i%2?pi:0;
         bench(b,x,0,z,yaw,5,0x485d69);

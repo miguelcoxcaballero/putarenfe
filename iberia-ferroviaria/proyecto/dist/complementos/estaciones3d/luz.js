@@ -118,7 +118,7 @@ export class Sondas{
     return {dia:d,art:a,valida:this.valida[s]};
   }
   nivelDe(y){let n=null;for(const q of this.niveles)if(y>=q.y[0]-1)n=q;return n}
-  // Nivel de la luz artificial: mediana de lo que cae sobre el suelo donde la hay.
+  // Luz que llega al suelo de las zonas iluminadas, calculada una sola vez.
   medianaArt(){
     const l=[],w=this.nx*this.nz,arriba=this.orden.indexOf(2);
     for(const n of this.niveles)for(let i=0;i<w;i++){
@@ -126,7 +126,12 @@ export class Sondas{
       const o=(s*6+arriba)*3,v=lum([this.art[o],this.art[o+1],this.art[o+2]]);if(v>1e-4)l.push(v);
     }
     l.sort((a,b)=>a-b);
-    return l.length>12?l[Math.floor(l.length*.7)]:0;
+    if(l.length<=12)return 0;
+    // En recintos con mucha playa de vías, la penumbra del exterior domina
+    // el muestreo. Si la cola de luz es muy larga, da más peso a las salas
+    // ocupadas. El nivel no salta al cambiar de planta o mover la cámara.
+    const q=t=>l[Math.floor(l.length*t)],base=q(.7);
+    return base+(q(.9)-base)*limita((q(.95)/base-6)/4,0,1);
   }
   dispose(){this.tex?.dispose()}
 }

@@ -6,6 +6,8 @@ import {Paths} from './paths.js';
 import {movingViews,cabinPose,interiorAt} from './carriage.js';
 import {platformDoor,joinTrain,seatOfCoach} from './boarding.js';
 import {liftTrip} from './lift.js';
+import {excavation,streetLevel,surfacePlan,sectionTilt,trench} from './subsuelo.js';
+import {Footpath} from './walking.js';
 
 function onRect(r,x,y,z){
   const q=worldPoint(r,x,z);
@@ -23,8 +25,9 @@ const rectOfTrack=t=>({x:t.x,y:t.y,z:(t.z0+t.z1)*.5,w:3.26,d:t.z1-t.z0,level:t.l
 
 function targetForLevel(layout,level){
   const hall=findHall(level);
-  if(hall)return hall;
   const platforms=level.platforms;
+  // Un distribuidor muy estrecho no representa toda la planta de andenes.
+  if(hall&&(!platforms.length||level.y>=0||Math.min(hall.w,hall.d)>=8))return hall;
   if(platforms.length){
     const bounds=boundingBox(platforms);
     const longest=[...platforms].sort(size)[0];
@@ -67,6 +70,7 @@ const cameras={
   '51003':{hall:'vestibulo',facade:'portada',platforms:'via'},
   '65000':{hall:'vestibulo',facade:'portada',platforms:'anden'},
   '03216':{hall:'vestibulo',facade:'entrada',platforms:'tope'},
+  '92102':{hall:'vestibulo',facade:'portada',platforms:'andenes',security:'control'},
   '79400':{hall:'vestibulo',facade:'portada',platforms:'cabecera'},
   '13200':{home:'portada',hall:'vidriera',security:'tornos',facade:'portada',platforms:'andenes'}
 };
@@ -117,17 +121,23 @@ export class Navigation {
     this.layout=layout;this.model=model;this.rig=rig;this.handlers=handlers;
     this.mode='exterior';this.level=layout.byId.get(layout.main.level);
     this.roof=true;this.item=null;this.selection=null;
+    const street=streetLevel(layout);
+    const cuts=new Map(layout.levels.filter(l=>l.y<street-.3).map(l=>[l.id,excavation(l)]));
+    rig.sectionTilt=p=>!this.roof&&this.level&&p.y>=this.level.y-.15&&p.y<=this.level.y+3.1
+      ?sectionTilt(p,street,cuts.get(this.level.id)):p.tilt;
     this.paths=new Paths(layout,model);
+    this.paths.onGate=g=>this.handlers.note?.(g.kind==='check'?'Control de equipaje · Acceso al embarque':'Salida · Vestíbulo público');
     this.obstacles=new Map(model.levels.map(r=>[r.level.id,r.lighting.obstacles||[]]));
   }
   get status(){
     const walk=this.rig.walk&&!this.rig.inside;
-    const near=walk&&!this.rig.animation&&!this.lift;
+    const near=walk&&!this.rig.animation&&!this.lift&&!this.guide;
     const boarding=near&&platformDoor(this.model.fleet,this.level,this.rig.pose);
     return {level:this.level,roof:this.roof,mode:this.mode,walk,inside:this.inside,
       interiors:this.mode==='train'?this.views():null,aboard:this.aboard,entered:!!this.boarding,
       links:walk?this.paths.links(this.level):null,
-      connection:this.lift?.link||boarding||(near?this.paths.nearby(this.level,this.rig.pose):null),
+      access:walk?this.paths.security.level(this.level):null,
+      connection:this.guide||this.lift?.link||boarding||(near?this.paths.nearby(this.level,this.rig.pose):null),
       train:this.item,selection:this.selection,room:this.room||this.level?.name||this.layout.name};
   }
   frame(rect,tilt=40,yaw=34,margin=1.25){
@@ -143,6 +153,23 @@ export class Navigation {
     return Math.max(minimum,span/(2*Math.tan(rad(cam.fov*.5))*cam.aspect));
   }
   face(rect){
+    if(!this.layout.byId.has('P0')&&rect.y<streetLevel(this.layout)-.45){
+      // La fachada está en la calle. Desde arriba de la boca se debe ver
+      // el rótulo, la barandilla y el arranque de la escalera descendente.
+      const distance=p=>Math.hypot(p.x-rect.x,p.z-rect.z);
+      const portal=surfacePlan(this.layout).portals.sort((a,b)=>distance(a)-distance(b))[0];
+      if(portal){
+        this.rig.lens(43);
+        const d=this.widthFit(portal.w+2.86,7.81);
+        return inRoom(portal,[d*.247,3.8+d*.391,portal.d/2+d],[0,-.64,portal.d/2-3.68]);
+      }
+    }
+    if(['70807','71100'].includes(this.layout.id)&&rect.name==='Vestíbulo'){
+      const goya=this.layout.id==='70807';
+      this.rig.lens(41);
+      const d=this.widthFit(goya?39:31,goya?19:22);
+      return inRoom(rect,[rect.w/2+d,2.49+d*.089,d*(goya?.58:.291)],[rect.w/2,rect.h*.555,0]);
+    }
     const w=rect.w;
     if(rect.style==='atocha-historic'){
       const d=this.widthFit(102,74.8);
@@ -171,6 +198,7 @@ export class Navigation {
       const norm=dx*dx+dz*dz;
       let penalty=i*.065+(clearance?.cost(e,target)||0);
       for(const q of blocks){
+        if(q.stock?.retired)continue;
         const dot=(q.x-e[0])*dx+(q.z-e[2])*dz;
         const u=clamp(dot/Math.max(.01,norm),0,1);
         if(u>.916||e[1]+(target[1]-e[1])*u>level.y+q.height+.42)continue;
@@ -232,6 +260,15 @@ export class Navigation {
     return this.avoidColumns(t.level,eyes,[x,y+1.429,z+toward*5.26]);
   }
   checkPose(f){
+    if(f.kind==='check'){
+      const bank=this.paths.security.level(f.level).checks;
+      const first=bank.find(g=>g.original&&g.active)||bank.find(g=>g.active);
+      if(first){
+        const row=bank.filter(g=>g.angle===first.angle&&Math.hypot(g.x-first.x,g.z-first.z)<21);
+        const mid=k=>row.reduce((sum,g)=>sum+g[k],0)/row.length;
+        f={...f,x:mid('x'),z:mid('z'),angle:first.angle,w:Math.max(5,row.length*3.2)};
+      }
+    }
     const calibrated=this.model.building&&concourseEye[this.layout.id];
     if(calibrated&&this.layout.checkpoint===f){
       this.rig.lens(50);
@@ -266,6 +303,7 @@ export class Navigation {
   floorPose(level){
     if(level.tracks.length&&!level.halls.length)return this.cutView(level);
     const rect=targetForLevel(this.layout,level);
+    if(level.y<0&&level.platforms.length&&!rect.name)return this.frame(rect,58,14,1.14);
     return this.frame(rect,52,rect.angle?rect.angle+165:24,1.13);
   }
   topSurface(x,z,level=this.level){return this.paths.surface(level,x,z)}
@@ -309,6 +347,10 @@ export class Navigation {
   useConnection(link){
     if(this.lift)return this.finishLift();
     if(!this.rig.walk||!link||link.level!==this.level?.id)return false;
+    if(link.guided){
+      this.guide=null;
+      this.rig.change(false);return true;
+    }
     if(link.board){
       if(platformDoor(this.model.fleet,this.level,this.rig.pose)!==link)return false;
       const boarding=joinTrain(link,this.level,this.rig.pose,this.paths);
@@ -317,10 +359,12 @@ export class Navigation {
       return this.focus('train',{train:link.item,inside:boarding.entry.id,through:boarding.through});
     }
     const dest=this.layout.byId.get(link.dest);
-    if(!dest)return false;
+    if(!dest||!this.paths.approach(link,this.rig.pose))return false;
+
     if(link.lift&&this.canAnimateLift?.()){
       const placement=this.model.lift?.(link.feature);
       this.lift=liftTrip(placement,link,this.rig.pose,this.level,dest,this.paths);
+      if(this.lift&&!this.paths.security.linked(this.level,this.rig.pose,dest,this.lift.landing))this.lift=null;
       if(this.lift){
         this.rig.release();this.rig.active=false;
         this.lift.tick(0);this.rig.change(false);
@@ -348,6 +392,15 @@ export class Navigation {
     }
     return q;
   }
+  walkTo(hit){
+    const {rig,paths,level}=this;
+    if(this.lift||rig.inside||!rig.walk||rig.moving)return false;
+    if(Math.abs(rig.pose.y-level.y-1.697)>.035)return false;
+    this.handlers.pick?.(null);
+    this.guide=new Footpath(paths,level,rig.pose,hit);
+    rig.change(false);
+    return true;
+  }
   ride(dt){
     const {rig}=this;
     if(this.lift){
@@ -355,6 +408,14 @@ export class Navigation {
       rig.apply();return true;
     }
     if(!rig.walk||rig.inside||rig.moving||rig.animation)return false;
+    if(this.guide){
+      const guide=this.guide;
+      const snap=!this.canAnimateLift?.();
+      if(!guide.prepare(snap?96:4.7))return true;
+      if(!guide.points.length)this.handlers.note?.('No hay paso directo. Prueba un punto más cercano.');
+      if(!guide.advance(rig.pose,dt,snap))this.guide=null;
+      rig.apply();return true;
+    }
     const next=this.paths.ride(this.level,rig.pose,dt);
     if(!next)return false;
     const p=this.walkDelta(next.x,next.z,rig.pose);
@@ -404,6 +465,7 @@ export class Navigation {
     return true;
   }
   focus(name,detail={},instant=false) {
+    this.guide=null;
     if(this.lift)this.finishLift(false);
     const {layout,rig}=this;
     const hall=localHall(layout);
@@ -454,7 +516,7 @@ export class Navigation {
       }
       case 'facade':
         if(!hall)return this.focus('exterior',detail,instant);
-        level=layout.byId.get(hall.level);room=hall.name||'Fachada';
+        level=layout.byId.get(hall.level);room=!layout.byId.has('P0')&&hall.y<0?'Acceso desde la calle':hall.name||'Fachada';
         if(fronts[layout.id]&&!this.model.building){
           const [eye,target,fov]=fronts[layout.id];
           rig.lens(fov);next=pose(eye,target);
@@ -480,7 +542,24 @@ export class Navigation {
         const pl=platformNear(layout,track);
         const side=pl&&pl.x<track.x?-1:1;
         const z=track.through?pl?.z??(track.z0+track.z1)*.5:track.z0+8;
-        next=pose([track.x+side*8.46,level.y+8.891,z-18.944],[track.x,level.y+1.036,z+6.483]);
+        if(pl&&level.y<streetLevel(layout)-.3&&!trench(level)){
+          // La vista de una vía soterrada se toma desde el andén. La vista
+          // Planta conserva la sección abierta para examinar el conjunto.
+          const near=pl.z-pl.d/2,far=pl.z+pl.d/2;
+          const eyeZ=clamp(z-12,near+Math.min(3,pl.d*.1),far-Math.min(16,pl.d*.4));
+          const edge=pl.x-side*pl.w/2;
+          const eyes=[];
+          for(const dz of [0,4,-4,8,-8,12])for(const offset of [1.32,2.1,.94]){
+            const zz=eyeZ+dz;
+            if(zz>near+.32&&zz<far-2)eyes.push([edge+side*Math.min(offset,pl.w*.68),level.y+1.81,zz]);
+          }
+          if(eyes.length){
+            rig.lens(54);
+            next=this.avoidColumns(level.id,eyes,[track.x,level.y+1.41,Math.min(far,eyeZ+17)]);
+            roof=true;
+          }
+        }
+        next??=pose([track.x+side*8.46,level.y+8.891,z-18.944],[track.x,level.y+1.036,z+6.483]);
         selection=track;
         break;
       }
@@ -518,8 +597,17 @@ export class Navigation {
             Math.abs(a.y-level.y)-Math.abs(b.y-level.y))[0];
         }
         if(!level)return false;
+        if(!detail.landing&&rig.walk&&!rig.inside&&this.level===level&&detail.point)return this.walkTo(detail.point);
         next=detail.landing||this.walkHere(level,detail.point);
         if(!next)return false;
+        // Orbit and photographic views can show the platform directly.
+        // On foot, begin on the public side unless already on a valid trip.
+        if(!detail.landing&&this.paths.security.level(level).secure(next.x,next.z)){
+          const start=this.paths.publicStart(level);
+          this.handlers.note?.(start?'Para embarcar, pasa por el control de equipaje.':'Esta zona no tiene acceso público.');
+          if(!start)return false;
+          level=start.level;next=start.pose;
+        }
         roof=true;walk=true;room=level.name;
         break;
       }
@@ -566,6 +654,7 @@ export class Navigation {
   }
   pick(x,y,twice){
     if(this.inside)return;
+    if(this.guide){this.guide=null;this.rig.change(false)}
     const {rig,layout,level,model}=this;
     const hit=rig.ground(x,y,level.y);
     const eye=rig.camera.position,ray=rig.ray(x,y);
@@ -584,6 +673,7 @@ export class Navigation {
       const features=level.features.filter(f=>contains(f,hit.x,hit.z,radius));
       feature=features.sort((a,b)=>a.w*a.d-b.w*b.d)[0];
     }
+    if(rig.walk&&hit&&['garden','check'].includes(feature?.kind)&&this.topSurface(hit.x,hit.z))return this.walkTo(hit);
     if(feature){
       if(rig.walk&&(isLift(feature)||slopes.has(feature.kind))&&feature.to){
         const link=this.paths.links(level).find(l=>l.feature===feature);
@@ -604,6 +694,7 @@ export class Navigation {
     if(!hit)return;
     const track=level.tracks.find(t=>contains(rectOfTrack(t),hit.x,hit.z,radius));
     if(track&&!twice){this.handlers.pick?.({track,kind:'track',x,y});return}
+    if(rig.walk)return this.walkTo(hit);
     const hall=roomAt(level,hit.x,hit.z)||level.halls.find(r=>contains(r,hit.x,hit.z));
     if(twice){
       if(this.topSurface(hit.x,hit.z))this.focus('walk',{point:hit});

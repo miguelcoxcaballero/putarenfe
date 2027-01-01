@@ -22,6 +22,15 @@ bpy=t.bpy
 # Centros sobre corredores transitables. La altura de los ojos se hereda de la
 # cámara contrastada con su foto cuando existe. La caja limita el parallax.
 ESPECIALES={
+    '54413':[
+        ('vestibulo','P0','vestibulo',[-56,0,-249.1,45,11.44,-169.3]),
+        ('andenes','P0','andenes',[-34.35,0,-150.82,25.13,10.05,206.375]),
+        ('cercanias','N1','cercanias',[34.15,-8.,-95.,55.16,-1.4,113.5]),
+        ('exterior','P0','plaza',None)],
+    '92102':[
+        ('vestibulo','P0','vestibulo',[-20.4,0,-168.15,-9.6,10.43,-145.55]),
+        ('andenes','P0','andenes',[-1,0,-195,21.32,6.52,162]),
+        ('exterior','P0','portada',None)],
     '04040':[
         ('vestibulo','P1','hotel',[-55,8,-237,54,27.6,-141]),
         ('andenes','P0','anden-bancos',[-56,0,-140,53,27.6,163]),
@@ -65,14 +74,15 @@ def tomar(E,n):
         limites=[min(r['x']-r['w']/2 for r in E.andenes),E.y(p),min(r['z']-r['d']/2 for r in E.andenes),
                  max(r['x']+r['w']/2 for r in E.andenes),E.y(p)+(6 if p=='N1' else 17),max(r['z']+r['d']/2 for r in E.andenes)]
         resultado.append(('andenes',p,ojo,limites))
-    resultado.append(('exterior',nivel,por(['plaza','fachada','exterior'],nivel,[x+3,y+1.7,z-d-24]),None))
+    resultado.append(('exterior',nivel,('entrada' if E.codigo=='03216' else por(['plaza','fachada','exterior'],nivel,[x+3,y+1.7,z-d-24])),None))
     return resultado[:n]
 
 
-def panoramas(E,ruta,numero=3,muestras=6,hilos=2,ancho=1024):
+def panoramas(E,ruta,numero=3,muestras=6,hilos=2,ancho=1024,solo=None):
     inicio=time.monotonic()
     zonas=[]
     for clave,nivel,camara,caja in tomar(E,numero):
+        if solo and clave not in solo:continue
         ojo=E.vistas[camara]['ojo'] if isinstance(camara,str) else camara
         h=dict(id=clave,nivel=nivel,centro=ojo)
         if caja and all(caja[i]<ojo[i]<caja[i+3] for i in range(3)):
@@ -117,6 +127,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('codigo')
     p.add_argument('--destino',type=Path,default=Path(t.QA)/'modelos')
+    p.add_argument('--solo',nargs='+',help='Recalcular estas salas conservando el resto de esta exportación')
     p.add_argument('--numero',type=int,default=4)
     p.add_argument('--muestras',type=int,default=6)
     p.add_argument('--hilos',type=int,default=2)
@@ -125,8 +136,13 @@ if __name__=='__main__':
     ruta=a.destino/a.codigo
     ruta.mkdir(parents=True,exist_ok=True)
     E=t.cargar(a.codigo)
-    r=panoramas(E,ruta,a.numero,a.muestras,a.hilos,a.ancho)
+    r=panoramas(E,ruta,a.numero,a.muestras,a.hilos,a.ancho,a.solo)
     ficha=ruta/'ficha.json'
+    if a.solo:
+        assert set(a.solo)=={q['id'] for q in r},'Faltan salas solicitadas'
+        previo=ruta/'reflejos.json'
+        old=json.loads(ficha.read_text()).get('reflejos',[]) if ficha.exists() else json.loads(previo.read_text()) if previo.exists() else []
+        r=[q for q in old if q['id'] not in a.solo]+r
     if ficha.exists():
         d=json.loads(ficha.read_text())
         d['reflejos']=r

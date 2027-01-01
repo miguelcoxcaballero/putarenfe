@@ -1,3 +1,4 @@
+import {landInfo} from './terrenos.js';
 import {arranca,huboCaida} from '../complementos/memoria.js';
 import {titleScreen,scenarioPicker,liveCover} from './portada.js';
 import {scenario,SPEEDS} from './campanas.js';
@@ -591,6 +592,7 @@ class Iberia{
       case 'title':return this.home();
       case 'cancel-load':if(this.skip)this.skip=null;else this.closeModal();return;
       case 'menu':return this.modal('game-menu','Partida en pausa',menuPanel(this),'slim');
+      case 'land-info':return this.modal('land-info','Suelo y expropiaciones',landInfo(),'medium');
       case 'close-modal':return this.closeModal();
       case 'dismiss':return;
       case 'confirm':{const fn=this.modalSubmit;this.dismiss();return fn?.()}

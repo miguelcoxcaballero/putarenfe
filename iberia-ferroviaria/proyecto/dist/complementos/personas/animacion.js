@@ -455,6 +455,7 @@ function rodarParado(c,t){
 // nombre, función, fotogramas, segundos por vuelta (0 = lo marca la velocidad), zancada
 const D=(nombre,fn,n,seg,S=0,una=false)=>({nombre,fn,n,seg,S,una});
 export const GESTOS=[
+  D('inspeccion',inspeccion,48,8.65),D('bulto',bulto,20,1.1,0,true),
   D('esperar',esperar,44,7.4),D('bolsillos',bolsillos,44,8.1),D('cruzados',brazosCruzados,44,7.8),D('movil',movil,40,7.1),
   D('panel',panel,44,7.6),D('hablar',hablar,48,5.6),D('escuchar',escuchar,48,6.4),D('saludar',saludar,36,2.4),
   D('abrazo',abrazo,24,3.4),D('vigilar',vigilar,44,9.5),D('indicar',indicar,40,4.2),D('sentado',sentado,44,8.4),
@@ -493,4 +494,19 @@ export function hornear(c,sal,ancho,columna,filas=FILAS){
       sal[o++]=x[0];sal[o++]=x[1];sal[o++]=x[2];sal[o++]=e;
     }
   }
+}
+
+function inspeccion(c,t){
+  const u=lazo(t,[0,0,.08,.54,.97,.66,.05,0]);
+  const p=deReposo(c,t,{peso:.26-u*.55,mira:[-.22+.27*u,.08+.27*u],lean:.12*u});
+  p.mano('D',[-.27*c.k,c.J[0][1]+.05+.25*u,.18+.21*u],uni([.84,-.23,.14]),uni([.5,.1,-.8]),.88,[-1,-1,-.34]);
+  p.objeto('objeto',p.palma('D'),giroMarcos([[1,0,0],[0,1,0],[0,0,1]],marco([.08,-.75+.88*u,.68],[1,0,0])));
+  p.colgar('I',.05,.03,.22,.33,.13);PIES(p,c,{peso:.26-u*.55});return p;
+}
+
+function bulto(c,t){
+  const p=deReposo(c,t,{lean:.32*t,mira:[.32,.37]});
+  const m=[-.22+.54*t,TIRADOR+.045+.11*t,.065+.31*t];
+  p.mano('D',m,[.25,-.35,.9],[.1,-1,-.25],.78,[-1,-.3,-.56]);
+  p.colgar('I',.1,.04,.3,.44,.17);p.objeto('maleta',m,ZERO);PIES(p,c,{peso:.27*t});return p;
 }

@@ -173,7 +173,15 @@ def _recoge(tarea):
     E = np.zeros((len(X), 3), 'f4')
     a = np.where(np.abs(N[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]])
     u = np.cross(a, N)
-    u /= np.linalg.norm(u, axis=1)[:, None]
+    # Una normal nula en una costura duplicada no define hemisferio.
+    # Evitar lanzar rayos NaN o contaminar el atlas iluminado.
+    norm = np.linalg.norm(u, axis=1)
+    invalid = norm < 1e-8
+    if np.any(invalid):
+        N = N.copy()
+        N[invalid] = [0., 1., 0.]
+        u[invalid], norm[invalid] = [0., 0., 1.], 1.
+    u /= norm[:, None]
     v = np.cross(N, u)
     g0, g1 = rng.random(len(X)), rng.random(len(X))
     for i in range(rayos):

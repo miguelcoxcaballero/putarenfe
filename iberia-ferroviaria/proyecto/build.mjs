@@ -53,6 +53,7 @@ css = css.replace(/url\('assets\/([^']+)'\)/g, (_, asset) => {
 });
 html = html.replace('<link rel="stylesheet" href="train-refit.css">','').replace('<link rel="stylesheet" href="main-menu.css">', '').replace('<link rel="stylesheet" href="induction.css">', '').replace('<link rel="stylesheet" href="marketplace.css">', '').replace('<link rel="stylesheet" href="rescate.css">', '').replace('<link rel="stylesheet" href="style-v3.css">', () => '<style>' + css + '</style>')
   .replace('<script src="assets/three.min.js"></script>', () => '<script>' + fs.readFileSync(path.join(dist, 'assets/three.min.js'), 'utf8').replaceAll('</script', '<\\/script') + '</script>')
+  .replace('<script type="module" src="ediciones.js"></script>', '')
   .replace('<script type="module" src="app.js"></script>', () => '<script>\n(() => {\n' + code.replaceAll('</script', '<\\/script') + '\n})();\n</script>')
   .replace('</body>', () => '<script type="text/plain" id="geodata-license">' + fs.readFileSync(path.join(root, 'LICENSE-GEODATA.txt'), 'utf8').replaceAll('</script', '<\\/script') + '</script></body>');
 const GROUPS = ['ui', 'orquesta', 'teclas', 'percusion'], BASE = `<script>globalThis.IBERIA_SAMPLE_BASE = 'assets/';</script>`;

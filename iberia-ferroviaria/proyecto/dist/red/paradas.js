@@ -5,7 +5,7 @@ import {cargoPanel,terminalSheet} from './mercancias.js';
 import {localWeather,normals} from './tiempo.js';
 import {file,unproject,clamp,coordinates,distance} from './geo.js';
 import {shortName,addDays,referenceDay,stationId} from './catalogo.js';
-import {board,serviceDepartures,tablonDelDia} from './circulacion.js';
+import {board,serviceDepartures,tablonDelDia,visitBoard,visitDayBoard} from './circulacion.js';
 import {productName,STOCK,trainColor} from './material.js';
 import {stationSnapshot,assumeStation,manageStation} from './terminales.js';
 import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
@@ -303,7 +303,7 @@ export function updateVisit(g){
   const v=g.viewer;
   if(!v?.api||!v.station)return;
   const minute=visitTime(g,g.s.minute);
-  v.api.update({date:g.s.date,minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,minute,g.s.seed),...board(g.cat,g.sim,v.station,g.s.date,minute,g.preview?'real':'auto')});
+  v.api.update({date:g.s.date,minute,...localWeather(g.cat,g.cat.node(v.station,g.s),g.s.date,minute,g.s.seed),...visitBoard(g.cat,g.sim,v.station,g.s.date,minute,g.preview?'real':'auto')});
 }
 export const near=(g,plan)=>warm(plan?.id);
 export async function visit(g,id,mode='home',train=null){
@@ -351,16 +351,23 @@ export async function visit(g,id,mode='home',train=null){
         if(key==='change-station')return act('visit',candidate?.id||destination);
         if(key==='new-service')return act('new-line',candidate?.id);
         if(key==='timetable')return act('schedules',candidate?.id);
-      },onSelectTrain:key=>act('trip',key),onTravel:key=>act('ride',key+'|'+station.id)};
+      },onSelectTrain:key=>act('trip',key),onTravel:(key,stop)=>act('ride',key+'|'+(stop||station.id))};
     if(train)view.api=await openTrain(mount,{...identity,...train,onStation:id=>act('visit',id)});
     else{
-      const getBoard=(iso,m)=>board(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
+      const getBoard=(iso,m)=>visitBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto');
       const data=getBoard(day,minute);
       mount.addEventListener('click',e=>{
         const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
       },true);
-      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,lengua:lenguaDe(g.cat,station),getBoard,
-        getDia:(iso,m,llegadas)=>tablonDelDia(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data});
+      view.api=await openStation(mount,{...identity,embedded:true,station:code,city:plan.city,
+        reforma:g.s.reformas?.[code],freeReform:!!(g.preview||g.s.unlimited),
+        checkReform:euro=>{if(!g.preview&&!g.s.unlimited&&euro/1e6>g.s.cash)throw Error('Falta saldo para contratar la reforma.')},
+        onReform:(design,euro)=>{
+          if(!g.preview&&!g.s.unlimited)g.sim.expense(euro/1e6,'works');
+          (g.s.reformas??={})[code]=design;
+          if(!g.preview){g.changed();g.save()}
+        },lengua:lenguaDe(g.cat,station),getBoard,
+        getDia:(iso,m,llegadas)=>visitDayBoard(g.cat,g.sim,station.id,iso,m,g.preview?'real':'auto',llegadas),...data});
       if(view===g.viewer)await view.api?.ready;
       if(view===g.viewer){
         mount.classList.remove('arriving');stage.done();

@@ -157,7 +157,8 @@ async function dataCheck(){
       const start=paths.start(level);floors++;
       assert(start&&paths.surface(level,start.x,start.z),layout.id+' '+level.id);
       for(const link of paths.links(level)){
-        const target=paths.landing(link,start),dest=layout.byId.get(link.dest);links++;
+        if(!paths.approach(link,start))assert.equal(paths.landing(link,start),null);
+        const approach=paths.approachPoint(link),target=approach&&paths.landing(link,approach),dest=layout.byId.get(link.dest);links++;
         assert(target&&paths.surface(dest,target.x,target.z),layout.id+' '+level.id+' → '+dest.id);
         assert(paths.links(dest).some(back=>back.feature===link.feature&&back.dest===level.id));
       }
@@ -281,6 +282,8 @@ function checkVisit(mock){
     visit.start();visit.command('rate');visit.command('next');visit.command('next');visit.command('next');
     assert.equal(visit.state.date,renewed);assert.equal(visit.state.minute,3);
     visit.command('prev');assert.equal(visit.state.date,current);assert.equal(visit.state.minute,1438);
+    visit.command('seek',201/1439);assert(Math.abs(visit.state.minute-201)<1e-8);assert(visit.state.running);
+    visit.command('toggle');assert(!visit.state.running);
     visit.command('seek',200/1439);
     assert.equal(visit.state.minute,200);assert(!visit.state.running);
     visit.command('stop');assert(!visit.state);

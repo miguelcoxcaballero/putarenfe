@@ -34,7 +34,8 @@ export async function inspectPack(id){
         errors.push(['planta sin acceso',level.id]);continue;
       }
       for(const link of paths.links(level)){
-        const target=paths.landing(link,start),dest=layout.byId.get(link.dest);links++;
+        if(!paths.approach(link,start)&&paths.landing(link,start))errors.push(['salto fuera del acceso',level.id,link.dest,link.feature.fid]);
+        const approach=paths.approachPoint(link),target=approach&&paths.landing(link,approach),dest=layout.byId.get(link.dest);links++;
         const rev=paths.links(dest).find(conn=>conn.feature===link.feature);
         if(!rev||!target||!paths.surface(dest,target.x,target.z)){
           errors.push(['enlace',level.id,link.dest,link.feature.fid]);continue;

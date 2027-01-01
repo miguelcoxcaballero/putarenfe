@@ -1,6 +1,7 @@
 import {footprint,span,centers,blend,tone} from './geometry.js';
 import {paired,contains,localPoint,worldPoint} from './structure.js';
 import {clamp} from './layout.js';
+import {signBox} from './infrastructure.js';
 
 const steel=0x909a9b,iron=0x46525c,edge=0x708083,alu=0xb3b6b5,cement=0xc4bfb4,
       ivory=0xebe8de,pine=0x284243,glass=0x89adb5,slate=0x747f85;
@@ -303,6 +304,43 @@ export function santsUndercroft(base,cover,layout,level){
 
 // Low steel platform awnings. The long ridge lights run above the paired
 // tracks, with the supports located on the platforms, never on a rail.
+// Estadio Olímpico. Marquesina de acero verde, lamas en el fondo y
+// carteles longitudinales según la foto del andén en Sevilla Actualidad.
+// Las medidas de los módulos son aproximaciones sobre el plano de vías.
+function olimpico(base,b,layout,r){
+  const axis=columnsFor(layout,r)[0];
+  if(!axis)return lowCanopy(base,b,layout,r);
+  const {w,d,h}=r,green=0x23504b,dark=0x1b403e,side=Math.sign(r.x);
+  const rear=axis.x+side*(axis.p.w/2-.16),post=axis.x+side*.66;
+  paired(base,b,r,()=>{
+    b.box(0,h-.08,0,w,.16,d,0x899894,'corrugated');
+    for(const s of [-1,1]){
+      b.box(s*(w-.12)/2,h-.19,0,.14,.41,d,green,'steel');
+      b.box(0,h-.24,s*(d-.11)/2,w,.47,.12,dark,'steel');
+    }
+    for(const x of [rear,post,axis.x-side*1.6])b.box(x,h-.41,0,.17,.48,d,green,'steel');
+    const bays=Math.round(d/6.8),step=(d-1)/bays;
+    for(let i=0;i<=bays;i++){
+      const z=-(d-1)/2+step*i;
+      b.box(0,h-.61,z,w-.25,.23,.17,dark,'steel');
+      // El acceso desde escalera y ascensor queda libre de lamas y soportes.
+      if(z+r.z<26)continue;
+      base.box(post,(h-.66)/2,z,.24,h-.66,.24,green,'steel');
+      base.box(post,.12,z,.36,.24,.36,0x8c9188,'concrete');
+      base.contact(post,0,z,1.56,1.56,.84);
+      for(const s of [-1,1])b.beam([post,h-1.6,z],[post+s*1.38,h-.67,z],.085,.11,green);
+      if(i===bays)continue;
+      const mid=z+step/2;
+      for(const y of [.23,2.24])base.box(rear,y,mid,.13,.099,step,dark,'steel');
+      centers(z,z+step,base.detailed?.197:.396,v=>base.box(rear,1.19,v,.12,2.25,base.detailed?.099:.18,green,'steel'));
+      const labelX=rear-side*.22;
+      for(const t of [-1,1])b.box(labelX,(h+2.52)/2,mid+1.47*t,.073,h-3.1,.073,dark,'steel');
+      signBox(b,labelX,2.67,mid,4.2,.53,'Estadio Olímpico',-side*pi/2,{bg:'#ba2d3e',fg:'#ffffff'});
+    }
+    centers(-d/2,d/2,4.6,z=>b.box(axis.x-side*1.61,h-.69,z,.19,.04,3.8,0xfff8e3,'light'));
+  });
+}
+
 function lowCanopy(base,b,layout,r){
   const {w,d,h,style}=r;
   const axes=columnsFor(layout,r).map(q=>q.x);
@@ -360,6 +398,7 @@ function lowCanopy(base,b,layout,r){
 
 export function buildRoof(base,b,layout,r){
   const style=r.style||layout.style;
+  if(layout.id==='51051'&&style==='canopy')return olimpico(base,b,layout,r);
   if(style==='atocha-av'){
     return r.z<0?hypostyle(base,b,layout,r):arrivalsRoof(base,b,layout,r);
   }

@@ -97,6 +97,9 @@ def atocha(code, clip):
     p.hall("Vestíbulo de salidas", -4, 31, 125, 65, 6.3, "P0", "atocha-av", -11.9)
     p.hall("Enlace con Atocha Cercanías", 84, 40, 52, 16, 6.3, "P0", "modern")
     p.hall("Sala de embarque superior", -5, 43, 124, 46, 8.2, "P1", "atocha-av", -11.9)
+    # Entreplanta de la nave antigua. Coincide con la losa de salida_p1
+    # de la estación 3D y da continuidad al ascensor y la escalera mecánica.
+    p.hall("Galería previa al embarque", *old(0, 80.6), 47.8, 46.8, 6.2, "P1", "modern", -11.9)
     # Centre of the 2010 roof measured on IGN PNOA. In EPSG:25830
     # E=441634, N=4472804, about 192 m beyond the station origin.
     # The roof of the street entrance adjoins the circular interchange.

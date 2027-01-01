@@ -1,6 +1,6 @@
 import * as T from './vendor/three.js';
 import {span,centers,footprint,tone,blend} from './geometry.js';
-import {seeded,clamp,rad,railOffsets} from './layout.js';
+import {seeded,clamp,railOffsets,terminalAprons} from './layout.js';
 import {canvasOf,drawnTexture} from './materials.js';
 
 const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5,steel=0x596573;
@@ -209,42 +209,20 @@ function borderingTracks(b,l){
   }
 }
 export function terminalHead(b,l){
-  l.aprons=[];
-  // Link each buffer stop to the diagonal front of its concourse. Track
-  // lengths and platform starts are independent in the surveyed plans.
-  for(const t of l.tracks){
-    if(t.through||t.projected)continue;
-    const sides=[];
-    let start=t.z0-1.42;
-    for(const dir of [-1,1]){
-      let gap=Infinity;
-      for(const p of l.platforms){
-        const distance=(p.x-t.x)*dir-p.w*.5;
-        if(distance<.764||distance>6.36||p.z+p.d*.5<t.z0-.7)continue;
-        gap=Math.min(gap,distance);
-        const z=p.z-p.d*.5;
-        if(z<t.z0&&z>t.z0-71)start=Math.min(start,z);
+  l.aprons=terminalAprons(l);
+  if(!b)return;
+  for(const {x,z,w,d,axis:t} of l.aprons){
+    if(!t){
+      b.box(x,l.y-.473,z,w,.918,d,0x928e85,'concrete');
+      b.floor(x,l.y-.006,z,w,d,0xdbd6c9,'granite');
+      for(const sign of [-1,1]){
+        b.floor(x,l.y-.002,z+sign*(d/2-.23),w,.16,0xb7af9f,'paint');
+        b.tube([x-w*.5,l.y+.96,z+sign*d/2],[x+w*.5,l.y+.96,z+sign*d/2],.034,alu);
+        for(let i=0;i<=Math.ceil(w/1.6);i++)b.column(x+w*(i/Math.ceil(w/1.6)-.5),l.y+.48,z+sign*d/2,.031,.96,alu);
       }
-      for(const other of l.tracks){
-        const distance=(other.x-t.x)*dir;
-        if(distance<2.66||distance>10.95)continue;
-        gap=Math.min(gap,distance*.5);
-      }
-      if(!Number.isFinite(gap))gap=2.38;
-      const x=t.x+dir*(gap+.026);
-      sides.push(x);
-      for(const hall of l.halls){
-        const angle=rad(hall.angle),co=Math.cos(angle),si=Math.sin(angle);
-        if(Math.abs(co)<.646)continue;
-        const front=hall.z+(hall.d*.5-Math.sign(co)*si*(x-hall.x))/Math.abs(co);
-        if(Math.abs(co*(x-hall.x)-si*(front-hall.z))>hall.w*.5+3.517)continue;
-        if(front<t.z0&&front>t.z0-69)start=Math.min(start,front-.157);
-      }
+      continue;
     }
-    const w=sides[1]-sides[0],x=(sides[0]+sides[1])*.5;
-    const z=(start+t.z0)*.5,d=t.z0-start;
-    l.aprons.push({x,z,w,d,y:l.y,level:l.id});
-    if(!b)continue;
+    const sides=[x-w*.5,x+w*.5],start=z-d*.5;
     const uv=[[sides[0],-t.z0],[sides[1],-t.z0],[sides[1],-start],[sides[0],-start]];
     const y=l.y;
     b.box(x,y-.483,z,w,.937,d,0x837d73,'paint');
@@ -296,13 +274,69 @@ function platformBoard(b,p,offset,name,index,showName=true){
   b.contact(0,0,offset,clear*1.42,.85,.44);
 }
 
+// Ventas · San Mamés. Toma de enero de 2018 de The STB en el inventario.
+// Se representa la obra urbana de esa fecha con el servicio histórico cerrado.
+function ventas(b,w,d){
+  const edge=w*.5,post=0x465057,steel=0x919999,red=0xb46a51;
+  b.floor(0,0,0,w,d,red,'concrete');
+  b.floor(-edge+.22,.006,0,.44,d,0xf5ebcf,'concrete');
+  b.floor(-edge+.54,.008,0,.18,d,0xf1ba47,tactileMap(b.look));
+  b.box(-edge+.04,-.11,0,.12,.25,d,0xcacac5,'concrete');
+  if(b.detailed)centers(-d/2,d/2,.506,z=>b.floor(0,.003,z,w,.012,0x904635,'paint'));
+  // Refugio abierto con zócalo de hormigón y visera de chapa plegada.
+  const x=edge-.56,z=-5.4;
+  b.box(x,.45,z,.43,.9,6.6,0xb7afa2,'concrete');
+  b.box(x,1.88,z,.1,1.96,6.6,steel,'steel');
+  b.box(x-.82,2.88,z,2.25,.148,6.68,0x7f8887,'steel');
+  for(const s of [-1,1]){
+    b.box(x-.34,1.42,z+s*3.23,1.29,2.84,.113,steel,'steel');
+    b.box(x-.22,1.67,z+s*1.61,.12,2.33,.115,post,'steel');
+  }
+  b.box(x-1.92,2.771,z,.093,.356,6.74,0x445055,'steel');
+  b.box(x-1.16,2.755,z,.153,.046,4.27,0xffefd0,'light');
+  signBox(b,x-1.98,2.77,z,3.8,.29,'Ventas · San Mamés',-Math.PI/2,{bg:'#375865',fg:'#ffffff'},false);
+  b.contact(x-.56,0,z,2.36,7.88,.9);
+  for(const t of [-d*.39,6.9,d*.44]){
+    b.box(edge-.34,2.41,t,.128,4.82,.128,post,'metal');
+    b.box(edge-.88,4.77,t,1.22,.13,.185,post,'steel');
+    b.box(edge-1.06,4.695,t,.81,.029,.134,0xfff0d7,'light');
+  }
+}
+
+// Tremañes-Carreño, 16 de junio de 2018. Se conserva libre la entrada
+// lateral y se distingue el borde del único lado que da a la vía métrica.
+function carreno(b,w,d){
+  const edge=w*.5,post=0x5c4941,rails=0x7d423a;
+  b.floor(0,0,0,w,d,0xbd8167,'concrete');
+  b.box(-edge+.126,-.037,0,.252,.098,d,0xe3b44c,'paint');
+  if(b.detailed)centers(-d/2,d/2,.72,z=>b.floor(.146,.004,z,w-.3,.01,0x985e4c,'paint'));
+  for(const [a,c] of [[-d/2,-10.65],[-6.35,d/2]]){
+    const x=edge-.067;
+    for(const y of [.17,.62,1.05])b.box(x,y,(a+c)/2,.054,.054,c-a,rails,'steel');
+    span(a,c,2.25,z=>b.box(x,.54,z,.06,1.08,.056,rails,'steel'));
+    if(b.detailed)centers(a,c,.18,z=>b.box(x,.6,z,.019,.88,.019,rails,'steel'));
+  }
+  for(const z of [-20,-3,14,25]){
+    const x=edge-.21;
+    b.column(x,1.57,z,.047,3.14,post,'steel');
+    b.column(x,3.12,z,.094,.12,post,'metal');
+    b.ball(x,3.35,z,.437,.437,.437,0xf2f1e2,'light','ball');
+  }
+  const x=edge-.25;
+  for(const z of [4,6.65])b.box(x,1.02,z,.076,2.04,.076,post,'metal');
+  signBox(b,x,1.82,5.325,2.94,.39,'Tremañes Carreño',-Math.PI/2,{bg:'#1c4166',fg:'#ffffff'});
+}
+
 function platform(b,p,layout,index){
   const w=p.w,d=p.d,name=shortName(layout.name);
   footprint(b,p,()=>{
     b.box(0,-.548,0,w-.225,.934,d,0x807769,'paint');
     b.box(0,-.088,0,w,.158,d,0xbcb7aa,'paint');
+    if(layout.id==='05801')return ventas(b,w,d);
+    if(layout.id==='05203')return carreno(b,w,d);
     b.floor(0,0,0,w,d,0xeee9dd,'concrete');
     for(const s of [-1,1]){
+      if(layout.id==='51051'&&s===Math.sign(p.x))continue;
       const edge=w*.5,available=w>3.1;
       b.box(s*(edge-.083),-.048,0,.16,.103,d,0xe0dacf,'paint');
       if(available)b.floor(s*(edge-.402),.006,0,.478,d,0xf5f2e9,tactileMap(b.look));

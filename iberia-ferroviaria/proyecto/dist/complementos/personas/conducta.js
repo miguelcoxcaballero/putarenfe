@@ -1,16 +1,18 @@
 // Recorridos de viajeros en las zonas públicas del plano de cada estación.
 import {clamp,seeded} from '../../estaciones/layout.js';
 import {contains,worldPoint,localPoint} from '../../estaciones/structure.js';
-import {Guion,Camino} from './guion.js';
+import {Guion,Camino,recorridoValido} from './guion.js';
+import {gatePoint,securityPlan} from '../../estaciones/seguridad.js';
 
 const {PI,round,floor,hypot,atan2,min,max,abs,sign,cos,sin}=Math,rad=a=>a*PI/180;
-const PASO=['entry','taxi','bus','gate','metro'];
+const PASO=['check','entry','taxi','bus','gate','metro'];
 const elige=(r,l)=>l[floor(r()*l.length)];
 const rumbo=(a,b)=>atan2(b[0]-a[0],b[2]-a[2]);
 
 export class Conducta{
   constructor(layout,vestuario,detalle,fleet,decks,benches,inclines,walkways=[]){
     this.layout=layout;this.v=vestuario;this.detalle=detalle;this.fleet=fleet;
+    this.seguridad=securityPlan(layout);
     this.decks=decks;this.bancos=benches;this.ocupados=new Set();
     this.inclines=inclines;
     this.cintas=new Map(layout.levels.map(l=>[l,walkways.filter(w=>w.level===l.id)]));
@@ -25,9 +27,11 @@ export class Conducta{
         if(l.id===target.level)for(const p of l.platforms)if(abs(p.x-target.x)<39)this.anden(ref,p);
         continue;
       }
+      const sector=this.seguridad.level(l);
+      for(const f of sector.checks)if(f.active)this.control(ref,f);
+      for(const f of sector.exits)if(f.active)this.puertaSalida(ref,f);
       for(const f of l.features){
-        if(f.kind==='check')this.control(ref,f);
-        else if(f.kind==='gate')this.tornos(ref,f);
+        if(f.kind==='gate')this.tornos(ref,f);
         else if(f.kind==='escalator')this.mecanica(ref,f);
         else if(f.kind==='entry')this.salida(ref,f);
         else if(f.kind==='garden'&&f.w>=16&&f.d>=35)this.jardin(ref,f);
@@ -43,7 +47,7 @@ export class Conducta{
     return (this.pozos.get(l)||[]).some(f=>contains(f,x,z,m)&&localPoint(f,x,z).z<.5*min(.966*f.d,max(f.d-2.161,f.d*.713))+m);
   }
   libre(l,x,z,m=.35){
-    if(this.pozo(l,x,z,m))return false;
+    if(this.pozo(l,x,z,m)||this.seguridad.level(l).blocked(x,z,m))return false;
     const planta=this.decks?.get(l.id);
     if(planta&&(!planta.supports(x,z,.13)||planta.blocked(x,z,m*.76)))return false;
     for(const c of this.cintas.get(l)||[]){
@@ -54,6 +58,7 @@ export class Conducta{
   }
   suelo(l,x,z,m=-.3){return l.halls.some(h=>contains(h,x,z,m))||l.platforms.some(p=>contains(p,x,z,m))}
   recto(l,a,b,m=.35,firme=true){
+    if(!this.seguridad.level(l).canMove({x:a[0],z:a[2]},{x:b[0],z:b[2]},m))return false;
     const n=Math.ceil(hypot(a[0]-b[0],a[2]-b[2])/.9);
     for(let i=0;i<=n;i++){const u=n?i/n:0,x=a[0]+(b[0]-a[0])*u,z=a[2]+(b[2]-a[2])*u;
       if(!this.libre(l,x,z,m)||firme&&!this.suelo(l,x,z,-.25))return false}
@@ -62,7 +67,7 @@ export class Conducta{
   hueco(x,z,d){for(const q of this.quita)if(hypot(q[0]-x,q[1]-z)<d+q[2])return false;return true}
   ocupa(x,z,d=.45){this.quita.push([x,z,d])}
   alta(ref,p,g,{desfase=0,tren=false,umbral}={}){
-    if(!g.T)return null;
+    if(!g.T||!recorridoValido(this.layout,this.seguridad,ref.level,g))return null;
     Object.assign(p,{g,desfase,level:ref.level,y:ref.y});if(umbral!==undefined)p.umbral=umbral;
     (tren?this.tren:this.gente).push(p);return p;
   }
@@ -115,7 +120,7 @@ export class Conducta{
     const asientos=[];
     if(this.bancos){
       for(const b of this.bancos){
-        if(b.id!=='banco-vestibulo'||this.ocupados.has(b)||abs(b.y-l.y)>.15||!contains(h,b.x,b.z))continue;
+        if(b.stock?.retired||b.id!=='banco-vestibulo'||this.ocupados.has(b)||abs(b.y-l.y)>.15||!contains(h,b.x,b.z))continue;
         this.ocupados.add(b);this.ocupa(b.x,b.z,1.35);
         const yaw=b.giro-rad(h.angle||0),q=localPoint(h,b.x,b.z);
         for(let k=0;k<4;k++){
@@ -178,7 +183,7 @@ export class Conducta{
         tramo=[d];
       }
     }
-    this.alta(ref,p,g,{desfase:r()*g.T});
+    if(!this.alta(ref,p,g,{desfase:r()*g.T}))return;
     // A veces va con un niño de la mano (a su paso).
     if(p.nombre==='madre'&&!p.maleta&&'nino' in v.idx){
       const h=v.persona(r,{cuerpo:'nino'}),q=new Guion();
@@ -238,7 +243,7 @@ export class Conducta{
         g.quieto(d,s,E.yaw+(r()-.5)*.35,j===n-1&&opc.cabeza?opc.cabeza:p.maleta?'esperarMaleta':l[j%l.length]);
         const b=j<n-1?par[j+1]:null;
         if(b!==null)g.anda(trozo(par[j],b),vv,an);
-        else if(opc.pasa){                       // cruza el arco sin la maleta: va por la cinta
+        else if(opc.pasa){
           g.anda(trozo(par[j],opc.pasa),1.0,'pasear',{sinMaleta:1});
           g.anda(trozo(opc.pasa,c.L),1.15,p.andar==='rodar'?'pasear':p.andar,{sale:1});
         }else g.anda(trozo(par[j],c.L),1.2,p.maleta?'andarMaleta':'andar',{sale:1});
@@ -247,36 +252,84 @@ export class Conducta{
       this.alta(ref,p,g,{desfase:i*P+(opc.desfase||0),umbral:.05+.75*(i%3)/3});
     }
   }
+  // Una cola por cinta. El último paso de la persona en espera coincide con
+  // el comienzo de su turno y la retirada del bulto en el otro extremo.
   control(ref,f){
-    const {r,v}=this,l=ref.level,w=f.w,d=f.d,y=ref.suelo;
-    const n=clamp(floor(w/2.611),1,this.detalle?9:6),ancho=min(w-.191,n*3.295),sp=ancho/n;
-    const L=(x,z)=>{const q=worldPoint(f,x,z);return [q.x,y,q.z]};
-    for(let i=0;i<n;i++){
-      const x=-ancho/2+sp*(i+.5),arco=x-sp*.239;
-      if(i%2===0||n<3){
-        // Vigilante pasado el arco, mirando a la cola.
-        const p=v.persona(r,{cuerpo:'vigilante'}),s=L(arco-(i?.72:-.82)*(1),1.72),g=new Guion();
-        g.quieto(19,s,rad(f.angle||0)+PI+(i?.35:-.35),'vigilar').quieto(8.4,s,rad(f.angle||0)+PI,'indicar');
-        this.alta(ref,p,g,{desfase:r()*20,umbral:0});
+    const {r,v}=this,l=ref.level,y=ref.suelo;
+    const L=(z,u=0)=>{const q=gatePoint(f,z,u);return [q.x,y,q.z]};
+    const libre=(z,u=0)=>{
+      const [x,,worldZ]=L(z,u);
+      return this.suelo(l,x,worldZ,-.09)&&this.libre(l,x,worldZ,.186);
+    };
+    const observa=rad(f.angle)-PI*.5;
+    const turno=8.65;
+    const fase=r()*turno;
+    // The operator stands beside the delivery table. The sensor is on
+    // the animated right hand and has no collision volume of its own.
+    for(const [z,u] of [[2.74,1.14],[2.65,.91],[2.81,1.52],[2.68,.78]]){
+      if(!libre(z,u))continue;
+      const s=L(z,u),vigilante=v.persona(r,{cuerpo:'vigilante'}),postura=new Guion();
+      vigilante.detector=true;vigilante.puesto=f.id;vigilante.fase=0;
+      postura.quieto(turno,s,observa-.2,'inspeccion');
+      this.alta(ref,vigilante,postura,{desfase:fase,umbral:0});
+      this.ocupa(s[0],s[2],.37);
+      break;
+    }
+    let fondo=-2.6,fin=2.58;
+    while(fondo>-(this.detalle?9:6)&&libre(fondo-.4))fondo-=.4;
+    while(fin<7.8&&libre(fin+.4))fin+=.4;
+    if(!libre(-2.39)||!libre(2.39))return;
+    const n=clamp(floor((-fondo-2.31)/1.07),1,this.detalle?4:2);
+    const total=n+2;
+    const delante=-2.31,recoge=2.34;
+    for(let i=0;i<total;i++){
+      const p=v.persona(r,{vale:o=>!o.lento&&!o.baston,conMaleta:i%3!==2,sinMaleta:i%3===2,sinMochila:true});
+      const g=new Guion();
+      let anterior=L(fondo);
+      const espera=p.maleta?'esperarMaleta':'esperar';
+      for(let j=n-1;j>=0;j--){
+        const stop=L(delante-j*1.07);
+        g.anda([anterior,stop],1.1,p.andar,j===n-1?{entra:1}:{});
+        const duracion=(n-j)*turno-g.T;
+        if(!j){
+          g.quieto(duracion-1.11,stop,rad(f.angle),espera);
+          g.una(1.11,stop,rad(f.angle)+.28,'bulto');
+        }else g.quieto(duracion,stop,rad(f.angle)+(r()-.5)*.23,espera);
+        anterior=stop;
       }
-      if(!this.detalle&&i>1)continue;
-      const sep=.86,fin=-1.02;    // la cabeza espera ante el arco
-      let k=this.detalle?3+floor(r()*4):2,fondo=fin;
-      // La fila llega hasta donde hay suelo: ni sobre el hueco de una escalera ni contra un banco.
-      const firme=z=>{const s=L(arco,z);return !this.pozo(l,s[0],s[2],.3)&&(z>-d/2-.4||this.libre(l,s[0],s[2],.15))};
-      while(fondo>-d/2-11&&firme(fondo-.4))fondo-=.4;
-      if(fondo>-d/2-1.2)continue;
-      k=min(k,1+floor((fin-fondo-.9)/sep));
-      const z0=max(-d/2-(k*sep)-3.4,fondo+1.3),gira=(r()-.5)*min(5,w*.4);
-      let a=[arco+gira,z0-2.6];
-      const q=L(...a);if(!this.libre(l,q[0],q[2],.2))a=[arco,z0-1.2];
-      const largoFin=d/2+6+r()*4;let b=[arco+(r()-.5)*3.5,largoFin];
-      const qb=L(...b);if(!this.libre(l,qb[0],qb[2],.2)||!this.suelo(l,qb[0],qb[2],0))b=[arco,d/2+1.9];
-      const via=[L(...a),L(arco,z0+.6),L(arco,fin),L(arco,d/2-.2),L(...b)],c=new Camino(via,.5);
-      const cabeza=c.L-hypot(b[0]-arco,b[1]-d/2+.2)-(d/2-.2-fin)*1;
-      const par=[];for(let j=k-1;j>=0;j--)par.push(max(.5+(.2*(k-1-j)),cabeza-j*sep-(j?.25:0)));
-      this.cola(ref,via,par,7.5+r()*2.4,{pasa:cabeza+(1.55-fin),desfase:r()*8});
-      for(let j=0;j<k;j++){const s=L(arco,fin-j*sep);this.ocupa(s[0],s[2],.5)}
+      const inicio=g.T;
+      g.anda([anterior,L(recoge)],.94,'pasear',{sinMaleta:true});
+      const tiempo=g.T-inicio;
+      g.una(1.18,L(recoge),rad(f.angle)+.32,'bulto',{sinMaleta:true,reves:true});
+      g.anda([L(recoge),L(fin)],1.2,p.andar,{sale:1});
+      g.cerrar(total*turno);
+      p.control={id:f.id,inicio,tiempo};
+      this.alta(ref,p,g,{desfase:i*turno+fase,umbral:i<2?.04:.17+i*.083});
+    }
+    for(let i=0;i<n;i++){
+      const s=L(delante-i*1.07);
+      this.ocupa(s[0],s[2],.44);
+    }
+  }
+  puertaSalida(ref,f){
+    const {r,v}=this,l=ref.level;
+    const L=(z,u=0)=>{const q=gatePoint(f,z,u);return [q.x,ref.suelo,q.z]};
+    const libre=(z,u)=>{
+      const [x,,worldZ]=L(z,u);
+      return this.suelo(l,x,worldZ,-.16)&&this.libre(l,x,worldZ,.196);
+    };
+    const n=this.detalle?4:2;
+    for(let i=0;i<n;i++){
+      const u=(i%2?.28:-.24)+(r()-.5)*.13;
+      let a=-.7,b=.7;
+      while(a>-10&&libre(a-.37,u))a-=.37;
+      while(b<9&&libre(b+.37,u))b+=.37;
+      if(a>-.97||b<.97)continue;
+      const p=v.persona(r,{conMaleta:i%3!==2}),g=new Guion();
+      const camino=[L(a,u),L(-.69,u),L(.69,u),L(b,u)];
+      g.anda(camino,p.v,p.andar,{entra:1,sale:1}).oculto(7.5+r()*6.8);
+      p.salida=f.id;
+      this.alta(ref,p,g,{desfase:g.T*(i+r()*.26)/n,umbral:i?.24+i*.1:.04});
     }
   }
   tornos(ref,f){
@@ -427,7 +480,7 @@ export class Conducta{
     // Sentados: mismos bancos que `platform`.
     if(this.bancos){
       for(const b of this.bancos){
-        if(b.id!=='banco-anden'||this.ocupados.has(b)||abs(b.y-l.y)>.15||!contains(p,b.x,b.z))continue;
+        if(b.stock?.retired||b.id!=='banco-anden'||this.ocupados.has(b)||abs(b.y-l.y)>.15||!contains(p,b.x,b.z))continue;
         this.ocupados.add(b);this.ocupa(b.x,b.z,1.3);
         for(let k=0;k<4&&q>2;k++)if(r()<(this.detalle?.31:.17)){
           const d=(k-1.5)*.527;
@@ -565,6 +618,7 @@ export class Conducta{
       let inicio=desde+r()*(limite-desde);
       if(e.papel==='baja')inicio=min(limite,desde+r()*min(21,duracion*.16));
       if(e.papel==='corre')inicio=max(desde,limite-r()*4.1);
+      if(!recorridoValido(this.layout,this.seguridad,e.level,g))continue;
       e.turno={tren:it,inicio,recorrido};
       e.g=g;
     }

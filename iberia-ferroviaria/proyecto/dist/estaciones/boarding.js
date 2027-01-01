@@ -53,6 +53,7 @@ export function joinTrain(entry,level,position,paths){
   // the car body, another passenger space or the furniture on the platform.
   const point={x:origin.x+sign*gap,z:origin.z+door.z,y:position.y,
     yaw:sign*Math.PI*.5,tilt:.093,range:0};
+  if(paths.allowed&&!paths.allowed(level,position,point))return null;
   let clear=true;
   for(let i=1;i<=16;i++){
     const x=position.x+(point.x-position.x)*i/16;

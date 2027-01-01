@@ -4,6 +4,7 @@
 import * as I from '../infra.js';
 import {coordinates,clamp,distance,lengths,pointAt,mix} from './geo.js';
 import {getGeometry,geometryPosition} from './catalogo.js';
+import {joinPlatform} from './curvas.js';
 import {STOCK,MODELS,gaugeName,powerName} from './material.js';
 
 class Heap{
@@ -44,8 +45,18 @@ function timing(edge,m,mode){
   // margen de regularidad y las limitaciones que no figuran en el trazado.
   const pace=edge.g==='met'?.69:m.local?(top<100?.76:.81):top<100?.64:top>230?.71:.68;
   const average=Math.max(16,top*pace);
-  const run=edge.km*60/average+(m.freight&&powered&&edge.shunt>0?14+edge.shunt*1.6:0);
-  return {top,run,fuel:m.power==='diesel'||!powered};
+  const bands=[];
+  let minutes=0,km=0;
+  const reach=(end,limit)=>{
+    if(end<=km)return;
+    const v=Math.min(average,limit*.92);
+    const time=60*(end-km)/v;
+    bands.push({km,end,v,from:minutes,to:minutes+time});km=end;minutes+=time;
+  };
+  for(const z of edge.limits||[]){reach(z.from,top);reach(z.to,z.limit)}
+  reach(edge.km,top);
+  const run=minutes+(m.freight&&powered&&edge.shunt>0?14+edge.shunt*1.6:0);
+  return {top,run,bands:edge.limits?.length?bands:null,fuel:m.power==='diesel'||!powered};
 }
 function options(edge,model){
   if(model.gauge==='variable')return edge.g==='mixto'?['std','ib']:edge.g==='met'?[]:[edge.g];
@@ -79,6 +90,8 @@ export function customTracks(job){
     const sets=(type)=>route.structures.filter(s=>s.type===type)
       .reduce((sum,s)=>sum+Math.max(0,Math.min(s.to,b.km)-Math.max(s.from,a.km)),0);
     list.push({id:'job-'+job.id+'-'+i,a:a.id,b:b.id,km,custom:job.id,pts:lineSlice(route,a.km,b.km),g:route.gauge,e:route.power,v:route.speed,
+      platforms:{[a.id]:a,[b.id]:b},
+      limits:route.limits?.map(z=>({...z,from:clamp(z.from-a.km,0,km),to:clamp(z.to-a.km,0,km)})).filter(z=>z.to>z.from),
       offset:a.km,tunnel:sets(1),bridge:sets(2),tracks:route.tracks});
   }
   return list;
@@ -240,7 +253,17 @@ export class RailNet{
       km+=v.e.km;maxSpeed=Math.max(maxSpeed,v.time.top);
       if(v.time.fuel)diesel+=v.e.km;
       if(v.wait)changes++;
-      segments.push({edge:v.e,from:v.prev.at,to:v.at,reverse:v.reverse,mode:v.mode,depart,arrive:elapsed,
+      let edge=v.e;
+      if(!edge.custom){
+        const earlier=v.prev.e?.platforms?.[v.prev.at],later=chain[segments.length+1]?.e.platforms?.[v.at];
+        if(earlier||later){
+          let pts=getGeometry(edge);
+          if(earlier)pts=joinPlatform(pts,v.reverse,earlier);
+          if(later)pts=joinPlatform(pts,!v.reverse,later);
+          edge={...edge,pts,cum:lengths(pts)};
+        }
+      }
+      segments.push({edge,bands:v.time.bands,from:v.prev.at,to:v.at,reverse:v.reverse,mode:v.mode,depart,arrive:elapsed,
         wait:v.wait,speed:v.time.top,km0,km,stop:v.prev.stop});
       if(arrive){
         const arrival=elapsed;
@@ -272,14 +295,21 @@ export function followPlan(plan,elapsed,returning=false){
     if(plan.segments[mid].arrive<t)lo=mid+1;else hi=mid;
   }
   const seg=plan.segments[lo],e=seg.edge;
-  const f=clamp((t-seg.depart)/(seg.arrive-seg.depart),0,1);
+  let f=clamp((t-seg.depart)/(seg.arrive-seg.depart),0,1);
+  let speed=Math.min(seg.speed,Math.round(60*e.km/(seg.arrive-seg.depart)));
+  if(seg.bands){
+    const time=(seg.reverse?1-f:f)*seg.bands.at(-1).to;
+    const z=seg.bands.find(b=>b.to>=time)||seg.bands.at(-1);
+    const part=mix(z.km,z.end,(time-z.from)/(z.to-z.from))/e.km;
+    f=seg.reverse?1-part:part;speed=Math.round(z.v*seg.bands.at(-1).to/(seg.arrive-seg.depart));
+  }
   const u=seg.reverse?1-f:f,sign=seg.reverse!==returning?-1:1;
   const point=geometryPosition(e,u);
   const delta=Math.min(.01,.08/e.km);
   const next=geometryPosition(e,u+sign*delta);
   const km=seg.km0+e.km*f,waiting=t<seg.depart;
   return {point,next,edge:e,km,stop:seg.stop,waiting,seg,progress:km/plan.km,
-    kmh:waiting?0:Math.min(seg.speed,Math.round(60*e.km/(seg.arrive-seg.depart)))};
+    kmh:waiting?0:speed};
 }
 export function planGeometry(plan){
   return plan?.ok?plan.segments.map(s=>getGeometry(s.edge)):[];

@@ -219,27 +219,27 @@
     }
   ],
   "geometria": {
-    "bytes": 4361978,
-    "instancias": 8193,
+    "bytes": 4366378,
+    "instancias": 8211,
     "luces": 805,
-    "mallas": 1084,
+    "mallas": 1069,
     "objetos": 407,
-    "triangulos": 389519,
-    "visibles": 1946669
+    "triangulos": 390310,
+    "visibles": 1977956
   },
-  "huella": "cc0982a0a82dd79949c6",
+  "huella": "46ca8795014e3ae8af6f",
   "luz": {
     "lado": 2048,
     "laminas": [
       {
         "art": "luz-art-0.webp",
         "dia": "luz-dia-0.webp",
-        "escala_art": 0.377288,
-        "escala_dia": 2.774519
+        "escala_art": 0.376202,
+        "escala_dia": 2.82596
       }
     ],
     "motor": "Embree",
-    "muestras": 48,
+    "muestras": 36,
     "rebotes": 2,
     "referencia": {
       "azimut": 200,
@@ -256,11 +256,11 @@
       ]
     },
     "uv": {
-      "factor": 0.681,
-      "islas": 10382,
+      "factor": 0.694,
+      "islas": 10260,
       "laminas": 1,
       "ocupacion": [
-        0.934
+        0.928
       ]
     }
   },
@@ -309,12 +309,65 @@
         -251.1728724133593
       ],
       "escala": 0.894951,
-      "escala_art": 0.129816,
+      "escala_art": 0.105189,
       "id": "nave",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-salidas.webp",
+      "archivo_art": "reflejo-salidas-art.webp",
+      "caja": [
+        -61,
+        0,
+        -202,
+        58,
+        5.75,
+        -137
+      ],
+      "centro": [
+        20,
+        1.63,
+        -160
+      ],
+      "escala": 0.800088,
+      "escala_art": 1.79873,
+      "id": "salidas",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-andenes.webp",
+      "archivo_art": "reflejo-andenes-art.webp",
+      "caja": [
+        -64,
+        0,
+        -135,
+        60,
+        21.6,
+        49
+      ],
+      "centro": [
+        20.1,
+        1.66,
+        -78
+      ],
+      "escala": 8.448827,
+      "escala_art": 0.959189,
+      "id": "andenes",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-exterior.webp",
+      "centro": [
+        -13.725556606903663,
+        2.6,
+        -404.1007138230417
+      ],
+      "escala": 0.99541,
+      "id": "exterior",
       "nivel": "P0"
     }
   ],
-  "sha256": "e70e37deacf9fa7c3fe8df11d4a0190938b9e393473ff71511a51c6ea9a4ab3e",
+  "sha256": "441fa591716df9418e49bf4033fc1790fad912b268193932a61966ed60858e33",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,

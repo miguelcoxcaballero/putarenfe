@@ -14,19 +14,27 @@
     "game": [
       {
         "filename": "game-script-0.js",
-        "token": "__WEB_GAME_SCRIPT_0__"
+        "token": "__WEB_GAME_SCRIPT_0__",
+        "sharedSample": "assets/muestras-ui.js",
+        "sha256": "71d400cecb3450a9fb12a42409b2e0b2273aec586bfc33fc7d8d172ad910eaf0"
       },
       {
         "filename": "game-script-1.js",
-        "token": "__WEB_GAME_SCRIPT_1__"
+        "token": "__WEB_GAME_SCRIPT_1__",
+        "sharedSample": "assets/muestras-orquesta.js",
+        "sha256": "397fff6465d2f6ee73712e95f09a7fa8299387be3ac7fa8070997a9e6b45a57f"
       },
       {
         "filename": "game-script-2.js",
-        "token": "__WEB_GAME_SCRIPT_2__"
+        "token": "__WEB_GAME_SCRIPT_2__",
+        "sharedSample": "assets/muestras-teclas.js",
+        "sha256": "5601f8b783fe70e33b31590a7e8de02fcdbd7be1de4f20a5a033b1f47e1eab2f"
       },
       {
         "filename": "game-script-3.js",
-        "token": "__WEB_GAME_SCRIPT_3__"
+        "token": "__WEB_GAME_SCRIPT_3__",
+        "sharedSample": "assets/muestras-percusion.js",
+        "sha256": "9719b93313905010404c634e1e0acf18dbbe4fc94d6d83c74dae19a51382eb02"
       },
       {
         "filename": "game-script-4.js",
@@ -75,8 +83,8 @@
     },
     {
       "file": "brands.js",
-      "bytes": 2231548,
-      "sha256": "d899e1834dd9d8363e70480d5d83eadd8a0de6e1fd7453b9832dd9712c1634c0"
+      "bytes": 2228829,
+      "sha256": "d1381fd951cda00d83bf42842659db47a2901b95076db32a7ff567cada22350f"
     },
     {
       "file": "data.js",
@@ -95,8 +103,8 @@
     },
     {
       "file": "infra.js",
-      "bytes": 22031,
-      "sha256": "b0a291838253d3b36b8611cb96bb8ed2c9f9160f3d8fbc58b5965213331b48c3"
+      "bytes": 22153,
+      "sha256": "ceb9d21deb16cd727038d5070dec04c9705075b9d205754cc4e8c02eaa60267a"
     },
     {
       "file": "network.js",
@@ -170,8 +178,8 @@
     },
     {
       "file": "train-art.js",
-      "bytes": 16838,
-      "sha256": "3290ea1c615ebd2f02c0d3cdf0ee9c9a1f6db16ee1a15295e1cf26a35b4fb3a6"
+      "bytes": 16873,
+      "sha256": "b87199f566340c5dad384ec23e6b751a85132eda7627d77ec14bdfad40ec46cf"
     },
     {
       "file": "assets/train-photos.js",
@@ -375,8 +383,8 @@
     },
     {
       "file": "index.html",
-      "bytes": 3264,
-      "sha256": "1929636216b1a7e9daf23c51ae59968346627db9e4b275547465beae24ca5976"
+      "bytes": 3314,
+      "sha256": "abb91575a932042da20c53a483b5045664086a51bb8289795e06d9e0b3766f14"
     },
     {
       "file": "assets/muestras-ui.js",

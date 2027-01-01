@@ -12,6 +12,7 @@ import {MODELS,STOCK,FAMILIES,ERA,palette,newBrand,fareFor,productName} from './
 import {scenario} from './campanas.js';
 import {RailNet} from './red.js';
 import {draftService,departuresOf,timetableFor,makeInitial,operatingPlan,previewService,runs,unitsFor,leaseEntry,TRACK_LIMIT} from './operaciones.js';
+import {checkStudies,orderStudy,decideStudy,reportStudies,matchStudy} from './estudios.js';
 import {publicJobs,jobDate,jobPaths,authorizeTrack,authorizeProposal,authorizeUpgrade,tickJob} from './obras.js';
 import {delDia,mesSurcos,hitoRival,iguala,cede,fijaCanon,revisa,inicial} from './surcos.js';
 import {publish,careerEdition,historicEdition,monthlyEdition,brandEdition,initialEdition} from './diario.js';
@@ -43,7 +44,7 @@ export function createState(config={},seed){
   const s={game:GAME_ID,schema:SCHEMA,seed:seed??Math.floor(Math.random()*2147483647),name:String(config.company||'ten fe').trim().slice(0,38)||'ten fe',
     date:day,minute:scene.minute,start:day,created:Date.now(),scenario:scene.id,unlimited:!!scene.unlimited,difficulty,next:1,nextNews:1,
     cash,debt:0,loans:[],infra:I.initialInfra(),projects:[],tenfe:{game:{advances:{}},megas:[]},nodes:{},upgrades:{},
-    services:[],jobs:[],orders:[],fleet:{},stations:{},hubs:{},reports:[],press:[],ledger:[],satisfaction:83,punctuality:93,
+    services:[],jobs:[],studies:[],proposal:null,reformas:{},orders:[],fleet:{},stations:{},hubs:{},reports:[],press:[],ledger:[],satisfaction:83,punctuality:93,
     month:totals(),all:{riders:0,trips:0,teu:0,tonnes:0,tonneKm:0,passengerKm:0,trainKm:0,delayed:0,profit:0,capital:0,months:0},
     coach:config.teach!==false,goals:{},awards:[],effects:{},purpose:null,autoMaintain:true,skipStationEvents:false,
     guideSeen:{},view:{},alerts:[],initialCash:cash};
@@ -73,6 +74,7 @@ export function validation(s,cat){
     if(line.explicit)for(const times of [line.out,line.back])check(Array.isArray(times)&&times.length>0&&times.length<=64&&times.every(t=>finite(t,0,1439)));
   }
   checkNights(s,check,finite,safeId);
+  checkStudies(s,check,finite,safeId);
   revisa(s,check);
   if(s.control)check(Array.isArray(s.control)&&s.control.length<=40);
   if(s.responses){
@@ -113,7 +115,10 @@ const currentMonth=iso=>iso.slice(0,7);
 export const nextMonth=iso=>new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7),1)).toISOString().slice(0,10);
 export const liabilityLimit=s=>s.unlimited?1e10:Math.max(1100,Math.min(4500,1600+s.all.months*6+s.services.length*44));
 export const insolvent=s=>!s.unlimited&&s.cash<0&&s.debt>=liabilityLimit(s)-1;
-export const workPayments=s=>s.jobs.filter(j=>!j.done&&!j.paused).reduce((a,j)=>a+(j.cost-j.paid)*Math.min(1,30.4375/Math.max(1,j.remaining)),0);
+export const workPayments=s=>s.jobs.filter(j=>!j.done&&!j.paused).reduce((a,j)=>{
+  const lead=j.noticeRemaining||0;
+  return a+(j.cost-j.paid)*clamp((30.4375-lead)/Math.max(1,j.remaining-lead),0,1);
+},0);
 // Ten fe es pública. Cada 1 de enero el Estado retira parte del beneficio
 // del año anterior que no se ha invertido en obras, trenes ni estaciones. No
 // toca el dinero que hace falta para devolver los préstamos.
@@ -126,10 +131,12 @@ function constructionPace(job,speed=1){
   if(!job.remaining||speed===was)return;
   const before=job.remaining;
   job.pace=clamp(speed,.75,1.25);
-  job.remaining=Math.max(1,Math.round(before*was/job.pace));
+  const fixed=job.noticeRemaining||0;
+  job.remaining=fixed+Math.max(1,Math.round((before-fixed)*was/job.pace));
   job.totalDays+=job.remaining-before;
 }
 function defaults(s){
+  s.studies??=[];s.proposal??=null;s.reformas??={};
   for(const stats of [s.month,s.all]){
     stats.teu??=0;stats.tonnes??=0;stats.tonneKm??=0;stats.freight??=0;
   }
@@ -395,15 +402,25 @@ export class Simulation{
     constructionPace(job,this.s.effects?.ritmoObra);
     this.invest(job.paid);entry(this.s,'investment',-job.paid,'Anticipo · '+job.name);
     this.s.jobs.push(job);this.award('route');
-    const story=publish(this.s,{title:'Comienzan las obras de '+job.name,section:'Obras',weight:2,
+    const story=publish(this.s,{title:(job.studyId?'Sale a información pública el trazado de ':'Comienzan las obras de ')+job.name,section:'Obras',weight:2,
       lead:'La intervención tiene un presupuesto de '+money(job.gross)+' y una primera previsión de entrega en '+date(job.initialDate,'month')+'.',
       image:job.route?.tunnels>10?'rescate/evento-tuneles':'rescate/mega-mediterraneo',
-      paragraphs:['El plan de financiación asigna a la compañía '+money(job.cost)+' a lo largo de la obra. El resto procede de fondos públicos de la simulación.',
+      paragraphs:[...(job.studyId?['El estudio informativo se expone durante 30 días hábiles. La tramitación simplificada del juego incluye la aprobación del proyecto y la ocupación de los terrenos necesarios.']:[]),
+      'El plan de financiación asigna a la compañía '+money(job.cost)+' a lo largo de la obra. El resto procede de fondos públicos de la simulación.',
       'La estimación inicial sitúa en un '+pct(job.risk)+' la probabilidad de que se produzca al menos un desvío de costes o plazo.'],
       link:{type:'job',id:job.id,caption:'Ver el avance'}});
     this.changed('quiet');this.emit('started',job,story);return job;
   }
-  build(draft,route){return this.commitJob(authorizeTrack(this.s,this.cat,draft,route))}
+  requestStudy(draft){return orderStudy(this,draft)}
+  archiveStudy(id,reopen=false){return decideStudy(this,id,reopen)}
+  build(draft,route){
+    const report=matchStudy(this,draft,route);
+    const job=authorizeTrack(this.s,this.cat,draft,route);
+    if(report){
+      report.status='awarded';report.jobId=job.id;report.decision=this.s.date;
+    }
+    return this.commitJob(job);
+  }
   develop(id){return this.commitJob(authorizeProposal(this.s,this.net,id))}
   improve(id,op){return this.commitJob(authorizeUpgrade(this.s,this.net,id,op))}
   pauseWork(id){
@@ -544,6 +561,7 @@ export class Simulation{
     const netChange=closed?this.finishMonth():0;
     if(closed)plansChanged=true;
     s.date=tomorrow;s.responses={};s.operated={};
+    reportStudies(this);
     if(netChange){
       if(netChange>0)this.income(netChange,'assistance');else this.expense(-netChange,'management');
       entry(s,'direction',netChange,'Carrera, encargos y puesta en marcha de medidas');

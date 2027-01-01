@@ -1,7 +1,8 @@
 import {file,clamp,coordinates,distance,lengths,pointAt,regionFor,project,mix,indexAt} from './geo.js';
 import {planPoints,lineSlice} from './red.js';
 import {ALTERNATIVES,COLORS,TYPES,standard} from './alineacion.js';
-import {approachAxes} from './accesos.js';
+import {stationPlans,proposalNode,isNew,offset,bearing} from './accesos.js';
+import {reportOf,openStudy,studyOptions,studyQuote,constraints,timeUsed} from './estudios.js';
 import {budget} from './obras.js';
 import {finder} from './paradas.js';
 import {gaugeName,gaugeSize,powerName} from './material.js';
@@ -10,13 +11,12 @@ import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,c
 const letters='ABCDEFGHIJKLMNOP';
 const keyName=id=>ALTERNATIVES.find(o=>o.id===id);
 export const summaryName=r=>keyName(r.purpose)?.name||'Estudio';
-const fresh=()=>({nodes:[],serial:0,stops:[],name:'',study:false,accelerate:false,speed:250,gauge:'std',power:'25kv',tracks:2,mixed:false,
-  routes:[],chosen:0,stage:'start',progress:0,candidate:null,message:'',tab:'path',precision:false,adding:'end',all:true,order:0});
+const fresh=()=>({phase:'proposal',landMode:'auto',nodes:[],serial:0,stops:[],name:'',study:false,accelerate:false,speed:250,gauge:'std',power:'25kv',tracks:2,mixed:false,
+  routes:[],chosen:0,stage:'start',progress:0,candidate:null,message:'',tab:'path',precision:false,adding:'end',overlay:'all',order:0});
 const routeOf=w=>w.routes[w.chosen]||w.candidate;
-const isNew=n=>!['city','station','junction','new','terminal'].includes(n?.kind);
 const name=w=>w.name||w.nodes[0]?.name+' – '+w.nodes.at(-1)?.name;
 function stopCount(w,route){
-  return Number(isNew(w.nodes[0]))+Number(isNew(w.nodes.at(-1)))+(route.catchment?.stops||[]).filter(n=>w.stops.includes(n.id)).length;
+  return w.nodes.filter(isNew).length;
 }
 export function dispose(g){clearTimeout(g.workTimer);g.solver?.terminate();g.solver=null;g.work=null}
 const recalc=(g,fit=false,precision=false,delay=35)=>{
@@ -29,7 +29,7 @@ const recalc=(g,fit=false,precision=false,delay=35)=>{
   if(w.nodes.length<2){w.stage='start';return}
   w.stage='loading';
   if(fit)focus(g);
-  const coordinatesList=w.nodes.map(coordinates);
+  const stations=stationPlans(g.sim.net,w.nodes,w),coordinatesList=stations.map(t=>t.point);
   const region=regionFor(coordinatesList[0]);
   if(!g.solver){
     g.solver=new Worker(file('red/obra-worker.js'),{type:'module'});
@@ -42,7 +42,7 @@ const recalc=(g,fit=false,precision=false,delay=35)=>{
     const ground=g.atlas.surface.sheet?.ground;
     const preview=ground?.region===region?ground.info():null;
     const opts=standard(w);
-    opts.axes=approachAxes(g.sim.net,w.nodes,w.gauge);
+    opts.stations=stations;
     g.solver.postMessage({id:w.order,points:coordinatesList,region,options:opts,preview,online:g.pref.online,precision,selected:w.chosen});
   },delay);
 };
@@ -64,12 +64,12 @@ function received(g,data){
   }
   if(data.routes){
     w.routes=data.routes;
-    if(data.stage==='done'&&!w.manual)w.chosen=recommended(w.routes);
+    if(data.stage==='done'&&!w.manual)selectRoute(w,recommended(w.routes));
     w.stops=w.stops.filter(id=>routeOf(w)?.catchment?.stops.some(n=>n.id===id));
   }
   if(data.route)w.candidate=data.route;
   if(stage==='tiles'||stage==='profile')w.progress=data.done+' / '+data.total;
-  w.stage=stage;
+  w.stage=stage;if(stage==='done')keep(g);
   if(g.page?.kind!=='build')return;
   if(stage==='tiles'||stage==='profile'||stage==='loading'){
     const el=$('#build-status');if(el)el.innerHTML=statusLine(g,w);
@@ -85,11 +85,11 @@ function focus(g){
 function focusData(g,w){
   const chosen=routeOf(w);
   const routes=w.routes.length?w.routes:chosen?[chosen]:[];
-  const paths=routes.filter(r=>w.all||r===chosen).map(r=>{
+  const paths=routes.filter(r=>w.overlay==='all'||r===chosen||r.purpose===w.overlay).map(r=>{
     const i=ALTERNATIVES.findIndex(a=>a.id===r.purpose),main=r===chosen;
-    return {main,color:ALTERNATIVES[i]?.color||COLORS[0],paths:[r.pts],action:'alt',id:i,civil:main?r:null,dash:!r.valid?[4,4]:null};
+    return {main,reference:!main&&w.overlay===r.purpose,color:ALTERNATIVES[i]?.color||COLORS[0],paths:[r.pts],action:'alt',id:i,civil:main?r:null,dash:!r.valid?[4,4]:null};
   });
-  const pins=w.nodes.map((node,i)=>({node,action:'waypoint',id:i,label:letters[i],color:i===0?'#62edd2':i===w.nodes.length-1?'#ffc069':'#fff7dd'}));
+  const pins=w.nodes.map((node,i)=>({node,point:chosen?.markers?.[i]?chosen.pts[chosen.markers[i].index]:null,action:'waypoint',id:i,label:letters[i],color:i===0?'#62edd2':i===w.nodes.length-1?'#ffc069':'#fff7dd'}));
   if(chosen){
     const len=lengths(chosen.pts);
     for(const n of chosen.catchment?.stops||[]){
@@ -124,9 +124,39 @@ const studySpeed=w=>{
     <div class="smallprint" id="engineering">Radio objetivo ${num(norm.radius)} m · Pendiente ≤ ${num(norm.grade)} ‰</div>
   </div>`;
 };
-const ordered=w=>`<ol class="order-stops design-nodes" style="--ink-line:#1a675f">${w.nodes.map((n,i)=>`<li class="order-stop"><i>${letters[i]}</i><span>
-  <b>${esc(n.name)}</b><small>${i===0?'Origen':i===w.nodes.length-1?'Destino':'Paso obligado'} · ${isNew(n)?(i===0||i===w.nodes.length-1?'nueva estación':'sin parada'):'red existente'}</small></span>
-  ${i>0?ib('move-node','Colocar antes','arrow-up',i,'small'):''}${ib('drop-node','Quitar punto','x',i,'small')}</li>`).join('')}</ol>`;
+const ordered=(w,g)=>`<ol class="order-stops design-nodes" style="--ink-line:#1a675f">${w.nodes.map((n,i)=>`<li class="order-stop"><i>${letters[i]}</i><span>
+  <b>${esc(n.name)}</b><small>${i===0?'Origen':i===w.nodes.length-1?'Destino':'Paso obligado'} · ${isNew(n)?(n.confirmed?'Andén '+n.bearing+'°':'Nueva estación'):'red existente'}</small></span>
+  ${stationPlans(g.sim.net,w.nodes,w)[i].editable?ib('axis-open','Orientar estación','compass',i,'small'):''}${i>0?ib('move-node','Colocar antes','arrow-up',i,'small'):''}${ib('drop-node','Quitar punto','x',i,'small')}</li>`).join('')}</ol>`;
+// La referencia es solo una vista. Cambiarla no encarga otro cálculo, no
+// altera las paradas y no asigna gasto. Al pulsar la línea de puntos se
+// intercambian ambas propuestas y se mantiene el mismo par en el mapa.
+function selectRoute(w,index){
+  if(w.overlay===ALTERNATIVES[index]?.id&&w.chosen!==index)
+    w.overlay=ALTERNATIVES[w.chosen].id;
+  w.chosen=index;
+}
+function compareRoutes(g,w){
+  const r=routeOf(w),ref=w.routes.find(t=>t.purpose===w.overlay&&t!==r);
+  const items=[['all','Las cuatro alternativas'],['single','Solo la elegida'],
+    ...ALTERNATIVES.filter(a=>a.id!==r.purpose).map(a=>[a.id,'Comparar con '+a.name])];
+  const control=field('Ver en el mapa',`<select data-track="overlay">${options(items,w.overlay)}</select>`,'ev-map');
+  if(!ref)return control;
+  const price=p=>budget(g.s,p,w,stopCount(w,p));
+  const a=price(r),b=price(ref);
+  const key=p=>`<b style="--route-color:${keyName(p.purpose).color}">${esc(summaryName(p))}</b>`;
+  const delta=(x,unit,n=1)=>signed(+x.toFixed(n),v=>num(v,n)+' '+unit);
+  return `${control}<section class="ev-diff" aria-live="polite">
+    <strong>${key(r)} frente a ${key(ref)}</strong>
+    <div><span>Inversión</span><span>Trayecto</span><span>Riesgo</span>
+      <b>${signed(+((a.total-b.total).toFixed(3)))}</b>
+      <b>${delta(Math.round(r.minutes)-Math.round(ref.minutes),'min',0)}</b>
+      <b>${delta((a.probability-b.probability)*100,'p. p.')}</b>
+      <span>Longitud</span><span>Túnel</span><span>Viaducto</span>
+      <b>${delta(r.km-ref.km,'km')}</b><b>${delta(r.tunnels-ref.tunnels,'km')}</b><b>${delta(r.bridges-ref.bridges,'km')}</b>
+    </div>
+    ${r.valid&&ref.valid?'':'<small>Al menos un trazado necesita revisión.</small>'}
+  </section>`;
+}
 function routeCards(g,w){
   if(!w.routes.length)return '';
   return `<div class="alt-list">
@@ -189,13 +219,9 @@ function controls(w){
   </div>`;
 }
 function newStops(g,w,r){
-  const c=r.catchment;
-  const stops=c.stops.filter(t=>t.km>.7&&t.km<r.km-.7);
-  return `<section class="stack tight">${sub('Pueblos y ciudades próximos')}
-    ${pair('En un radio de '+c.radius+' km',num(c.residents)+' habitantes')}
-    <small class="smallprint">Puedes construir apeaderos en superficie. El nombre indica la población más próxima al punto de parada.</small>
-    <div>${stops.map(n=>`<button class="stop-choice item" data-do="station-work" data-id="${esc(n.id)}" aria-pressed="${w.stops.includes(n.id)}">
-      ${icon(w.stops.includes(n.id)?'circle-check':'circle-plus',19)}<span><b>${esc(n.name)}</b><small>PK ${num(n.km,1)} · A ${distanceLabel(n.distance)} del núcleo</small></span><strong>${short(n.population)}</strong></button>`).join('')||blurb('No se han encontrado paradas intermedias aptas.')}</div></section>`;
+  return '<div>'+sub('Estaciones y accesos')+r.markers.map(s=>pair(s.name+' · PK '+num(s.km,1),num(s.bearing%180,1)+'°')).join('')+
+    r.limits.filter(t=>t.limit<r.speed).map(t=>pair('PK '+num(t.from,1)+' – '+num(t.to,1),'R '+num(t.radius)+' m · '+t.limit+' km/h')).join('')+
+    pair('Radio mínimo en plena vía',r.cruiseRadius?num(r.cruiseRadius)+' m':'Sin curva')+'</div>';
 }
 function sourceInfo(g){
   const w=g.work,r=routeOf(w);if(!r)return;
@@ -210,26 +236,160 @@ function sourceInfo(g){
     ${blurb('En corredores largos, la resolución varía con la extensión. Se refuerzan las zonas de túneles y viaductos con ventanas de 2 m. Puedes pedir el perfil MDT05 a 5 m o recorrer el eje entero con recortes del MDT02 a 2 m. Si faltan muestras, se usa el mejor relieve disponible en cada punto.','mountain')}
     <p class="smallprint">Son cálculos de simulación. El diseño no sustituye un proyecto de ingeniería ni un estudio geotécnico.</p></div>`);
 }
+const settings=w=>({...studyOptions(w),nodes:w.nodes.map(proposalNode),serial:w.serial,name:w.name});
+function keep(g){
+  const w=g.work;
+  if(!w.studyId)g.s.proposal=w.nodes.length?settings(w):null;
+  else{
+    const t=reportOf(g.s,w.studyId);
+    if(t)t.choice=studyOptions(w);
+  }
+  g.laterSave();
+}
+function updateProposal(g,fit=false){
+  const w=g.work;
+  w.phase='proposal';w.adding='end';w.tab='path';w.routes=[];w.candidate=null;
+  keep(g);g.render(false);
+  if(fit)focus(g);
+}
+function review(g,id){
+  const item=reportOf(g.s,id);
+  if(!item)throw Error('No se encuentra el estudio.');
+  if(item.jobId)return g.do('project',item.jobId);
+  dispose(g);
+  g.work={...fresh(),...item.choice,nodes:item.nodes.map(proposalNode),name:item.name,studyId:id,phase:'waiting'};
+  g.open('build');
+}
+export function dossiers(s){
+  const list=s.studies.filter(t=>!t.jobId).reverse();
+  if(!list.length)return '';
+  const rowOf=t=>row('review-study',t.id,t.name,t.status==='pending'?'Entrega el '+date(t.due):t.status==='ready'?'Informe disponible · comparar trazados':'Alternativa cero · archivado',t.status==='pending'?'calendar-clock':'file-text');
+  const inactive=list.filter(t=>!openStudy(t));
+  return '<div>'+sub('Estudios de viabilidad')+list.filter(openStudy).map(rowOf).join('')+
+    (inactive.length?'<details><summary>Archivados ('+inactive.length+')</summary>'+inactive.map(rowOf).join('')+'</details>':'')+'</div>';
+}
+const stepper=i=>`<div class="ev-steps">${['Propuesta','Estaciones','Estudio','Trazado'].map((t,j)=>`<span class="${i===j?'here':i>j?'past':''}"><b>${j+1}</b>${t}</span>`).join('')}</div>`;
+function locate(g,index){
+  const w=g.work,n=w.nodes[index],s=stationPlans(g.sim.net,w.nodes,w)[index];
+  w.phase='sites';w.site=index;w.tool='move';n.bearing??=s.suggestion;
+  g.folded=false;g.render(false);g.atlas.center(coordinates(n),g.mobile?173:260);
+}
+function axisFocus(w,s){
+  const a=offset(s.point,s.bearing,-s.half),b=offset(s.point,s.bearing,s.half);
+  return {planning:true,pins:[{point:s.point,name:s.name,label:letters[w.site],color:'#ffc069'}],
+    paths:[{paths:[[offset(a,s.bearing,-400),offset(b,s.bearing,400)]],color:'#d68630',dash:[6,5]},
+      {main:true,paths:[[a,b]],color:'#055e55'}]};
+}
+function rotate(g,deg,finish=true){
+  const w=g.work,n=w.nodes[w.site];
+  n.bearing=(Math.round(deg)+360)%180;n.confirmed=false;
+  if(finish){keep(g);g.render(true)}
+  else{
+    setText($('#axis-angle'),n.bearing+'°');
+    g.focus=axisFocus(w,stationPlans(g.sim.net,w.nodes,w)[w.site]);g.data();
+  }
+}
+function planning(g,w){
+  const t=reportOf(g.s,w.studyId);
+  if(t?.status==='ready'){
+    w.phase='report';recalc(g,true);return;
+  }
+  const slots=stationPlans(g.sim.net,w.nodes,w),sites=slots.filter(s=>s.editable);
+  const fit=()=>w.nodes.length>1?focus(g):w.nodes.length?g.atlas.center(coordinates(w.nodes[0])):g.atlas.home();
+  const base={cover:true,editing:true,overline:'Nueva infraestructura',head:ib('fit-work','Encuadrar propuesta','scan','','small'),fit,focus:focusData(g,w)};
+  if(t){
+    const archived=t.status==='archived';
+    return {...base,title:archived?'Mantener la red actual':'Estudio en curso',
+      content:`<div class="stack">${stepper(2)}<div class="ev-note"><b>${esc(t.name)}</b>${pair('Registro',date(t.start))}${pair('Estudio abonado',money(t.fee,3))}
+        ${archived?pair('Expediente archivado',date(t.decision)):pair('Entrega',date(t.due,'long'))+ratio(timeUsed(g.s,t))}</div>
+        ${blurb(archived?'No se ha reservado dinero para la obra. Puedes volver a consultar el informe.':'El Raíl publicará la entrega. Puedes seguir gestionando la red y recuperar este expediente en Obras.','calendar')}
+        <div>${slots.map(s=>pair(s.name,num(s.bearing%180,1)+'°')).join('')}</div>
+        ${btn('work-reset','Otra propuesta','plus','','wide')}</div>`,
+      footer:archived?btn('reopen-study','Reabrir informe','file-text',t.id,'primary wide tall'):btn('skip','Avanzar a la entrega','calendar-clock',t.due,'primary wide tall')};
+  }
+  if(w.phase==='sites'){
+    const s=slots[w.site],n=w.nodes[w.site];
+    return {...base,title:'Emplazar estación',focus:axisFocus(w,s),fit:()=>g.atlas.center(s.point,210),
+      content:`<div class="stack">${stepper(1)}<div class="ev-note"><b>${letters[w.site]} · ${esc(n.name)}</b>
+        <small>${num(n.lat,4)}° N · ${num(Math.abs(n.lon),4)}° ${n.lon<0?'O':'E'} · ${s.half*2} m de andén</small></div>
+        ${tabs('axis-tool',[['move','Mover','map-pin'],['turn','Orientar','rotate-cw']],w.tool)}
+        <small>${w.tool==='move'?'Pulsa en el mapa para situar el centro del andén.':'Pulsa hacia donde debe apuntar la vía o ajusta el ángulo.'}</small>
+        <div class="ev-axis"><div class="flex split"><label for="axis-slider">Azimut desde el norte</label><b id="axis-angle">${s.bearing}°</b></div>
+        <input id="axis-slider" aria-label="Orientación del andén" type="range" min="0" max="179" value="${s.bearing}" data-track="bearing">
+        <div class="flex split">${btn('axis-offset','−5°','','-5','tiny')}${btn('axis-auto','Alinear · '+s.suggestion+'°','compass','','tiny')}${btn('axis-offset','+5°','','5','tiny')}</div></div>
+        ${pair('Giro de acceso',num(Math.max(s.angleIn,s.angleOut))+'°')+btn('axis-center','Centrar estación','crosshair','','wide')}</div>`,
+      footer:`<div class="actions even">${btn('proposal','Volver','arrow-left')}${btn('axis-confirm','Fijar andén','check','','primary tall')}</div>`};
+  }
+  const valid=w.nodes.length>=2,problem=valid?constraints(slots):'';
+  const missing=slots.findIndex(s=>s.editable&&!s.confirmed);
+  const offer=studyQuote(g.s,w.nodes);
+  let suggestions='';
+  if(valid&&w.nodes.length<14){
+    const key=JSON.stringify(w.nodes.map(coordinates));
+    if(w.suggestionKey!==key){
+      w.suggestionKey=key;
+      w.nearby=g.cat.towns.catchment(w.nodes.map(coordinates)).stops.filter(q=>!w.nodes.some(n=>n.town===q.id)).slice(0,4);
+    }
+    if(w.nearby.length)suggestions=`<details><summary>Localidades intermedias</summary>${w.nearby.map(t=>row('work-point','in'+t.id,t.name,num(t.population)+' habitantes','circle-plus')).join('')}</details>`;
+  }
+  return {...base,title:'Propuesta de línea',
+    content:`<div class="stack">${stepper(0)}${!w.nodes.length?dossiers(g.s):''}
+      <div>${ordered(w,g)}${valid?`<div class="flex split work-toolbar">${btn('add-via',w.adding==='via'?'Marcando paso':'Añadir paso','map-pin-plus','','tiny')}${ib('work-reverse','Invertir sentido','arrow-up-down','','small')}${ib('work-reset','Limpiar propuesta','trash-2','','small')}</div>`:''}
+      ${finder('work-point',{placeholder:!w.nodes.length?'Busca el origen…':w.nodes.length===1?'Busca el destino…':'Añade una localidad intermedia…'})}</div>
+      ${!valid?blurb('Elige las cabeceras en el mapa o búscalas por nombre. En terreno libre puedes fundar una estación.','map-pin-plus'):''}
+      ${suggestions}${problem?blurb(problem,'triangle-alert','warn'):''}
+      ${valid?`<div class="ev-note">${pair('Distancia entre localidades',distanceLabel(offer.km))}${pair('Entrega estimada',date(offer.due))}${pair('Coste del estudio',money(offer.fee,3))}
+        <small>${sites.length?'Orienta cada andén nuevo antes de encargar el estudio.':'Las cabeceras se enlazarán con las vías existentes.'}</small></div>`:''}
+      ${studySpeed(w)}<details><summary>Vía y electrificación</summary>${controls(w)}</details>
+      ${!valid?'<div>'+sub('Corredores de prueba')+[['leo,ovi','León – Oviedo'],['mad,vll','Madrid – Valladolid'],['sev,hue','Sevilla – Huelva']].map(([ids,title])=>row('example-work',ids,title,'Preparar propuesta','mountain')).join('')+'</div>':''}</div>`,
+    footer:btn(missing>=0?'axis-open':'order-study',missing>=0?'Orientar estaciones':'Encargar estudio'+(valid?' · '+money(offer.fee,3):''),missing>=0?'compass':'file-text',missing,'primary wide tall',disabled(!valid||!!problem))};
+}
+function order(g){
+  const w=g.work,issue=constraints(stationPlans(g.sim.net,w.nodes,w),true);
+  if(issue)throw Error(issue);
+  const q=studyQuote(g.s,w.nodes);
+  g.ask('Estudio de viabilidad','Se abonarán '+money(q.fee,3)+' por el estudio de '+name(w)+'. Entrega prevista el '+date(q.due,'long')+'. La obra se contratará por separado.','Encargar',()=>{
+    const item=g.sim.requestStudy(w);
+    g.changed(false);review(g,item.id);
+  });
+}
+function landPanel(r){
+  const l=r.land;
+  if(!l)return '';
+  return `<details><summary>Suelo urbano · ${money(l.acquisition+l.protection)}</summary>
+    ${pair('Ocupación permanente',num(l.area)+' m²')}${pair('Ocupación temporal',num(l.tempArea)+' m²')}${pair('Servidumbres',num(l.easement)+' m²')}
+    ${pair('Adquisición e indemnizaciones',money(l.acquisition))}${pair('Protección y reposición',money(l.protection))}
+    ${pair('Túnel urbano / falso túnel',distanceLabel(l.deepBore)+' / '+distanceLabel(l.openCut))}
+    ${pair('Bocas urbanas',l.portals)}${pair('Plazo adicional incluido',labelMonth(l.months))}${pair('Riesgo urbano',pct(l.risk))}
+    ${btn('land-info','Cómo se valora el suelo','info','','wide')}</details>`;
+}
+function benefit(w,r,calc){
+  const residents=w.nodes.reduce((v,n)=>v+(n.population||0),0)+.16*r.catchment.residents;
+  const riders=Math.round(residents*clamp(3-r.minutes/135,.35,2.4));
+  const benefit=riders*r.km*.075/1e6*18.39;
+  return `<details><summary>Demanda y alternativa cero</summary>
+    ${pair('Viajes potenciales al año',num(riders))}${pair('Beneficio / inversión',num(benefit/calc.gross,2))}
+    <small>Simulación de viajeros a 30 años, descontada al 3,5 %. Se estiman viajes según población y duración, con 0,075 € de beneficio social por viajero y km. Mantener la red evita esta inversión. El estudio ya está pagado.</small>
+    ${btn('archive-study','Mantener la red actual','archive',w.studyId,'wide')}</details>`;
+}
 function build(g,p){
-  const w=g.work??=fresh(),r=routeOf(w),ready=!!r&&w.routes.length===4;
+  const w=g.work??={...fresh(),...(g.s.proposal||{}),nodes:g.s.proposal?.nodes.map(proposalNode)||[]};
+  if(w.phase!=='report'){
+    const view=planning(g,w);
+    if(view)return view;
+  }
+  const r=routeOf(w),ready=!!r&&w.routes.length===4;
   const choices=[['path','Trazado'],['details','Perfil y vía'],['cost','Presupuesto']];
   const body=[];
   body.push(tabs('work-tab',choices,w.tab));
   if(w.tab==='path'){
-    if(w.nodes.length<2){
-      body.push(blurb('Elige las cabeceras en el mapa o búscalas por nombre. Puedes pulsar en terreno libre para fundar una estación.','map-pin-plus'));
-    }
-    body.push(`<div>${ordered(w)}
-      ${w.nodes.length>=2?`<div class="flex split work-toolbar">${btn('add-via',w.adding==='via'?'Marcando paso':'Añadir paso',w.adding==='via'?'crosshair':'map-pin-plus','','tiny '+(w.adding==='via'?'primary':''))}${ib('work-reverse','Invertir sentido','arrow-up-down','','small')}${ib('work-reset','Limpiar estudio','trash-2','','small')}</div>`:''}
-      ${w.nodes.length<2||w.adding==='via'?finder('work-point',{placeholder:!w.nodes.length?'Busca el origen…':w.nodes.length===1?'Busca el destino…':'Punto obligatorio…'}):''}</div>`);
-    body.push(studySpeed(w));
-    if(w.nodes.length<2)body.push(`<div>${sub('Corredores de prueba')}\n${[['leo,ovi','León – Oviedo','Cordillera Cantábrica'],['mad,vll','Madrid – Valladolid','Sierra de Guadarrama'],['sev,hue','Sevilla – Huelva','Valle del Guadalquivir']].map(([ids,title,detail])=>row('example-work',ids,title,detail,'mountain')).join('')}</div>`);
+    body.push(studySpeed(w),field('Paso por zonas pobladas',`<select data-track="landMode">${options([['auto','Automático · coste y riesgo'],['acquire','Superficie · adquirir terrenos'],['tunnel','Priorizar soterramiento'],['avoid','Rodear núcleos urbanos']],w.landMode)}</select>`));
   }else if(w.tab==='details'){
     body.push(controls(w));
   }
   if(w.nodes.length>1)body.push(`<div class="flex split" id="build-status">${statusLine(g,w)}</div>`);
   if(w.message)body.push(blurb(w.message,'triangle-alert','warn'));
-  if(w.tab==='path'&&ready)body.push(routeCards(g,w));
+  if(w.tab==='path'&&ready)body.push(routeCards(g,w),compareRoutes(g,w),landPanel(r),benefit(w,r,budget(g.s,r,w,stopCount(w,r))));
   if(ready){
     const calc=budget(g.s,r,w,stopCount(w,r));
     if(!r.valid)body.push(...r.errors.map(e=>blurb(e,'triangle-alert','warn')));
@@ -237,7 +397,6 @@ function build(g,p){
       body.push(`<div class="stack tight">
         <small class="smallprint">${esc(ALTERNATIVES[w.chosen].description)}</small>
         ${profile(r)}
-        ${toggle('all',w.all,'Mostrar las cuatro alternativas','','track')}
         ${btn('work-tab','Vía, viaductos y paradas','layers-3','details','wide')}</div>`);
     }else if(w.tab==='details'){
       body.push(`<div>${sub(summaryName(r)+' · '+distanceLabel(r.km))}${profile(r)}</div>`);
@@ -263,17 +422,18 @@ function build(g,p){
         ${pair('Estaciones y apeaderos',money(calc.stations))}</div>`);
       body.push(`<div>${toggle('study',w.study,'Sondeos geotécnicos','+2,5 % y dos meses más a cambio de menor riesgo.','track')}
         ${toggle('accelerate',w.accelerate,'Turnos adicionales','+13 % para reducir el plazo un 24 %. Aumenta el riesgo.','track')}</div>`);
-      body.push(budgetDetail(calc),riskDetail(calc));
+      body.push(landPanel(r),benefit(w,r,calc),pair('Información pública hasta',date(calc.consultation)),budgetDetail(calc),riskDetail(calc));
+      if(calc.adaptations)body.push(blurb('Se incluye '+money(calc.connections)+' para adaptar los andenes. Los trenes solo podrán continuar por vías de ancho compatible.'));
     }
   }else if(!r&&w.tab!=='path'&&w.nodes.length<2)body.push(btn('work-tab','Elegir cabeceras','arrow-left','path','wide primary'));
   const calc=ready?budget(g.s,r,w,stopCount(w,r)):null;
   const locked=!ready||!r.valid;
   const footer=`<div class="flex split build-actions">
-    ${ib('undo-build','Deshacer último punto','undo-2','','small',disabled(!w.nodes.length))}
+    ${ib('revise-study','Nueva propuesta desde este estudio','pencil','','small')}
     ${calc?`<span class="cost-total"><small>${w.tab==='cost'?'Anticipo':'Tu inversión'}</small><b>${money(w.tab==='cost'?calc.deposit:calc.total,1)}</b></span>`:''}
     ${w.tab==='cost'?btn('contract-track','Contratar','hammer','','primary tall',disabled(locked)):btn('work-tab','Presupuesto','arrow-right','cost','primary tall',disabled(!ready))}
     </div>`;
-  return {title:'Construir vía',overline:w.nodes.length>1?num(w.speed)+' km/h · '+gaugeName(w.gauge)+' · '+powerName(w.power):'Proyecto de infraestructura',
+  return {title:'Estudio de viabilidad',overline:w.nodes.length>1?num(w.speed)+' km/h · '+gaugeName(w.gauge)+' · '+powerName(w.power):'Proyecto de infraestructura',
     head:ib('fit-work','Encuadrar trazados','scan','','small'),cover:true,editing:true,content:`<div class="stack">${body.join('')}</div>`,
     focus:focusData(g,w),footer,fit:()=>{if(w.nodes.length>1)focus(g);else if(!w.nodes.length&&g.atlas.cam.scale>3.7)g.atlas.home()},
     after:()=>bindProfile(g,r)};
@@ -328,7 +488,8 @@ function newNode(g,pt){
 }
 function addNode(g,n){
   const w=g.work,points=w.nodes;
-  if(points.length>=12)throw Error('Admite hasta doce puntos de paso.');
+  if(points.length>=14)throw Error('Admite hasta doce estaciones intermedias.');
+  n=proposalNode(n);
   if(points.some(q=>q.id===n.id||distance(coordinates(n),coordinates(q))<.21))throw Error('Separa los puntos de paso al menos 210 m.');
   if(points.length&&regionFor(coordinates(n))!==regionFor(coordinates(points[0])))throw Error('Elige dos cabeceras en la misma región.');
   const via=points.length>1;
@@ -339,22 +500,34 @@ function addNode(g,n){
     points.splice(k+1,0,n);
   }else points.push(n);
   w.adding='end';w.stops=[];w.tab='path';g.folded=false;
-  recalc(g,points.length===2);g.render(true);
+  updateProposal(g,points.length===2);
 }
 function openFrom(g,nodes=[]){
   if(g.work)g.solver?.postMessage({type:'cancel'});
-  g.work=fresh();g.work.nodes=nodes.slice(0,12);
+  g.work=fresh();g.work.nodes=nodes.slice(0,14).map(proposalNode);
   if(nodes.some(n=>n.cargo))Object.assign(g.work,{power:'3kv',gauge:'ib',speed:120,tracks:1});
-  g.open('build');
-  if(nodes.length>1){recalc(g,true);g.render(false)}
+  keep(g);g.open('build');
 }
 export function tap(g,item,point){
   const w=g.work;
+  if(w.phase==='sites'){
+    const n=w.nodes[w.site];
+    if(w.tool==='turn')rotate(g,bearing(coordinates(n),point));
+    else{
+      if(g.atlas.surface.sheet?.ground.flags(...point)&4)throw Error('Sitúa el andén en tierra.');
+      n.home??=coordinates(n);
+      if(distance(n.home,point)>12)throw Error('Sitúa la estación a menos de 12 km de la localidad.');
+      [n.lon,n.lat]=point;n.confirmed=false;keep(g);g.render(true);
+    }
+    return;
+  }
+  if(w.phase==='waiting')return;
   if(item?.type==='alt'&&w.adding!=='via'){choose(g,item.id);return}
   if(item?.type==='station-work'){toggleStation(g,item.id);return}
   if(item?.type==='waypoint'){
     const n=w.nodes[+item.id];if(n)g.atlas.center(coordinates(n));return;
   }
+  if(w.phase==='report')return;
   if(w.nodes.length>=2&&w.adding!=='via'&&!item?.node){
     notice('Para obligar al trazado a pasar por otro punto, elige «Añadir paso».','info','add-via','Añadir paso');
     return;
@@ -373,25 +546,27 @@ function changeSpeed(g,speed){
   const w=g.work;w.speed=clamp(speed,60,350);
   if(w.speed>200)w.power='25kv';
   if(w.speed>250&&w.gauge==='ib')w.gauge='std';
-  if(w.nodes.length>1)recalc(g,false,false,125);
+  keep(g);if(w.phase==='report')recalc(g,false,false,165);
 }
 export function input(g,el,value,finished){
   if(!g.work||g.page?.kind!=='build')return;
   const d=el.dataset,w=g.work;
   if(d.workName!==undefined){w.name=value;return true}
   if(!d.track)return;
+  if(d.track==='bearing'){rotate(g,+value,finished);return true}
   if(d.track==='speed'){
     if(!finished){
       changeSpeed(g,value);
       const n=standard(w);setText($('#design-value'),num(n.speed)+' km/h');
       setText($('#engineering'),'Radio objetivo '+num(n.radius)+' m · Pendiente ≤ '+num(n.grade)+' ‰');
       if($('#build-status'))$('#build-status').innerHTML=statusLine(g,w);
-    }else g.render();
+    }else{if(w.speed!==+value)changeSpeed(g,value);g.render()}
     return true;
   }
   if(finished){
+    if(d.track==='overlay'){w.overlay=value;g.render(true);return true}
     w[d.track]=value;
-    if(!['study','accelerate','all'].includes(d.track))recalc(g);
+    keep(g);if(w.phase==='report'&&!['study','accelerate'].includes(d.track))recalc(g);
     g.render();
   }
   return true;
@@ -401,7 +576,7 @@ function choose(g,index){
   if(!w.routes[+index])return;
   if(+index!==w.chosen){
     if(w.precision&&w.stage!=='done')actions['stop-refine'](g);
-    g.atlas.marker=null;w.stops=[];w.chosen=+index;w.manual=true}
+    g.atlas.marker=null;w.stops=[];selectRoute(w,+index);w.manual=true;keep(g)}
   g.render();
 }
 function toggleStation(g,id){
@@ -430,8 +605,30 @@ function authorize(g){
 export function leavePanel(g,kind){
   if(kind==='build'&&g.atlas)g.atlas.crosshair=null;
 }
+export function tick(g,newDay){
+  if(newDay&&g.page?.kind==='build'&&g.work?.phase==='waiting')g.render(true);
+}
 export const panels={build};
 export const actions={
+  'review-study':review,
+  'order-study':order,
+  'proposal':g=>updateProposal(g,true),
+  'axis-open':(g,id)=>locate(g,+id),
+  'axis-offset':(g,id)=>rotate(g,g.work.nodes[g.work.site].bearing+Number(id)),
+  'axis-auto':g=>rotate(g,stationPlans(g.sim.net,g.work.nodes,g.work)[g.work.site].suggestion),
+  'axis-center':g=>g.atlas.center(coordinates(g.work.nodes[g.work.site]),210),
+  'axis-tool':(g,id)=>{g.work.tool=id;g.render()},
+  'axis-confirm':g=>{
+    const w=g.work,n=w.nodes[w.site];n.confirmed=true;
+    const slots=stationPlans(g.sim.net,w.nodes,w),next=slots.findIndex(s=>!s.confirmed);
+    if(next>=0){keep(g);locate(g,next);return}
+    const issue=constraints(slots,true);
+    if(issue){n.confirmed=false;throw Error(issue)}
+    updateProposal(g,true);
+  },
+  'archive-study':(g,id)=>{g.sim.archiveStudy(id);g.changed(false);review(g,id)},
+  'reopen-study':(g,id)=>{g.sim.archiveStudy(id,true);g.changed(false);review(g,id)},
+  'revise-study':g=>openFrom(g,g.work.nodes),
   'build-from':(g,id)=>openFrom(g,[nodeFor(g,id)]),
   'build-line':g=>openFrom(g,g.line.draft.stations.map(k=>nodeFor(g,k))),
   'work-point':(g,id)=>addNode(g,nodeFor(g,id)),
@@ -442,11 +639,11 @@ export const actions={
   'work-reset':g=>openFrom(g),
   'design-at':(g,id)=>{changeSpeed(g,+id);g.render()},
   'add-via':g=>{const w=g.work;if(!w)return;w.adding=w.adding==='via'?'end':'via';w.tab='path';g.render(false)},
-  'move-node':(g,id)=>{const a=g.work.nodes,n=a.splice(+id,1)[0];a.splice(+id-1,0,n);recalc(g);g.render()},
-  'drop-node':(g,id)=>{g.work.nodes.splice(+id,1);recalc(g);g.render()},
-  'undo-build':g=>{g.work.nodes.pop();g.work.tab='path';recalc(g);g.render(false)},
-  'work-reverse':g=>{g.work.nodes.reverse();recalc(g);g.render()},
-  'n-tracks':(g,id)=>{g.work.tracks=+id;recalc(g);g.render()},
+  'move-node':(g,id)=>{const a=g.work.nodes,n=a.splice(+id,1)[0];a.splice(+id-1,0,n);updateProposal(g)},
+  'drop-node':(g,id)=>{g.work.nodes.splice(+id,1);updateProposal(g)},
+  'undo-build':g=>{g.work.nodes.pop();updateProposal(g)},
+  'work-reverse':g=>{g.work.nodes.reverse();updateProposal(g)},
+  'n-tracks':(g,id)=>{g.work.tracks=+id;keep(g);if(g.work.phase==='report')recalc(g);g.render()},
   'station-work':(g,id)=>toggleStation(g,id),
   'refine':g=>{recalc(g,false,1);g.render()},
   'native':g=>{recalc(g,false,2);g.render()},

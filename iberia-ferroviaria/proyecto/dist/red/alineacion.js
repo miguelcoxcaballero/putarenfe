@@ -3,6 +3,8 @@
 // Todas las distancias internas de las dos optimizaciones están en metros.
 import {corridor} from './corredor.js';
 import {exposure} from './riesgos.js';
+import {landPrice,landChoice,landAssessment} from './suelo.js';
+import {approach,crossing} from './curvas.js';
 import {RAD,clamp,distance,lengths,mix,pointAt,sampleEvery,thinPath} from './geo.js';
 
 const sq=x=>x*x;
@@ -16,15 +18,20 @@ export function standard(options){
   // El radio objetivo incorpora margen para las curvas de transición.
   const radius=Math.round(Math.max(200,11.8*speed**2/200));
   const grade=options.mixed?15:Math.round(clamp(36-(speed-70)*.047,22,35));
-  return {speed,radius,grade,tracks:options.tracks===1?1:2,
+  const landMode=['acquire','tunnel','avoid'].includes(options.landMode)?options.landMode:'auto';
+  return {speed,radius,grade,landMode,tracks:options.tracks===1?1:2,
     gauge:['std','ib','mixto'].includes(options.gauge)?options.gauge:'std',
     power:['25kv','3kv','no'].includes(options.power)?options.power:'25kv',mixed:!!options.mixed};
 }
 
 // Coste de ocupación aproximado. Se permite atravesar cauces, pero los
 // cruces de mar y los centros urbanos penalizan los corredores largos.
-function landCost(flags,w){
-  return (flags&4?55:flags&1?3.9:0)+(flags&2?2.45*w:0);
+function development(p,flags,norm){
+  const price=landPrice(p[0],p[1],flags);
+  return price>0?landChoice(price,norm).penalty:0;
+}
+function landCost(flags,w,p,norm){
+  return (flags&4?55:flags&1?3.9:0)+development(p,flags,norm)*w*.11;
 }
 function cell(ground,p){
   return [ground.at(p[0],p[1]),ground.flags(p[0],p[1])];
@@ -59,7 +66,7 @@ function leg(ground,a,b,norm){
       const p=fromLocal(i*.5,j*.5*dl),k=i*cols+j+2*side;
       const [h,mask]=cell(ground,p);
       height[k]=h;
-      land[k]=landCost(mask,relief*(town?.32:gentle?1.32:1));
+      land[k]=landCost(mask,relief*(town?.32:gentle?1.32:1),p,norm);
       if(town){
         for(const target of anchors){
           const dt=(i/(2*n)-target.t)*len,off=j*.5*dl-target.d;
@@ -252,7 +259,7 @@ function localVariants(ground,path,norm,settings,previous){
     for(let i=1;i<=count;i++){
       const p=candidate[i],h=ground.at(...p),slope=Math.abs(h-z)*count/km;
       const mask=ground.flags(...p);
-      score+=(Math.min(6,sq(slope/norm.grade))*(fast?.14:1)+landCost(mask,t==='people'?.3:1))/count;
+      score+=(Math.min(6,sq(slope/norm.grade))*(fast?.14:1)+landCost(mask,t==='people'?.3:1,p,norm))/count;
       z=h;
     }
     for(const other of alternatives){
@@ -389,7 +396,77 @@ function smoothStructures(kind,step){
   }
   kind[0]=kind[kind.length-1]=0;
 }
-export function design(ground,path,norm,remote=null,observed=null){
+// Andenes horizontales a cota conocida, incluso en los puntos de paso.
+// La recta de cada estación se reserva antes de optimizar las rampas y
+// se empalma con la rasante mediante una parábola de pendiente inicial 0.
+function platformProfile(guide,mask,step,norm,markers){
+  const rail=new Float64Array(guide.length);
+  for(const s of markers){
+    const i=s.sample;
+    s.altitude=Number.isFinite(s.altitude)?s.altitude:guide[i];
+    rail.fill(s.altitude,s.begin,s.end+1);
+  }
+  for(let i=1;i<markers.length;i++){
+    const a=markers[i-1],b=markers[i],lo=a.end,hi=b.begin,n=hi-lo;
+    if(n<2)continue;
+    const km=step*n,diff=Math.abs(a.altitude-b.altitude);
+    // Al menos 50 m para empezar a cambiar de rasante. Si no queda
+    // longitud, la comprobación de pendiente rechazará este trazado.
+    const transition=Math.min(km*.22,.18,Math.max(.05,km-diff/norm.grade-.001));
+    const input=guide.slice(lo,hi+1);
+    input[0]=a.altitude;input[n]=b.altitude;
+    const solved=gradeLine(input,mask.subarray(lo,hi+1),km-transition,norm);
+    const ease=x=>x<transition?x*x/(2*transition):x-transition*.5;
+    for(let j=1;j<n;j++){
+      const d=j<=n/2?ease(j*step):km-transition-ease((n-j)*step);
+      const f=clamp(d*n/(km-transition),0,n),k=Math.min(n-1,Math.floor(f));
+      rail[lo+j]=mix(solved[k],solved[k+1],f-k);
+    }
+  }
+  return rail;
+}
+function setBores(mask,price,step,norm,markers){
+  const m=mask.length-1;
+  for(let i=1;i<m;i++){
+    if(!(mask[i]&2))continue;
+    let j=i+1;
+    while(j<m&&mask[j]&2)j++;
+    // En el atlas sin datos de ocupación se usa la continuidad del
+    // casco urbano para distinguir el centro de su periferia.
+    const dense=(j-i)*step>=1.55&&norm.landMode==='auto';
+    for(let k=i;k<j;k++){
+      if((dense&&price[k]===220)||landChoice(price[k],norm).bore)mask[k]|=8;
+    }
+    i=j-1;
+  }
+  const ramp=Math.ceil(.18/step);
+  for(const s of markers)for(let i=Math.max(0,s.begin-ramp);i<=Math.min(m,s.end+ramp);i++)mask[i]&=~8;
+}
+function controlPoints(layout,cum,m,step,norm){
+  const last=cum.length-1,km=cum[last];
+  const stations=layout?.stations||[{index:0,half:0},{index:last,half:0}];
+  const markers=stations.map(({index,half,id,name,bearing,source,altitude,adapt,direction,terminal})=>{
+    const sample=Math.round(cum[index]/step),size=Math.ceil(half/(step*1000));
+    return {index,half,id,name,bearing,source,altitude,adapt,direction,terminal,
+      km:cum[index]*round(km,3)/km,sample,begin:Math.max(0,sample-size),end:Math.min(m,sample+size)};
+  });
+  const limits=(layout?.zones||[]).map(z=>({...z,from:cum[z.from],to:cum[z.to]}));
+  const tooClose=markers.some((s,i)=>i>0&&s.begin-markers[i-1].end<3);
+  return {markers,limits,tooClose};
+}
+function verifyCurves(path,norm,zones){
+  let cruise=Infinity,k=0,unsafe=false;
+  for(let i=1;i<path.length-1;i++){
+    while(zones[k]?.to<i)k++;
+    const zone=zones[k]?.from<=i?zones[k]:null;
+    const radius=localRadius(path[i-1],path[i],path[i+1]);
+    const required=zone?Math.max(200,11.8*zone.limit**2/200):norm.radius;
+    if(radius<required*.98)unsafe=true;
+    if(!zone)cruise=Math.min(cruise,radius);
+  }
+  return {unsafe,cruise:cruise<1e7?Math.round(cruise):null};
+}
+export function design(ground,path,norm,remote=null,observed=null,layout=null){
   const interval=remote?.step||5;
   // Los perfiles de 2 m pueden superar el medio millón de puntos.
   // Muestreamos el eje sin retener otra matriz de pares en memoria.
@@ -397,31 +474,21 @@ export function design(ground,path,norm,remote=null,observed=null){
   const spacing=remote?interval/1000:Math.min(.075,Math.max(.012,(ground.resolution||230)*.0004));
   const m=clamp(Math.ceil(km/spacing),32,remote?1500000:5700);
   const step=km/m;
-  const z=new Float64Array(m+1),mask=new Uint8Array(m+1);
+  const z=new Float64Array(m+1),mask=new Uint8Array(m+1),price=new Float32Array(m+1);
+  const {markers,limits,tooClose}=controlPoints(layout,cumulative,m,step,norm);
   let min=Infinity,max=-Infinity,sea=0,seaMax=0;
   for(let i=0;i<=m;i++){
     const p=pointAt(path,cumulative,i*step),e=remote?.at(i/m);
     z[i]=Number.isFinite(e)&&e> -12&&e<4200?e:ground.at(...p);
     mask[i]=ground.flags(...p);
+    price[i]=landPrice(p[0],p[1],mask[i]);
+    mask[i]=(mask[i]&~2)|(price[i]>0?2:0);
     if((mask[i]&4)&&z[i]>3)mask[i]&=~4;
     if((mask[i]&4)&&i&&i<m)sea+=step;else sea=0;
     seaMax=Math.max(seaMax,sea);
     min=Math.min(min,z[i]);max=Math.max(max,z[i]);
   }
-  // La delimitación urbana del atlas es aproximada. Se descartan
-  // manchas aisladas y se reserva distancia para las rampas de acceso.
-  if(!observed){
-    for(let i=1;i<m;i++){
-      if(!(mask[i]&2))continue;
-      let j=i+1;
-      while(j<m&&mask[j]&2)j++;
-      if((j-i)*step>=1.55){
-        const inset=Math.ceil(.24/step);
-        for(let k=i+inset;k<j-inset;k++)mask[k]|=8;
-      }
-      i=j-1;
-    }
-  }
+  if(!observed)setBores(mask,price,step,norm,markers);
   const average=Math.abs(z[m]-z[0])/km;
   // Un tramo existente o en construcción puede traer estructuras
   // levantadas en cartografía. La rasante no debe intentar subir a la
@@ -438,7 +505,7 @@ export function design(ground,path,norm,remote=null,observed=null){
       i=j-1;
     }
   }
-  const rail=gradeLine(guide,mask,km,norm);
+  const rail=layout&&!tooClose?platformProfile(guide,mask,step,norm,markers):gradeLine(guide,mask,km,norm);
   const kind=new Uint8Array(m+1);
   for(let i=1;i<m;i++)kind[i]=worksAt(z[i],rail[i],mask[i]);
   smoothStructures(kind,step);
@@ -454,7 +521,7 @@ export function design(ground,path,norm,remote=null,observed=null){
     maxGrade=Math.max(maxGrade,grade);
     if(mask[i]&2){
       if(t===0)urban+=step;
-      if(t===1){urbanBore+=step;structureCost+=step*14.8}
+      if(t===1)urbanBore+=step;
       if(mask[i]&8)urbanCover+=step;
     }
     if(t===0){
@@ -474,40 +541,57 @@ export function design(ground,path,norm,remote=null,observed=null){
   const platform=km*(3.25+sq(norm.speed/130)*.82)*factor;
   const equipment=km*((norm.power==='no'?.62:norm.power==='3kv'?1.24:1.75)+(norm.gauge==='mixto'?1.15:0)+(norm.speed>200?1.18:.45))*factor;
   const civil=structureCost*(single?.72:1)+structures.length*(single?1.7:2.6);
-  const land=km*.52+urban*4.4+earth*6.6;
+  const assessment=landAssessment({step,price,kind,z,rail,norm});
+  const land=km*.52+earth*6.6+assessment.acquisition+assessment.protection;
   const construction=round(platform+equipment+civil+land);
   const cost=round(construction*1.14);
-  const months=Math.ceil(4+Math.sqrt(km)*2.1+Math.sqrt(tunnels)*4.7+Math.sqrt(bridges)*2+Math.min(28,urban*.65));
+  const months=Math.ceil(4+Math.sqrt(km)*2.1+Math.sqrt(tunnels)*4.7+Math.sqrt(bridges)*2+assessment.months);
   // Uniform sampling for the game. Store a smaller, separately simplified
   // centreline and annotated longitudinal profile for future inspection.
   const stride=Math.max(1,Math.ceil(m/1300));
   const profile=[];
+  const pinned=new Set(markers.flatMap(s=>[s.begin,s.sample,s.end]));
   for(let i=0;i<=m;i++){
-    if(i===m||i%stride===0||kind[i]!==kind[i-1]||kind[i]!==kind[i+1]){
+    if(i===m||i%stride===0||pinned.has(i)||kind[i]!==kind[i-1]||kind[i]!==kind[i+1]){
       profile.push([round(i*step,3),round(z[i]),round(rail[i]),kind[i]]);
     }
   }
-  const polyline=thinPath(path,Math.min(.018,km/2600)).map(p=>p.map(c=>round(c,7)));
+  // No simplificar los acuerdos. Una tolerancia de 18 m eliminaba las
+  // clotoides y las primeras decenas de metros de la recta de andén.
+  const polyline=layout?path.map(p=>p.map(c=>round(c,10))):
+    thinPath(path,Math.min(.018,km/2600)).map(p=>p.map(c=>round(c,7)));
+  const checked=verifyCurves(polyline,norm,layout?.zones||[]);
   const errors=[],warnings=[];
   if(km<.5)errors.push('Separa las cabeceras al menos 500 m.');
   if(average>norm.grade+.001)errors.push(`Se necesitan al menos ${round(Math.abs(z[m]-z[0])/norm.grade)} km para salvar el desnivel. Añade un rodeo.`);
   if(seaMax>4)errors.push('El corredor atraviesa más de 4 km seguidos de mar. Añade un punto de paso en tierra.');
-  if(radius<norm.radius*.98)errors.push('Curva demasiado cerrada para la velocidad elegida. Separa los puntos de paso o baja la velocidad.');
+  if(layout){
+    if(tooClose)errors.push('Falta espacio entre andenes para cambiar de rasante. Aleja las estaciones.');
+    if(maxGrade>norm.grade+.02)errors.push('La rampa entre andenes supera la pendiente admisible. Busca una cota más próxima o alarga el recorrido.');
+    if(crossing(path))errors.push('El acceso se cruza con la propia línea. Ajusta la orientación o el orden de las estaciones.');
+    errors.push(...layout.errors);
+  }
+  if(layout?checked.unsafe:radius<norm.radius*.98)errors.push('Curva demasiado cerrada para la velocidad elegida. Separa los puntos de paso o baja la velocidad.');
   if(norm.speed>200&&norm.power!=='25kv')errors.push('Por encima de 200 km/h se requiere catenaria de 25 kV en esta simulación.');
   if(norm.speed>250&&norm.gauge==='ib')errors.push('Selecciona ancho estándar o mixto para superar los 250 km/h.');
   if(biggest>125)warnings.push(`El viaducto más alto salvaría ${Math.round(biggest)} m. Prueba otro paso por el valle.`);
   if(deepest>600)warnings.push(`El túnel más profundo alcanzaría ${Math.round(deepest)} m de cobertura.`);
+  if(norm.landMode==='avoid'&&urban+urbanBore>.2)warnings.push('El rodeo aún afecta a suelo urbano, especialmente en las entradas a las estaciones.');
   if(urbanBore>.2)warnings.push(`Se proyectan ${round(urbanBore)} km de túnel urbano con un suplemento por protección de edificios y servicios.`);
   if(urban>5)warnings.push(`Se atraviesan ${round(urban)} km de suelo urbanizado.`);
   return {...norm,km:round(km,3),pts:polyline,profile,min:Math.floor(min),max:Math.ceil(max),
-    minRadius:radius<1e7?Math.round(radius):null,maxGrade:round(maxGrade,2),gradeMean:round(average,2),
+    minRadius:radius<1e7?Math.round(radius):null,
+    cruiseRadius:layout?checked.cruise:undefined,limits:layout?limits:undefined,land:assessment,
+    markers:layout?markers.map(({sample,begin,end,...s})=>s):undefined,maxGrade:round(maxGrade,2),gradeMean:round(average,2),
     surface:round(km-tunnels-bridges,2),tunnels:round(tunnels,2),bridges:round(bridges,2),
     structures,urban:round(urban,2),urbanBore:round(urbanBore,2),urbanCover:round(urbanCover,2),earth:round(earth,2),height:round(biggest),depth:round(deepest),
     cost,breakdown:[round(platform),round(equipment),round(civil),round(land),round(cost-construction)],months,
-    minutes:Math.max(2,Math.ceil(km/(norm.speed*.7)*60+norm.speed/90)),
+    minutes:Math.max(2,Math.ceil(km/(norm.speed*.7)*60+norm.speed/90+
+      limits.reduce((sum,z)=>sum+(z.to-z.from)*(1/z.limit-1/norm.speed)*60,0)+Math.max(0,markers.length-2)*3)),
     errors,warnings,valid:errors.length===0,survey:ground.survey||{level:'atlas',step:Math.round(ground.resolution||230)}};
 }
 export function alignment(ground,points,options){
+  if(options.stations)return solution(ground,points,options,null,'balanced').route;
   const norm=standard(options);
   return design(ground,horizontal(ground,points,norm),norm);
 }
@@ -540,16 +624,47 @@ function collision(pts,previous,len){
   }
   return [];
 }
-export function solution(ground,points,options,towns,purpose,previous=[]){
-  const norm=standard(options),settings={purpose,towns,axes:options.axes};
+function alternativePath(ground,points,norm,settings,previous){
   let path=horizontal(ground,points,norm,settings);
   const avoid=collision(path,previous,lengths(path).at(-1));
   if(avoid.length){
     const different=horizontal(ground,points,norm,{...settings,avoid});
     if(minRadius(different)>=norm.radius*.98)path=different;
   }
-  path=localVariants(ground,path,norm,settings,previous);
-  return {route:annotate(design(ground,path,norm),towns,purpose),path};
+  return localVariants(ground,path,norm,settings,previous);
+}
+// Las estaciones son restricciones físicas, no puntos de atracción. Se
+// optimiza el corredor entre cada pareja y después se insertan los enlaces
+// a las dos rectas de andén sin mover ni un metro el resto de estaciones.
+const centres=new WeakMap();
+function stationed(ground,points,norm,settings,previous,stations){
+  if(points.length<2||points.length>14||points.length!==stations.length)throw Error('Revisa la lista de estaciones.');
+  const base=[],path=[],layout={stations:[{...stations[0],index:0}],zones:[],errors:[]};
+  const land=(p,m)=>development(p,m,norm);
+  for(let i=1;i<points.length;i++){
+    const a=stations[i-1],b=stations[i];
+    const prior=previous.map(r=>centres.get(r)?.[i-1]).filter(Boolean);
+    const part=alternativePath(ground,[a.point,b.point],norm,settings,prior);
+    const result=approach(ground,part,a,b,norm,settings.purpose,land,prior);
+    base.push({pts:part,linked:result?.path});
+    const offset=Math.max(0,path.length-1);
+    if(!result)layout.errors.push('No cabe el giro entre '+a.name+' y '+b.name+'. Gira el andén o aleja la estación.');
+    const leg=result?.path||part;
+    if(path.length)path.pop();
+    path.push(...leg);
+    for(const z of result?.zones||[])layout.zones.push({...z,from:z.from+offset,to:z.to+offset});
+    layout.stations.push({...b,index:path.length-1});
+  }
+  return {path,layout,base};
+}
+export function solution(ground,points,options,towns,purpose,previous=[]){
+  const norm=standard(options),settings={purpose,towns,axes:options.axes,anchored:!!options.stations};
+  let path,layout=null,base;
+  if(options.stations)({path,layout,base}=stationed(ground,points,norm,settings,previous,options.stations));
+  else path=alternativePath(ground,points,norm,settings,previous);
+  const route=annotate(design(ground,path,norm,null,null,layout),towns,purpose);
+  if(base)centres.set(route,base);
+  return {route,path,layout};
 }
 export function alternatives(ground,points,options,towns){
   const out=[];

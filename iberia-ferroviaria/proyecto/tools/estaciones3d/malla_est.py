@@ -240,8 +240,15 @@ def _dueno(I, n, area, fina, vec):
     d[x[o]] = y[o]                                        # gana la mayor
     ok = fina[s[0]] & fina[s[1]]                          # esquinas: por su vecina
     x, y = s[0][ok], s[1][ok]
-    sin = fina[d[x]]
-    d[x[sin]] = d[y[sin]]
+    # Solo se hereda de una vecina que ya encontró una cara ancha.
+    # Dos chaflanes aislados podían prestarse luz mutuamente y, tras
+    # trocear el grupo, quedar ambos sin vértices para anclar sus UV.
+    # Los aislados conservan su propio espacio de textura.
+    sin = fina[d[x]] & ~fina[d[y]]
+    if sin.any():
+        i, j = x[sin], d[y[sin]]
+        orden = np.argsort(area[j], kind='stable')
+        d[i[orden]] = j[orden]
     return d[I]
 
 

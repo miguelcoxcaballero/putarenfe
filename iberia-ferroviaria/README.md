@@ -1,10 +1,41 @@
-# Iberia Ferroviaria · Tenfe 7.0.1
+# Iberia Ferroviaria · Ten fe 8.1
 
-[Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Reglas y mapa](docs/CONEXIONES.md) · [Auditorio](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html)
+[Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Sala de diálogos](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) · [Edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
+
+## Construir una vía
+
+En **Construir**, elige el origen y el destino. Pulsa **Añadir paso** para incluir localidades intermedias. Cuando falta una estación, el mapa permite colocar el andén y girar su eje. La propuesta incluye un importe y una fecha de entrega. Una vez encargado el estudio, puedes seguir gestionando la compañía hasta recibir el informe en **Obras** y la noticia en **El Raíl**.
+
+Prueba el corredor Madrid–Valladolid con una parada en Segovia. Con el eje de Segovia girado cinco grados y la velocidad de diseño en 250 km/h, estas son dos de las cuatro alternativas obtenidas en la simulación.
+
+| Alternativa | Longitud | Túneles | Trayecto | Inversión de Ten fe |
+| --- | ---: | ---: | ---: | ---: |
+| [Equilibrada](docs/capturas-8/equilibrada.jpg) | 172,8 km | 27 km | 71 min | 1.394,3 M€ |
+| [Directa](docs/capturas-8/directa.jpg) | 167,4 km | 36 km | 68 min | 1.566,9 M€ |
+
+En **Ver en el mapa**, elige **Comparar con Directa**. La equilibrada va en naranja y la directa en azul discontinuo. El viaje por la primera dura tres minutos más, ahorra 172,6 M€ y evita 8,8 km de túnel y 7,3 km de viaducto. Al pulsar la línea de puntos se intercambian ambas. También se puede [comparar en móvil sin la parada intermedia](docs/capturas-8/comparacion-movil.jpg).
+
+[![Mapa de las alternativas entre Madrid, Segovia y Valladolid](docs/capturas-8/comparacion.jpg)](docs/capturas-8/comparacion.jpg)
+
+En **Trazado** se puede dar prioridad a adquirir suelo, soterrar la línea o rodear los núcleos. **Perfil y vía** muestra la geometría y los límites de velocidad. En **Presupuesto** se contrata la obra, con su anticipo y el riesgo de sobrecostes. Consulta la [metodología de suelo y expropiaciones](docs/SUELO.md) y el [cálculo de los empalmes](proyecto/tools/red/VIABILIDAD.md).
+
+## Visitar y reformar estaciones
+
+Abre una estación y elige una planta. **Construir** permite modificar el espacio, sustituir mobiliario y pintar una zona segura sin cerrar primero el recinto. En el paseo, los viajeros entran por el control de equipajes y salen por una puerta automática de sentido único. La cámara de inspección conserva libertad de movimiento. Hay [instrucciones de reforma](docs/REFORMAS.md) y un [inventario de referencias por estación](docs/FOTOS-ESTACIONES.md).
+
+[![Vestíbulo de Málaga María Zambrano en el juego](docs/capturas-8/malaga-vestibulo.jpg)](docs/REFORMAS.md#visita-de-prueba)
+
+## Comparar voces
+
+Hay 545 tomas dirigidas con las nueve voces del juego. Se pueden consultar el [proceso y los controles](proyecto/tools/entonacion/README.md) y el [registro por frase](assets/entonacion/manifest.json). La [sala de escucha](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) comparte con el juego las tomas dirigidas. Selecciona una frase y activa **Comparar con la toma original** para escuchar la misma grabación antes de la edición. El selector solo afecta a la sala. El [proceso de dirección vocal](proyecto/tools/entonacion/README.md) conserva la procedencia de las voces.
+
+## Edición clásica 7.0.1
+
+Las reglas de turnos, atajos y capturas que siguen corresponden a [la edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html). También se puede consultar su [guía del mapa](docs/CONEXIONES.md).
 
 Dirige una compañía ferroviaria española desde **enero de 2022** u **octubre de 2026**. Cada turno es un mes. «A tu ritmo» permite seguir construyendo aunque pierdas las elecciones. «Con desafío» exige renovar el mandato.
 
-[![Mapa y centro de control en enero de 2022](docs/capturas-7/red.jpg)](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/)
+[![Mapa y centro de control en enero de 2022](docs/capturas-7/red.jpg)](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
 
 ## Tu primera línea
 

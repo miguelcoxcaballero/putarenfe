@@ -110,8 +110,11 @@ def letras(texto, x, y, z, alto, giro=0, material='pintura', tinte=(1, 1, 1), fo
     """Texto recortado, de frente a +z local, con espesor; y = línea de base; alto = mayúscula en metros."""
     V, T = _tipografia(texto, negrita)
     V = [(x_ * alto / .727, y_ * alto / .727) for x_, y_ in V]
-    if centro == 'CENTER' and V:
-        c_ = (max(p[0] for p in V) + min(p[0] for p in V)) / 2
+    if centro in ('CENTER', 'RIGHT') and V:
+        # Alinear el contorno, no el avance tipográfico. El texto «Accés» a
+        # la izquierda de B solapaba la letra al tratar RIGHT como LEFT.
+        extremo = max(p[0] for p in V)
+        c_ = extremo if centro == 'RIGHT' else (extremo + min(p[0] for p in V)) / 2
         V = [(p[0] - c_, p[1]) for p in V]
     if ancho:                                             # estrecha para que quepa
         w = max(p[0] for p in V) - min(p[0] for p in V)
@@ -176,17 +179,19 @@ def banderola(x, z, ancho, campos, y=3.05, alto=.62, giro=0, doble=True, techo=T
                 for w, fondo, cosas in campos:
                     if fondo is not None:
                         Malla('pintura').cara([(px + .01, .012, .0725), (px + w - .01, .012, .0725), (px + w - .01, alto - .012, .0725), (px + .01, alto - .012, .0725)]).objeto('campo', tinte=fondo)
-                    for t in cosas:
+                    for j, t in enumerate(cosas):
                         u = px + t[2]
+                        fin = cosas[j + 1][2] if j + 1 < len(cosas) else w
+                        libre = max(.01, fin - t[2] - .035)
                         if t[0] == 'fl':
                             flecha(u, alto / 2, .072, alto * .8, 0, t[1])
                         elif t[0] == 'tr':
                             tren_icono(u, alto / 2, .072, alto * .55)
                         elif t[0] == 'n':
-                            letras(t[1], u, alto * .16, .072, alto * .68, centro='LEFT', negrita=False)
+                            letras(t[1], u, alto * .16, .072, alto * .68, centro='LEFT', negrita=False, ancho=libre)
                         elif t[0] == 't':
                             for i, (l, ng) in enumerate(zip(t[1], (False, True, True))):
-                                letras(l, u, alto * (.66 - .27 * i), .072, alto * (.17 if i < 2 else .11), centro='LEFT', negrita=ng)
+                                letras(l, u, alto * (.66 - .27 * i), .072, alto * (.17 if i < 2 else .11), centro='LEFT', negrita=ng, ancho=libre)
                     px += w
 
 
@@ -519,14 +524,20 @@ def suelo_vestibulo():
                 m.caja(x0, x1, YP, YP + .004, z0 + o - .024, z0 + o + .024, 0, '-y')
             else:
                 m.caja(x0 + o - .024, x0 + o + .024, YP, YP + .004, z0, z1, 0, '-y')
-    for x0, x1 in ((-57, -38), (-34, -6), (-2, 25), (29.8, 40), (43.5, 57.5)):
-        banda(x0, -31.0, x1, -31.0)
-    banda(-1.0, FS + 1, -1.0, -58); banda(-1.0, -58, -1.0, -31.6)
+    # La acanaladura enlaza cada pavimento de botones sin interrumpirse
+    # metros antes ni pasar por encima de las piezas de advertencia.
+    cruces = (-36., -4., -1., 27.4, 34.4, 41.8)
+    anterior = -57.
+    for x in cruces:
+        banda(anterior, -31., x - .60, -31.)
+        anterior = x + .60
+    banda(anterior, -31., 57.5, -31.)
+    banda(-1.0, FS + 1, -1.0, -31.6)
     banda(34.4, -30.4, 34.4, FN - .6)
     banda(11.0, -115, 11.0, -99.2)
     m.objeto('encaminamiento', nivel='P0', parte='base', luz=0, tinte=(.55, .55, .55))
     m = Malla('goma')
-    for x, z in ((-36, -31), (-4, -31), (-1, -31), (27.4, -31), (34.4, -31), (41.8, -31), (11, -98.6)):
+    for x, z in [(x, -31.) for x in cruces] + [(11., -98.6)]:
         for i in range(12):
             for j in range(12):
                 m.caja(x - .58 + .105 * i - .018, x - .58 + .105 * i + .018, YP, YP + .005, z - .58 + .105 * j - .018, z - .58 + .105 * j + .018, 0, '-y')
@@ -1398,7 +1409,7 @@ def distribucion():
     mampara((58.1, -75.5), (51.7, -75.5), pasamanos=False)
     # recinto de Rodalies: cerramientos entre los tornos
     mampara((-3.2, -23.7), (-3.2, 19.5), alto=1.5)
-    mampara((-50.5, -23.7), (-29.0, -23.7), alto=1.5) if False else mampara((-58.0, -23.7), (-29.0, -23.7), alto=1.5)
+    mampara((-58.0, -23.7), (-29.0, -23.7), alto=1.5)
     # bajada al metro
     with capa(nivel='P0', parte='base'):
         x0, x1, z0, z1 = METRO[0][0], METRO[2][0], METRO[0][1], METRO[1][1]
@@ -1415,7 +1426,6 @@ def distribucion():
 
 def senaletica():
     N = None
-    dos = lambda t: ('Vías', 'Vies', 'PLATFORMS')
     # sobre el control de alta velocidad (foto «Barcelona Sants concourse»)
     banderola(40.7, -50.6, 6.1, [(.38, VERDE, [('fl', 180, .19)]), (3.1, N, [('tr', 0, .22), ('n', '1·2·3·4·5·6', .42), ('t', ('Vías', 'Vies', 'PLATFORMS'), 2.55)]),
               (1.05, N, []), (.38, VERDE, [('fl', 180, .19)]), (1.19, N, [('n', 'A', .36), ('t', ('Acceso', 'Accés', 'ACCESS'), .72)])], y=4.02, alto=.52, tirantes=3)
@@ -1430,27 +1440,35 @@ def senaletica():
     for x, a, b in ((9.95, '5', '6'), (28.6, '3', '4'), (46.05, '1', '2')):
         banderola(x, -99.2, 4.4, [(.36, VERDE, [('fl', 0, .18)]), (.5, N, [('n', a, .08)]), (2.68, N, [('t', ('Control de acceso', "Control d'accés", 'ACCESS CONTROL'), .55)]), (.5, N, [('n', b, .08)]), (.36, VERDE, [('fl', 0, .18)])],
                   y=2.95, alto=.5, giro=180)
-        for s in (-1, 1):
-            objeto('monitor-colgado', 'P0', x + s * 2.95, TECHO, -99.2, 180, 0, uso='anden')
-    # pantalla de salidas sobre el control
+        # Desde el vestíbulo el andén queda 11,9 m por debajo del techo.
+        # Indicar la vía evita perderla al inferirla por proximidad en 3D.
+        for s, via in ((1, a), (-1, b)):
+            objeto('monitor-colgado', 'P0', x + s * 2.95, TECHO, -99.2, 180, 0, uso='anden', via=via)
+        # El reloj va junto al monitor, como en la vista de la puerta 5·6
+        # de Bernat Borràs en TrensCat.
+        objeto('reloj-doble', 'P0', x + 4.26, TECHO, -99.2, 180)
+    # Banco de pantallas sobre la banda blanca. Dos páginas contiguas
+    # a la altura del acceso A, como en el vestíbulo de Mark Smith.
     with capa(nivel='P0', parte='services', luz=0):
-        for x, z, w, h, y in ((40.7, -53.05, 3.05, 1.36, 2.46), (-36.7, -53.05, 5.4, 1.1, 2.62), (-16.1, -53.05, 3.0, 1.35, 2.48)):
+        for x, z, w, h, y, pagina in ((39.10, -53.05, 3.05, 1.36, 2.46, 0),
+                                       (42.30, -53.05, 3.05, 1.36, 2.46, 1),
+                                       (-36.7, -53.05, 5.4, 1.1, 2.62, 0),
+                                       (-16.1, -53.05, 3.0, 1.35, 2.48, 0)):
             Malla('pintura').caja(x - w / 2 - .06, x + w / 2 + .06, y - .06, y + h + .20, z - .10, z, .012).objeto('caja teleindicador', tinte=(.015, .016, .018))
             Malla('pintura').cara([(x - w / 2 - .06, y + h + .01, z + .002), (x + w / 2 + .06, y + h + .01, z + .002), (x + w / 2 + .06, y + h + .20, z + .002), (x - w / 2 - .06, y + h + .20, z + .002)]).objeto('faja verde', tinte=(.0, .16, .06))
             letras('Salidas | Sortides', x - w / 2 + .05, y + h + .055, z + .002, .095, centro='LEFT', tinte=(1, 1, 1))
             letras('adif', x + w / 2 - .3, y + h + .055, z + .002, .10, centro='LEFT', tinte=(1, 1, 1))
             g = Malla('pantalla').cara([(x - w / 2, y, z + .003), (x + w / 2, y, z + .003), (x + w / 2, y + h, z + .003), (x - w / 2, y + h, z + .003)], uv=[(0, 0), (1, 0), (1, 1), (0, 1)]).objeto('teleindicador')
             for o in g:
-                o['pantalla'] = json.dumps(dict(uso='salidas', ancho=w, alto=h))
+                o['pantalla'] = json.dumps(dict(uso='salidas', ancho=w, alto=h, pagina=pagina))
     # accesos B y C rotulados sobre la banda blanca
-    for x, t, r in ((46.6, 'B', 270), (34.9, 'C', 90)):
-        pass
-    letras('C', 35.6, 3.02, -53.17, .42, negrita=False, tinte=(.03, .03, .035), luz=0)
-    letras('Accés', 36.3, 3.2, -53.17, .13, centro='LEFT', tinte=(.03, .03, .035))
-    flecha(35.0, 3.2, -53.17, .36, rumbo=90, tinte=(.03, .03, .035))
-    letras('B', 46.0, 3.02, -53.17, .42, negrita=False, tinte=(.03, .03, .035), luz=0)
-    letras('Accés', 45.6, 3.2, -53.17, .13, centro='RIGHT', tinte=(.03, .03, .035))
-    flecha(46.6, 3.2, -53.17, .36, rumbo=270, tinte=(.03, .03, .035))
+    for x, t, r, s in ((35.6, 'C', 90, 1), (46., 'B', 270, -1)):
+        oscuro = (.03, .03, .035)
+        letras(t, x, 3.02, -53.17, .42, negrita=False, tinte=oscuro)
+        flecha(x - s * .60, 3.23, -53.17, .36, rumbo=r, tinte=oscuro)
+        for i, rotulo in enumerate(('Acceso', 'Accés', 'ACCESS')):
+            letras(rotulo, x + s * .42, 3.34 - i * .16, -53.17, .12 if i < 2 else .09,
+                   centro='LEFT' if s > 0 else 'RIGHT', negrita=i == 1, tinte=oscuro, ancho=1.15)
 
 
 def rotulos_anden():
@@ -1518,14 +1536,8 @@ def ventiladores():
 def ambiente():
     """Mobiliario donde se usa."""
     P0, N1 = 'P0', 'N1'
-    # control de equipajes: tres líneas con arco
-    for i, x in enumerate((36.2, 40.6, 45.0)):
-        objeto('escaner-equipajes', P0, x, 0, -57.4, 0, 0)
-        objeto('arco-detector', P0, x + 1.55, 0, -57.6, 0, 0)
-    # catenarias de cola delante del control
-    for j, z in enumerate((-51.6, -50.0, -48.4)):
-        for x in np.arange(35.0, 47.2, 1.9):
-            objeto('poste-cinta', P0, float(x), 0, z, 90 if j % 2 else 90, 0, tramo=1.9)
+    # Los puestos de equipaje, delimitadores y salida se montan por parcela
+    # en control3d.js para que se puedan retirar y reubicar durante la partida.
     # validadoras de Rodalies
     for i in range(12):
         x = -27.8 + i * .92
@@ -1556,8 +1568,6 @@ def ambiente():
         objeto('papelera', P0, x, 0, z, 0, 0)
     objeto('reloj-doble', P0, 20.4, TECHO, -47.5, 0, 0)
     objeto('reloj-doble', P0, -25.5, TECHO, -47.5, 0, 0)
-    for x, y in ((-6.45, 180), (28.6, 0)):
-        pass
     # andenes: bancos y papeleras entre pilares, pantallas en las líneas de luz
     for p in E.andenes:
         for i, z in enumerate(COLUMNA_Z[p['x']][:-1]):
@@ -1569,8 +1579,10 @@ def ambiente():
                     objeto('banco-anden', N1, p['x'] + s * .42, YN, c, 90 * s, 0)
             objeto('papelera', N1, p['x'] + .2, YN, z + 2.6, 0, 0)
             if i % 3 == 1:
-                for s in (-1, 1):
-                    objeto('monitor-colgado', N1, p['x'] + s * (p['w'] / 2 - 2.0), NEGRO, z + 4.4, 0, 0, uso='anden')
+                for via in p['tracks']:
+                    s = 1 if E.vias[str(via)]['x'] > p['x'] else -1
+                    objeto('monitor-colgado', N1, p['x'] + s * (p['w'] / 2 - 2.0),
+                           NEGRO, z + 4.4, 0, 0, uso='anden', via=str(via))
     # plaza
     for x in np.arange(-50, 60, 11.):
         objeto('bolardo', P0, float(x), 0, 30.5, 0, 0)

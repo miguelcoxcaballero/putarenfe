@@ -2,6 +2,7 @@
 // así una línea lenta rodea el monte siguiendo el valle y una rápida lo cruza.
 // Primera pasada ancha y gruesa, segunda pasada fina alrededor de la primera.
 import {clamp,mix,distance,RAD} from './geo.js';
+import {landChoice,landPrice} from './suelo.js';
 const sq=x=>x*x;
 const LOW=-260,HIGH=1700,LEVELS=HIGH-LOW+1;
 
@@ -18,7 +19,7 @@ function prices(norm){
       d< -10?civil*(12+.18*h)+2+.012*sq(Math.max(0,h-55)):
       h*((single?8:14)+1.4*h)/1000*6.6);
   }
-  return {table,length:base+time,urban:(purpose==='people'?8:purpose==='earth'?40:purpose==='time'?14:32)*civil,fast};
+  return {table,length:base+time,urban:purpose==='people'?.66:purpose==='earth'?1.5:purpose==='time'?.8:1,fast};
 }
 
 function search(ground,a,b,norm,cost,{n,ratio,side,centre=null,rail=null,band=0,units}){
@@ -46,7 +47,8 @@ function search(ground,a,b,norm,cost,{n,ratio,side,centre=null,rail=null,band=0,
       height[k]=ground.at(p[0],p[1]);
       if(height[k]<floor&&!(mask&4))floor=height[k];
       let v=!inside?900:mask&4?170:mask&1?13:0;
-      if(mask&2)v+=cost.urban*near;
+      const urban=landPrice(p[0],p[1],mask);
+      if(urban>0)v+=cost.urban*Math.max(.15,near)*landChoice(urban,norm).penalty;
       if(town)for(const q of anchors){
         const width=clamp(len*.067,210,6300),off=(sq((t-q.t)*len)+3.1*sq(o-q.d))/sq(width);
         if(off<18)v-=.45*cost.length*Math.exp(-off*.5);
@@ -154,7 +156,10 @@ export function corridor(ground,a,b,norm){
   if(len<200)throw Error('Separa los puntos de paso al menos 200 m.');
   const cost=prices(norm),{radius}=norm,resolution=Math.min(450,(ground.resolution||110)*2.7);
   const wide=norm.purpose==='time'?.18:.3;
-  const n1=clamp(Math.ceil(len/Math.max(resolution*1.4,radius*.25,len/84)),5,84),ratio=.25;
+  // Los informes interactivos resuelven cuatro variantes por cada tramo.
+  // Limitamos solo la malla exploratoria, conservando la pasada fina.
+  const coarse=norm.anchored?46:84;
+  const n1=clamp(Math.ceil(len/Math.max(resolution*1.4,radius*.25,len/coarse)),5,coarse),ratio=.25;
   const side1=clamp(Math.ceil(Math.min(len*wide,60000)/(len/n1*ratio)),4,102);
   const first=search(ground,a,b,norm,cost,{n:n1,ratio,side:side1,units:2});
   if(!first)return null;

@@ -175,3 +175,27 @@ export function crearMateriales({movimiento,color,relieve,detalle}){
   s.opacityNode=pow(smoothstep(1,0,r),1.5).mul(select(tipo.greaterThan(1.5),.50,.30)).mul(fund);
   return {cuerpo:m,sombra:s};
 }
+
+// Accesorio articulado en la misma ranura de mano que el teléfono.
+export function detector(){
+  const pos=[],nor=[],uv=[],hu=[],pe=[],ix=[];
+  function pieza(x,y,z,w,h,d,color){
+    const g=new T.BoxGeometry(w,h,d).translate(x,y,z),k=pos.length/3;
+    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);
+    for(const i of g.index.array)ix.push(k+i);
+    for(let i=0;i<g.attributes.position.count;i++){
+      uv.push(.001,.001);hu.push(24,24,24,color);pe.push(255,0,0,0);
+    }
+    g.dispose();
+  }
+  pieza(0,0,0,.033,.171,.037,6);
+  pieza(0,.085,0,.058,.027,.049,7);
+  pieza(0,.225,0,.088,.26,.026,5);
+  pieza(0,.357,0,.071,.013,.024,6);
+  pieza(.045,.126,0,.005,.041,.013,7);
+  for(const z of [-.014,.014])pieza(0,.198,z,.019,.084,.003,7);
+  return {ix:new Uint16Array(ix),tri:ix.length/3,at:{
+    position:new T.BufferAttribute(new Float32Array(pos),3),normal:new T.BufferAttribute(new Float32Array(nor),3),
+    uv:new T.BufferAttribute(new Float32Array(uv),2),hueso:new T.BufferAttribute(new Uint8Array(hu),4,true),
+    peso:new T.BufferAttribute(new Uint8Array(pe),4,true)}};
+}

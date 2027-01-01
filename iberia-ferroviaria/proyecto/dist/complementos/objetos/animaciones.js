@@ -243,6 +243,12 @@ const rayosx={
   copias(pieza,s,cab){const c=this.tramo(s,cab);return pieza==='maleta'||pieza==='bandeja'?Math.max(1,Math.round(Math.abs(c.z1-c.z0)/1.05)):1},
   pose(pieza,s,j,M,cab){
     if(pieza!=='maleta'&&pieza!=='bandeja')return M.identity();
+    if(s.datos?.canal){
+      const p=s.est.pasajero;
+      if(!p||j||p.maleta!==(pieza==='maleta'))return false;
+      const c=this.tramo(s,cab),q=cab.piezas[pieza].pivote;
+      return M.makeTranslation(-q[0],c.y-q[1],c.z0+(c.z1-c.z0)*p.progreso-q[2]);
+    }
     const c=this.tramo(s,cab),L=Math.abs(c.z1-c.z0),n=this.copias(pieza,s,cab),v=(j/n+(s.est.fase||0)/L)%1,vuelta=Math.floor(j/n+(s.est.fase||0)/L);
     const h=Math.abs(Math.sin((j*7.3+vuelta*3.1+s.azar*9)*12.9898)*43758.5)%1;
     if((h<.42)!==(pieza==='bandeja')||h>.86)return false;     // de vez en cuando, un hueco
@@ -254,6 +260,11 @@ const rayosx={
     return q?M.premultiply(_b.makeTranslation((h-.5)*.1,c.y,c.z0+(c.z1-c.z0)*v)):false;
   },
   tick(s,e){
+    if(s.datos?.canal){
+      const old=s.est.pasajero;
+      s.est.pasajero=e.gente?.find(p=>p.canal===s.datos.canal&&p.progreso>=0&&p.progreso<=1);
+      return !!(old||s.est.pasajero);
+    }
     // La cinta se para de vez en cuando: quien mira la pantalla quiere ver algo mejor.
     const q=s.est;q.pausa=(q.pausa??6+s.azar*12)-e.dt;if(q.pausa<-2.2)q.pausa=8+Math.random()*18;
     if(q.pausa<0)return false;

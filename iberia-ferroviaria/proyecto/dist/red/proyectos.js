@@ -3,7 +3,7 @@ import {lineSlice} from './red.js';
 import {fold} from './poblacion.js';
 import {getGeometry,addDays} from './catalogo.js';
 import {jobPhase,jobDate,jobPaths,projectServices,proposed,upgradeOptions,publicJobs,PHASES} from './obras.js';
-import {summaryName,profile,budgetDetail,riskDetail,bindProfile} from './trazado.js';
+import {dossiers,summaryName,profile,budgetDetail,riskDetail,bindProfile} from './trazado.js';
 import {gaugeName,gaugeSize,powerName} from './material.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile} from './ui.js';
 
@@ -33,6 +33,7 @@ function projects(g,p){
   const list=projectsList(g),active=list.filter(j=>!j.done),done=list.filter(j=>j.done),tab=p.tab||'active';
   const lines=[tabs('project-filter',[['active','En obra'],['ideas','Proyectos'],['infra','Mejoras'],['done','Abiertas']],tab)];
   if(tab==='active'){
+    lines.push(dossiers(g.s));
     lines.push(blurb('Las obras públicas tienen su propio calendario y avanzan aunque no inviertas en ellas. Las fechas futuras son previsiones de juego.','calendar-days'));
     if(active.length)lines.push(`<div>${active.sort((a,b)=>a.remaining-b.remaining).map(j=>workTile(g,j)).join('')}</div>`);
     else lines.push(empty('Sin obras pendientes','Elige un proyecto o crea una vía nueva.','hard-hat',btn('project-filter','Ver proyectos','map','ideas')));

@@ -1,4 +1,5 @@
 import {Ground} from './geo.js';
+import {loadLand} from './suelo.js';
 import {ALTERNATIVES,solution,design,standard,annotate} from './alineacion.js';
 import {refine,fullProfile,nativeEstimate,nativeProfile} from './lidar.js';
 import {Towns} from './poblacion.js';
@@ -18,20 +19,20 @@ async function project(input,signal){
   const post=data=>{if(!signal.aborted)self.postMessage({id,selected,...data})};
   const check=()=>signal.throwIfAborted();
   const norm=standard(options),purpose=ALTERNATIVES[selected].id;
-  const studyKey=JSON.stringify([name,points,norm,options.axes]);
+  const studyKey=JSON.stringify([name,points,norm,options.axes,options.stations]);
   if(precision){
     // Un estudio detallado mantiene la planta que se acaba de elegir.
     // Se puede afinar cada alternativa sin perder las otras tres.
     const current=prepared;
     if(studyKey!==current?.key)throw Error('Recalcula las cuatro alternativas antes de solicitar el detalle.');
-    const {routes,slots,ground,towns}=current,{path}=slots[selected];
+    const {routes,slots,ground,towns}=current,{path,layout}=slots[selected];
     const original=routes[selected];
     const native=precision===2;
     post({stage:'detail',route:original,routes});
     try{
       const data=await (native?nativeProfile:fullProfile)(path,(done,total)=>post({stage:'profile',done,total}),signal);
       check();
-      const resolved=design(ground,path,norm,data);
+      const resolved=design(ground,path,norm,data,null,layout);
       resolved.survey={...original.survey,level:native?'native':'mdt05',step:native?2:5,count:data.count,
         patches:data.patches??ground.patches?.length,coverage:data.coverage,missing:data.missing,offline:false};
       routes[selected]=annotate(resolved,towns,purpose);
@@ -45,6 +46,7 @@ async function project(input,signal){
   }
   prepared=null;
   let base=terrain?.region===name?terrain:null;
+  const soilReady=loadLand().catch(()=>null);
   townsPromise??=Towns.get().catch(()=>null);
   if(!base){
     post({stage:'loading'});
@@ -52,13 +54,14 @@ async function project(input,signal){
     const high=getTerrain(name);
     if(input.preview){
       const g=new Ground(name,input.preview.scale,input.preview.data);
-      const {route}=solution(g,points,norm,null,purpose);
+      const {route}=solution(g,points,options,null,purpose);
       post({stage:'coarse',route});
     }
     base=await high;
     check();
   }
   const towns=await townsPromise;
+  await soilReady;
   check();
   const key=JSON.stringify([name,points]);
   const usePrevious=previous?.key===key&&online;
@@ -66,7 +69,7 @@ async function project(input,signal){
   const slots=[],routes=[];
   // Yield between alternatives so a moving slider cancels obsolete calculations.
   async function compare(soil){
-    const sequence=[selected,...ALTERNATIVES.map((_,i)=>i).filter(i=>i!==selected)];
+    const sequence=ALTERNATIVES.map((_,i)=>i);
     slots.length=0;routes.length=0;
     for(const i of sequence){
       check();
@@ -109,6 +112,7 @@ async function project(input,signal){
 }
 self.onmessage=({data})=>{
   if(data.type==='preload'){
+    loadLand().catch(()=>null);
     townsPromise??=Towns.get().catch(()=>null);
     getTerrain(data.region).catch(()=>{preload=null});return;
   }

@@ -212,7 +212,7 @@ def bcn_underground(code, clip):
             p.platform([n], x, (start + end) / 2, abs(b), end - start, "N2")
     limits = [(z0, z1)]
     for name, x, z, w, d in halls:
-        p.hall(name, x, z, w, d, 5.8, "N1")
+        p.hall(name, x, z, w, d, 4.65, "N1")
         p.feature("entry", name, x - w / 2, z, 7, 2, "N1", angle=90)
         p.feature("gate", "Rodalies", x, z - d * 0.31, 11, 2, "N1")
         p.feature("ticket", "Billetes", x + 3, z - d * 0.42, 5, 2, "N1")

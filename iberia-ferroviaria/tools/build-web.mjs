@@ -9,6 +9,8 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {refreshGameSource} from './extract-game-source.mjs';
 import {buildTrainInteriors} from './build-train-interiors.mjs';
+import {liveFiles} from './inventario-red.mjs';
+import {direction,compareTake} from './direccion-vocal.mjs';
 import {buildNarrationVoices} from './build-narration-voices.mjs';
 import {buildManufacturerPhotos} from './build-manufacturer-photos.mjs';
 
@@ -301,8 +303,21 @@ function externalizeManufacturerLogos(script){
   if(converted)assert.equal(manufacturerLogoAssets.size,6,'six independently generated manufacturer logos');
   return script.slice(0,start)+module+script.slice(next);
 }
+const voiceURLs=direction(root,output,catalogue,dialogues,assets,recordings);
 function publishSource(entry,kind){
-  let bytes=fs.readFileSync(path.join(source,entry.filename));
+  let bytes;
+  if(entry.sharedSample){
+    assert(kind==='game'&&/^assets\/muestras-(ui|orquesta|teclas|percusion)\.js$/.test(entry.sharedSample));
+    assert(/^game-script-[0-3]\.js$/.test(entry.filename)&&/^[a-f0-9]{64}$/.test(entry.sha256));
+    const file=path.join(editableProject,'dist',entry.sharedSample);
+    const copy=path.join(root,'assets',entry.filename.replace('.js','-'+entry.sha256.slice(0,12)+'.js'));
+    bytes=fs.readFileSync(fs.existsSync(file)?file:copy);
+    assert.equal(sha(bytes),entry.sha256,'integridad del banco de muestras');
+  }else bytes=fs.readFileSync(path.join(source,entry.filename));
+  if(kind==='listening'&&entry.filename==='listening-script-0.js'&&catalogue.originalAudio){
+    const script=compareTake(bytes.toString('utf8'),oneReplace);
+    new vm.Script(script,{filename:entry.filename});bytes=Buffer.from(script);
+  }
   if(kind==='game'&&bytes.includes(Buffer.from('__WEB_DIALOGUES__'))){
     let script=bytes.toString('utf8');
     script=oneReplace(script,'__WEB_DIALOGUES__',JSON.stringify(dialogues),'one complete web recording map');
@@ -312,6 +327,7 @@ function publishSource(entry,kind){
     script=externalizeManufacturerLogos(script);
     const interiorURLs=Object.fromEntries(interiorAssets.filter(row=>row.kind==='generated-train-interior').map(row=>[row.url,row.url+'?v='+row.sha256.slice(0,12)]));
     script='globalThis.TENFE_INTERIOR_IMAGES='+JSON.stringify(interiorURLs)+';\n'+script;
+    script=voiceURLs(script);
     new vm.Script(script,{filename:entry.filename});bytes=Buffer.from(script);
   }
   if(kind==='game'&&entry.filename.endsWith('.css')){
@@ -329,6 +345,9 @@ for(const entry of [...sourceRelease.labels.game,...sourceRelease.labels.gameSty
   gameHTML=oneReplace(gameHTML,entry.token,publishSource(entry,'game'),'one game asset placeholder');
 for(const entry of [...sourceRelease.labels.listening,...sourceRelease.labels.listeningStyles])
   listeningHTML=oneReplace(listeningHTML,entry.token,publishSource(entry,'listening'),'one listening asset placeholder');
+if(catalogue.originalAudio)listeningHTML=oneReplace(listeningHTML,'<p id="play-status"',
+  '<label class="sequence"><input id="raw-take" type="checkbox" autocomplete="off">Comparar con la toma original</label><p id="play-status"',
+  'selector de dirección vocal');
 listeningHTML=oneReplace(listeningHTML,'__WEB_DIALOGUE_DATA__',JSON.stringify(catalogue).replaceAll('<','\\u003c'),'one complete listening catalogue');
 listeningHTML=oneReplace(listeningHTML,'__WEB_LISTENING_LABEL__',catalogue.label,'one listening label');
 listeningHTML=oneReplace(listeningHTML,'__WEB_PENDING__',String(pending),'one listening pending count');
@@ -337,16 +356,24 @@ assert(!/__WEB_[A-Z_0-9]+__/.test(gameHTML+listeningHTML),'no unexpanded HTML to
 assert(!/<base\b/i.test(gameHTML+listeningHTML),'all asset URLs use the document folder');
 assert.equal((listeningHTML.match(/<audio\b/g)||[]).length,1,'one native listening player');
 // index.html es la versión 8 (proyecto/dist/red); la 7 se publica aparte.
+const liveHTML=read(path.join(editableProject,'dist/red/index.html')).replace('<meta charset="utf-8">','<meta charset="utf-8">\n<base href="proyecto/dist/red/">');
+write('index.html',liveHTML);
 write('clasico.html',gameHTML);write('dialogos.html',listeningHTML);
 write('.nojekyll','');
-const release={schema:1,version:'7.0.1',
+if(output===root&&fs.existsSync(path.join(editableProject,'tools/red/voces.mjs'))){
+  const {roster}=await import('../proyecto/tools/red/voces.mjs');
+  await roster({edition:{assets,recordings,availableWholeDialogues:available}});
+}
+const release={schema:1,version:'8.1.0',classicVersion:'7.0.1',liveFiles:liveFiles(editableProject,sha),
   timetable:{url:renfeURL,dates:renfe.dates,stations:renfe.stations.length,journeys:renfe.journeys.map(rows=>rows.length),sources:renfe.sources,license:'Renfe Operadora CC BY 4.0'},
   status:partial?'partial-preview':'complete-catalogue',
   availableWholeDialogues:available,expectedWholeDialogues:412,pendingWholeDialogues:pending,pacoWholeDialogues:pacoCount,
   sourceFrozenHTMLs:{gameSHA256:sourceRelease.gameSourceSHA256,listeningSHA256:sourceRelease.listeningSourceSHA256},
   sourceManifestSHA256:sha(manifestBytes),sourceCatalogueSHA256:sourceRelease.sourceCatalogueSHA256,
   sameWholeRecordingsOnBothPages:true,sentenceRecordings:0,systemVoiceFallback:false,
-  webPlayback:'whole unchanged MP3 downloaded on demand; one source at original rate and pitch',
+  live:{url:'index.html',bytes:Buffer.byteLength(liveHTML),sha256:sha(liveHTML)},
+  editedTakes:assets.filter(a=>a.kind==='voice-edit').length,
+  webPlayback:assets.some(a=>a.kind==='voice-edit')?'Whole edited performances, original cast, native playback rate':'whole unchanged MP3 downloaded on demand; one source at original rate and pitch',
   game:{url:'clasico.html',bytes:Buffer.byteLength(gameHTML),sha256:sha(gameHTML)},
   listening:{url:'dialogos.html',bytes:Buffer.byteLength(listeningHTML),sha256:sha(listeningHTML)},
   trainWorkshop:{models:14,images:28,duration:5,costFraction:.12,restoredCondition:98,resolution:[1536,1024],photographicReferences:12,approvedViews:26,art:'Individual edits using actual attached photographs; paired camera and cabin geometry; three fictional models marked as concepts'},

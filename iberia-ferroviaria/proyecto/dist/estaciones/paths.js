@@ -2,6 +2,7 @@
 // are navigable even when the plan stores only its lower end. This is a
 // visitor camera, not a reconstruction of actual access restrictions.
 import {clamp} from './layout.js';
+import {gatePoint,securityPlan} from './seguridad.js';
 import {contains,localPoint,worldPoint} from './structure.js';
 import {roomAt} from './rooms.js';
 import {pose} from './controls.js';
@@ -51,6 +52,43 @@ export class Paths {
       }
     }
   }
+  get security(){return securityPlan(this.layout)}
+  allowed(l,a,b,observer){return this.security.level(l).canMove(a,b,.16,observer)}
+  approach(link,p){
+    if(!link||!p)return false;
+    const {feature:f,lift,level,dest}=link;
+    const extent=lift?Math.min(f.w,f.d)*.5:0;
+    if(distance(p,link)>4.16+extent||Math.abs(this.layout.byId.get(level).y+eyeHeight-p.y)>1.16)return false;
+    const landing=lift?link:worldPoint(f,0,-link.sign*f.d*.5);
+    // A transfer can only be made at the corresponding connection, never
+    // by selecting a stair across the concourse from another district.
+    const sector=this.security.level(level);
+    return sector.canMove(p,link)&&sector.secure(p.x,p.z)===sector.secure(link.x,link.z)&&
+      this.security.linked(level,link,dest,landing);
+  }
+  publicStart(preferred){
+    const levels=[preferred,...this.layout.levels.filter(l=>l!==preferred)].filter(Boolean);
+    for(const l of levels){
+      const sector=this.security.level(l);
+      for(const g of sector.checks){
+        if(!g.active)continue;
+        const goal=gatePoint(g,1.35);
+        for(const z of [-5.2,-3.3,-1.7]){
+          const q=this.nextTo(l,gatePoint(g,z),1.33);
+          if(!q||sector.secure(q.x,q.z))continue;
+          return {level:l,pose:pose(at(q,l),[goal.x,l.y+1.463,goal.z],true)};
+        }
+      }
+    }
+    for(const l of levels){
+      for(const entry of l.features){
+        if(entry.kind!=='entry'||entry.hidden||entry.closed)continue;
+        const next=this.start(l,entry);
+        if(next&&!this.security.level(l).secure(next.x,next.z))return {level:l,pose:next};
+      }
+    }
+    return null;
+  }
   links(l){return this.available.get(l.id).links}
   has(l){return this.available.get(l.id)?.spans.length>0}
   closest(l,p,types){
@@ -66,10 +104,10 @@ export class Paths {
   nearby(l,p){
     if(!l||!p||Math.abs(p.y-l.y-eyeHeight)>1.16)return null;
     const {link,d}=this.closest(l,p);
-    return d<=4.16?link:null;
+    return d<=4.16&&this.approach(link,p)?link:null;
   }
   surface(l,x,z){
-    if(!l)return null;
+    if(!l||this.security.level(l).blocked(x,z))return null;
     const {objects,obstacles,slopes,walkways,clearance,deck}=this.available.get(l.id);
     for(const belt of walkways){
       const dx=x-belt.x,dz=z-belt.z;
@@ -96,7 +134,11 @@ export class Paths {
       result=l;
     }
     if(clearance?.blocked(x,l.y+eyeHeight,z,.159)||clearance?.blocked(x,l.y+.926,z,.129))return null;
-    if(obstacles.some(q=>(q.x-x)**2+(q.z-z)**2<(q.r+.201)**2))return null;
+    for(const q of obstacles){
+      if(q.stock?.retired)continue;
+      if(Math.abs(x-q.x)>q.r*1.415+.31||Math.abs(z-q.z)>q.r*1.415+.31)continue;
+      if(q.w&&q.d?contains(q,x,z,.139):(q.x-x)**2+(q.z-z)**2<(q.r+.201)**2)return null;
+    }
     for(const f of objects){
       if(!contains(f,x,z,.183))continue;
       if(f.kind!=='garden'||!gardenPath(f,x,z))return null;
@@ -149,9 +191,27 @@ export class Paths {
     }
     return null;
   }
+  // Un punto de embarque a pie de escalera o de ascensor. La posición
+  // inicial de la estación puede estar a otra cota o tras el control.
+  approachPoint(link){
+    const l=this.layout.byId.get(link.level),f=link.feature;
+    const signs=link.lift?[f.liftExit||1,-(f.liftExit||1)]:[link.sign];
+    for(const dir of signs)for(const d of [1.12,.54,1.9,0,2.77]){
+      for(const width of [0,.28,-.28,.65,-.65]){
+        const v=worldPoint(f,Math.min(3,f.w)*width,dir*(f.d*.5+d));
+        const p=this.nextTo(l,v,.91);
+        if(!p)continue;
+        const eye=pose(at(p,l),[link.x,l.y+1.54,link.z],true);
+        if(this.approach(link,eye))return eye;
+      }
+    }
+    return null;
+  }
   landing(link,p){
-    if(!link)return null;
+    if(!this.approach(link,p))return null;
     const f=link.feature,l=this.layout.byId.get(link.dest);
+    const anchor=link.lift?link:worldPoint(f,0,-link.sign*f.d*.5);
+    const valid=q=>q&&this.security.linked(link.level,p,l,q)&&this.allowed(l,anchor,q);
     const off=f.liftExit||(link.lift?(localPoint(f,p.x,p.z).z>0?1:-1):-link.sign);
     const exits=link.lift&&!f.liftExit?[off,-off]:[off];
     for(const dir of exits){
@@ -159,13 +219,15 @@ export class Paths {
       for(const width of [0,.28,-.28,.86,-.86]){
         const origin=worldPoint(f,width*f.w,dir*(f.d*.5+1.116));
         const point=this.nextTo(l,origin,1.633);
-        if(point)return pose(at(point,l),[target.x,l.y+1.474,target.z],true);
+        if(valid(point))return pose(at(point,l),[target.x,l.y+1.474,target.z],true);
       }
     }
     const point=worldPoint(f,0,off*(f.d*.5+1.116));
-    return this.start(l,this.nearestFloor(l,point)||point,p.yaw);
+    const next=this.start(l,this.nearestFloor(l,point)||point,p.yaw);
+    return valid(next)&&distance(anchor,next)<6?next:null;
   }
   step(l,x,z,prior){
+    if(!this.allowed(l,prior,{x,z}))return null;
     for(const f of this.available.get(l.id).slopes){
       if(!contains(f,x,z,-.047))continue;
       const q=localPoint(f,x,z);
@@ -176,6 +238,7 @@ export class Paths {
       const y=profile?profile.sample(profile.phase(q.z)).y:f.y+(next.y-f.y)*ascent;
       if(Math.abs(y+eyeHeight-prior.y)>.613)continue;
       const level=ascent>.5?next:this.layout.byId.get(f.level);
+      if(level!==l&&(!this.security.linked(l,prior,level,{x,z})||!this.allowed(level,prior,{x,z})))return null;
       return {x,z,y:y+eyeHeight,level};
     }
     if(Math.abs(l.y+eyeHeight-prior.y)>.517||!this.surface(l,x,z))return null;
@@ -213,6 +276,10 @@ export class Paths {
         (sx&&this.step(q.level,q.x+sx,q.z,q))||
         (sz&&this.step(q.level,q.x,q.z+sz,q));
       if(!n)break;
+      if(this.onGate&&n.level===q.level){
+        const sector=this.security.level(q.level);
+        if(sector.secure(q.x,q.z)!==sector.secure(n.x,n.z))sector.crosses(q,n,this.onGate);
+      }
       q=n;
     }
     return q;

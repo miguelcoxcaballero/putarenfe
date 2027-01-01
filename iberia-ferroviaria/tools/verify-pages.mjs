@@ -20,7 +20,7 @@ async function get(url) {
 const rel = await get(base + 'release.json?nocache=' + Date.now());
 if (rel.status !== 200) { console.error('release.json HTTP ' + rel.status); process.exit(1); }
 const release = JSON.parse(rel.bytes.toString('utf8'));
-const rows = [release.game, release.listening, ...release.assets, ...release.recordings, ...(release.retainedAssets || [])];
+const rows = [...(release.live?[release.live]:[]),...(release.liveFiles||[]),release.game, release.listening, ...release.assets, ...release.recordings, ...(release.retainedAssets || [])];
 const results = [];
 let next = 0;
 async function worker() {

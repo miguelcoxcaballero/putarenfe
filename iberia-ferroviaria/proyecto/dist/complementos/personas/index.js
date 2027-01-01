@@ -5,7 +5,7 @@
 // descarta a quien queda fuera de plano. Si el navegador no puede, pinta la multitud de siempre.
 import * as T from '../../estaciones/vendor/three.js';
 import {medir,hornear,GESTO} from './animacion.js';
-import {cargarModelos,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
+import {cargarModelos,detector,Lote,mallaSombra,texturaMovimiento,aMedia,crearMateriales,compatible} from './malla.js';
 import {Vestuario} from './reparto.js';
 import {Conducta,afluencia} from './conducta.js';
 import {Crowd as Sencilla} from '../../estaciones/people.js';
@@ -20,7 +20,7 @@ export class Crowd{
     this.decks=decks;this.benches=benches;this.inclines=inclines;this.walkways=walkways;
     this.densidad=densidad;this.sombras=sombras??look.detailed;
     this.group=new T.Group();this.group.name='Viajeros';
-    this.people=[];this.level=null;this.last=-1e6;this.E={x:0,y:0,z:0,yaw:0,f0:0,f1:0,m:0,v:1};
+    this.actual=[];this.people=[];this.level=null;this.last=-1e6;this.E={x:0,y:0,z:0,yaw:0,f0:0,f1:0,m:0,v:1};
     this.cuenta={personas:0,triangulos:0,llamadas:0};
     this.tronco=new T.Frustum();this.esfera=new T.Sphere();this.mat=new T.Matrix4();
     this.umbrales=look.software?[.42,.15,.012]:look.detailed?[.155,.050,.0036]:[.26,.075,.0055];
@@ -56,9 +56,18 @@ export class Crowd{
     const lote=(n,q,s)=>{const l=new Lote(n,q,mats.cuerpo,s&&this.sombras);this.group.add(l.malla);return l};
     this.cuerpos=m.cuerpos.map(c=>c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2)));
     this.atrezo=Object.fromEntries(m.atrezo.map(c=>[c.nombre,c.niveles.map((q,i)=>lote('Viajeros · '+c.nombre+' '+i,q,i<2))]));
+    this.atrezo.detector=[lote('Detector manual',detector(),true)];
     this.contacto=new Lote('Viajeros · contacto',mallaSombra(),mats.sombra,false);
     this.contacto.malla.receiveShadow=false;this.contacto.malla.renderOrder=2;this.group.add(this.contacto.malla);
     this.lotes=[...this.cuerpos.flat(),...Object.values(this.atrezo).flat(),this.contacto];
+    this.replan();
+  }
+  posiciones(){return this.reserva?.posiciones()||this.actual}
+  replan(){
+    this.actual.length=0;
+    if(this.reserva){this.reserva.replan();this.people=this.reserva.people;return}
+    if(!this.lotes)return;
+    const {look,modelos:m}=this;
     this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet,this.decks,this.benches,this.inclines,this.walkways);
     this.people=[...this.conducta.gente,...this.conducta.tren];
     this.last=-1e6;look.invalidate?.();
@@ -74,11 +83,19 @@ export class Crowd{
     const {E,umbrales:U,ajuste:K,cuerpos,atrezo,esfera,tronco}=this,cuanta=afluencia(this.options.minute)*this.densidad;
     const plano=camara?.isPerspectiveCamera?2*tan(camara.fov*PI/360)/(camara.zoom||1):.83;
     if(camara){this.mat.multiplyMatrices(camara.projectionMatrix,camara.matrixWorldInverse);tronco.setFromProjectionMatrix(this.mat,camara.coordinateSystem,camara.reversedDepth)}
+    this.actual.length=0;
     let vistos=0,cerca=0;
     for(const p of this.people){
       if(p.umbral>cuanta||this.level&&p.y>=this.level.y+.015)continue;
       if(!this.conducta.estado(p,tiempo,E))continue;
       if(this.level&&E.y>this.level.y+2.2)continue;
+      const pos=p.posicion||={};
+      pos.x=E.x;pos.y=E.y;pos.z=E.z;
+      if(p.control){
+        pos.canal=p.control.id;pos.maleta=!!p.maleta;
+        pos.progreso=((tiempo+p.desfase)%p.g.T-p.control.inicio)/p.control.tiempo;
+      }
+      this.actual.push(pos);
       const d=max(.3,hypot(E.x-ojo.x,E.y+.9-ojo.y,E.z-ojo.z)),h=1.72*p.escala/(d*plano);
       if(h<U[2]||d>(this.maxDistance||900))continue;
       if(camara){
@@ -95,6 +112,7 @@ export class Crowd{
       if(p.silla)atrezo.silla[n].poner(E,p,p.acento,0);
       if(p.carrito)atrezo.carrito[n].poner(E,p,p.acento,0);
       if(n<2){
+        if(p.detector)atrezo.detector[0].poner(E,p,0xf3b332,0);
         if(p.baston)atrezo.baston[n].poner(E,p,p.acento,0);
         else if(E.gesto==='movil'||E.gesto==='movilSentado')atrezo.movil[n].poner(E,p,p.acento,0);
         if(h>.035)this.contacto.poner(E,p,0,0);

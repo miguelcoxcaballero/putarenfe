@@ -310,14 +310,14 @@ def malaga(code, clip):
     p.feature("gate", "Cercanías", -23, 74, 14, 2)
     p.feature("ticket", "Billetes", -50, 22, 10, 5)
     p.feature("info", "Información", -66, 37, 5, 4)
-    p.feature("retail", "Galería comercial", -114, 43, 15, 12)
+    p.feature("retail", "Galería comercial", -114, 54, 15, 8)
     p.feature("cafe", "Cafetería", -113, 82, 17, 14)
     p.feature("wc", "Aseos", -48, 73, 6, 5)
     p.feature("metro", "Metro · El Perchel", -34, 64, 5, 3)
     p.hall("Distribuidor de Cercanías", -21.8, 99, 19, 12, 7, style="modern")
     p.hall("Enlace con el distribuidor", -21.8, 88, 16, 10, 6, style="modern")
     for x in (-28.6, -15.1):
-        p.feature("escalator", "Acceso a Cercanías", x, 112, 3.8, 21, "N1", to="P0")
+        p.feature("escalator", "Acceso a Cercanías", x, 112, 3.8, 21, "N1", to="P0", angle=180)
     p.feature("lift", "Ascensor de Cercanías", -22, 104, 3.5, 3.5, "N1", to="P0")
     completar_malaga(p)
     return p

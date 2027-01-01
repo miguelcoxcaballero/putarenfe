@@ -3,11 +3,12 @@
 // that prop on its procedural alternative.
 import * as T from './vendor/three.js';
 import {clamp} from './layout.js';
+import {stockSeat} from './mobiliario.js';
 import {liftPlacement} from './lift.js';
 
 const byFeature={
   escalator:['escalera-mecanica'],lift:['ascensor'],gate:['torno-paso'],
-  check:['escaner-equipajes','arco-detector','poste-cinta'],
+  check:['escaner-equipajes','poste-cinta'],
   ticket:['expendedora-tenfe','expendedora-rodalies'],info:['mostrador-info'],
   taxi:['taxi-madrid','taxi-barcelona','taxi-sevilla','taxi-valencia','taxi-bilbao']
 };
@@ -99,7 +100,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
         if(!ids.has(id))return false;
         const [px,py,pz]=batch.point(x,y,z),m=batch.transform.elements;
         const giro=yaw+Math.atan2(m[8],m[10]);
-        if(id.startsWith('banco-'))benches.push({id,x:px,y:py,z:pz,giro});
+        if(id.startsWith('banco-'))benches.push({id,x:px,y:py,z:pz,giro,stock:stockSeat(layout,id,{x:px,y:py,z:pz,giro})});
         const key=level.id+'|'+layer;
         if(!pending.has(key))pending.set(key,[]);
         pending.get(key).push({id,x:px,y:py,z:pz,giro,datos});

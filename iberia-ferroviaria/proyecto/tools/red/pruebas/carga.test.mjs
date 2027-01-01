@@ -118,3 +118,35 @@ test('La bajada en destino lleva la ocupación de entrada, sin una salida fictic
   }
   assert.ok(checked);
 });
+
+test('María Zambrano reúne las llamadas de ambas cotas sin enviar larga distancia al túnel',async()=>{
+  const {board,visitBoard,visitDayBoard,tablonDelDia}=await import('../../../dist/red/circulacion.js');
+  const {normalise,simulateTraffic}=await import('../../../dist/estaciones/layout.js');
+  const {stageTrains}=await import('../../../dist/estaciones/fleet.js');
+  const {leer}=await import('./archivo.mjs');
+  const cat=await catalogo(),day='2026-12-30',minute=811;
+  const hall='st54413',commuter='st54500';
+  const base=board(cat,null,hall,day,minute,'real');
+  const local=board(cat,null,commuter,day,minute,'real');
+  const combined=visitBoard(cat,null,hall,day,minute,'real');
+  const plan=normalise(await leer('estaciones/planos/54413.json'));
+  for(const [field,at] of [['departures','dep'],['arrivals','arrival']]){
+    assert.ok(base[field].length&&local[field].length);
+    assert.equal(combined[field].length,base[field].length+local[field].length);
+    assert.ok(combined[field].every((r,i,v)=>!i||v[i-1][at]<=r[at]));
+    assert.equal(visitBoard(cat,null,commuter,day,minute,'real')[field].length,local[field].length);
+    const all=id=>tablonDelDia(cat,null,id,day,minute,'real',field==='arrivals');
+    assert.equal(visitDayBoard(cat,null,hall,day,minute,'real',field==='arrivals').length,all(hall).length+all(commuter).length);
+  }
+  const rows=simulateTraffic(plan,{...combined,minute,date:day});
+  for(const row of rows){
+    assert.ok(row.track);
+    assert.equal(row.track.level,row.station===commuter?'N1':'P0');
+    if(row.station===commuter)assert.ok(['10','11'].includes(row.platform));
+  }
+  const staged=stageTrains(plan,rows,minute,day);
+  assert.ok(staged.some(t=>t.track.level==='N1'&&!t.parked));
+  for(const t of [...staged,...stageTrains(plan,[],minute,day)]){
+    if(t.track.level==='N1')assert.ok(['r465','s446'].includes(t.stock.v.model));
+  }
+});

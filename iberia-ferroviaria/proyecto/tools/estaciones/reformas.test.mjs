@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {normalise} from '../../dist/estaciones/layout.js';
+import {surfacePlan,excavation,contour,streetLevel,trench} from '../../dist/estaciones/subsuelo.js';
+import {securityPlan} from '../../dist/estaciones/seguridad.js';
+import {directions} from '../../dist/estaciones/directions.js';
+import {preview,empty,fitGate,bill,clean} from '../../dist/estaciones/reformas.js';
+
+const read=id=>JSON.parse(readFileSync(new URL('../../dist/estaciones/planos/'+id+'.json',import.meta.url)));
+let below=0,allUnder=0,routes=0,passing=0;
+for(const {id} of read('index')){
+  const l=normalise(read(id)),surface=surfacePlan(l),ground=streetLevel(l);
+  if(l.bottom<0){
+    below++;
+    assert.ok(ground>l.bottom+1,id);
+    if(!l.byId.has('P0')){
+      assert.ok(surface.portals.length,id);
+      for(const h of [...l.halls,...l.roofs]){
+        assert.ok(h.y+h.h<=surface.street-.1,id+' invade la calle desde '+h.level);
+      }
+      allUnder++;
+    }
+    for(const level of l.levels.filter(l=>l.y<ground)){
+      const rects=excavation(level),{edges,floor}=contour(rects);
+      assert.ok(edges.length>=4&&floor.every(a=>a.every(Number.isFinite)&&a[1]>a[0]&&a[3]>a[2]),id);
+      for(const h of [...level.halls,...level.platforms])
+        assert.ok(floor.some(([a,b,c,d])=>a<=h.x&&h.x<=b&&c<=h.z&&h.z<=d),id);
+      if(!trench(level))assert.ok(surface.cuts.every(a=>Math.abs(a[4]-level.y+1.025)>.01));
+    }
+  }
+  const plan=securityPlan(l);
+  if(!plan.levels.some(q=>q.gates.length))continue;
+  for(const t of l.tracks.filter(t=>t.type==='av')){
+    const d=directions(l,t);
+    if(!d){passing++;continue}
+    assert.ok(d.trace,id+' · vía '+t.n);
+    assert.ok(d.steps.some(e=>e.link?.feature.kind==='check'),id+' · falta control');
+    for(const step of d.steps){
+      const road=plan.level(step.level);
+      for(let j=1;j<step.points.length;j++)assert.ok(road.canMove(step.points[j-1],step.points[j],0),id);
+    }
+    routes++;
+  }
+}
+const test=normalise({id:'ensayo',levels:[{id:'P0',y:0}],halls:[{x:0,z:0,w:60,d:40,level:'P0'}]});
+const z={x:0,z:4,w:28,d:12,level:'P0',kind:'secure',id:'verde',angle:0};
+let draft={items:[z],removed:[]};
+const bare=preview(test,draft).level('P0');
+assert.ok(bare.secure(0,0)&&!bare.secure(0,-5));
+assert.ok(!bare.canMove({x:0,z:-5},{x:0,z:1}));
+const check=fitGate({...z,kind:'check',id:'rx',w:3.2,d:5,x:-5,z:-2.8},bare.borders);
+const exit=fitGate({...z,kind:'exit',id:'out',w:3.2,d:1.05,x:5,z:-1.8},bare.borders);
+draft=clean(test,{items:[z,check,exit,{...z,id:'bank',kind:'seat',x:0,z:4},{...z,id:'bad',kind:'__proto__'}],removed:[]});
+assert.equal(draft.items.length,4);
+const p=preview(test,draft).level('P0');
+assert.ok(p.checks[0].active&&p.exits[0].active,JSON.stringify(p.warnings));
+assert.ok(p.blocked(0,4,.1));
+assert.equal(bill(draft,draft),0);
+assert.ok(bill(empty(),draft)>158000);
+assert.deepEqual(clean(test,JSON.parse(JSON.stringify(draft))),draft);
+assert.ok(routes>=134&&below>=95);
+console.log({below,allUnder,routes,passing});
+const {builtPieces,fitDoor,securityEdits}=await import('../../dist/estaciones/reformas.js');
+const wall={...z,x:0,z:-5,w:12,d:.18,kind:'wall',id:'w'};
+const door=fitDoor({...wall,x:2,z:-5.5,w:2,kind:'door',id:'d'},[wall]);
+const solids=securityEdits({items:[wall,door]}).solids;
+assert.deepEqual(solids.map(r=>r.w),[7,3]);
+assert.equal(door.z,-5);
+assert.ok(!preview(test,{items:[wall,door]}).level('P0').blocked(2,-5,.1));
+assert.ok(preview(test,{items:[wall]}).level('P0').blocked(2,-5,.1));
+assert.equal(builtPieces([wall])[0].w,12);
+const blockedGate={...z,kind:'exit',id:'out',w:3.2,d:1.05,x:0,z:-2};
+const tile={...wall,x:0,z:-2,w:.5,d:.5,kind:'clock',id:'clk'};
+const busy=preview(test,{items:[z,tile]}).level('P0');
+const safe=fitGate(blockedGate,busy.borders,busy.canPlace);
+assert.ok(busy.canPlace(safe)&&safe.x!==blockedGate.x);
+
+// El ancho de vía queda libre aunque las cuatro esquinas estén en andenes.
+import {placementProblem} from '../../dist/estaciones/reformas.js';
+const losa={x:0,z:0,w:8,d:50};
+const muelle={halls:[],platforms:[{...losa,x:-6},{...losa,x:6}],features:[]};
+const banco={x:5,z:0,w:2.2,d:.7,kind:'seat',angle:37};
+assert.equal(placementProblem(muelle,banco),'');
+assert.ok(placementProblem(muelle,{...banco,x:0}));
+const tramo={x:0,z:0,w:16,d:.18,kind:'wall',angle:24};
+assert.ok(placementProblem(muelle,tramo));
+assert.equal(placementProblem(muelle,{...tramo,kind:'secure'}),'');
+muelle.halls.push({...losa,w:4,d:10});
+assert.equal(placementProblem(muelle,tramo),'');
+muelle.features.push({...losa,w:1,d:2,kind:'stairs'});
+assert.match(placementProblem(muelle,tramo),/acceso/);
+assert.equal(placementProblem(muelle,{...tramo,z:8,x:-6,w:3,angle:90}),'');

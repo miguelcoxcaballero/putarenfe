@@ -29,6 +29,7 @@ const canLink=(g,a)=>{
   const l=a.link;
   if(!l)return false;
   if(l.type==='line')return !!g.sim.service(l.id);
+  if(l.type==='study')return !!g.s.studies?.some(t=>t.id===l.id);
   if(l.type==='job')return !!g.sim.jobs.find(j=>j.id===l.id);
   return true;
 };
@@ -107,6 +108,6 @@ export const actions={
     const l=a.link;
     g.dismiss();
     if(l.type==='fleet')return g.do('compare-fleet','s103');
-    return g.do(({direction:'direction',annual:'annual',commissions:'commissions',goals:'goals',line:'line',job:'project',station:'management',finances:'finances','new-line':'new-line'})[l.type],l.id);
+    return g.do(({direction:'direction',annual:'annual',commissions:'commissions',goals:'goals',line:'line',job:'project',study:'review-study',station:'management',finances:'finances','new-line':'new-line'})[l.type],l.id);
   }
 };

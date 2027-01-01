@@ -227,7 +227,7 @@ function inventados(layout,libre,r,mezclaE,R,tope){
   return res.filter(q=>q.d<R).sort((a,b)=>a.d-b.d).slice(0,tope);
 }
 // Arbolado alrededor de la estación. Devuelve un grupo o null si no hay calles ni parques en el plano.
-export async function plantarArbolado({layout,look,y=layout.bottom-1.025,date,tope}={}){
+export async function plantarArbolado({layout,look,y=layout.bottom-1.025,date,tope,excluir}={}){
   const r=seeded('arbolado'+layout.id),m=especies(layout),R=look.detailed?620:340,libre=ocupacion(layout,R);
   tope??=look.software?260:look.detailed?2600:800;
   let puntos=await reales(layout);
@@ -237,6 +237,7 @@ export async function plantarArbolado({layout,look,y=layout.bottom-1.025,date,to
     return {...p,especie:e,alto:p.alto>1?(e==='tilo'&&m.bajo==='tilo'&&p.alto<6?max(4.5,p.alto):p.alto):ALTURAS[e]*rango(r,.8,1),d:hypot(p.x-layout.bounds.x,p.z-layout.bounds.z)};
   }).sort((a,b)=>a.d-b.d).slice(0,tope);
   else puntos=inventados(layout,libre,r,m,R*.95,tope);
+  if(excluir)puntos=puntos.filter(p=>!excluir(p.x,p.z));
   if(!puntos.length)return null;
   // Con la cámara bajo techo solo interesan los árboles que se ven por los cristales.
   const salas=layout.halls.map(h=>({...h,c:cos(rad(h.angle||0)),s:sin(rad(h.angle||0))}));

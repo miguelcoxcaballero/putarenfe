@@ -73,7 +73,11 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   let html=read('index.html');
   const threeTag='<script src="assets/three.min.js"></script>';
   const includeThree=html.includes(threeTag);
-  const scripts=['ui','orquesta','teclas','percusion'].map(group=>read('assets/muestras-'+group+'.js'));
+  const samples=['ui','orquesta','teclas','percusion'].map(group=>'assets/muestras-'+group+'.js');
+  const scripts=samples.map(read);
+  // En el repositorio ya existen tanto los cuatro originales editables como
+  // su copia pública inmutable. Una extracción fuera del árbol sí es autónoma.
+  const share=source===path.join(ownRoot,'web-source')&&project===path.join(ownRoot,'proyecto');
   if(includeThree)scripts.push(read('assets/three.min.js').replaceAll('</script','<\\/script'));
   scripts.push(gameCode);
   const gameLabels=scripts.map((body,index)=>({filename:'game-script-'+index+'.js',token:'__WEB_GAME_SCRIPT_'+index+'__'}));
@@ -104,7 +108,11 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   sources.push({file:'LICENSE-GEODATA.txt',bytes:licenseBytes.length,sha256:sha(licenseBytes)});
   // All parsing and catalogue checks finish before replacing any source file.
   fs.mkdirSync(source,{recursive:true});
-  scripts.forEach((body,index)=>fs.writeFileSync(path.join(source,gameLabels[index].filename),body));
+  scripts.forEach((body,index)=>{
+    if(share&&index<samples.length){
+      Object.assign(gameLabels[index],{sharedSample:samples[index],sha256:sha(Buffer.from(body))});
+    }else fs.writeFileSync(path.join(source,gameLabels[index].filename),body);
+  });
   fs.writeFileSync(path.join(source,'game-style-0.css'),css);
   fs.writeFileSync(path.join(source,'game.template.html'),html);
   release.labels.game=gameLabels;release.labels.gameStyles=[{filename:'game-style-0.css',token:'__WEB_GAME_STYLE_0__'}];
