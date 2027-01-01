@@ -45,6 +45,29 @@
   }
  },
  "estaciones": {
+  "02003": {
+   "archivo": "02003.bin",
+   "ciudad": "ant",
+   "nombre": "Antequera-Santa Ana",
+   "bytes": 10332,
+   "edificios": 12,
+   "vertices": 59,
+   "reales": 42,
+   "realesSuperficie": 15,
+   "fuentes": {
+    "estimada": 7,
+    "catastro": 5
+   },
+   "catastro": 0.5,
+   "arboles": {
+    "osm": 0,
+    "sembrados": 3000
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 2
+  },
   "02030": {
    "archivo": "02030.bin",
    "ciudad": "ant",
@@ -297,6 +320,55 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 15
+  },
+  "05203": {
+   "archivo": "05203.bin",
+   "ciudad": "gij",
+   "nombre": "Tremañes Carreño",
+   "bytes": 26305,
+   "edificios": 885,
+   "vertices": 7264,
+   "reales": 99,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "estimada": 11,
+    "catastro": 873,
+    "osm-plantas": 1
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1,
+    "sembrados": 2266
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 2
+  },
+  "05221": {
+   "archivo": "05221.bin",
+   "ciudad": "avl",
+   "nombre": "Avilés-Apeadero",
+   "bytes": 46349,
+   "edificios": 1774,
+   "vertices": 17751,
+   "reales": 98,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "estimada": 29,
+    "osm-plantas": 1,
+    "catastro": 1009,
+    "osm-altura": 735
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 194,
+    "sembrados": 2222
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 1
   },
   "05300": {
    "archivo": "05300.bin",
@@ -2325,6 +2397,30 @@
    "nivel": 0,
    "retirados": 15
   },
+  "61307": {
+   "archivo": "61307.bin",
+   "ciudad": "car",
+   "nombre": "Cartagena",
+   "bytes": 47074,
+   "edificios": 1561,
+   "vertices": 17956,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "estimada": 20,
+    "catastro": 1539,
+    "osm-plantas": 2
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 241,
+    "sembrados": 2256
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 10
+  },
   "62109": {
    "archivo": "62109.bin",
    "ciudad": "ali",
@@ -2998,6 +3094,77 @@
    "nivel": 0,
    "retirados": 19
   },
+  "80100": {
+   "archivo": "80100.bin",
+   "ciudad": "pam",
+   "nombre": "Pamplona/Iruña",
+   "bytes": 35898,
+   "edificios": 860,
+   "vertices": 9872,
+   "reales": 97,
+   "realesSuperficie": 94,
+   "fuentes": {
+    "estimada": 26,
+    "foral-altura": 833,
+    "catastro": 1
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 87,
+    "sembrados": 2913
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 7
+  },
+  "81100": {
+   "archivo": "81100.bin",
+   "ciudad": "log",
+   "nombre": "Logroño",
+   "bytes": 57556,
+   "edificios": 2076,
+   "vertices": 22416,
+   "reales": 96,
+   "realesSuperficie": 95,
+   "fuentes": {
+    "osm-plantas": 180,
+    "estimada": 91,
+    "catastro": 1805
+   },
+   "catastro": 0.75,
+   "arboles": {
+    "osm": 1589,
+    "sembrados": 1411
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 18
+  },
+  "82100": {
+   "archivo": "82100.bin",
+   "ciudad": "sor",
+   "nombre": "Soria",
+   "bytes": 26160,
+   "edificios": 1006,
+   "vertices": 10723,
+   "reales": 98,
+   "realesSuperficie": 92,
+   "fuentes": {
+    "estimada": 22,
+    "catastro": 984
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 100,
+    "sembrados": 616
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 2
+  },
   "92102": {
    "archivo": "92102.bin",
    "ciudad": "tol",
@@ -3080,6 +3247,10 @@
   "05451": {
    "archivo": "13200.bin",
    "igual": "13200"
+  },
+  "05951": {
+   "archivo": "61307.bin",
+   "igual": "61307"
   }
  }
 }
