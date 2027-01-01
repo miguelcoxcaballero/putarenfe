@@ -1299,6 +1299,55 @@
    "nivel": 0,
    "retirados": 6
   },
+  "21010": {
+   "archivo": "21010.bin",
+   "ciudad": "fer",
+   "nombre": "Ferrol",
+   "bytes": 70629,
+   "edificios": 3880,
+   "vertices": 32287,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "osm-altura": 1,
+    "estimada": 57,
+    "osm-plantas": 2,
+    "catastro": 3820
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1103,
+    "sembrados": 236
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 11
+  },
+  "22100": {
+   "archivo": "22100.bin",
+   "ciudad": "our",
+   "nombre": "Ourense",
+   "bytes": 50783,
+   "edificios": 2052,
+   "vertices": 19032,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "estimada": 23,
+    "catastro": 2027,
+    "osm-plantas": 2
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 155,
+    "sembrados": 2016
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 25
+  },
   "22308": {
    "archivo": "22308.bin",
    "ciudad": "vig",
@@ -1322,6 +1371,101 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 1
+  },
+  "23004": {
+   "archivo": "23004.bin",
+   "ciudad": "pon",
+   "nombre": "Pontevedra",
+   "bytes": 48761,
+   "edificios": 2064,
+   "vertices": 17991,
+   "reales": 99,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "osm-plantas": 1,
+    "catastro": 2043,
+    "estimada": 20
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 22,
+    "sembrados": 2978
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 11
+  },
+  "30002": {
+   "archivo": "30002.bin",
+   "ciudad": "pla",
+   "nombre": "Plasencia",
+   "bytes": 23842,
+   "edificios": 661,
+   "vertices": 5846,
+   "reales": 94,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "estimada": 39,
+    "catastro": 622
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 376,
+    "sembrados": 1604
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 2
+  },
+  "30100": {
+   "archivo": "30100.bin",
+   "ciudad": "sal",
+   "nombre": "Salamanca",
+   "bytes": 42312,
+   "edificios": 937,
+   "vertices": 12710,
+   "reales": 97,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "osm-plantas": 602,
+    "estimada": 26,
+    "catastro": 309
+   },
+   "catastro": 0.25,
+   "arboles": {
+    "osm": 2797,
+    "sembrados": 203
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 18
+  },
+  "30200": {
+   "archivo": "30200.bin",
+   "ciudad": "zam",
+   "nombre": "Zamora",
+   "bytes": 40498,
+   "edificios": 1685,
+   "vertices": 17013,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "estimada": 10,
+    "catastro": 1674,
+    "osm-plantas": 1
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 182,
+    "sembrados": 920
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 11
   },
   "31400": {
    "archivo": "31400.bin",
@@ -1369,6 +1513,52 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 10
+  },
+  "35200": {
+   "archivo": "35200.bin",
+   "ciudad": "tal",
+   "nombre": "Talavera de la Reina",
+   "bytes": 45602,
+   "edificios": 2038,
+   "vertices": 19912,
+   "reales": 99,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "estimada": 16,
+    "catastro": 2022
+   },
+   "catastro": 0.75,
+   "arboles": {
+    "osm": 364,
+    "sembrados": 951
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 12
+  },
+  "35400": {
+   "archivo": "35400.bin",
+   "ciudad": "cac",
+   "nombre": "Cáceres",
+   "bytes": 32526,
+   "edificios": 860,
+   "vertices": 9831,
+   "reales": 97,
+   "realesSuperficie": 92,
+   "fuentes": {
+    "estimada": 24,
+    "catastro": 836
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1544,
+    "sembrados": 1400
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 6
   },
   "35609": {
    "archivo": "35609.bin",
@@ -1419,6 +1609,98 @@
    "osm": "2027-01-01",
    "nivel": 0,
    "retirados": 9
+  },
+  "37200": {
+   "archivo": "37200.bin",
+   "ciudad": "cic",
+   "nombre": "Ciudad Real",
+   "bytes": 26295,
+   "edificios": 993,
+   "vertices": 9246,
+   "reales": 99,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "estimada": 14,
+    "catastro": 979
+   },
+   "catastro": 0.75,
+   "arboles": {
+    "osm": 104,
+    "sembrados": 1450
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 7
+  },
+  "37300": {
+   "archivo": "37300.bin",
+   "ciudad": "pue",
+   "nombre": "Puertollano",
+   "bytes": 54790,
+   "edificios": 1356,
+   "vertices": 22030,
+   "reales": 95,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "osm-plantas": 1293,
+    "estimada": 63
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 645,
+    "sembrados": 1713
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 1
+  },
+  "37500": {
+   "archivo": "37500.bin",
+   "ciudad": "mer",
+   "nombre": "Mérida",
+   "bytes": 69292,
+   "edificios": 2650,
+   "vertices": 30321,
+   "reales": 98,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "estimada": 53,
+    "catastro": 2597
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1174,
+    "sembrados": 1364
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 13
+  },
+  "37606": {
+   "archivo": "37606.bin",
+   "ciudad": "bad",
+   "nombre": "Badajoz",
+   "bytes": 58096,
+   "edificios": 1889,
+   "vertices": 26021,
+   "reales": 99,
+   "realesSuperficie": 98,
+   "fuentes": {
+    "catastro": 1863,
+    "estimada": 26
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 1094,
+    "sembrados": 807
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 10
   },
   "43019": {
    "archivo": "43019.bin",
@@ -1921,6 +2203,30 @@
    "osm": "2027-01-01",
    "nivel": 0,
    "retirados": 10
+  },
+  "60400": {
+   "archivo": "60400.bin",
+   "ciudad": "alc",
+   "nombre": "Alcázar de San Juan",
+   "bytes": 53947,
+   "edificios": 2164,
+   "vertices": 26691,
+   "reales": 98,
+   "realesSuperficie": 92,
+   "fuentes": {
+    "estimada": 46,
+    "osm-plantas": 2055,
+    "catastro": 63
+   },
+   "catastro": 0.25,
+   "arboles": {
+    "osm": 24,
+    "sembrados": 267
+   },
+   "marco": "plano",
+   "osm": "2026-12-31",
+   "nivel": 0,
+   "retirados": 59
   },
   "60900": {
    "archivo": "60900.bin",
