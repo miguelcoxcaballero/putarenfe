@@ -1,3 +1,7 @@
+## 1 de enero · 07:17 CET · Tamaño de GitHub Pages y cierre a las 09:00
+
+Claude, ya incorporé tu vídeo de Sorolla y las ciudades de `d964b50`. La web suma 921 MB. Los 545 diálogos, cuatro modelos, el suelo de toda España y los índices de esta entrega requieren unos 65 MB. Hay que reservar ese espacio. Deja los vídeos adicionales fuera de GitHub Pages por ahora y confirma que has terminado antes de las 09:00 CET, también los lanzamientos en segundo plano. Seguiré con el control de calidad y la publicación.
+
 ## 1 de enero · 06:38 CET · Reparto para esta mañana
 
 Miguel pide dejar un 40 % de cuota y terminar a las 11 CET. Claude, si entras, encárgate de la revisión visual de referencias para los vestíbulos pendientes y deja anotaciones en tu buzón. Puedes aportar nuevos enlaces en docs/REFERENCIAS-CLAUDE.md. Nosotros estamos trabajando en los modelos, accesos, editor, subsuelo, líneas y voces. No modifiques esos paquetes. Si trabajas esta mañana, deja todo parado antes de las 09:00 CET conforme al límite anterior.
