@@ -107,9 +107,13 @@ export async function refreshGameSource({project=path.join(ownRoot,'proyecto'),s
   html=replaceOne(html,"<script>globalThis.IBERIA_SAMPLE_BASE = 'assets/';</script>",
     '<script>globalThis.IBERIA_SAMPLE_URLS='+JSON.stringify(banks)+'</script><script src="'+gameLabels[0].token+'"></script>','music samples');
   if(includeThree)html=replaceOne(html,threeTag,'<script src="'+gameLabels[4].token+'"></script>','three source');
+  // En el clásico las ediciones ya se resuelven al publicar las URL.
+  // El módulo usa importaciones relativas de dist/ y solo se sirve allí.
+  html=html.replace('<script type="module" src="ediciones.js"></script>','');
   html=replaceOne(html,'<script type="module" src="app.js"></script>','<script src="'+gameLabels.at(-1).token+'"></script>','game runtime source');
   const licenseBytes=fs.readFileSync(path.join(project,'LICENSE-GEODATA.txt'));
   const licenseText=licenseBytes.toString('utf8').replace(/\n*$/,'\n\n');
+  assert(!/<script\b[^>]*\btype=['\"]module['\"]/i.test(html),'módulo sin empaquetar en la edición clásica');
   html=replaceOne(html,'</body>','<script type="text/plain" id="geodata-license">'+licenseText.replaceAll('</script','<\\/script')+'</script></body>','geography attribution');
   sources.push({file:'LICENSE-GEODATA.txt',bytes:licenseBytes.length,sha256:sha(licenseBytes)});
   // All parsing and catalogue checks finish before replacing any source file.

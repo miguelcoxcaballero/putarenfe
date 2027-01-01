@@ -8299,8 +8299,8 @@
   "webPlayback": "Whole edited performances, original cast, native playback rate",
   "game": {
     "url": "clasico.html",
-    "bytes": 38898,
-    "sha256": "f61d37e011d363e15e0093a137ca503ca8498b27c0fef3708e8a0ca94a889f88"
+    "bytes": 38848,
+    "sha256": "7b01757a328018d422c233c5e5b83a0892399cf7f4655d2243230e7d8a40572b"
   },
   "listening": {
     "url": "dialogos.html",

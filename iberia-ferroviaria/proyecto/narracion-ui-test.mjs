@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{try{
 }catch{res.writeHead(404);res.end();}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url=process.env.GAME_TEST_URL||'http://127.0.0.1:'+server.address().port+'/clasico.html';
-const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 
 import {MESSAGES} from './dist/narration-data.js';
 import {clipId} from './dist/voice.js';
