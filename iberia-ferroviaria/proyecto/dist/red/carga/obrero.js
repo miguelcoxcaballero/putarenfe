@@ -7,7 +7,7 @@ export const avisos=f=>{avisar=f};
 function prepara(d){
   Object.assign(E,{cv:d.cv,W:d.W,H:d.H,datos:{iso:d.iso}});
   E.c=d.cv.getContext('2d',{alpha:false});E.c.imageSmoothingQuality='high';
-  lista=PARTES[d.escena]().then(m=>m.crea({base:d.base,letras:d.letras,vuelta:d.vuelta,pequeño:d.pequeño})).then(e=>{
+  lista=PARTES[d.escena]().then(m=>m.crea({base:d.base,letras:d.letras,vuelta:d.vuelta,pequeño:d.pequeño,faja:d.faja})).then(e=>{
     E.esc=e;
     if(!E.vivo){E.entra=1;pinta(0)}
     avisar({lista:true});return e;

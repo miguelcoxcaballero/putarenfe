@@ -33,6 +33,8 @@ async function open(mount,input,studio){
   const activeRows=()=>visit?.rows||rows;
   const activeOptions=()=>visit?.settings||options;
   const api={
+    // Cuánto falta por vestir de la vista 3D: 1 cuando ya está con todos sus materiales.
+    get vestida(){return view?.revelado?.()?.avance??(view?1:0)},
     dispose,focus,update,close,activity,
     // Deja el último fotograma en el compositor durante la salida al mapa.
     // No se lee el framebuffer ni se mantiene un segundo bucle de dibujado.
@@ -367,7 +369,7 @@ async function open(mount,input,studio){
       queueMicrotask(()=>{if(!closed)options.onTravel(row.id,row.station)});return true;
     },
     hide(){shell?.pick(null)},
-    progress(text,amount){shell?.progress(text,amount)},
+    progress(text,amount){shell?.progress(text,amount);options.onProgress?.(text,amount)},
     ready(stats){shell?.loaded(stats)},
     issue(error){
       if(closed)return;

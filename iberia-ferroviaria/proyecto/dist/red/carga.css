@@ -13,3 +13,12 @@
 .carga-via em:before{content:'';position:absolute;right:100%;width:46px;height:8px;border-radius:3px 9px 3px 3px;background:linear-gradient(#fff 0 55%,#a3127a 55% 78%,#e8dfe2 78%);box-shadow:10px 0 18px 2px #ffdf9c99;margin-right:0}
 .carga-paso{font:500 clamp(13px,1.7vmin,16px)/1.3 Barlow,sans-serif;color:#f6e9e2cc;min-height:1.3em}
 @media (prefers-reduced-motion:reduce){.carga *{transition:none!important}}
+
+/* Franja de carga de las estaciones */
+.carga-faja{position:fixed;left:0;right:0;bottom:0;height:max(190px,42vh);z-index:115;pointer-events:none;color:#fff6ea;opacity:0;transform:translateY(9%);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.carga-faja.on{opacity:1;transform:none}
+.carga-faja canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(transparent,#0006 12%,#000c 27%,#000 46%);mask-image:linear-gradient(transparent,#0006 12%,#000c 27%,#000 46%)}
+.carga-faja .carga-pie{opacity:1;transform:none;bottom:calc(2.6vmin + env(safe-area-inset-bottom,0px));gap:9px}
+.carga-faja .carga-titulo b{font-size:clamp(20px,3.2vmin,32px);text-shadow:0 1px 12px #180614}
+.carga-faja .carga-titulo span{text-shadow:0 1px 8px #180614}
+@media (prefers-reduced-motion:reduce){.carga-faja,.carga-faja *{transition:none!important}}

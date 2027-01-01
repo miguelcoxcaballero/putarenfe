@@ -90,3 +90,39 @@ export function abreCarga(overlay,{nombre='Iberia Ferroviaria',fecha='',paso='Pr
     corta:limpia
   };
 }
+
+// Franja de carga de las estaciones: la maqueta ocupa solo la parte baja de la pantalla y se funde
+// con la estación, que se sigue viendo y manejando por encima. También se deja hecha de antemano.
+let faja=null;
+const medidaFaja=()=>{const d=Math.min(devicePixelRatio||1,1.5);return {W:Math.round(innerWidth*d),H:Math.round(Math.max(190,innerHeight*.42)*d),d}};
+export function preparaFaja(){
+  if(faja||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const u=getLocal(CLAVE+'-faja',{})||{},n=((u.n??-1)+1)|0,cv=document.createElement('canvas'),m=motor();
+  try{localStorage.setItem(CLAVE+'-faja',JSON.stringify({n}))}catch{}
+  const o=m.hilo?cv.transferControlToOffscreen():cv;cv.setAttribute('aria-hidden','true');faja={cv,motor:m};
+  m.manda({que:'prepara',escena:'relieve',faja:true,vuelta:n*4,base:new URL('./media/carga/',import.meta.url).href,letras:new URL('./fonts/',import.meta.url).href,pequeño:innerWidth<620,cv:o,...medidaFaja()},m.hilo?[o]:undefined);
+}
+export function abreFaja({nombre='',paso='Abriendo la estación'}={}){
+  preparaFaja();
+  const t=faja;faja=null;
+  const caja=document.createElement('div');caja.className='carga-faja';
+  caja.setAttribute('role','progressbar');caja.setAttribute('aria-valuemin','0');caja.setAttribute('aria-valuemax','100');caja.setAttribute('aria-label','Cargando '+nombre);
+  caja.innerHTML=`<div class="carga-pie"><div class="carga-titulo"><b>${esc(nombre)}</b><span>${esc(paso)}</span></div><div class="carga-via"><i></i><em></em></div></div>`;
+  if(t){caja.prepend(t.cv);t.motor.manda({que:'abre',...medidaFaja()})}
+  document.body.append(caja);
+  const via=caja.querySelector('.carga-via'),texto=caja.querySelector('span');
+  let p=0,vivo=true;
+  // Si abre en un suspiro no llega a asomar.
+  const sale=setTimeout(()=>caja.classList.add('on'),220);
+  const avanza=(v,txt)=>{
+    if(!vivo)return;
+    p=Math.max(p,Math.min(1,v));via.style.setProperty('--p',p);via.style.setProperty('--t',(p>=1?.4:1)+'s');
+    caja.setAttribute('aria-valuenow',Math.round(p*100));if(txt)texto.textContent=txt;t?.motor.manda({que:'avance',p});
+  };
+  avanza(.04);
+  const quita=espera=>{
+    if(!vivo)return;vivo=false;clearTimeout(sale);caja.classList.remove('on');
+    setTimeout(()=>{t?.motor.cierra();caja.remove()},espera);
+  };
+  return {avanza,corta:()=>quita(260),async fin(){if(!vivo)return;avanza(1,'Lista');await new Promise(r=>setTimeout(r,caja.classList.contains('on')?620:0));quita(620)}};
+}

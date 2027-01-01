@@ -11,6 +11,7 @@ import {stationSnapshot,assumeStation,manageStation} from './terminales.js';
 import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
 import {juntaDia} from '../complementos/pantallas/dia.js';
+import {abreFaja,preparaFaja} from './carga.js';
 import * as S from '../complementos/estacion-viva/index.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial} from './ui.js';
 
@@ -341,10 +342,11 @@ export async function visit(g,id,mode='home',train=null){
   const mount=document.createElement('div'),controller=new AbortController();
   const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
   const arrival=!train&&mode!=='plan';
+  const faja=train?null:abreFaja({nombre:plan.name});
   let entrada,show;
   const close=(back={})=>{
     if(view!==g.viewer)return;
-    g.viewer=null;
+    g.viewer=null;faja?.corta();setTimeout(()=>{if(!g.viewer)preparaFaja()},1500);
     const fade=arrival&&g.atlas.approach.entry?.live&&(back.reverse||mode==='atlas')
       &&!matchMedia('(prefers-reduced-motion: reduce)').matches&&view.api?.park();
     if(arrival)g.atlas.approach.end(back);
@@ -403,7 +405,7 @@ export async function visit(g,id,mode='home',train=null){
       mount.addEventListener('click',e=>{
         const b=e.composedPath().find(n=>n.dataset?.action);if(b&&!b.disabled)g.audio?.gesture(b.dataset.action,true);
       },true);
-      const ficha={...identity,embedded:true,station:code,city:plan.city,
+      const ficha={...identity,onProgress:(texto,v)=>faja?.avanza(.06+v*.62,texto),embedded:true,station:code,city:plan.city,
         reforma:g.s.reformas?.[code],freeReform:!!(g.preview||g.s.unlimited),
         checkReform:euro=>{if(!g.preview&&!g.s.unlimited&&euro/1e6>g.s.cash)throw Error('Falta saldo para contratar la reforma.')},
         onReform:(design,euro)=>{
@@ -426,6 +428,17 @@ export async function visit(g,id,mode='home',train=null){
       if(view===g.viewer){
         if(arrival)await g.atlas.approach.reveal(view.api);
         else{g.atlas.setHidden(true);mount.classList.remove('blending')}
+      }
+      // La estación ya se ve; la franja se retira cuando tiene puestos todos sus materiales.
+      if(faja){
+        const api=view.api,tope=performance.now()+45000;
+        const mira=()=>{
+          if(view!==g.viewer)return faja.corta();
+          const v=api?.vestida??1;
+          if(v>=1||performance.now()>tope)return faja.fin();
+          faja.avanza(.68+v*.3,'Poniendo los acabados');setTimeout(mira,160);
+        };
+        mira();
       }
     }
     if(view!==g.viewer)view.api?.dispose();else g.audio?.station?.(view);

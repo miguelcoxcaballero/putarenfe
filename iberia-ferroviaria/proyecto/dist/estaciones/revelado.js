@@ -30,7 +30,7 @@ export class Revelado{
   // entorno(fn) prepara destino y contexto como en el cuadro real, y ejecuta fn.
   constructor({renderer,scene,camera,entorno=fn=>fn(),pide=()=>{},listo,compacto=false}){
     Object.assign(this,{renderer,scene,camera,entorno,pide});
-    this.hechos=new WeakMap();this.cola=new Map();this.urgentes=new Map();this.sueltos=new WeakSet();this.vuelta=0;this.fallos=new WeakSet();
+    this.hechos=new WeakMap();this.cola=new Map();this.urgentes=new Map();this.sueltos=new WeakSet();this.vuelta=this.n=0;this.fallos=new WeakSet();
     this.alAcabar=listo;this.abierto=this.todo=false;this.compacto=compacto;this.trabajando=false;this.muerto=false;this.vistos=0;
     this.boceto=bocetos();
     this.fn=(...a)=>this.dibuja(...a);
@@ -44,6 +44,8 @@ export class Revelado{
       if(t>.06||o.name==='Volúmenes urbanos'||o.name==='Entorno cartográfico · OpenStreetMap')return false;
     return true;
   }
+  // Parte vestida de lo que se está viendo, de 0 a 1. Llega a 1 con los efectos ya encendidos.
+  get avance(){return this.muerto||this.abierto?1:Math.min(.97,this.n/Math.max(1,this.n+this.cola.size)*.97)}
   get pendiente(){return !this.muerto&&(this.cola.size>0||this.urgentes.size>0||this.trabajando)}
   sol(dir,brillo){if(dir)this.boceto.sol.value.copy(dir);if(brillo)this.boceto.brillo.value=brillo}
   tiene(o,m){const h=this.hechos.get(o);return h===m||h instanceof Set&&h.has(m)}
@@ -170,7 +172,7 @@ export class Revelado{
         for(const m of [o.material].flat())this.apunta(o,m);
         this.cola.delete(o);this.urgentes.delete(o);
       }
-      this.vuelta++;
+      this.vuelta++;this.n+=lote.length;
       if(!this.muerto&&!propia)this.pide();
     }
   }

@@ -3705,8 +3705,8 @@
     },
     {
       "url": "proyecto/dist/red/carga/obrero.js",
-      "bytes": 2476,
-      "sha256": "39c04340c4546aef6a186d6ce474225bc3fa48532c5546a46719f9f75106f32d"
+      "bytes": 2488,
+      "sha256": "6c2c4bbaa894ec87d0eba48c11a46c9627edca5e9def043f9f58069cde04782c"
     },
     {
       "url": "proyecto/dist/red/carga/paletas.js",
@@ -3715,8 +3715,8 @@
     },
     {
       "url": "proyecto/dist/red/carga/relieve.js",
-      "bytes": 5690,
-      "sha256": "41cc385da181ec8f2ac62ffcb7b5d6379fe67813e623cc0e299ca53df02941d4"
+      "bytes": 5726,
+      "sha256": "1537519e1ab2c58e0d461319e0c14e7e1c0cd04d363981d4407b81226de11778"
     },
     {
       "url": "proyecto/dist/red/carga/util.js",
@@ -3730,13 +3730,13 @@
     },
     {
       "url": "proyecto/dist/red/carga.css",
-      "bytes": 1867,
-      "sha256": "ddface0b0ce11ec3fcae2606a62511e75b42786b0d222d7bd8a235a944197e84"
+      "bytes": 2764,
+      "sha256": "3a4aefaaa14b20fbabd7674c29e1d9a886baee6b22024bbd72c3a373ab364206"
     },
     {
       "url": "proyecto/dist/red/carga.js",
-      "bytes": 4925,
-      "sha256": "2a4eaa87c7330ebe05b595960f28a0b2cf87093e618e342429c117c8da279991"
+      "bytes": 7393,
+      "sha256": "c81c469da3b8f6e375d490164ac5d0adc966498c10bcc61eacdf7d52065d29fd"
     },
     {
       "url": "proyecto/dist/red/carta.js",
@@ -4040,8 +4040,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 40674,
-      "sha256": "8e4ce873174b4da49ebfa6f52c1cf604f2837499a96e84b9265bd726245a074f"
+      "bytes": 40715,
+      "sha256": "f21cda45e5969eff74e3207ffa13b5227ba0d8570d93ba0116c625849cfbad49"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -4390,8 +4390,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 32469,
-      "sha256": "e3adb4131ca3d73f922c4d2942e97a6210ea54e656167dce2c8bba131816377c"
+      "bytes": 33140,
+      "sha256": "e01a481b2c2ca759d35dc4587f79b6176232fe36ed0761ac30f20bfd6b10ec43"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -4825,8 +4825,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/index.js",
-      "bytes": 20880,
-      "sha256": "a09644e63cb1cc50379a8fda7a4a14f29abbd51f6604c2cc3f6fac2737a35c62"
+      "bytes": 21072,
+      "sha256": "1fd0e93f29f36a7367f5e4eebecdbe5279e25c43da75cc13b07b8ef63939ccd4"
     },
     {
       "url": "proyecto/dist/estaciones/infrastructure.js",
@@ -6790,8 +6790,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/revelado.js",
-      "bytes": 9943,
-      "sha256": "f090427771663f7bb318619e04d63c1676f09323d45b4ed95f49c031af0cb0e8"
+      "bytes": 10177,
+      "sha256": "5ceb2d806aabcc0cdeb0bfc5f33d6ff79727f672694740bc39bb20c93b30f870"
     },
     {
       "url": "proyecto/dist/estaciones/roadside.js",
