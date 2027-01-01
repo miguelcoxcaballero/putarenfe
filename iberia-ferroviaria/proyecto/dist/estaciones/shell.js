@@ -2,6 +2,7 @@ import {esc,clock,preciseTime,localDate,arrivalAt,featureLabels,servesPassengers
 import {displayedProduct,newLook,vehicleFor} from './liveries.js';
 import {icon} from './icons.js';
 import {locator} from './local-map.js';
+import {PAREJAS} from './parejas.js';
 import {tableroHTML,actualizaTablero} from '../complementos/pantallas/adif.js';
 import {juntaDia,filasQueCaben} from '../complementos/pantallas/dia.js';
 
@@ -724,6 +725,14 @@ export function createShell(root,route,studio,signal){
     drawer.innerHTML=schedule();
     if(target&&target.startsWith('board-'))drawer.querySelector('[data-action="'+target+'"]')?.focus({preventScroll:true});
   }
+  // Las dos estaciones que comparten vías se cambian desde el propio panel.
+  function pareja(){
+    const otra=PAREJAS[layout.id];
+    if(!otra||typeof options.onAction!=='function')return '';
+    const corto={'03216':'Joaquín Sorolla','65000':'Estació del Nord','60000':'Puerta de Atocha','18000':'Atocha Cercanías'};
+    return `<div class="board-pair" role="group" aria-label="Estación del panel">${Object.keys(PAREJAS).filter(k=>k===layout.id||k===otra)
+      .map(k=>btn('change-station','Ver '+corto[k],'',corto[k],'',`data-id="${k}" aria-pressed="${k===layout.id}"`)).join('')}</div>`;
+  }
   function schedule(){
     const list=boardRows();
     lastSchedule=boardKey(list);
@@ -732,7 +741,7 @@ export function createShell(root,route,studio,signal){
         ${btn('board-departures','Ver salidas','','Salidas','',`aria-pressed="${!arrivals}"`)}
         ${btn('board-arrivals','Ver llegadas','','Llegadas','',`aria-pressed="${arrivals}"`)}
         ${btn('board-now','Volver al próximo tren','','Ahora','board-now','hidden')}
-      </div>${small('dismiss','Cerrar pantalla','close')}</div>
+      </div>${pareja()}${small('dismiss','Cerrar pantalla','close')}</div>
       <div class="drawer-body">
       ${list.filas.length?tableroHTML(boardOptions(list),list.filas.map(boardButton).join('')):
         '<p>No hay '+(arrivals?'llegadas':'salidas')+' previstas hoy.</p>'}

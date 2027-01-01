@@ -1089,3 +1089,8 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .refit footer { padding:2px 9px;display:grid;grid-template:21px 34px / auto auto;gap:1px }
   .refit footer span { grid-column:1/3 }
 }
+
+.board-pair { display:flex; gap:14px; margin-left:auto; padding:0 6px }
+.board-pair button { min-height:36px; padding:0 2px; font-size:14px; border-radius:0; background:none; color:#aeb6bd; border-bottom:3px solid transparent; white-space:nowrap }
+.board-pair [aria-pressed=true] { color:#fff; border-bottom-color:#5fe0af }
+@media (max-width:640px) { .board-head { flex-wrap:wrap } .board-pair { order:3; width:100%; margin:0; padding:0 4px 4px } }

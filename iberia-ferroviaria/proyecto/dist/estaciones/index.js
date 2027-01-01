@@ -1,6 +1,7 @@
 // Public entry points for the station layer and the rolling-stock collection.
 // One mount owns one viewer. Closing aborts fetches, disarms controls and
 // releases both the GPU backend and all resources created for that view.
+import {PAREJAS} from './parejas.js';
 import {normalTime,servesPassengers,resolveStation,simulateTraffic} from './layout.js';
 import {workbench} from './editor.js';
 import {applyStock} from './mobiliario.js';
@@ -293,6 +294,9 @@ async function open(mount,input,studio){
       dispose();options.onStation(stop.id);return true;
     }
     if(name==='select-train')return options.onSelectTrain?.(arg);
+    if(name==='change-station'&&arg===PAREJAS[layout.id]&&!inPlan&&view?.aVecina){
+      view.aVecina().then(()=>{if(!closed)options.onAction?.(name,arg)});return;
+    }
     if(['new-service','timetable','change-station'].includes(name))return options.onAction?.(name,arg||layout.id);
     if(name==='sound')return options.sound=options.onSound?.();
     if(name==='update')return update(arg);

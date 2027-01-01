@@ -11,6 +11,8 @@ import {StudioNavigation,studioLayout,studioModel} from './studio.js';
 import {extensions} from './extensions.js';
 import {selectiveDrawing} from './visibility.js';
 import {Revelado} from './revelado.js';
+import {traerVecina} from './vecina.js';
+import {PAREJAS} from './parejas.js';
 import {atmosphere,precipitation,roofMap} from './weather.js';
 export {studioLayout};
 
@@ -195,7 +197,7 @@ function lighting(scene,layout,look,device,studio){
       dim=night;
     }
     scene.fog.near=data.journey?91*(1-.83*haze):studio?Math.max(28,range*1.31):Math.max((inside?104:62)*(1-.82*haze),range*.927);
-    scene.fog.far=data.journey?1210*(1-.81*haze):studio?Math.max(128,range*3):Math.max((inside?987:652)*(1-.83*haze),
+    scene.fog.far=data.journey?1210*(1-.81*haze):studio?Math.max(128,range*3):Math.max((inside?987:PAREJAS[layout.id]?1480:layout.playa?960:652)*(1-.83*haze),
       range*(2.35-haze*.8)+251-180*haze);
     const r=clamp(range*.97,studio?15:23,studio?150:435);
     const height=clamp(data.elevation,.223,1.212);
@@ -278,7 +280,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   let raf=0,timer=0,dirty=true,busy=false,lastTime=0,lastDraw=0,lastCost=0;
   let preset=options.lighting||(studio&&!options.recorrido?'day':'auto'),settings={...options};
   let detailScale=1,liveScale=0,moved=false,activeSeconds=6;
-  let moveVersion=0,paintedMove=0;
+  let moveVersion=0,paintedMove=0,vecina=null,citaVecina=0;
   let width=0,height=0,gestureUntil=0,frameNumber=0,drawCalls=0,triangles=0;
   const look=new Look({detailed,software,textures:options.textures!==false,invalidate});
   const light=lighting(scene,layout,look,gpu,studio);
@@ -419,6 +421,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       if(model.fleet){
         moving=model.fleet.tick(dt*(pace||1),camera,animate);
         moving=look.signs.tick(settings.minute)||moving;
+        if(vecina?.tick(dt,camera))moving=true;
       }
       if(!dirty&&!changed&&!moving&&!animate&&!gesture&&!moved&&!pipeline?.pendiente&&!revelado?.pendiente)return;
       if(software&&!dirty&&!changed&&!moving&&animate&&!studio&&now-lastDraw<39){
@@ -448,6 +451,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       particles=weather(activeSeconds,camera,rig.pose.range,light.data,
         studio?!model.journey?.active||model.journey.tunnel>.08:!nav.roof&&!rig.walk||['security','hall'].includes(nav.mode),model.journey);
       model.daylight?.(light.data.daylight,light.data);
+      vecina?.dia(light.data.daylight,light.data);
       if(look.vegetation)for(const plants of look.vegetation)plants.mira(camera);
       if(model.crowd)model.crowd.refresh(animate?activeSeconds:6,camera.position,changed||!animate,camera);
       if(!studio)changedModel=model.tick?.(animate?life:0,activeSeconds,camera);
@@ -503,6 +507,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     aborter.abort();
     cancelAnimationFrame(raf);clearTimeout(timer);
     resizeObserver?.disconnect();rig?.dispose();
+    clearTimeout(citaVecina);vecina?.dispose();vecina=null;
     revelado?.dispose();pipeline?.dispose();model?.dispose();props?.dispose();building?.dispose();destroyTree(scene);look.dispose();
     releaseDevice(gpu);
     canvas.width=canvas.height=1;
@@ -670,7 +675,25 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     document.addEventListener('visibilitychange',()=>{lastTime=0;invalidate()},{signal:aborter.signal});
     renderer.onDeviceLost=reason=>{if(!disposed)handlers.issue?.(reason)};
     loaded=true;invalidate();
+    // La estación de al lado entra cuando esta ya está vestida.
+    if(!studio&&PAREJAS[layout.id]){
+      const busca=()=>{
+        if(disposed)return;
+        if(revelado?.pendiente){citaVecina=setTimeout(busca,600);return}
+        traerVecina({layout,model,settings,extra,rig,signal:aborter.signal,invalidate,noche:look.night})
+          .then(v=>{if(disposed){v?.dispose();return}vecina=v;if(v){v.dia(light.data.daylight,light.data);invalidate()}})
+          .catch(error=>{if(!disposed)extra.issue?.('vecina',error)});
+      };
+      citaVecina=setTimeout(busca,1600);
+    }
     return {
+      // Vuelo hasta la otra estación antes de abrirla.
+      async aVecina(){
+        if(!vecina||rig.inside)return;
+        const [x,z]=vecina.centro,yaw=rig.pose.yaw+vecina.rumbo;
+        rig.go({x,y:layout.main.y+3,z,range:Math.max(90,vecina.radio*.9),yaw,tilt:.5},{duration:1300});
+        invalidate();await new Promise(r=>setTimeout(r,reduced()?0:1250));
+      },
       sounds(running){
         const list=model?.fleet?.sounds?.(running);if(!list)return null;
         const c=rig.camera,e=c.matrixWorld.elements;
