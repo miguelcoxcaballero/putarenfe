@@ -10,6 +10,7 @@ import {platformsAndTracks,terminalHead} from './infrastructure.js';
 import {construirPlaya,recortarVias} from './playa3d.js';
 import {murciaHistorica} from './murcia.js';
 import {murciaNueva} from './murcia-nueva.js';
+import {fachadaPropia} from './fachadas.js';
 import {colocarPiezas} from './piezas.js';
 import {fittings} from './interiors.js';
 import {hallFloor,modernHall} from './structure.js';
@@ -30,6 +31,8 @@ function room(base,cover,layout,rect,index,options,extra) {
   base.estilo=cover.estilo=rect.style||layout.style;
   hallFloor(base,layout,rect,index);
   if(variant(extra.specialHall,base,cover,layout,rect,options.minute))return;
+  const propia=fachadaPropia(layout,rect);
+  if(propia)return propia(base,cover,layout,rect,options.minute);
   switch(rect.style){
     case 'atocha-historic':historicNave(base,cover,rect,options.minute,layout.byId.get(rect.level));break;
     case 'classic':case 'campo-grande':case 'murcia':case 'toledo':
