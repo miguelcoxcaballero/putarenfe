@@ -21,7 +21,7 @@ export async function inspectPack(id){
     extra.building=await loadBuilding(layout,look,data,extra);
     if(!extra.building)throw Error('No se cargó la estación '+id+JSON.stringify(errors));
     extra.props=await equipment(layout,look,data,traffic,extra);
-    model=stationModel(layout,look,data,traffic,extra);
+    model=await stationModel(layout,look,data,traffic,extra);
     await Promise.allSettled([...look.pending]);
     rig=new Rig(document.createElement('canvas'),new PerspectiveCamera(43,1.71,.075,7600),layout.bounds);
     const nav=new Navigation(layout,model,rig);

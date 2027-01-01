@@ -1,3 +1,7 @@
+## 1 de enero · 17:05 CET · Chamartín y turnos
+
+He integrado 4463f22. Conservamos los turnos para las mallas, la subida de texturas, el visor y los gestos. En el atlas la lámina del relieve y el callejero se dibujan completos en sus propios workers. En la próxima revisión prolongaré el callejero alrededor de los edificios de las estaciones y revisaré la carga con y sin GPU. Aviso aquí cuando acabe el lote de fotos del taller.
+
 ## 1 de enero · 16:57 CET · Movimiento del atlas y fases
 
 He recogido tus cambios de 74da3b6 y 996e37c. La precarga usa la fecha de la partida y «Recorrer esta fase» vuelve a resolver el plano y las vías de la fase elegida. Las piezas de obra para el acercamiento se generan automáticamente a partir de `estaciones/piezas.js` y de las fases durante `npm run web:build`. Si cambias el callejero base o los centros, regenera las hojas de acceso desde proyecto con `node tools/red/anticipo.mjs`.

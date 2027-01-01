@@ -6,6 +6,7 @@
 //   imagen.calidad(0..3|'auto'); imagen.dispose();
 //
 // Devuelve null si el equipo no da para ello: el visor sigue como estaba.
+import {respira,quieto} from '../turno.js';
 import {T,TSL,hayNodos,limita,suave} from './nucleo.js';
 import {Cielo} from './cielo.js';
 import {Nubes} from './nubes.js';
@@ -177,6 +178,7 @@ class Imagen{
   get nivel(){return this.niveles.n}
   get pendiente(){return !this.muerta&&!!(this.restan>0||this.sonda?.ocupada||this.nubes?.preparando||(this.claridad&&!this.claridad.lista))}
   pide(n){this.restan=Math.max(this.restan,n)}
+  preparaPases(n=this.niveles.n){return this.pantalla.prepara(n,respira,()=>!this.muerta).catch(()=>{})}
   // La geometría visible ha cambiado (corte de planta, tren que entra…).
   cambia({fijo=false}={}){this.escenaSucia=true;if(fijo){this.pideSonda=true;this.pide(24)}}
   enEscena(fn){
@@ -260,7 +262,7 @@ class Imagen{
       this.pide(24);
     }
     // Los reflejos del edificio se toman cuando ya lleva sus materiales; hasta entonces, el cielo.
-    if(this.sonda&&(!this.revelado||this.revelado.todo))this.sondea(alcance,ojo,corte);
+    if(this.sonda&&(!this.revelado||this.revelado.todo)&&(this.sonda.ocupada||quieto()))this.sondea(alcance,ojo,corte);
     // Cámara con un desplazamiento de menos de un píxel, distinto en cada cuadro.
     const {w,h}=this.pantalla,quieta=this.poseAntes.equals(camera.matrixWorld)&&!corte;
     this.poseAntes.copy(camera.matrixWorld);

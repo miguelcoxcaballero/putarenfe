@@ -139,28 +139,27 @@
     }
   ],
   "geometria": {
-    "bytes": 4633476,
-    "instancias": 8823,
-    "luces": 253,
-    "mallas": 1104,
-    "objetos": 428,
-    "triangulos": 451066,
-    "visibles": 1653610
+    "bytes": 5892165,
+    "instancias": 8965,
+    "luces": 391,
+    "mallas": 1151,
+    "objetos": 438,
+    "triangulos": 562563,
+    "visibles": 1795975
   },
-  "huella": "503e1f0fa36a0cc5bad0",
+  "huella": "e3e89a519a2f30edd708",
   "luz": {
-    "k_art": 0.5,
     "lado": 2048,
     "laminas": [
       {
         "art": "luz-art-0.webp",
         "dia": "luz-dia-0.webp",
-        "escala_art": 0.183958,
-        "escala_dia": 2.837152
+        "escala_art": 0.243008,
+        "escala_dia": 2.974701
       }
     ],
     "motor": "Embree",
-    "muestras": 48,
+    "muestras": 144,
     "rebotes": 2,
     "referencia": {
       "azimut": 200,
@@ -177,17 +176,23 @@
       ]
     },
     "uv": {
-      "factor": 0.719,
-      "islas": 12321,
+      "factor": 0.583,
+      "islas": 25035,
       "laminas": 1,
       "ocupacion": [
-        0.951
+        0.938
       ]
     }
   },
   "niveles": {
     "N1": [
       "base",
+      "cover",
+      "services"
+    ],
+    "N2": [
+      "base",
+      "cover",
       "services"
     ],
     "P0": [
@@ -227,13 +232,47 @@
         8.65,
         -256.23
       ],
-      "escala": 0.622383,
-      "escala_art": 1.862812,
+      "escala": 0.620728,
+      "escala_art": 1.85832,
       "id": "vestibulo",
       "nivel": "P1"
+    },
+    {
+      "archivo": "reflejo-andenes.webp",
+      "archivo_art": "reflejo-andenes-art.webp",
+      "caja": [
+        -118,
+        0,
+        -227,
+        127,
+        6,
+        180
+      ],
+      "centro": [
+        -19.22,
+        1.6,
+        -205.6
+      ],
+      "escala": 0.877295,
+      "escala_art": 2.339453,
+      "id": "andenes",
+      "nivel": "P0"
+    },
+    {
+      "archivo": "reflejo-galeria.webp",
+      "archivo_art": "reflejo-galeria-art.webp",
+      "centro": [
+        24.0,
+        -5.98,
+        -96.6
+      ],
+      "escala": 0.034746,
+      "escala_art": 0.171873,
+      "id": "galeria",
+      "nivel": "N1"
     }
   ],
-  "sha256": "ce2ea74a191e9f306a1968d6632f8ccc77e148849d4dd292637deb82f062c0d5",
+  "sha256": "4c4f8079c45b970d67b40538433c6fd8ae2ae1277d6730c2984de3806abd7432",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,
@@ -326,49 +365,49 @@
       "id": "metro",
       "luces": true,
       "mira": [
-        113.64,
-        -3.41,
+        115.3,
+        -5.7,
         -132.3
       ],
       "nombre": "Acceso desde el Metro",
       "ojo": [
-        113.48,
-        -3.39,
-        -157.4
+        115.3,
+        -5.98,
+        -168.0
       ]
     },
     {
       "foto": "https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/20124/4633445/Chamartin+vestibulo+inferior.jpg/7ed2c7a6-99b7-3117-c908-9fcfa4c7eea3?t=1710255448908&download=true",
-      "fov": 25.0,
+      "fov": 58.0,
       "id": "galeria",
       "luces": true,
       "mira": [
-        89.59,
-        -3.13,
-        -103.4
+        60.0,
+        -5.6,
+        -93.4
       ],
       "nombre": "Vestíbulo central",
       "ojo": [
-        42.51,
-        -3.39,
-        -102.72
+        24.0,
+        -5.98,
+        -96.6
       ]
     },
     {
       "foto": "https://web.archive.org/web/20260716172110im_/https://www.adif.es/documents/20124/0/VestibuloCercaniasyaccesoPIAV4.jpeg/7e611861-5836-47f9-1763-a3dccb9d0021?t=1760518680038",
-      "fov": 53.0,
+      "fov": 62.0,
       "id": "porticos",
       "luces": true,
       "mira": [
-        -0.14,
-        -3.05,
-        -101.0
+        -14.5,
+        -5.6,
+        -90.5
       ],
       "nombre": "Corredor al andén 12 y 13",
       "ojo": [
-        -6.48,
-        -3.4,
-        -104.54
+        -3.2,
+        -5.98,
+        -84.4
       ]
     },
     {
@@ -386,22 +425,6 @@
         7.13,
         8.52,
         -300.67
-      ]
-    },
-    {
-      "fov": 52.0,
-      "id": "accesos",
-      "luces": true,
-      "mira": [
-        31.0,
-        10.5,
-        -234.0
-      ],
-      "nombre": "Vestíbulo principal y accesos",
-      "ojo": [
-        52.0,
-        8.65,
-        -266.0
       ]
     },
     {

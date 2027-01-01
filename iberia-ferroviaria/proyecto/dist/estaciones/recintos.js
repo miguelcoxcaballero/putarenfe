@@ -88,9 +88,9 @@ export function initialDistricts(layout){
       case '17000':
         head(-extent,-7.2);
         rect('P0',-extent,-7.2,-extent,extent);
-        rect('N1',-116,-13,-extent,extent);
-        gate('exit','N1',-116,-112,-90);
-        gate('exit','N1',-13,-99.2,90);
+        rect('N1',-111.9,-24,-extent,extent);rect('N1',-24,extent,-extent,-116.9);
+        gate('exit','N1',-111.9,-121.4,-90);
+        gate('exit','N1',-15.75,-116.9,0);
         break;
       case '71801':
         rect('N1',.5,extent,-extent,extent);

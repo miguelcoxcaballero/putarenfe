@@ -10,6 +10,7 @@
 // cadena de imagen si está en marcha. Ver LEEME.md.
 import {planoParodia} from '../../estaciones/parodia.js';
 import {suelta} from '../memoria.js';
+import {respira} from '../turno.js';
 import {Marcas,banda,sello} from './marcas.js';
 export {senalar} from './marcas.js';
 import * as T from '../../estaciones/vendor/three.js';
@@ -180,10 +181,11 @@ class Estacion3d{
         }
       }
       if(m.copias&&m.parte==='base')this.obstaculos(m,fila);
-      if(++i%40===0){await new Promise(r=>setTimeout(r));if(signal?.aborted)return}
+      if(++i%6===0){await respira(signal);if(signal?.aborted)return}
     }
     for(const [marcas,g] of senales.values()){const q=banda(marcas);if(q)g.add(q)}
-    for(const g of this.primero)fusionar(g);
+    for(const g of this.primero){fusionar(g);await respira(signal)}
+    if(signal?.aborted)return;
     for(const o of cab.obstaculos||this.hoja.obstaculos||[])this.niveles.get(o.nivel)?.obstacles.push({x:o.x,z:o.z,r:o.r,height:o.height??o.alto??2.5});
     // Objetos sueltos y lo que se mueve: van aparte y no frenan la entrada.
     if(this.cosas||this.objetos?.recoger){

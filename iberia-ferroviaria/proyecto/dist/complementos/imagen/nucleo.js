@@ -44,6 +44,13 @@ export class Pase{
     r.autoClear=false;
     r.render(this.malla,camara);
   }
+  // Compila el pase para ese destino sin dibujarlo ni parar la página.
+  prepara(destino){
+    const r=this.renderer,t=r.getRenderTarget(),m=r.getMRT?.()??null;
+    r.setRenderTarget(destino);r.setMRT?.(null);
+    try{return r.compileAsync(this.malla,camara).catch(()=>{})}
+    finally{r.setRenderTarget(t);r.setMRT?.(m)}
+  }
   dispose(){this.material.dispose()}
 }
 export function lienzoMedio(w,h,opciones={}){

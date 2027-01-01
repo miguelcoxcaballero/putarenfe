@@ -35,8 +35,8 @@
     },
     {
       "url": "proyecto/dist/red/aparicion.js",
-      "bytes": 21364,
-      "sha256": "6f7efa6d29cbc0c2466032b183e15e9418be8354f1fe9c041396573a81434bcf"
+      "bytes": 21672,
+      "sha256": "34cd4ec324d4ca62f43402fca10043211210177d06209b77ffa2ff42f4d35557"
     },
     {
       "url": "proyecto/dist/red/atlas/calendario.bin",
@@ -1840,8 +1840,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/17000.bin",
-      "bytes": 132333,
-      "sha256": "180c1d91818aaf1e31fe4f57e43490ebb7cade31040589f5019ba730eee47968"
+      "bytes": 132947,
+      "sha256": "91bc5633d9a19f5da6c7ccdc19cf7be4d19a487d936aec7f4edbc5652c845ea5"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/51003.bin",
@@ -2716,12 +2716,12 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/indice.json",
       "bytes": 21896,
-      "sha256": "4eabcb0efabe7e5493a3287d0f269ade0299255d82d522f97b4a9dfcd3ed3511"
+      "sha256": "7a320534eb3b318c42441e05bf66e84c47e81c7207cbe10f608b43dd105d5558"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/indice.json",
       "bytes": 2113,
-      "sha256": "db12ef0dc81d0f652f1d992b92e4f2113eb3e4bfe7811d792a0c703550302030"
+      "sha256": "0658ecac6c603cd76864fb14065ce3fb9ac4ec54af158a7d6051c0dc25538964"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/03216-despues.bin",
@@ -2856,12 +2856,12 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/indice.json",
       "bytes": 3451,
-      "sha256": "5590d61f7e6191bfb27f2145b385437dc2bc66d27e4a1c7420bb6c3567975faa"
+      "sha256": "2a8ce914ee004e2dc661f3178dc5753e29192205fbbb15238c86420dcc630b45"
     },
     {
       "url": "proyecto/dist/red/atlas.js",
-      "bytes": 24628,
-      "sha256": "e54d5c20877b150948c3b570c87ad50990097fba974744f13a51ab4b0f47ed4a"
+      "bytes": 24692,
+      "sha256": "b58ac161ce716c709af8a1257f1e14bc89d187c5751aee61b4daa9554b0bc9ec"
     },
     {
       "url": "proyecto/dist/red/barrios.js",
@@ -2921,7 +2921,7 @@
     {
       "url": "proyecto/dist/red/circulacion.js",
       "bytes": 18738,
-      "sha256": "10dff92127549326bc3499346f4356d323cd8957df0be0021449323784fef8bb"
+      "sha256": "934944649d8a6e7a226db91d39d8f8e2c2cbeb59a4976e011b5e9bcc7b8b136a"
     },
     {
       "url": "proyecto/dist/red/clics.js",
@@ -3220,8 +3220,8 @@
     },
     {
       "url": "proyecto/dist/red/maqueta.js",
-      "bytes": 12391,
-      "sha256": "9ae3bbf0c1e62f8862bf1c6927008f387b1ab073392016891e5be8b95ae5fe03"
+      "bytes": 12509,
+      "sha256": "0064c3ada96c0f9d34e744cd8196d76f6d1f67b1ad2794fa0d2d3388729b6ed3"
     },
     {
       "url": "proyecto/dist/red/material.js",
@@ -3615,8 +3615,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/architecture.js",
-      "bytes": 10076,
-      "sha256": "c1ee4e0afcaf110b80b7774c3d60c13178441f254b1a7430108303c3fb2634f0"
+      "bytes": 10373,
+      "sha256": "33074f5e875def283e0d801857f15ad21417e28339d5614a90e9351b2563ea17"
     },
     {
       "url": "proyecto/dist/estaciones/blueprint.js",
@@ -3887,6 +3887,11 @@
       "url": "proyecto/dist/estaciones/obras/11600-durante.webp",
       "bytes": 88586,
       "sha256": "7c48b0184530a4bd250215a3d9edaac271e8e05c361c0e9c1a5962040e65cef7"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/17000-despues.webp",
+      "bytes": 78164,
+      "sha256": "c2b7231a804a223bc9fd3009c1be1a7d8f16669c1a7d526e587ecebc44f4934e"
     },
     {
       "url": "proyecto/dist/estaciones/obras/17000-durante.webp",
@@ -4350,8 +4355,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/17000.json",
-      "bytes": 54528,
-      "sha256": "e9266a14385d97b9a926919b054a05a1210e41f5d246ef7b09441aa8e0854ba4"
+      "bytes": 58419,
+      "sha256": "dae76b96a3e1d9a4425f161355a9d77377f9f259c2c697fbaab398b1ec7bc5fe"
     },
     {
       "url": "proyecto/dist/estaciones/planos/18000.json",
@@ -5665,8 +5670,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/recintos.js",
-      "bytes": 7316,
-      "sha256": "bb5dad99842790790fd076ea693a3bcca25210ad87df97f0ecb65b12b6819d08"
+      "bytes": 7362,
+      "sha256": "98df8af5550c2fc38bf9e69be7859188334d995f3a7e780bd00b67729f296b7d"
     },
     {
       "url": "proyecto/dist/estaciones/reforma3d.js",
@@ -5680,8 +5685,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/renderer.js",
-      "bytes": 32474,
-      "sha256": "95b4fc3200cd91a28c7fc99726069e73a4f091297a23c858ecf9c27e22fe8829"
+      "bytes": 33423,
+      "sha256": "2ce39a1dabe2966fb1615fa7d00a3b73e1d79b0b511c01913ab116b51cfa384a"
     },
     {
       "url": "proyecto/dist/estaciones/replay.js",
@@ -5690,8 +5695,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/revelado.js",
-      "bytes": 6635,
-      "sha256": "068ff809884d641b166ee179148df3953c4af58f03f38210d886760ea2433500"
+      "bytes": 7675,
+      "sha256": "21a6fc98df29c80e9c1d1760f6cc35cb95a0d7df92418c25ef8f93a6bfaec2d2"
     },
     {
       "url": "proyecto/dist/estaciones/roadside.js",
@@ -5715,8 +5720,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/shell.js",
-      "bytes": 73736,
-      "sha256": "156408af8fb7ecea736f5ab9dbf4094f4f5e69e776a0a3ee407b2b9185337546"
+      "bytes": 73819,
+      "sha256": "600c3f47ab6f02825308b8041ab199286d67018f6d38dedfee024b84fff7dd9a"
     },
     {
       "url": "proyecto/dist/estaciones/structure.js",
@@ -5885,8 +5890,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/viewer.css",
-      "bytes": 67208,
-      "sha256": "1b14877ea5fa876677411aeaa9fed067a44872fd5751346f31c34472f21f1a99"
+      "bytes": 68100,
+      "sha256": "8cc5f16c8741fafe07dec46290aa6ff3bd66ff2891cdc21c265a5c53cdebc748"
     },
     {
       "url": "proyecto/dist/estaciones/visibility.js",
@@ -6805,8 +6810,8 @@
     },
     {
       "url": "proyecto/dist/complementos/ciudad/index.js",
-      "bytes": 10410,
-      "sha256": "114098d7e7caae4d5477b1a22a967d4226cd9663c184e44f33b88b852b373999"
+      "bytes": 10567,
+      "sha256": "8861666d0cd8972211cc8ff599538ea3025af056eadb989702410b8e90110260"
     },
     {
       "url": "proyecto/dist/complementos/estacion-viva/LEEME.md",
@@ -6910,8 +6915,8 @@
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/index.js",
-      "bytes": 21722,
-      "sha256": "af41f945ca5d5583aab140dcb34afad0d86b5bb5642502a864a3be75d0bf11f0"
+      "bytes": 21798,
+      "sha256": "7ecb84aad96558e72aca06a4d930c14b03bd003e7be51741887a63fb416417fa"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/lector.js",
@@ -7050,38 +7055,58 @@
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/ficha.json",
-      "bytes": 16351,
-      "sha256": "d5817e289021638335988d9bccbfe7cbb63e967e8b74689918bda3ddf11b7f20"
+      "bytes": 16785,
+      "sha256": "837c76542dd4024b829aa7b75eccf14ca3f71b6b7051100512968a2907bfdedc"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/geo.bin",
-      "bytes": 4633476,
-      "sha256": "ce2ea74a191e9f306a1968d6632f8ccc77e148849d4dd292637deb82f062c0d5"
+      "bytes": 5892165,
+      "sha256": "4c4f8079c45b970d67b40538433c6fd8ae2ae1277d6730c2984de3806abd7432"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/luz-art-0.webp",
-      "bytes": 467514,
-      "sha256": "1ee31b45e13f0f18773af633450d23b47d7e5a03d1b5304685a7c217597fff22"
+      "bytes": 518090,
+      "sha256": "40a6388cbb2ac8110582d45c42d5ee548084036e57e02a06991ae0735f29d409"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/luz-dia-0.webp",
-      "bytes": 578390,
-      "sha256": "1033f70b515c5e2afef967dbd3c48bf026f8ba38db54a4b779c0b3c68d8f8918"
+      "bytes": 595230,
+      "sha256": "122899e64972a8abf19bde44a05ae4e28bbef6386d223f3b0ee4e2182d947629"
+    },
+    {
+      "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/reflejo-andenes-art.webp",
+      "bytes": 15974,
+      "sha256": "82ff4d450caf526b9c4a25d593751f6e75db6ff7a76145ccf5c1ae34964b1303"
+    },
+    {
+      "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/reflejo-andenes.webp",
+      "bytes": 52632,
+      "sha256": "957a896cf9ba34d90082085fb0913a2803052d2b3c980b051ec5c76015168beb"
+    },
+    {
+      "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/reflejo-galeria-art.webp",
+      "bytes": 26080,
+      "sha256": "95883a3901b7ed3cc659dfc4602da2c58eb057c0248d266247b528dfc7dbf85d"
+    },
+    {
+      "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/reflejo-galeria.webp",
+      "bytes": 8948,
+      "sha256": "ec6806be43f44ac7d5be29c3591254d009458c660d776f759158621ae6ded35a"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/reflejo-vestibulo-art.webp",
-      "bytes": 14674,
-      "sha256": "c7308273740c4ac59c2b11711e0958210f4d508ad22a0a3b4149eb68edacfe02"
+      "bytes": 14670,
+      "sha256": "8a24547f537a2e9713c6885340c863552ea28e6ec5e58e00006169d2dd67fb3c"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/reflejo-vestibulo.webp",
-      "bytes": 9262,
-      "sha256": "a10a51f6d09ddf1c117d5fbb3659deae57d4db05cb6c78bf91645fb62d8b581c"
+      "bytes": 9202,
+      "sha256": "c3908d83964b466829620eb60dfb02a6bb7fc0c7576a40fa1a2fbe9ae95a0b70"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/17000/sondas.bin",
-      "bytes": 1966554,
-      "sha256": "9534146ed03b0e424fca542cdb7411931b3183a776868ff7168317f644940788"
+      "bytes": 2394385,
+      "sha256": "abfcc145ed40ae5bd5109cc625a406ff8ada14cb3e5f20b3f7a93275de7f46a9"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/51003/ficha.json",
@@ -7410,13 +7435,13 @@
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/indice.json",
-      "bytes": 1416,
-      "sha256": "f6e274e9144304215f2e57cec85483737edd46b4fea5edbe351b22722ca7a603"
+      "bytes": 1417,
+      "sha256": "ca2611cbeb343a7ca91ae599a6b27b23cc9a2d9da8d4e818c8afee9e7bbc0def"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/sondeo.js",
-      "bytes": 10361,
-      "sha256": "a3c32cce128a99aa88a451d8aaa9c33ec15367146195c00ae35f02dec3370757"
+      "bytes": 10349,
+      "sha256": "87ec316804c5cb7f25825586a4c3ce8437be359a34140b5bc183b2ef1c0cf7ba"
     },
     {
       "url": "proyecto/dist/complementos/imagen/ambiente.js",
@@ -7440,8 +7465,8 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/index.js",
-      "bytes": 21831,
-      "sha256": "916606842aa3fd22fd9d88d458520d59fa132fbbc27293e96ed8b85db20dab36"
+      "bytes": 22012,
+      "sha256": "67c445ef7a1a14a2f6d5d6b031f73d96e9ae919fc7ffdc09537c210bb4615908"
     },
     {
       "url": "proyecto/dist/complementos/imagen/niveles.js",
@@ -7460,13 +7485,13 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/nucleo.js",
-      "bytes": 2642,
-      "sha256": "e21b061fe965ce413b6e299ad4934d69c6894eebee5b11fe093bbf24db42ff82"
+      "bytes": 2970,
+      "sha256": "7855d7a8fb75ffb2beefb15a214b8bd029a6ce48e9ec85f81a58241739e9ad82"
     },
     {
       "url": "proyecto/dist/complementos/imagen/pantalla.js",
-      "bytes": 25300,
-      "sha256": "328d50761ea4861e5c6d5a9b05a6e8ea2ecb6f5e84a83dcbe5ff0841b583cd25"
+      "bytes": 26022,
+      "sha256": "748993af11bf7e354b66a93188e65378a0efa99fcb41ec54efe9c83b525aeb5c"
     },
     {
       "url": "proyecto/dist/complementos/imagen/sombras.js",
@@ -7835,8 +7860,8 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/index.js",
-      "bytes": 7889,
-      "sha256": "72b79973d534a7c121ea4cf6a58ea2c40e094ac222408dad36a15bf8bceb3adb"
+      "bytes": 7805,
+      "sha256": "efe563dacc2cb3b1cd2bb2fd59dbf29e2468e53ac4367e0f3c6053db12cb8de3"
     },
     {
       "url": "proyecto/dist/complementos/personas/malla.js",
@@ -9382,6 +9407,11 @@
       "url": "proyecto/dist/complementos/trenes/voz.js",
       "bytes": 14751,
       "sha256": "673d9b225a932294429dde80456c5ddebb0d7a65ca73b5dd85f33507c76b4dac"
+    },
+    {
+      "url": "proyecto/dist/complementos/turno.js",
+      "bytes": 1590,
+      "sha256": "c50b223277661661ac9a5e8dfbf15a9d9e04b49081e5d4db7c60d2c17c2dac91"
     },
     {
       "url": "proyecto/dist/fototeca/2027/portraits/workshop/angry.webp",

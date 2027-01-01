@@ -379,6 +379,18 @@ export class Pantalla{
     return true;
   }
   corta(){this.cuadros=0;this.sinAO=true}
+  // Los mismos pases, compilados de uno en uno antes de que hagan falta.
+  async prepara(n,respira,vale=()=>true){
+    const p=this.pases,l=[[p.t0,this.hist[0]],[p.t1,this.hist[1]],[p.e0,this.expo[0]],[p.e1,this.expo[1]],[p.fin,null]];
+    if(n>=1)l.push([p.sep,this.brillo[0]],...this.bajadas.map((b,k)=>[b,this.brillo[k+1]]),...this.subidas.map((b,k)=>[b,this.sube[k]]));
+    if(n>=2)l.push([p[n>2?'ao3':'ao2'],this.oc[0]],[p.aoL,this.oc[1]],[p[n>2?'re3':'re2'],this.re[0]],[p.reL,this.re[1]]);
+    const hechos=this.listos||=new Set();
+    for(const [pase,destino] of l){
+      if(!pase||hechos.has(pase))continue;
+      await respira();if(!vale())return;
+      await pase.prepara(destino);hechos.add(pase);
+    }
+  }
   // Pases tras dibujar la escena. `n` es el nivel de calidad.
   compone(n){
     const p=this.pases,u=this.U;

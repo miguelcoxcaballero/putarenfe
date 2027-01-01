@@ -1,3 +1,4 @@
+import {toca} from '../complementos/turno.js';
 import {Approach} from './aparicion.js';
 import {Ink} from './tinta.js';
 import {Glide,WheelMotion} from './movimiento.js';
@@ -192,6 +193,7 @@ export class Atlas{
     this.quick=quick;this.dirty=true;this.schedule();
     this.overlay.hidden=true;
     if(quick){
+      toca(150);
       clearTimeout(this.timer);
       if(!this.pointer.size&&!this.wheelMotion)this.timer=setTimeout(()=>this.settle(),110);
     }
