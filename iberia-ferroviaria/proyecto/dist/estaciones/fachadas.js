@@ -4,6 +4,7 @@
 import {span} from './geometry.js';
 import {planta,faja,cornisa,tronco,mansarda,cupulin,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi} from './fachadas-piezas.js';
 import {NORTE} from './fachadas-norte.js';
+import {INTERIOR} from './fachadas-interior.js';
 
 // ---------- Lleida-Pirineus: dos pabellones con mansarda, cuerpo central entre torrecillas y reloj en el hastial.
 function lleida(base,b,layout,r,minuto){
@@ -228,7 +229,7 @@ function granadaNueva(base,b,layout,r){
 }
 
 const PROPIAS={
-  ...NORTE,
+  ...NORTE,...INTERIOR,
   '78400':{'Edificio de viajeros':lleida},
   '60911':{'Vestíbulo histórico':alicante,'Nave histórica':naveAlicante},
   '79300':{'Vestíbulo de Girona':girona},

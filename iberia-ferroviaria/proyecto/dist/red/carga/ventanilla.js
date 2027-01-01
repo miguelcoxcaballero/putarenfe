@@ -1,7 +1,7 @@
 // Junto a la ventanilla. El vagón está renderizado y el paisaje pasa por capas, cada una a la
 // velocidad que le toca por su distancia. A media carga hay un túnel y al final, la luz.
 import {cl,sm,mx,az,nz,cubre,imagen,json,lienzo,rgb} from './util.js';
-export const SITIOS=['norte','dehesa'];
+export const SITIOS=['norte','dehesa','pinar'];
 const ORDEN='edcba',PXM={e:1700/7000,d:1700/1300,c:1700/300,b:1700/92,a:1700/36};
 const LUZ={norte:[[226,236,255],.10],dehesa:[[255,190,120],.34],pinar:[[255,238,212],.16]};
 // En el norte, prados y nieve; en el resto se turnan la dehesa y el pinar.

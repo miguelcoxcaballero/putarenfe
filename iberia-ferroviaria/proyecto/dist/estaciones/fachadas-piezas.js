@@ -66,3 +66,12 @@ export function tejado(b,w,d,y,h){
   const q=w*.5+.3,e=d/2+.2,c=Math.max(0,e-w*.5);
   for(const s of [-1,1]){b.panel(s>0?[[q,y,e],[q,y,-e],[0,y+h,-c],[0,y+h,c]]:[[-q,y,-e],[-q,y,e],[0,y+h,c],[0,y+h,-c]],0xd2bda2,'clay');b.panel(s>0?[[-q,y,e],[q,y,e],[0,y+h,c]]:[[q,y,-e],[-q,y,-e],[0,y+h,-c]],0xcbb59a,'clay')}
 }
+
+// Almenado de esquinas con sillares, balaustrada y columna, que se repiten en varias.
+export const sillares=(b,x,y,h,col,an=.9,sale=.14)=>{for(let i=0,k=y+.28;k<y+h;k+=.56,i++)b.box(x,k,.04,i%2?an:an*.68,.5,sale,col,'paint')};
+export const balaustrada=(b,W,y,col,x=0,z=0,pilar=4)=>{b.box(x,y+.1,z,W,.2,.42,col,'paint');b.box(x,y+.98,z,W,.16,.46,col,'paint');span(x-W/2+.2,x+W/2-.2,.5,q=>b.box(q,y+.54,z,.17,.72,.17,col,'paint'));span(x-W/2+.25,x+W/2-.25,pilar,q=>b.box(q,y+.6,z,.5,1.2,.5,col,'paint'))};
+export const columna=(b,x,z,y,h,r,col)=>{b.column(x,y+h/2,z,r,h,col);b.box(x,y+.16,z,r*2.9,.32,r*2.9,col,'paint');b.box(x,y+h-.18,z,r*3.1,.36,r*3.1,col,'paint')};
+// Alero de teja muy volado, con canes de madera.
+export const alero=(b,W,y,v,col=0x9c5a3c,mad=0x4a342a)=>{b.panel([[-W/2-.4,y-.5,v],[W/2+.4,y-.5,v],[W/2+.4,y+.35,-.3],[-W/2-.4,y+.35,-.3]],col,'clay');b.panel([[W/2+.4,y-.62,v],[-W/2-.4,y-.62,v],[-W/2-.4,y-.1,-.1],[W/2+.4,y-.1,-.1]],mad,'paint');span(-W/2,W/2,.9,x=>b.beam([x,y-.3,0],[x,y-.66,v-.1],.14,.2,mad,'paint'))};
+export const marquesina=(b,W,y,v,col,x=0)=>{b.box(x,y,v/2,W,.34,v,col,'metal');b.box(x,y-.19,v/2,W-.3,.05,v-.3,0xe8e6df,'paint');span(x-W/2+1.5,x+W/2-1.5,3,q=>b.box(q,y-.23,v*.55,1.3,.05,.3,0xffe9c8,'light'))};
+
