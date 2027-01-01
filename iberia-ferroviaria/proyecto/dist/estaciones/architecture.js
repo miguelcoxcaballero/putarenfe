@@ -1,6 +1,7 @@
 import * as T from './vendor/three.js';
 import {Batch,destroyTree} from './geometry.js';
 import {fittingsLayer} from './reforma3d.js';
+import {metroEnclosure} from './tuneles.js';
 import {trench,portalClearance} from './subsuelo.js';
 import {buildTable} from './urban.js';
 import {floorLighting} from './lightmap.js';
@@ -67,6 +68,12 @@ function levelObject(layout,level,look,options,traffic,extra){
   const groups={base:pack?.base||base.finish(),cover:pack?.cover||cover.finish(),
     rails:pack?.rails||rails.finish(),services:pack?.services||serviceLayer};
   for(const [name,branch] of Object.entries(pack?.additions||{}))groups[name].add(branch);
+  if(level.y<0&&(level.tracks.length||level.halls.length)){
+    const shell=new Batch(look,'Caja subterránea · '+level.id);
+    metroEnclosure(shell,layout,level,!pack?.cover);
+    const tunnel=shell.finish();
+    if(tunnel.children.length)groups.cover.add(tunnel);
+  }
   // Baked light maps already contain the indirect illumination of the level.
   const lighting=extra.travelling||pack?.base||pack?.rails?{target:new T.Group(),obstacles:pack?.obstacles||[],day(){}}:
     floorLighting(layout,level,look,groups);

@@ -17,7 +17,7 @@ import {montarCabinas, vistasInteriores} from './cabina.js';
 import {montarIndicadores} from './teleindicador.js';
 import {montarPaneles,montarDirectorio,numerar} from './paneles.js';
 import {montarInformacion, ventanillas} from './salon.js';
-import {acabados, coordenadas,revestimientos,zonasInteriores} from './superficies.js';
+import {acabados, coordenadas,paletaInterior,revestimientos,zonasInteriores} from './superficies.js';
 import {Trazado} from './trazado.js';
 import {entradas,reparto} from './pasillo.js';
 
@@ -150,6 +150,7 @@ const cargarLamina = (m, librea, ancho) => unaVez(m, `${librea}@${ancho}`, async
   t.magFilter = T.LinearFilter;
   t.anisotropy = 8;
   t.name = `${m.id} ${librea}`;
+  paletaInterior(t,m.ficha);
   suelta(t);
   const l = {clave: `${librea}@${ancho}`, textura: t, usos: 0};
   m.laminas.set(l.clave, l);

@@ -219,7 +219,7 @@
     }
   ],
   "geometria": {
-    "bytes": 4366378,
+    "bytes": 4366381,
     "instancias": 8211,
     "luces": 805,
     "mallas": 1069,
@@ -227,19 +227,19 @@
     "triangulos": 390310,
     "visibles": 1977956
   },
-  "huella": "46ca8795014e3ae8af6f",
+  "huella": "0ab2b81d80e9efaef1d4",
   "luz": {
     "lado": 2048,
     "laminas": [
       {
         "art": "luz-art-0.webp",
         "dia": "luz-dia-0.webp",
-        "escala_art": 0.376202,
-        "escala_dia": 2.82596
+        "escala_art": 0.37605,
+        "escala_dia": 2.827524
       }
     ],
     "motor": "Embree",
-    "muestras": 36,
+    "muestras": 48,
     "rebotes": 2,
     "referencia": {
       "azimut": 200,
@@ -308,8 +308,8 @@
         1.67,
         -251.1728724133593
       ],
-      "escala": 0.894951,
-      "escala_art": 0.105189,
+      "escala": 0.895503,
+      "escala_art": 0.134358,
       "id": "nave",
       "nivel": "P0"
     },
@@ -329,8 +329,8 @@
         1.63,
         -160
       ],
-      "escala": 0.800088,
-      "escala_art": 1.79873,
+      "escala": 0.79729,
+      "escala_art": 1.755693,
       "id": "salidas",
       "nivel": "P0"
     },
@@ -350,8 +350,8 @@
         1.66,
         -78
       ],
-      "escala": 8.448827,
-      "escala_art": 0.959189,
+      "escala": 8.603631,
+      "escala_art": 0.883994,
       "id": "andenes",
       "nivel": "P0"
     },
@@ -362,12 +362,12 @@
         2.6,
         -404.1007138230417
       ],
-      "escala": 0.99541,
+      "escala": 0.993716,
       "id": "exterior",
       "nivel": "P0"
     }
   ],
-  "sha256": "441fa591716df9418e49bf4033fc1790fad912b268193932a61966ed60858e33",
+  "sha256": "d0d62efa6a5a6707a95101923efdcb8ceb5d7ebedf3c99b785a966ab264fb1da",
   "singular": true,
   "sondas": "sondas.bin",
   "version": 1,

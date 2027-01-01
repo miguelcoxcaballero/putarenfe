@@ -7,7 +7,7 @@
 //   o.tick(dt,{camera,trenes,personas,rows,minute,date});  o.actualizar({minute,date,rows});  o.dispose();
 //
 // También sueltos: colocar(grupo,objetos) y tick(dt,ctx) usan un conjunto común.
-import {stockSeat,stockRevision} from '../../estaciones/mobiliario.js';
+import {stockFixture,stockRevision} from '../../estaciones/mobiliario.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {trae,geometria} from '../estaciones3d/lector.js';
 import {TallerMateriales,raiz} from '../estaciones3d/materiales.js';
@@ -90,7 +90,7 @@ class Conjunto{
         const a=s.giro||0,cs=Math.cos(a),sn=Math.sin(a);
         const pieza=(dx,dz,w,fondo)=>obstaculos.push({
           x:s.x+cs*dx+sn*dz,z:s.z-sn*dx+cs*dz,w,d:fondo,angle:a*180/Math.PI,
-          r:Math.max(w,fondo)*.5,height:alto,stock:stockSeat(this.layout,d.id,s)
+          r:Math.max(w,fondo)*.5,height:alto,stock:stockFixture(this.layout,d.id,s)
         });
         if(d.id==='torno-paso'){
           const x=.397;
@@ -197,7 +197,7 @@ class Tipo{
     if(s.escala)m.scale(_v.setScalar(s.escala));
     const d={...datos,...s.datos};
     this.radio=Math.max(this.radio,Math.hypot(d.largo||0,d.alto||0)*.62);
-    this.sitios.push({stock:stockSeat(this.casa.layout,this.id,s),m,x:s.x,y:s.y,z:s.z,giro:s.giro||0,datos:d,est:{},azar:azar(s.x,s.z)});
+    this.sitios.push({stock:stockFixture(this.casa.layout,this.id,s),m,x:s.x,y:s.y,z:s.z,giro:s.giro||0,datos:d,est:{},azar:azar(s.x,s.z)});
   }
   geo(i){
     const g=this.mod.geos,t=this.casa.taller,k=t.prepara?'p'+i:i;

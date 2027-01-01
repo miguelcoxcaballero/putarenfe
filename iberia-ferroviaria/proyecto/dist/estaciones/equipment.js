@@ -3,7 +3,7 @@
 // that prop on its procedural alternative.
 import * as T from './vendor/three.js';
 import {clamp} from './layout.js';
-import {stockSeat} from './mobiliario.js';
+import {stockFixture} from './mobiliario.js';
 import {liftPlacement} from './lift.js';
 
 const byFeature={
@@ -100,7 +100,7 @@ export async function equipment(layout,look,options,traffic,extra,signal){
         if(!ids.has(id))return false;
         const [px,py,pz]=batch.point(x,y,z),m=batch.transform.elements;
         const giro=yaw+Math.atan2(m[8],m[10]);
-        if(id.startsWith('banco-'))benches.push({id,x:px,y:py,z:pz,giro,stock:stockSeat(layout,id,{x:px,y:py,z:pz,giro})});
+        if(id.startsWith('banco-'))benches.push({id,x:px,y:py,z:pz,giro,stock:stockFixture(layout,id,{x:px,y:py,z:pz,giro})});
         const key=level.id+'|'+layer;
         if(!pending.has(key))pending.set(key,[]);
         pending.get(key).push({id,x:px,y:py,z:pz,giro,datos});

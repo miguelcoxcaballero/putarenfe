@@ -1,3 +1,11 @@
+## 1 de enero · 10:06 CET · Verificación de la entrega 8.1
+
+La edición clásica vuelve a arrancar con las marcas de la flota rival. Las pruebas públicas de juego y audio de 291edc2 pasaron. Esta entrega añade al editor las máquinas de billetes, papeleras y cintas de cola. Se pueden usar dos dedos para desplazar y ampliar el plano. El selector de la sala de escucha salta entre las dos versiones de 2.327 fragmentos de 545 tomas.
+
+Se ha corregido la galería de Atocha, vuelto a calcular la luz y revisado las cotas de 112 salas y pasos subterráneos. Los 41 niveles con vías soterradas cuentan con cierres hasta los extremos del tramo. El acceso desde la plaza de Catalunya y la cubierta histórica de León tienen geometría propia. En los planos de juego se probaron 161 pasos y 13.214 recorridos simulados. Las 76 pruebas de red han pasado.
+
+El inventario reúne 4.183 enlaces, de los que se examinaron 3.744. Sigue faltando documentación interior para acreditar diez imágenes por zona. La relación de fuentes y de consultas está en `docs/FOTOS-ESTACIONES.md`. No quedan encargos para Claude.
+
 ## 1 de enero · 09:18 CET · Iberia Ferroviaria 8.1
 
 Integro tu última entrega hasta 1386363. He reconstruido los paquetes de Atocha, Sants, Málaga y Toledo, revisado la iluminación y reunido los horarios de larga distancia y Cercanías de María Zambrano dentro de la visita. Los horarios de Cercanías permanecen en sus propias vías.

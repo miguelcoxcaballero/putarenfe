@@ -1,6 +1,6 @@
 import {clamp,rad,boundingBox} from './layout.js';
 import {pose,orbitPose} from './controls.js';
-import {contains,localPoint,worldPoint} from './structure.js';
+import {buriedHallHeight,contains,localPoint,worldPoint} from './structure.js';
 import {roomAt} from './rooms.js';
 import {Paths} from './paths.js';
 import {movingViews,cabinPose,interiorAt} from './carriage.js';
@@ -164,6 +164,13 @@ export class Navigation {
         return inRoom(portal,[d*.247,3.8+d*.391,portal.d/2+d],[0,-.64,portal.d/2-3.68]);
       }
     }
+    if(this.layout.id==='15100'){
+      // La plaza separa la marquesina histórica de la terminal de superficie.
+      const aspect=this.rig.camera.aspect;
+      this.rig.lens(Math.min(78,Math.max(40,2*Math.atan(40/(84*aspect))*180/Math.PI)));
+      const d=Math.min(43,this.widthFit(40,25));
+      return pose([-28,3.6,-143+d],[-18,6.91,-147]);
+    }
     if(['70807','71100'].includes(this.layout.id)&&rect.name==='Vestíbulo'){
       const goya=this.layout.id==='70807';
       this.rig.lens(41);
@@ -182,7 +189,8 @@ export class Navigation {
   hall(r){
     const historic=r.style==='atocha-historic';
     if(historic)return inRoom(r,[.47,5.681,-r.d*.404],[.12,6.839,-r.d*.041]);
-    const d=Math.min(32,r.d*.39),h=Math.min(3.83,r.h*.623),offset=Math.min(r.w*.236,14);
+    const ceiling=buriedHallHeight(this.layout,r);
+    const d=Math.min(32,r.d*.39),h=ceiling===null?Math.min(3.83,r.h*.623):Math.min(1.81,ceiling-.63),offset=Math.min(r.w*.236,14);
     const info=this.layout.byId.get(r.level)?.features.find(f=>f.kind==='info'&&contains(r,f.x,f.z));
     const target=info?[info.x,r.y+1.79,info.z]:onRect(r,0,1.684,0);
     const eyes=[.7,-.71,0,.33,-.43,1,-1].map(f=>onRect(r,offset*f,h,-d));
@@ -468,7 +476,9 @@ export class Navigation {
     this.guide=null;
     if(this.lift)this.finishLift(false);
     const {layout,rig}=this;
-    const hall=localHall(layout);
+    const selectedLevel=layout.byId.get(detail.level?.id||detail.level)||(this.mode==='floor'?this.level:null);
+    const selectedHall=name==='hall'&&selectedLevel&&findHall(selectedLevel);
+    const hall=selectedHall||localHall(layout);
     const trackLevel=layout.levels.find(l=>l.tracks.length);
     let next,level=this.level,roof=false,walk=false,room=null,item=null,selection=null,inside=null,aboard=null;
     if(name==='home'){
@@ -484,7 +494,7 @@ export class Navigation {
     if(typeof name==='string'&&name.startsWith('view/')){
       detail={...detail,id:name.slice(5)};name='view';
     }
-    const survey=!detail.track&&!detail.train&&surveyShot(layout.id,this.model.building?.views,name);
+    const survey=!selectedHall&&!detail.track&&!detail.train&&surveyShot(layout.id,this.model.building?.views,name);
     if(name!=='view'&&!survey)rig.lens();
     if(survey){
       level=layout.byId.get(survey.level)||level;
@@ -517,6 +527,7 @@ export class Navigation {
       case 'facade':
         if(!hall)return this.focus('exterior',detail,instant);
         level=layout.byId.get(hall.level);room=!layout.byId.has('P0')&&hall.y<0?'Acceso desde la calle':hall.name||'Fachada';
+        if(layout.id==='15100')room='Estación del Norte';
         if(fronts[layout.id]&&!this.model.building){
           const [eye,target,fov]=fronts[layout.id];
           rig.lens(fov);next=pose(eye,target);
@@ -615,7 +626,13 @@ export class Navigation {
         const f=detail.feature;
         if(!f)return false;
         level=layout.byId.get(f.level)||level;room=f.name;selection=f;
-        if(f.kind==='check'||f.kind==='gate'){
+        const lift=f.streetLift&&surfacePlan(layout).portals.find(p=>p.lift&&p.fid===f.fid);
+        if(lift){
+          const d=this.widthFit(lift.w+2.31,7.44);
+          this.rig.lens(43);
+          next=inRoom(lift,[-d*.41,2.7+d*.116,lift.d/2+d],[0,2.04,lift.d*.28]);
+          roof=true;name='facade';
+        }else if(f.kind==='check'||f.kind==='gate'){
           next=this.checkPose(f);roof=true;
         }else if(f.kind==='garden'&&hall){
           next=this.hall(hall);roof=true;

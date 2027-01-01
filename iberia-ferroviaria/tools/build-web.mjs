@@ -350,7 +350,10 @@ for(const entry of [...sourceRelease.labels.game,...sourceRelease.labels.gameSty
 for(const entry of [...sourceRelease.labels.listening,...sourceRelease.labels.listeningStyles])
   listeningHTML=oneReplace(listeningHTML,entry.token,publishSource(entry,'listening'),'one listening asset placeholder');
 if(catalogue.originalAudio)listeningHTML=oneReplace(listeningHTML,'<p id="play-status"',
-  '<label class="sequence"><input id="raw-take" type="checkbox" autocomplete="off">Comparar con la toma original</label><p id="play-status"',
+  '<label class="sequence"><input id="raw-take" type="checkbox" autocomplete="off">Comparar con la toma original</label>'+
+  '<div id="phrase-nav" hidden><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.45rem 0">'+
+  '<select id="phrase" aria-label="Frase de la toma" style="min-width:0;width:100%"></select>'+
+  '<button type="button" id="from-phrase">Oír desde aquí</button></div></div><p id="play-status"',
   'selector de dirección vocal');
 listeningHTML=oneReplace(listeningHTML,'__WEB_DIALOGUE_DATA__',JSON.stringify(catalogue).replaceAll('<','\\u003c'),'one complete listening catalogue');
 listeningHTML=oneReplace(listeningHTML,'__WEB_LISTENING_LABEL__',catalogue.label,'one listening label');

@@ -330,7 +330,8 @@ class Estacion3d{
     // Sin la cadena HDR nadie adapta la exposición: dentro de una sala oscura se abre el diafragma según lo que se ve en ella.
     if(!l.cadena){
       if(renderer.toneMappingExposure!==this.diafragma)this.tono=renderer.toneMappingExposure;
-      const dentro=z?.brillo&&l.lejos<2,meta=this.tono*(dentro?1+(limita(Math.sqrt(.075/z.brillo),1,2.7)-1)*(this.data.daylight??1):1);
+      const factor=l.aperturaInterior(z,ojo.x,ojo.y,ojo.z);
+      const meta=this.tono*(1+(factor-1)*(this.data.daylight??1));
       const antes=this.diafragma??meta,paso=Math.abs(meta-antes)<.01?meta:antes+(meta-antes)*.3;
       if(paso!==meta)this.look?.invalidate?.();
       renderer.toneMappingExposure=this.diafragma=paso;

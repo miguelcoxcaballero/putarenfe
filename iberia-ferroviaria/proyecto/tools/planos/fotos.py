@@ -135,6 +135,8 @@ La marca «vista» significa que se ha examinado una miniatura para identificar 
 
 Las imágenes pertenecen a sus autores. No se incluyen originales en el repositorio ni se cargan imágenes externas desde el juego. La ficha de origen prevalece para la atribución y las condiciones de uso.
 
+Las vistas marcadas «Archivo histórico» proceden del Archivo Histórico Ferroviario. Se conserva la signatura y la fecha tal como figura en la ficha. Las dataciones aproximadas se dejan sin año exacto. En ciudades como Sevilla, Huelva, Bilbao y León algunas vistas muestran estaciones anteriores o edificios ya sin servicio. Sirven para contrastar el entorno histórico y los elementos conservados. No documentan la distribución actual ni elevan el recuento de una sala moderna.
+
 ## Cobertura
 
 | Código | Estación | Zonas del plano para contrastar | Vistas examinadas por área | Candidatas |

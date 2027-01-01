@@ -378,6 +378,12 @@ def catalunya(a):
         ("Ronda Sant Pere", -26, 10.8, 180),
     ):
         p.feature("entry", name, x, z, 6, 1.8, "N1", angle=face)
+    # La cabina va por fuera del muro. x=-2,2 marca la puerta, a 1,77 m
+    # del eje del ascensor. La anchura y el fondo de la cabina son estimados.
+    p.cite("https://www.openstreetmap.org/node/6444804610",
+           "Plaça de Catalunya · ascensor de Passeig de Gràcia",
+           "Enlace accesible de la calle al nivel −1. Se representa el hueco, la cabina y su puerta de vestíbulo.")
+    p.feature("entry", "Ascensor · Passeig de Gràcia", -2.2, -15.02, 2.45, .34, "N1", angle=-90, streetLift=3.54)
     p.feature("metro", "Metro L1", -12, -126.9, 9, 2, "N1")
     p.feature("metro", "Metro L1", -15, 10.8, 9, 2, "N1", angle=180)
     for x in (-23.3, -9.6):

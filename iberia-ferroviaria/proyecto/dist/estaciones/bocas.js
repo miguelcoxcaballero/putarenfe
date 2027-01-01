@@ -101,3 +101,42 @@ export function detallesBoca(b,p,layout,style){
     b.column(mid+i-length/2,.016,d/2-.97+.083*j,.022,.012,0xf5c758,'paint');
   }
 }
+
+// Plaza de Cataluña, lado de Passeig de Gràcia. El hueco se calcula en
+// surfacePlan sobre el mismo eje que la puerta del vestíbulo subterráneo.
+export function ascensorCalle(b,p){
+  const {w,d,drop}=p;
+  const alto=4.18,f=d/2,l=w/2,chapa=0x766f61,cristal=0x96afa6;
+  b.floor(0,-drop,0,w,d,0x697070,'steel');
+  b.box(0,alto+.062,0,w+.18,.135,d+.19,metal,'steel');
+  b.box(0,alto-.05,0,w+.075,.082,d+.08,alum,'aluminium');
+  for(const s of [-1,1]){
+    b.box(s*l,-drop/2-.06,0,.15,drop,d,0xb7b2a1,'concrete');
+    b.box(s*(l-.21),(alto-drop)/2,-.18,.081,alto+drop,.09,metal,'steel');
+    b.tube([s*.47,-drop,0],[s*.47,alto-.16,0],.024,metal);
+    b.at(s*l,0,0,s*Math.PI/2,()=>{
+      b.wall(0,alto/2,0,d,alto,cristal,'glass');
+      for(const x of [-f,0,f])b.box(x,alto/2,0,.077,alto,.091,chapa,'metal');
+      for(const y of [.22,2.77,3.98])b.box(0,y,0,d,.093,.092,chapa,'metal');
+      for(const [j,g,c] of [[-1,'M','#bc2430'],[1,'R','#de7627']])
+        b.sign(j*.519,3.373,.062,.987,1.005,g,0,{bg:c,fg:'#ffffff',fontSize:.87});
+    });
+  }
+  b.box(0,(alto-drop)/2,-f,w,alto+drop,.094,chapa,'metal');
+  b.box(0,-drop/2,f,w,drop,.12,0xaaa696,'concrete');
+  b.box(0,3.284,f,w,1.78,.105,chapa,'metal');
+  for(const side of [-1,1]){
+    b.box(side*w*.387,1.213,f,w*.226,2.426,.124,chapa,'metal');
+    b.box(side*w*.134,1.176,f,w*.257,2.352,.08,0xb8b8b2,'aluminium');
+    b.box(side*w*.134,1.433,f+.05,w*.196,1.066,.027,0x526561,'metal');
+    b.box(side*w*.134,1.433,f+.068,w*.169,1.011,.019,cristal,'glass');
+  }
+  b.box(0,2.64,f+.06,w,.463,.084,0x242729,'metal');
+  b.sign(0,2.588,f+.112,w-.099,.278,'Plaça de Catalunya',0,{bg:'#ece6d8',fg:'#202525',fontSize:.737});
+  b.sign(-.67,2.793,f+.112,.761,.113,'L1    R1  R3  R4',0,{bg:'#292a27',fg:'#ffdb9e',weight:700});
+  b.box(-w*.372,1.155,f+.08,.173,.407,.07,0x433f37,'steel');
+  b.tube([-w*.372,1.143,f+.1],[-w*.372,1.143,f+.134],.04,0xc3dfb7,'light');
+  b.floor(0,.01,f+.51,1.51,.49,0xdec792,'concrete');
+  if(b.detailed)for(let i=-8;i<=8;i++)for(let j=-2;j<=2;j++)
+    b.column(i*.081,.017,f+.51+j*.079,.023,.014,0xd7b569,'paint');
+}

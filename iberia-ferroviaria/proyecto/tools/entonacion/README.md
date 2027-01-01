@@ -30,6 +30,7 @@ python alinear.py --modelo "$ASR" --cache "$TRABAJO/verificadas" --comprobar-edi
 python acabado.py "$TRABAJO" --modelo "$ASR"
 python entradas.py "$TRABAJO" --modelo "$ASR"
 python verificar.py "$TRABAJO/alineadas" "$TRABAJO/audicion" "$TRABAJO/publicacion" > "$TRABAJO/resultados.tsv"
+python frases.py "$TRABAJO/publicacion/manifest.json" "$TRABAJO/alineadas" "$TRABAJO/audicion"
 ```
 
 `acabado.py` conserva las tomas que pasan el control a la primera. Si falla alguna medida, ensaya una combinación distinta de intensidad, dinámica y ritmo, y transcribe de nuevo cada variante. Da prioridad a evitar saturación y preservar palabras. En `master` queda la toma elegida y en `control` su transcripción de contraste.
@@ -37,3 +38,9 @@ python verificar.py "$TRABAJO/alineadas" "$TRABAJO/audicion" "$TRABAJO/publicaci
 `entradas.py` revisa las esperas iniciales y finales. Cuando detecta un margen largo vuelve a editar desde el original y transcribe el nuevo montaje. Conserva el ataque y deja que se extinga el sonido antes del corte. Solo acepta el cambio si supera de nuevo todas las pruebas.
 
 El validador comprueba duración, pico, registro, nivel, foco, cobertura de los textos e identidad de cada toma. Revisa las alertas antes de publicar. Copia únicamente los MP3 verificados de `publicacion` y su manifiesto a `iberia-ferroviaria/assets/entonacion`. Ejecuta `npm run web:build` desde `proyecto` para actualizar el reparto, la sala y los índices de publicación. Para volver a dirigir una toma, emplea una carpeta de salida nueva. Si existe una edición en el destino se reutiliza por huella del original.
+
+## Comparar la entonación
+
+`frases.py` coteja el identificador, la transcripción alineada y la huella de cada archivo de audio con la toma correspondiente. El campo `cues` contiene parejas de tiempos en centésimas de segundo. El primer valor corresponde al audio de origen y el segundo, a la versión dirigida. Cada marca se adelanta 60 ms al primer fonema reconocido para conservar el ataque. Así se puede saltar al mismo pasaje aunque las dos grabaciones difieran en duración o tengan pausas distintas.
+
+El selector de la sala recoge 2.327 grupos de entonación en 545 intervenciones. Cada grupo puede ser una oración completa o una parte de ella. Los enlaces a una toma y una frase concreta se abren en pausa. Desde `proyecto`, con la web servida, `node tools/red/frases-ui.mjs` comprueba el cambio de toma en dos anchos de pantalla y con una locución en la que se recortaron más de seis segundos de espera.

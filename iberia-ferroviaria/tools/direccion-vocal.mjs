@@ -33,6 +33,15 @@ export function direction(root,output,catalogue,dialogues,assets,originals){
     const url=folder+q.file;
     const item=include(url,'voice-edit',{id:q.id,person:q.person,source:q.source,duration:q.duration});
     assert.equal(item.sha256,q.sha256);
+    if(q.cues){
+      assert.equal(q.cues.length,q.phrasings.length);
+      for(const [i,pair] of q.cues.entries()){
+        assert.equal(pair.length,2);
+        for(const [j,t] of pair.entries())assert.ok(Number.isInteger(t)&&t>=0&&(!i||t>q.cues[i-1][j]));
+        assert.ok(pair[1]<q.duration*100);
+      }
+      r.cues=q.cues;
+    }
     Object.assign(r,{duration:q.duration,sha256:q.sha256});
     catalogue.audio[q.id]=url;
     if(dialogues[q.id])dialogues[q.id]={url};
@@ -60,19 +69,13 @@ export function publishedTakes(assets){
 // Permite comparar una frase sin duplicar reproductores ni descargar dos
 // grabaciones al abrir la sala. El juego permanece en la versión dirigida.
 export function compareTake(text,replace){
-  let script=replace(text,'player.src=data.audio[id];','player.src=takeURL(id);','fuente del reproductor');
+  let script=replace(text,'player.src=data.audio[id];','clearCue();player.src=takeURL(id);','fuente del reproductor');
   script=replace(script,"$('download').href=data.audio[selected.id]","$('download').href=takeURL(selected.id)",'descarga de la toma');
   script=replace(script,"+selected.id+'.mp3'","+selected.id+(raw.checked?'-origen':'')+'.mp3'",'nombre de la descarga');
-  return replace(script,"function select(id){",`const raw=$('raw-take');
-const takeURL=id=>(raw.checked?data.originalAudio:data.audio)[id];
-raw.checked=false;
-raw.addEventListener('change',()=>{
- if(!selected)return;
- if(!player.paused){select(selected.id);return}
- ++playToken;
- player.src=takeURL(selected.id);
- controls();
- status(raw.checked?'Toma original. Pulsa reproducir para comparar.':'Toma con dirección vocal. Pulsa reproducir para escucharla.');
-});
-function select(id){`,'comparación de la toma');
+  const fragments=fs.readFileSync(new URL('./sala-frases.js',import.meta.url),'utf8');
+  script=replace(script,"function select(id){",fragments+'\nfunction select(id,autoplay=true,index=-1){','comparación de la toma');
+  script=replace(script,' player.play().catch(error=>{',` preparePhrases(row,index);
+ if(!autoplay){status('Pulsa ▶ para escuchar esta toma.');return}
+ player.play().catch(error=>{`,'inicio de la escucha');
+  return script+'\nreadFragment();\n';
 }

@@ -186,7 +186,7 @@ function elevator(b,r,layout){
   b.box(0,hi+2.917,0,w+.163,.242,d+.162,alu,'aluminium');
 }
 
-function fareMachine(b,x,z,yaw=0,rodalies=false){
+export function fareMachine(b,x,z,yaw=0,rodalies=false){
   const id=rodalies&&b.hasModel?.('expendedora-rodalies')?'expendedora-rodalies':'expendedora-tenfe';
   if(b.place?.(id,x,.006,z,yaw)){
     b.contact(x,.009,z,1.43,1.29,.62);return;
@@ -323,6 +323,18 @@ function shop(b,w,d,r,index,rand){
 }
 
 function entry(b,w,d,r,layout){
+  if(r.streetLift){
+    b.box(0,1.291,0,w,2.582,.33,0x504d45,'metal');
+    for(const s of [-1,1]){
+      b.box(s*.36,1.128,.179,.701,2.256,.063,alu,'aluminium');
+      b.box(s*.36,1.379,.219,.407,.699,.026,0x405655,'metal');
+      b.wall(s*.36,1.379,.235,.358,.638,glass,'glass');
+    }
+    b.box(-w*.383,1.154,.181,.178,.388,.058,0x3e4543);
+    b.tube([-w*.383,1.164,.211],[-w*.383,1.164,.238],.041,0xe4f6c4,'light');
+    b.sign(0,2.417,.181,1.946,.259,'↑  Sortida  ·  Passeig de Gràcia',0,{bg:'#203839',fg:'#ffffff',fontSize:.606});
+    return;
+  }
   const underground=r.kind==='metro';
   const width=Math.min(Math.max(w,2.31),12.54);
   const n=clamp(Math.round(width/2.836),1,5);

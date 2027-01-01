@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {normalise} from '../../dist/estaciones/layout.js';
-import {contains} from '../../dist/estaciones/structure.js';
+import {contains,foundation} from '../../dist/estaciones/structure.js';
 import {Navigation} from '../../dist/estaciones/navigation.js';
 import {excavation,streetLevel,surfacePlan,sectionTilt} from '../../dist/estaciones/subsuelo.js';
 
@@ -10,9 +10,24 @@ const read=id=>JSON.parse(readFileSync(new URL('../../dist/estaciones/planos/'+i
 let views=0,bad=[];
 for(const {id} of read('index')){
   const layout=normalise(read(id)),street=streetLevel(layout);
+  for(const hall of layout.halls){
+    const {skirt,depth}=foundation(layout,hall);
+    if(hall.level==='P0')assert.ok(hall.y-depth-skirt<=street+1e-5,id+' · vestíbulo suspendido en calle');
+    else assert.equal(skirt,0,id+' · zócalo fuera de la planta de calle');
+  }
   if(layout.levels.every(l=>l.y<street-.3)){
     const {portals}=surfacePlan(layout);
     assert.ok(portals.length,'Falta la boca de '+id);
+    if(id==='78805'){
+      const lift=portals.find(p=>p.lift);
+      assert.ok(lift,'Ascensor de la plaza');
+      const door=layout.features.find(f=>f.fid===lift.fid);
+      assert.equal(door.level,'N1');
+      assert.ok(Math.abs(lift.x-17.57)<.03&&Math.abs(lift.z-71.98)<.03,'Posición del hueco señalada en OSM');
+      assert.equal(lift.y-lift.drop,door.y);
+      assert.ok(Math.abs(lift.x-lift.d/2-door.x)<.001,'El desembarco toca el vestíbulo');
+      assert.ok(!portals.some(p=>p!==lift&&contains(p,lift.x,lift.z,2)),'Hueco independiente de las escaleras');
+    }
     for(const aspect of [.52,1.48,2.1]){
       const rig={camera:{aspect,fov:49},lens(fov){this.camera.fov=fov}};
       const nav=Object.assign(Object.create(Navigation.prototype),{layout,rig});

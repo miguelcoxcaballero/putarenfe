@@ -1,4 +1,6 @@
 import {Batch,footprint} from './geometry.js';
+import {fareMachine} from './interiors.js';
+import {bin} from './infrastructure.js';
 import {boardContent} from './materials.js';
 import {isGate,isZone,isFloor,tools,builtPieces} from './reformas.js';
 
@@ -25,6 +27,20 @@ function piece(b,r,rows,minute,order){
       for(let j=0;j<=n;j++)b.box(w*j/n-w/2,1.58,0,.064,3.16,d+.05,frame,'steel');
       if(glass)for(const y of [1,1.48])b.box(0,y,0,w,.052,d+.006,0xe5e8df);
     }
+    return;
+  }
+  if(k==='dispenser')return fareMachine(b,0,-.076,0);
+  if(k==='bin')return bin(b,0,0,0);
+  if(k==='rope'){
+    const n=Math.max(1,Math.ceil(w/2.5));
+    for(let i=0;i<=n;i++){
+      const x=-w/2+.155+(w-.31)*i/n;
+      b.column(x,.025,0,.154,.05,steel,'aluminium');
+      b.column(x,.478,0,.033,.913,steel,'aluminium');
+      b.column(x,.927,0,.05,.116,frame,'metal');
+      b.contact(x,.009,0,.48,.48);
+    }
+    b.box(0,.938,0,w-.306,.068,.018,0xa32640,'paint');
     return;
   }
   b.contact(0,.02,0,w*1.35,d*1.55);

@@ -137,10 +137,19 @@ function tono(textura,ficha,n) {
   const [r,g,b]=ctx.getImageData(0,0,1,1).data;
   return new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);
 }
+// Una misma lámina puede vestir muchos trenes. Al subirla a la GPU se
+// cierra el ImageBitmap. Conservar solo los dos colores que usa el interior.
+const tonosInteriores=new WeakMap();
+export function paletaInterior(textura,ficha){
+  if(!tonosInteriores.has(textura))tonosInteriores.set(textura,{
+    11:tono(textura,ficha,11),12:tono(textura,ficha,12)
+  });
+  return tonosInteriores.get(textura);
+}
 export function revestimientos(textura,ficha,calidad) {
-  const urbano=CERCANIAS.test(ficha.id);
+  const urbano=CERCANIAS.test(ficha.id),paleta=paletaInterior(textura,ficha);
   const crear=(n,nombre,luz,rugoso,aclara=0)=>{
-    const color=tono(textura,ficha,n);
+    const color=paleta[n].clone();
     if(aclara)color.lerp(new T.Color(0xffffff),aclara);
     const map=calidad>0?dibujo(nombre):null;
     return new T.MeshStandardMaterial({vertexColors:true,color,map,roughness:rugoso,

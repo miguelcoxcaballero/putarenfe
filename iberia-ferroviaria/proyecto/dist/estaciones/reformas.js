@@ -13,6 +13,9 @@ export const tools={
   planter:['Jardinera',1.8,.74,425,'#95c678'],
   board:['Salidas',3.24,.5,8400,'#5aabe8'],
   clock:['Reloj',.85,.4,750,'#e8dbc1'],
+  dispenser:['Billetes',.9,.86,14800,'#b083ae'],
+  bin:['Papelera',.47,.47,245,'#a2b3b0'],
+  rope:['Cinta de fila',3,.34,92,'#de918c','line'],
   secure:['Zona segura',8,6,6,'#68dcc1','area'],
   public:['Zona pública',8,6,2,'#b9bec5','area'],
   check:['Escáner RX',3.2,5,129000,'#fcc96a'],
@@ -39,7 +42,7 @@ export function clean(layout,save){
     ans.items.push({id,kind,level,x,z,w:form?clamp(a.w,.4,180):w,d:form==='area'?clamp(a.d,.4,180):d,angle:angle%360});
     seen.add(id);
   }
-  ans.removed=[...new Set(Array.isArray(save?.removed)?save.removed:[])].filter(x=>typeof x==='string'&&/^(check|exit|seat):[\w-]+:\d+$/.test(x)).slice(0,160);
+  ans.removed=[...new Set(Array.isArray(save?.removed)?save.removed:[])].filter(x=>typeof x==='string'&&/^(check|exit|seat|dispenser|bin):[\w-]+:\d+$/.test(x)).slice(0,160);
   return ans;
 }
 export function securityEdits(data){
@@ -66,7 +69,10 @@ export function bill(before,after){
     original.delete(a.id);
   }
   for(const a of original.values())price+=Math.round(.08*cost(a));
-  for(const id of after.removed)if(!before.removed.includes(id))price+=id.startsWith('seat:')?128:650;
+  for(const id of after.removed)if(!before.removed.includes(id)){
+    const kind=id.split(':')[0];
+    price+=isGate(kind)?650:Math.round(.08*tools[kind][3]);
+  }
   return price;
 }
 export function fitGate(r,borders,canPlace=()=>true){
@@ -162,7 +168,7 @@ function clip(poly,r,pad,remaining){
   if(remaining)for(const part of parts)if(size(part)>1e-5)remaining.push(part);
   return section;
 }
-export function placementProblem(level,r){
+export function placementProblem(level,r,occupied=[],skip=null){
   if(!r||isZone(r.kind)||isGate(r.kind))return '';
   const shape=vertices(r);
   let uncovered=[shape];
@@ -179,6 +185,15 @@ export function placementProblem(level,r){
   for(const f of level.features||[]){
     if(['stairs','escalator','lift'].includes(f.kind)&&size(clip(shape,f,-.04))>.015)
       return 'Deja libre el acceso entre plantas.';
+  }
+  // Las paredes pueden unirse o cruzarse. Un asiento nunca comparte
+  // espacio con otro mueble, un tabique o una cincha de fila.
+  if(!isFloor(r.kind)&&!['wall','door','window'].includes(r.kind)){
+    for(const obj of occupied){
+      if((obj.id&&(obj.id===r.id||obj.id===skip))||obj.level!==r.level||isZone(obj.kind)||isFloor(obj.kind))continue;
+      if(r.kind==='rope'&&obj.kind==='rope')continue;
+      if(size(clip(shape,obj,-.025))>.008)return 'Ya hay una pieza en este espacio.';
+    }
   }
   return '';
 }

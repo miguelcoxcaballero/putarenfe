@@ -90,3 +90,26 @@ assert.equal(placementProblem(muelle,tramo),'');
 muelle.features.push({...losa,w:1,d:2,kind:'stairs'});
 assert.match(placementProblem(muelle,tramo),/acceso/);
 assert.equal(placementProblem(muelle,{...tramo,z:8,x:-6,w:3,angle:90}),'');
+
+// Mobiliario real de serie y piezas de la reforma. La posición del modelo
+// no cambia de identificador al cambiar el nivel de detalle.
+const {stockFixture,stockItems,applyStock}=await import('../../dist/estaciones/mobiliario.js');
+const floor={id:'P0',y:0,...muelle};
+const tienda={levels:[floor],byId:new Map([['P0',floor]]),bounds:{x:0,z:0,w:40,d:40}};
+const original=stockFixture(tienda,'expendedora-tenfe',{x:5,z:0,y:.006});
+const papelera=stockFixture(tienda,'papelera',{x:5,z:3,y:0});
+assert.equal(original,stockFixture(tienda,'expendedora-tenfe',{x:5,z:0,y:0}));
+assert.equal(stockItems(tienda,floor,empty()).length,2);
+assert.equal(stockFixture(tienda,'ascensor',{x:1,z:0,y:0}),null);
+const cerca={...banco,level:'P0',id:'s1'};
+assert.match(placementProblem(floor,cerca,[original]),/pieza/);
+assert.equal(placementProblem(floor,cerca,[original],original.id),'');
+assert.equal(placementProblem(floor,{...cerca,kind:'tile'},[original]),'');
+const valla={...tramo,kind:'rope',level:'P0',id:'fila1',x:5,z:4,w:3};
+const edits=clean(tienda,{removed:[original.id,papelera.id],items:[valla]});
+applyStock(tienda,edits);
+assert.ok(original.retired&&papelera.retired);
+assert.equal(stockItems(tienda,floor,edits).length,0);
+assert.equal(bill(empty(),edits),1184+20+3*92);
+applyStock(tienda,empty());
+assert.ok(!original.retired&&!papelera.retired);

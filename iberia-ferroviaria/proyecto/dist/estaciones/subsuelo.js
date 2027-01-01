@@ -41,8 +41,10 @@ export function surfacePlan(layout){
     },{d:Infinity}).r;
     const lateral=h&&Math.abs(f.x-h.x)/h.w>Math.abs(f.z-h.z)/h.d;
     const angle=lateral?(f.x<h.x?-90:90):(h&&f.z<h.z?180:0);
-    const a=angle*Math.PI/180,d=(street-f.y)*1.91+1.6;
-    const p={entry:f.name||"",x:f.x+Math.sin(a)*d/2,z:f.z+Math.cos(a)*d/2,y:street,d,w:Math.min(5,Math.max(3.2,f.w)),angle,drop:street-f.y};
+    const a=angle*Math.PI/180,lift=Number.isFinite(f.streetLift)&&f.streetLift>=2;
+    const d=lift?f.streetLift:(street-f.y)*1.91+1.6;
+    const p={entry:f.name||"",fid:f.fid,lift,x:f.x+Math.sin(a)*d/2,z:f.z+Math.cos(a)*d/2,
+      y:street,d,w:lift?f.w:Math.min(5,Math.max(3.2,f.w)),angle,drop:street-f.y};
     portals.push(p);holes.push(box(p,0));
   }
   for(const l of layout.levels.filter(trench)){
@@ -132,4 +134,58 @@ export function portalClearance(layout){
     }
     return intervals.some(([a,b,c,d])=>x1>=a&&x0<=b&&z1>=c&&z0<=d);
   };
+}
+
+// El recorte de la calle es para la vista de maqueta. Al pie del andén
+// también hace falta una caja real hasta donde desaparece cada vía.
+// Retirar vanos por franjas evita una cuadrícula de todos los cruces.
+export function perforate(rectangles,gaps){
+  let out=rectangles;
+  for(const [a,b,n,f] of gaps){
+    const keep=[];
+    for(const r of out){
+      const [x0,x1,z0,z1]=r;
+      if(a>=x1||b<=x0||n>=z1||f<=z0){keep.push(r);continue}
+      const u=Math.max(x0,a),v=Math.min(x1,b);
+      if(u>x0)keep.push([x0,u,z0,z1]);
+      if(v<x1)keep.push([v,x1,z0,z1]);
+      if(n>z0)keep.push([u,v,z0,n]);
+      if(f<z1)keep.push([u,v,f,z1]);
+    }
+    out=keep;
+  }
+  return out;
+}
+
+export function throughOpenings(layout,y){
+  const gaps=[];
+  for(const a of layout.features){
+    if(!link.has(a.kind))continue;
+    const dest=layout.byId.get(a.to);
+    if(dest&&Math.min(a.y,dest.y)<y&&Math.max(a.y,dest.y)>=y)gaps.push(box(a,.13));
+  }
+  if(!layout.byId.has('P0')){
+    for(const entrance of surfacePlan(layout).portals)
+      if(y<entrance.y&&y>entrance.y-entrance.drop)gaps.push(box(entrance,.095));
+  }
+  return gaps;
+}
+
+export function undergroundPlan(layout,level){
+  const street=streetLevel(layout);
+  if((!level.tracks.length&&!level.halls.length)||level.y>=street-.3||trench(level))return null;
+  const upper=Math.min(street,...layout.levels.filter(l=>l.y>level.y+.1).map(l=>l.y));
+  const top=upper-.104,bottom=level.y-1.071;
+  const {floor,edges}=contour(excavation(level));
+  const gaps=throughOpenings(layout,top);
+  const ceiling=perforate(floor,gaps);
+  const tubes=[];
+  for(const t of level.tracks)for(const side of [-1,1]){
+    if(side<0&&!t.through)continue;
+    const end=side<0?t.z0:t.z1;
+    const faces=edges.filter(([a,z,c,f,s])=>z===f&&s===-side&&a<t.x&&t.x<c&&side*(z-end)>=0);
+    faces.sort((u,v)=>side*(u[1]-v[1]));
+    if(faces.length)tubes.push({x:t.x,z:faces[0][1],end,side,gauge:(t.gauge||1668)*.0005});
+  }
+  return {top,bottom,floor,edges,ceiling,gaps,tubes};
 }

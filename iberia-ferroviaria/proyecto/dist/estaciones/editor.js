@@ -8,6 +8,7 @@ const groups=[
   ['Distribución',['wall','window','door']],
   ['Acabados',['tile','stone','wood']],
   ['Equipamiento',['seat','planter','board','clock']],
+  ['Servicios',['dispenser','bin','rope']],
   ['Accesos',['secure','public','check','exit']]
 ];
 const symbols={
@@ -18,13 +19,67 @@ const symbols={
   planter:'M12 15V8C9 3 6 3 3 4q0 7 9 8M12 11Q12 2 21 3q0 8-9 8M5 15h14l-2 6H7z',
   board:'M2 4h20v13H2zM12 17v4M7 21h10M6 8h3M12 8h6M6 12h3M12 12h6',
   clock:'M12 3a9 9 0 1 1-.01 0M12 7v5l3 2',
+  dispenser:'M5 21V3h14v18zM8 6h8v6H8zM8 15h4M15 15h1M9 18h6',
+  bin:'M4 5h16M8 5V3h8v2M6 5l1 16h10l1-16M10 9v8m4-8v8',
+  rope:'M4 6v14m-2 0h4M20 6v14m-2 0h4M4 7h16v3H4z',
   secure:'M12 2 3 5v6q0 7 9 11 9-4 9-11V5zM8 11l3 3 5-6',
   public:'M8 11a4 4 0 1 0-.01 0M2 21q0-7 6-7t6 7M15 4q7 4 0 8M17 15q5 1 5 6',
   check:'M2 15h20v3H2zM6 15V4h12v11M9 15V9h6v6M5 18v3M19 18v3',
   exit:'M12 3H4v18h8M8 12h14M16 6l6 6-6 6'
 };
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[k]}"/></svg>`;
-const palette=groups.map(([name,keys])=>`<div><h4>${name}</h4>${keys.map(k=>`<button data-ed="${k}" style="--sw:${tools[k][4]}">${icon(k)}${tools[k][0]}</button>`).join('')}</div>`).join('');
+function rate(k){
+  const [,,,price,,form]=tools[k];
+  return euros(price)+(form==='line'?'/m':form==='area'?'/m²':'');
+}
+// En planta se debe poder distinguir una hilera de asientos de un panel
+// o una cinta incluso sin reconocer el color de la herramienta.
+function symbolInPlan(g,r,zoom){
+  const {kind:k,w,d}=r;
+  if(zoom*w<7||['check','exit','wall'].includes(k)||isFloor(k)||isZone(k))return;
+  g.save();
+  g.translate(r.x,r.z);g.rotate(-rad(r.angle||0));
+  const ink='#192e36',paper='#e0eeed';
+  const slab=(x,z,a,b,c=ink)=>{g.fillStyle=c;g.fillRect(x-a/2,z-b/2,a,b)};
+  const spot=(x,z,a,c=ink)=>{
+    g.beginPath();g.arc(x,z,a,0,Math.PI*2);g.fillStyle=c;g.fill();
+  };
+  const hair=Math.min(.09,Math.max(.038,1/zoom));
+  if(k==='seat'){
+    slab(0,-d*.38,w,.115);
+    const n=Math.max(1,Math.round(w/.7));
+    for(let i=1;i<n;i++)slab(w*(i/n-.5),0,hair,d);
+  }else if(k==='planter'){
+    for(let i=-1;i<=1;i++){
+      spot(i*w*.31,0,d*.418,'#38674d');
+      spot(i*w*.31-d*.074,-d*.066,d*.237,'#94c085');
+    }
+  }else if(k==='dispenser'){
+    slab(0,-d*.102,w*.72,d*.429);
+    slab(-w*.081,d*.231,w*.316,d*.057,paper);
+  }else if(k==='bin')spot(0,0,d*.364);
+  else if(k==='clock'){
+    spot(0,0,d*.423);
+    spot(0,0,d*.315,paper);
+    slab(0,-d*.107,.048,d*.297);
+    slab(d*.112,0,d*.272,.048);
+  }else if(k==='rope'){
+    const n=Math.ceil(w/2.5);
+    slab(0,0,w,hair);
+    for(let i=0;i<=n;i++)spot((w-d)*(i/n-.5),0,d*.394);
+  }else if(k==='board'){
+    slab(0,-d*.203,w*.962,d*.425);
+    for(let i=0;i<5;i++)slab((i-2)*w*.19,-d*.203,w*.141,hair,paper);
+  }else if(k==='window'){
+    const n=Math.ceil(w/2.23);
+    for(let i=0;i<=n;i++)slab(w*(i/n-.5),0,hair,Math.max(d,2/zoom));
+  }else if(k==='door'){
+    for(const s of [-1,1])slab(s*w*.456,0,w*.081,d*1.35);
+    slab(0,0,w*.81,hair,paper);
+  }
+  g.restore();
+}
+const palette=groups.map(([name,keys])=>`<div><h4>${name}</h4>${keys.map(k=>`<button data-ed="${k}" title="${tools[k][0]} · ${rate(k)}" style="--sw:${tools[k][4]}">${icon(k)}${tools[k][0]}</button>`).join('')}</div>`).join('');
 export function workbench(root,layout,initial,at,apply,signal,free=false,resume=()=>{}){
   if(root.querySelector('.refit'))return;
   const dialog=document.createElement('dialog');
@@ -81,10 +136,10 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
     ox+=(x-w/2)*(1/old-1/zoom);oz+=(z-h/2)*(1/old-1/zoom);
     paint();
   }
-  function problem(r){
+  function problem(r,skip=drag?.piece?.id){
     if(!r)return '';
     if(!hit(layout.bounds,r,10))return 'Coloca la pieza dentro de la estación.';
-    return placementProblem(l,r);
+    return placementProblem(l,r,[...state.items,...stock,...layer.gates],skip);
   }
   function paint(){
     if(!layer||!w||!h)return;
@@ -135,6 +190,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
       if(!tools[k])return;
       const col=r.active===false||(r===ghost&&reason)?'#f58777':tools[k][4];
       box(r,col,r===ghost?'#fff':r.id===focus?'#ffcd70':col,r===ghost?.7:.97);
+      symbolInPlan(g,r,zoom);
       if(isGate(k)){
         const a=rad(r.angle),s=Math.sin(a),c=Math.cos(a);
         const point=(u,v)=>[r.x+u*c+v*s,r.z-u*s+v*c];
@@ -152,7 +208,8 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
     $('.rw-info i').style.width=scale*zoom+'px';$('.rw-info b').textContent=scale.toLocaleString('es-ES')+' m';
     if(ghost)note.textContent=reason||tools[ghost.kind][0]+' · '+ghost.w.toFixed(2)+' × '+ghost.d.toFixed(2)+' m · '+euros(cost(ghost));
   }
-  const hint=()=>mode==='move'?'Arrastra una pieza. Usa Girar para rotar la selección.':mode==='erase'?'Pulsa una pieza, acabado o puesto para retirarlo.':mode==='pan'?'Arrastra el plano. Usa la rueda o los botones para ampliar.':
+  const hint=()=>(tools[mode]?rate(mode)+' · ':'')+tip();
+  const tip=()=>mode==='move'?'Arrastra una pieza. Usa Girar para rotar la selección.':mode==='erase'?'Pulsa una pieza, acabado o puesto para retirarlo.':mode==='pan'?'Arrastra el plano. Amplía con dos dedos, la rueda o los botones.':
     mode==='door'?'Coloca el paso sobre el tabique. En un límite seguro se necesita un control o una salida.':isGate(mode)?'Sitúa el paso sobre el borde verde. La flecha indica el sentido de paso.':
     isZone(mode)?'Arrastra para pintar. Puedes dejar la zona abierta.':
     tools[mode]?.[5]==='area'?'Arrastra para cubrir una superficie.':tools[mode]?.[5]==='line'?'Traza de extremo a extremo. Mayús libera el ángulo.':
@@ -194,33 +251,70 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
     if(!r)return;
     change(r.original?{...state,removed:[...state.removed,r.id]}:{...state,items:state.items.filter(q=>q.id!==r.id)});
   }
+  // Con dos dedos se navega siempre. La primera pulsación no debe
+  // colocar ni borrar mobiliario por el camino al empezar el gesto.
+  const fingers=new Map();
+  let gesture=null;
+  function touchFrame(){
+    const [a,b]=fingers.values(),u=(a.u+b.u)/2,v=(a.v+b.v)/2;
+    return {u,v,gap:Math.max(4,Math.hypot(a.u-b.u,a.v-b.v))};
+  }
+  function stopTouch(e){
+    fingers.delete(e.pointerId);
+    if(!gesture)return false;
+    if(fingers.size<2)gesture=fingers.size?{done:true}:null;
+    note.textContent=hint();
+    return true;
+  }
   c.oncontextmenu=e=>e.preventDefault();
   c.onpointerdown=e=>{
-    if(drag)return;
     const p=point(e),pan=e.button!==0||mode==='pan';
-    if(!pan&&mode==='erase'){remove(find(p));return}
+    if(e.pointerType==='touch'){
+      c.setPointerCapture(e.pointerId);
+      fingers.set(e.pointerId,p);
+      if(fingers.size>=2){
+        if(fingers.size===2)gesture={...touchFrame(),ox,oz,zoom};
+        drag=ghost=null;note.textContent='Pellizca para ampliar o arrastra con dos dedos.';paint();
+        return;
+      }
+    }
+    if(drag||gesture)return;
     const piece=!pan&&mode==='move'?find(p):null;
     focus=piece?.id;
-    drag={start:p,pan:pan||mode==='move'&&!piece,ox,oz,piece,id:e.pointerId};
+    drag={start:p,pan:pan||mode==='move'&&!piece,ox,oz,piece,id:e.pointerId,erase:!pan&&mode==='erase'};
     c.setPointerCapture(e.pointerId);
     ghost=drag.pan?null:position(p,e.shiftKey);paint();
   };
   c.onpointermove=e=>{
     if(drag&&drag.id!==e.pointerId)return;
     const p=point(e);
+    if(fingers.has(e.pointerId))fingers.set(e.pointerId,p);
+    if(gesture){
+      if(gesture.done||fingers.size<2)return;
+      const frame=touchFrame();
+      zoom=clamp(gesture.zoom*frame.gap/gesture.gap,.23,90);
+      ox=gesture.ox+(gesture.u-w/2)/gesture.zoom-(frame.u-w/2)/zoom;
+      oz=gesture.oz+(gesture.v-h/2)/gesture.zoom-(frame.v-h/2)/zoom;
+      paint();return;
+    }
     if(drag?.pan){ox=drag.ox-(p.u-drag.start.u)/zoom;oz=drag.oz-(p.v-drag.start.v)/zoom}
     else ghost=position(p,e.shiftKey);
     paint();
   };
   c.onpointerup=e=>{
-    if(drag?.id!==e.pointerId)return;
+    if(stopTouch(e)||drag?.id!==e.pointerId)return;
     const p=point(e),{piece,start,pan}=drag;
+    if(drag.erase){
+      drag=ghost=null;
+      if(Math.hypot(start.u-p.u,start.v-p.v)<12)remove(find(start));
+      return;
+    }
     const r=pan?null:position(p,e.shiftKey);
     drag=ghost=null;note.textContent=hint();
     if(r&&(!piece||Math.hypot(start.u-p.u,start.v-p.v)>2)){
-      const reason=problem(r);
+      const reason=problem(r,piece?.id);
       if(reason){note.textContent=reason;paint();return}
-      if(state.items.length>=320&&!piece){note.textContent='Has alcanzado el límite de 320 piezas.';paint();return}
+      if(state.items.length>=320&&(!piece||piece.original)){note.textContent='Has alcanzado el límite de 320 piezas.';paint();return}
       const next={items:state.items.filter(q=>q.id!==piece?.id).concat(r),removed:piece?.original?[...state.removed,piece.id]:state.removed};
       focus=r.id;change(next);
       if(isGate(r.kind)){
@@ -231,7 +325,10 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
     paint();
   };
   c.onpointerleave=()=>{if(!drag){ghost=null;note.textContent=hint();paint()}};
-  c.onpointercancel=()=>{drag=ghost=null;paint()};
+  c.onpointercancel=c.onlostpointercapture=e=>{
+    if(stopTouch(e)||drag?.id!==e.pointerId)return;
+    drag=ghost=null;note.textContent=hint();paint();
+  };
   c.onwheel=e=>{e.preventDefault();const p=point(e);magnify(p.u,p.v,Math.exp(-clamp(e.deltaY,-200,200)*.0028))};
   sel.onchange=()=>{l=layout.byId.get(sel.value);fit();tool(mode);refresh()};
   function close(){if(!dialog.isConnected)return;dialog.close();dialog.remove();observer.disconnect();signal.removeEventListener("abort",close);resume()}
@@ -250,6 +347,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
         if(reason){note.textContent=reason;paint();return}
       }
       if(fixed){
+        if(state.items.length>=320){note.textContent='Has alcanzado el límite de 320 piezas.';return}
         const id='s'+Date.now().toString(36);
         change({items:[...state.items,{...fixed,id,angle:(fixed.angle+90)%360}],removed:[...state.removed,fixed.id]});
         focus=id;
@@ -270,7 +368,7 @@ export function workbench(root,layout,initial,at,apply,signal,free=false,resume=
   dialog.onkeydown=e=>{
     e.stopPropagation();
     if(e.key==='Escape'){e.preventDefault();close()}
-    else if(e.ctrlKey&&/^[zy]$/i.test(e.key)){e.preventDefault();action(e.key==='z'&&!e.shiftKey?'undo':'redo')}
+    else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();action(e.code==='KeyZ'&&!e.shiftKey?'undo':'redo')}
     else if(e.code==='KeyR')action('rotate');
     else if(e.key==='Delete')remove(state.items.find(q=>q.id===focus&&visible(q))||stock.find(q=>q.id===focus)||layer.gates.find(q=>q.original&&q.id===focus));
   };

@@ -1,5 +1,6 @@
 import {footprint,span,centers,blend,tone} from './geometry.js';
 import {rad,clamp} from './layout.js';
+import {streetLevel,trench,perforate,throughOpenings} from './subsuelo.js';
 import {shortName,signBox} from './infrastructure.js';
 
 const gunmetal=0x465059,steel=0x737f85,alu=0xb3b6b5,cement=0xc4bfb4,
@@ -54,13 +55,20 @@ function landingHoles(layout,r){
 
 // Split a floor slab into horizontal bands around landings. This leaves real
 // openings for lifts and escalators, even when the hall follows a skew axis.
+// Las vías fijan una rasante de calle más baja que el vestíbulo. Solo
+// prolongamos el borde del forjado para mantener el gálibo de la planta baja.
+export function foundation(layout,r){
+  const depth=r.y>layout.bottom+.1?.461:.881;
+  const drop=r.level==='P0'?r.y-streetLevel(layout):0;
+  return {depth,skirt:Math.max(0,drop-depth)};
+}
 export function hallFloor(b,layout,r,index){
   const {w,d}=r,L=-w*.5,R=w*.5,N=-d*.5,F=d*.5;
   const holes=landingHoles(layout,r);
   const stripes=[...new Set([N,F,...holes.flatMap(h=>[h.c,h.e])])].sort((a,b)=>a-b);
   const top=r.y>layout.bottom+.1,close=r.style==='atocha-historic';
   const baseColor=layout.id==='78806'?0x777e81:layout.id==='78804'?0x8c9395:layout.id==='78805'?0xbbbdbb:r.style==='sants'?0xe6ded0:close?0xf9edda:0xf5f2eb;
-  const depth=top?.461:.881;
+  const {depth,skirt}=foundation(layout,r);
   const grain=close?'concrete':'granite';
   footprint(b,r,()=>{
     const slab=(a,k,c,e)=>{
@@ -89,6 +97,11 @@ export function hallFloor(b,layout,r,index){
       }else for(const k of [h.a,h.b])railGuard(b,k,z,h.e-h.c,Math.PI*.5);
     }
     for(const side of [-1,1]){
+      if(skirt>0){
+        const y=-depth-skirt*.5;
+        b.box(side*(w*.5-.093),y,0,.183,skirt+.047,d-.006,cement,'concrete');
+        b.box(0,y,side*(d*.5-.093),Math.max(.01,w-.372),skirt+.047,.183,cement,'concrete');
+      }
       b.box(side*w*.5,-.137,0,.098,.29,d+.11,alu,'aluminium');
       b.box(0,-.136,side*d*.5,w,.29,.097,alu,'aluminium');
       if(w>12&&d>15){
@@ -152,6 +165,25 @@ function column(b,x,z,h,style){
   b.contact(x,0,z,2.9+r,2.9+r,.81);
 }
 
+// Aberturas en la losa de la estación, sus vigas y sus líneas de luz.
+// Recortamos las instalaciones con el mismo hueco que el forjado.
+export function slabVoids(layout,r,y=r.y+r.h-.51){
+  if(r.y>=0)return [];
+  return throughOpenings(layout,y).map(([a,b,n,f])=>{
+    const corners=[localPoint(r,a,n),localPoint(r,b,n),localPoint(r,b,f),localPoint(r,a,f)];
+    const x=corners.map(p=>p.x),z=corners.map(p=>p.z);
+    return [Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z)];
+  }).filter(([a,b,n,f])=>a<r.w/2&&b>-r.w/2&&n<r.d/2&&f>-r.d/2);
+}
+// El gálibo de los pasillos se mide hasta la rasante o el forjado
+// inmediatamente superior, incluido en estaciones con terminal de superficie.
+export function buriedHallHeight(layout,r){
+  const level=layout.byId.get(r.level),street=streetLevel(layout);
+  if(r.y>=street-.3||trench(level))return null;
+  const roof=Math.min(street-.117,...layout.levels.filter(l=>l.y>r.y+.1).map(l=>l.y-.514));
+  return Math.min(r.h,roof-r.y);
+}
+
 // Acabados de los vestíbulos soterrados. Las juntas de la pared se
 // interrumpen en accesos, pasillos y comunicaciones entre dos salas.
 function sotano(b,layout,r){
@@ -159,12 +191,17 @@ function sotano(b,layout,r){
   const sagrera=layout.id==='78806',arc=layout.id==='78804',passeig=layout.id==='71802';
   const oscuro=sagrera||arc;
   const techo=oscuro?0x34383b:passeig?0xe8e5de:0xbabcbb;
-  b.box(0,h-.156,0,w,.296,d,techo,'paint');
+  const gaps=slabVoids(layout,r,r.y+h-.32);
+  const hits=(x,z,a,c)=>gaps.some(([l,r,n,f])=>l<x+a&&r>x-a&&n<z+c&&f>z-c);
+  for(const [a,c,n,f] of perforate([[-w/2,w/2,-d/2,d/2]],gaps)){
+    if(c-a>.001&&f-n>.001)b.box((a+c)/2,h-.156,(n+f)/2,c-a,.296,f-n,techo,'paint');
+  }
   if(sagrera&&w>9){
     // Grandes discos luminosos sobre el pavimento de granito oscuro.
     centers(-w/2,w/2,4.87,(x,dx)=>{
       centers(-d/2,d/2,4.87,(z,dz)=>{
         const radius=Math.min(1.38,dx*.32,dz*.32);
+        if(hits(x,z,radius+.065,radius+.065))return;
         b.column(x,h-.346,z,radius+.065,.132,0x151d22,'steel');
         b.column(x,h-.424,z,radius,.06,0xf6f8f2,'light');
       });
@@ -172,9 +209,10 @@ function sotano(b,layout,r){
     return;
   }
   centers(-w/2,w/2,passeig?3.7:4.7,(x,step)=>{
-    b.box(x-step*.49,h-.33,0,.032,.069,d,oscuro?0x15191e:0x858783,'metal');
+    if(!hits(x-step*.49,0,.016,d/2))b.box(x-step*.49,h-.33,0,.032,.069,d,oscuro?0x15191e:0x858783,'metal');
     centers(-d/2,d/2,arc?6.2:3.34,(z,dz)=>{
       const lum=arc?dz*.91:.55;
+      if(hits(x,z,passeig?.16:Math.min(step*.34,.475),lum*.5))return;
       if(passeig){
         b.column(x,h-.333,z,.135,.05,0x9ea0a2,'steel');
         b.column(x,h-.364,z,.105,.032,0xfff3dd,'light');
@@ -183,7 +221,7 @@ function sotano(b,layout,r){
       }
     });
   });
-  centers(-d/2,d/2,2.1,z=>b.box(0,h-.325,z,w,.061,.018,0x767a7b,'steel'));
+  centers(-d/2,d/2,2.1,z=>{if(!hits(0,z,w/2,.009))b.box(0,h-.325,z,w,.061,.018,0x767a7b,'steel')});
 }
 function subterraneanWall(b,layout,len,h,passage){
   const dark=layout.id==='78806'||layout.id==='78804';
@@ -196,9 +234,10 @@ function subterraneanWall(b,layout,len,h,passage){
   });
 }
 function glassHall(b,cover,layout,r) {
-  const {w,d,h,style}=r;
+  const {w,d,style}=r;
+  const buried=buriedHallHeight(layout,r),h=buried??r.h;
   const sants=style==='sants',atocha=style==='atocha-av',chamartin=style==='chamartin';
-  const underground=r.y<0&&!layout.byId.has('P0');
+  const underground=buried!==null;
   const clearance=Math.max(2.5,chamartin?h*.58-.12:h-.32);
   const tier=layout.byId.get(r.level);
   const occupied=(x,z,margin)=>{
@@ -258,7 +297,7 @@ function glassHall(b,cover,layout,r) {
         });
       }
     }
-    if(underground)return sotano(cover,layout,r);
+    if(underground)return sotano(cover,layout,{...r,h});
     if(chamartin&&r.w>60&&r.d>30)return;
     // Light coffers along the ceiling also leave structure visible from a
     // traveller's eye height and in a deliberate vertical section.

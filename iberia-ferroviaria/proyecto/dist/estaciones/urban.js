@@ -3,7 +3,7 @@
 import * as T from './vendor/three.js';
 import {canvasOf,drawnTexture} from './materials.js';
 import {seeded,clamp,rad} from './layout.js';
-import {detallesBoca,tipoBoca} from './bocas.js';
+import {ascensorCalle,detallesBoca,tipoBoca} from './bocas.js';
 import {Batch,footprint,tone} from './geometry.js';
 
 import {streetLevel,trench,excavation,surfacePlan,contour} from './subsuelo.js';
@@ -425,6 +425,7 @@ export function buildTable(layout,look,building) {
 
 function streetEntrance(b,p,layout){
   footprint(b,p,()=>{
+    if(p.lift)return ascensorCalle(b,p);
     const style=tipoBoca(layout,p);
     const {w,d,drop}=p,n=Math.ceil(drop/.17),run=(d-1.2)/n;
     for(let i=0;i<n;i++){

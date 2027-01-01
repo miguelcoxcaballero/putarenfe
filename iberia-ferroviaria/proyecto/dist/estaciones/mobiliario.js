@@ -6,16 +6,22 @@ function registry(layout){
   if(!inventory.has(layout))inventory.set(layout,{pieces:new Map(),removed:new Set(),revision:0});
   return inventory.get(layout);
 }
-export function stockSeat(layout,model,p){
-  if(!layout?.levels?.length||!['banco-anden','banco-vestibulo'].includes(model))return null;
+const formats=new Map([
+  ['banco-anden',['seat',2.86,.71]],['banco-vestibulo',['seat',2.86,.71]],
+  ['expendedora-tenfe',['dispenser',.9,.86]],['expendedora-rodalies',['dispenser',.9,.86]],
+  ['papelera',['bin',.47,.47]]
+]);
+export function stockFixture(layout,model,p){
+  if(!layout?.levels?.length||!formats.has(model))return null;
+  const [kind,w,d]=formats.get(model);
   const level=layout.levels.reduce((a,b)=>Math.abs(p.y-a.y)<Math.abs(p.y-b.y)?a:b);
   if(Math.abs(level.y-p.y)>.54)return null;
   const t=registry(layout);
   let hash=2166136261;
   for(const s of model+':'+Math.round(p.x*100)+':'+Math.round(p.z*100))hash=Math.imul(hash^s.charCodeAt(0),16777619);
-  const id='seat:'+level.id+':'+(hash>>>0);
-  if(!t.pieces.has(id))t.pieces.set(id,{id,level:level.id,kind:'seat',original:true,
-    x:p.x,z:p.z,w:2.86,d:.71,angle:(p.giro||0)*180/Math.PI,retired:t.removed.has(id)});
+  const id=kind+':'+level.id+':'+(hash>>>0);
+  if(!t.pieces.has(id))t.pieces.set(id,{id,level:level.id,kind,original:true,
+    x:p.x,z:p.z,w,d,angle:(p.giro||0)*180/Math.PI,retired:t.removed.has(id)});
   return t.pieces.get(id);
 }
 export function applyStock(layout,design){

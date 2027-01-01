@@ -1,6 +1,7 @@
 import {footprint,span,centers,blend,tone} from './geometry.js';
-import {paired,contains,localPoint,worldPoint} from './structure.js';
+import {paired,contains,localPoint,worldPoint,slabVoids} from './structure.js';
 import {clamp} from './layout.js';
+import {perforate} from './subsuelo.js';
 import {signBox} from './infrastructure.js';
 
 const steel=0x909a9b,iron=0x46525c,edge=0x708083,alu=0xb3b6b5,cement=0xc4bfb4,
@@ -246,31 +247,57 @@ function clearTracks(layout,r){
   }
   return {...r,x:r.x+(grow[1]-grow[0])*.5,w:r.w+grow[0]+grow[1],walls};
 }
+function spansWithout(lo,hi,gaps){
+  let at=lo;
+  const spans=[];
+  for(const [a,b] of gaps.sort((a,b)=>a[0]-b[0])){
+    if(a>=hi)break;
+    if(a>at+.01)spans.push([(at+a)*.5,a-at]);
+    at=Math.max(at,b);
+  }
+  if(hi>at+.01)spans.push([(hi+at)*.5,hi-at]);
+  return spans;
+}
 function flatSlab(base,b,layout,r,open=false){
   r=clearTracks(layout,r);
   const {w,d,h}=r;
   const axes=columnsFor(layout,r);
+  const gaps=slabVoids(layout,r);
+  const along=(x,width,len=d,extra=[])=>spansWithout(-len/2,len/2,[...gaps,...extra]
+    .filter(([a,b])=>x+width/2>a&&x-width/2<b).map(g=>g.slice(2)));
+  const across=(z,depth,len)=>spansWithout(-len/2,len/2,gaps
+    .filter(([,,n,f])=>z+depth/2>n&&z-depth/2<f).map(g=>g.slice(0,2)));
+  const halls=r.y<0?layout.byId.get(r.level).halls.map(q=>{
+    const p=localPoint(r,q.x,q.z);
+    return [p.x-q.w/2,p.x+q.w/2,p.z-q.d/2,p.z+q.d/2];
+  }):[];
   paired(base,b,r,()=>{
     if(!open){
-      b.box(0,h-.246,0,w,.49,d,0xbcbab1,'paint');
-      b.floor(0,h+.016,0,w,d,0xf5f2e9,'concrete');
+      for(const [a,c,n,f] of perforate([[-w/2,w/2,-d/2,d/2]],gaps)){
+        if(c-a<.0001||f-n<.0001)continue;
+        b.box((a+c)/2,h-.246,(n+f)/2,c-a,.49,f-n,0xbcbab1,'paint');
+        b.floor((a+c)/2,h+.016,(n+f)/2,c-a,f-n,0xf5f2e9,'concrete');
+      }
     }
     for(const s of [-1,1]){
-      b.box(s*w*.5,h-.331,0,.232,.731,d+.241,0x807e76,'steel');
-      b.box(0,h-.314,s*d*.5,w+.179,.713,.232,0x85877f,'steel');
-      if(r.walls[s<0?0:1])b.wall(s*w*.5,h*.406,0,d,h*.853,0xada79c,'concrete',s*pi*.5);
+      for(const [z,len] of along(s*w/2,.232,d+.241))b.box(s*w*.5,h-.331,z,.232,.731,len,0x807e76,'steel');
+      for(const [x,len] of across(s*d/2,.232,w+.179))b.box(x,h-.314,s*d*.5,len,.713,.232,0x85877f,'steel');
+      if(r.walls[s<0?0:1])for(const [z,len] of along(s*w/2,.14,d,halls)){
+        b.wall(s*w*.5,h*.406,z,len,h*.853,0xada79c,'concrete',s*pi*.5);
+        if(r.y<0)b.wall(s*w*.5,-.55,z,len,1.08,0x535759,'concrete',s*pi*.5);
+      }
     }
     const supports=axes.map(q=>q.x);
     if(!supports.length)centers(-w*.5,w*.5,12,x=>supports.push(x));
     for(const x of supports){
-      b.box(x,h-.698,0,1.24,.434,d,0xa19f95,'paint');
-      for(const s of [-1,1]){
-        b.box(x+s*1.606,h-.683,0,.264,.141,d-.31,alu,'aluminium');
-        b.box(x+s*1.605,h-.775,0,.181,.045,d-.46,0xfff2d8,'light');
+      for(const [z,len] of along(x,1.24))b.box(x,h-.698,z,1.24,.434,len,0xa19f95,'paint');
+      for(const s of [-1,1])for(const [z,len] of along(x+s*1.606,.264,d-.31)){
+        b.box(x+s*1.606,h-.683,z,.264,.141,len,alu,'aluminium');
+        if(len>.18)b.box(x+s*1.605,h-.775,z,.181,.045,len-.15,0xfff2d8,'light');
       }
       centers(-d*.5,d*.5,13.54,(z)=>{
         const p=pickPost(layout,r,x,z);
-        if(p!==null){
+        if(p!==null&&!gaps.some(([a,c,n,f])=>x+.46>a&&x-.46<c&&p+.46>n&&p-.46<f)){
           post(base,x,p,h-.548,'square');
           if(layout.style==='sants'){
             base.box(x,1.815,p,.89,.26,.895,0x34616e,'paint');
@@ -279,7 +306,9 @@ function flatSlab(base,b,layout,r,open=false){
         }
       });
     }
-    span(-d*.5,d*.5,6.1,z=>b.box(0,h-.655,z,w-.25,.338,.319,0xbdbaae,'paint'));
+    span(-d*.5,d*.5,6.1,z=>{
+      for(const [x,len] of across(z,.319,w-.25))b.box(x,h-.655,z,len,.338,.319,0xbdbaae,'paint');
+    });
     if(layout.style==='atocha-cercanias'){
       // Cross-shaped roof lanterns above the commuter train hall.
       centers(-w*.5,w*.5,17.4,(x)=>{

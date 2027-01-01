@@ -200,6 +200,22 @@ export class Luz{
     this.u.talla.value.set(s.nx,s.nz,s.nh*CAPAS,0);this.u.hay.value=1;
     this.mediana=s.medianaArt();
   }
+  aperturaInterior(zona,x,y,z){
+    if(zona?.brillo&&this.lejos<2)return limita(Math.sqrt(.075/zona.brillo),1,2.7);
+    // En calidad económica no se cargan los panoramas. Conservamos su caja
+    // de referencia para abrir el diafragma solo dentro de la nave, sin
+    // sobreexponer la calle, el vestíbulo iluminado o la vista de maqueta.
+    const areas=this.ficha.reflejos;
+    if(this.zonas.length||!this.sondas||!Array.isArray(areas))return 1;
+    const dentro=areas.some(({id,caja:b})=>b&& !/exterior|fuera|calle|plaza/.test(id)&&
+      x>=b[0]&&x<=b[3]&&y>=b[1]&&y<=b[4]&&z>=b[2]&&z<=b[5]);
+    if(!dentro)return 1;
+    const s=this.sondas.media(x,y,z);
+    if(!s?.valida)return 1;
+    const luz=lum(s.dia)*this.u.kDia.value.y+lum(s.art)*this.kArt;
+    if(!Number.isFinite(luz)||luz<.005)return 1;
+    return limita(Math.sqrt(.29/luz),1,2.18);
+  }
   zonaDe(x,y,z,nivel){
     let m=null;
     for(const q of this.zonas)if(q.dentro(x,y,z)&&(!m||q.volumen<m.volumen))m=q;

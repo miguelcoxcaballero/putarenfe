@@ -29,6 +29,8 @@ Abre una estación y elige una planta. **Construir** permite modificar el espaci
 
 Hay 545 tomas dirigidas con las nueve voces del juego. Se pueden consultar el [proceso y los controles](proyecto/tools/entonacion/README.md) y el [registro por frase](assets/entonacion/manifest.json). La [sala de escucha](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) comparte con el juego las tomas dirigidas. Selecciona una frase y activa **Comparar con la toma original** para escuchar la misma grabación antes de la edición. El selector solo afecta a la sala. El [proceso de dirección vocal](proyecto/tools/entonacion/README.md) conserva la procedencia de las voces.
 
+Abre [la tercera frase de «Tu primera decisión»](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html#toma=1gmofqu&frase=3) y pulsa **Oír desde aquí**. Al marcar **Comparar con la toma original** vuelves a la misma frase. Copia la dirección del navegador para compartir ese pasaje.
+
 ## Edición clásica 7.0.1
 
 Las reglas de turnos, atajos y capturas que siguen corresponden a [la edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html). También se puede consultar su [guía del mapa](docs/CONEXIONES.md).
