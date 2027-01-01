@@ -188,8 +188,11 @@ export function montarInformacion(root,op) {
     if(l>3.32) {
       const tapizado=op.m.niveles.cerca.mallas[c.v.id].find(g=>g.clase==='tapizado');
       const x=v.ojo[0],y=v.ojo[1];
-      const posiciones=[v.ojo[2]+Math.min(3.88,l-.38)];
-      if(l>11.8)posiciones.push(v.mira[2]-3.41);
+      // Van sobre la puerta de cada extremo de la sala, como en el tren real.
+      const pasos=op.m.niveles.cerca.vehiculos[c.v.id].instancias.filter(i=>i.pieza==='paso-sala'&&Math.abs(i.y+1.5-y)<.9).map(i=>i.z);
+      const fin=(z,s)=>{const p=pasos.filter(q=>Math.abs(q-z)<2.6).sort((i,j)=>Math.abs(i-z)-Math.abs(j-z))[0];return p===undefined?z:p+s*.34;};
+      const posiciones=[fin(v.mira[2],-1)];
+      if(l>7)posiciones.push(fin(v.ojo[2],1));
       for(const z of posiciones) {
         const alto=corte(tapizado,1,x,z,y);
         // En los pisos más bajos se respeta el gálibo de los pasajeros.
@@ -227,6 +230,10 @@ export function montarInformacion(root,op) {
     pantalla=new T.Mesh(new T.PlaneGeometry(.768,.174),new T.MeshBasicMaterial({map:textura,toneMapped:false}));
     pantalla.position.z=-.045;pantalla.rotation.y=Math.PI;
     pantalla.name='Información a bordo';caja.add(pantalla);
+    for(const x of [-.27,.27]) {
+      const pie=new T.Mesh(new T.CylinderGeometry(.011,.011,.12,8),caja.material);
+      pie.position.set(x,.145,0);caja.add(pie);
+    }
     const vuelta=pantalla.clone();
     vuelta.position.z=.045;vuelta.rotation.y=0;caja.add(vuelta);
     otra=caja.clone();root.add(caja,otra);
@@ -268,7 +275,8 @@ export function montarInformacion(root,op) {
     liberar() {
       if(!caja)return;
       caja.removeFromParent();otra.removeFromParent();textura.dispose();
-      for(const m of [caja,pantalla]){m.geometry.dispose();m.material.dispose();}
+      caja.traverse(m=>m.geometry?.dispose());
+      for(const m of [caja,pantalla])m.material.dispose();
       caja=otra=pantalla=contexto=textura=activo=null;
     }
   };

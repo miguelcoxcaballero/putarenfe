@@ -24,9 +24,9 @@ function paños(v) {
     const izquierda=p.z-margen-a,derecha=b-(p.z+margen);
     const lado=derecha>=izquierda?1:-1;
     const espacio=Math.max(izquierda,derecha);
-    if(espacio<.837)continue;
-    const w=Math.min(.79,espacio-.18);
-    const z=p.z+lado*(margen+w*.5+Math.min(.208,(espacio-w)*.5));
+    if(espacio<.66)continue;
+    const w=Math.min(.56,espacio-.18);
+    const z=p.z+lado*(margen+w*.5+Math.min(.11,(espacio-w)*.5));
     if(salida.some(x=>Math.abs(x.z-z)<w+.198))continue;
     salida.push({y,z,w,lados:p.lados});
   }
@@ -45,7 +45,7 @@ function montar(v,casco) {
       const px=i/nx,py=j/ny;
       const a=z+lado*(.5-px)*w,b=y+(.5-py)*w*.218;
       const d=corte(casco,0,b,a,origen,-lado);
-      const x=origen-lado*(d-.013);
+      const x=origen-lado*(d-.007);
       puntos.push(x,b,a);coord.push(px,py);
       xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);
     }
@@ -62,11 +62,11 @@ function montar(v,casco) {
 }
 
 const W=576,H=124;
-function rotulo(g,serie,linea,destino,numero,nueva,comercial) {
+function rotulo(g,serie,linea,destino,numero,nueva,comercial,comercialRival) {
   const tinta=nueva?'#d8fbff':'#ffb04e';
   const base=nueva?'#093358':'#30282b';
   const color=nueva?'#85d5f3':'#f3d9b8';
-  const marca=serie==='iryo'?'#94243b':serie==='ouigo'?'#12769a':nueva?'#00538a':'#5d2857';
+  const marca=comercialRival==='iryo'?'#94243b':comercialRival==='ouigo'?'#12769a':nueva?'#00538a':'#5d2857';
   const texto=(t,x,y,tamano,c,ancho,alinear='left')=>{
     g.fillStyle=c;g.font='600 '+tamano+'px Arial,sans-serif';
     g.textBaseline='middle';g.textAlign=alinear;g.fillText(t,x,y,ancho);
@@ -96,7 +96,7 @@ export function montarPaneles(root,coches,op) {
   function pintar() {
     for(const {fila,col,numero} of indice.values()){
       ctx.save();ctx.translate(col*W,fila*H);
-      rotulo(ctx,serie,limpiar(linea),limpiar(destino),numero,nueva,limpiar(op.producto));
+      rotulo(ctx,serie,limpiar(linea),limpiar(destino),numero,nueva,limpiar(op.producto),op.librea.split('-')[0]);
       ctx.restore();
     }
     map.needsUpdate=true;
@@ -212,12 +212,12 @@ export function letreros(c,nivel,plazas) {
     const n=Math.sign(puerta.z-p.z);
     const y=p.y+1.481,z=p.z+n*.028;
     for(const s of [-1,1]) {
-      const x=n*s*.719;
+      const x=n*s*.655;
       // Hay zonas con un hueco de paso lateral. La placa debe quedar
       // completamente apoyada sobre el tabique opaco.
-      const puntos=[[-.187,.101],[.187,.101],[-.187,-.101],[.187,-.101]];
+      const puntos=[[-.125,.068],[.125,.068],[-.125,-.068],[.125,-.068]];
       const pared=puntos.every(([dx,dy])=>corte(tapizado,2,x+dx,y+dy,z+n*.063,-n)<.111);
-      if(pared)resultado.push({x,y,z,n,s,ancho:.392,alto:.212});
+      if(pared)resultado.push({x,y,z,n,s,ancho:.262,alto:.1417});
     }
   }
   return resultado;

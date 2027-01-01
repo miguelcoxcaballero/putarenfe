@@ -27,12 +27,15 @@
    "lejano"
   ],
   "libreas": [
-   "iryo-antigua"
+   "iryo-antigua",
+   "ave-antigua",
+   "ave-nueva"
   ]
  },
  "ouigo": {
   "alias": [
    "ouigo",
+   "euroduplex",
    "duplex",
    "tgvduplex"
   ],
@@ -42,7 +45,9 @@
    "lejano"
   ],
   "libreas": [
-   "ouigo-antigua"
+   "ouigo-antigua",
+   "ave-antigua",
+   "ave-nueva"
   ]
  },
  "r465": {

@@ -35,7 +35,7 @@ export const EQUIPOS={
   s253:{...CER,espera:'espera-regional',sale:'sale-regional',tono:.85,aviso:null,puerta:null},
   s333:{...LOCO,sale:'sale-pesado',espera:'espera-pesado',aviso:null,puerta:null},s334:{...LOCO}
 };
-const APODOS={s447:'s450',s451:'s450',s102:'s112',s121:'s120',s470:'s440',s448:'s440',s463:'r465',s464:'r465',s465:'r465',s592:'r592',s599:'r599',s101:'s100',s106avlo:'s106',s448r:'s440'};
+const APODOS={etr1000:'iryo',euroduplex:'ouigo',s447:'s450',s451:'s450',s102:'s112',s121:'s120',s470:'s440',s448:'s440',s463:'r465',s464:'r465',s465:'r465',s592:'r592',s599:'r599',s101:'s100',s106avlo:'s106',s448r:'s440'};
 export function equipo(modelo=''){
   const m=String(modelo).toLowerCase();
   const k=EQUIPOS[m]?m:APODOS[m]||Object.keys(EQUIPOS).find(x=>m.startsWith(x))||Object.keys(EQUIPOS).find(x=>x.slice(1)===m.replace(/\D/g,'').slice(0,x.length-1))||'r465';

@@ -86,10 +86,101 @@ function gotas() {
           densidad:mapa(alpha,'Densidad de lluvia')};
 }
 
+// --- suelo, paredes y techo ------------------------------------------------------
+// Cada zona de la paleta tiene su propio acabado. El tono sale de la lámina
+// de la librea y el dibujo, de un azulejo de 56 cm compartido por todos.
+const CERCANIAS=/^(r465|r592|r599|s440|s446|s449|s450|s452|s594)$/;
+const ruido=semilla=>()=>((semilla=Math.imul(1664525,semilla)+1013904223>>>0)/4294967296);
+function azulejo(nombre,punto) {
+  const p=new Uint8Array(N*N*4);
+  for(let y=0,k=0;y<N;y++)for(let x=0;x<N;x++,k+=4) {
+    const c=punto(x,y);
+    for(let i=0;i<3;i++)p[k+i]=Math.max(0,Math.min(255,255*(Array.isArray(c)?c[i]:c)));
+    p[k+3]=255;
+  }
+  const t=mapa(p,nombre,1);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+  return t;
+}
+const DIBUJOS={
+  // Moqueta de bucle con jaspeado y una trama apenas más clara.
+  moqueta(){const a=ruido(70121);return azulejo('Moqueta',(x,y)=>{
+    const trama=((x>>4)+(y>>4)*3)%5===0?.07:0,hilo=((x+y)&1)*.05;
+    const r=a(),m=r>.965?.28:r<.06?-.17:0;
+    return .76+.15*a()+hilo+trama+m;});},
+  // Caucho de tránsito intenso, con inclusiones claras y azuladas.
+  caucho(){const a=ruido(51907),g=new Float32Array(N*N),tono=new Uint8Array(N*N);
+    for(let i=0;i<2100;i++){const x=a()*N|0,y=a()*N|0,w=1+a()*2.6|0,h=1+a()*2|0,c=1+(a()*3|0);
+      for(let u=0;u<w;u++)for(let v=0;v<h;v++){const j=((y+v)&(N-1))*N+((x+u)&(N-1));g[j]=.10+a()*.14;tono[j]=c;}}
+    return azulejo('Caucho moteado',(x,y)=>{const j=y*N+x,b=.77+.05*a(),d=g[j];
+      return tono[j]===1?[b+d,b+d,b+d]:tono[j]===2?[b-.14,b-.14,b-.13]:tono[j]===3?[b,b+d*.5,b+d]:b;});},
+  // Laminado mate: veta finísima y dos tonos casi iguales.
+  laminado(){const a=ruido(33391),v=Array.from({length:N},()=>a());
+    return azulejo('Laminado de pared',(x,y)=>.945+.022*v[y]+.014*v[(x*7+y)&(N-1)]+.016*a());},
+  // Panel fonoabsorbente microperforado, a tresbolillo cada 17,5 mm.
+  perforado(){const a=ruido(9127);return azulejo('Techo perforado',(x,y)=>{
+    const f=y>>3,d=Math.hypot(((x+(f&1)*4)&7)-3.5,(y&7)-3.5);
+    return d<1.3?.77:.965+.02*a();});},
+};
+const pintados=new Map();
+function dibujo(nombre) {
+  // Cuatro azulejos de 256 px para toda la partida: no merece la pena soltarlos.
+  if(!pintados.has(nombre))pintados.set(nombre,DIBUJOS[nombre]());
+  return pintados.get(nombre);
+}
+const COLUMNA=3584,FILA=512,CASILLA=64,ANCHO_LAMINA=4096;
+function tono(textura,ficha,n) {
+  const img=textura.image,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+  const c=document.createElement('canvas');c.width=c.height=1;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  const px=(COLUMNA+CASILLA*(n%8)+32)*w/ANCHO_LAMINA,py=(FILA+CASILLA*(n>>3)+32)*h/ficha.lamina[1];
+  ctx.drawImage(img,Math.floor(px)-1,Math.floor(py)-1,2,2,0,0,1,1);
+  const [r,g,b]=ctx.getImageData(0,0,1,1).data;
+  return new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);
+}
+export function revestimientos(textura,ficha,calidad) {
+  const urbano=CERCANIAS.test(ficha.id);
+  const crear=(n,nombre,luz,rugoso,aclara=0)=>{
+    const color=tono(textura,ficha,n);
+    if(aclara)color.lerp(new T.Color(0xffffff),aclara);
+    const map=calidad>0?dibujo(nombre):null;
+    return new T.MeshStandardMaterial({vertexColors:true,color,map,roughness:rugoso,
+      emissive:color.clone().multiply(new T.Color(luz)),emissiveMap:map,emissiveIntensity:0});
+  };
+  return {
+    suelo:crear(12,urbano?'caucho':'moqueta',0xfff0dc,urbano?.52:.97),
+    pared:crear(11,'laminado',0xfff2e2,.62),
+    cielo:crear(11,'perforado',0xfff6ea,.8,.45),
+  };
+}
+// Reparte los triángulos según la casilla de la paleta que leen.
+export function zonasInteriores(g,alto) {
+  const grupos={tapizado:[],suelo:[],pared:[],cielo:[]};
+  for(let i=0;i<g.ind.length;i+=3) {
+    const a=g.ind[i],u=g.uv[a*2]*ANCHO_LAMINA-COLUMNA,v=g.uv[a*2+1]*alto-FILA;
+    const n=u<0||v<0||v>=2*CASILLA?-1:Math.floor(u/CASILLA)+8*Math.floor(v/CASILLA);
+    const ny=(g.nor[a*3+1]+g.nor[g.ind[i+1]*3+1]+g.nor[g.ind[i+2]*3+1])/3;
+    const k=n===12?'suelo':n===11?(ny<-.6&&g.pos[a*3+1]>1.9?'cielo':'pared'):'tapizado';
+    grupos[k].push(a,g.ind[i+1],g.ind[i+2]);
+  }
+  return Object.entries(grupos).filter(([,l])=>l.length)
+    .map(([clase,l])=>({clase,ind:new g.ind.constructor(l)}));
+}
+
+// Tapicería de las butacas: espiga menuda con un punto más claro. Va en el
+// canal de oclusión para no perder el color que da la paleta.
+function estampar() {
+  const a=ruido(61001),p=new Uint8Array(N*N*4);
+  for(let y=0,k=0;y<N;y++)for(let x=0;x<N;x++,k+=4) {
+    const e=((x&31)<16?x+y:y-x)&7,punto=((x&31)-15)**2+((y+((x>>5)&1)*16&31)-15)**2<7;
+    p[k]=p[k+1]=p[k+2]=Math.min(255,(punto?255:e<3?178:222)+a()*22);p[k+3]=255;
+  }
+  return mapa(p,'Espiga de las butacas',1);
+}
+
 let compartidas=null, usos=0;
 function texturas() {
   usos++;
-  return compartidas??={tejido:tejer(),acero:cepillar(),...gotas(),...revestir()};
+  return compartidas??={tejido:tejer(),espiga:estampar(),acero:cepillar(),...gotas(),...revestir()};
 }
 function soltar() {
   if(--usos===0) {
@@ -207,6 +298,9 @@ export function acabados(root,mats,calidad) {
   mats.asiento.name='Tren tapizado de asiento';
   mats.asiento.normalMap=t.tejido;mats.asiento.normalScale.set(.255,.219);
   mats.asiento.roughness=.91;
+  mats.asiento.aoMap=t.espiga;mats.asiento.aoMapIntensity=.9;
+  for(const k of ['pared','cielo']){mats[k].normalMap=t.vinilo;mats[k].normalScale.set(.11,.11);}
+  mats.suelo.normalMap=t.vinilo;mats.suelo.normalScale.set(.42,.42);
   mats.tapizado.normalMap=t.vinilo;mats.tapizado.normalScale.set(.204,.191);
   mats.tapizado.roughnessMap=t.grano;
   mats.tapizado.aoMap=t.grano;mats.tapizado.aoMapIntensity=.61;

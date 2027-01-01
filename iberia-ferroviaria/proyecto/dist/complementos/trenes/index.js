@@ -17,7 +17,7 @@ import {montarCabinas, vistasInteriores} from './cabina.js';
 import {montarIndicadores} from './teleindicador.js';
 import {montarPaneles,montarDirectorio,numerar} from './paneles.js';
 import {montarInformacion, ventanillas} from './salon.js';
-import {acabados, coordenadas} from './superficies.js';
+import {acabados, coordenadas,revestimientos,zonasInteriores} from './superficies.js';
 import {Trazado} from './trazado.js';
 import {entradas,reparto} from './pasillo.js';
 
@@ -178,7 +178,7 @@ function chapa() {
   return mapa;
 }
 // Mismos valores que CLASES en tools/trenes3d/_malla.py.
-function materialesDe(textura, calidad) {
+function materialesDe(textura, calidad, ficha) {
   const base = {vertexColors: true};
   const rico = calidad > 0;
   const M = {
@@ -198,6 +198,7 @@ function materialesDe(textura, calidad) {
     piloto: new T.MeshStandardMaterial({...base, roughness: .3, emissive: 0xff0d08}),
     piloto_apagado: new T.MeshStandardMaterial({...base, roughness: .2}),
   };
+  Object.assign(M,revestimientos(textura,ficha,calidad));
   M.luz_opuesta=M.luz_puerta.clone();
   for (const [k, m] of Object.entries(M)) m.name = 'Tren ' + k;
   return M;
@@ -229,6 +230,17 @@ function geometriasDe(m, nivel, malla) {
       grupos = unir([{grupos: d.mallas[v]}, ...d.vehiculos[v].instancias.filter(i => esPuerta(d.vehiculos[v], i)).map(i => ({grupos: d.mallas[i.pieza]}))]);
     }
     m.geometrias.set(clave, (grupos || []).flatMap(g => {
+      // Suelo, paredes y techo tienen cada uno su acabado. Comparten vértices.
+      if(g.clase==='tapizado'&&nivel==='cerca'&&g.uv&&!malla.startsWith('butaca-')) {
+        const todo=geometria(g,malla);
+        return zonasInteriores(g,m.ficha.lamina[1]).map(({clase,ind})=>{
+          const b=new T.BufferGeometry();
+          for(const k in todo.attributes)b.setAttribute(k,todo.attributes[k]);
+          b.setIndex(new T.BufferAttribute(ind,1));
+          b.boundingBox=todo.boundingBox;b.boundingSphere=todo.boundingSphere;
+          return {clase,geometria:b};
+        });
+      }
       if(g.clase!=='luz_puerta')return [{clase:g.clase,geometria:geometria(g,malla)}];
       // Los aros luminosos se suministran con la caja o con las hojas.
       // Un único par de materiales por composición sirve a ambos costados.
@@ -307,7 +319,7 @@ class Composicion {
     this.objetos = new Map();
     this.entradas = new Map();
     // Geometría y textura se comparten. Las luces y sus intensidades son propias.
-    this.mats = materialesDe(lamina.textura, this.calidad);
+    this.mats = materialesDe(lamina.textura, this.calidad, m.ficha);
     this.acabados = acabados(this.grupo,this.mats,this.calidad);
     retener(m);
     lamina.reservada=false;
@@ -761,6 +773,10 @@ class Composicion {
     M.interior_luz.emissiveIntensity = V.interior_luz * e.luces.interior;
     M.tapizado.emissiveIntensity = V.tapizado * e.luces.interior;
     if(M.asiento)M.asiento.emissiveIntensity=M.tapizado.emissiveIntensity;
+    // El techo no ve el cielo ni el suelo iluminado: lo bañan las luminarias.
+    M.cielo.emissiveIntensity=(e.noche?.62:.50)*e.luces.interior;
+    M.pared.emissiveIntensity=(e.noche?.44:.26)*e.luces.interior;
+    M.suelo.emissiveIntensity=(e.noche?.30:.16)*e.luces.interior;
     M.vidrio.opacity = V.vidrio + (1 - e.luces.interior) * .2;
   }
   // 'distancia' es el incremento firmado hacia +Z, en metros. Se separa

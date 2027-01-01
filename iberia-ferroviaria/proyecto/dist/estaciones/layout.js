@@ -17,7 +17,7 @@ export function vehicleWidths(row){
   const model=String(row.model||'').toLowerCase();
   if(/^s(2400|2700|3600)$/.test(model))return [1000];
   if(/^s(120|130|730|106v)$/.test(model))return [1668,1435];
-  if(/^(s(100|103|104|106f|106avlo|112|114)|av2030|iryo|ouigo)$/.test(model))return [1435];
+  if(/^(s(100|103|104|106f|106avlo|112|114)|av2030|iryo|ouigo|etr1000|euroduplex)$/.test(model))return [1435];
   if(/^[sr](253|334|440|446|449|450|452|465|592|594|599)$/.test(model))return [1668];
   if(/ouigo|iryo|ouioui|yair|^ave\b|^avlo|^avant/i.test(row.product))return [1435];
   return [];

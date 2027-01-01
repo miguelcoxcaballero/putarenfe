@@ -35,6 +35,8 @@ const types=[
   ['s106f','S-106 Avril','ave','std','electric',330,521,29,'25kv 3kv',2024,'Caja ancha y coches de piso bajo. Alta capacidad en líneas de ancho estándar.'],
   ['s106avlo','S-106 Avlo','avlo','std','electric',330,581,30,'25kv 3kv',2024,'Configuración de alta densidad para competir en precio en corredores de gran demanda.'],
   ['s106v','S-106 Avril variable','ave','variable','electric',330,507,31,'25kv 3kv',2024,'Cambia de ancho sin transbordo. La velocidad efectiva depende del tramo y del ancho.'],
+  ['etr1000','ETR 1000 Frecciarrosa','ave','std','electric',350,461,36,'25kv',2022,'Ocho coches con la mitad de los ejes motores. Es el mismo tren de YaIré, aquí con los colores de ten fe.'],
+  ['euroduplex','Euroduplex de dos pisos','ave','std','electric',320,509,31,'25kv',2022,'Dos motrices y ocho coches de dos pisos articulados. Es el tren de OuiOui: más plazas en los mismos doscientos metros.'],
   ['s104','S-104','avant','std','electric',250,237,14,'25kv',2004,'Cuatro coches para alta velocidad de media distancia. Permite rotaciones cortas entre capitales.'],
   ['s114','S-114','avant','std','electric',250,236,16,'25kv',2011,'Unidad de cuatro coches y alta aceleración, destinada a tráficos frecuentes.'],
   ['s120','S-120','intercity','variable','electric',250,238,18,'25kv 3kv',2006,'Rodadura desplazable y tracción distribuida para servicios entre la red convencional y la rápida.'],
@@ -63,14 +65,14 @@ const types=[
 const metropolitan={r465:997,s446:759,s450:1844,s452:927,s2400:350,s2700:90,s3600:244};
 export const MODELS=types.map(([id,name,family,gauge,power,speed,seats,price,v,year,description])=>{
   const voltages=v?v.split(' '):[];
-  const photo=({av2030:'future',s106f:'106',s106v:'106'})[id]||id.slice(1);
+  const photo=({av2030:'future',etr1000:'etr1000',euroduplex:'euroduplex',s106f:'106',s106v:'106'})[id]||id.slice(1);
   const local=['local','narrow'].includes(family);
   const energy=power==='diesel'?1.44:power==='hybrid'?1.23:.86;
   const old=year<1998;
   const lead=MODEL[id]?.lead||Math.ceil(price**.5*1.95);
   // Longitud de la composición completa también usada en el visor 3D.
   const length=({av2030:200,r465:98.05,r592:70.214,r599:75.93,s100:200.15,s103:200.32,s104:107.1,
-    s106f:201.8,s106v:201.8,s106avlo:201.8,s112:200.244,s114:107.9,s120:106.96,s130:180,
+    s106f:201.8,s106v:201.8,s106avlo:201.8,s112:200.244,etr1000:202,euroduplex:200.19,s114:107.9,s120:106.96,s130:180,
     s2400:51.246,s253:255.78,s2700:35,s333:259.21,s334:190.46,s3600:34.8,s440:80.164,
     s446:75.993,s449:98.06,s450:159.4,s452:100,s594:47.348,s730:186})[id]||200;
   const capacity=metropolitan[id]??seats;

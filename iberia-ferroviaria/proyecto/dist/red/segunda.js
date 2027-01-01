@@ -13,7 +13,7 @@ export const VENDEDORES=[
   {id:'herencia',nombre:'Herencia Tía Paquita',lugar:'Linares',nota:4.7,ventas:3,trato:1}
 ];
 export const FABRICA={s103:'Schlimmens',s112:'Tardo',s100:'Malstom',s106f:'Tardo',s106avlo:'Tardo',s106v:'Tardo',s104:'KAFKA',s114:'KAFKA',s120:'KAFKA',s130:'Tardo',s730:'Tardo',s334:'Tardo',s449:'KAFKA',r599:'KAFKA',s594:'KAFKA',r592:'Malstom',
-  r465:'KAFKA',s446:'KAFKA',s450:'Malstom',s452:'Malstom',s440:'KAFKA',s2400:'Malstom',s2700:'KAFKA',s3600:'KAFKA',s253:'Dörfler',s333:'Malstom',av2030:'Tardo'};
+  r465:'KAFKA',s446:'KAFKA',s450:'Malstom',s452:'Malstom',s440:'KAFKA',s2400:'Malstom',s2700:'KAFKA',s3600:'KAFKA',s253:'Dörfler',s333:'Malstom',av2030:'Tardo',etr1000:'Itachi',euroduplex:'Malstom'};
 const FRASES={
   bien:['Muy cuidado, siempre en cochera. Lo vendo porque no lo uso.','Revisado el mes pasado. Se puede probar entre Medina y Olmedo.','Pocas vueltas y siempre con el mismo maquinista.'],
   medio:['Funciona perfecto. Tiene los años que tiene y alguna pintada que sale con disolvente.','El aire va, pero elige él la temperatura. Mecánica impecable.','Asientos originales. Incluye un paraguas que nadie ha reclamado.'],

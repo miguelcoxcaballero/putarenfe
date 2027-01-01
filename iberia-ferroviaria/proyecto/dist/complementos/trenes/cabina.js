@@ -235,7 +235,7 @@ export function montarCabinas(root,coches,op) {
       const pintar=['s440','s446','s450','r592','s2400','s3600'].includes(ficha.id)?cuadroClasico:cuadro;
       pintar(ctx, {velocidad, puertas, minuto, destino:textoDestino, proxima,llegada,teu,
         diesel:ficha.diesel,noche:estado.noche,
-        linea:textoLinea, modelo:op.modelo, vmax:op.m.ficha.vmax||(/^(s10[036]|s112|iryo|ouigo|av2030)/.test(op.modelo)?350:220)});
+        linea:textoLinea, modelo:op.modelo, vmax:op.m.ficha.vmax||(/^(s10[036]|s112|iryo|ouigo|etr1000|euroduplex|av2030)/.test(op.modelo)?350:220)});
       mapa.needsUpdate=true;
       return true;
     },

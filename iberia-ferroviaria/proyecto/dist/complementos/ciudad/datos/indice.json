@@ -95,15 +95,16 @@
    "archivo": "03208.bin",
    "ciudad": "cue",
    "nombre": "Cuenca-Fernando Zóbel",
-   "bytes": 3857,
-   "edificios": 4,
-   "vertices": 19,
-   "reales": 0,
-   "realesSuperficie": 0,
+   "bytes": 4429,
+   "edificios": 43,
+   "vertices": 230,
+   "reales": 98,
+   "realesSuperficie": 98,
    "fuentes": {
-    "estimada": 4
+    "estimada": 1,
+    "catastro": 42
    },
-   "catastro": 0.0,
+   "catastro": 0.75,
    "arboles": {
     "osm": 36,
     "sembrados": 780
@@ -111,7 +112,7 @@
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 5
+   "retirados": 13
   },
   "03213": {
    "archivo": "03213.bin",
@@ -185,15 +186,16 @@
    "archivo": "04007.bin",
    "ciudad": "gua",
    "nombre": "Guadalajara-Yebes",
-   "bytes": 10988,
-   "edificios": 3,
-   "vertices": 20,
-   "reales": 0,
-   "realesSuperficie": 0,
+   "bytes": 11008,
+   "edificios": 4,
+   "vertices": 26,
+   "reales": 50,
+   "realesSuperficie": 18,
    "fuentes": {
-    "estimada": 3
+    "estimada": 2,
+    "catastro": 2
    },
-   "catastro": 0.0,
+   "catastro": 0.25,
    "arboles": {
     "osm": 0,
     "sembrados": 3000
@@ -201,7 +203,7 @@
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 1
+   "retirados": 8
   },
   "04040": {
    "archivo": "04040.bin",
@@ -296,43 +298,140 @@
    "nivel": 0,
    "retirados": 15
   },
+  "05300": {
+   "archivo": "05300.bin",
+   "ciudad": "ovi",
+   "nombre": "Vallobín",
+   "bytes": 68192,
+   "edificios": 2644,
+   "vertices": 26741,
+   "reales": 98,
+   "realesSuperficie": 93,
+   "fuentes": {
+    "estimada": 48,
+    "osm-plantas": 1,
+    "catastro": 2595
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 978,
+    "sembrados": 1947
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 2
+  },
+  "05301": {
+   "archivo": "05301.bin",
+   "ciudad": "ovi",
+   "nombre": "Argañosa-Lavapiés",
+   "bytes": 55779,
+   "edificios": 1932,
+   "vertices": 20257,
+   "reales": 97,
+   "realesSuperficie": 90,
+   "fuentes": {
+    "estimada": 49,
+    "catastro": 1883
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 603,
+    "sembrados": 2397
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 0
+  },
+  "05778": {
+   "archivo": "05778.bin",
+   "ciudad": "leo",
+   "nombre": "Feve-León",
+   "bytes": 84148,
+   "edificios": 3516,
+   "vertices": 37075,
+   "reales": 99,
+   "realesSuperficie": 97,
+   "fuentes": {
+    "osm-altura": 43,
+    "catastro": 3430,
+    "estimada": 43
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 397,
+    "sembrados": 1921
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 4
+  },
+  "05801": {
+   "archivo": "05801.bin",
+   "ciudad": "leo",
+   "nombre": "Ventas/S.mamés",
+   "bytes": 53047,
+   "edificios": 2267,
+   "vertices": 22428,
+   "reales": 99,
+   "realesSuperficie": 99,
+   "fuentes": {
+    "estimada": 17,
+    "catastro": 2249,
+    "osm-plantas": 1
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 10,
+    "sembrados": 1531
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 8
+  },
   "06006": {
    "archivo": "06006.bin",
    "ciudad": "lor",
    "nombre": "Lorca-Sutullena",
-   "bytes": 36992,
-   "edificios": 906,
-   "vertices": 11195,
-   "reales": 4,
-   "realesSuperficie": 4,
+   "bytes": 78809,
+   "edificios": 3509,
+   "vertices": 34560,
+   "reales": 98,
+   "realesSuperficie": 95,
    "fuentes": {
-    "estimada": 870,
-    "osm-plantas": 35,
+    "estimada": 74,
+    "catastro": 3433,
+    "osm-plantas": 1,
     "osm-altura": 1
    },
-   "catastro": 0.0,
+   "catastro": 1.0,
    "arboles": {
-    "osm": 1163,
+    "osm": 1145,
     "sembrados": 756
    },
    "marco": "plano",
    "osm": "2026-12-31",
-   "nivel": 0,
+   "nivel": 1,
    "retirados": 3
   },
   "08004": {
    "archivo": "08004.bin",
    "ciudad": "seg",
    "nombre": "Segovia-Guiomar",
-   "bytes": 11904,
+   "bytes": 11916,
    "edificios": 17,
    "vertices": 71,
-   "reales": 0,
-   "realesSuperficie": 0,
+   "reales": 6,
+   "realesSuperficie": 1,
    "fuentes": {
-    "estimada": 17
+    "estimada": 16,
+    "catastro": 1
    },
-   "catastro": 0.0,
+   "catastro": 0.5,
    "arboles": {
     "osm": 1,
     "sembrados": 2999
@@ -340,7 +439,7 @@
    "marco": "plano",
    "osm": "2026-12-31",
    "nivel": 0,
-   "retirados": 5
+   "retirados": 22
   },
   "08223": {
    "archivo": "08223.bin",
@@ -371,16 +470,16 @@
    "archivo": "08240.bin",
    "ciudad": "med",
    "nombre": "Medina del Campo AV",
-   "bytes": 2450,
-   "edificios": 7,
-   "vertices": 47,
-   "reales": 86,
-   "realesSuperficie": 46,
+   "bytes": 2616,
+   "edificios": 17,
+   "vertices": 110,
+   "reales": 100,
+   "realesSuperficie": 100,
    "fuentes": {
-    "osm-plantas": 6,
-    "estimada": 1
+    "osm-plantas": 1,
+    "catastro": 16
    },
-   "catastro": 0.0,
+   "catastro": 0.25,
    "arboles": {
     "osm": 0,
     "sembrados": 380
@@ -463,6 +562,31 @@
    "nivel": 0,
    "retirados": 4
   },
+  "10610": {
+   "archivo": "10610.bin",
+   "ciudad": "vll",
+   "nombre": "Valladolid Universidad",
+   "bytes": 28638,
+   "edificios": 783,
+   "vertices": 8791,
+   "reales": 96,
+   "realesSuperficie": 95,
+   "fuentes": {
+    "osm-plantas": 337,
+    "estimada": 33,
+    "catastro": 411,
+    "osm-altura": 2
+   },
+   "catastro": 0.5,
+   "arboles": {
+    "osm": 808,
+    "sembrados": 1969
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 2
+  },
   "11014": {
    "archivo": "11014.bin",
    "ciudad": "bur",
@@ -534,6 +658,30 @@
    "nivel": 0,
    "retirados": 4
   },
+  "11510": {
+   "archivo": "11510.bin",
+   "ciudad": "don",
+   "nombre": "Loiola",
+   "bytes": 23212,
+   "edificios": 310,
+   "vertices": 2986,
+   "reales": 90,
+   "realesSuperficie": 87,
+   "fuentes": {
+    "estimada": 32,
+    "foral-altura": 222,
+    "catastro": 56
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 12,
+    "sembrados": 2988
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 2
+  },
   "11511": {
    "archivo": "11511.bin",
    "ciudad": "don",
@@ -559,6 +707,58 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 4
+  },
+  "11512": {
+   "archivo": "11512.bin",
+   "ciudad": "don",
+   "nombre": "Gros",
+   "bytes": 37500,
+   "edificios": 1230,
+   "vertices": 10761,
+   "reales": 97,
+   "realesSuperficie": 96,
+   "fuentes": {
+    "osm-altura": 46,
+    "estimada": 39,
+    "foral-altura": 945,
+    "osm-plantas": 5,
+    "catastro": 195
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 112,
+    "sembrados": 1985
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 5
+  },
+  "11513": {
+   "archivo": "11513.bin",
+   "ciudad": "don",
+   "nombre": "Ategorrieta",
+   "bytes": 35601,
+   "edificios": 1059,
+   "vertices": 8908,
+   "reales": 96,
+   "realesSuperficie": 95,
+   "fuentes": {
+    "osm-plantas": 4,
+    "estimada": 44,
+    "foral-altura": 821,
+    "osm-altura": 1,
+    "catastro": 189
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 29,
+    "sembrados": 2971
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 3
   },
   "11600": {
    "archivo": "11600.bin",
@@ -780,6 +980,29 @@
    "nivel": 0,
    "retirados": 22
   },
+  "14230": {
+   "archivo": "14230.bin",
+   "ciudad": "san",
+   "nombre": "Valdecilla",
+   "bytes": 38178,
+   "edificios": 1069,
+   "vertices": 12236,
+   "reales": 94,
+   "realesSuperficie": 85,
+   "fuentes": {
+    "estimada": 63,
+    "osm-plantas": 1006
+   },
+   "catastro": 0.0,
+   "arboles": {
+    "osm": 1232,
+    "sembrados": 542
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 5
+  },
   "15100": {
    "archivo": "15100.bin",
    "ciudad": "leo",
@@ -829,6 +1052,30 @@
    "osm": "2026-12-31",
    "nivel": 0,
    "retirados": 37
+  },
+  "15217": {
+   "archivo": "15217.bin",
+   "ciudad": "ovi",
+   "nombre": "La Corredoria",
+   "bytes": 31274,
+   "edificios": 735,
+   "vertices": 7142,
+   "reales": 95,
+   "realesSuperficie": 95,
+   "fuentes": {
+    "osm-altura": 6,
+    "estimada": 37,
+    "catastro": 692
+   },
+   "catastro": 1.0,
+   "arboles": {
+    "osm": 86,
+    "sembrados": 2914
+   },
+   "marco": "plano",
+   "osm": "2027-01-01",
+   "nivel": 0,
+   "retirados": 1
   },
   "15218": {
    "archivo": "15218.bin",
