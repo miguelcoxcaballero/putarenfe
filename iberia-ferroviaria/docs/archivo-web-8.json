@@ -1,0 +1,14 @@
+{
+  "version": "8.3.4",
+  "base": "c0e725d1f591f42c255cfd7fe132e6a683bbe0bc",
+  "dir": "iberia-ferroviaria",
+  "purpose": "Copia duplicada de una compilación histórica del clásico. Desde el cambio de empaquetado el último guion activo es game-script-4.js. El original de la compilación anterior sigue disponible íntegro en Git.",
+  "restore": "git show c0e725d1f591f42c255cfd7fe132e6a683bbe0bc:iberia-ferroviaria/web-source/game-script-5.js > game-script-5.js",
+  "files": [
+    {
+      "url": "web-source/game-script-5.js",
+      "bytes": 11306037,
+      "sha256": "79a557d72decd7566653ed25c645fd9f82efda2640fb63ef126101134f499f58"
+    }
+  ]
+}

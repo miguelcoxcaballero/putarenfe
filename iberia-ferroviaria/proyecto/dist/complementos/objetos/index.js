@@ -56,6 +56,7 @@ class Conjunto{
     Object.assign(this,{look,layout,date,minute,luz,seguridad});
     this.calidad=calidad??(look?.software?0:look?.detailed===false?1:2);
     this.taller=taller;this.tipos=new Map();this.moviles=[];this.rows=[];this.cerrado=false;
+    this.encargos=new WeakMap();
     this.pantallas=new Pantallas({look,layout,calidad:this.calidad});
     this.ojo=new T.Vector3(1e9,0,0);this.tiempo=0;this.gente=[];
     if(!this.calidad){
@@ -70,12 +71,18 @@ class Conjunto{
     return this.taller=new TallerMateriales({catalogo:{...await materialesComunes()},look:this.look,luz,nivel:this.calidad});
   }
   async colocar(grupo,objetos){
+    // El puntero puede moverse o la orden deshacerse mientras se carga el .bin.
+    // Cada grupo conserva su último destino incluso en el primer gesto táctil.
+    let encargo=this.encargos.get(grupo);
+    if(!encargo)this.encargos.set(grupo,encargo={});
     const taller=await this.taller_(),obstaculos=[];
     await Promise.all(normaliza(objetos).map(async d=>{
       // Compatibilidad con los primeros paquetes del juego. Las obras
       // pueden retirar cada cinta de serie sin dejar duplicados en el modelo.
       if(d.id==='arco-detector'||d.id==='escaner-equipajes'&&this.layout&&!this.seguridad)return;
-      const mod=await modelo(d.id);if(!mod||this.cerrado)return;
+      const mod=await modelo(d.id);
+      if(!mod||this.cerrado||this.encargos.get(grupo)!==encargo)return;
+      if(encargo.destino)for(const s of d.sitios)Object.assign(s,encargo.destino);
       for(const [n,f] of Object.entries(mod.cab.materiales||{}))taller.catalogo[n]||=f;
       const clave=grupo.uuid+'|'+d.id+'|'+(d.variante??0);
       let t=this.tipos.get(clave);
@@ -103,9 +110,14 @@ class Conjunto{
     return {obstaculos};
   }
   // Retira todo lo puesto en un grupo, sin soltar las piezas que comparte con el resto.
-  olvida(grupo){for(const [k,t] of this.tipos)if(t.grupo===grupo){t.quita();this.tipos.delete(k)}}
+  olvida(grupo){
+    this.encargos.delete(grupo);
+    for(const [k,t] of this.tipos)if(t.grupo===grupo){t.quita();this.tipos.delete(k)}
+  }
   // Lleva la única pieza de un grupo a otro sitio (la que se está colocando con el ratón).
   mueve(grupo,s){
+    const encargo=this.encargos.get(grupo);
+    if(encargo)encargo.destino={x:s.x,y:s.y,z:s.z,giro:s.giro||0};
     for(const t of this.tipos.values())if(t.grupo===grupo)for(const q of t.sitios){
       q.m.compose(_v.set(s.x,s.y,s.z),_q.setFromAxisAngle(_y,s.giro||0),_e);Object.assign(q,{x:s.x,y:s.y,z:s.z,giro:s.giro||0});t.clave='';
       for(const p of t.sueltas||[]){p.q.matrix.copy(q.m);p.q.matrixWorldNeedsUpdate=true}

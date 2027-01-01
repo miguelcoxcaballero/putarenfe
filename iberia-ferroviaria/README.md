@@ -1,4 +1,4 @@
-# Iberia Ferroviaria · Ten fe 8.3.3
+# Iberia Ferroviaria · Ten fe 8.3.4
 
 [Jugar](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/) · [Sala de diálogos](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/dialogos.html) · [Edición clásica](https://miguelcoxcaballero.github.io/putarenfe/iberia-ferroviaria/clasico.html)
 
@@ -46,6 +46,8 @@ El zoom automático se puede desactivar en **Ajustes**. Al trazar una línea, el
 En las estaciones con obras históricas, el plano, la playa de vías y las piezas de obra del acercamiento corresponden a la fecha de la partida. Abre la ficha de obra, elige **Fases** y pulsa **Recorrer esta fase** para ver el proyecto en otra fecha sin adelantar la simulación.
 
 Abre una estación y elige una planta. **Construir** permite modificar el espacio, sustituir mobiliario y pintar una zona segura sin cerrar primero el recinto. En el paseo, los viajeros entran por el control de equipajes y salen por una puerta automática de sentido único. La cámara de inspección conserva libertad de movimiento. Hay [instrucciones de reforma](docs/REFORMAS.md) y un [inventario de referencias por estación](docs/FOTOS-ESTACIONES.md).
+
+Al colocar un banco, la sombra y el modelo deben coincidir con la huella verde desde el primer toque. Si giras la pieza mientras carga, el modelo adopta la última orientación. Si deshaces la operación o cierras el editor antes de que termine, la pieza pendiente se descarta.
 
 [![Vestíbulo de Málaga María Zambrano en el juego](docs/capturas-8/malaga-vestibulo.jpg)](docs/REFORMAS.md#visita-de-prueba)
 

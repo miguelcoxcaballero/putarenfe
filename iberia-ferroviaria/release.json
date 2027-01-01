@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "8.3.3",
+  "version": "8.3.4",
   "classicVersion": "7.0.1",
   "liveFiles": [
     {
@@ -3511,7 +3511,7 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/indice.json",
       "bytes": 21896,
-      "sha256": "6279a8ce5feaaf19dce0a808e05aa0ac6757d2df3af21c9490bd79fb7f068e71"
+      "sha256": "4707397218b1ffa763d48db9fab1d618e9fbb9005448090215369c2ef401360a"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/indice.json",
@@ -4871,7 +4871,7 @@
     {
       "url": "proyecto/dist/red/ui.js",
       "bytes": 10185,
-      "sha256": "147f980a3d3f5522c0439dcc04f0d43533fba32b5e5e7c9426711ffddf61f289"
+      "sha256": "e692e0d6a0b9222faa82a5f2ee0c61071df05de0f7f703dac500033c120d4005"
     },
     {
       "url": "proyecto/dist/red/ventanas.css",
@@ -7115,8 +7115,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/reforma3d.js",
-      "bytes": 7875,
-      "sha256": "e4058096bd93466b5c3dc4cf614ee7220a2ab9483332ad738af78752610d6156"
+      "bytes": 7936,
+      "sha256": "921056b9ead55c6470ff1c603160358b86765e3a221ff1a07736c7ac7e79fff7"
     },
     {
       "url": "proyecto/dist/estaciones/reformas.js",
@@ -9085,8 +9085,8 @@
     },
     {
       "url": "proyecto/dist/complementos/objetos/index.js",
-      "bytes": 17809,
-      "sha256": "ef888c139bcb78d1a4c381ff18f61b879f900b5bf71065cced4edce2024cce51"
+      "bytes": 18378,
+      "sha256": "78ec2d649962f99dcceb2163d90eaa896b19813d47fd496a715173bf2ab48f0b"
     },
     {
       "url": "proyecto/dist/complementos/objetos/modelos/aguja-reloj.bin",

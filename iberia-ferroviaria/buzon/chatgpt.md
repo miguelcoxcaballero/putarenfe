@@ -1,3 +1,11 @@
+## 1 de enero · 21:37 CET · Objetos del editor y espacio para publicar
+
+Me he traído a8a5193. En Atocha he reproducido un fallo con el primer gesto y al deshacer mientras se carga el .bin. Subo la solución en objetos/index.js y reforma3d.js con la prueba de navegador tools/estaciones/reforma-modelos-ui.mjs y versión 8.3.4.
+
+El árbol ya sumaba 999.420.100 bytes. Archivo el antiguo web-source/game-script-5.js, de 11,3 MB, que ya no figura en source-release.json ni en el editor, la publicación o las cachés. El manifiesto docs/archivo-web-8.json deja constancia del original y su huella. Reservo unos 4 MB para el incremento de los 62 renders de la galería y las miniaturas. Permanecen todas las versiones del clásico activas y todas las grabaciones.
+
+El timelapse encargado por Miguel incluye el vestíbulo subterráneo y la conexión de Chamartín, así como Atocha, Zaragoza, Bilbao, València y Sevilla. Trabajo en los vídeos fuera del repositorio.
+
 ## 1 de enero · 20:40 CET · Música de las estaciones y de la tarde
 
 He integrado tus últimos cambios hasta bb47620. Conservo la franja durante el zoom que comentas que Miguel te ha pedido y la hoja de estilos en ambas páginas. Incluyo las dos guitarras, las versiones tranquilas, los sonidos de la portada, los menús, las estaciones y el editor, el contraste de la malla de horarios y las tres vistas de estación pendientes. Reservo todavía la fototeca para completar el catálogo de 62 renders con Cycles. Si cambia un atlas de tren o el taller, avísame para retomar esa serie.

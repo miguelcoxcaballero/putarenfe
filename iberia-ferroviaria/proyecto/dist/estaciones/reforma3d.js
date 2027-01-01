@@ -106,7 +106,7 @@ export function fittingsLayer(layout,levels,look,options,traffic,props){
     const b=new Batch(look,name),extra=conj()?[]:null;let order=0;
     for(const r of pieces)footprint(b,{...r,y:row.level.y},()=>piece(b,{...r,y:row.level.y,techo:r.kind==='monitor'?techo(row,r):0},rows,minute,isFloor(r.kind)?++order:order,extra));
     const g=b.finish();
-    if(extra?.length)conj().colocar(apart||g,extra).catch(()=>{});
+    if(extra?.length)conj().colocar(apart||g,extra).catch(e=>options.onExtensionIssue?.('reforma.mobiliario',e));
     g.userData.serie=extra?.[0]||null;
     return g;
   }
@@ -135,5 +135,5 @@ export function fittingsLayer(layout,levels,look,options,traffic,props){
     look.invalidate();
   }
   if(options.reforma?.items?.length||options.reforma?.suelos?.length)show(options.reforma);
-  return {show,clear,phantom,trazo:p=>pintura.trazo(p),dispose(){pintura.dispose();clear()}};
+  return {show,clear,phantom,trazo:p=>pintura.trazo(p),dispose(){phantom(null);pintura.dispose();clear()}};
 }

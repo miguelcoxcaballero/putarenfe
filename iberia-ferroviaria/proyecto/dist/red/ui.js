@@ -2,7 +2,7 @@ import {icons} from './iconos.js';
 import {clamp,file,ASSETS} from './geo.js';
 import {newBrand} from './material.js';
 
-export const VERSION='8.3.3';
+export const VERSION='8.3.4';
 export const SITE=new URL('../../',ASSETS);
 export const web=name=>new URL(name,SITE).href;
 export const $=(selector,root=document)=>root.querySelector(selector);
