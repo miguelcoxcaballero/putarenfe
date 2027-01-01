@@ -648,7 +648,7 @@ def portapendones():
     for x,y,c in [(-.203,-10.704,'ab-esmeralda'),(.184,-10.704,'ab-sol'),
                   (-.203,-11.117,'ab-azul'),(.184,-11.117,'ab-esmeralda')]:
         m.mat=c
-        m.cara([(x,y+.175,.197),(x-.174,y,.197),(x,y-.175,.197),(x+.174,y,.197)])
+        m.cara([(x-.16,y+.16,.197),(x-.16,y-.16,.197),(x+.16,y-.16,.197)])
     m.mat='ab-verde'
     F.texto(m,'ABANDO',0.,-12.345,.202,.122,tracking=1.1)
     return m.objeto('Banderolas de la entreplanta',luz=.926)

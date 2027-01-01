@@ -15,7 +15,7 @@ export const PARODIAS={
 "Vodafone":"Vozafone","Orange":"Naranjo","Phone House":"Fon Jaus","Hertz":"Jertz","Europcar":"Eurocoche","Avis":"Abiso",
 "Atesa":"Atasca","Relay":"Relax","Soloptical":"Soloóptimo","Sports Direct":"Sports Indirect","Super Skunk":"Súper Mofeta",
 "Mira Mira":"Mira Tú","Cine Yelmo":"Cine Casco","Galaxy Park":"Galaxia Park","Takashi Land":"Takasí Land",
-"Barbería Simón":"Barbería Salmón","Eurostars":"Euroestrellas"
+"Barbería Simón":"Barbería Salmón","Eurostars":"Euroestrellas","Barceló":"Marceló","Barcelo":"Marcelo","Vialia":"Vialío","Metrovalencia":"Metropaella","Metro Bilbao":"Metro Bilbado","Talgo":"Tardo"
 };
 const clave=t=>t.toLowerCase(),tabla=new Map(Object.entries(PARODIAS).map(([a,b])=>[clave(a),b]));
 const busca=new RegExp('(?<![\\p{L}\\d])('+Object.keys(PARODIAS).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d])','giu');

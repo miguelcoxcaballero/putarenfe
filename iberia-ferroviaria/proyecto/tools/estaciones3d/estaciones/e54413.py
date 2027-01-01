@@ -790,14 +790,13 @@ def naves():
 
 
 def distintivo(m,x,y,z,t=1.):
-    """Cuatro pétalos inclinados de la entrada comercial."""
+    """Molinillo de la entrada comercial."""
     for j in range(4):
         a=j*math.pi*.5
         c,s=math.cos(a),math.sin(a)
         def punto(u,v,f):
             return (x+t*(u*c-v*s),y+t*(u*s+v*c),z+t*f)
-        cont=[(0.,.117),(.413,.524),(.377,.755),(.271,.913),(.147,.978),
-              (-.147,.978),(-.271,.913),(-.377,.755),(-.413,.524)]
+        cont=[(.03,.085),(.60,.40),(.585,.66),(.47,.90),(.30,1.01),(.10,1.02),(.03,.95)]
         m.mat='mz-sol' if j==0 else ('mz-menta' if j in (1,3) else 'mz-origen')
         m.cara([punto(u,v,.045) for u,v in cont])
         for (u,v),(r,q) in zip(cont,cont[1:]+cont[:1]):
@@ -1430,7 +1429,7 @@ def portico_hotel():
             m.caja(-3.079,19.607,y-.047,y+.047,.028,.184)
         m.mat='mz-tiza'
         F.texto(m,'Barceló',-6.896,7.786,.246,4.117,ancho=22.072,extrude=.081)
-        F.texto(m,'.com',10.394,7.784,.246,4.024,ancho=12.032,extrude=.081,fino=True)
+        F.texto(m,'.cama',10.394,7.784,.246,4.024,ancho=12.032,extrude=.081,fino=True)
         m.mat='mz-cerco'
         m.caja(-2.844,15.419,3.253,3.548,.061,6.263,.043)
         m.mat='mz-neon'

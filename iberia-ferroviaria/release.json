@@ -3506,7 +3506,7 @@
     {
       "url": "proyecto/dist/red/atlas/volumenes/indice.json",
       "bytes": 2134,
-      "sha256": "5176a5fe71b60fd148e15234611dfe9b1724d3619a5292b834c4be7c42ea3cdb"
+      "sha256": "005345369ec74949e70bec6dc794457468f5e85251ee411761b964385425d638"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/03216-despues.bin",
@@ -4076,7 +4076,7 @@
     {
       "url": "proyecto/dist/red/material.js",
       "bytes": 11014,
-      "sha256": "0cb3d988c2aaac740dcf66340bce6d01ade318cfcfc15e5dd614bc7b5d739ecf"
+      "sha256": "ab03aced7521fc0f1fc98a13c4ff0cf628c602e7d9c88598271819ee1858630f"
     },
     {
       "url": "proyecto/dist/red/media/anden-2027.webp",
@@ -4591,7 +4591,7 @@
     {
       "url": "proyecto/dist/red/repertorio.js",
       "bytes": 9385,
-      "sha256": "c041e37849ab8dd1674bbbbf4350fcce246894fe7dbf51cb42d12ac6fb851c59"
+      "sha256": "e044a5835391c13b21a68eefcb39441e5a2ba0dd4f2cdb1c003f7108439fef6d"
     },
     {
       "url": "proyecto/dist/red/riesgos.js",
@@ -5260,8 +5260,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/parodia.js",
-      "bytes": 2805,
-      "sha256": "c25ab88ac4061ab59ebeb4fa2c06c7cf5c7a516e74c4f2398270bd56430e5e69"
+      "bytes": 2943,
+      "sha256": "83636b2e3b65050aa29e2db28191df33540273f823b7b5d1a7608d332e3d2bb3"
     },
     {
       "url": "proyecto/dist/estaciones/paths.js",
@@ -8231,12 +8231,12 @@
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/13200/ficha.json",
       "bytes": 20417,
-      "sha256": "91bed50005255ae45662d5f0e47f9eeca26326eccd089756a16987d64bcf4855"
+      "sha256": "8b5e4b79b6a73e05b82cd65301a8a11907f4ee4631912681e38fe830fd006211"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/13200/geo.bin",
-      "bytes": 3564775,
-      "sha256": "7d88775a7a1b0cf659735088ec80c066f3935baa84c5ed0d6d02ef776f0c3189"
+      "bytes": 3564231,
+      "sha256": "c1c83d30887ea7235352fc0b75049403e2758e0a405b6bd1fac89eab53789a1c"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/13200/luz-art-0.webp",
@@ -8356,12 +8356,12 @@
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/54413/ficha.json",
       "bytes": 17849,
-      "sha256": "6b202355cf8109ea1cda16c052b43f314f9844054b7e6b9af027d6a4c3aa4fec"
+      "sha256": "df12ae86d35025e44cee3fa9120cb77321f807a53fee487efcac8d41c8b5f967"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/54413/geo.bin",
-      "bytes": 3738695,
-      "sha256": "779a3c4809cf0dbf45548532f597819fa904612ae23ab84dd3e3254daa4b6de7"
+      "bytes": 3762314,
+      "sha256": "0e0f907c4f1d4b229ed55b4c88990512aac710898ff7d77121a2f76f40438791"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/54413/luz-art-0.webp",
@@ -8476,12 +8476,12 @@
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/65000/ficha.json",
       "bytes": 14792,
-      "sha256": "b7835ac7de934fd51925b6fcfa49593b076e9f03cc1ae48dec83dcfaeb2e81f3"
+      "sha256": "f0cb1e8b0658801dda36ea9b814d3e088ad96b505c4240ea117c376fbd13a9a4"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/65000/geo.bin",
-      "bytes": 2783735,
-      "sha256": "ddb4bd890059176f969d93a27965965301a15e4546cbb59c9e63f3ee5969c438"
+      "bytes": 2781909,
+      "sha256": "26a1a66bec6d0ec1bc35dcc91353289442f359774a1a4e8b3db8dfff1d261cf6"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/65000/luz-art-0.webp",
@@ -8511,12 +8511,12 @@
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/71801/ficha.json",
       "bytes": 9997,
-      "sha256": "04c82e5193eb5d7ae8f9abf9bcf28ac3e3135f3703ae2d624a85ef158db8c1a0"
+      "sha256": "d30cc2e941d145f6830d106a57d39c53b847a098aea329ad08b5817e9776f195"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/71801/geo.bin",
-      "bytes": 5823047,
-      "sha256": "b0c7610f23c5e2ca3dfa5ee0fbde01d883923ed9aaf4ffa41dce3bc6ec70d2d4"
+      "bytes": 5822936,
+      "sha256": "2645dc67665f5cd37f445f0a369d365a769d6d72539230f30cf32c51f443e285"
     },
     {
       "url": "proyecto/dist/complementos/estaciones3d/modelos/71801/luz-art-0.webp",

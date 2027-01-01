@@ -42,7 +42,7 @@ const types=[
   ['s120','S-120','intercity','variable','electric',250,238,18,'25kv 3kv',2006,'Rodadura desplazable y tracción distribuida para servicios entre la red convencional y la rápida.'],
   ['s130','S-130 Patito','intercity','variable','electric',250,299,21,'25kv 3kv',2007,'Ramas articuladas enmarcadas por dos motrices. Aprovecha los cambiadores de ancho de la red.'],
   ['s730','S-730 híbrido','intercity','variable','hybrid',250,265,24,'25kv 3kv',2012,'Los dos furgones generadores alimentan la tracción en vías sin catenaria. Puede cambiar de ancho.'],
-  ['s334','334 y Talgo','intercity','ib','diesel',200,290,11,'',2006,'Locomotora diésel con una rama remolcada para larga distancia convencional.'],
+  ['s334','334 y Tardo','intercity','ib','diesel',200,290,11,'',2006,'Locomotora diésel con una rama remolcada para larga distancia convencional.'],
   ['s449','S-449','regional','ib','electric',160,263,7.2,'3kv',2008,'Cinco coches eléctricos con acceso de piso bajo. Pensado para servicios regionales de gran capacidad.'],
   ['r599','S-599','regional','ib','diesel',160,187,4.6,'',2008,'Automotor diésel de tres coches. Comunicaciones regionales en líneas sin electrificar.'],
   ['s594','S-594 TRD','regional','ib','diesel',160,126,3.8,'',1997,'Unidad diésel de dos coches para trayectos interurbanos con menos demanda.'],
