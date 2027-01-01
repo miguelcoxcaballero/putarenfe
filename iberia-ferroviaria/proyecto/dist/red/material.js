@@ -36,7 +36,7 @@ const types=[
   ['s106f','S-106 Avril','ave','std','electric',330,521,29,'25kv 3kv',2024,'Caja ancha y coches de piso bajo. Alta capacidad en líneas de ancho internacional.'],
   ['s106avlo','S-106 Avmi','avlo','std','electric',330,581,30,'25kv 3kv',2024,'Configuración de alta densidad para competir en precio en corredores de gran demanda.'],
   ['s106v','S-106 Avril variable','ave','variable','electric',330,507,31,'25kv 3kv',2024,'Cambia de ancho sin transbordo. La velocidad efectiva depende del tramo y del ancho.'],
-  ['etr1000','ETR 1000 Frecciarrosa','ave','std','electric',350,461,36,'25kv',2022,'Ocho coches con la mitad de los ejes motores. Es el mismo tren de YaIré, aquí con los colores de ten fe.'],
+  ['etr1000','ETR 1000 Caracol Rossa','ave','std','electric',350,461,36,'25kv',2022,'Ocho coches con la mitad de los ejes motores. Es el mismo tren de YaIré, aquí con los colores de ten fe.'],
   ['euroduplex','Euroduplex de dos pisos','ave','std','electric',320,509,31,'25kv',2022,'Dos motrices y ocho coches de dos pisos articulados. Es el tren de OuiOui: más plazas en los mismos doscientos metros.'],
   ['s104','S-104','avant','std','electric',250,237,14,'25kv',2004,'Cuatro coches para alta velocidad de media distancia. Permite rotaciones cortas entre capitales.'],
   ['s114','S-114','avant','std','electric',250,236,16,'25kv',2011,'Unidad de cuatro coches y alta aceleración, destinada a tráficos frecuentes.'],

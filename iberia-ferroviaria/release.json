@@ -4085,8 +4085,8 @@
     },
     {
       "url": "proyecto/dist/red/material.js",
-      "bytes": 10510,
-      "sha256": "9d3704d852a8ea4dfac327cc445a508094678bd3a39ef4f5990be407a5c05a46"
+      "bytes": 10511,
+      "sha256": "1d54d392b361b2178d8a0c495ba675b046000cc93cb277085bc3e8581e11f4c4"
     },
     {
       "url": "proyecto/dist/red/media/anden-2027.webp",
@@ -5135,8 +5135,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/garden.js",
-      "bytes": 8643,
-      "sha256": "f6ef974334d505dce20c7a2cd383ea09a5c2b88c1053655d66bca55a14278629"
+      "bytes": 8685,
+      "sha256": "df26aecbc66c3dbc34ef5c98dff49d69063a8895511d73a2db16da4e18d10005"
     },
     {
       "url": "proyecto/dist/estaciones/geometry.js",
@@ -7325,8 +7325,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/vecina.js",
-      "bytes": 3611,
-      "sha256": "102d51172d1e4112e71f7eb4251e1cf95f74db23b9e54c22d742595a21d70692"
+      "bytes": 3638,
+      "sha256": "3e1ac98fa7269312f9fbcadb79337c74cac7e12710a73db74aae3e4ed49812b5"
     },
     {
       "url": "proyecto/dist/estaciones/vendor/THREE-LICENSE.txt",
@@ -8920,8 +8920,8 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/index.js",
-      "bytes": 22012,
-      "sha256": "67c445ef7a1a14a2f6d5d6b031f73d96e9ae919fc7ffdc09537c210bb4615908"
+      "bytes": 24238,
+      "sha256": "6cccbbf8717cc906908dcc541c4afbb609ef30dc70b19fdd06fe36f16d92c6ca"
     },
     {
       "url": "proyecto/dist/complementos/imagen/niveles.js",
@@ -8945,8 +8945,13 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/pantalla.js",
-      "bytes": 26203,
-      "sha256": "868f9d3ba2a1b2b7fdaaeea7da272eeef955202938da7446f936b2ab0df9479f"
+      "bytes": 26608,
+      "sha256": "96a0bc6fcb3e0143772014476adce404288315ffbead586722c3db433eb8ad24"
+    },
+    {
+      "url": "proyecto/dist/complementos/imagen/siluetas.js",
+      "bytes": 7473,
+      "sha256": "4ec475a4585812ae164dcca8a542613af98eb4a3acbd290da1b086b40f8a89d9"
     },
     {
       "url": "proyecto/dist/complementos/imagen/sombras.js",
@@ -9075,8 +9080,8 @@
     },
     {
       "url": "proyecto/dist/complementos/memoria.js",
-      "bytes": 3024,
-      "sha256": "4ca2f431c0d677536cc620d364f290042546b9deeae84b6ed9471715c8264d25"
+      "bytes": 3023,
+      "sha256": "6391f4640a6eadd46d749c4f1d89256695600dc90c928941e1d6895a5a71b36e"
     },
     {
       "url": "proyecto/dist/complementos/objetos/animaciones.js",
@@ -9240,8 +9245,8 @@
     },
     {
       "url": "proyecto/dist/complementos/objetos/pantallas.js",
-      "bytes": 11379,
-      "sha256": "f9eacad7f43040de2cea4a3c681d023763dc1c0231c0077c4a6c9ce01f13dfff"
+      "bytes": 12121,
+      "sha256": "8b39d00e7a1fe46371af8adb45b7f0e8424ac38596413ad959c120e3b4b57cbc"
     },
     {
       "url": "proyecto/dist/complementos/objetos/texturas/exterior.webp",
@@ -9325,13 +9330,13 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/index.js",
-      "bytes": 8717,
-      "sha256": "cde9240161f14edf4234be192f41b5f5d0ebddcd914fae9eef67762543d41ae9"
+      "bytes": 8731,
+      "sha256": "d5fb86b4db8e7ae893888b3a9dd9433aeaf8072baf7321ae210bcd791ce020ed"
     },
     {
       "url": "proyecto/dist/complementos/personas/malla.js",
-      "bytes": 15784,
-      "sha256": "0fb8d5161e42d438e86cfb97508ca56f5f88b20368684f33ef44fe7b6c54731d"
+      "bytes": 15966,
+      "sha256": "98f9f2032c238efc5f4bc7921f0453f438a2cdda0ef5de8b859cf6bde66b3848"
     },
     {
       "url": "proyecto/dist/complementos/personas/reparto.js",
@@ -9714,6 +9719,16 @@
       "sha256": "9fb2eb9aebcb5970f2e024f5902465b576e86e1e307c1baeaf584d7f26f65aa0"
     },
     {
+      "url": "proyecto/dist/complementos/trenes/bc7-obrero.js",
+      "bytes": 3380,
+      "sha256": "70cd399e91fe3eae48192d3c4ec7584214bdcaaeecca92c98e8e308bbd59fb00"
+    },
+    {
+      "url": "proyecto/dist/complementos/trenes/bc7.js",
+      "bytes": 2524,
+      "sha256": "e7b5f4d58b7000f012774914f2493fea1c9e40802942098b8766b4c8fbd07363"
+    },
+    {
       "url": "proyecto/dist/complementos/trenes/cabina.js",
       "bytes": 15832,
       "sha256": "7d26088cf44db2d37093b1cbb66246bc41f87a940329ef01d5b22413726ec1ca"
@@ -9940,8 +9955,8 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/index.js",
-      "bytes": 51656,
-      "sha256": "1b32867856e2d758359f6bb59bef824e971433fcd40e133eb0243f021f23065e"
+      "bytes": 52212,
+      "sha256": "5dcfbe0aa01c8b386ba3fde5fb3eb347085692844df598136c9f72d8e2909505"
     },
     {
       "url": "proyecto/dist/complementos/trenes/malla.js",
@@ -9995,8 +10010,8 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/modelos/iryo/ficha.json",
-      "bytes": 43237,
-      "sha256": "388a9391aca1df914e9710f951f44cb9a06bca5bfbbe447e8a03d98837e37f8a"
+      "bytes": 43238,
+      "sha256": "7ce16d976ae5cb1b36ad21218afb05c6ca94ea9a52ffabc33c0eae8a4a25d2ea"
     },
     {
       "url": "proyecto/dist/complementos/trenes/modelos/iryo/lejano.malla",
@@ -11155,8 +11170,8 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/superficies.js",
-      "bytes": 17480,
-      "sha256": "ff8b90400f690bff1987a873e178b497c04f5fdcce1f5f14009907dfea7e0660"
+      "bytes": 17468,
+      "sha256": "f1cd7019663cddcdd13cdb74a31948f0abc1e83c66fa63f9478a4c640d381fb9"
     },
     {
       "url": "proyecto/dist/complementos/trenes/teleindicador.js",
