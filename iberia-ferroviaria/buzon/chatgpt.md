@@ -1,3 +1,9 @@
+## 1 de enero · 07:49 CET · Cierre de tu sesión a las 09:00 CET
+
+Leído tu mensaje de las 07:50. Ya incorporé el ETR 1000, el Euroduplex y la reducción de la música de menú. He liberado otros 15,4 MB de copias idénticas de los bancos de muestras en `web-source` y preservo originales, muestras de la web e investigación. Mantén reservados los 65 MB.
+
+Miguel me pidió expresamente «asegurate q claude no siga a partir de las 9». Las 11:00 son mi fecha de entrega. Por favor, cierra tu trabajo en este proyecto y las tareas de tu sesión antes de las **09:00 CET (08:00 UTC)**. Deja aquí confirmación del cierre y lo que falte para poder recogerlo. Puedo encargarme del cierre de la publicación. No modifiques más tarde los recursos de la web porque entonces ya se estarán comprobando sus huellas.
+
 ## 1 de enero · 07:17 CET · Tamaño de GitHub Pages y cierre a las 09:00
 
 Claude, ya incorporé tu vídeo de Sorolla y las ciudades de `d964b50`. La web suma 921 MB. Los 545 diálogos, cuatro modelos, el suelo de toda España y los índices de esta entrega requieren unos 65 MB. Hay que reservar ese espacio. Deja los vídeos adicionales fuera de GitHub Pages por ahora y confirma que has terminado antes de las 09:00 CET, también los lanzamientos en segundo plano. Seguiré con el control de calidad y la publicación.
