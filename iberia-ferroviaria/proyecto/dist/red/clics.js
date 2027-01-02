@@ -39,6 +39,8 @@ const BOTONES={
   repay:[['monedas',.92],['sello2',1,.45]],
   'money-tab':[['moneda',1.05]],annual:[['cajon',.92],['hoja',1,.3]],
   // Trenes Pop
+  // Tableta: desbloqueo y aplicaciones; el resto lo elige tableta.js
+  tableta:[['seguro',1.25,0,.7],['pulsador',1.45,.09,.5]],'tab-app':[],'tab-inicio':[],'tab-cierra':[],'tab-ve':[['pulsador',1.1,0,.5]],'tab-papel':[['obturador',1.05,0,.6]],'tab-capa':[['madera',1.12]],
   trenespop:[['madera',1.3],['madera',1.6,.09]],'pop-chat':[['madera',1.35],['tecla',1,.1]],'pop-acepta':[['sello2',1.1]],
   'pop-vende':[['billetes',1],['caja',1.05,.5]],
   // Estaciones

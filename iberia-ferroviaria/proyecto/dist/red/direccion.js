@@ -1,103 +1,172 @@
+// Retos, carrera, medidas, territorio, encargos, red social y anuario.
+// Escena grande (foto o mapa) y datos en retícula; una sola acción principal por pantalla.
 import {nearestTerminal} from './logistica.js';
-import {ficha,galeria} from './ventanas.js';
-import {avatarSVG,avatarDe} from '../complementos/proposito/anden.js';
-import {VITALIDAD} from '../complementos/proposito/pulso.js';
-import {meta} from './metas.js';
+import {NIVELES} from '../complementos/proposito/carrera.js';
+import {meta,rachaVerde} from './metas.js';
 import {coaching} from './partida.js';
 import {newLine} from './lineas.js';
-import {distance,coordinates} from './geo.js';
-import {newBrand} from './material.js';
-import {esc,btn,icon,ib,blurb,metric,sub,ratio,empty,row,pair,tabs,toggle,disabled,date,money,initial,num,short,pct,signed,travelTime,signClass} from './ui.js';
+import {distance,coordinates,project} from './geo.js';
+import {cabeceras,obj} from './piezas.js';
+import {mapita} from './ventanas.js';
+import {esc,btn,icon,disabled,date,money,initial,num,short,pct,signed,travelTime} from './ui.js';
 
-const sections=[['goals','Retos'],['policies','Medidas'],['territory','Territorio'],['platform','El Andén']];
-const heading=id=>tabs('direction-tab',sections,id,'direc-tabs');
-const sheet=(title,content,options={})=>({title,cover:true,content:`<div class="stack director">${content}</div>`,...options});
-const stamp=(str,plus='')=>`<span class="tag ${plus}">${esc(str)}</span>`;
 const fecha=d=>d?date(d.length===7?d+'-01':d,d.length===7?'month':'medium'):'';
 const valid=p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]);
-const portada=(g,a,title,alt,action,id,foot='')=>`<button class="career-hero" data-do="${action}" data-id="${esc(id)}">
-  ${g.photos.image('rescate/'+a,g.s.date,'','',true)}
-  <span><small>${esc(alt)}</small><b>${esc(title)}</b>${foot}</span>${icon('chevron-right',22)}</button>`;
-const artworks={today:'etapa-s1',history:'evento-tuneles',pajares:'territorio-cantabria',brand:'hito',basque:'etapa-s3',empty:'etapa-s2',free:'etapa-s5'};
-const saldo=(n,tag='')=>`<strong class="${signClass(n)}">${esc(signed(n))}${esc(tag)}</strong>`;
-function messageHeader(s){
-  const a=avatarDe(s.personaje,newBrand(s.fecha)?'nueva':'antigua');
-  return `<header>${a?avatarSVG(a,37):icon('user-round',28)}<span><b>${esc(s.autor)}</b><small>${esc(s.cuenta)}</small></span><time>${date(s.fecha,'short')}, ${esc(s.hora)}</time></header>`;
-}
-function timeline(c){
-  return `<div class="level-line" aria-label="Nivel ${c.nivel} de 14">${Array.from({length:14},(_,i)=>
-    `<i class="${i<c.nivel?'full':i===c.nivel?'now':''}"></i>`).join('')}</div>`;
-}
-function rank(c){
-  return `<button type="button" data-do="direction" class="rank-line">
-    <i>${icon('trophy',22)}<b>${c.nivel}</b></i>
-    <div><small>${c.siguiente?'Nivel '+c.nivel+', siguiente objetivo':'Nivel máximo'}</small>
-      <b>${esc(c.siguiente?.nombre||c.nombre)}</b>${timeline(c)}
-      <span>${esc(c.falta||c.lema)}</span></div>${icon('chevron-right',19)}</button>`;
-}
-const item=(m)=>row('assignment',m.id,m.titulo,
-  (m.pide?m.pide.quien:m.donde||'Consejo de dirección')+', hasta '+fecha(m.hasta),
-  m.fase==='curso'?'flag':m.pide?'handshake':'messages-square',
-  m.objetivo?.meta?stamp(pct(m.objetivo.progreso)):'');
+const lim=n=>Math.max(0,Math.min(1,Number.isFinite(+n)?+n:0));
+const hoja=(title,content,opciones={})=>({title,cover:true,content,...opciones});
 const notices=d=>[d.dilema,...d.encargos].filter(Boolean);
-const intro=(g,d)=>{
-  const choices=notices(d);
-  return `<div>${sub('Encargos y decisiones',btn('commissions','Buzón','arrow-right','','ghost tiny'))}
-    ${choices.length?choices.slice(0,2).map(item).join(''):blurb('La oferta se revisa al cierre de mes. Conecta estaciones para que lleguen propuestas de los municipios.','calendar-days')}
-    ${choices.length>2?btn('commissions','Ver los '+choices.length+' asuntos','list-checks','','wide'):''}</div>`;
+const SECCION=[['goals','Retos'],['direction','Carrera'],['policies','Medidas'],['territory','Pueblos'],['commissions','Encargos'],['boardroom','Consejo'],['achievements','Logros'],['platform','El Andén'],['annual','Anuario']];
+const GRUPO={campaign:'goals',guide:'goals',measure:'policies',assignment:'commissions'};
+// La cabecera común con las pestañas de dirección. Las fichas laterales usan la de todos sin cambios.
+const cabeceraSeccion=(clase,titulo,{antes='',botones='',id='',g}={})=>{
+  const n=g?.sim?notices(g.sim.purpose.estado()).length:0,actual=GRUPO[clase]||clase;
+  return `<header class="marquesina">${antes}<h2${id?` id="${id}"`:''}>${esc(titulo)}</h2><nav class="group-tabs dx-secciones" aria-label="Dirección">${SECCION.map(([k,t])=>`<button type="button" data-do="direction-tab" data-id="${k}" aria-pressed="${k===actual}">${t}${k==='commissions'&&n?`<b>${n}</b>`:''}</button>`).join('')}</nav><div class="marquesina-botones">${botones}</div></header>`;
 };
+for(const k of ['goals','campaign','direction','achievements','policies','measure','platform','annual','commissions','boardroom','guide'])cabeceras.set(k,cabeceraSeccion);
+
+const ya=(accion,texto,id='',no=false)=>`<button type="button" class="dx-ya" data-do="${accion}" data-id="${esc(id)}"${disabled(no)}>${esc(texto)}</button>`;
+const otro=(accion,texto,id='')=>`<button type="button" class="dx-otro" data-do="${accion}" data-id="${esc(id)}">${esc(texto)}</button>`;
+const barra=(n,cls='',nombre='')=>`<i class="dx-barra ${cls}" style="--n:${lim(n).toFixed(4)}"${nombre?` role="img" aria-label="${esc(nombre)}" title="${esc(nombre)}"`:''}></i>`;
+const pasa=(h,n)=>n<2?'':`<nav class="dx-pasa"><button type="button" data-do="dx-page" data-id="${(h+n-1)%n}" aria-label="Página anterior">${icon('chevron-left',22)}</button><span>${h+1} / ${n}</span><button type="button" data-do="dx-page" data-id="${(h+1)%n}" aria-label="Página siguiente">${icon('chevron-right',22)}</button></nav>`;
+const foto=(g,id,alt='')=>g.photos.image(id.includes('/')?id:'rescate/'+id,g.s.date,alt,'',true);
+// Mapa en relieve con puntos numerados.
+function plano(puntos,{prop=1.2,min=190,ruta=false}={}){
+  const pts=puntos.filter(p=>valid(p.en));if(!pts.length)return '';
+  const svg=mapita(ruta?[pts.map(p=>p.en)]:pts.map(p=>[p.en]),{prop,min,color:'#e14924'}),w=+svg.match(/viewBox="\S+ \S+ (\S+)/)[1],k=w/100;
+  return svg.replace('</svg>',()=>pts.map(p=>{const [x,y]=project(p.en);return `<g class="dx-punto ${p.cls||''}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k.toFixed(4)})"${p.id?` data-do="${p.hace||'assignment'}" data-id="${esc(p.id)}"`:''}><circle r="${p.n?2.5:1.5}"/>${p.n?`<text y="1.050" text-anchor="middle">${p.n}</text>`:''}${p.nombre?`<text class="nombre" x="${p.izq?-3.6:3.6}" y="1" text-anchor="${p.izq?'end':'start'}">${esc(p.nombre)}</text>`:''}</g>`}).join('')+'</svg>');
+}
+
+// Lee las consecuencias de un texto: qué cambia, cuánto y si conviene.
+const cant=t=>t.replace('-','−'),valor=t=>parseFloat(String(t).replace(/\./g,'').replace(',','.').replace('−','-'))||0;
+const REGLAS=[
+  [/([+−-]?[\d.,]+) M€/g,m=>['Caja',cant(m[1])+' M€',valor(m[1])]],
+  [/([+−-][\d.,]+) %? ?de (?:viajeros|demanda)(?: en (los pueblos|Cercanías|Regional(?: y Avant)?|Larga distancia|Mercancías))?/g,m=>[m[2]?initial(m[2]):'Viajeros',cant(m[1])+' %',valor(m[1])]],
+  [/([+−-][\d.,]+) (?:puntos? )?de satisfacción/g,m=>['Satisfacción',cant(m[1]),valor(m[1])]],
+  [/([+−-][\d.,]+) (?:puntos? )?de puntualidad/g,m=>['Puntualidad',cant(m[1]),valor(m[1])]],
+  [/avanzan un ([\d.,]+) % más deprisa/g,m=>['Ritmo de obra','+'+m[1]+' %',valor(m[1])]]
+];
+export function consecuencias(texto=''){
+  const r=[],visto=new Set();
+  for(const [re,f] of REGLAS)for(const m of String(texto).matchAll(re)){
+    const [que,v,n]=f(m);if(visto.has(que+v))continue;visto.add(que+v);r.push({que,v,n,t:m[0]});
+  }
+  return r;
+}
+const SIGNO={Caja:'moneda',Viajeros:'viajeros','Los pueblos':'pueblo','Cercanías':'tren-cercanias',Regional:'metro','Regional y Avant':'metro','Larga distancia':'tren-av','Mercancías':'tren-carga','Satisfacción':'cara-feliz',Puntualidad:'puntualidad','Ritmo de obra':'excavadora',Coste:'gasto','Al mes':'moneda','Al empezar':'gasto',
+  Resultado:'grafica','Resultado del mes':'grafica','Población con tren':'pueblo','Líneas':'via'};
+const signo=(k,n=22)=>SIGNO[k]?obj(SIGNO[k],n):'';
+const efectos=lista=>lista.map(e=>`<span class="dx-efecto ${e.n<0?'mal':'bien'}" title="${esc(e.que)}">${signo(e.que,20)}<b>${esc(e.v)}</b> <span>${esc(e.que)}</span></span>`).join('');
+// Cada tarea lleva el pictograma del sitio donde se resuelve.
+const SITIO={'new-line':'tren-av','propose-route':'tren-av',lines:'tren-av',line:'tren-av',stations:'estacion',management:'estacion',place:'estacion',build:'via',projects:'excavadora',project:'excavadora',finances:'grafica',territory:'pueblo',town:'pueblo',fleet:'taller',schedules:'puntualidad',commissions:'contrato',cargo:'tren-carga',rivals:'versus'};
+const sitio=(a,n=34)=>obj(SITIO[a]||'bandera',n);
+
+/* ——— Retos: la foto del reto y el recorrido como esquema de línea ——— */
+const PASOS={
+  line:['hito','Primera línea',s=>[s.goals.line?1:0,1],'líneas'],ridership:['etapa-s2','100.000 viajeros',s=>[s.all.riders,100000],'viajeros'],
+  station:['mega-estacion','Mejorar una estación',s=>[s.goals.station?1:0,1],'estaciones'],route:['mega-teruel','Primera obra',s=>[s.goals.route?1:0,1],'obras'],
+  profit:['mega-taller','Tres meses en positivo',s=>[s.goals.profit?3:rachaVerde(s),3],'meses']
+};
+const CUADROS={today:'etapa-s1',history:'etapa-s5',pajares:'evento-tuneles',brand:'mega-estacion',basque:'etapa-s5',empty:'etapa-s4',free:'mega-mediterraneo'};
 function goals(g){
-  const q=g.sim.insight(),d=q.estado(),s=g.s;
-  const objetivo=meta(g.sim);
-  const title=objetivo.final?'Reto superado, '+money(objetivo.premio):objetivo.tareas.length?'Campaña, +'+money(objetivo.premio):'Partida libre';
-  return sheet('Mi compañía',`${heading('goals')}
-    <div class="dos-tercios">${portada(g,objetivo.final?'fin-victoria':artworks[s.scenario]||'etapa-s1',objetivo.nombre,title,'campaign','',
-      objetivo.tareas.length?ratio(objetivo.progreso,'','Avance de campaña'):'')}
-      <div class="stack retos-lado"><div>${sub('Carrera',btn('achievements','Logros','medal','','tiny ghost'))}${rank(d.carrera)}</div>
-      ${row('boardroom','','Consejo de dirección','Nueve voces sobre tu red','messages-square')}</div></div>
-    <div>${sub('Primeros pasos',stamp(s.awards.length+' de '+coaching.length))}
-      <div class="pasos">${coaching.map((q,i)=>{const ok=s.goals[q.id];return `<button type="button" data-do="guide" data-id="${q.id}" class="${ok?'hecho':''}"><span>${ok?icon('circle-check',22):i+1}<i>${ok?'Hecho':'+'+q.award+' M€'}</i></span><b>${esc(q.title)}</b><small>${esc(q.text)}</small></button>`}).join('')}</div></div>
-    ${intro(g,d)}
-    ${toggle('coach',s.coach,'Ver próximo objetivo en el mapa','','session')}`,
-    {head:ib('annual','Informe y balance','book-open','','small'),footer:btn('annual',d.informe?'Anuario '+d.informe.anio:'Balance de gestión','chart-column','','wide')});
+  const s=g.s,m=meta(g.sim),k=coaching.findIndex(c=>!s.goals[c.id]),paso=coaching[k],hechas=m.tareas.filter(t=>t.hecha).length;
+  const [img,corto,cuenta,que]=paso?PASOS[paso.id]:[CUADROS[m.id]||'etapa-s5',m.nombre,()=>[hechas,m.tareas.length||1],'objetivos'],[n,de]=cuenta(s);
+  const parada=(hecha,ahora,accion,id,nombre,pie,i)=>`<li class="${hecha?'hecha':ahora?'ahora':''}"><button type="button" data-do="${accion}" data-id="${esc(id)}" aria-label="${esc(nombre+(hecha?', hecho':ahora?', reto actual':''))}"><i>${hecha?icon('check',18):''}</i><b>${esc(nombre)}</b><small>${esc(pie)}</small></button></li>`;
+  return hoja('Retos',`<div class="dx dx-retos"><div class="dx-escena">${foto(g,img)}</div>
+    <section class="dx-reto"><small>${paso?`Reto ${k+1} de ${coaching.length}`:'Campaña'}</small><h3>${esc(corto)}</h3>
+      <div class="dx-gran">${paso?obj({line:'tren-av',ridership:'viajeros',station:'estacion',route:'via',profit:'grafica'}[paso.id],46):obj('bandera',46)}<b>${short(n)}</b><span>/ ${short(de)} ${que}</span></div>${barra(n/de,'',num(n)+' de '+num(de))}
+      <p>Premio <b>${paso?paso.award:m.premio||0} M€</b></p>${ya(paso?'guide':'campaign',paso?'Empezar':'Ver campaña',paso?.id||'')}
+      <label><input type="checkbox" data-session="coach"${s.coach?' checked':''}>Señalar en el mapa</label></section>
+    <ol class="dx-linea" style="--hechas:${Math.max(0,k<0?coaching.length:k)}">${coaching.map((c,i)=>parada(s.goals[c.id],i===k,'guide',c.id,PASOS[c.id][1],c.award+' M€',i)).join('')}${parada(m.final,k<0&&!m.final,'campaign','',m.nombre,m.premio?m.premio+' M€':'',5)}</ol></div>`);
 }
+
+/* ——— Campaña: objetivos con su avance ——— */
 function campaign(g){
-  const m=meta(g.sim),s=g.s,done=m.final;
-  const jobs=m.tareas;
-  return sheet(m.nombre,`${portada(g,done?'fin-victoria':artworks[m.id],done?'Reto superado':'Objetivo de la campaña',done?fecha(m.fecha):initial(date(s.start,'long')),'goals','')}
-    <p class="lead-career">${esc(g.sim.aim.blurb)}</p>
-    ${jobs.length?`<div class="requisitos">${sub(done?'Cumplido':'Requisitos',stamp(m.premio+' M€'))}${ratio(m.progreso,'','Avance de la campaña')}
-      ${jobs.map(q=>row(q.accion,q.id,q.nombre,q.hecha?'Cumplido':'Pendiente',q.hecha?'circle-check':'target')).join('')}</div>`:''}
-    ${blurb(done?'La recompensa ya está en la tesorería. Puedes seguir dirigiendo la red.':m.id==='free'?'Construye sin límite de inversión. Puedes completar tus obras privadas al instante.':'La recompensa se ingresa una sola vez cuando se cumplan los objetivos. Después podrás seguir jugando.',done?'badge-check':'coins')}`,
-    {overline:'Campaña',footer:btn(done?'annual':m.propuesta?'propose-route':'new-line',done?'Ver balance':m.propuesta?'Preparar servicio':'Nueva línea',done?'book-open':'route',m.propuesta,'wide tall primary')});
+  const m=meta(g.sim),t=m.tareas,hechas=t.filter(q=>q.hecha).length;
+  return hoja(m.nombre,`<div class="dx dx-campana"><div class="dx-escena">${foto(g,CUADROS[m.id]||'etapa-s5')}<div class="dx-rotulo"><b>${hechas} / ${t.length||1}</b><span>objetivos</span></div></div>
+    <section><ol class="dx-tareas">${t.map(q=>`<li><button type="button" class="${q.hecha?'hecha':''}" data-do="${q.accion}" data-id="${esc(q.id)}"><i class="dx-casilla">${q.hecha?obj('check',30):sitio(q.accion,30)}</i><b>${esc(q.nombre.replace(/, [\d.,]+ de [\d.,]+.*$/,''))}</b><em>${q.de>1?short(q.n||0)+' / '+short(q.de):q.hecha?'Hecho':'Pendiente'}</em>${barra(q.hecha?1:(q.n||0)/(q.de||1),q.hecha?'bien':'')}</button></li>`).join('')||`<li><p>${esc(g.sim.aim.blurb)}</p></li>`}</ol>
+      <footer><p>${m.premio?`<small>${m.final?'Premio cobrado':'Premio'}</small><b>${m.premio} M€</b>`:`<small>Desde</small><b>${esc(date(g.s.start,'medium'))}</b>`}</p>${ya(m.final?'annual':m.propuesta?'propose-route':'new-line',m.final?'Ver balance':m.propuesta?'Preparar la línea':'Nueva línea',m.propuesta)}</footer></section></div>`,{overline:g.sim.aim.blurb});
 }
+
+/* ——— Carrera: catorce paradas ——— */
+const DESTINO={trenes:'lines',lineas:'new-line',propios:'lines',propiosMes:'lines',pueblos:'territory',obras:'build',km:'build',estaciones:'stations',mercancias:'cargo',internacional:'new-line',crece:'lines',encargos:'commissions',co2:'territory',conTren:'territory',tiempo:'build',edad:'fleet',satisfaccion:'stations',puntual:'schedules',puntualMedia:'schedules',verdes:'finances'};
+const AMBITO={obra:'Obra',estacion:'Estaciones',servicio:'Servicios',material:'Trenes',mercancias:'Mercancías',politica:'Medidas',honor:'Honores'};
 function direction(g){
-  const d=g.sim.insight().estado(),c=d.carrera,k=c.siguiente;
-  const last=d.subida;
-  return sheet('Carrera',`<div class="dos-tercios al-reves"><header class="rail-grade">
-      <small>Nivel ${c.nivel} de 14</small><h3>${esc(c.nombre)}</h3><p>${esc(c.lema)}</p>${timeline(c)}</header>
-    ${k?`<div>${sub('Próximo nivel',stamp(k.premio))}
-      <p class="lead-career">${esc(k.nombre)}</p><p class="smallprint">${esc(c.regla)}</p>
-      ${c.requisitos.map(q=>`<div class="requirement"><div>${icon(q.hecho?'circle-check':q.clave?'flag':'target',17)}
-        <b>${q.clave&&!q.hecho?'Clave, ':''}${esc(q.texto)}</b><strong>${esc(q.marca)}</strong></div>
-        ${ratio(q.fraccion,'',q.texto)}${q.hecho?'':`<span>${esc(q.consejo)}</span>`}</div>`).join('')}
-      <p class="smallprint">${esc(c.falta)}</p></div>`:''}</div>
-    ${last?`<blockquote>${esc(last.cita.texto)}<cite>${esc(last.cita.quien)}, ${fecha(last.fecha)}</cite></blockquote>`:''}
-    <div>${sub('Trayectoria')}
-    ${c.historia.length?c.historia.slice().reverse().map(v=>pair('N.º '+v.n+', '+v.nombre,fecha(v.fecha?.slice(0,7)))).join(''):blurb('Las metas se comparan con la red que heredaste el primer día. Los ascensos se conceden al cierre de mes.','calendar-days')}</div>`,
-    {overline:g.s.name,footer:`<div class="actions even">${btn('policies','Medidas','briefcase-business')}\n${btn('achievements','Logros','medal','','primary')}</div>`});
+  const c=g.sim.insight().estado().carrera,k=c.siguiente,visto=new Map(c.historia.map(v=>[v.n,v]));
+  return hoja('Carrera',`<div class="dx dx-carrera">
+    <ol class="dx-paradas">${NIVELES.map((q,i)=>{const n=i+1,v=visto.get(n);return `<li class="${n<=c.nivel?'hecha':n===c.nivel+1?'ahora':''}"><i></i><span>${n}</span><b>${esc(q.nombre)}</b>${v?.fecha?`<small>${esc(fecha(v.fecha.slice(0,7)))}</small>`:''}</li>`}).join('')}</ol>
+    <section class="dx-ascenso"><div><small>Cargo actual, nivel ${c.nivel}</small><h3>${esc(c.nombre)}</h3></div>
+      ${k?`<div class="dx-requisitos"><h4>Siguiente: ${esc(k.nombre)}</h4>${c.requisitos.map(q=>`<button type="button" class="${q.hecho?'hecha':''}" data-do="${DESTINO[q.medida]||'goals'}" data-id="" title="${esc(q.consejo)}"><i class="dx-casilla">${q.hecho?obj('check',28):sitio(DESTINO[q.medida],28)}</i><b>${esc(q.texto)}${q.clave?'<u title="Imprescindible">Imprescindible</u>':''}</b><em>${esc(q.marca)}</em>${barra(q.hecho?1:q.fraccion,q.hecho?'bien':'',q.marca)}</button>`).join('')}</div>`:`<p>${esc(c.lema)}</p>`}</section>
+    <section class="dx-atribuciones"><div class="dx-escena">${foto(g,c.nivel<4?'tech-segunda':c.nivel<8?'etapa-s2':c.nivel<12?'mega-ctc':'fin-victoria')}</div>
+      ${k?`<div><small>Nivel ${k.n}</small><p class="dx-premio"><b>${esc(k.premio)}</b> de premio</p>${k.desbloqueos.map(d=>`<dl title="${esc(d.permite)}"><dt>${obj({obra:'via',estacion:'estacion',servicio:'billete',material:'tren-av',mercancias:'tren-carga',politica:'contrato',honor:'medalla'}[d.categoria]||'estrella',22)}${esc(AMBITO[d.categoria]||d.categoria)}</dt><dd>${esc(d.nombre)}</dd></dl>`).join('')}</div>`:''}</section></div>`,{overline:g.s.name});
 }
-function commissions(g){
-  const d=g.sim.insight().estado(),list=notices(d);
-  return sheet('Buzón de dirección',`<div>${sub('Sobre la mesa',stamp(list.length))}
-    ${list.map(item).join('')||empty('Todo al día','Revisa el buzón después del próximo cierre mensual.','badge-check')}</div>
-    <div class="metrics">${metric('Cumplidos',d.cuenta.cumplidos)}${metric('Vencidos',d.cuenta.vencidos)}</div>
-    <div>${sub('Últimas noticias')}
-    ${d.avisos.map(v=>`<div class="sent-note"><small>${fecha(v.fecha?.slice(0,7))}</small><b>${esc(v.titulo)}</b><p>${esc(v.texto)}</p></div>`).join('')||blurb('Aquí aparecerán los cambios de la red, los avisos y las respuestas de los municipios.')}</div>
-    ${d.historial.length?`<div>${sub('Archivo')}${d.historial.slice(0,18).map(x=>pair(x.titulo,initial(x.resultado))).join('')}</div>`:''}
-    ${d.recuerdos.length?`<div>${sub('Recuerdos')}${d.recuerdos.map(r=>blurb(initial(r.nombre),'star')).join('')}</div>`:''}`,
-    {footer:btn('territory','Ver demanda por territorio','map-pinned','','wide')});
+
+/* ——— Logros: retícula de señales ——— */
+const PICTO={'primer-silbato':'tren-av',cuba:'escoba',amantes:'personas',numancia:'banco',canfranc:'estacion','ultimo-vecino':'viajero',cartel:'contrato',vuelven:'pueblo','media-hora':'cronometro','devolucion-reyes':'billete',
+  'via-verde':'hoja','no-madrid':'desvio',plata:'moneda',cabos:'puerto','y-griega':'rama',topo:'tunel',engana:'excavadora',luz:'electrificacion',arco:'viaducto',palmeras:'puerta',suizo:'puntualidad','reloj-parado':'reloj','cinco-minutos':'retraso',sardinas:'viajeros',fantasma:'noche',
+  botijo:'dia',lechero:'vaca',desayuno:'cafe',aduana:'maleta',lisboa:'mapa',bala:'velocidad','peso-pesado':'contenedor','todo-a-un-tren':'metro','fin-de-mes':'hucha',telaranas:'taller',camello:'ancho-via',sierra:'montana',traje:'vinilo',bodas:'medalla',bicentenario:'trofeo'};
+const senal=(x,n)=>obj(x.secreto&&!x.conseguido?'candado':PICTO[x.id]||'medalla',n);
+function achievements(g,p){
+  const a=g.sim.insight().logros(),n=a.filter(x=>x.conseguido).length,f=p.filter||'all';
+  const lista=a.filter(x=>f==='won'?x.conseguido:f==='next'?!x.conseguido:true).sort((x,y)=>!!y.conseguido-!!x.conseguido),por=g.mobile?20:40,hojas=Math.max(1,Math.ceil(lista.length/por)),h=Math.min(p.hoja||0,hojas-1),vistas=lista.slice(h*por,h*por+por);
+  const sel=vistas.find(x=>x.id===p.sel)||vistas.slice().sort((x,y)=>(y.avance||0)-(x.avance||0))[0];
+  return hoja('Logros',`<div class="dx dx-logros"><div class="dx-senales">${vistas.map(x=>`<button type="button" class="${x.conseguido?'ganado':''}" data-do="award-see" data-id="${esc(x.id)}" aria-pressed="${x===sel}" aria-label="${esc(x.nombre+(x.conseguido?', conseguido':', pendiente'))}">${senal(x,30)}${!x.conseguido&&x.avance?barra(x.avance):''}</button>`).join('')}</div>
+    <section>${sel?`<span class="dx-senal ${sel.conseguido?'ganado':''}">${senal(sel,76)}</span><h3>${esc(sel.nombre)}</h3><p>${esc(sel.texto||sel.pista)}</p>${sel.conseguido?`<p class="dx-fecha"><b>${fecha(sel.conseguido)}</b>${sel.dato?' '+esc(sel.dato):''}</p>`:sel.avance?`<div class="dx-gran"><b>${pct(sel.avance)}</b></div>${barra(sel.avance)}`:''}`:'<h3>Ninguno todavía</h3>'}
+      <footer><p><b>${n}</b> / ${a.length}</p>${pasa(h,hojas)}<div class="dx-segmentos" role="group" aria-label="Filtrar">${[['all','Todos'],['won','Logrados'],['next','Pendientes']].map(([id,t])=>`<button type="button" data-do="award-select" data-id="${id}" aria-pressed="${f===id}">${t}</button>`).join('')}</div></footer></section></div>`);
 }
+
+/* ——— Medidas: catálogo con foto ——— */
+const FAMILIA={tarifas:'Tarifas',servicio:'Servicio a bordo',personas:'Personas',territorio:'Territorio',obra:'Vía y entorno'};
+const laminas={'abono-gratis':'tech-abono','precio-dinamico':'tech-dinamico','devolucion-retraso':'viajeros-tirados','tarifa-rural':'territorio-teruel','billete-integrado':'tech-app','control-billetes':'evento-auditoria',
+  'asiento-silencio':'tech-influencers',cafeteria:'evento-viral',bicis:'territorio-cantabria','trenes-noche':'evento-lowgo',mascotas:'etapa-s2',wifi:'tech-regulacion',limpieza:'mega-taller','seguridad-agil':'tech-cadenciados',
+  maquinistas:'tech-ertms',formacion:'tech-contrato',taquilla:'mega-estacion',atencion:'tech-prensa',accesibilidad:'hito',autobus:'autobus-tenfe','parada-demanda':'territorio-soria',museo:'mega-monumento',arte:'tech-inauguraciones',
+  musica:'evento-visita','estacion-viva':'etapa-s3','noche-via':'tech-bateadora',solar:'evento-calor',conduccion:'tech-predictivo',cabras:'territorio-extremadura'};
+const fotoMedida=(g,id)=>g.photos.image(id==='mercancias-noche'?'train-photos/253':'rescate/'+(laminas[id]||'etapa-s5'),g.s.date,'');
+
+const grados=(n,de,nombre='Grado')=>`<span class="dx-grados" role="img" aria-label="${nombre} ${n} de ${de}">${Array.from({length:de},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+function measures(g,p){
+  const a=g.sim.insight().politicas(),r=a.resumen,f=p.filter&&(FAMILIA[p.filter]||p.filter==='active')?p.filter:a.familias.find(x=>x.politicas.some(m=>m.nivel))?.id||'servicio';
+  const todas=a.familias.flatMap(x=>x.politicas.filter(m=>f==='active'?m.nivel:x.id===f)).sort((x,y)=>y.abierta-x.abierta||y.nivel-x.nivel||x.desde-y.desde),por=g.mobile?4:8,hojas=Math.max(1,Math.ceil(todas.length/por)),h=Math.min(p.hoja||0,hojas-1),mano=todas.slice(h*por,h*por+por);
+  return hoja('Medidas',`<div class="dx dx-medidas"><aside><div class="dx-cupo"><small>Puntos de dirección</small><p><b>${a.libres}</b> / ${a.cupo} libres</p>${grados(a.usados,a.cupo,'Puntos usados')}</div>
+      <div class="dx-cupo"><small>Efecto al mes</small><p class="${r.netoMes<0?'mal':''}"><b>${esc(signed(r.netoMes))}</b></p></div>
+      <div class="dx-indice" role="group" aria-label="Familias">${[...a.familias.map(x=>[x.id,FAMILIA[x.id]||x.nombre,x.politicas.filter(m=>m.nivel).length]),['active','En vigor',a.activas]].map(([id,t,on])=>`<button type="button" data-do="filter-policies" data-id="${id}" aria-pressed="${f===id}">${obj({tarifas:'billete',servicio:'maleta',personas:'personas',territorio:'pueblo',obra:'via'}[id]||'check',24)}<span>${esc(t)}</span>${on?`<b>${on}</b>`:''}</button>`).join('')}</div>
+      ${a.dilema?`<button type="button" class="dx-aviso" data-do="assignment" data-id="${esc(a.dilema.id)}"><small>Decisión pendiente</small><b>${esc(a.dilema.titulo)}</b></button>`:''}${pasa(h,hojas)}</aside>
+    <div class="dx-fichero" data-n="${mano.length}">${mano.map(m=>{const v=m.niveles[Math.max(0,m.nivel-1)];return `<button type="button" class="${m.abierta?'':'cerrada'} ${m.nivel?'activa':''}" data-do="measure" data-id="${esc(m.id)}" title="${esc(m.explica)}"><span class="dx-escena">${fotoMedida(g,m.id)}</span><b>${esc(m.nombre)}</b><span class="dx-pie">${m.abierta?`${grados(m.nivel,m.niveles.length)}<em>${esc(signed(v.netoMes))} al mes</em>`:`${obj('candado',18)}<em>Nivel ${m.desde}</em>`}</span></button>`}).join('')||'<p class="dx-nada">No hay medidas en vigor.</p>'}</div></div>`);
+}
+/* ——— Una medida: los grados, comparados fila a fila ——— */
+function measure(g,p){
+  const a=g.sim.insight().politicas(),f=a.familias.find(f=>f.politicas.some(m=>m.id===p.id)),m=f?.politicas.find(m=>m.id===p.id);
+  if(!m)return;
+  const ef=m.niveles.map(v=>consecuencias(v.lineas.map(l=>l.texto).join('; ')).filter(e=>e.que!=='Caja')),filas=[...new Set(ef.flat().map(e=>e.que))].slice(0,5);
+  const celda=(txt,n,max)=>`<td class="${n<0?'mal':n>0?'bien':'cero'}"><b>${esc(txt)}</b><i style="--n:${(Math.abs(n)/(max||1)).toFixed(3)}"></i></td>`;
+  const fila=que=>{const v=ef.map(l=>l.find(e=>e.que===que)),max=Math.max(...v.map(e=>Math.abs(e?.n||0)),.001);return `<tr><th scope="row">${signo(que,26)}<span>${esc(que)}</span></th>${celda('0',0,max)}${v.map(e=>celda(e?.v||'0',e?.n||0,max)).join('')}</tr>`};
+  const maxMes=Math.max(1,...m.niveles.map(v=>Math.abs(v.netoMes))),alta=m.niveles.some(v=>v.alta>0),maxAlta=Math.max(1,...m.niveles.map(v=>v.alta||0));
+  const marca=k=>m.nivel===k?'class="puesta"':'';
+  const mando=v=>{const actual=m.nivel===v.nivel,puede=v.abierto&&a.libres>=v.nivel-m.nivel;return `<td>${actual?'<span class="dx-vigor">En vigor</span>':`<button type="button" class="${puede&&v.nivel>m.nivel?'dx-ya':'dx-otro'}" data-do="apply-policy" data-id="${v.nivel}"${disabled(!puede)} aria-label="${esc('Aplicar '+v.nombre)}">${!v.abierto?'Nivel '+v.pide:!puede?'Faltan puntos':'Aplicar'}</button>`}</td>`};
+  const primera=m.niveles.findIndex(v=>v.abierto&&a.libres>=v.nivel-m.nivel&&v.nivel>m.nivel);
+  const otras=[...m.sinergias.map(k=>[k,1]),...m.choques.map(k=>[k,-1])].slice(0,3);
+  return hoja(m.nombre,`<div class="dx dx-medida"><div class="dx-escena">${fotoMedida(g,m.id)}<div class="dx-texto"><p>${esc(m.explica)}</p></div></div>
+    <section><div class="dx-cupo"><small>Puntos de dirección</small><p><b>${a.libres}</b> / ${a.cupo} libres</p>${grados(a.usados,a.cupo,'Puntos usados')}</div>
+      <table style="--c:${m.niveles.length+1}" data-sel="${m.nivel}"><colgroup><col><col ${marca(0)}>${m.niveles.map(v=>`<col ${marca(v.nivel)}>`).join('')}</colgroup><thead><tr><td></td><th scope="col">Sin medida</th>${m.niveles.map(v=>`<th scope="col" title="${esc(v.detalle)}">${esc(v.nombre)}</th>`).join('')}</tr></thead>
+        <tbody>${filas.map(fila).join('')}<tr class="dinero"><th scope="row">${signo('Al mes',26)}<span>Al mes</span></th>${celda('0 €',0,1)}${m.niveles.map(v=>celda(signed(v.netoMes),v.netoMes,maxMes)).join('')}</tr>${alta?`<tr><th scope="row">${signo('Al empezar',26)}<span>Al empezar</span></th>${celda('0 €',0,1)}${m.niveles.map(v=>celda(v.alta>0?'−'+money(v.alta):'0 €',-(v.alta||0),maxAlta)).join('')}</tr>`:''}</tbody>
+        <tfoot><tr><td></td><td>${m.nivel?`<button type="button" class="dx-otro" data-do="apply-policy" data-id="0">Retirar</button>`:'<span class="dx-vigor">En vigor</span>'}</td>${m.niveles.map((v,i)=>i===primera?mando(v):mando(v).replace('dx-ya','dx-otro')).join('')}</tr></tfoot></table>
+      ${otras.length?`<div class="dx-relacion">${otras.map(([k,s])=>`<button type="button" class="${s>0?'bien':'mal'}" data-do="measure" data-id="${esc(k.id)}" title="${esc(k.texto)}"><small>${s>0?'Combina con':k.incompatible?'Incompatible con':'Choca con'}</small><b>${esc(k.con)}</b></button>`).join('')}</div>`:''}</section></div>`,{overline:f.nombre});
+}
+
+/* ——— Pueblos: demanda sin atender, con el mapa al lado ——— */
+const PRODUCTOS=[['Cercanías','#e14924'],['Regional','#b8730f'],['Larga distancia','#5b064b'],['Mercancías','#2f5f66']];
+const carteles=t=>{const m=String(t).match(/^(.*?) sin (?:tren|cercanías)(?: de mercancías| directo)?(?: a[l]? (.*))?$/)||String(t).match(/^(.*?)[–-]([^:]+):/)||String(t).match(/^([^:]+):/);return m?[m[1],m[2]||'']:[t,'']};
+function territory(g,p){
+  const world=g.sim.insight().region,u=world.pais,c=g.atlas.style.layer,orden=PRODUCTOS.slice().sort((a,b)=>world.demanda[b[0]]-world.demanda[a[0]]),chosen=p.product||orden[0][0];
+  const demanda=world.peticiones[chosen]||[],total=u.nucleos.crecen+u.nucleos.menguan||1;
+  return hoja('Pueblos',`<div class="dx dx-pueblos">
+    <div class="dx-segmentos" role="group" aria-label="Capa del mapa">${[['atlas','Relieve'],['people','Población'],['access','Acceso']].map(([id,t])=>`<button type="button" data-do="direction-map" data-id="${id}" aria-pressed="${c===id}">${t}</button>`).join('')}</div>
+    <div class="dx-pais"><p><b>${pct(u.conTren)}</b><small>de la población con tren</small></p><p><b>${num(u.co2Evitado,1)} kt</b><small>de CO₂ evitado al año</small></p>
+      <div title="Núcleos que crecen y que pierden vecinos"><span><i style="flex:${u.nucleos.crecen/total}"></i><i style="flex:${u.nucleos.menguan/total}"></i></span><small>${num(u.nucleos.crecen)} crecen</small><small>${num(u.nucleos.menguan)} menguan</small></div></div>
+    <div class="dx-demanda" role="group" aria-label="Demanda sin atender"><h3>Demanda sin atender</h3>${PRODUCTOS.map(([w,col])=>`<button type="button" data-do="demand-by" data-id="${esc(w)}" aria-pressed="${chosen===w}" style="--c:${col}"><span>${signo(w,24)}${w}</span>${barra(world.demanda[w])}<b>${pct(world.demanda[w])}</b></button>`).join('')}</div>
+    <div class="dx-peticiones"><h3>Piden tren</h3>${demanda.slice(0,4).map(r=>{const [de,a]=carteles(r.texto);return `<button type="button" data-do="request-line" data-id="${esc(r.id)}" title="${esc(r.texto)}"><b>${esc(de)}</b>${a?`${icon('arrow-right',16)}<b>${esc(initial(a))}</b>`:''}${r.enObra?'<small>En obra</small>':''}</button>`}).join('')||'<p class="dx-nada">Todo atendido.</p>'}</div></div>`);
+}
+
+/* ——— Cosas del mapa ——— */
 function points(m){
   if(m.ruta?.length)return m.ruta.filter(valid);
   return [m.lugar,m.hasta].filter(valid);
@@ -126,6 +195,7 @@ function terminalsFor(g,m){
     return place||nearestTerminal(g.cat,g.s,p,25);
   });
 }
+
 function routeFocus(g,m){
   if(freightMission(m)){
     const stops=[...new Set(terminalsFor(g,m).filter(Boolean))],ids=stops.map(n=>n.id),pts=stops.map(coordinates);
@@ -149,6 +219,7 @@ function routeFocus(g,m){
   }
   return {focus,fit,footer:actions.length?`<div class="actions even">${actions.join('')}</div>`:''};
 }
+
 function illustration(m){
   const id=m.id.toLowerCase(),s=(id+' '+m.titulo).toLowerCase();
   const map=[[/nieve|norte|invierno/,'evento-nevada'],[/calor|verano/,'evento-calor'],[/catenaria/,'evento-cable'],
@@ -159,187 +230,91 @@ function illustration(m){
   return map.find(([r])=>r.test(s))?.[1]||'mega-estacion';
 }
 function mission(g,id){return notices(g.sim.purpose.estado()).find(r=>r.id===id)}
+
+const nodo=n=>`<button type="button" data-do="place" data-id="${esc(n.id)}"><small>${n.cargo?'Terminal':'Estación'}</small><b>${esc(n.name)}</b></button>`;
+function proposal(g,p){
+  const data=g.sim.insight().region,par=Object.entries(data.peticiones).find(([,arr])=>arr.some(a=>a.id===p.id)),m=par?.[1].find(a=>a.id===p.id);
+  if(!m)return hoja('Petición atendida',`<div class="dx dx-peticion"><div class="dx-escena">${foto(g,'hito')}</div><div class="dx-cuerpo"><p>Ya no hace falta.</p></div><div class="dx-acciones">${btn('territory','Ver pueblos','','','primary')}</div></div>`);
+  const geom=routeFocus(g,m),from=nearestStation(g,m.lugar),to=valid(m.hasta)?nearestStation(g,m.hasta):null,freight=freightMission(m),nodes=(freight?terminalsFor(g,m):[from,to]).filter(Boolean),[de,a]=carteles(m.texto);
+  return hoja(par[0],`<div class="dx dx-peticion"><div class="dx-escena">${foto(g,freight?'train-photos/253':illustration({id:m.id,titulo:m.texto}))}</div>
+    <div class="dx-cuerpo"><h3>${esc(de)}${a?`<i></i>${esc(initial(a))}`:''}</h3><p>${esc(m.accion)}</p>${m.enObra?'<p class="dx-obra">Obra en curso</p>':''}<div class="dx-nodos">${nodes.slice(0,2).map(nodo).join('')}</div></div><div class="dx-acciones">${geom.footer}</div></div>`,{focus:geom.focus,fit:geom.fit});
+}
+
+/* ——— Un encargo o una decisión ——— */
 function assignment(g,p){
   const m=mission(g,p.id);
-  if(!m)return sheet('Asunto cerrado',blurb('Consulta el buzón para ver el resultado.'),{footer:btn('commissions','Buzón','briefcase','','wide')});
-  const active=m.fase==='curso',name=m.pide?.quien||'Consejo de dirección';
-  const geom=routeFocus(g,m);
-  const deadline=m.hasta?fecha(m.hasta):'Último día del mes';
-  return sheet(active?'Encargo en curso':m.pide?'Encargo':'Decisión',`<article class="brief">
-      ${g.photos.image(freightMission(m)?'train-photos/333':'rescate/'+illustration(m),g.s.date,'','',true)}
-      <small>${esc(m.donde||'España')}, ${esc(name)}</small><h3>${esc(m.titulo)}</h3>
-      <p>${esc(m.texto)}</p>
-      ${pair(active?'Entrega antes del':'Respuesta antes del',deadline)}
-    </article>
-    ${active?`<div>${sub('Compromiso',stamp(pct(m.objetivo?.progreso||0)))}${ratio(m.objetivo?.progreso,'','Progreso del encargo')}
-      <p class="lead-career">${esc(m.objetivo?.texto)}</p>
-      ${m.premio?blurb(m.premio,'coins','good'):''}${m.siFalla?blurb(m.siFalla,'flag','warn'):''}</div>
-      ${btn('answer','Renunciar al encargo','x','renunciar','ghost tiny')}`:
-      `<div>${sub('Tu respuesta')}
-      ${m.opciones.map(o=>`<button class="motion" data-do="answer" data-id="${esc(o.id)}"><span>
-        <b>${esc(o.texto)}</b><small>${esc(o.detalle)}</small></span>${icon('chevron-right',18)}</button>`).join('')}
-      <p class="smallprint">Los cambios de caja se aplican al cierre mensual. El coste estimado de un servicio no incluye una orden automática de compra de trenes.</p></div>`}`,
-    {overline:m.origen==='historico'?'Contexto histórico, simulación':m.pide?'Petición de la red':'Mi compañía',...geom});
+  if(!m)return hoja('Asunto cerrado',`<div class="dx dx-encargo"><div class="dx-escena">${foto(g,'etapa-s3')}</div><div class="dx-cuerpo"><p>Este asunto ya está resuelto.</p></div><div class="dx-acciones">${btn('commissions','Ver encargos','','','primary')}</div></div>`);
+  const active=m.fase==='curso',geom=routeFocus(g,m),quien=m.pide?.quien||'Consejo de dirección';
+  const opcion=o=>`<button type="button" data-do="answer" data-id="${esc(o.id)}" title="${esc(o.detalle)}"><b>${esc(o.texto)}</b>${o.objetivo?`<small>${esc(o.objetivo)}</small>`:''}<span>${o.coste?`<span class="dx-efecto mal" title="Coste">${signo('Coste',20)}<b>−${o.coste} M€</b> <span>Coste</span></span>`:''}${efectos(consecuencias(o.objetivo?o.premio:o.detalle))}</span></button>`;
+  return hoja(active?'Encargo en curso':m.pide?'Encargo':'Decisión',`<div class="dx dx-encargo"><div class="dx-escena">${foto(g,freightMission(m)?'train-photos/333':illustration(m))}<p class="dx-plazo"><small>${active?'Entrega':'Respuesta'}</small><b>${esc(m.hasta?date(m.hasta,'short'):'Fin de mes')}</b></p></div>
+    <div class="dx-cuerpo"><h3>${esc(m.titulo)}</h3><small>${esc(quien)}${m.donde?', '+esc(m.donde):''}</small><p>${esc(m.texto)}</p>
+    ${active?`<div class="dx-objetivo"><b>${esc(m.objetivo?.texto||'')}</b>${barra(m.objetivo?.progreso,'',pct(lim(m.objetivo?.progreso)))}<span>${efectos(consecuencias(m.premio||''))}</span></div>`:`<div class="dx-opciones">${m.opciones.map(opcion).join('')}</div>`}</div>
+    ${active?`<div class="dx-acciones">${geom.footer}<button type="button" class="dx-otro" data-do="answer" data-id="renunciar">Renunciar</button></div>`:''}</div>`,{focus:geom.focus,fit:geom.fit});
 }
-const familyIcon={tarifas:'coins',servicio:'train-front',personas:'users',territorio:'map-pinned',obra:'hard-hat'};
-const laminas={'abono-gratis':'tech-abono','precio-dinamico':'tech-dinamico','devolucion-retraso':'viajeros-tirados','tarifa-rural':'territorio-teruel','billete-integrado':'tech-app','control-billetes':'evento-auditoria',
-  'asiento-silencio':'tech-influencers',cafeteria:'evento-viral',bicis:'territorio-cantabria','trenes-noche':'evento-lowgo',mascotas:'etapa-s2',wifi:'tech-regulacion',limpieza:'mega-taller','seguridad-agil':'tech-cadenciados',
-  maquinistas:'tech-ertms',formacion:'tech-contrato',taquilla:'mega-estacion',atencion:'tech-prensa',accesibilidad:'hito',autobus:'autobus-tenfe','parada-demanda':'territorio-soria',museo:'mega-monumento',arte:'tech-inauguraciones',
-  musica:'evento-visita','estacion-viva':'etapa-s3','noche-via':'tech-bateadora',solar:'evento-calor',conduccion:'tech-predictivo',cabras:'territorio-extremadura'};
-const fotoMedida=(g,id)=>g.photos.image(id==='mercancias-noche'?'train-photos/253':'rescate/'+(laminas[id]||'etapa-s5'),g.s.date,'');
-function measures(g,p){
-  const q=g.sim.insight(),a=q.politicas(),r=a.resumen;
-  return sheet('Mi compañía',`${heading('policies')}
-    <div>${sub('Atención de la dirección',stamp(a.usados+' / '+a.cupo))}
-      <div class="slots-direct" aria-label="Quedan ${a.libres} puntos disponibles">${Array.from({length:a.cupo},(_,i)=>`<i class="${i<a.usados?'busy':''}"></i>`).join('')}</div>
-      <p class="smallprint">Cada grado de una medida consume un punto. Al subir de nivel tendrás más capacidad.</p></div>
-    ${a.dilema?item(a.dilema):''}
-    <div class="brief-money"><span>${num(a.activas)} medidas activas</span>${saldo(r.netoMes,'/mes')}</div>
-    ${r.lineas.length?`<div class="consequences">${effects(r.lineas)}</div>`:''}
-    <div>${tabs('filter-policies',[['open','Disponibles'],['active','Activas'],['all','Todas']],p.filter||'open')}</div>
-    ${a.familias.map(f=>{
-      const choices=f.politicas.filter(m=>p.filter==='all'||(p.filter==='active'?m.nivel:m.abierta));
-      return !choices.length?'':`<div>${sub(f.nombre)}${galeria(choices.map(m=>ficha({accion:'measure',id:m.id,titulo:m.nombre,cls:m.abierta?'':'cerrada',
-        imagen:fotoMedida(g,m.id)+(m.abierta?'':icon('lock',30)),marca:m.nivel?'Grado '+m.nivel:m.abierta?'':'Nivel '+m.desde,nota:m.nivel?m.niveles[m.nivel-1].nombre:m.pequena||m.explica})),'chica')}</div>`;
-    }).join('')}
-    ${p.filter==='active'&&!a.activas?empty('No hay medidas activas','Puedes elegirlas en Disponibles.','list-checks'):''}
-    <p class="smallprint">Los importes son estimaciones mensuales para el tamaño de tu red. Las nuevas medidas entran en las cuentas con el siguiente cierre.</p>`);
+
+/* ——— Encargos: lista, el elegido por dentro y el mapa ——— */
+function commissions(g,p){
+  const d=g.sim.insight().estado(),list=notices(d),por=g.mobile?4:5,hojas=Math.max(1,Math.ceil(list.length/por)),h=Math.min(p.hoja||0,hojas-1),vistas=list.slice(h*por,h*por+por);
+  const dias=m=>m.hasta?Math.max(0,Math.round((Date.parse(m.hasta)-Date.parse(g.s.date))/864e5)):30;
+  const fila=(m,i)=>{const q=dias(m),activa=m.fase==='curso',ef=consecuencias(m.premio||m.opciones?.[0]?.premio||m.opciones?.[0]?.detalle||'').slice(0,2);
+    return `<li><button type="button" data-do="assignment" data-id="${esc(m.id)}"><i class="dx-num">${h*por+i+1}</i><b>${esc(m.titulo)}</b><small>${esc([m.donde,m.pide?.quien||'Consejo'].filter(Boolean)[0])}</small><span>${activa?barra(m.objetivo?.progreso,'',pct(lim(m.objetivo?.progreso))):efectos(ef)}</span><em class="${q<31?'mal':''}"><b>${q}</b> días</em></button></li>`};
+  const pts=vistas.map((m,i)=>({en:points(m)[0],n:h*por+i+1,id:m.id,nombre:m.donde})).filter(q=>valid(q.en)),uno=vistas.length<4&&!g.mobile&&vistas[0];
+  return hoja('Encargos',`<div class="dx dx-encargos"><section style="--n:${Math.max(1,vistas.length)}"><ol class="${uno?'corta':''}">${vistas.map(fila).join('')||'<li><p class="dx-nada">Nada pendiente. Los encargos llegan con el tiempo.</p></li>'}</ol>
+      ${uno?`<div class="dx-carta"><div class="dx-escena">${foto(g,freightMission(uno)?'train-photos/333':illustration(uno))}</div><div><small>${esc(uno.pide?.quien||'Consejo de dirección')}</small><p>${esc(uno.texto)}</p>${ya('assignment',uno.fase==='curso'?'Ver el encargo':'Responder',uno.id)}</div></div>`:!vistas.length?`<div class="dx-escena">${foto(g,'etapa-s3')}</div>`:''}
+      <footer><p><b>${d.cuenta.cumplidos}</b><small>cumplidos</small></p><p><b>${d.cuenta.vencidos+d.cuenta.caducados}</b><small>vencidos</small></p>${d.historial.length?`<ol>${d.historial.slice(0,2).map(x=>`<li><b>${esc(x.titulo)}</b><small>${esc(initial(x.resultado))}</small></li>`).join('')}</ol>`:''}${pasa(h,hojas)}</footer></section>
+    <div class="dx-mapa">${plano(pts.length?pts:[{en:[-3.69,40.41],cls:'oculto'}],{min:g.mobile?700:1400,prop:1.12})}</div></div>`);
 }
-function effects(lines=[]){
-  return lines.map(l=>`<p class="${signClass(l.signo)}">${esc(l.texto)}</p>`).join('');
+
+/* ——— El Andén ——— */
+const FOTO_TEMA=[[/retraso|perdon/,'viajeros-tirados'],[/puntual/,'tech-cadenciados'],[/lleno|demanda/,'evento-calor'],[/vacio|nada/,'etapa-s4'],[/estacion|inaugur/,'mega-estacion'],[/obra/,'mega-teruel'],[/primerTren|servicioNuevo|masTrenes|renace/,'hito'],[/sinTren|apaga|pideTren|menosTrenes/,'territorio-soria'],[/crece/,'etapa-s2'],[/tarifa|precio|abono/,'tech-dinamico'],[/trenNuevo|imagen/,'fin-victoria'],[/trenViejo/,'tech-segunda'],
+  [/calor|verano|hogueras/,'mega-mediterraneo'],[/nieve|reyes|navidad/,'evento-nevada'],[/otonyo|puente/,'territorio-cantabria'],[/noche/,'evento-nevada'],[/mercancias/i,'tech-bimodo'],[/competencia/,'evento-lowgo'],[/caja/,'tech-contabilidad'],[/fallas|feria|carnaval|pilar|semanasanta|sanfermin/,'tech-inauguraciones'],[/cole|examenes/,'etapa-s2']];
+const TONO=['#5b064b','#2f5f66','#b8730f','#1b7a4b','#8c2b5a','#35062c'],iniciales=t=>String(t).split(/\s+/).filter(w=>/^[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0,2).map(w=>w[0]).join('')||String(t)[0].toUpperCase();
+const ANIMO=['Enfado','Queja','Neutral','Contento','Entusiasmo'];
+function platform(g,p){
+  const posts=g.sim.insight().dia({fecha:g.s.date},g.s.minute/60).mensajes.slice().sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora)),por=g.mobile?3:5,hojas=Math.max(1,Math.ceil(posts.length/por)),h=Math.min(p.hoja||0,hojas-1),grupo=posts.slice(h*por,h*por+por),m=grupo.find(x=>x.id===p.post)||grupo[0];
+  const quien=x=>`<i class="dx-quien" style="--c:${TONO[[...x.autor].reduce((n,c)=>n+c.charCodeAt(0),0)%TONO.length]}">${esc(iniciales(x.autor))}</i>`,nivel=x=>Math.max(0,Math.min(4,(x.animo||0)+2)),cuenta=ANIMO.map((_,i)=>posts.filter(x=>nivel(x)===i).length),tot=posts.length||1;
+  const img=m&&FOTO_TEMA.find(([r])=>r.test(m.tema||''))?.[1];
+  return hoja('El Andén',`<div class="dx dx-anden"><section class="dx-hilo"><ol style="--n:${Math.max(1,grupo.length)}">${grupo.map(x=>`<li><button type="button" data-do="post-see" data-id="${esc(x.id)}" aria-pressed="${x===m}">${quien(x)}<b>${esc(x.autor)}</b><small>${date(x.fecha,'short')}</small><span>${esc(x.texto)}</span><u class="a${nivel(x)}" title="${ANIMO[nivel(x)]}"></u></button></li>`).join('')||'<li><p class="dx-nada">Sin mensajes.</p></li>'}</ol>
+      <footer><div class="dx-animo" role="img" aria-label="${esc(ANIMO.map((t,i)=>t+' '+cuenta[i]).join(', '))}">${cuenta.map((n,i)=>n?`<i class="a${i}" style="flex:${n/tot}" title="${ANIMO[i]}: ${n}"></i>`:'').join('')}</div>${pasa(h,hojas)}</footer></section>
+    ${m?`<article><div class="dx-escena">${foto(g,img||'etapa-s1')}</div><div class="dx-post">${quien(m)}<b>${esc(m.autor)}</b><small>${esc(m.cuenta||'')}${m.cuenta?', ':''}${date(m.fecha,'medium')}</small><p>${esc(m.texto)}</p></div>
+      <div class="dx-acciones">${valid(m.lugar)?`<button type="button" class="dx-otro" data-do="post-place" data-id="${esc(m.id)}">Ver en el mapa</button>`:''}${m.servicio&&g.sim.service(m.servicio)?`<button type="button" class="dx-ya" data-do="line" data-id="${esc(m.servicio)}">Abrir ${esc(m.servicio)}</button>`:''}</div></article>`:''}</div>`);
 }
-function measure(g,p){
-  const a=g.sim.insight().politicas(),f=a.familias.find(f=>f.politicas.some(m=>m.id===p.id));
-  const m=f?.politicas.find(m=>m.id===p.id);
-  if(!m)return;
-  const intro=m.nivel?m.niveles[m.nivel-1].nombre:m.abierta?'Desactivada':'Se abre en el nivel '+m.desde;
-  return sheet(m.nombre,`<div class="medida-alto"><span class="ficha-foto">${fotoMedida(g,m.id)}</span><div>${sub('Grado '+m.nivel,stamp(intro))}
-    <p class="lead-career">${esc(m.explica)}</p>
-    ${m.contra?blurb(m.contra,'info'):''}</div></div>
-    ${m.bloqueo?blurb(m.bloqueo,'lock','warn'):''}
-    <div class="grados">${sub('Opciones',stamp(a.libres+' puntos libres'))}
-      ${m.niveles.map(v=>{
-        const current=m.nivel===v.nivel;
-        const enabled=v.abierto&&(a.libres>=v.nivel-m.nivel);
-        const label=current?'En vigor':!v.abierto?'Nivel '+v.pide:!enabled?'Faltan puntos':m.nivel?'Cambiar':'Activar';
-        return `<article class="policy ${current?'selected-policy':''}">
-          <h3>${v.nivel}, ${esc(v.nombre)}</h3><p>${esc(v.detalle)}</p>
-          <div class="consequences">${effects(v.lineas)}</div>
-          <div class="policy-money"><span>${v.alta>0?`<small>Alta, ${money(v.alta)}</small>`:''}${saldo(v.netoMes,'/mes')}</span>
-            ${btn('apply-policy',label,current?'circle-check':v.abierto?'check':'lock',v.nivel,current?'tiny':'tiny primary',disabled(current||!enabled))}</div></article>`;
-      }).join('')}</div>
-      ${m.sinergias?.length||m.choques?.length?`<div>${sub('Otras medidas')}
-        ${[...m.sinergias,...m.choques].map(k=>row('measure',k.id,k.con,k.texto,k.incompatible?'lock':'info',k.ahora?stamp('Activa'):'')).join('')}</div>`:''}
-      <p class="smallprint">La activación se liquida al final del mes. El coste fijo se descuenta una sola vez. Las subidas se pueden deshacer en el mismo mes.</p>`,
-      {overline:f.nombre,footer:m.nivel?btn('apply-policy','Desactivar medida','x','0','wide') :''});
+
+/* ——— Anuario ——— */
+const CIFRAS={viajeros:'Viajeros',puntualidad:'Puntualidad',resultado:'Resultado',conTren:'Población con tren',satisfaccion:'Satisfacción',co2:'CO₂ evitado',pueblos:'Pueblos atendidos',km:'Obra terminada'};
+// Doce meses: viajeros arriba y resultado abajo, cada uno en su escala.
+function meses(s){
+  const r=s.reports.slice(0,11).reverse().map(q=>({m:q.month,v:q.riders||0,b:q.profit||0}));r.push({m:s.date.slice(0,7),v:s.month.riders||0,b:s.month.income-s.month.expenses,ahora:true});
+  const [y,m]=r[0].m.split('-').map(Number);for(let i=r.length;i<12;i++){const q=new Date(Date.UTC(y,m-1+i,1));r.push({m:q.toISOString().slice(0,7),vacio:true,v:0,b:0})}
+  const V=Math.max(1,...r.map(q=>q.v)),B=Math.max(1,...r.map(q=>Math.abs(q.b)));
+  return `<div class="dx-meses" role="img" aria-label="Viajeros y resultado por mes"><p><b>Viajeros al mes</b><small>máximo ${esc(short(V))}</small></p><p><b>Resultado</b><small>máximo ${esc(money(B))}</small></p>${r.map((q,i)=>`<div style="grid-column:${i+1}" class="${q.vacio?'vacio':q.ahora?'ahora':''}" title="${esc(date(q.m+'-01','month')+(q.vacio?'':': '+short(q.v)+' viajeros, '+signed(q.b)))}"><span><i style="--n:${(q.v/V).toFixed(3)}"></i></span><small>${esc(date(q.m+'-01','month').slice(0,3))}</small><span class="${q.b<0?'mal':'bien'}"><i style="--n:${(Math.abs(q.b)/B).toFixed(3)}"></i></span></div>`).join('')}</div>`;
 }
-const familyColor=['#09786b','#d57432','#496baf','#80599c'];
-function territory(g,p){
-  const q=g.sim.insight(),world=q.region,u=world.pais;
-  const words=['Cercanías','Regional','Larga distancia','Mercancías'];
-  const chosen=p.product||words.slice().sort((a,b)=>world.demanda[b]-world.demanda[a])[0];
-  const demand=world.peticiones[chosen]||[];
-  const nodes=[...world.pueblos.values()].filter(c=>c.hito).slice(0,5);
-  const c=g.atlas.style.layer;
-  return sheet('Mi compañía',`${heading('territory')}
-    <div class="metrics">${metric('Conexión útil',pct(u.conTren,1),'Cobertura de tu red')}\n${metric('CO₂ evitado',num(u.co2Evitado,1)+' kt','Estimación anual')}</div>
-    <div>${sub('Demanda sin atender')}
-      ${words.map((w,i)=>`<button data-do="demand-by" class="demand-index ${chosen===w?'selected':''}" data-id="${esc(w)}" aria-pressed="${chosen===w}" style="--column:${familyColor[i]}">
-        <b>${esc(w)}</b>${ratio(world.demanda[w],'',w)}<em>${pct(world.demanda[w])}</em></button>`).join('')}
-    </div>
-    <div>${sub('Peticiones, '+chosen)}
-      ${demand.map((r,i)=>row('request-line',r.id,r.texto,r.accion,'map-pin',r.enObra?stamp('En obras'):'')).join('')||blurb('No hay sugerencias para este servicio en la red actual.','badge-check')}</div>
-    <div>${sub('Evolución local')}
-      ${pair('En crecimiento',num(u.nucleos.crecen)+' núcleos')}
-      ${pair('En retroceso',num(u.nucleos.menguan)+' núcleos')}
-      ${pair('Pueblos que vuelven a crecer',num(u.vaciada.salvados),'positive')}
-      ${pair('Pueblos que entran en declive',num(u.vaciada.perdidos),'negative')}
-      ${nodes.map(a=>row('town',a.codigo,a.nombre,VITALIDAD[a.nivel]+', '+num(a.poblacion)+' habitantes','map-pin')).join('')}
-      <p class="smallprint">Simulación de ${num(world.pueblos.size)} núcleos habitados. Se mide el acceso con tus líneas. Los trenes de referencia del horario no se suman a esa cobertura.</p>
-    </div>`,{footer:`<div>${tabs('direction-map',[['atlas','Relieve'],['people','Población'],['access','Acceso']],c)}</div>`});
+function annual(g,p){
+  const q=g.sim.insight(),d=q.estado(),a=d.informe,l=q.balance(),t=l.puntuacion,dorso=p.cara==='dorso',s=g.s,anio=a?a.anio:+s.date.slice(0,4);
+  const cifras=a?['viajeros','puntualidad','resultado','conTren','satisfaccion'].map(k=>a.cifras.find(c=>c.id===k)).filter(Boolean).map(c=>[CIFRAS[c.id],c.texto.replace(/ \/ 100$/,''),c.sentido,c.cambio]):
+    [['Viajeros',short(s.all.riders)],['Puntualidad',pct((s.punctuality||0)/100)],['Resultado del mes',signed(s.month.income-s.month.expenses)],['Población con tren',pct(d.pais.conTren)],['Líneas',num(s.services.length)]];
+  const nota=a?a.valoracion.nota:t.total/100,cambia=`<div class="dx-segmentos" role="group" aria-label="Contenido">${[['cara',a?'Informe':'Este año'],['dorso','Puntuación']].map(([id,n])=>`<button type="button" data-do="annual-side" data-id="${id}" aria-pressed="${dorso===(id==='dorso')}">${n}</button>`).join('')}</div>`;
+  const fotos=a?[a.pueblo,a.linea,a.patinazo?.gravedad?a.patinazo:null].filter(Boolean):[];
+  return hoja('Anuario',`<div class="dx dx-anuario"><div class="dx-escena">${foto(g,a&&a.valoracion.nota>=7?'mega-mediterraneo':'etapa-s5')}<div class="dx-portada"><small>${a?'Informe anual':'Año en curso'}</small><b>${anio}</b></div></div>
+    <section><div class="dx-alto">${cambia}<p title="${esc(a?a.valoracion.texto.join(' '):t.rango)}">${a?`<b>${num(nota,1)}</b> <small>/ 10 ${esc(a.valoracion.calificacion)}</small>`:`<b>${num(t.total)}</b> <small>/ ${num(t.maximo)} puntos</small>`}</p></div>
+    ${dorso?`<div class="dx-partes">${t.partes.map(v=>`<div title="${esc(v.formula)}"><b>${esc(v.nombre)}</b>${barra(v.puntos/v.maximo)}<em>${num(v.puntos)}<small> / ${num(v.maximo)}</small></em></div>`).join('')}<p><b>${num(t.total)}</b> / ${num(t.maximo)} ${esc(t.rango)}</p></div>`:
+      `<div class="dx-cifras">${cifras.map(([n,v,z,c],i)=>`<p>${signo(n,28)}<b>${esc(v)}</b><small>${esc(n)}${z?`<i class="${z>0?'sube':'baja'}">${icon(z>0?'arrow-up':'arrow-down',14)}</i>`:''}</small></p>`).join('')}</div>${meses(s)}${fotos.length?`<div class="dx-hechos">${fotos.map(c=>`<p title="${esc(c.texto)}"><small>${esc(c===a.pueblo?'Pueblo del año':c===a.linea?'Línea del año':'Lo peor')}</small><b>${esc((c.nombre||c.titulo).replace(/^Madrid-/,'Madrid '))}</b></p>`).join('')}</div>`:''}`}</section></div>`,{overline:a?.titular||''});
 }
-function proposal(g,p){
-  const data=g.sim.insight().region;
-  const pair=Object.entries(data.peticiones).find(([,arr])=>arr.some(a=>a.id===p.id));
-  const candidate=pair?.[1].find(a=>a.id===p.id);
-  if(!candidate)return sheet('Petición atendida',blurb('La oferta ha cambiado. Consulta las peticiones actuales.'),{footer:btn('territory','Territorio','map-pinned','','wide')});
-  const m=candidate;
-  const geom=routeFocus(g,m);
-  const from=nearestStation(g,m.lugar);
-  const to=valid(m.hasta)?nearestStation(g,m.hasta):null;
-  const freight=freightMission(m),nodes=freight?terminalsFor(g,m):[from,to];
-  return sheet('Petición de servicio',`<article class="brief">
-      ${g.photos.image(freight?'train-photos/253':'rescate/'+illustration({id:m.id,titulo:m.texto}),g.s.date,'','',true)}
-      <small>${esc(pair[0])}</small><h3>${esc(m.texto)}</h3>
-      <p>${esc(m.accion)}</p></article>
-      <div>${sub(freight?'Puntos de carga':'Estaciones próximas')}
-        ${nodes.filter(Boolean).map(n=>row('place',n.id,n.name,n.cargo?'Mercancías, ancho ibérico':g.cat.name(n.city||n.id,g.s),n.cargo?'container':'landmark')).join('')||blurb('La localidad necesita una estación nueva. Proyecta un trazado para dotarla de andenes.')}</div>
-      ${m.enObra?blurb('Hay obras en el corredor. Puedes evaluar sus plazos en Obras.','hard-hat'):''}
-      ${blurb('Esta sugerencia nace de la demanda de tu partida. Puedes trazar una vía o aprovechar las existentes si el material es compatible.','info')}`,
-    {overline:'Territorio',...geom});
-}
-function platform(g){
-  const d=g.sim.insight(),posts=d.dia({fecha:g.s.date},g.s.minute/60).mensajes;
-  const sorted=posts.slice().sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
-  return sheet('Mi compañía',`${heading('platform')}
-    <div class="muro">${sub('Conversaciones de la red',stamp(posts.length))}
-    ${sorted.map(m=>`<article class="platform-post">
-      ${messageHeader(m)}<p>${esc(m.texto)}</p>
-      <div>${valid(m.lugar)?btn('post-place','En el mapa','map-pin',m.id,'tiny ghost'):''}
-        ${m.servicio&&g.sim.service(m.servicio)?btn('line',m.servicio,'route',m.servicio,'tiny ghost'):''}</div></article>`).join('')||
-      empty('El andén está tranquilo','Aquí leerás reacciones cuando cambie la red.','message-circle')}</div>
-    <small class="smallprint">Personajes ficticios. Sus comentarios reflejan los servicios, las obras y los cambios de población de la partida.</small>`);
-}
-function annual(g){
-  const p=g.sim.insight(),d=p.estado(),a=d.informe,l=p.balance(),score=l.puntuacion;
-  return sheet(a?'Anuario '+a.anio:'Balance de gestión',`
-    ${a?`<div class="editorial"><small>Memoria anual de ten fe</small><h3>${esc(a.titular)}</h3>
-      ${a.titulares.map(t=>`<p><b>${esc(t.titulo)}</b> ${esc(t.texto)}</p>`).join('')}</div>
-      <div>${sub('Resultados',stamp(a.valoracion.calificacion))}
-      ${a.cifras.map(c=>pair(c.nombre,c.texto+(c.cambio?', '+c.cambio:''),signClass(c.sentido))).join('')}</div>
-      <div>${sub('Nota del ejercicio',stamp(num(a.valoracion.nota,1)+' / 10'))}
-        ${a.valoracion.notas.map(c=>`<div class="vote"><b>${esc(c.nombre)}</b>${ratio(c.nota/10,'',c.nombre)}<span>${num(c.nota,1)}</span></div>`).join('')}
-        ${a.valoracion.texto.map(t=>`<p class="prose">${esc(t)}</p>`).join('')}</div>
-      ${[a.pueblo,a.linea,a.patinazo].filter(Boolean).map(c=>`<article class="annual-item"><small>${esc(c.motivo||'Punto débil')}</small>
-      <b>${esc(c.nombre||c.titulo)}</b><p>${esc(c.texto)}</p></article>`).join('')}`:blurb('El primer anuario saldrá cuando cierres un diciembre con al menos tres meses de partida. Puedes consultar tu puntuación desde hoy.','calendar-days')}
-    <header class="rail-grade"><small>${esc(score.rango)}, ${num(score.total)} / 1.000</small><h3>${esc(l.estilo?.nombre||'La compañía')}</h3>
-      <p>${esc(l.estilo?.lema||'')}</p>${ratio(score.total/1000,'','Balance de gestión')}</header>
-    <div>${sub('Puntuación acumulada')}
-      ${score.partes.map(v=>`<details><summary>${pair(v.nombre,v.puntos+' / '+v.maximo)}</summary><p class="smallprint">${esc(v.formula)}</p></details>`).join('')}</div>
-    ${d.anios.length>1?`<div>${sub('Años anteriores')}${d.anios.slice().reverse().slice(0,20).map(y=>pair(String(y.anio),short(y.viajeros)+' viajeros, '+signed(y.resultado))).join('')}</div>`:''}`,
-    {overline:g.s.name,footer:btn('achievements','Ver logros','medal','','wide')});
-}
-function achievements(g,p){
-  const a=g.sim.insight().logros(),count=a.filter(x=>x.conseguido).length;
-  return sheet('Logros',`<div>${sub('Colección',stamp(count+' / '+a.length))}${ratio(count/a.length,'','Colección')}</div>
-    ${tabs('award-select',[['all','Todos'],['won','Conseguidos'],['next','Pendientes']],p.filter||'all')}
-    <div class="vitrina">${a.filter(x=>p.filter==='won'?x.conseguido:p.filter==='next'?!x.conseguido:true).map(x=>
-      `<article class="award-piece ${x.conseguido?'ganado':''}"><i>${icon(x.conseguido?'medal':x.secreto?'lock':'star',30)}</i>
-        <div><b>${esc(x.nombre)}</b><p>${esc(x.texto||x.pista)}</p>
-        ${x.conseguido?`<small>${fecha(x.conseguido)}, ${esc(x.dato)}</small>`:x.avance?ratio(x.avance,'',x.nombre):''}</div></article>`).join('')||
-      empty('Aún no hay logros','Los logros se calculan al cerrar cada mes.','trophy')}</div>`,{overline:'Carrera'});
-}
+
+/* ——— Ficha de un pueblo ——— */
 function town(g,page){
   const c=g.sim.insight().pueblo(page.id,true);
-  if(!c)return sheet('Sin población censada',blurb('La simulación de población cubre los núcleos habitados del nomenclátor.','map-pin'));
-  const delta=c.poblacion-c.base,id='in'+c.codigo;
-  const station=nearestStation(g,[c.lon,c.lat],20);
-  const links=c.destinos.map(target=>{
-    const station2=nearestStation(g,target.lugar,20);
-    const route=station&&station2&&station.id!==station2;
-    const dest=closestTowns(g,[target.lugar])[0];
-    const action=route?'propose-route':dest&&dest!==id?'example-work':'place';
-    const where=route?[station.id,station2.id].join(','):action==='example-work'?[id,dest].join(','):id;
-    const detail=(target.tren===null?'Sin enlace':travelTime(target.tren)+' en tren')+', '+travelTime(target.coche)+' por carretera';
-    return row(action,where,target.destino,detail,route?'route':dest?'train-track':'map-pin',target.trenesDia?stamp(target.trenesDia+'/día'):'');
-  });
-  return sheet(c.nombre,`<div class="metrics">${metric('Habitantes',num(c.poblacion),signed(delta,num)+' desde el inicio')}${metric('Tendencia',signed(c.anual,v=>num(v,2)+' %'),c.estado,signClass(c.anual))}</div>
-    <div>${sub('Acceso al tren',stamp(c.acceso+' / 100'))}${ratio(c.acceso/100,'','Acceso al tren')}
-      <p class="lead-career">${esc(c.texto)}</p></div>
-    ${station?row('place',station.id,station.name,num(distance([c.lon,c.lat],coordinates(station)),1)+' km del núcleo','train-front'):''}
-    ${links.length?`<div>${sub('Estudiar conexiones')}${links.join('')}</div>`:''}
-    <p class="smallprint">La población de partida es la del nomenclátor. Las variaciones son una simulación anualizada. Los tiempos estimados hasta cada destino incluyen acceso y transbordos.</p>`,
-    {overline:'Territorio',focus:{ids:[id]},fit:()=>g.atlas.fit([[c.lon,c.lat]],{maxScale:14}),footer:`<div class="actions even">${station?btn('new-line','Crear línea','route',station.id):''}${btn('build-from','Construir vía','train-track',id,'primary')}</div>`});
+  if(!c)return hoja('Sin datos',`<div class="dx dx-pueblo"><p class="dx-nada">No hay población registrada aquí.</p></div>`);
+  const delta=c.poblacion-c.base,id='in'+c.codigo,station=nearestStation(g,[c.lon,c.lat],20);
+  const destinos=c.destinos.slice(0,3).map(t=>{
+    const otra=nearestStation(g,t.lugar,20),ruta=station&&otra&&station.id!==otra.id,dest=closestTowns(g,[t.lugar])[0],accion=ruta?'propose-route':dest&&dest!==id?'example-work':'place';
+    const donde=ruta?[station.id,otra.id].join(','):accion==='example-work'?[id,dest].join(','):id,max=Math.max(t.tren||0,t.coche)||1;
+    return `<button type="button" data-do="${accion}" data-id="${esc(donde)}"><b>${esc(t.destino)}</b><span class="tren ${t.tren===null?'nada':t.tren<=t.coche?'gana':''}"><small>${obj('tren-av',22,'','Tren')}</small>${barra(t.tren===null?0:t.tren/max)}<em>${t.tren===null?'No hay':esc(travelTime(t.tren))}</em></span><span><small>Coche</small>${barra(t.coche/max)}<em>${esc(travelTime(t.coche))}</em></span></button>`}).join('');
+  return hoja(c.nombre,`<div class="dx dx-pueblo"><div class="dx-vecinos"><p><b>${num(c.poblacion)}</b><small>habitantes</small></p><p class="${c.anual<0?'mal':'bien'}"><b>${c.anual<0?'−':'+'}${esc(num(Math.abs(c.anual),1))} %</b><small>al año, ${esc(signed(delta,num))} desde el inicio</small></p></div>
+    <div class="dx-acceso"><p><b>Acceso al tren</b><em>${c.acceso}</em></p>${barra(c.acceso/100,c.acceso>=50?'bien':'',c.acceso+' de 100')}<small>${esc(initial(c.estado))}</small></div>
+    ${station?`<button type="button" class="dx-estacion" data-do="place" data-id="${esc(station.id)}"><small>Estación más cercana</small><b>${esc(station.name)}</b><em>${num(distance([c.lon,c.lat],coordinates(station)),1)} km</em></button>`:''}
+    <div class="dx-destinos">${destinos}</div><div class="dx-acciones">${station?`<button type="button" class="dx-otro" data-do="new-line" data-id="${esc(station.id)}">Nueva línea</button>`:''}${ya('build-from','Construir vía',id)}</div></div>`,
+    {focus:{ids:[id]},fit:()=>g.atlas.fit([[c.lon,c.lat]],{maxScale:14})});
 }
 function answer(g,id){
   const topic=g.page.id;
@@ -353,13 +328,21 @@ function answer(g,id){
   if(id==='renunciar')g.ask('Renunciar al encargo','El compromiso se cerrará como fallido. Se aplicarán las consecuencias que aceptaste al firmarlo.','Renunciar',submit,true);
   else submit();
 }
-const filter=(g,id)=>{g.page.filter=id;g.render(false)};
+
+const filter=(g,id)=>{g.page.filter=id;g.page.hoja=0;g.render(false)};
 export const panels={goals,campaign,direction,commissions,assignment,policies:measures,measure,territory,'request-line':proposal,platform,annual,achievements,town};
 export const actions={
   'direction-tab':(g,id)=>g.open(id,'',{replace:true}),
+  'award-see':(g,id)=>{g.page.sel=id;g.render(false)},
+  'dx-page':(g,id)=>{g.page.hoja=+id;g.render(false)},
+  'post-see':(g,id)=>{g.page.post=id;g.render(false)},
+  'annual-side':(g,id)=>{g.page.cara=id;g.render(false)},
   'propose-route':(g,id)=>newLine(g,id.split(',')),
   answer,'filter-policies':filter,'award-select':filter,
-  'apply-policy':(g,id)=>{g.sim.policy(g.page.id,+id);g.changed()},
+  'apply-policy':(g,id)=>{
+    const antes=g.page.nivel;
+    g.page.antes=antes;g.sim.policy(g.page.id,+id);g.changed();
+  },
   'demand-by':(g,id)=>{g.page.product=id;g.render()},
   'direction-map':(g,id)=>{g.setMap({layer:id});g.render()},
   'post-place':(g,id)=>{

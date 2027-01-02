@@ -6,9 +6,9 @@ import {clamp} from './geo.js';
 import {sorteo} from '../complementos/estacion-viva/modelo.js';
 
 export const RESPONSES={
-  crew:{label:'Movilizar al equipo',price:.018,icon:'wrench'},
-  care:{label:'Atender a los viajeros',price:.009,icon:'users'},
-  carry:{label:'Mantener el plan',price:0,icon:'clock-3'}
+  crew:{label:'Enviar equipo',price:.018,icon:'wrench'},
+  care:{label:'Atender viajeros',price:.009,icon:'users'},
+  carry:{label:'Esperar',price:0,icon:'clock-3'}
 };
 export const signature=(id,slot,model)=>id+'/'+slot+'/'+model;
 export function effect(raw,action){

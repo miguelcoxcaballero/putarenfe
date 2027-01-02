@@ -172,14 +172,14 @@ export async function stationModel(layout,look,options,traffic,extra={}){
         if(!city?.isObject3D)return;
         if(closed){destroyTree(city);return}
         context=city;group.add(city);city.visible=contextOn;look.invalidate();
-      }).catch(error=>extra.issue?.('ciudad',error));
+      }).catch(error=>{if(!closed)extra.issue?.('ciudad',error)});
     if(extra.plantarArbolado){
       Promise.resolve().then(()=>extra.plantarArbolado(input))
         .then(layer=>{
           if(!layer?.isObject3D)return;
           if(closed){destroyTree(layer);return}
           trees=layer;trees.visible=contextOn;group.add(trees);look.invalidate();
-        }).catch(error=>extra.issue?.('jardin',error));
+        }).catch(error=>{if(!closed)extra.issue?.('jardin',error)});
     }
   }
   return {

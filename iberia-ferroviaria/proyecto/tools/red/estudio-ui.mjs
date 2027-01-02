@@ -31,8 +31,7 @@ async function study(width){
     }
     await click('build');await click('example-work','mad,vll');
     if(width>600){
-      await page.locator('.ev-steps ~ details summary').first().click();
-      await page.locator('.ev-steps ~ details [data-do=work-point]').first().click();
+      await page.locator('.ob-camino [data-do=work-point]').first().click();
       await click('axis-open');await click('axis-offset','5');await click('axis-confirm');
     }
     await click('order-study');await click('confirm');await click('skip');

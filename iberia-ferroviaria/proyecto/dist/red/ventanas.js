@@ -3,7 +3,7 @@ import {project} from './geo.js';
 import {esc,icon,ib,num,ratio} from './ui.js';
 
 // Lo que se consulta va en ventana grande. Lo que se señala sobre el mapa sigue en la ficha lateral.
-export const GRANDES=new Set('lines schedules dispatch projects stations slots rivals fleet model finances goals campaign direction commissions policies measure platform annual achievements boardroom guide cargo'.split(' '));
+export const GRANDES=new Set('lines schedules dispatch incident-train projects stations slots rivals fleet model finances goals campaign direction commissions policies measure platform annual achievements boardroom guide cargo'.split(' '));
 
 // Encaje de media/relieve-base.webp en las coordenadas del atlas.
 const S=1.7736933467812335,X0=-283.8647015228477+(120-1471.5)/S,Y0=-4868.425103954164+(220-1168.5)/S,W=2640/S,H=1800/S;

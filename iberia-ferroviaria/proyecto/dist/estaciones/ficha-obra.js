@@ -1,7 +1,7 @@
-// Informe de obra: una carpeta de archivo con hojas en papel y una pestaña por apartado.
+// Informe de obra: una ficha técnica a dos columnas con una pestaña por apartado.
 import {FASES,NOMBRE_FASE} from './obras.js';
 import {esc,gaugeKind,gaugeColors,gaugeNames} from './layout.js';
-export const APARTADOS=[['portada','Portada'],['fases','Fases'],['vias','Vías'],['plazos','Plazos'],['datos','Datos'],['fotos','Fotografías'],['fuentes','Fuentes']];
+export const APARTADOS=[['portada','Resumen'],['fases','Fases'],['vias','Vías'],['plazos','Plazos'],['datos','Datos'],['fotos','Fotos'],['fuentes','Fuentes']];
 const corta={antes:'Antes',durante:'Durante',despues:'Después'},mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fecha=iso=>{const [a,m]=iso.split('-');return mes[m-1]+' '+a};
 
@@ -30,10 +30,9 @@ export function esquemaVias(plano,futuro){
 }
 
 const mesN=iso=>{const [a,m,d]=iso.split('-').map(Number);return a*12+m-1+(d||1)/31};
-const largo=iso=>{const [a,m,d]=iso.split('-').map(Number);return d+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1]+' de '+a};
 const miles=n=>Math.round(n).toLocaleString('es-ES');
 
-// Plan de obra a mano alzada: cada fase es una barra, cada hito un rombo y hoy, una raya roja.
+// Plan de obra: cada fase es una barra, cada hito un rombo y hoy, una raya roja.
 function planObra(o,dia){
   const hay=FASES.filter(k=>o.fases[k]),H=[...o.hitos].sort((a,b)=>a[0]<b[0]?-1:1),hoy=mesN(dia);
   const desde=o.fases.durante?.desde||H[0][0],fin=o.fases.despues?.desde||H.at(-1)[0];
@@ -48,7 +47,7 @@ function planObra(o,dia){
   });
   const Y=70+hay.length*46;g+=`<text x="0" y="${Y+5}" class="fila">Hitos</text>`;
   H.forEach(([d],i)=>{const x=X(mesN(d)).toFixed(1);g+=`<path d="M${x} ${Y-6}l6 6-6 6-6-6z" class="${d<=dia?'rombo':'rombo vacio'}"/><text x="${x}" y="${Y+21}" class="num">${i+1}</text>`});
-  g+=`<path d="M${X(hoy).toFixed(1)} 22c1.5 30-1.5 60 .6 ${Y-6}" class="hoy"/><text x="${(X(hoy)+6).toFixed(1)}" y="36" class="hoy">hoy</text>`;
+  g+=`<path d="M${X(hoy).toFixed(1)} 22V${Y-6}" class="hoy"/><text x="${(X(hoy)+6).toFixed(1)}" y="36" class="hoy">Hoy</text>`;
   return `<div class="esquema-caja"><svg class="plan-obra" viewBox="0 -2 ${W} ${Y+30}" role="img" aria-label="Plan de obra por años">${g}</svg></div>`;
 }
 // Cuántas vías de cada ancho, arriba y abajo, y metros de andén en cada fase.
@@ -63,36 +62,30 @@ function cuadroVias(layout,hay,aqui){
 }
 export function fichaObra(layout,fase,dia,icon,apartado='portada'){
   const o=layout.obra,f=o.fases[fase],aqui=layout.fase,hay=FASES.filter(k=>o.fases[k]),foto=k=>new URL(`./obras/${layout.id}-${k}.webp`,import.meta.url).href;
-  const exp=`OB ${layout.id}/${(o.fases.durante?.desde||o.hitos[0][0]).slice(2,4)}`,hechos=o.hitos.filter(h=>h[0]<=dia),sigue=o.hitos.find(h=>h[0]>dia);
+  const hechos=o.hitos.filter(h=>h[0]<=dia),sigue=o.hitos.find(h=>h[0]>dia);
   const acabada=aqui==='despues',sello=acabada?'Recibida':aqui==='antes'?'En proyecto':'En ejecución';
   const cuando=k=>{const q=o.fases[k];return k==='antes'?'Hasta '+(o.fases.durante?.desde||o.hitos[0][0]).slice(0,4):(q.previsto?'Prevista: ':'Desde ')+(q.aprox?q.desde.slice(0,4):q.previsto?fecha(q.desde):fecha(q.desde))};
-  const imagen=(k,pie='',clip='')=>`<figure class="foto ${clip}"><img src="${foto(k)}" alt="${esc(layout.name+'. '+NOMBRE_FASE[k])}" width="1200" height="620" decoding="async" onerror="this.parentNode.remove()">${pie?`<figcaption>${pie}</figcaption>`:''}</figure>`;
+  const imagen=(k,pie='')=>`<figure class="foto"><img src="${foto(k)}" alt="${esc(layout.name+'. '+NOMBRE_FASE[k])}" width="1200" height="620" decoding="async" onerror="this.parentNode.remove()">${pie?`<figcaption>${pie}</figcaption>`:''}</figure>`;
+  const lamina=(k,pie='')=>`<div class="obra-lamina"><img src="${foto(k)}" alt="${esc(layout.name+'. '+NOMBRE_FASE[k])}" width="1200" height="620" decoding="async">${pie}</div>`;
   const fases=`<div class="obra-fases" role="group" aria-label="Fase">${hay.map(k=>`<button type="button" data-action="obra-fase" data-id="${k}" aria-pressed="${k===fase}">${corta[k]}</button>`).join('')}</div>`;
-  const recorrer=k=>k===aqui?`<p class="aqui-estas">Es la fase que se ve ahora en la estación.</p>`:`<button type="button" class="obra-ver" data-action="obra-ver" data-id="${k}">${icon('overview',17)} Recorrer esta fase en 3D</button>`;
+  const recorrer=k=>k===aqui?`<p class="aqui-estas">Fase actual</p>`:`<button type="button" class="obra-ver" data-action="obra-ver" data-id="${k}">${icon('overview',17)} Recorrer en 3D</button>`;
   const hojas={
-    portada:()=>[`<p class="asunto">Informe de obra</p><h2>${esc(o.titulo)}</h2>
-      <dl class="membrete"><div><dt>Expediente</dt><dd>${exp}</dd></div><div><dt>Estación</dt><dd>${esc(layout.name)} (${layout.id})</dd></div><div><dt>Promotor</dt><dd>${esc(o.promotor)}</dd></div>${o.coste?`<div><dt>Presupuesto</dt><dd>${esc(o.coste)}</dd></div>`:''}<div><dt>Fecha del informe</dt><dd>${largo(dia)}</dd></div></dl>
-      <p class="cuerpo">${esc(o.resumen)}</p>
-      <div class="sello ${acabada?'verde':''}" aria-hidden="true"><b>${sello}</b><span>${acabada?'Obra terminada':aqui==='antes'?'Sin iniciar':o.avance?'Avance '+Math.round(o.avance*100)+' %':'Obra abierta'}</span><small>${fecha(dia)}</small></div>`,
-      `${imagen(aqui,'Estado actual. '+esc(NOMBRE_FASE[aqui])+'.','clip')}
-      <h3>Situación</h3><p class="cuerpo">${esc(o.fases[aqui].texto)}</p>
-      ${hechos.length?`<p class="nota"><b>Último hito.</b> ${esc(hechos.at(-1)[1])} (${fecha(hechos.at(-1)[0])}).</p>`:''}${sigue?`<p class="nota"><b>Siguiente.</b> ${esc(sigue[1])} (${fecha(sigue[0])}).</p>`:''}`],
-    fases:()=>[`<h3>Fases de la obra</h3>${fases}<h2 class="menor">${esc(NOMBRE_FASE[fase])}</h2><p class="cuando">${cuando(fase)}</p><p class="cuerpo">${esc(f.texto)}</p>${recorrer(fase)}`,
-      `${imagen(fase,`Lámina ${hay.indexOf(fase)+1}. ${esc(layout.name)}. ${esc(NOMBRE_FASE[fase])}.`,'clip')}<p class="nota">${esc(f.esquema||'')}</p>`],
-    vias:()=>[`<h3>Esquema de vías y andenes</h3>${fases}${esquemaVias(layout.planoDe(fase),fase==='durante'&&o.fases.despues?layout.planoDe('despues'):null)}<p class="nota">${esc(f.esquema||'')}</p>`,
-      `<h3>Cuadro comparativo</h3>${cuadroVias(layout,hay,fase)}<p class="nota">Solo cuentan las vías con servicio de viajeros.</p>`],
+    portada:()=>[`<h3 class="obra-titulo">${esc(o.titulo)}</h3>
+      <ul class="obra-cifras"><li><b>${sello}</b><small>Estado</small></li>${o.avance&&aqui==='durante'?`<li><b>${Math.round(o.avance*100)} %</b><small>Avance</small><i style="--n:${Math.round(o.avance*100)}%"></i></li>`:''}${o.coste?`<li><b>${esc(o.coste)}</b><small>Presupuesto</small></li>`:''}<li><b>${esc(o.promotor)}</b><small>Promotor</small></li></ul>${planObra(o,dia)}`,
+      lamina(aqui,`<ul class="obra-pasos">${hechos.length?`<li><small>${fecha(hechos.at(-1)[0])}</small><b>${esc(hechos.at(-1)[1])}</b></li>`:''}${sigue?`<li><small>${fecha(sigue[0])}</small><b>${esc(sigue[1])}</b></li>`:''}</ul>`)],
+    fases:()=>[`${fases}<h3 class="obra-titulo">${esc(NOMBRE_FASE[fase])}</h3><p class="cuando">${cuando(fase)}</p><p class="cuerpo">${esc(f.texto)}</p>${recorrer(fase)}`,lamina(fase)],
+    vias:()=>[`${fases}${esquemaVias(layout.planoDe(fase),fase==='durante'&&o.fases.despues?layout.planoDe('despues'):null)}<p class="nota">${esc(f.esquema||'')}</p>`,
+      `<h3>Comparación</h3>${cuadroVias(layout,hay,fase)}<p class="nota">Solo cuentan las vías con servicio de viajeros.</p>`],
     plazos:()=>[`<h3>Plan de obra</h3>${planObra(o,dia)}`,
-      `<h3>Relación de hitos</h3><ol class="obra-hitos">${o.hitos.map(([d,t])=>`<li class="${d<=dia?'hecho':''}"><time>${fecha(d)}</time><span>${esc(t)}</span><em>${d<=dia?'Cumplido':'Previsto'}</em></li>`).join('')}</ol>`],
+      `<h3>Hitos</h3><ol class="obra-hitos">${o.hitos.map(([d,t])=>`<li class="${d<=dia?'hecho':''}"><time>${fecha(d)}</time><span>${esc(t)}</span><em>${d<=dia?'Cumplido':'Previsto'}</em></li>`).join('')}</ol>`],
     datos:()=>[`<h3>Características</h3><table class="cuadro datos"><tbody>${[['Promotor',o.promotor],['Presupuesto',o.coste],...o.datos].filter(d=>d[1]).map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`,
-      `<h3>Objeto de la actuación</h3><p class="cuerpo">${esc(o.resumen)}</p>${o.fases.despues?`<h3>Resultado previsto</h3><p class="cuerpo">${esc(o.fases.despues.texto)}</p>`:''}<div class="firma" aria-hidden="true"><i>${esc((o.promotor.split(/[ ,]/)[0]))}</i><span>Dirección de Construcción</span></div>`],
-    fotos:()=>[`<h3>Reportaje de la obra</h3><div class="contactos">${hay.map(k=>`<button type="button" data-action="obra-foto" data-id="${k}" aria-label="Ver la fase ${corta[k].toLowerCase()}">${imagen(k,`<b>${corta[k]}</b> ${cuando(k)}`)}</button>`).join('')}</div>`],
+      `<h3>Objeto</h3><p class="cuerpo">${esc(o.resumen)}</p>${o.fases.despues?`<h3>Resultado previsto</h3><p class="cuerpo">${esc(o.fases.despues.texto)}</p>`:''}`],
+    fotos:()=>[`<div class="contactos">${hay.map(k=>`<button type="button" data-action="obra-foto" data-id="${k}" aria-label="Ver la fase ${corta[k].toLowerCase()}">${imagen(k,`<b>${corta[k]}</b> ${cuando(k)}`)}</button>`).join('')}</div>`],
     fuentes:()=>[`<h3>Documentación consultada</h3><ol class="fuentes">${o.fuentes.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`,
-      `<h3>Advertencias</h3><p class="cuerpo">Las láminas son del modelo del juego, levantado con los planos, las fotografías y los datos publicados de cada proyecto.</p><p class="cuerpo">Las fechas futuras son previsiones publicadas y pueden cambiar. El expediente, los sellos y las firmas son inventados.</p>`]
+      `<h3>Advertencias</h3><p class="cuerpo">Las láminas son del modelo del juego, levantado con los planos, las fotografías y los datos publicados de cada proyecto.</p><p class="cuerpo">Las fechas futuras son previsiones publicadas y pueden cambiar. </p>`]
   };
   const i=Math.max(0,APARTADOS.findIndex(a=>a[0]===apartado)),H=hojas[APARTADOS[i][0]]();
-  const antes=APARTADOS[i-1],luego=APARTADOS[i+1];
-  return `<div class="carpeta"><nav class="pestanas" aria-label="Apartados del informe">${APARTADOS.map(([k,n],j)=>`<button type="button" data-action="obra-apartado" data-id="${k}" aria-current="${j===i?'page':'false'}">${n}</button>`).join('')}</nav>
-    <button type="button" class="cerrar-carpeta" data-action="dismiss" aria-label="Cerrar el informe" title="Cerrar el informe">${icon('close',20)}</button>
-    <div class="hojas ${H.length<2?'una':''}" data-apartado="${APARTADOS[i][0]}">${H.map((h,j)=>`<section class="hoja"><header><b>${esc(o.promotor.split(/,| y /)[0])}</b><span>Uso interno</span><span>${exp}</span></header><div class="texto">${h}</div><footer><span>${esc(layout.name)}</span><span>Hoja ${i*2+j+1}</span></footer></section>`).join('')}</div>
-    <div class="pasar">${antes?`<button type="button" data-action="obra-apartado" data-id="${antes[0]}">Anterior: ${antes[1]}</button>`:'<span></span>'}${luego?`<button type="button" data-action="obra-apartado" data-id="${luego[0]}">Siguiente: ${luego[1]}</button>`:''}</div></div>`;
+  return `<div class="carpeta"><header class="obra-alto"><h2>Obra</h2><nav class="pestanas" aria-label="Apartados del informe">${APARTADOS.map(([k,n],j)=>`<button type="button" data-action="obra-apartado" data-id="${k}" aria-current="${j===i?'page':'false'}">${n}</button>`).join('')}</nav>
+    <button type="button" class="cerrar-carpeta" data-action="dismiss" aria-label="Cerrar el informe" title="Cerrar el informe">${icon('close',22)}</button></header>
+    <div class="hojas ${H.length<2?'una':''}" data-apartado="${APARTADOS[i][0]}">${H.map(h=>h.startsWith('<div class="obra-lamina"')?`<section class="hoja">${h}</section>`:`<section class="hoja"><div class="texto">${h}</div></section>`).join('')}</div></div>`;
 }

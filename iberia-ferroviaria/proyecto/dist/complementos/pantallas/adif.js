@@ -43,7 +43,7 @@ const pon=(g,peso,px)=>{g.font=`${peso} ${px}px ${LETRA}`};
 // Reparto de filas de la pantalla real según la proporción y el tamaño de letra. En
 // vertical usa la letra grande; la ficha del juego, una versión compacta.
 export function medidas(W,H,{compacta=false}={}){
-  const ancho=compacta?820:H>W?1138:1280,u=W/ancho;
+  const ancho=compacta===true?820:compacta||(H>W?1138:1280),u=W/ancho;
   const n=Math.max(1,Math.round(H/(80*u))-1);
   return {ancho,u,n,alto:H/u/(n+1)};
 }

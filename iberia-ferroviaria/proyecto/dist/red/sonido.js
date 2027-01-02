@@ -2,9 +2,11 @@ import {Ambiente} from './ambiente.js';
 import {GRANDES} from './ventanas.js';
 import {Speaker,historicVoices} from './voces.js';
 import {file} from './geo.js';
-import {ib,icon,esc,field,options,notice,$,$$,web,setText} from './ui.js';
+import {ib,icon,esc,notice,$,$$,web,setText} from './ui.js';
 import {savePrefs} from './memoria.js';
 import {Album,SONGS} from './album.js';
+import {regla,hoja,pasa} from './cabina.js';
+import {ONDAS} from './ondas.js';
 globalThis.IBERIA_SAMPLE_BASE=file('assets/');
 globalThis.TENFE_MUSIC_ROOT=file('assets/musica/');
 globalThis.TENFE_COMPLEMENTOS_ROOT=file('complementos/');
@@ -48,32 +50,32 @@ function position(g){
   const t=g.track.position,slider=$('#audio-seek');
   if(slider&&!slider.matches(':active'))slider.value=t;
   setText($('#audio-time'),stamp(t));
+  $('#audio-player')?.style.setProperty('--ya',(t/current(g).duration).toFixed(4));
   const section=current(g).sections.findLast(([s])=>s<=t)||current(g).sections[0];
   setText($('#audio-section'),section?.[1]||'');
   for(const n of $$('.cue'))n.classList.toggle('here',Number(n.dataset.id)===section?.[0]);
 }
 function status(g){
   const cur=current(g),sound=g.pref.sound;
-  for(const el of $$('.sound-trigger'))el.innerHTML=icon(sound?'volume-2':'volume-x',18);
+  for(const el of $$('.sound-trigger'))el.innerHTML=icon(sound?'volume-2':'volume-x',20);
   if(g.modalName!=='music')return;
   const playing=sound&&!g.track.paused&&!g.track.blocked&&!!g.track.current;
   for(const n of $$('[data-do=song]')){
     const selected=n.dataset.id===cur.id;
     n.classList.toggle('listening',selected);
     n.setAttribute('aria-pressed',String(selected&&playing));
-    $('.song-symbol',n).innerHTML=icon(selected&&playing?'audio-lines':'play',15);
   }
   const deck=$('#audio-player');
   if(!deck)return;
+  deck.classList.toggle('sonando',playing);
   if(deck.dataset.id!==cur.id){
     deck.dataset.id=cur.id;
-    setText($('#song-title'),cur.title);setText($('#song-copy'),cur.description);
+    setText($('#song-title'),cur.title);$('#song-title').title=cur.description;for(const n of $$('.cab-onda svg',deck))n.innerHTML=onda(cur.id);
     setText($('#audio-end'),stamp(cur.duration));$('#audio-seek').max=cur.duration;
     $('#audio-cues').innerHTML=cur.sections.map(([t,name],i)=>{
       const w=((cur.sections[i+1]?.[0]??cur.duration)-t)/cur.duration*100;
       return `<button type="button" class="cue" data-do="song-cue" data-id="${t}" style="width:${w}%" aria-label="${esc(name)}, ${stamp(t)}" title="${esc(name)}, ${stamp(t)}"></button>`;
     }).join('');
-    setText($('#song-meter'),cur.bpm+' ppm, '+cur.meter+'/4');
   }
   const control=$('#audio-toggle');
   control.innerHTML=icon(playing?'pause':'play',18);
@@ -141,29 +143,20 @@ export function premiere(g){
   const t=preload(g);
   if(t.live&&t.mode==='auto')t.unlock(SONGS.find(s=>s.id==='relevo'));
 }
+// Reproductor: a la izquierda, lo que suena con su onda real; a la derecha, las piezas.
+const onda=id=>[...ONDAS[id]||''].map((c,i)=>{const h=Math.max(1,(c.charCodeAt(0)-48)*.9);return `<path d="M${i*4+2} ${(40-h).toFixed(1)}v${(h*2).toFixed(1)}"/>`}).join('');
 function screen(g){
-  const t=preload(g);
-  const premieres=SONGS.filter(s=>s.premiere).length;
-  const total=SONGS.reduce((n,s)=>n+s.duration,0);
-  g.modal('music','Banda sonora',`<div class="stack album">
-    <div class="album-deck" id="audio-player">
-      <div class="listening-controls">
-        ${ib('prev-song','Pieza anterior','skip-back')}
-        <button type="button" class="ib" data-do="audio-play" id="audio-toggle"></button>
-        ${ib('next-song','Siguiente pieza','skip-forward')}
-        <span class="fill"><small>BANDA Y ORQUESTA</small><b id="song-title" aria-live="polite"></b></span>
-      </div>
-      <p id="song-copy"></p>
-      <div class="album-progress"><time id="audio-time"></time><input type="range" id="audio-seek" step=".1" min="0" aria-label="Posición en la pieza"><time id="audio-end"></time></div>
-      <div id="audio-cues" aria-label="Secciones"></div>
-      <div class="album-bar"><span id="audio-section"></span><span id="song-meter"></span></div>
-    </div>
-    <div class="two">${field('Volumen',`<input type="range" min="0" max="1" step=".01" value="${g.pref.music}" data-pref="music">`)}
-      ${field('Reproducción',`<select data-music-mode>${options([['auto','Según la hora'],['list','En orden'],['repeat','Repetir pieza']],t.mode)}</select>`)}</div>
-    <div><p class="album-count">${SONGS.length} piezas, ${premieres} estrenos, ${Math.floor(total/60)} min ${Math.floor(total%60)} s</p>
-      ${SONGS.map((s,i)=>`<button class="song-entry" data-do="song" data-id="${esc(s.id)}"><span>${String(i+1).padStart(2,'0')}</span>
-      <b>${esc(s.title)}</b>${s.premiere?'<small>Estreno</small>':''}<time>${stamp(s.duration)}</time><span class="song-symbol"></span></button>`).join('')}</div>
-    <a class="btn" href="${web('dialogos.html')}">${icon('mic',18)}Auditorio de voces</a></div>`);
+  const t=preload(g),de=globalThis.innerWidth<=720?6:Math.max(7,Math.min(14,Math.floor((Math.min(innerHeight-52,900)-130)/46))),total=Math.ceil(SONGS.length/de);
+  const aqui=Math.min(hoja('piezas',Math.floor(Math.max(0,SONGS.indexOf(current(g)))/de)),total-1);
+  g.modal('music','Banda sonora',`<div class="cab-musica"><div class="cab-suena" id="audio-player"><img src="${file('red/media/portada/franca.webp')}" alt=""><div>
+      <h3 id="song-title" aria-live="polite"></h3><p id="audio-section"></p>
+      <div class="cab-onda"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="cab-llena" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="audio-seek" step=".1" min="0" aria-label="Posición en la pieza"></div>
+      <div id="audio-cues" aria-label="Secciones"></div><div class="cab-tiempos"><time id="audio-time"></time><time id="audio-end"></time></div>
+      <div class="cab-mandos">${ib('prev-song','Pieza anterior','skip-back')}<button type="button" class="ib" data-do="audio-play" id="audio-toggle"></button>${ib('next-song','Siguiente pieza','skip-forward')}</div>
+      ${regla('music','Volumen',g.pref.music)}
+      <div class="cab-segmento" role="radiogroup" aria-label="Orden">${[['auto','Según la hora'],['list','En orden'],['repeat','Repetir']].map(([id,n])=>`<label><input type="radio" name="orden" data-music-mode value="${id}"${t.mode===id?' checked':''}><span>${n}</span></label>`).join('')}</div></div></div>
+    <div class="cab-piezas"><div data-paginas="piezas">${Array.from({length:total},(_,p)=>`<ol${p===aqui?'':' hidden'}>${SONGS.slice(p*de,p*de+de).map((s,i)=>`<li><button type="button" class="song-entry" data-do="song" data-id="${esc(s.id)}"><span>${p*de+i+1}</span><b>${esc(s.title)}</b>${s.premiere?'<em>Estreno</em>':''}<time>${stamp(s.duration)}</time></button></li>`).join('')}</ol>`).join('')}</div>
+      <footer><a class="btn" href="${web('dialogos.html')}">Auditorio de voces</a>${pasa('piezas',total,aqui)}</footer></div></div>`);
   status(g);
 }
 export function input(g,el,value,finished){

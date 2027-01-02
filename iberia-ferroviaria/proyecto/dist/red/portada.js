@@ -1,7 +1,8 @@
 import {SCENARIOS,scenario} from './campanas.js';
-import {poster,brandImage} from './material.js';
+import {poster,MARCA} from './material.js';
 import {file} from './geo.js';
-import {icon,ib,btn,esc,web,VERSION,date,clock,money,initial,tabs,options,field,checked,selected} from './ui.js';
+import {ib,esc,date,clock,money,checked} from './ui.js';
+import {pista} from './piezas.js';
 
 // Fondos: escenas de las estaciones del juego. Las que llevan un 1 al final son vídeos
 // trazados con rayos; las demás, imágenes. Se puede entrar en cada estación.
@@ -20,34 +21,29 @@ export const SCENES=[
 const media=(key,ext)=>file('red/media/portada/'+key+'.'+ext);
 const sceneImage=key=>media(key,'webp');
 const layer=()=>'<div class="capa"><img alt=""><video muted playsinline preload="none" tabindex="-1"></video></div>';
-const option=(name,action,note='')=>`<button type="button" class="opening-choice" data-do="${action}"><b>${esc(name)}</b>${note?'<small>'+esc(note)+'</small>':''}</button>`;
 let first=Math.floor(Math.random()*SCENES.length),coverTimer=0;
-export function titleScreen({owned=null,day='2026-03-16',music=false}={}){
+// La foto que representa cada escenario: la misma en la partida nueva y en las guardadas.
+const FOTOS={today:['anden'],history:['','estaciones/10600'],pajares:['sierra'],brand:['','portada/sants-vestibulo'],basque:['','portada/abando'],empty:['','portada/chamartin'],free:['','relieve-base']};
+export const fotoPartida=(id,day='')=>{const [lamina,otra]=FOTOS[id]||FOTOS.today;return lamina?poster(day||scenario(id).date,lamina):file('red/media/'+otra+'.webp')};
+export function titleScreen({owned=null,music=false}={}){
   const [id,key,name]=SCENES[first];
+  const opcion=(texto,accion)=>`<button type="button" class="opening-choice" data-do="${accion}">${texto}</button>`;
   return `<section class="opening" aria-label="Menú principal">
     <div class="opening-scene" aria-hidden="true">${layer().replace('capa"','capa on"').replace('<img','<img src="'+sceneImage(key)+'" fetchpriority="high"')}${layer()}</div>
-    <div class="opening-shade"></div>
+    <div class="opening-panel">
+      <div class="opening-title"><img src="${MARCA}" alt="ten fe"><h1>Iberia <br>Ferroviaria</h1></div>
+      <nav class="opening-nav" aria-label="Jugar">
+        <button type="button" class="opening-choice opening-play" data-do="${owned?'resume':'quick'}"><b>${owned?'Continuar':'Jugar'}</b>${owned?`<small>${esc(date(owned.date))}, ${clock(owned.minute)}</small>`:''}</button>
+        ${opcion('Nueva partida','scenarios')}${opcion('Partidas guardadas','saves')}${opcion('Estaciones','explore')}${opcion('Horarios','schedules')}${opcion('Créditos','credits')}
+      </nav>
+    </div>
     <div class="opening-tools">
       ${ib('sound','Activar o silenciar el sonido',music?'volume-2':'volume-x','','sound-trigger')}
       ${ib('settings','Ajustes','settings-2')}
       ${ib('full','Pantalla completa','maximize','','fullscreen-trigger')}
     </div>
-    <div class="opening-main">
-      <div class="opening-title">
-        <img src="${brandImage(day)}" alt="ten fe">
-        <h1><span>Iberia</span> Ferroviaria</h1>
-      </div>
-      <nav class="opening-nav" aria-label="Jugar">
-        <button type="button" class="opening-choice opening-play" data-do="${owned?'resume':'quick'}"><b>${owned?'Continuar':'Jugar'}</b>${owned?'<small>'+esc(initial(date(owned.date))+', '+clock(owned.minute))+'</small>':''}</button>
-        ${option('Nueva partida','scenarios')}
-        ${option('Cargar partida','saves')}
-        ${option('Estaciones en 3D','explore')}
-        ${option('Horarios','schedules')}
-        ${option('Créditos','credits')}
-      </nav>
-    </div>
     <div class="opening-place">
-      <button type="button" class="opening-enter" data-do="enter-scene" data-id="${id}" title="Entrar en esta estación"><b>${esc(name)}</b><span>Entrar en 3D</span></button>
+      <button type="button" class="opening-enter" data-do="enter-scene" data-id="${id}" title="Entrar en esta estación en 3D" aria-label="Entrar en esta estación en 3D"><b>${esc(name)}</b><span>3D</span></button>
       <div class="opening-ticks" role="group" aria-label="Fondo">${SCENES.map((x,n)=>`<button type="button" data-scene="${n}" aria-label="${esc(x[2])}"${n===first?' class="on"':''}><i></i></button>`).join('')}</div>
     </div>
   </section>`;
@@ -92,13 +88,14 @@ export function liveCover(){
     if(mine!==turn||!root.isConnected)return;
     actual=other;first=n;pon(other,n);other.classList.add('on');now.classList.remove('on');
     setTimeout(()=>{if(actual!==now)now.lastElementChild.pause()},1700);
-    place.dataset.id=id;place.firstElementChild.textContent=name;
+    place.dataset.id=id;place.querySelector('b').textContent=name;
     ticks.forEach((t,i)=>t.classList.toggle('on',i===n));
   };
   ticks.forEach((t,n)=>t.addEventListener('click',()=>show(n)));
   root.addEventListener('keydown',e=>{
     const list=[...root.querySelectorAll('.opening-choice')],i=list.indexOf(document.activeElement);
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();list[(i+(e.key==='ArrowDown'?1:-1)+list.length)%list.length].focus()}
+    const paso={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+    if(paso){e.preventDefault();list[i<0?0:(i+paso+list.length)%list.length].focus()}
   });
   if(!still)root.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse')return;
@@ -106,30 +103,19 @@ export function liveCover(){
   },{passive:true});
   pon(actual,first);
 }
+// Nueva partida: siete fotos a toda altura. La elegida se abre y enseña fecha, caja y líneas.
+const segmento=(grupo,lista,valor,nombre)=>`<div class="cab-segmento" role="radiogroup" aria-label="${nombre}">${lista.map(([v,t])=>`<label><input type="radio" name="${grupo}" data-start="${grupo}" value="${v}"${checked(String(v)===String(valor))}><span>${t}</span></label>`).join('')}</div>`;
 export function scenarioPicker({id='today',difficulty='standard',startYear=2027,company='ten fe',teach=true}={}){
-  const scene=scenario(id),day=scene.unlimited?startYear+'-01-01':scene.date;
-  return `<div class="launch">
-    <div class="launch-choices">
-      <h3>Escenarios</h3>
-      ${SCENARIOS.map(s=>`<button type="button" data-do="scenario" data-id="${s.id}" class="launch-item ${s.id===id?'active':''}" aria-pressed="${s.id===id}">
-        <em>${s.unlimited?icon('infinity',22):s.date.slice(0,4)}</em>
-        <span><b>${esc(s.name)}</b><small>${esc(s.route)}</small></span>${icon(s.id===id?'check':'chevron-right',17)}</button>`).join('')}
-    </div>
-    <div class="launch-view">
-      <div class="launch-photo"><img src="${poster(day,scene.image)}" alt=""><div><small>${esc(date(day,'long'))}, ${clock(scene.minute)}</small><h3>${esc(scene.name)}</h3></div></div>
-      <div class="launch-body"><p>${esc(scene.blurb)}</p>
-      <div class="launch-tags">
-        <span>${icon('train-front',15)}${scene.lines} servicios</span>
-        <span>${icon('wallet',15)}${scene.unlimited?'Crédito libre':money(scene.funds*(difficulty==='easy'?1.5:difficulty==='hard'?.63:1),0)}</span>
-        ${scene.forecast?'<span>Previsión simulada</span>':''}
-      </div>
-      <div class="launch-fields">
-        ${field('Nombre de la partida',`<input type="text" name="company" data-start="company" maxlength="38" value="${esc(company)}" autocomplete="off">`)}
-        ${scene.unlimited?field('Año inicial',`<select data-start="startYear">${options(Array.from({length:10},(_,i)=>[i+2022,i+2022]),startYear)}</select>`):
-          field('Economía',`<select data-start="difficulty">${options([['easy','A tu ritmo'],['standard','Normal'],['hard','Exigente']],difficulty)}</select>`)}
-      </div>
-      <label class="launch-help"><input type="checkbox" class="switch" data-start="teach"${checked(teach)}>Consejos de inicio</label>
-      ${btn('launch','Comenzar partida','play','','primary wide tall')}</div>
-    </div>
-  </div>`;
+  const elegido=scenario(id),caja=elegido.funds*(difficulty==='easy'?1.5:difficulty==='hard'?.63:1);
+  const ficha=s=>{
+    const dia=s.unlimited?startYear+'-01-01':s.date;
+    return `<div class="cab-epoca on"><img src="${fotoPartida(s.id,dia)}" alt=""><div class="cab-epoca-pie"><h3>${esc(s.name)}</h3><p>${esc(date(dia,'long'))}, ${clock(s.minute)}</p>
+      <dl><div><dt>Caja</dt><dd>${s.unlimited?'Sin límite':esc(money(caja))}</dd></div><div><dt>Líneas</dt><dd>${s.lines}</dd></div><div class="cab-epoca-lugar"><dt>Salida</dt><dd>${esc(s.place)}</dd></div></dl>${pista((s.forecast?'Previsión simulada. ':'')+s.blurb,'dcha')}</div></div>`};
+  return `<div class="cab-nueva"><div class="cab-epocas" role="group" aria-label="Escenarios">${SCENARIOS.map(s=>s.id===id?ficha(s):`<button type="button" class="cab-epoca" data-do="scenario" data-id="${s.id}" title="${esc(s.name)}" aria-label="${esc(s.name)}, ${s.unlimited?'año a elegir':s.date.slice(0,4)}"><img src="${fotoPartida(s.id,s.date)}" alt=""><b>${s.unlimited?'Libre':esc(date(s.date,'medium').split(' ').slice(1).join(' '))}</b></button>`).join('')}</div>
+    <div class="cab-nueva-pie">
+      <label class="cab-campo"><span>Compañía</span><input type="text" name="company" data-start="company" maxlength="38" value="${esc(company)}" autocomplete="off" spellcheck="false"></label>
+      ${elegido.unlimited?`<label class="cab-campo cab-anio"><span>Año</span><select data-start="startYear">${Array.from({length:10},(_,i)=>`<option${2022+i===+startYear?' selected':''}>${2022+i}</option>`).join('')}</select></label>`:segmento('difficulty',[['easy','Fácil'],['standard','Normal'],['hard','Difícil']],difficulty,'Dificultad')}
+      <label class="cab-marca"><input type="checkbox" data-start="teach"${checked(teach)}><span>Guía inicial</span></label>
+      <button type="button" class="btn primary cab-empezar" data-do="launch">Empezar</button>
+    </div></div>`;
 }

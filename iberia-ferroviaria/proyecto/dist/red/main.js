@@ -5,6 +5,7 @@ import {titleScreen,scenarioPicker,liveCover} from './portada.js';
 import {scenario,SPEEDS} from './campanas.js';
 import {Catalogue,addDays,daysBetween} from './catalogo.js';
 import {file,clamp,coordinates,project,unproject,lengths,pointAt} from './geo.js';
+import {marquesina,cabeceras} from './piezas.js';
 import {newBrand,poster,brandImage,STOCK,setEra} from './material.js';
 import {Atlas,STYLE_DEFAULT} from './atlas.js';
 import {Simulation,parseSave,PAYLOAD} from './partida.js';
@@ -28,9 +29,10 @@ import * as dispatch from './control.js';
 import * as council from './consejo.js';
 import * as rivalry from './competencia.js';
 import * as audio from './sonido.js';
+import * as tableta from './tableta.js';
 import {abreCarga,precarga,preparaFaja} from './carga.js';
 
-const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch,rivalry];
+const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch,rivalry,tableta];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;
@@ -213,12 +215,12 @@ class Iberia{
     this.returnFocus=this.returnFocus?.isConnected?this.returnFocus:document.activeElement;
     this.root.inert=true;
     this.overlay.innerHTML=`<div class="scrim" data-bg="close">
-      <section class="modal ${width}${otra?' still':''}" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
-        <header class="modal-header"><h2 id="modal-heading">${esc(prosa(title))}</h2>${ib('close-modal','Cerrar','x','','close')}</header>
+      <section class="modal modal-${name} ${width}${otra?' still':''}" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+        ${width==='pop'?`<header class="modal-header"><h2 id="modal-heading">${esc(prosa(title))}</h2>${ib('close-modal','Cerrar','x','','close')}</header>`:(cabeceras.get(name)||marquesina)(name,prosa(title),{id:'modal-heading',botones:ib('close-modal','Cerrar','x','','close'),cerrar:ib('close-modal','Cerrar','x','','close'),g:this})}
         <div class="modal-body">${prosa(content)}</div>
       </section></div>`;
     const body=$('.modal-body');if(body)body.scrollTop=scroll;
-    focusInput(opts.focus||'.modal-header .close');
+    focusInput(opts.focus||'.modal .close');
     this.lastFrame=now();
   }
   ask(title,message,caption,submit,destructive=false,confirmSound=''){
@@ -319,14 +321,14 @@ class Iberia{
   }
   blockers(){
     if(!this.ready&&!this.atlas)return [];
-    return $$('.left-top,.right-top,.dock,.transport,.side-tools,.coach-zone,#sheet:not([hidden]),.more-map,#map-legend,#inset').flatMap(n=>{
+    return $$('.left-top,.right-top,.dock,.transport,.side-tools,.coach-zone,#sheet:not([hidden]),.tab-saliente,.more-map,#map-legend,#inset').flatMap(n=>{
       const r=n.getBoundingClientRect();return r.width&&r.height?[[r.left-3,r.top-3,r.width+6,r.height+6]]:[];
     });
   }
   bounds(){
     if(!this.atlas)return;
     const r=$('#sheet')?.getBoundingClientRect();
-    const visible=r&&r.width>0&&!$('#sheet').classList.contains('grande');
+    const visible=r&&r.width>0&&!$('#sheet').classList.contains('grande')&&!$('#sheet').closest('#tableta');
     const lower=sheetBelow();
     this.atlas.setMargin({left:visible&&!lower?r.right+8:0,top:small()?56:73,bottom:visible&&lower?innerHeight-r.top+6:small()&&!visible?104:96,right:small()?22:57});
     const {cam}=this.atlas;
@@ -443,11 +445,10 @@ class Iberia{
     const grande=GRANDES.has(p.kind);
     sheet.className='sheet panel-'+p.kind+(grande?' grande'+(enter&&!sheet.classList.contains('grande')?' entra':''):'')+(cover?' cover':'')+(editing?' editing':'')+(this.expanded?' expanded':'');
     sheet.hidden=false;sheet.setAttribute('aria-label',title);
-    sheet.innerHTML=`<button class="sheet-grip" title="${this.expanded?'Reducir':'Ampliar'} ficha" aria-label="${this.expanded?'Reducir':'Ampliar'} ficha" data-do="expand" aria-expanded="${!!this.expanded}"></button>${groupTabs(p.kind)}<header class="panel-header">
-      ${this.history.length?ib('back','Atrás','arrow-left','','before small'):''}<h2>${overline?'<small>'+esc(prosa(overline))+'</small>':''}${esc(prosa(title))}</h2>
-      ${prosa(head)}
-      ${ib('fold',this.folded?'Abrir ficha':'Recoger ficha',this.folded?'chevron-up':'chevron-down','','sheet-handle small')}
-      ${ib('close-panel','Cerrar','x','',grande?'close':'close small')}</header>
+    const cabecera=cabeceras.get(p.kind)||marquesina,cerrar=ib('close-panel','Cerrar','x','','close'),antes=this.history.length?ib('back','Atrás','arrow-left','','before'):'',
+      plegar=ib('fold',this.folded?'Abrir ficha':'Recoger ficha',this.folded?'chevron-up':'chevron-down','','sheet-handle small');
+    sheet.innerHTML=`<button class="sheet-grip" title="${this.expanded?'Reducir':'Ampliar'} ficha" aria-label="${this.expanded?'Reducir':'Ampliar'} ficha" data-do="expand" aria-expanded="${!!this.expanded}"></button>
+      ${cabecera(p.kind,prosa(title),{sobre:prosa(overline),antes,botones:prosa(head)+plegar+cerrar,extra:prosa(head),plegar,cerrar,pestanas:groupTabs(p.kind),g:this,p})}
       <div class="panel-body">${prosa(content)}</div><div class="panel-foot">${prosa(footer)}</div>`;
     navActive(this);
     if(scroll)$('.panel-body',sheet).scrollTop=scroll;
@@ -723,8 +724,8 @@ class Iberia{
     document.addEventListener('pointerdown',e=>{
       this.downOnScrim=e.target.dataset?.bg==='close';
       if(sheetBelow()&&e.isPrimary&&e.button===0&&this.page&&!this.viewer
-        &&e.target.closest?.('#sheet .sheet-grip,#sheet .panel-header')&&!e.target.closest?.('.panel-header button')){
-        const el=e.target.closest('.sheet-grip,.panel-header');
+        &&e.target.closest?.('#sheet .sheet-grip,#sheet .marquesina')&&!e.target.closest?.('.marquesina button')){
+        const el=e.target.closest('.sheet-grip,.marquesina');
         const y=e.clientY;
         el.setPointerCapture(e.pointerId);
         const release=ev=>{

@@ -222,7 +222,7 @@ tablero-estacion button:focus-visible{outline:2px solid #5fe0af;outline-offset:-
 .plate-lens .before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
 .plate-lens input[type=range]{cursor:ew-resize;opacity:0;touch-action:pan-y}
 .plate-lens:has(input:focus-visible){outline:3px solid currentColor;outline-offset:3px}
-.plate-year{position:absolute;top:10px;padding:4px 8px;border-radius:4px;background:#101b28d6;color:#fff;letter-spacing:.04em;font:650 13px/1.1 Barlow,sans-serif}
+.plate-year{position:absolute;top:10px;padding:4px 8px;border-radius:4px;background:#101b28d6;color:#fff;letter-spacing:.04em;font:650 13px/1.1 "Panel IF",sans-serif}
 .plate-year.first{left:10px}.plate-year.last{right:10px}
 .plate-lens .cut{position:absolute;inset:0 auto 0 var(--cut);margin-left:-1px;width:2px;background:#fff;box-shadow:0 0 5px #0007}
 .plate-lens .cut i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:37px;height:37px;background:#fff;border-radius:50%;box-shadow:0 1px 6px #0005;color:#340c28}
