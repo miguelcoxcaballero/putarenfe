@@ -10,5 +10,5 @@
 .actor-note .listen em{position:absolute;left:0;bottom:0;height:4px;background:#e14924;pointer-events:none;transition:width .25s linear}
 .actor-note .voz-mandos{display:flex;flex:none;gap:4px}.actor-note .voz-mandos button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #35062c80;border-radius:4px;background:none;color:inherit}.actor-note .voz-mandos button:hover,.actor-note .voz-mandos [aria-pressed=true]{background:#35062c12}
 @media(max-width:720px){.actor-note header{flex-wrap:wrap}}
-.actor-note p{margin:10px 0 0;font-size:18px;line-height:1.5;white-space:pre-line}
+.actor-note p[data-voz]{margin:12px 0 0;font-size:18px;line-height:1.5;white-space:pre-line}
 

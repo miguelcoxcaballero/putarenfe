@@ -71,7 +71,7 @@ const mando=(acc,dibujo,nombre,on)=>`<button type="button" data-vt="${acc}" aria
 const visible=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight};
 // El primer hueco libre de arriba, lo más centrado que se pueda, sin pisar ningún mando.
 function coloca(caja,raiz){
-  const W=innerWidth,M=W<720?8:12,quiere=Math.min(640,W-2*M),basta=Math.min(470,W-2*M),L=[];
+  const W=innerWidth,M=W<720?8:12,quiere=Math.min(caja===voz?760:640,W-2*M),basta=Math.min(470,W-2*M),L=[];
   for(const b of raiz.querySelectorAll('button,a[href],input,[role=button],.panel,.coach,.toast')){
     if(caja.contains(b)||b.closest('#atlas,.vt-rotulo'))continue;
     const r=b.getBoundingClientRect();if(r.width&&r.height&&r.top<innerHeight*.5&&r.width<W*.9&&getComputedStyle(b).visibility!=='hidden')L.push(r);

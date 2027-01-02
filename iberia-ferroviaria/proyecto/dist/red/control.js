@@ -30,7 +30,7 @@ export const motivo=texto=>(MOTIVOS.find(([r])=>r.test(texto))||[0,'aviso'])[1];
 
 // Lo que resuelve cada avería: qué se manda, con qué dibujo y cómo se cuenta después.
 // Maquetas ya hechas de cada causa. Las demás enseñan el tren en el taller.
-const ESCENAS={lluvia:'averia-lluvia'};
+const ESCENAS={lluvia:'averia-lluvia',nieve:'averia-nieve'};
 const taller=['Enviar mecánico','llave','Mecánico enviado'];
 const REMEDIO={otro:['Enviar equipo','casco','Equipo enviado'],freno:taller,puerta:taller,llave:taller,'tren-cercanias':['Tren de reserva','tren-av','Reserva en marcha'],cronometro:['Liberar la vía','semaforo-verde','Vía liberada']};
 

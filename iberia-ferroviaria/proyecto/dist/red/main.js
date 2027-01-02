@@ -713,7 +713,7 @@ class Iberia{
   bind(){
     document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)enterImage(e.target)},true);
     document.addEventListener('click',e=>{
-      if(this.viewer)return;
+      if(this.viewer&&!e.target.closest?.('#tableta'))return;
       if(!e.target.closest?.('#floater,[data-do=speeds]'))this.closeFloat();
       if(e.target.closest?.('.sheet-grip')&&now()<(this.afterDrag||0))return;
       const el=e.target.closest?.('[data-do]');
@@ -750,7 +750,7 @@ class Iberia{
       if(!this.viewer&&!e.target.closest?.('.finder'))places.closeSearch?.(this);
     });
     for(const name of ['input','change'])document.addEventListener(name,e=>{
-      if(!this.viewer&&e.target.dataset)this.run(()=>this.input(e.target,name==='change'));
+      if((!this.viewer||e.target.closest?.('#tableta'))&&e.target.dataset)this.run(()=>this.input(e.target,name==='change'));
     });
     document.addEventListener('keydown',e=>this.run(()=>this.key(e)));
     const suspend=()=>{

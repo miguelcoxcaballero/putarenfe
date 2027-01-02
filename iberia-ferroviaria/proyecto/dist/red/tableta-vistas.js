@@ -15,6 +15,8 @@ const ve=(id,dentro,cls='',mas='')=>`<button type="button" data-do="tab-ve" data
 const pestanas=(k,lista,hoy)=>`<nav class="tab-fichas">${lista.map(([id,t])=>ve(k+'='+id,esc(t),'',`aria-pressed="${id===hoy}"`)).join('')}</nav>`;
 const hojas=(n,total)=>total<2?'':`<nav class="tab-hojas">${ve('hoja='+(n+total-1)%total,icon('chevron-left',24),'','aria-label="Página anterior"')}<span>${n+1} / ${total}</span>${ve('hoja='+(n+1)%total,icon('chevron-right',24),'','aria-label="Página siguiente"')}</nav>`;
 
+export const ciudad=(g,id)=>{const n=g.cat.node(id,g.s),c=n?.city&&cityName(n.city);return c&&c!==n.city?c:g.cat.name(id,g.s)};
+
 /* Tiempo */
 const lugar=(nombre,lon,lat,izq)=>({nombre,lon,lat,izq});
 export const MADRID=lugar('Madrid',-3.69,40.41);
