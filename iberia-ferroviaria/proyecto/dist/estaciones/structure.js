@@ -225,7 +225,7 @@ function sotano(b,layout,r){
 }
 function subterraneanWall(b,layout,len,h,passage){
   const dark=layout.id==='78806'||layout.id==='78804';
-  const tone=layout.id==='79009'?0xdac6a0:dark?0x778387:0xd9d8d1;
+  const tone=layout.id==='79009'?0xdac6a0:layout.id==='18002'?0xb39a7c:dark?0x778387:0xd9d8d1;
   centers(-len*.5,len*.5,1.386,(x,step)=>{
     if(passage(x)||passage(x-step*.41)||passage(x+step*.41))return;
     b.box(x,h/2,0,step-.01,h,.117,tone,'paint');

@@ -260,7 +260,7 @@ function jerez(base,b,layout,r,minuto){
 }
 
 // ---------- Vigo Urzáiz: la piel metálica plegada con las letras gigantes sobre cercha blanca.
-function vigo(base,b,layout,r){
+export function vigo(base,b,layout,r){
   const {w,d,h}=r,W=w-6,me=0xa7adb0,bl=0xf3f5f4;
   sitio(b,r,()=>testero(b,r,-1,()=>{
     const n=12,Y=x=>-1+2.2*Math.cos(x/W*5),S=x=>5+3.2*Math.sin(x/W*4+1);
@@ -283,6 +283,5 @@ export const NORTE={
   '50500':{'Vestíbulo de Córdoba':cordoba},
   '51405':{'Vestíbulo':cadiz},
   '14223':{'Edificio de ancho ibérico':santander,'Vestíbulo de ancho métrico':santander},
-  '51300':{'Vestíbulo':jerez},
-  '08223':{'Vialío locales y restauración':vigo}
+  '51300':{'Vestíbulo':jerez}
 };

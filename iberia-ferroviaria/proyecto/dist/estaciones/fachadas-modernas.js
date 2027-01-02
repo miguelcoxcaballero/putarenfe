@@ -303,3 +303,5 @@ export const MODERNAS={
   '66212':{'Vestíbulo':santIsidre},'70002':{'Vestíbulo':entrevias},'70806':{'Vestíbulo':portillo},'78802':{'Vestíbulo':fabra},'79004':{'Vestíbulo':santAndreu},
   '97201':{'Vestíbulo':cajal},'98305':{'Vestíbulo':t4},'13119':{'Acceso de La Peña':pena}
 };
+
+export {entradas,muro,caja,piel,corona,luces,placa,cada};
