@@ -133,6 +133,8 @@ export class Batch {
     if(!items){items={material,shape,data:[]};this.instances.set(key,items)}
     const c=colour(tint);
     const result=this.tempMatrix.multiplyMatrices(this.transform,m);
+    const trozos=this.huecos&&shape==='box'?this.huecos.caja(result):null;
+    if(trozos){for(const q of trozos)items.data.push(...q.elements,c.r,c.g,c.b);return}
     items.data.push(...result.elements,c.r,c.g,c.b);
   }
   solid(shape,x,y,z,w,h,d,color,mat='paint',yaw=0,pitch=0,roll=0){
@@ -171,6 +173,8 @@ export class Batch {
       const w=len(pts[0],pts[1]),d=len(pts[0],pts.at(-1));
       uv=points.length===3?[[0,0],[w,0],[w*.5,d]]:[[0,0],[w,0],[w,d],[0,d]];
     }
+    const trozos=this.huecos?.pano(pts,uv);
+    if(trozos){if(!Array.isArray(tint)||!trozos.length)for(const q of trozos)s.polygon(q.pts,tint,q.uv);else s.polygon(pts,tint,uv);return}
     s.polygon(pts,tint,uv);
   }
   grid(nx,ny,getPoint,color,mat='paint'){

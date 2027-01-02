@@ -1,6 +1,6 @@
 // Edificios de viajeros según fotografías: Medina del Campo, Miranda de Ebro y Palencia.
 import {span} from './geometry.js';
-import {planta,faja,cornisa,tronco,reloj,relojDePared,techo,sillares,columna,lado,testero,sitio,pi,admin,letras,cortina,juntas,arcada,cuerpo,calle,dosaguas} from './fachadas-piezas.js';
+import {tabique,planta,faja,cornisa,tronco,reloj,relojDePared,techo,sillares,columna,lado,testero,sitio,pi,admin,letras,cortina,juntas,arcada,cuerpo,calle,dosaguas} from './fachadas-piezas.js';
 
 const LAD=0xdb9a84;
 // ---------- Medina del Campo: cuerpo central de piedra con tres arcos altísimos y pabellones de ladrillo en las puntas.
@@ -55,7 +55,7 @@ function mirandaPlaza(base,b,layout,r){
     for(const k of [-1,1])cuerpo(b,k*(C/2+A/2),0,A,w,(L,q)=>{if((q==='d'&&k<0)||(q==='i'&&k>0))return;const n=q==='f'||q==='t'?4:3;par(L,n,0,H1,.8,2.5);faja(b,L,H1,.3,.2,pd);par(L,n,H1,H-H1,.9,2.1);for(const s of [-1,1])sillares(b,s*(L/2-.45),.5,H-.7,pd,.9,.14);b.box(0,.35,.08,L,.7,.2,0xc9bd9a,'paint');juntas(b,L,H,1.6,.55,0xd6c088,{z:.008})});
     dosaguas(b,d,w,H,2.1,{col:piz,mat:'metal',v:.8,muro:am});
     cuerpo(b,0,.3,C,w+1,(L,q)=>{
-      if(q==='d'||q==='i'){b.box(0,H/2,-.3,L,H,.6,am,'paint');return}
+      if(q==='d'||q==='i'){tabique(b,L,H,.6,am);return}
       par(L,3,0,H1,.05,3);faja(b,L,H1,.34,.24,pd);b.box(0,H1+(H-H1)/2,-.3,L,H-H1,.5,am,'paint');for(const x of [-.75,.75]){b.wall(x,H1+2,.01,1.05,2.1,0x4f6f84,'window');arcada(b,x,H1+2.9,.5,.06,pd,{g:.22,sale:.2,n:9});b.box(x-.64,H1+1.9,.05,.2,2.1,.2,pd,'paint');b.box(x+.64,H1+1.9,.05,.2,2.1,.2,pd,'paint')}b.box(0,H1+.85,.1,3,.22,.4,pd,'paint');
       b.panel([[-L/2,H,0],[L/2,H,0],[0,H+2.2,0]],am,'paint');for(const s of [-1,1]){sillares(b,s*(L/2-.5),.5,H-.7,pd,1,.2);b.beam([s*(L/2+.9),H-.3,.7],[0,H+2.35,.7],.12,.34,0x4d4338);for(const u of [L/2-.4,L/4,.6])b.beam([s*u,H+1.1-u*.3,.05],[s*u,H+2-u*.47,.7],.13,.16,0x4d4338)}
       if(q==='f')b.sign(0,H1-.02,.25,5.6,.62,'MIRANDA DE EBRO',0,{bg:'#e3d6b2',fg:'#3a3f40',recorte:true,fontSize:.84,weight:800});
@@ -76,7 +76,7 @@ function palencia(base,b,layout,r,minuto){
   calle(b,r,-1,()=>{
     for(const k of [-1,1]){
       cuerpo(b,k*(C/2+A/2),0,A,w-1.6,(L,q)=>{if(q==='f'||q==='t')dos(L,7,false)});
-      cuerpo(b,k*(C/2+A+P/2),0,P,w,(L,q)=>{if((q==='d'&&k<0)||(q==='i'&&k>0)){b.box(0,H/2,-.3,L,H,.5,bl,'paint');return}dos(L,q==='f'||q==='t'?3:5,true)});
+      cuerpo(b,k*(C/2+A+P/2),0,P,w,(L,q)=>{if((q==='d'&&k<0)||(q==='i'&&k>0)){tabique(b,L,H,.5,bl,7);return}dos(L,q==='f'||q==='t'?3:5,true)});
     }
     b.box(0,H+.35,0,d-1,.3,w-2.2,0x8d8a86,'paint');
     cuerpo(b,0,0,C,w-1,(L,q)=>{

@@ -3,6 +3,7 @@ import {span,centers,footprint,tone,blend} from './geometry.js';
 import {seeded,clamp,railOffsets,terminalAprons} from './layout.js';
 import {canvasOf,drawnTexture} from './materials.js';
 import {deSerie,guardados} from '../complementos/objetos/epoca.js';
+import {landingHoles,railGuard,localPoint} from './structure.js';
 
 const dark=0x46525c,black=0x252a30,alu=0xb6b8b8,oak=0xba8455,cream=0xe7e2d5,steel=0x596573;
 const signBlue='#112844',signTeal='#10807b';
@@ -211,7 +212,10 @@ function borderingTracks(b,l){
 export function terminalHead(b,l){
   l.aprons=terminalAprons(l);
   if(!b)return;
-  for(const {x,z,w,d,axis:t} of l.aprons){
+  for(const {x,z,w,d,axis:t,puerta,angle,acera} of l.aprons){
+    // Las aceras del plano las dibuja el suelo de las salas, con los huecos de sus escaleras.
+    if(acera)continue;
+    if(puerta){b.at(x,0,z,(angle||0)*Math.PI/180,()=>{b.box(0,l.y-.3,0,w,.56,d,0x928e85,'concrete');b.floor(0,l.y-.005,0,w,d,0xdbd6c9,'granite')});continue}
     if(!t){
       b.box(x,l.y-.473,z,w,.918,d,0x928e85,'concrete');
       b.floor(x,l.y-.006,z,w,d,0xdbd6c9,'granite');
@@ -337,27 +341,61 @@ function carreno(b,w,d){
   signBox(b,x,1.82,5.325,2.94,.39,'Tremañes Carreño',-Math.PI/2,{bg:'#1c4166',fg:'#ffffff'});
 }
 
+// Losa de andén con los huecos de las escaleras, mecánicas y ascensores que bajan al paso inferior.
+function losaAbierta(b,w,d,huecos){
+  const L=-w*.5,R=w*.5,N=-d*.5,F=d*.5,cortes=[...new Set([N,F,...huecos.flatMap(h=>[h.c,h.e])])].sort((a,b)=>a-b);
+  const pieza=(a,k,c,e)=>{
+    const s=k-a,t=e-c;if(s<.02||t<.02)return;
+    const x=(a+k)*.5,z=(c+e)*.5,i=a<L+.01?.112:0,j=k>R-.01?.112:0;
+    if(s-i-j>.02)b.box(x+(i-j)/2,-.548,z,s-i-j,.934,t,0x807769,'paint');
+    b.box(x,-.088,z,s,.158,t,0xbcb7aa,'paint');
+    b.floor(x,0,z,s,t,0xeee9dd,'concrete',[[a,-e],[k,-e],[k,-c],[a,-c]]);
+  };
+  for(let i=1;i<cortes.length;i++){
+    const c=cortes[i-1],e=cortes[i],z=(c+e)*.5;let x=L;
+    for(const h of huecos.filter(h=>h.c<z&&h.e>z).sort((a,b)=>a.a-b.a)){if(h.a>x)pieza(x,h.a,c,e);x=Math.max(x,h.b)}
+    if(x<R)pieza(x,R,c,e);
+  }
+  for(const h of huecos)if(!h.lift){
+    const x=(h.a+h.b)*.5,z=(h.c+h.e)*.5;
+    if(h.b-h.a>h.e-h.c)for(const k of [h.c,h.e])railGuard(b,x,k,h.b-h.a);
+    else for(const k of [h.a,h.b])railGuard(b,k,z,h.e-h.c,Math.PI*.5);
+  }
+}
 function platform(b,p,layout,index){
   const w=p.w,d=p.d,name=shortName(layout.name);
   footprint(b,p,()=>{
-    b.box(0,-.548,0,w-.225,.934,d,0x807769,'paint');
-    b.box(0,-.088,0,w,.158,d,0xbcb7aa,'paint');
-    if(layout.id==='05801')return ventas(b,w,d);
-    if(layout.id==='05203')return carreno(b,w,d);
-    b.floor(0,0,0,w,d,0xeee9dd,'concrete');
+    const propio=layout.id==='05801'||layout.id==='05203',huecos=propio?[]:landingHoles(layout,p);
+    if(!huecos.length){
+      b.box(0,-.548,0,w-.225,.934,d,0x807769,'paint');
+      b.box(0,-.088,0,w,.158,d,0xbcb7aa,'paint');
+      if(layout.id==='05801')return ventas(b,w,d);
+      if(layout.id==='05203')return carreno(b,w,d);
+      b.floor(0,0,0,w,d,0xeee9dd,'concrete');
+    }else losaAbierta(b,w,d,huecos);
     for(const s of [-1,1]){
       if(layout.id==='51051'&&s===Math.sign(p.x))continue;
       const edge=w*.5,available=w>3.1;
       b.box(s*(edge-.083),-.048,0,.16,.103,d,0xe0dacf,'paint');
-      if(available)b.floor(s*(edge-.402),.006,0,.478,d,0xf5f2e9,tactileMap(b.look));
-      b.floor(s*(edge-(available?.768:.343)),.009,0,.118,d,0xf7c21c,'paint');
-      b.floor(s*(edge-(available?.883:.444)),.01,0,.036,d,0xedece0,'flat');
+      // Las franjas del borde se interrumpen donde la escalera llega hasta él.
+      const cerca=huecos.filter(h=>s>0?h.b>edge-.95:h.a<-edge+.95).sort((p,q)=>p.c-q.c);let n=-d*.5;
+      for(const h of [...cerca,{c:d*.5,e:d*.5}]){
+        const t=h.c-n,z=(h.c+n)*.5;
+        if(t>.05){
+          if(available)b.floor(s*(edge-.402),.006,z,.478,t,0xf5f2e9,tactileMap(b.look));
+          b.floor(s*(edge-(available?.768:.343)),.009,z,.118,t,0xf7c21c,'paint');
+          b.floor(s*(edge-(available?.883:.444)),.01,z,.036,t,0xedece0,'flat');
+        }
+        n=Math.max(n,h.e);
+      }
       b.box(s*(edge-.131),-.482,0,.099,.441,d,0x453f3b,'paint');
     }
     const a=-d*.5,c=d*.5;
+    // Todo lo que pisa el andén, venga de esta planta o de la de abajo, deja libre su sitio y su desembarco.
+    const ocupado=layout.features.filter(f=>f.level===p.level||f.to===p.level).map(f=>({f,q:localPoint(p,f.x,f.z)}))
+      .filter(({f,q})=>Math.abs(q.x)<w*.5+.4).map(({f,q})=>[q.z,Math.max(f.d,f.w)*.5]);
     if(w>3&&d>7){
-      const reserved=layout.features.filter(f=>f.level===p.level&&Math.abs(f.x-p.x)<w*.5)
-        .map(f=>[f.z-p.z,Math.max(f.d,f.w)*.5]);
+      const reserved=ocupado;
       const open=(z,margin=2)=>reserved.every(([q,k])=>Math.abs(q-z)>k+margin);
       const n=Math.max(1,Math.floor(d/48)),led=(guardados(layout)?.todas||deSerie(layout,'anden'))==='led';
       for(let i=0;i<n;i++){
@@ -385,6 +423,8 @@ function platform(b,p,layout,index){
     if(!layout.roofs.length&&layout.style!=='sants'&&w>2.7&&d>20){
       // Freestanding light columns at open-air platforms.
       centers(a+1.5,c-1.5,29,(z)=>{
+        const choca=v=>ocupado.some(([q,k])=>Math.abs(q-v)<k+1.3);
+        if(choca(z)){const q=[3,-3,6,-6,9,-9,12,-12].find(v=>z+v>a+1&&z+v<c-1&&!choca(z+v));if(q==null)return;z+=q}
         const x=w>5?w*.135:0;
         b.column(x,2.916,z,.076,5.83,0x727d84);
         b.box(x,5.84,z,2.28,.116,.216,0x646f73,'metal');

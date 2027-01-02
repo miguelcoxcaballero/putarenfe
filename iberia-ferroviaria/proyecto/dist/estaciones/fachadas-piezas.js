@@ -8,6 +8,7 @@ export function planta(b,W,n,{y=0,alto,o,base=0,h,col,cerco=null,arco=false,carp
   for(let i=0;i<=n;i++){const w=i&&i<n?B-o:(B-o)/2,c=x0-W/2+i*B,x=i===0?c+w/2:i===n?c-w/2:c;b.box(x,y+alto/2,-g/2,w,alto,g,mu,'paint');den(x,y+alto/2,w,alto);if(lad!==null)b.wall(x,y+alto/2,.012,w,alto,lad,'brick')}
   for(let i=0;i<n;i++){
     const x=x0-W/2+(i+.5)*B,sube=y+base+h;
+    apunta(b,x-o/2-(cerco!==null?.27:0),x+o/2+(cerco!==null?.27:0),y+base,sube+(cerco!==null?.27:0));
     if(base>.01){b.box(x,y+base/2,-g/2,o,base,g,mu,'paint');if(base>.3)den(x,y+base/2,o,base);if(lad!==null)b.wall(x,y+base/2,.012,o,base,lad,'brick')}
     if(alto-base-h>.01){b.box(x,sube+(alto-base-h)/2,-g/2,o,alto-base-h,g,mu,'paint');den(x,sube+(alto-base-h)/2,o,alto-base-h);if(lad!==null)b.wall(x,sube+(alto-base-h)/2,.012,o,alto-base-h,lad,'brick')}
     if(vidrio)b.wall(x,y+base+h/2,-g*.55,o,h,tono,vidrio);
@@ -60,6 +61,8 @@ export function relojDePared(b,x,y,z,r,minuto,col=0x1d2022){
 }
 export const techo=(b,w,d,y,col=0xeee9dd,paso=6.5)=>{b.box(0,y,0,w-.9,.22,d-.9,col,'paint');span(-d/2+3.2,d/2-3.2,paso,z=>{for(const x of w>24?[-w*.3,0,w*.3]:[0])b.box(x,y-.14,z,1.5,.07,.34,0xfff0d4,'light')})};
 export const lado=(b,r,s,fn)=>b.at(s*r.w/2,0,0,s*pi/2,fn),testero=(b,r,s,fn)=>b.at(0,0,s*r.d/2,s>0?0:pi,fn);
+// Muro interior entre dos cuerpos de un edificio, con un paso ancho en el centro.
+export const tabique=(b,L,H,G,col,P=3.2,A=3)=>{for(const k of [-1,1])b.box(k*(L+P)/4,H/2,-.3,(L-P)/2,H,G,col,'paint');b.box(0,(H+A)/2,-.3,P,H-A,G,col,'paint')};
 export const sitio=(b,r,fn)=>b.at(r.x,r.y,r.z,(r.angle||0)*pi/180,fn);
 
 export function tejado(b,w,d,y,h){
@@ -80,7 +83,17 @@ export const admin=(b,x,y,z,h,bg,fg='#17795a',placa=false)=>b.sign(x,y,z,h*3.1,h
 export const letras=(b,x,y,z,w,h,t,bg,fg='#ffffff',placa=false)=>b.sign(x,y,z,w,h,t,0,{bg,fg,fontSize:/[ÁÉÍÓÚÑÜ]/.test(t)?.79:.9,weight:800,recorte:!placa});
 // Muro cortina: vidrio con montantes y travesaños.
 export const cortina=(b,W,h,{x=0,y=0,z=0,m=1.6,t=1.6,col=0x3a4247,tono=0x8fb0bb,mat='glass'}={})=>{b.wall(x,y+h/2,z,W,h,tono,mat);const n=Math.max(1,Math.round(W/m));for(let i=0;i<=n;i++)b.box(x-W/2+i*W/n,y+h/2,z+.05,.08,h,.16,col,'metal');for(let q=t;q<h-.2;q+=t)b.box(x,y+q,z+.05,W,.06,.12,col,'metal')};
-export const juntas=(b,W,h,px,py,col,{x=0,y=0,z=.02}={})=>{const n=Math.max(1,Math.round(W/px));for(let i=1;i<n;i++)b.box(x-W/2+i*W/n,y+h/2,z,.03,h,.02,col,'paint');for(let q=py;q<h-.1;q+=py)b.box(x,y+q,z,W,.03,.02,col,'paint')};
+// Las juntas del despiece se cortan en los huecos que ya tiene ese mismo paño de muro.
+const vanos=new WeakMap();
+const clave=b=>Array.from(b.transform.elements,v=>v.toFixed(2)).join();
+const apunta=(b,x0,x1,y0,y1)=>{const k=clave(b);let m=vanos.get(b);if(!m)vanos.set(b,m=new Map());(m.get(k)||m.set(k,[]).get(k)).push([x0,x1,y0,y1])};
+const libres=(a,c,tapan)=>{let r=[[a,c]];for(const [p,q] of tapan)r=r.flatMap(([u,v])=>q<=u||p>=v?[[u,v]]:[[u,p],[q,v]]);return r.filter(([u,v])=>v-u>.04)};
+export function hilada(b,x0,x1,y,z,a,c,col){const V=vanos.get(b)?.get(clave(b))||[];for(const [u,v] of libres(x0,x1,V.filter(h=>y>h[2]&&y<h[3])))b.box((u+v)/2,y,z,v-u,a,c,col,'paint')}
+export const juntas=(b,W,h,px,py,col,{x=0,y=0,z=.02}={})=>{
+  const V=vanos.get(b)?.get(clave(b))||[],n=Math.max(1,Math.round(W/px));
+  for(let i=1;i<n;i++){const q=x-W/2+i*W/n;for(const [u,v] of libres(y,y+h,V.filter(h=>q>h[0]&&q<h[1]).map(h=>[h[2],h[3]])))b.box(q,(u+v)/2,z,.03,v-u,.02,col,'paint')}
+  for(let q=py;q<h-.1;q+=py)hilada(b,x-W/2,x+W/2,y+q,z,.03,.02,col);
+};
 export const ladrillo=(b,W,h,{x=0,y=0,z=0,col=0xb8664a,g=.6}={})=>{b.box(x,y+h/2,z-g/2-.02,W,h,g,col,'paint');b.wall(x,y+h/2,z+.01,W,h,0xffffff,'brick')};
 // Arco grande moldurado sobre la fachada.
 export const arcada=(b,x,y,r,z,col,{g=.5,sale=.4,n=18}={})=>{for(let i=0;i<n;i++){const t=(i+.5)/n*pi;b.box(x+Math.cos(t)*(r+g/2),y+Math.sin(t)*(r+g/2),z,g,(r+g)*pi/n*1.04,sale,col,'paint',0,0,t)}};

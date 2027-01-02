@@ -11,6 +11,7 @@ import {construirPlaya,recortarVias} from './playa3d.js';
 import {murciaHistorica} from './murcia.js';
 import {murciaNueva} from './murcia-nueva.js';
 import {fachadaPropia} from './fachadas.js';
+import {puertasDe,prepara,parteCaja,partePano,dibujaPuertas} from './puertas.js';
 import {colocarPiezas} from './piezas.js';
 import {fittings} from './interiors.js';
 import {hallFloor,modernHall} from './structure.js';
@@ -71,9 +72,18 @@ function levelObject(layout,level,look,options,traffic,extra){
   const pack=extra.building?.levels.get(level.id);
   extra.props?.prepare(rails,level,'rails');
   extra.props?.prepare(services,level,'services');
+  // Un modelo propio ya trae sus puertas, puestas sobre las fotografías.
+  level.puertas=pack?[]:puertasDe(layout,level,fachadaPropia);
+  if(level.puertas.length){
+    const h=prepara(level.puertas);
+    base.huecos=cover.huecos={caja:m=>parteCaja(h,m),pano:(p,uv)=>partePano(h,p,uv)};
+  }
   if(pack?.rails)terminalHead(null,level);
   else platformsAndTracks(rails,layout,level);
+  if(!pack)for(const a of level.aceras||[])hallFloor(base,layout,a,0);
   buildEnvelope(base,cover,layout,level,options,extra,pack);
+  base.huecos=cover.huecos=null;
+  if(level.puertas.length)dibujaPuertas(cover,level.puertas);
   if(!pack?.base)surveyedRooms(base,layout,level);
   if(!pack?.services||extra.props||layout.id==='60000'||extra.travellingLevel===level.id)
     fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);

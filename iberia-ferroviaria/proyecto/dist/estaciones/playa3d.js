@@ -3,6 +3,7 @@ import {Batch} from './geometry.js';
 import {railOffsets} from './layout.js';
 import {sleeperMap} from './infrastructure.js';
 import {streetLevel} from './subsuelo.js';
+import {contains} from './structure.js';
 
 // Acorta las vías de un modelo propio hasta donde empieza la vía real.
 export function recortarVias(grupo,layout,nivel,T){
@@ -141,6 +142,24 @@ function portico(b,[x0,x1,z],y){
   for(let i=0;i<k;i++)b.beam([x0+w*i/k,y+(i%2?6.9:7.45),z],[x0+w*(i+1)/k,y+(i%2?7.45:6.9),z],.05,.05,0x8f9699);
 }
 
+// Una vía no sigue por debajo de un andén ni de un edificio: se corta en su borde.
+function fuera(v,suelos){
+  const q=v.p.map(k=>k/10),pisa=(x,z)=>suelos.some(r=>contains(r,x,z,-.35));
+  let toca=false;const tramos=[];let t=[];
+  const pon=(x,z)=>{if(!pisa(x,z))t.push(Math.round(x*100)/10,Math.round(z*100)/10);else{toca=true;if(t.length>3)tramos.push(t);t=[]}};
+  for(let i=0;i<q.length;i+=2){
+    if(i){
+      const dx=q[i]-q[i-2],dz=q[i+1]-q[i-1],n=Math.ceil(Math.hypot(dx,dz)/1.5);let cruza=false;
+      for(let k=1;k<n&&!cruza;k++)cruza=pisa(q[i-2]+dx*k/n,q[i-1]+dz*k/n);
+      if(cruza||pisa(q[i],q[i+1])||pisa(q[i-2],q[i-1]))for(let k=1;k<n;k++)pon(q[i-2]+dx*k/n,q[i-1]+dz*k/n);
+    }
+    pon(q[i],q[i+1]);
+  }
+  if(!toca)return [v];
+  if(t.length>3)tramos.push(t);
+  return tramos.map(p=>({...v,p}));
+}
+
 // Un grupo para la calle y otro por cada planta elevada con vías.
 export function construirPlaya(layout,look){
   const playa=layout.playa;if(!playa)return null;
@@ -151,8 +170,11 @@ export function construirPlaya(layout,look){
   for(const [i,v] of (playa.v||[]).entries()){
     const y=v.l?cota(v.l):suelo;
     if(v.b||y<calle-.3)continue;
-    tender(b,v,y,lejos,i);
-    if(v.e&&!v.o&&!v.m)hilo(b,v,y,lejos);
+    const suelos=layout.levels.filter(l=>Math.abs(l.y-y)<.6).flatMap(l=>[...l.platforms,...l.halls]);
+    for(const t of fuera(v,suelos)){
+      tender(b,t,y,lejos,i);
+      if(t.e&&!t.o&&!t.m)hilo(b,t,y,lejos);
+    }
   }
   const y=propio&&propio.y>suelo+1?propio.y:suelo;
   for(const [i,[x,z,g,l]] of (playa.n||[]).entries())if(!l)desvio(b,x,y,z,g,i);

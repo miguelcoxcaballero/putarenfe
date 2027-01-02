@@ -34,7 +34,7 @@ export function railGuard(b,x,z,w,yaw=0,height=1.09){
   });
 }
 
-function landingHoles(layout,r){
+export function landingHoles(layout,r){
   const holes=[];
   for(const f of layout.features){
     if(!access.has(f.kind)||!f.to)continue;
@@ -262,7 +262,7 @@ function glassHall(b,cover,layout,r) {
           const p=cover.point(t,0,.226);
           return (tier.connector&&contains(tier.connector,p[0],p[2],.16))||tier.halls.some(hall=>hall!==r&&contains(hall,p[0],p[2],.748))||
             tier.features.some(f=>(f.kind==='entry'||f.kind==='gate')&&contains(f,p[0],p[2],1.847))||
-            tier.platforms.some(f=>contains(f,p[0],p[2],.72));
+            tier.platforms.some(f=>contains(f,p[0],p[2],.72))||(tier.aceras||[]).some(f=>contains(f,p[0],p[2],.3));
         };
         if(underground)return subterraneanWall(cover,layout,len,clearance,passage);
         glazedSide(cover,len,clearance,{spacing:sants?2.54:2.198,frame:mat,perforate:passage,
@@ -292,6 +292,8 @@ function glassHall(b,cover,layout,r) {
             const [px,,pz]=b.point(d0,0,.325);
             if(tier.halls.some(q=>q!==r&&contains(q,px,pz,2.5)))return;
             if(tier.features.some(q=>contains(q,px,pz,2.5)))return;
+            // El andén pegado al vestíbulo es continuación de su suelo, no un borde.
+            if(tier.platforms.some(q=>contains(q,px,pz,1.1)))return;
             railGuard(b,d0,0,k);
           });
         });

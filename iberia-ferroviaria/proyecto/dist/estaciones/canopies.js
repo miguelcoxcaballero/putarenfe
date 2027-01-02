@@ -36,13 +36,12 @@ function post(b,x,z,h,form='metal'){
   b.contact(x,0,z,2.378,2.397,.93);
 }
 function pickPost(layout,r,x,z){
-  const point=worldPoint(r,x,z),tier=layout.byId.get(r.level);
-  const hits=tier.features.filter(q=>contains(q,point.x,point.z,.705));
-  if(!hits.length)return z;
-  for(const offset of [2.4,-2.4,4.7,-4.7,7,-7]){
-    const q=worldPoint(r,x,z+offset);
-    if(Math.abs(z+offset)<r.d*.5&&!tier.features.some(f=>contains(f,q.x,q.z,.757)))return z+offset;
-  }
+  // Cuentan también los accesos que suben desde la planta de abajo, con sitio para entrar y salir de ellos.
+  const point=worldPoint(r,x,z),pisa=layout.features.filter(f=>f.level===r.level||f.to===r.level);
+  const choca=(q,m)=>pisa.some(f=>contains(f,q.x,q.z,m)||f.to&&contains({...f,d:f.d+2.6},q.x,q.z,Math.min(m,.3)));
+  if(!choca(point,.705))return z;
+  for(const offset of [2.4,-2.4,4.7,-4.7,7,-7,8.6,-8.6,10.2,-10.2])
+    if(Math.abs(z+offset)<r.d*.5&&!choca(worldPoint(r,x,z+offset),.757))return z+offset;
   return null;
 }
 

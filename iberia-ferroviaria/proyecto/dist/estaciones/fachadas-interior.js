@@ -1,7 +1,7 @@
 // Tercera serie de edificios propios, según fotografías: Valladolid, Salamanca, Irun, Cartagena, Zamora, Ávila,
 // Burgos, Huesca, Castelló, Puertollano, Gijón, Ourense, Mérida, Jaén, Ferrol y Príncipe Pío.
 import {span} from './geometry.js';
-import {sillares,balaustrada,columna,alero,marquesina,planta,faja,cornisa,tronco,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi,admin,letras,cortina,juntas,ladrillo,arcada,abanico} from './fachadas-piezas.js';
+import {sillares,balaustrada,columna,alero,marquesina,planta,faja,cornisa,tronco,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi,admin,letras,cortina,juntas,hilada,ladrillo,arcada,abanico} from './fachadas-piezas.js';
 
 // ---------- Valladolid-Campo Grande: cabezal de piedra con tres grandes arcos y alas de ladrillo.
 function valladolid(base,b,layout,r,minuto){
@@ -74,7 +74,7 @@ function cartagena(base,b,layout,r,minuto){
 // ---------- Zamora: plateresco en arenisca dorada, torres con galería y pórtico de tres arcos.
 function zamora(base,b,layout,r,minuto){
   const {w,d}=r,ar=0xe2bf83,cl=0xefd29c,os=0xa98550,H1=6.4,H2=5,H=H1+H2,C=15,T=6.2;
-  const sill=(W,y0,y1)=>{for(let y=y0+.6;y<y1;y+=.6)b.box(0,y,.012,W,.03,.02,os,'paint')};
+  const sill=(W,y0,y1)=>{for(let y=y0+.6;y<y1;y+=.6)hilada(b,-W/2,W/2,y,.012,.03,.02,os)};
   const cresteria=(W,y,z=0)=>{b.box(0,y+.5,z,W,.7,.3,ar,'paint');span(-W/2+.4,W/2-.4,1.5,x=>{b.column(x,y+1.3,z,.1,1.1,cl);b.ball(x,y+1.9,z,.3,.5,.3,cl,'paint','ball')})};
   const torre=(x,h)=>b.at(x,0,1.4,0,()=>{b.box(0,h/2-1.6,-T/2+.1,T,h-3.2,T,ar,'paint');sill(T,0,h-3.2);for(const k of [-1,1])sillares(b,k*(T/2-.4),0,h-3.2,cl,.8,.3);for(const y of [H1,h-3.3]){b.box(0,y,-T/2,T+.5,.36,T+.5,cl,'paint')}b.wall(0,2.9,.18,1.7,3.2,0x3d4a50,'window');b.box(0,4.7,.3,2.5,.35,.4,cl,'paint');b.wall(0,H1+2.4,.18,1.5,2.5,0x3d4a50,'window');for(const k of [-1,1])b.box(k*1,H1+2.4,.3,.36,3,.34,cl,'paint');b.box(0,H1+4,.3,2.7,.4,.5,cl,'paint');
     for(let i=0;i<=4;i++)for(const q of [-1,1]){columna(b,-T/2+.3+i*(T-.6)/4,-T/2+.1+q*(T/2-.3),h-3,2.4,.16,cl);columna(b,q*(T/2-.3),-T+.4+i*(T-.6)/4,h-3,2.4,.16,cl)}b.box(0,h-1.8,-T/2,T-1.4,2.4,T-1.4,0x5c4a36,'paint');b.box(0,h-.4,-T/2,T+.7,.5,T+.7,cl,'paint');for(const k of [-1,1])for(const q of [-.1,-T+.1]){b.column(k*T/2,h+.7,q,.14,1.9,cl);b.ball(k*T/2,h+1.8,q,.45,.7,.45,cl,'paint','ball')}tronco(b,0,-T/2,h-.1,T,T,T*.3,T*.3,1,0xa8785a,'clay')});
@@ -174,7 +174,7 @@ function gijon(base,b,layout,r){
 // ---------- Ourense: granito, portada central con gran ventanal, reloj y galería alta bajo tejado volado.
 function ourense(base,b,layout,r,minuto){
   const {w,d}=r,gr=0xb3a182,cl=0xcbb999,os=0x8c7b5e,tej=0xa5644a,C=13.5,H1=5.4,H2=4.4,H=H1+H2;
-  const sill=(W,y0,y1)=>{for(let y=y0+.55;y<y1;y+=.55)b.box(0,y,.012,W,.03,.02,os,'paint')};
+  const sill=(W,y0,y1)=>{for(let y=y0+.55;y<y1;y+=.55)hilada(b,-W/2,W/2,y,.012,.03,.02,os)};
   const ala=(W,n,calle)=>{planta(b,W,n,{alto:H1,o:2.3,h:3.9,col:gr,arco:true,cerco:cl,carp:0x3a3f42,vidrio:'glass',tono:0xa9bfc0});if(calle)for(let i=0;i<n;i++)b.box(-W/2+(i+.5)*W/n,3.5,.2,2.3,.7,.5,[0x1f6b4a,0xa8302b,0x2a5d9c][i%3],'paint');sill(W,0,H);faja(b,W,H1,.3,.25,cl);planta(b,W,n,{y:H1,alto:H2,o:1.5,base:.3,h:2.7,col:gr,cerco:cl,carp:0xeae6da});for(let i=0;i<n;i++){const x=-W/2+(i+.5)*W/n;b.box(x,H1+.2,.5,2.5,.18,1,cl,'paint');b.box(x,H1+1.15,.95,2.5,.07,.07,0x2b2e30,'metal');for(let k=0;k<=8;k++)b.box(x-1.2+k*.3,H1+.7,.95,.04,.9,.04,0x2b2e30,'metal')}b.at(0,H,0,0,()=>alero(b,W,.2,1,tej,0x5f4a35))};
   sitio(b,r,()=>{
     for(const s of [-1,1])lado(b,r,s,()=>{
@@ -192,7 +192,7 @@ function ourense(base,b,layout,r,minuto){
 // ---------- Mérida: ladrillo claro con dos órdenes de arcos de cerco blanco y marquesina de vidrio oscuro.
 function merida(base,b,layout,r){
   const {w,d}=r,la=0xcf9f76,bl=0xf3efe6,C=26,H=9.4,HC=11.6;
-  const paño=(W,n,h)=>{planta(b,W,n,{alto:4.7,o:1.9,h:3.7,col:la,arco:true,cerco:bl,carp:0x2b3033,vidrio:'glass',tono:0xa9bfc0});planta(b,W,n,{y:4.7,alto:h-4.7,o:1.9,base:.9,h:2.9,col:la,arco:true,cerco:bl,carp:0x2b3033});for(let i=0;i<n;i++)for(const k of [-1,1])b.box(-W/2+(i+.5)*W/n+k*1.12,6.5,.06,.36,1.9,.18,bl,'paint');for(let y=.35;y<h;y+=.35)b.box(0,y,.006,W,.02,.01,0xa97c58,'paint');b.box(0,h+.1,0,W+.2,.3,.9,0xb98a66,'paint')};
+  const paño=(W,n,h)=>{planta(b,W,n,{alto:4.7,o:1.9,h:3.7,col:la,arco:true,cerco:bl,carp:0x2b3033,vidrio:'glass',tono:0xa9bfc0});planta(b,W,n,{y:4.7,alto:h-4.7,o:1.9,base:.9,h:2.9,col:la,arco:true,cerco:bl,carp:0x2b3033});for(let i=0;i<n;i++)for(const k of [-1,1])b.box(-W/2+(i+.5)*W/n+k*1.12,6.5,.06,.36,1.9,.18,bl,'paint');for(let y=.35;y<h;y+=.35)hilada(b,-W/2,W/2,y,.006,.02,.01,0xa97c58);b.box(0,h+.1,0,W+.2,.3,.9,0xb98a66,'paint')};
   sitio(b,r,()=>{
     for(const s of [-1,1])lado(b,r,s,()=>{const A=(d-C)/2;for(const k of [-1,1])b.at(k*(C/2+A/2),0,0,0,()=>paño(A,9,H));b.at(0,0,1.4,0,()=>{paño(C,7,HC);for(const k of [-1,1])b.at(k*C/2,0,-.9,k*pi/2,()=>b.box(0,HC/2,-.2,1.8,HC,.4,la,'paint'));if(s<0){letras(b,-1.6,10.4,.12,6,1.1,'MÉRIDA','#b98a66');admin(b,3.9,10.35,.12,.9,'#b98a66','#0f5f45');b.box(0,3.5,2.6,17,.16,5,0x3b4649,'glass');b.box(0,3.6,2.6,17.2,.2,.2,0x23302f,'metal');for(const x of [-8.4,-2.8,2.8,8.4]){b.column(x,1.75,4.8,.12,3.5,0x23302f);b.beam([x,3.5,.1],[x,3.5,5.1],.14,.24,0x23302f)}}})});
     for(const s of [-1,1])testero(b,r,s,()=>paño(w,4,H));b.box(0,H+.1,0,w-.5,.3,d-.5,0xa98f78,'paint');b.box(0,HC-.6,0,w+.6,2,C-.4,la,'paint');techo(b,w,d,4.6);

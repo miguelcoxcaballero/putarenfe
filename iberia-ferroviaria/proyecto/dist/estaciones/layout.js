@@ -1,6 +1,7 @@
 // Coordinates in metres relative to the station. A platform's walking surface
 // defines y. +z runs down the tracks, +x is left when looking down +z.
 // The public plan, the 3D view and the accessible diagram share these objects.
+import {ensanchaPasos,estrechaAccesos} from './pasos.js';
 import {planoParodia} from './parodia.js';
 import {publicRoom} from './rooms.js';
 import {cargarPlaya,tenderPlaya} from './playa.js';
@@ -234,6 +235,8 @@ export function terminalAprons(l){
     aprons.push({x,z,w,d,y:l.y,level:l.id,axis:t});
   }
   if(l.connector)aprons.push(l.connector);
+  for(const p of l.puertas||[])aprons.push(p.acera);
+  for(const p of l.aceras||[])aprons.push(p);
   return aprons;
 }
 
@@ -286,6 +289,7 @@ export function normalise(raw) {
   for(const f of features){
     if(f.kind==='escalator'&&/^Rampa\b/i.test(f.name))f.ramp=true;
   }
+  if(!propios.has(String(raw.id))){estrechaAccesos(platforms,features);ensanchaPasos(halls,features)}
   orientar(raw,features,[...platforms,...halls]);
   const rooms = arr(raw.rooms).map((r,i)=>publicRoom({...r,...onLevel(r),
     name:gameName(r.name||featureLabels[r.kind]||'Espacio')},i)).filter(Boolean);
@@ -301,6 +305,8 @@ export function normalise(raw) {
       const [a,b,z,d]=lateralLinks[raw.id];
       l.connector={x:(a+b)/2,w:b-a,z,d,y:l.y,level:l.id,link:true};
     }
+    l.aceras=arr(raw.aceras).filter(a=>String(a.level)===l.id).map(a=>({...rect(a,3,3),puerta:true,acera:true}));
+    l.extra=arr(raw.puertas).filter(a=>String(a.level)===l.id);
     l.aprons=terminalAprons(l);
     l.roofs=roofs.filter(r=>r.level===l.id);
     l.features=features.filter(f=>f.level===l.id);
@@ -321,7 +327,7 @@ export function normalise(raw) {
 // Sentido de escaleras y ascensores. Cada desembarco necesita suelo libre delante:
 // si el plano los deja mirando a una pared o al vacío y por el otro lado hay paso,
 // se les da la vuelta. Los modelos propios ya vienen colocados sobre fotografías.
-const propios=new Set(['03216','04040','13200','17000','51003','54413','60000','65000','71801','79400','92102']);
+export const propios=new Set(['03216','04040','13200','17000','51003','54413','60000','65000','71801','79400','92102']);
 function orientar(raw,features,bases){
   if(propios.has(String(raw.id)))return;
   const suelos=new Map();

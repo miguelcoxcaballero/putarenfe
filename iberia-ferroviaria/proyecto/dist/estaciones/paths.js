@@ -125,6 +125,14 @@ export class Paths {
     if(inRoom&&!publicRooms.has(inRoom.kind))return null;
     let result=inRoom||l.halls.find(r=>walkable(r)&&contains(r,x,z,-.112))||
       l.aprons?.find(r=>contains(r,x,z,.139))||l.platforms.find(r=>contains(r,x,z,-.287));
+    // Cada suelo se recorta unos centímetros por su borde. Donde dos se tocan, ese recorte no es un borde.
+    if(!result){
+      let n=0,otro;
+      for(const r of l.halls)if(walkable(r)&&contains(r,x,z,.42)){n++;otro=r}
+      for(const r of l.platforms)if(contains(r,x,z,.42)){n++;otro=r}
+      for(const r of l.aprons||[])if(contains(r,x,z,.42)){n++;otro=r}
+      if(n>1)result=otro;
+    }
     if(deck&&(!deck.supports(x,z)||deck.blocked(x,z)))return null;
     // A real floor can extend beyond a simplified rectangle on a passenger
     // map, notably the mezzanine in Atocha's historic hall. Its measured

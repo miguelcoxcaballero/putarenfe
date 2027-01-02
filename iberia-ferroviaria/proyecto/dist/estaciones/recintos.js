@@ -132,7 +132,7 @@ export function initialDistricts(layout){
         rect(l,-22,extent,-extent,z);
         rect(l,7.5,16.9,-extent,extent);
         rect('N1',-22,extent,-extent,extent);
-        gate('exit','N1',-22,-38,-90);
+        row({level:'N1',x:-22,z:-38,angle:90,n:1});
         break;
       case '04040':
         // Both wings have their own frontage. Keep the public transverse
@@ -183,7 +183,7 @@ export function initialDistricts(layout){
         rect(l,-25,extent,-extent,z);
         rect(l,-25,10,-extent,extent);
         rect('N1',-25,extent,-extent,extent);
-        gate('exit','N1',-25,20,-90);
+        row({level:'N1',x:-25,z:20,angle:90,n:1});
         break;
       case '61200':head(-6,31);all('N1');break;
       default:{
