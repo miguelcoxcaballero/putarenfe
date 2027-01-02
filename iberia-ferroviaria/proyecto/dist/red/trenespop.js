@@ -19,10 +19,12 @@ const foto=(g,a,grande=false)=>g.photos.image(a.foto?'rescate/tren-'+a.foto:'tra
   g.s.date,titulo(a),'',grande,!grande);
 const estado=a=>a.usado?a.estado>78?'Como nuevo':a.estado>58?'En buen estado':'Lo ha dado todo':'Nuevo';
 const corazon=(s,a)=>{const si=memoria(s).fav.includes(a.id);return accion('fav',a.id,icon('heart',19),'tp-heart'+(si?' on':''),`aria-pressed="${si}" aria-label="Guardar en favoritos"`)};
+// El polvo y los chorretones de la foto van con el estado del tren.
+const uso=a=>!a.usado||a.foto||a.estado>78?'':a.estado>58?' usado':' ajado';
 const trato=(s,a)=>memoria(s).chats[a.id]?.trato;
 const envio=a=>a.disponible===false?'Disponible en '+a.m.year:'Envío en '+(a.usado?a.dias+' días':Math.max(1,Math.round(a.dias/30))+' meses');
 const precio=(s,a)=>{const p=precioDe(s,a);return `${money(p,2)}${p<a.precio?`<s>${money(a.precio,2)}</s>`:''}`};
-const tarjeta=(g,a)=>`<article class="tp-card" data-key="${esc(a.id)}">${accion('ver',a.id,`<span class="tp-photo">${foto(g,a)}${trato(g.s,a)?`<i class="tp-tag reservado">${icon('bookmark',16)}Reservado</i>`:a.destacado?'<i class="tp-tag">Destacado</i>':''}</span>
+const tarjeta=(g,a)=>`<article class="tp-card" data-key="${esc(a.id)}">${accion('ver',a.id,`<span class="tp-photo${uso(a)}">${foto(g,a)}${trato(g.s,a)?`<i class="tp-tag reservado">${icon('bookmark',16)}Reservado</i>`:a.destacado?'<i class="tp-tag">Destacado</i>':''}</span>
     <b>${precio(g.s,a)}</b><span class="tp-title">${esc(titulo(a))}</span><small>${esc(estado(a))}</small>
     <small class="tp-ship">${icon('train-front',17)}${envio(a)}</small>`,'tp-open')}${corazon(g.s,a)}</article>`;
 function resultado(g){
@@ -55,7 +57,7 @@ const vendido=()=>nada('lock','Este tren ya se ha vendido','Alguien ha sido más
 function galeria(g,a){
   const s=g.s,dia=s.date,dentro=['actual','reformado'].map(k=>'interiores/'+a.model+'-'+k).filter(k=>g.photos.items.has(k)),sala=a.foto?'':dentro[a.usado?0:dentro.length-1];
   const l=[foto(g,a,true),sala&&g.photos.image(sala,dia,'Interior de '+titulo(a),'',true),!a.foto&&recorte(a.model,dia)&&`<span class="tp-suelto"><img src="${recorte(a.model,dia)}" width="960" height="540" alt=""></span>`].filter(Boolean);
-  return `<figure class="tp-big"><div class="tp-carro" tabindex="0" aria-label="${l.length} fotos">${l.map(f=>`<div>${f}</div>`).join('')}</div>${l.length>1?`<nav>${l.map((_,i)=>accion('foto',String(i),'',i?'':'on',`aria-label="Foto ${i+1}"`)).join('')}</nav>`:''}${trato(s,a)?`<i class="tp-tag reservado">${icon('bookmark',16)}Reservado</i>`:''}${corazon(s,a)}</figure>`;
+  return `<figure class="tp-big"><div class="tp-carro" tabindex="0" aria-label="${l.length} fotos">${l.map((f,i)=>`<div${i?'':` class="${uso(a).trim()}"`}>${f}</div>`).join('')}</div>${l.length>1?`<nav>${l.map((_,i)=>accion('foto',String(i),'',i?'':'on',`aria-label="Foto ${i+1}"`)).join('')}</nav>`:''}${accion('3d',a.model,icon('box',20)+'Ver en 3D','tp-3d')}${trato(s,a)?`<i class="tp-tag reservado">${icon('bookmark',16)}Reservado</i>`:''}${corazon(s,a)}</figure>`;
 }
 function ficha(g,id){
   const a=busca(g.s,id);if(!a)return vendido();
@@ -66,8 +68,7 @@ function ficha(g,id){
       <p class="tp-text">${esc(a.texto)}</p>
       <p class="tp-ship">${icon('train-front',20)}${envio(a)}</p>
       <dl>${dato('Estado',a.usado?a.estado+' %':'Nuevo')}${a.usado?dato('Edad',a.edad+' años')+dato('Quedan',num(a.quedan)):''}${dato('Velocidad',num(m.speed)+' km/h')}${dato(m.freight?'Carga':'Plazas',m.freight?m.teu+' TEU':num(m.capacity))}${dato('Ancho',gaugeName(m.gauge))}${dato('Tracción',traction(m))}</dl>
-      <p class="tp-seen"><span>${icon('map-pin',18)}${esc(a.vendedor.lugar)}</span>${a.visto?`<span>${icon('eye',18)}${num(a.visto)}</span><span>${icon('heart',18)}${num(a.gusta)}</span>`:''}</p>
-      ${accion('3d',a.model,icon('box',20)+'Ver en 3D','tp-link')}</div></div>
+      <p class="tp-seen"><span>${icon('map-pin',18)}${esc(a.vendedor.lugar)}</span>${a.visto?`<span>${icon('eye',18)}${num(a.visto)}</span><span>${icon('heart',18)}${num(a.gusta)}</span>`:''}</p></div></div>
     <h3 class="tp-h">También te puede gustar</h3><div class="tp-grid">${mas.map(o=>tarjeta(g,o)).join('')}</div>
     <footer class="tp-bar"><span><b>${money(precioDe(g.s,a),2)}</b>${esc(titulo(a))}</span>${a.usado?accion('chat',a.id,icon('message-circle',20)+'Chat','tp-btn line'):''}${accion('pagar',a.id,a.disponible===false?'Desde '+a.m.year:'Comprar','tp-btn',a.disponible===false?'disabled':'')}</footer>`;
 }

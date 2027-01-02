@@ -62,8 +62,8 @@ async function run(mobile){
     assert.ok(cards.length>0);
     for(const [id,path,w,h] of cards){
       if(sample&&id!==sample)continue;
-      assert.match(path,new RegExp('/media/perfiles/'+id+'(?:-2027)?\\.webp$'),id);
-      assert.deepEqual([w,h],[1400,140],id);
+      assert.match(path,new RegExp('/media/coches/'+id+'(?:-2027)?\\.webp$'),id);
+      assert.ok(h===140&&w>440&&w<=1400,id+' '+w);
     }
     await mark('parque');
     await click('compare-fleet');

@@ -15,9 +15,18 @@ export const VENDEDORES=[
 export const FABRICA={s103:'Schlimmens',s112:'Tardo',s100:'Malstom',s106f:'Tardo',s106avlo:'Tardo',s106v:'Tardo',s104:'KAFKA',s114:'KAFKA',s120:'KAFKA',s130:'Tardo',s730:'Tardo',s334:'Tardo',s449:'KAFKA',r599:'KAFKA',s594:'KAFKA',r592:'Malstom',
   r465:'KAFKA',s446:'KAFKA',s450:'Malstom',s452:'Malstom',s440:'KAFKA',s2400:'Malstom',s2700:'KAFKA',s3600:'KAFKA',s253:'Dörfler',s333:'Malstom',av2030:'Tardo',etr1000:'Itachi',euroduplex:'Malstom'};
 const FRASES={
-  bien:['Muy cuidado, siempre en cochera. Lo vendo porque no lo uso.','Revisado el mes pasado. Se puede probar entre Medina y Olmedo.','Pocas vueltas y siempre con el mismo maquinista.'],
-  medio:['Funciona perfecto. Tiene los años que tiene y alguna pintada que sale con disolvente.','El aire va, pero elige él la temperatura. Mecánica impecable.','Asientos originales. Incluye un paraguas que nadie ha reclamado.'],
-  mal:['Para repasar. Arranca siempre, casi siempre a la primera.','Se vende tal cual está. Preguntas de «¿cuánto lo último?», abstenerse.','Hace un ruidito en las curvas, pero el ruidito ya venía cuando lo compré.']
+  bien:['Muy cuidado, siempre en cochera. Lo vendo porque no lo uso.','Revisado el mes pasado. Se puede probar entre Medina y Olmedo.','Pocas vueltas y siempre con el mismo maquinista.',
+    'Ruedas nuevas. Las viejas las tengo en el salón.','Impecable. Solo ha ido a congresos y a una boda.','Único dueño. Duerme a cubierto y con mantita.',
+    'Huele a nuevo. No preguntes cómo.','Todo de serie, hasta el silencio del coche silencio.','Lo lavo los domingos. Me duele venderlo.',
+    'Nunca ha llegado tarde. Bueno, una vez, y fue culpa del bar.','Cambio por otro más corto, que no me cabe en la estación.','Guardado desde 2019. Arranca y hasta saluda.'],
+  medio:['Funciona perfecto. Tiene los años que tiene y alguna pintada que sale con disolvente.','El aire va, pero elige él la temperatura. Mecánica impecable.','Asientos originales. Incluye un paraguas que nadie ha reclamado.',
+    'Un enchufe de cada tres da corriente. El truco es saber cuál.','La megafonía solo dice Calatayud. Lo demás, bien.','Motor sano. El café de la máquina, no tanto.',
+    'Tapicería de la época. De qué época, no se sabe.','Algún roce de andén. El andén quedó peor.','Una puerta abre a la segunda. Dale cariño.',
+    'Cambio de vida, me paso al autobús. Lo dejo a buen precio.','Se queda sin cobertura en los túneles, como todos.','Le falta un reposabrazos. Ya se pelearán los viajeros.'],
+  mal:['Para repasar. Arranca siempre, casi siempre a la primera.','Se vende tal cual está. Preguntas de «¿cuánto lo último?», abstenerse.','Hace un ruidito en las curvas, pero el ruidito ya venía cuando lo compré.',
+    'Ideal para piezas o para una foto artística.','Tiene carácter. Y una gotera en el coche tres.','Frena. Con tiempo, pero frena.',
+    'Lleva un nido de cigüeña. El nido va incluido.','La pintura la pone el comprador. La paciencia, también.','No corre, pero el paisaje se ve mejor.',
+    'Papeles en regla. El tren, ya tal.','Lo saqué de una vía muerta y quiere volver.','Urge por espacio. Mi familia o el tren.']
 };
 const azar=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return (h>>>0)/4294967296};
 const mes=fecha=>+fecha.slice(0,4)*12+ +fecha.slice(5,7)-1;
@@ -30,18 +39,20 @@ export function anuncios(s){
   const ahora=mes(s.date),anyo=+s.date.slice(0,4),p=memoria(s),lista=[];
   const posibles=MODELS.filter(m=>m.year<=anyo-4);
   for(let v=0;v<VIDA;v++){
-    const k=ahora-v,usados=new Set;
+    const k=ahora-v,usados=new Set,dichas=new Set;
+    // Las frases pares y las impares se turnan por meses: dos anuncios a la vista no dicen lo mismo.
+    const frase=(grupo,t)=>{const F=FRASES[grupo].filter((_,i)=>i%2===k%2);let n=Math.floor(t*F.length);for(let i=0;i<F.length&&dichas.has(F[n]);i++)n=(n+1)%F.length;dichas.add(F[n]);return F[n]};
     for(let i=0;i<9;i++){
       const id=`u${k}-${i}`,r=n=>azar(s.seed+id+n);
       let j=Math.floor(r('m')*posibles.length);while(usados.has(j))j=(j+1)%posibles.length;usados.add(j);
       const m=posibles[j],vend=VENDEDORES[Math.floor(r('v')*VENDEDORES.length)];
       const edad=Math.max(3,Math.min(48,Math.round((anyo-m.year)*(.55+.45*r('e'))))),estado=Math.round(Math.max(38,Math.min(94,97-edad*.9-r('c')*24+vend.nota*1.5)));
+      const grupo=estado>78?'bien':estado>58?'medio':'mal',texto=frase(grupo,r('t'));
       const lote=1+Math.floor(r('l')**1.8*4),quedan=lote-(p.vendidos[id]||0);
       if(quedan<1)continue;
       const base=suelo(m,estado,edad),precio=redondea(base*(1.09+r('p')*.2));
-      const grupo=estado>78?'bien':estado>58?'medio':'mal';
       lista.push({id,model:m.id,m,usado:true,estado,edad,lote,quedan,precio,minimo:Math.min(precio,redondea(base*(1.005+.05*(1.4-vend.trato))+.005)),dias:3+Math.floor(r('d')*12),vendedor:vend,
-        texto:FRASES[grupo][Math.floor(r('t')*3)],visto:20+Math.floor(r('w')*480),gusta:Math.floor(r('g')*40),publicado:v?'Publicado el mes pasado':'Publicado este mes',destacado:r('x')>.82});
+        texto,visto:20+Math.floor(r('w')*480),gusta:Math.floor(r('g')*40),publicado:v?'Publicado el mes pasado':'Publicado este mes',destacado:r('x')>.82});
     }
   }
   return lista;

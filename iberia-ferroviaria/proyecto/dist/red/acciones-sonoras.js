@@ -48,7 +48,21 @@ const DOS={
   'claim-station':[['tintero',1],['campanilla',1,.22,.52]],
   'dispatch':[['pulsador',.97],['paletas',1.75,.08,.49]],
   'article':[['pinza',.98,0,.5],['pagina',1.16,.025,.78]],
-  'boardroom':[['tintero',.84],['gaveta2',1.21,.16,.56]]
+  'boardroom':[['tintero',.84],['gaveta2',1.21,.16,.56]],
+  // Dinero, tratos y prensa
+  'loan':[['firma',1.5,0,.7],['billetes',1.02,.42,.9],['monedero',1.05,.95,.6]],
+  'repay':[['monedas',1.08,0,.85],['sello2',1.02,.55,.8]],
+  'credit-step':[['trinquete',1.7,0,.45]],
+  'credit-mode':[['conmutador',1.06,0,.7]],
+  'sell':[['billetes',1.06],['monedas',1.1,.5,.7]],
+  'pop-vende':[['firma',1.5,0,.7],['caja',1.1,.4,.8]],
+  'pop-acepta':[['taco',1.1,0,.9],['campanilla',1.3,.16,.5]],
+  'pop-chat':[['madera2',1.75,0,.8],['madera2',2.1,.1,.6]],
+  'pop-fav':[['roble',.74,0,.9],['roble',.66,.15,.65]],
+  'fleet-use':[['llave',1.05],['palanca',1.05,.12,.8]],
+  'paper':[['diario',1.05],['pagina',1.12,.5,.5]],
+  'read':[['hoja',1.14,0,.9],['pagina2',1.04,.24,.5]],
+  'section':[['pagina2',1.12,0,.8]]
 };
 const FICHAS={
   'alt':{0:'enclava',1:'palanca',2:'contador',3:'inversor'},

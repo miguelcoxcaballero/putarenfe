@@ -15,8 +15,8 @@
     },
     {
       "url": "proyecto/dist/red/acciones-sonoras.js",
-      "bytes": 7914,
-      "sha256": "2d7f990ad5142a88fa3e509ee0d034e548f43f5d0643aa4994aeec0f707549fc"
+      "bytes": 8654,
+      "sha256": "461743f214d17576ee5ed5a0ca6af6252f4d27e5b29dd553cbcac48f6ef25e1f"
     },
     {
       "url": "proyecto/dist/red/album.js",
@@ -3890,13 +3890,13 @@
     },
     {
       "url": "proyecto/dist/red/diario.js",
-      "bytes": 12692,
-      "sha256": "783405aeaedbc9b6701b97906ac92e216cb34b617866552c2d5909fe221dfa0d"
+      "bytes": 12674,
+      "sha256": "f296f023687c96d0052ad049e07a168bdbf7ab6de4f11dab42db401d312a50e8"
     },
     {
       "url": "proyecto/dist/red/dibujos-empresa.js",
-      "bytes": 1658,
-      "sha256": "1f1802bd57d8190d03423fbcef6d700f89807962180505bd79a5578913370834"
+      "bytes": 2010,
+      "sha256": "0910b23c3ecb3104d559c69301dcf4724586388cf04d43e34766c90ae968b7a6"
     },
     {
       "url": "proyecto/dist/red/dibujos-obra.js",
@@ -3930,8 +3930,8 @@
     },
     {
       "url": "proyecto/dist/red/empresa.js",
-      "bytes": 31418,
-      "sha256": "14c422febd451e35d65bf3c97813db1a30bf7f72465ce912e07b4825a6554d36"
+      "bytes": 35412,
+      "sha256": "bd74838f3d987d885a88245662d0a56b603aff9c067524975d3955602c0f1b62"
     },
     {
       "url": "proyecto/dist/red/enlace.js",
@@ -4624,6 +4624,306 @@
       "sha256": "bd4a3cf11b20a8ef2cb88cde2e42a0b56a2607c44ae8ad5b63fa642e968fe205"
     },
     {
+      "url": "proyecto/dist/red/media/coches/av2030-2027.webp",
+      "bytes": 22014,
+      "sha256": "edbf112a994d87c287befeda5bf4474e159595c3da745369d9ce6485d7ab67c3"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/av2030.webp",
+      "bytes": 18730,
+      "sha256": "c35548802a8e36070db4f9d2860d2734098307552587425181a18ceb46c7240b"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/etr1000-2027.webp",
+      "bytes": 21254,
+      "sha256": "de20641eca08caaedcf23bb5549f886d115b4de97ad51d9cfc71952c2b754be4"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/etr1000.webp",
+      "bytes": 18406,
+      "sha256": "a8828bb32bb6734f89e182412b6825ae41e56945723fb63e4d1dd387d1aa12e3"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/euroduplex-2027.webp",
+      "bytes": 25766,
+      "sha256": "84713052cd4ab2082aac3b6bfe51f6a91c61368578ba90162bfce4d492935887"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/euroduplex.webp",
+      "bytes": 23016,
+      "sha256": "d9ca48ffb4c46803108268914a9eac0da800c1e7fa7c50aeaa66b25e147568dc"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/iryo.webp",
+      "bytes": 20642,
+      "sha256": "b54339fd699fd8b3bd1200c6470bd4a21cf7a25e26bc9cb0bfb695331d6f2f22"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/ouigo.webp",
+      "bytes": 25550,
+      "sha256": "aababdfc93ea5c388c2d09e76a7ee010a5a7e89432d00a1b49f9ab1c8cfd790a"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/r465-2027.webp",
+      "bytes": 22412,
+      "sha256": "90c53ebd6bff27a89135f7db021f25ceb32dcc482cd2ac281711503f3f93728a"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/r465.webp",
+      "bytes": 20464,
+      "sha256": "401e11d4119c054954199495da1cd17617bdfc297e2ad038167e1de57c4c73dd"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/r592-2027.webp",
+      "bytes": 18116,
+      "sha256": "b3376bb60fa2a17c64d7e131581692c2220eafd1dbb6aec2c68cc9f238a0164a"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/r592.webp",
+      "bytes": 17890,
+      "sha256": "dab629e4b1c383941f3b863494d12eae00d117640ddb9b825565a6aec7b3a824"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/r599-2027.webp",
+      "bytes": 18584,
+      "sha256": "abbd6277728c21829de894109ecec5ae21e20b78cea261055b4470efc34e9a9e"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/r599.webp",
+      "bytes": 17478,
+      "sha256": "18dc48e78877978e6e3b1d1622de7e3848b2a4bdc049877d14698f248713c0ab"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s100-2027.webp",
+      "bytes": 26112,
+      "sha256": "db11a02974cc89de721648f19bb0155e728c7d34ea78467f7e7f815e08022ac3"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s100.webp",
+      "bytes": 22542,
+      "sha256": "9bff2a2b6424bbf8e1aa069d0f27562a7146c474acc25256f40ccd0a418c6481"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s103-2027.webp",
+      "bytes": 21490,
+      "sha256": "17bcdeea568d7e2faef3a1b264bc1dccfdd3d766b0988f8ea04b91bb5bd4edbb"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s103.webp",
+      "bytes": 18684,
+      "sha256": "21505555f7db10c74854dd91efc2cdaed61b02fc642ab70e7e8a87aeac5c873c"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s104-2027.webp",
+      "bytes": 21680,
+      "sha256": "8c209184d22a3020d2e2dd0936614870b715ddf1a178f1fd1e53cd3a621fd58d"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s104.webp",
+      "bytes": 21502,
+      "sha256": "1aefda1e5a78c372f6e4244dfc8e49a64b6711e20c839b8d699ff9a6d0c19a35"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s106avlo-2027.webp",
+      "bytes": 20434,
+      "sha256": "b5f19cf02b8876ce627fe0d1186338bd28d1b4e355f490d79629e60020906fe8"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s106avlo.webp",
+      "bytes": 22906,
+      "sha256": "d39ea2127f2e43dfe2f5d0046debf06c79c3f6ef69c70b08512133a9162fcf23"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s106f-2027.webp",
+      "bytes": 22608,
+      "sha256": "6f3cac102966d48dbcbe299623eb81674ee78300ead22edca19f67ec284b64ad"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s106f.webp",
+      "bytes": 18080,
+      "sha256": "2774e45f7ed2918d097fc842aed044900c9b885f7b68b1a61b31e471b0e9bec6"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s106v-2027.webp",
+      "bytes": 22524,
+      "sha256": "014e6ba9bc63c3abc3f49630bc09dee79d714308bf58bb67da66fb4cae0f1621"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s106v.webp",
+      "bytes": 18058,
+      "sha256": "e4782e874ad9fa05c9b923118c926c8a4206ffe4e5663e30b477fd0909e3a918"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s112-2027.webp",
+      "bytes": 20568,
+      "sha256": "94ee0eef4d940e5d9438347172cb17973c051b1634866bbe69fa0d6e31fb44e2"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s112.webp",
+      "bytes": 18204,
+      "sha256": "f437c1ffa4dcfc445ffffb889629d020907152fa64137f461032161737de698e"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s114-2027.webp",
+      "bytes": 21412,
+      "sha256": "27f45444ded35fd066f53268381cc0e20aa9146bb29c1cde9597c6bb3bc2fa73"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s114.webp",
+      "bytes": 21522,
+      "sha256": "eec7c479e72e14e2f3a4691b67be6094dd0dcdd3f9481e33926aa640b44c629f"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s120-2027.webp",
+      "bytes": 19616,
+      "sha256": "3b047e59c0136959f6970380555b110f6943eed2372d5629ac852cb2f70686be"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s120.webp",
+      "bytes": 18650,
+      "sha256": "a76e045b2e37a6141491dbb637f28c591c749fe6ebd49b858880fba9447c83b5"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s130-2027.webp",
+      "bytes": 19436,
+      "sha256": "0667ac8f4929d8c0720d412a049256ac763911a173fbd4d1e34a4de5bd138be0"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s130.webp",
+      "bytes": 17998,
+      "sha256": "e496349fa07d9ffb979c73cb732af6ecf2cf9642dbbb27ff000109b8f1978daf"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s2400-2027.webp",
+      "bytes": 13754,
+      "sha256": "672f2ae9a49024707d449361eda693877ef1edda53e37b6729e2b620532e03d9"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s2400.webp",
+      "bytes": 12864,
+      "sha256": "cff630bf5b5a380fe8a9aaa84f42e64af60d8210334a09137dee0b6c0d771094"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s253-2027.webp",
+      "bytes": 24402,
+      "sha256": "ae2d5eee5ea345cfcc3cd1780714ea4dbb13fe672db14684e31d6c9d561a827f"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s253.webp",
+      "bytes": 22136,
+      "sha256": "357f62844443548018c593cd5e6f1dd674d40b49cb76c1d02a38eb19bd813497"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s2700-2027.webp",
+      "bytes": 30104,
+      "sha256": "facf6f37bd10e15012eb8df13d4c588c72a683db60506d0e085cff008f9b2c39"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s2700.webp",
+      "bytes": 27694,
+      "sha256": "ddababa0df40a4e99c41b274a2c75b3d1a4ebf05dfaca65b79febf3a1395a7f9"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s333-2027.webp",
+      "bytes": 23498,
+      "sha256": "849d5cc669c4f57922fb1e46247f1271475929716d22565ab567b919665ceb18"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s333.webp",
+      "bytes": 21314,
+      "sha256": "e72ebf986d7e2ec1fe73630c276fbe131e298f991d6df1633121046b3bbcba91"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s334-2027.webp",
+      "bytes": 22590,
+      "sha256": "47d8b8a21f984f1fee3144bd3764f767299e306899176e6a7a0bb1621ef1ac69"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s334.webp",
+      "bytes": 22026,
+      "sha256": "6b5eafc4fc33d690f439dd9a384fb7ed37a93ed51e60957aa5c393773f145b6f"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s3600-2027.webp",
+      "bytes": 36242,
+      "sha256": "014f6221374fde94b8858d473060345c55546e94dec8a96cdcf4278d54c73441"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s3600.webp",
+      "bytes": 34384,
+      "sha256": "63febf024d670709f435ea06bf73d3e71097c7dc6bc0d7a52b82ff338e294965"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s440-2027.webp",
+      "bytes": 25410,
+      "sha256": "34930ae93fb4ae85fff4ac1cf6ebdb42d259822e67f8588644ca6cfd299874d9"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s440.webp",
+      "bytes": 25424,
+      "sha256": "38ab7c97a59b60dba6c2884c915bd89f510fae33e52252f8bc77833693a665e8"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s446-2027.webp",
+      "bytes": 23840,
+      "sha256": "a941cd93eba67d94dff28cfc81cc8373ec94657e72b3c5a8bc3bf6b3ad83c13c"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s446.webp",
+      "bytes": 21404,
+      "sha256": "cb99c9be89a871d7979f1d509dc497ee94c6151e9bc91656bd799e1d3fde9370"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s449-2027.webp",
+      "bytes": 19874,
+      "sha256": "35b1ab6ea33ba0f4f06f0bdbd414b29ca6f8d3c0ba6ec62b554a6a1f109360f2"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s449.webp",
+      "bytes": 18838,
+      "sha256": "1c2c194b50e9e9a6db9149ae788e1727efc0fe5f5d933d845286542a94cff36a"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s450-2027.webp",
+      "bytes": 22524,
+      "sha256": "7977804c54538a15322de648d4b0b4be19b73f972546056fd5537a4d03a3b9a3"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s450.webp",
+      "bytes": 20756,
+      "sha256": "a4f63c8f3bd85816ed079f74dbed37763968940da8796152f111ea81589410ed"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s452-2027.webp",
+      "bytes": 15962,
+      "sha256": "e73550f8070779bed7596eefd1babe3a88fb78be6cfdb918aa60b0eead28a856"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s452.webp",
+      "bytes": 13772,
+      "sha256": "f9b14e48784cd34e3056473fdfafecd0b8971e53b41c060d92fc3de643c8c720"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s594-2027.webp",
+      "bytes": 40558,
+      "sha256": "ab66aad1227b5444aff7dbc54e96668ac49ab7d5f9c5ed999832363e721e4779"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s594.webp",
+      "bytes": 38744,
+      "sha256": "7dc7244d46e15fd7372792d0a2cc296100e74fe2eccd449bd0637a8a3b3abb4e"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s730-2027.webp",
+      "bytes": 19394,
+      "sha256": "5dd30720fb3b7261fdd1894074ffabbdf7350acda7bcd4106fe826740574d705"
+    },
+    {
+      "url": "proyecto/dist/red/media/coches/s730.webp",
+      "bytes": 17986,
+      "sha256": "f0e09c0f272b2c6a03a6bc516035037f8f78462cca204562dfded832b16043f1"
+    },
+    {
       "url": "proyecto/dist/red/media/control/sala.webp",
       "bytes": 19496,
       "sha256": "eafe15294dd921ca4f1cf75ba01d73676a32ec6968b70e8be9b9ffd159f80cf1"
@@ -4702,6 +5002,11 @@
       "url": "proyecto/dist/red/media/dioramas/averia-viento-regional.webp",
       "bytes": 110590,
       "sha256": "2fb92a8a7eb45c02ed9d98084af87e58a5547265944a42f2a62c1c956c25c91b"
+    },
+    {
+      "url": "proyecto/dist/red/media/dioramas/estaciones.webp",
+      "bytes": 95078,
+      "sha256": "551b97cb816e1a1161e14476d7a062d524ffb4fb37a6c9a35f557699456b3e53"
     },
     {
       "url": "proyecto/dist/red/media/dioramas/lineas.webp",
@@ -5854,6 +6159,11 @@
       "sha256": "1f08f17b2bc98b1c83275480831ed2691e8280cc8d8a23dea08541a8069f97b8"
     },
     {
+      "url": "proyecto/dist/red/media/polvo.webp",
+      "bytes": 87146,
+      "sha256": "fd436de55a964e56914f88b66af0481b93c53e38634b3dae978ace27c7a0f860"
+    },
+    {
       "url": "proyecto/dist/red/media/portada/abando-m.mp4",
       "bytes": 3413750,
       "sha256": "e7c3772c0553d838ec71263d0055acb5a46ca62c9030bf51a413f4f313c34270"
@@ -6445,13 +6755,13 @@
     },
     {
       "url": "proyecto/dist/red/prensa.css",
-      "bytes": 10653,
-      "sha256": "6d07ace561d25f2d7175ef5f25ff4c6a467aade54c6674653fc03c689307c973"
+      "bytes": 9317,
+      "sha256": "97825de4fb2b0a941a253c211cedf880e8ce4e149e94b63d73afb41d4aab0a77"
     },
     {
       "url": "proyecto/dist/red/prensa.js",
-      "bytes": 6084,
-      "sha256": "4d38b32436e1f734d9139eeeda6e6c39c68e5d1b8782986276e11483d0edbe65"
+      "bytes": 8298,
+      "sha256": "bd2559bb39fa9000d2b4c15fd7af060a6a881cc6117c595b6402892b7a2418e9"
     },
     {
       "url": "proyecto/dist/red/preparador-worker.js",
@@ -6535,8 +6845,8 @@
     },
     {
       "url": "proyecto/dist/red/segunda.js",
-      "bytes": 7879,
-      "sha256": "cc8f6456d58ae7bcc8b8914174e14771675d5c09e28b52557f9e91121d9164fa"
+      "bytes": 9588,
+      "sha256": "23323469ddc9d678db7e4b78e6f01f68a667d69a7f68d1b1cbef31739a5a5ea9"
     },
     {
       "url": "proyecto/dist/red/senda.js",
@@ -6670,13 +6980,13 @@
     },
     {
       "url": "proyecto/dist/red/trenespop.css",
-      "bytes": 17267,
-      "sha256": "5e5267f2c65751e07405b204d6696a2c0223dfd6e8f97c731fece4fc34897b17"
+      "bytes": 18610,
+      "sha256": "787dda70304b90028c15fbd2ea91e7ad434c5e0158c65d58939e5cd856f23835"
     },
     {
       "url": "proyecto/dist/red/trenespop.js",
-      "bytes": 17850,
-      "sha256": "ae978a70600cb47691e0c20dbdae95e7403c4edbca596f87584d6c3c614a69ab"
+      "bytes": 18035,
+      "sha256": "748ca2e75d6c5e85aae79c083072ac915d20c0c1d7b552fa3cd57837fe39b7fc"
     },
     {
       "url": "proyecto/dist/red/turno-acceso.js",
@@ -6700,8 +7010,8 @@
     },
     {
       "url": "proyecto/dist/red/ui-empresa.css",
-      "bytes": 32785,
-      "sha256": "3c2c3520cb2fe6e5bd096dfb9eee6325d249e44b3a8b9dda232d57e8bd696068"
+      "bytes": 36813,
+      "sha256": "728ec3c9cb234f93697a6797c191ed4ecb1a327e91acc209f1c830e444d57281"
     },
     {
       "url": "proyecto/dist/red/ui-estaciones.css",

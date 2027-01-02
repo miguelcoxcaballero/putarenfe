@@ -1,11 +1,12 @@
 import {interview,historicVoices} from './voces.js';
 import {file} from './geo.js';
-import {initial,esc,ib,date,num,prosa,$} from './ui.js';
+import {initial,esc,ib,date,num,money,prosa,$} from './ui.js';
 import {brandImage,poster,newBrand} from './material.js';
 
 const sections=['Portada','Red','Obras','Economía','Material','Hemeroteca'];
 const masthead=`<button class="masthead" data-do="section" data-id="Portada" aria-label="El Raíl, portada">EL RA<span>Í</span>L</button>`;
-const tag=a=>`<span class="byline">${esc(a.topic||a.section)}</span>`;
+// Las partidas antiguas guardan «Inicio de la campaña» en su primera noticia.
+const tag=a=>`<span class="byline">${esc(a.topic==='Inicio de la campaña'?'Red':a.topic||a.section)}</span>`;
 const meta=a=>`<span class="press-meta">${esc(a.place)}, ${date(a.date)}</span>`;
 export function photo(g,a,cls='',big=false){
   const key=a.image||'poster/sierra',era=a.date;
@@ -36,8 +37,25 @@ function frontItem(g,a,style='short',image=false){
 function railNumbers(g){
   const {s,sim}=g;
   return `<section class="news-figures"><strong>La red en cifras</strong>
-    ${[['Trenes programados hoy',num(sim.today.length)],['Líneas activas',num(sim.serviceCount)],['Obras en curso',num(sim.jobs.filter(j=>!j.done).length)],['Viajeros este mes',num(s.month.riders)],['Puntualidad',num(s.month.trips?100*(1-s.month.delayed/s.month.trips):s.punctuality,1)+' %']].map(([n,v])=>`<div><span>${n}</span><b>${v}</b></div>`).join('')}
+    ${[['Trenes hoy',num(sim.today.length)],['Líneas activas',num(sim.serviceCount)],['Obras en curso',num(sim.jobs.filter(j=>!j.done).length)],['Viajeros<i> este mes</i>',num(s.month.riders)],['Puntualidad',num(s.month.trips?100*(1-s.month.delayed/s.month.trips):s.punctuality,1)+' %']].map(([n,v])=>`<div><span>${n}</span><b>${v}</b></div>`).join('')}
     <button data-do="news-panel" data-id="finances">Ver las cuentas</button></section>`;
+}
+// Cartas al director: contestan a lo que pasa en la partida y cambian cada semana.
+function cartas(g){
+  const {s,sim}=g,l=sim.ops.list.filter(x=>!x.paused&&!x.blocked&&x.stats),m=s.month,puntual=m.trips?100*(1-m.delayed/m.trips):s.punctuality,pierde=[...l].sort((a,b)=>a.stats.profit-b.stats.profit).find(x=>x.stats.profit<0),llena=l.find(x=>!x.freight&&x.stats.occupancy>.82),obra=sim.jobs.find(j=>!j.done);
+  const C=[
+    !l.length&&['Llevo una semana en el andén con el bocadillo. El andén, precioso. ¿Y el tren?','Remedios Paz','Calatayud'],
+    pierde&&[`En la línea ${pierde.name} viajo como en casa: a solas. No la quiten, que ya he colgado un cuadro.`,'Casimiro Lobo','coche 3, asiento 7B'],
+    llena&&['Hoy he hecho cinco amistades en el coche cuatro. No quedaba otra, compartíamos baldosa.','Amparo Sitio','de pie'],
+    l.length&&puntual<92&&['Le pido a quien revisa los billetes que me firme los retrasos. Vamos por el segundo tomo.','Paciencia Mora','Medina del Campo'],
+    l.length&&puntual>=92&&['El tren de las 8:05 salió a las 8:05. Exijo una explicación. Yo llegué a las 8:06.','Tomás Tardío','Ciudad Real'],
+    obra&&[`Desde que empezó la obra de ${obra.name} no enciendo la tele. Me siento delante de la excavadora.`,'Jubilación Feliz','primera fila'],
+    s.debt>300&&[`Leo que ten fe debe ${money(s.debt,0)}. Yo debía menos y se llevaron el coche. Aten los trenes.`,'Dolores Cuesta','Venta de Baños'],
+    ['El enchufe de mi asiento no funciona desde 2019. Ya es de la familia. Que nadie lo arregle.','Justo Enchufado','Albacete'],
+    ['Mi perro ladra a todos los trenes menos al regional. Creo que le da pena.','Milagros Ruiz','Monforte de Lemos']
+  ].filter(Boolean);
+  const semana=Math.floor(Date.parse(s.date)/6048e5),a=semana%C.length,b=(a+1+semana%Math.max(1,C.length-1))%C.length;
+  return `<section class="news-cartas"><h3>Cartas al director</h3><div>${[...new Set([a,b])].map(i=>C[i]).map(([t,q,d])=>`<blockquote><p>${esc(t)}</p><footer><b>${esc(q)}</b>, ${esc(d)}</footer></blockquote>`).join('')}</div></section>`;
 }
 // Se lee de arriba abajo, como un diario: la noticia grande, las del día y el resto en tres columnas.
 function front(g,section){
@@ -48,7 +66,7 @@ function front(g,section){
   if(library)return `<div class="press-index">${items.map(a=>`<button data-do="read" data-id="${esc(a.id)}">${photo(g,a)}<span><time>${date(a.date)}</time><b>${esc(a.title)}</b></span></button>`).join('')}</div>`;
   const [head,...rest]=items,side=rest.splice(0,2),doble=rest.length>1?rest.splice(0,2):[];
   return `<div class="news-grid">${frontItem(g,head,'lead',true)}<aside>${side.map(a=>frontItem(g,a,'short',true)).join('')}${side.length<2?railNumbers(g):''}</aside></div>${side.length>1?`<div class="news-tira">${railNumbers(g)}</div>`:''}
-    ${doble.length?`<div class="news-twos">${doble.map(a=>frontItem(g,a,'second',true)).join('')}</div>`:''}
+    ${all?cartas(g):''}${doble.length?`<div class="news-twos">${doble.map(a=>frontItem(g,a,'second',true)).join('')}</div>`:''}
     ${rest.length?`<div class="news-resto">${rest.slice(0,24).map(a=>frontItem(g,a,'digest',true)).join('')}</div>`:''}`;
 }
 function article(g,a){

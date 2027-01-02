@@ -66,7 +66,7 @@ export function historicEdition(s,job){
 export function initialEdition(s){
   publish(s,{title:s.services.length?'La red afronta su próximo cambio de horarios':'Una nueva operadora prepara sus primeras salidas',
     lead:s.services.length?'La dirección de ten fe revisa las frecuencias de '+s.services.length+' servicios y busca conexiones para las ciudades que siguen sin enlace.':'Las vías están disponibles. La dirección tendrá que reunir trenes, horarios y tarifas para entrar en servicio.',
-    image:'poster/sierra',section:'Red',read:true,topic:'Inicio de la campaña',paragraphs:[
+    image:'poster/sierra',section:'Red',read:true,topic:'Red',paragraphs:[
       'Los trenes de la compañía se distinguen en el mapa por el color de cada línea. Los servicios publicados aparecen en el buscador de horarios con su fecha de referencia.',
       'Las obras públicas cuentan con financiación propia y avanzan aunque la compañía dedique su presupuesto a otras inversiones. Los fondos que aporta la empresa a una construcción nueva sí salen de la caja.',
       'En los próximos meses, el diario seguirá las inauguraciones, los retrasos de obra y los resultados de explotación de cada corredor.'],link:{type:'new-line',caption:'Preparar una línea'}});
