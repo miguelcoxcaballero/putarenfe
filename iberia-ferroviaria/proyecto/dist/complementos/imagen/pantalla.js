@@ -28,7 +28,7 @@ export class Pantalla{
       ojo:uniform(new T.Vector3()),tam:uniform(new T.Vector2(4,4)),tamMedio:uniform(new T.Vector2(2,2)),
       cuadro:uniform(0),radio:uniform(1.4),ao:uniform(0),reflejo:uniform(0),haces:uniform(0),
       mezcla:uniform(1),gamma:uniform(1.1),adapta:uniform(1),expMin:uniform(.12),expMax:uniform(6),
-      clave:uniform(.17),resplandor:uniform(.05),
+      clave:uniform(.17),resplandor:uniform(.05),sombras:uniform(0),
       vineta:uniform(.1),nitidez:uniform(.28),niebla:uniform(.0011),blanco:uniform(new T.Vector3(1,1,1)),lejos:uniform(80)
     };
     // Trenes en marcha que se ven: eje de la vía, principio, final y lo que avanzan en un cuadro.
@@ -303,6 +303,10 @@ export class Pantalla{
       c.addAssign(B.sample(q).level(0).rgb.mul(u.resplandor));
       const e=q.sub(.5).mul(vec2(u.tam.x.div(u.tam.y).min(1.8),1)).toConst();
       c.mulAssign(float(1).sub(e.dot(e).mul(u.vineta)));
+      // Sombras levantadas: lo oscuro sube conservando su tono y lo claro se queda igual.
+      // Con sol, y sobre todo desde el aire, los muros en sombra no deben caer a negro.
+      const som=lumi(c).max(0).toConst();
+      c.mulAssign(u.sombras.mul(1.9).div(som.mul(som).mul(260).add(som.mul(9)).add(1)).add(1));
       // Trama de un escalón de 8 bits: evita bandas en los cielos.
       const trama=TSL.fract(TSL.fract(TSL.screenCoordinate.xy.dot(vec2(.06711056,.00583715))).mul(52.9829189)).sub(.5).div(255);
       return vec4(this.revelado(c).add(trama),1);

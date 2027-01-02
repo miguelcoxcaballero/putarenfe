@@ -366,6 +366,8 @@ export class Look {
         if(field==='map'){
           t.colorSpace=T.SRGBColorSpace;
           m.color.multiplyScalar(boost);
+          // La teja escaneada es casi naranja: se lleva al barro curtido de una cubierta real.
+          if(asset.startsWith('clay'))m.color.multiply(new T.Color().setRGB(.72,.86,1.02));
         }else m.normalScale.setScalar(strength);
         m[field]=t;m.needsUpdate=true;
         this.invalidate();

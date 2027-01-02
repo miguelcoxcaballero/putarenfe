@@ -1,5 +1,6 @@
 // Arbolado de calle español para la maqueta de alrededor. Alturas reales, copas de ramilletes
 // recortados y estación del año: en invierno, plátanos y tilos pierden la hoja.
+import {despejado} from '../../estaciones/encuadre.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {Malla,hoja,tubo,fronda,ramo,tinta,funde,mezcla,TAU} from './malla.js';
 import {seeded,rad} from '../../estaciones/layout.js';
@@ -245,6 +246,7 @@ export async function situarArbolado({layout,look,tope,excluir,relieve,signal,co
   }).sort((a,b)=>a.d-b.d).slice(0,tope);
   else puntos=inventados(layout,libre,r,m,R*.95,tope);
   if(excluir)puntos=puntos.filter(p=>!excluir(p.x,p.z));
+  const vista=despejado(layout);puntos=puntos.filter(p=>vista(p.x,p.z));
   const result=puntos.length?{puntos,medidos}:null;
   if(capa&&compartir)plantaciones.set(capa,{layout,R,tope,result});
   return result;

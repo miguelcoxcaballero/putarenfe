@@ -8,6 +8,7 @@ import {platformDoor,joinTrain,seatOfCoach} from './boarding.js';
 import {liftTrip} from './lift.js';
 import {excavation,streetLevel,surfacePlan,sectionTilt,trench} from './subsuelo.js';
 import {Footpath} from './walking.js';
+import {frente} from './encuadre.js';
 
 function onRect(r,x,y,z){
   const q=worldPoint(r,x,z);
@@ -193,7 +194,7 @@ export class Navigation {
     const d=Math.min(32,r.d*.39),h=ceiling===null?Math.min(3.83,r.h*.623):Math.min(1.81,ceiling-.63),offset=Math.min(r.w*.236,14);
     const info=this.layout.byId.get(r.level)?.features.find(f=>f.kind==='info'&&contains(r,f.x,f.z));
     const target=info?[info.x,r.y+1.79,info.z]:onRect(r,0,1.684,0);
-    const eyes=[.7,-.71,0,.33,-.43,1,-1].map(f=>onRect(r,offset*f,h,-d));
+    const eyes=[1,.72,.46,-1,-.7].flatMap(k=>[.7,-.71,0,.33,-.43,1,-1].map(f=>onRect(r,offset*f,h,-d*k)));
     return this.avoidColumns(r.level,eyes,target,info);
   }
   avoidColumns(levelId,eyes,target,focus){
@@ -217,6 +218,11 @@ export class Navigation {
         if(f===focus||!objects.has(f.kind)&&!slopes.has(f.kind))continue;
         if(contains(f,e[0],e[2],.815))penalty+=8;
         if(contains(f,e[0]+dx*.437,e[2]+dz*.437,.241))penalty+=4;
+        // Un quiosco o una taquilla a pocos metros llena el encuadre con su cartel.
+        if(objects.has(f.kind)&&!isLift(f)){
+          const n=Math.sqrt(norm)||1,x=f.x-e[0],z=f.z-e[2],half=Math.hypot(f.w||1,f.d||1)*.5,ahead=(x*dx+z*dz)/n,aside=Math.abs(x*dz-z*dx)/n-half;
+          if(ahead>-half&&ahead<9+half&&aside<Math.max(0,ahead)*.55)penalty+=4.5*(1-Math.max(0,ahead)/(9+half));
+        }
       }
       // A lift cabin a few metres away fills a corner of the picture even when
       // it stands clear of the line of sight. Count those from other floors too.
@@ -231,20 +237,26 @@ export class Navigation {
   }
   findTrain(target){
     const items=this.model.fleet.items;
+    // Sin tren concreto, uno que esté en la estación; si no hay ninguno, el de la vía más larga.
+    if(target===undefined||target===null){
+      const aqui=items.filter(i=>i.exposed&&i.inScene),largo=i=>i.track.z1-i.track.z0;
+      return aqui.find(i=>i.track.through)||aqui[0]||[...items].sort((a,b)=>(b.track.through?1:0)-(a.track.through?1:0)||largo(b)-largo(a))[0];
+    }
     if(target&&typeof target==='object'&&target.stock)return items.find(i=>i.key===target.key);
     if(target!==undefined&&target!==null){
       return items.find(i=>i.row.key===target)||items.find(i=>String(i.row.id)===String(target))||
         items.find(i=>String(i.track.n)===String(target));
     }
-    return items[0];
   }
   trainPose(item,overview=false){
     const t=item.track,p=platformNear(this.layout,t);
     const side=p&&p.x<t.x?-1:1;
     const width=p?Math.abs(p.x-t.x):5;
-    const x=item.x,z=item.group.position.z,y=t.y;
+    let z=item.group.position.z;const x=item.x,y=t.y;
     if(overview){
       const size=this.widthFit(49,33);
+      // Sin salirse del andén: un tren aún lejos dejaba la vista mirando a la topera.
+      if(p&&p.d>size)z=clamp(z,p.z-p.d/2+size*.6,Math.max(p.z-p.d/2+size*.6,p.z+p.d/2-size*.9));
       return pose([x+side*size*.62,y+size*.427,z-size*.71],[x-side*2.56,y+1.26,z+size*.401]);
     }
     const distance=this.widthFit(7.6,6.96);
@@ -587,7 +599,10 @@ export class Navigation {
         if(fronts[layout.id]&&!this.model.building){
           const [eye,target,fov]=fronts[layout.id];
           rig.lens(fov);next=pose(eye,target);
-        }else next=this.face(hall);
+        }else{
+          const f=!this.model.building&&hall.style!=='atocha-historic'&&frente(layout,rig.camera.aspect);
+          if(f){rig.lens();next=pose(...f)}else next=this.face(hall);
+        }
         roof=true;
         break;
       case 'cut':
@@ -640,7 +655,14 @@ export class Navigation {
       case 'train':case 'platforms':{
         item=this.findTrain(detail?.train??detail?.track);
         level=layout.byId.get(item?.level)||trackLevel||level;
-        if(!item){next=this.cutView(level);room=level.name;name='platforms';break}
+        if(!item){
+          // Sin ningún tren a la vista, el andén que queda delante del edificio.
+          const r=hall&&Math.abs(hall.y-level.y)<4?hall:null,vias=layout.tracks.filter(t=>t.level===level.id&&platformNear(layout,t));
+          const t=vias.sort((a,b)=>(b.through?1:0)-(a.through?1:0)||Math.abs(a.x-(r?.x||0))-Math.abs(b.x-(r?.x||0)))[0];
+          name='platforms';room=level.name;
+          next=t&&level.y>-1?this.trainPose({track:t,x:t.x,group:{position:{z:clamp(r?.z??0,t.z0+20,t.z1-20)}}},true):this.cutView(level);
+          break;
+        }
         if(name==='train')this.model.fleet.promote(item);
         if(name==='train'&&detail.inside){
           inside=this.views(item,detail.arrival).find(v=>v.id===detail.inside)||null;

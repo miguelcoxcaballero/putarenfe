@@ -138,7 +138,8 @@ export class Batch {
   }
   put(shape,m,color,mat='paint'){
     // Sin acabados medidos en metros, una caja con fábrica se dibuja por caras para no estirar la imagen.
-    if(shape==='box'&&FABRICA.has(mat)&&!this.look.acabados?.nivel){
+    // Tampoco si los acabados no tienen esa fábrica (tejas, pizarra, ladrillo): saldrían tejas de un metro.
+    if(shape==='box'&&FABRICA.has(mat)&&(!this.look.acabados?.nivel||this.finishFor(mat,color,shape)[0]===this.look.mat(mat))){
       const r=this.tempMatrix.multiplyMatrices(this.transform,m);this.baja(r);const trozos=this.huecos?.caja(r);
       this.caras(trozos||[r],color,mat);return;
     }

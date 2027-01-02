@@ -112,7 +112,7 @@ function zonaEstacion(layout){
 
 async function extruir(datos,layout,look,excluir,signal,turno){
   const posiciones=[],normales=[],tintas=[],caras=[],bloque=[],dentro=zonaEstacion(layout);
-  const techo=new T.Color(0xe4e3d9),muro=new T.Color(0xc0c7ca),hito=new T.Color(0xdedbc9);
+  const techo=new T.Color(0xe4e3d9),muro=new T.Color(0xdcd7cd),hito=new T.Color(0xdedbc9);
   const {x:ox,z:oz}=layout.bounds,radio=look.software?438:790;
   let contador=0;
   const vertice=(x,h,z,nx,ny,nz,col,luz)=>{
@@ -194,24 +194,26 @@ function montar(buf,datos,y){
 // Los edificios que quedan entre la cámara y lo que se mira bajan hasta el suelo.
 function aparta(malla,material,suelo){
   const {uniform,attribute,positionLocal,smoothstep,mix,vec3,float}=T.TSL;
-  const ojo=uniform(new T.Vector3()),mira=uniform(new T.Vector3()),activo=uniform(0);
+  const ojo=uniform(new T.Vector3()),mira=uniform(new T.Vector3()),activo=uniform(0),resto=uniform(.5);
   const b=attribute('bloque','vec4'),v=mira.xz.sub(ojo.xz),L=v.length().max(1),d=v.div(L),q=b.xy.sub(ojo.xz);
   const largo=q.dot(d),t=largo.div(L),lado=q.x.mul(d.y).sub(q.y.mul(d.x)).abs().sub(b.z);
   // La franja se abre hacia el objetivo, como el propio encuadre.
   const ancho=t.clamp(0,1).mul(38).add(7),visual=mix(ojo.y,mira.y,t.clamp(0,1));
   const estorba=smoothstep(ancho.add(16),ancho,lado).mul(smoothstep(b.z.negate().sub(12),b.z.negate(),largo)).mul(smoothstep(.93,.8,t))
     .mul(smoothstep(visual.sub(9),visual.sub(2),b.w)).mul(activo);
-  material.positionNode=vec3(positionLocal.x,mix(positionLocal.y,positionLocal.y.min(float(.5)),estorba),positionLocal.z);
+  material.positionNode=vec3(positionLocal.x,mix(positionLocal.y,positionLocal.y.min(resto),estorba),positionLocal.z);
   const f=new T.Vector3(),centro=malla.geometry.boundingSphere.center;
   malla.onBeforeRender=(r,s,camara)=>{
     if(!camara.isPerspectiveCamera||camara.fov===90)return;
     ojo.value.setFromMatrixPosition(camara.matrixWorld);ojo.value.y-=suelo;
     f.set(0,0,-1).transformDirection(camara.matrixWorld);
     const hasta=Math.hypot(ojo.value.x-centro.x,ojo.value.z-centro.z);
-    const k=f.y<-.02?Math.min((ojo.value.y-6)/-f.y,hasta*1.1+40):hasta;
+    const k=f.y<-.02?Math.min(Math.max(ojo.value.y-6,30)/-f.y,hasta*1.1+40):hasta;
     mira.value.copy(ojo.value).addScaledVector(f,Math.max(k,5));
     // A pie de calle la ciudad se queda como está.
-    activo.value=ojo.value.y>6?1:0;
+    activo.value=ojo.value.y>3.4?1:0;
+    // Desde el aire queda la huella en el plano; de cerca, ni eso.
+    resto.value=ojo.value.y>14?.5:-.5;
   };
 }
 

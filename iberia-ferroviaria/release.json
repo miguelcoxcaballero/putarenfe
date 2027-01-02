@@ -5515,8 +5515,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 34471,
-      "sha256": "1fe48330522bbd7f962c52f7d580cc2f5ce77a059f73fd8fe973cb2b8af8a73f"
+      "bytes": 34487,
+      "sha256": "84a2af45e11dbcb9b89da64d05a544faf9d8648454babd51fb72e092ab7eb7f2"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -5974,6 +5974,11 @@
       "sha256": "da685152282929fba9f50431cb45d7d89241ae761f1c5dcd157b689b98d34cbb"
     },
     {
+      "url": "proyecto/dist/estaciones/encuadre.js",
+      "bytes": 3265,
+      "sha256": "b62d14687268f330cc4add9c2582742d43bb32e30327c107ab3a170dfda29ee7"
+    },
+    {
       "url": "proyecto/dist/estaciones/equipment.js",
       "bytes": 6871,
       "sha256": "84e4063f3c1acbd3d31e93b58066766810ed3e89537e580040768319d335579f"
@@ -6080,8 +6085,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/geometry.js",
-      "bytes": 15269,
-      "sha256": "140520a515c0cbc832c3d0c7a66019c63a96b8aedcdefdcedfd31352d426c823"
+      "bytes": 15439,
+      "sha256": "3f62be68bd435acbf7ee3c704c7b67362442e5d9ffc3097929f16c6539921180"
     },
     {
       "url": "proyecto/dist/estaciones/glazing.js",
@@ -6165,8 +6170,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/materials.js",
-      "bytes": 18443,
-      "sha256": "071561e7721bf60bf1c0969d2aba3a898ffea1ddfbab6b963f082d79193bcf4c"
+      "bytes": 18631,
+      "sha256": "e21d8a70f19b01c352193db079342e3000f4c3248e8bbedc3718563b74def9f4"
     },
     {
       "url": "proyecto/dist/estaciones/mobiliario.js",
@@ -6185,8 +6190,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/navigation.js",
-      "bytes": 36982,
-      "sha256": "0900198bb5f06e1182295ff13f0ec76a120b4ed783a88e4c17a487fc81ac9533"
+      "bytes": 38655,
+      "sha256": "de068dc22b6811ea5e594194b350d448131bdb7269a52bf68ca81c50f874c24c"
     },
     {
       "url": "proyecto/dist/estaciones/obras/03216-antes.webp",
@@ -9295,8 +9300,8 @@
     },
     {
       "url": "proyecto/dist/complementos/ciudad/index.js",
-      "bytes": 12996,
-      "sha256": "6b38ba5e6b5128e2663b8bba29b32acf5ece8b15d46522e20909cbe4a0811b69"
+      "bytes": 13130,
+      "sha256": "41525e670b5185d5ab4b751a5f4c696a1665debc7bbd409d96ce44287ae70130"
     },
     {
       "url": "proyecto/dist/complementos/estacion-viva/LEEME.md",
@@ -9955,8 +9960,8 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/index.js",
-      "bytes": 25134,
-      "sha256": "3a8ca4ed8874516bdf350cc46ed7adf60af453ed229a0abfe8e510f68de8abb9"
+      "bytes": 26949,
+      "sha256": "18dc2ac3e1b9c2878166d6856ff191c8c2058f4ca6ca7439a109ff3b288f548e"
     },
     {
       "url": "proyecto/dist/complementos/imagen/niveles.js",
@@ -9980,8 +9985,8 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/pantalla.js",
-      "bytes": 26608,
-      "sha256": "96a0bc6fcb3e0143772014476adce404288315ffbead586722c3db433eb8ad24"
+      "bytes": 26945,
+      "sha256": "00afa7e72dbb91f25090dd4b5b4d2dea62e7aa745bf66b207e57fd9fb61ac881"
     },
     {
       "url": "proyecto/dist/complementos/imagen/siluetas.js",
@@ -10005,8 +10010,8 @@
     },
     {
       "url": "proyecto/dist/complementos/jardin/calle.js",
-      "bytes": 19177,
-      "sha256": "9ec1d2b6fea3956c32c61189c783ae95597f53ba9eb8fa6048a30fd05d2e0758"
+      "bytes": 19306,
+      "sha256": "2889753ea9901ac5654c1e10ab55e5570b3643b04fe74815facf27dca84da05e"
     },
     {
       "url": "proyecto/dist/complementos/jardin/campo.js",

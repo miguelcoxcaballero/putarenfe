@@ -26,6 +26,7 @@ const LAMPARA={
   'santa-justa':[1,.90,.76],delicias:[.98,.97,.95]
 };
 
+const alRaso=o=>{for(;o;o=o.parent)if(/^(Maqueta de ciudad|Ciudad en planta|Arbolado)/.test(o.name||''))return true;return false};
 export function crearImagen({renderer,scene,camera,gpu={},studio=false,layout=null,model=null,nivel}={}){
   if(!hayNodos||!renderer||gpu.software)return null;
   try{return new Imagen({renderer,scene,camera,gpu,studio,layout,model,nivel})}
@@ -133,6 +134,15 @@ class Imagen{
     this.scene.fogNode=Fn((e,b)=>{
       const m=(b||e).material,W=TSL.positionWorld,v=W.sub(p.U.ojo).toConst(),d=v.length().toConst(),D=v.div(d.max(.001)).toConst();
       let color=TSL.output.rgb;
+      // Con la luz del edificio ya calculada no hay ambiente general: la ciudad y los árboles
+      // de alrededor se quedaban solo con el sol y sus sombras salían negras.
+      if(!this.sonda&&!this.studio&&alRaso((b||e).object)){
+        const y=TSL.normalWorld.y,u=c.u;
+        // El cenit es azul puro: sin rebajarlo, las sombras del suelo salían como charcos.
+        const azul=TSL.mix(u.arriba,u.horizonte,TSL.smoothstep(.75,-.1,y).mul(.42)),gris=azul.dot(TSL.vec3(.2126,.7152,.0722));
+        const cielo=TSL.mix(TSL.vec3(gris).mul(TSL.vec3(.94,1,1.1)),azul,.22).mul(y.mul(.5).add(.5));
+        color=color.add(TSL.diffuseColor.rgb.mul(cielo.add(u.suelo.mul(y.mul(-.5).add(.5)).mul(.85)).add(this.datos.u.calle)));
+      }
       // Rótulos, pantallas y luminarias: su brillo se fija en pantalla, no en escena.
       if(m.toneMapped===false&&!m.isSpriteNodeMaterial){
         const k=m.name==='light'||m.userData?.luz?n.propia.y:m.map?n.propia.x:n.propia.z;
@@ -159,7 +169,9 @@ class Imagen{
       this.sol.color.setRGB(.010,.0135,.021).multiplyScalar(noche);
     }else{
       _d.copy(u.sol.value);_d.y=Math.max(_d.y,.018);_d.normalize();
-      this.sol.color.copy(u.colorSol.value);
+      // Con el sol en el horizonte la luz real es casi roja pura y la imagen se iba a neón.
+      const c=this.sol.color.copy(u.colorSol.value),bajo=1-suave(.06,.38,e),y=c.r*.2126+c.g*.7152+c.b*.0722;
+      c.r+=(y*1.16-c.r)*.7*bajo;c.g+=(y*.99-c.g)*.7*bajo;c.b+=(y*.82-c.b)*.7*bajo;
     }
     this.dir=_d.clone();
     this.sombra.u.angulo.value=noche>.6?.02:.0085+.01*(1-suave(.05,.5,e));
@@ -174,8 +186,8 @@ class Imagen{
     // Balance de blancos a medias, como haría una cámara: el amanecer sigue siendo
     // cálido, pero no naranja.
     const s=u.colorSol.value,a=u.arriba.value,k=Math.max(0,Math.sin(this.cielo.elevacion))/Math.PI,L=['r','g','b'].map(c=>s[c]*k+a[c]+1e-5);
-    const lum=L[0]*.2126+L[1]*.7152+L[2]*.0722,b=L.map(v=>Math.pow(lum/v,.5*(1-noche)));
-    this.pantalla.U.blanco.value.set(limita(b[0],.75,1.3),limita(b[1],.85,1.15),limita(b[2],.75,1.45));
+    const lum=L[0]*.2126+L[1]*.7152+L[2]*.0722,b=L.map(v=>Math.pow(lum/v,(.5+.16*(1-suave(.06,.38,e)))*(1-noche)));
+    this.pantalla.U.blanco.value.set(limita(b[0],.64,1.3),limita(b[1],.85,1.2),limita(b[2],.75,1.8));
     if(cambia){this.pideSonda=true;this.pide(24)}
     this.salto||=cambia;
   }
@@ -257,6 +269,8 @@ class Imagen{
     const ext=this.studio?60:Math.min(620,this.caja.max.distanceTo(this.caja.min)*.52);
     this.sombra.medio=this.caja.getCenter(this.medioCaja||=new T.Vector3());
     this.sombra.encuadra(this.dir||_p.set(.3,.8,.3).normalize(),this.foco,ojo,alcance,ext);
+    // Con el tejado quitado para ver dentro, entra parte del cielo que el edificio taparía.
+    if(this.claridad?.lista)this.claridad.u.mezcla.value=(this.model?.levels||[]).some(l=>l.container?.visible&&l.cover?.visible===false)?.42:1;
     // Un anillo por fotograma: el cercano primero.
     if(this.escenaSucia){this.cola=this.serie<2?null:[0,1,2];if(!this.cola)this.sombra.refresca();this.escenaSucia=false;this.pide(12)}
     if(this.cola?.length)this.sombra.refresca(this.cola.shift());
@@ -287,11 +301,16 @@ class Imagen{
     U.vista.value.copy(camera.matrixWorldInverse);U.mundo.value.copy(camera.matrixWorld);
     U.vpPrevio.value.copy(this.vpAntes);U.vpActual.value.copy(this.vp);
     U.ojo.value.copy(ojo);U.cuadro.value=this.serie%64;
+    // De día, tanto más cuanto más alto se mira: a pie de andén apenas se nota.
+    const alto=suave(14,120,ojo.y-(this.layout?.top??0)),dia=1-(this.cielo.noche||0);
+    U.sombras.value=dia*(.48+.52*alto);U.clave.value=(.118-.012*(this.cielo.noche||0))*(1+.42*alto*dia);
     const cortado=this.salto&&corte||this.serie===0;
     U.ao.value=n>=2&&!cortado&&this.conAO?1:0;
     U.reflejo.value=n>=2&&!cortado&&this.conAO?1:0;
     U.haces.value=n>=2&&!this.studio&&this.sombra.lista?this.interior(ojo,alcance):0;
-    U.mezcla.value=cortado?1:quieta?Math.max(1/(this.quietos+1.6),1/22):.11;
+    // Tras cambiar de tamaño la historia está vacía: mezclarla pintaba contornos negros.
+    const nueva=this.pantalla.cuadros===0;if(nueva)this.quietos=0;
+    U.mezcla.value=cortado||nueva?1:quieta?Math.max(1/(this.quietos+1.6),1/22):.11;
     U.gamma.value=quieta?1.9:1.05;
     U.adapta.value=this.salto||this.serie<2?1:quieta?.14:.07;
     this.nubes?.avanza();

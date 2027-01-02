@@ -465,7 +465,7 @@ export const actions={
   weather:forecast,
   visit:(g,id)=>visit(g,id),
   plan:(g,id)=>visit(g,id,'plan'),
-  claim:g=>g.claim(),
+  claim:g=>{g.claim();g.closePage()},
   'more-stations':g=>{g.page.count=(g.page.count||18)+32;g.render()},
   'station-tab':(g,id)=>{g.page.tab=id;g.page.count=18;g.render(false)},
   'station-mode':(g,id)=>{g.page.tab=id;g.render(false)},
