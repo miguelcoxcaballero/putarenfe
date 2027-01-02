@@ -4130,8 +4130,8 @@
     },
     {
       "url": "proyecto/dist/red/lineas.js",
-      "bytes": 45558,
-      "sha256": "f7cae91e68b64746e86a1712bbc597de9ace4f43bbb73732c3d7c55c9672430c"
+      "bytes": 46866,
+      "sha256": "56e1ecd1f1b2ceb6357db30142e6777d71062256e3095484350d39338c24ec8c"
     },
     {
       "url": "proyecto/dist/red/logistica.js",
@@ -6735,8 +6735,8 @@
     },
     {
       "url": "proyecto/dist/red/piezas-linea.js",
-      "bytes": 19766,
-      "sha256": "9dd58aa5fe90e7958d3d3b896209384357b3871633c8e893c3ad2eccac98ac13"
+      "bytes": 23855,
+      "sha256": "ce5fb01d9094b7d1e8cd3c751f8981d3c9a9cb1acf640fe89a5638e0a76cd539"
     },
     {
       "url": "proyecto/dist/red/piezas.js",
@@ -7020,8 +7020,8 @@
     },
     {
       "url": "proyecto/dist/red/ui-lineas.css",
-      "bytes": 40136,
-      "sha256": "c38d3991526b2f3f57bbeb8f0b53ea676bf5b0cd8aaeebdc9f0f8c3966e63e9f"
+      "bytes": 41716,
+      "sha256": "b2b41ab5949f1b74db6b2851d015ce2071cac018a5c8cfcce21795c4a96bffe5"
     },
     {
       "url": "proyecto/dist/red/ui-obra.css",
