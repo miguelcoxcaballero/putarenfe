@@ -856,14 +856,14 @@ export function createShell(root,route,studio,signal){
   }
   function stationSheet(){
     if(studio||siblings.length<2)return sourceSheet();
-    const por=porHoja(128,innerWidth<720?2:3,-84);
+    const por=porHoja(141,innerWidth<720?2:3,-115);
     return header('Estaciones','')+
       `<div class="drawer-body">${hojas('hermanas',siblings,por,s=>{const f=fotoEstacion(s.id);return `<button type="button" class="hermana" data-action="change-station" data-id="${esc(s.id)}" aria-pressed="${s.id===layout.id}" title="${esc(s.name)}"><span>${f||icon('facade',40)}</span><b>${esc(stationName(s.name).replace(/^(Madrid|Barcelona|València|Sevilla|Zaragoza)[ -](?=\S{4})/,''))}</b></button>`},'hermanas')}
         ${btn('sources','Ver documentación','info','Sobre la estación','wide light')}</div>`;
   }
   // Páginas dentro de una ficha: caben las que caben y el resto pasa de hoja.
   const vueltas={};
-  const porHoja=(alto,columnas,otros=0)=>Math.max(2,Math.floor(((root.host?.clientHeight||innerHeight)-414-otros)/alto))*columnas;
+  const porHoja=(alto,columnas,otros=0)=>Math.max(2,Math.floor(((root.host?.clientHeight||innerHeight)-452-otros)/alto))*columnas;
   function hojas(grupo,lista,por,pinta,cls=''){
     const t=Array.from({length:Math.max(1,Math.ceil(lista.length/por))},(_,i)=>lista.slice(i*por,i*por+por)),n=Math.min(vueltas[grupo]||0,t.length-1);
     return `<div data-hojas="${grupo}">${t.map((q,i)=>`<div class="${cls}"${i===n?'':' hidden'}>${q.map(pinta).join('')}</div>`).join('')}</div>${t.length>1?`<div class="pasa" data-grupo="${grupo}" data-total="${t.length}">${small('hoja','Anterior','prev','data-id="-1"')}<output>${n+1} de ${t.length}</output>${small('hoja','Siguiente','right','data-id="1"')}</div>`:''}`;
@@ -905,7 +905,7 @@ export function createShell(root,route,studio,signal){
         ...l.rooms.filter(r=>!l.features.some(f=>f.name===r.name)).sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true})).map(r=>[r,r.index,'zone'])];
       return [l.id,l.name,`${tracks?`<div class="rail-keys">${icon('platforms',22)}${tracks}</div>`:''}${hojas('planta-'+l.id,sitios,porHoja(56,columnas,tracks?Math.ceil(l.tracks.length/carril)*48+14:0),place,'lugares')}`];
     });
-    if(vistas.length)secciones.unshift(['vistas','Vistas',hojas('vistas',vistas,porHoja(56,columnas,-56),place,'lugares')]);
+    if(vistas.length)secciones.unshift(['vistas','Vistas',hojas('vistas',vistas,vistas.length<=porHoja(56,columnas,-94)?vistas.length:porHoja(56,columnas,-42),place,'lugares')]);
     if(!secciones.some(q=>q[0]===apartadoLugar))apartadoLugar=state?.mode!=='exterior'&&secciones.some(q=>q[0]===here)?here:secciones[0]?.[0];
     const search=layout.features.length+layout.tracks.length+layout.rooms.length>7;
     return header('Explorar','')+
@@ -930,7 +930,7 @@ export function createShell(root,route,studio,signal){
       const result=place.cloneNode(true);
       result.className='lugar';
       result.innerHTML=`<b>${esc(level)}</b><span>${esc(label)}</span>`;
-      if(results.children.length>=porHoja(56,innerWidth<720?1:innerWidth<1000?2:3,-56))break;
+      if(results.children.length>=porHoja(56,innerWidth<720?1:innerWidth<1000?2:3,-94))break;
       results.appendChild(result);
     }
     if(!results.children.length)results.innerHTML='<p class="caption">Sin resultados</p>';

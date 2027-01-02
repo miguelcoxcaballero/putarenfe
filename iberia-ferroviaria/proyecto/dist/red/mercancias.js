@@ -39,6 +39,7 @@ function suggest(g){
 const CARGA={general:'carga-contenedor',cold:'carga-frio',auto:'carga-automovil',heavy:'carga-siderurgia'};
 const signoCarga=r=>/^mg14,/.test(r.key)?'carga-granel':CARGA[r.kind];
 const hacia=n=>{const q=extremos(n);return q.length===2?`<span>${esc(limpio(q[0]))}</span>${obj('carga-hacia',18)}<span>${esc(limpio(q[1]))}</span>`:`<span>${esc(n)}</span>`};
+const pueblo=h=>h.name.split(/\s*[·-]\s*|\s/)[0];
 const limpio=n=>n.replace(/\s*·\s*/g,' ');
 const extremos=n=>n.split(/\s+[–-]\s+/);
 export function cargoPanel(g,p,search){
@@ -53,7 +54,7 @@ export function cargoPanel(g,p,search){
     lista=q.length?paginado('rutas',q,caben(190,44),r=>{return `<button type="button" class="es-corredor" data-do="elige-ruta" data-id="${esc(clave(r))}" aria-pressed="${r===sel}" title="${esc(extremos(r.name).join(' a ')+', '+commodity(r.kind).name+', '+(r.model.id==='s253'?'eléctrico':'diésel'))}">${obj(signoCarga(r),26)}<b>${hacia(r.name)}</b><em>${distanceLabel(r.km,0)}</em><em>${travelTime(r.minutes)}</em></button>`},'es-tabla'):vacio('via','Sin vías de carga');
     pie=`${btn('freight-line','Otra ruta','','')}${sel?btn('freight-line','Crear servicio','',clave(sel),'primary'):''}`;
   }else if(tab==='hubs'){
-    puntos=grandes.slice().reverse().map(h=>({id:h.id,accion:'place',c:coordinates(h),nombre:h.name+(h.linked?', '+num(h.trains)+' trenes por sentido':', sin conexión'),r:h.linked?4+Math.sqrt((h.trains||0)/max)*13:3.5,cls:h.linked?'':'suelto',rotulo:!movil&&grandes.indexOf(h)<9&&!/San Luis/.test(h.name)?h.name.split(/\s*[·-]\s*/)[0]:'',izq:/^Barcelona/.test(h.name)}));
+    puntos=grandes.slice().reverse().map(h=>({id:h.id,accion:'place',c:coordinates(h),nombre:h.name+(h.linked?', '+num(h.trains)+' trenes por sentido':', sin conexión'),r:h.linked?4+Math.sqrt((h.trains||0)/max)*13:3.5,cls:h.linked?'':'suelto',rotulo:!movil&&grandes.indexOf(h)<11&&grandes.findIndex(q=>pueblo(q)===pueblo(h))===grandes.indexOf(h)?h.name.split(/\s*[·-]\s*/)[0]:'',izq:/^Barcelona/.test(h.name)}));
     lista=search+`<div id="default-find">${paginado('terminales',grandes,caben(258,44,3,4),h=>`<button type="button" class="es-corredor terminal" data-do="place" data-id="${esc(h.id)}"><b>${esc(limpio(h.name))}</b>${h.linked?barra((h.trains||0)/max)+`<em>${num(h.trains)}</em>`:`<em class="mal">Sin vía</em>`}</button>`,'es-tabla')}</div>`;
     pie=btn('freight-line','Crear servicio','','','primary');
   }else{

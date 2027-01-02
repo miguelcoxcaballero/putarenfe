@@ -24,7 +24,7 @@ function reñida(g){
   const uso=id=>q.libro[id].reduce((n,v)=>n+v.reduce((a,z)=>a+z.b-z.a,0),0)/q.libro[id].length;
   return Object.keys(q.libro).sort((a,b)=>uso(b)-uso(a))[0];
 }
-const paradas=(g)=>Object.keys(g.cat.rivals.vias).map(id=>[id,g.cat.name(id,g.s)]).sort((a,b)=>a[1].localeCompare(b[1],'es'));
+const paradas=(g)=>Object.keys(g.cat.rivals.vias).map(id=>[id,g.cat.name(id,g.s)]).filter(q=>!/^st\d/.test(q[1])).sort((a,b)=>a[1].localeCompare(b[1],'es'));
 // Estación elegida, con el mismo control que Horarios. Al tocarla se abre la lista entera con los trenes de hoy.
 const estacion=(g,id,abierta)=>`<div class="sv-elige"><button type="button" class="sv-estacion" id="slots-station" data-do="slot-elige" aria-expanded="${!!abierta}" title="Cambiar de estación"><small>Estación</small><b>${esc(corto(g.cat.name(id,g.s)))}</b>${icon('pencil',16)}</button>${abierta?`<div class="sv-lista">${paradas(g).map(([k,n])=>`<button type="button" data-do="slot-estacion" data-id="${esc(k)}" aria-pressed="${k===id}"><b>${esc(corto(n))}</b><span>${num(g.sim.slots.libro[k]?.flat().length||0)}</span></button>`).join('')}</div>`:''}</div>`;
 // Abanico de agujas: dos vías de entrada que se abren a todos los andenes.
@@ -68,7 +68,7 @@ function subasta(g){
 const canon=(g,l)=>{
   const v=Math.min(l.canon||0,TOPE),q=g.sim.slots,esperan=q?[...q.waits.keys()].filter(k=>k.startsWith(l.id+'.')).length:0;
   return `<div class="sv-canon" data-key="canon-${esc(l.id)}" style="--v:${(v/TOPE*100).toFixed(2)}%"><label for="canon-${esc(l.id)}">${esc(l.name)}</label>
-    <span class="sv-regla"><input type="range" id="canon-${esc(l.id)}" data-canon="${esc(l.id)}" min="0" max="${TOPE}" step="50" value="${v}"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({length:11},(_,i)=>`M${i*10} 0v8`).join('')}" vector-effect="non-scaling-stroke"/></svg><i aria-hidden="true"></i><em aria-hidden="true">${[0,.5,1].map(k=>`<s>${num(CANON+TOPE*k)}</s>`).join('')}</em></span>
+    <span class="sv-regla"><input type="range" id="canon-${esc(l.id)}" data-canon="${esc(l.id)}" min="0" max="${TOPE}" step="50" value="${v}"><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({length:11},(_,i)=>`M${i*10} 0v8`).join('')}" vector-effect="non-scaling-stroke"/></svg><i aria-hidden="true"></i></span>
     <output id="out-${esc(l.id)}">${num(CANON+v)} €</output><small id="cost-${esc(l.id)}">${v?'+'+money(costeCanon(l))+' al mes':''}</small><em class="${esperan?'mal':'bien'}">${esperan?num(esperan)+(esperan===1?' espera':' esperan'):'Con vía'}</em></div>`;
 };
 function slots(g,p){
@@ -77,12 +77,12 @@ function slots(g,p){
   if(puja&&p.vista!=='vias'){const m=subasta(g);if(m)return {title:'Puja por un andén',cover:true,content:m,focus:{ids:[puja.estacion]}}}
   const S=g.sim.slots,lineas=g.sim.ops.list.filter(l=>!l.paused&&!l.blocked&&l.plan.ok&&!l.freight&&[...S.byTrain.values()].some(t=>t.linea?.id===l.id&&t.via?.[id]||t.linea?.id===l.id&&t.culpa===id));
   const todos=S.libro[id].flat().filter(z=>z.a>=g.s.minute-20).sort((a,b)=>a.a-b.a),elegido=S.byTrain.has(p.tren)?p.tren:(todos.find(z=>z.t.quien==='propio')||todos[0])?.t.id,t=S.byTrain.get(elegido);
-  const n=innerWidth<700?2:innerHeight>900?6:3,total=Math.ceil(lineas.length/n),h=p.hoja=clamp(p.hoja||0,0,Math.max(0,total-1));
+  const muchas=g.cat.rivals.vias[id].length>9&&innerHeight<900,n=innerWidth<700||muchas?2:innerHeight>900?5:3,total=Math.ceil(lineas.length/n),h=p.hoja=clamp(p.hoja||0,0,Math.max(0,total-1));
   return {title:'Andenes',cover:true,focus:{ids:[id]},fit:()=>g.atlas.focusNode(g.cat.node(id,g.s)),content:`<div class="sv-mesa">
     <div class="sv-alto">${estacion(g,id,p.elige)}${puja?boton({accion:'slot-vista',id:'puja',texto:'Puja abierta'}):''}${leyenda(g,id)}</div>
     ${cuadro(g,id,elegido)}
-    <div class="sv-bajo"><div class="sv-tren">${t?anden({clave:'reparto',numero:t.via?.[id]||'',tren:filaDe(g,t,id),minuto:()=>g.s.minute,fecha:g.s.date,alto:250,accion:'trip'}):''}</div>
-      <div class="sv-canones">${lineas.length?`<div class="sv-cab"><span>Canon por tren</span>${hojas('slot-hoja',h,total)}</div>${lineas.slice(h*n,h*n+n).map(l=>canon(g,l)).join('')}`:`<div class="sv-sin"><b>Ninguna línea tuya para aquí</b></div>`}</div></div></div>`};
+    <div class="sv-bajo"><div class="sv-tren">${t?anden({clave:'reparto',numero:t.via?.[id]||'',tren:filaDe(g,t,id),minuto:()=>g.s.minute,fecha:g.s.date,alto:muchas?190:250,accion:'trip'}):''}</div>
+      <div class="sv-canones">${lineas.length?`<div class="sv-cab"><span>Canon por tren</span><em aria-hidden="true">${[0,.5,1].map(k=>`<s>${num(CANON+TOPE*k)}</s>`).join('')}</em>${hojas('slot-hoja',h,total)}</div>${lineas.slice(h*n,h*n+n).map(l=>canon(g,l)).join('')}`:`<div class="sv-sin"><b>Ninguna línea tuya para aquí</b></div>`}</div></div></div>`};
 }
 // Cuota estimada por relación: tus líneas frente a cada rival.
 function cuotas(g){

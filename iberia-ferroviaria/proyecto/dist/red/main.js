@@ -11,7 +11,7 @@ import {Atlas,STYLE_DEFAULT} from './atlas.js';
 import {Simulation,parseSave,PAYLOAD} from './partida.js';
 import {Traffic} from './circulacion.js';
 import {prefs,savePrefs,Archive,makeId,oldSave} from './memoria.js';
-import {dashboard,widgets,viewport,navActive,groupTabs,dock,speedsPanel,helpPanel,preferencesPanel,atlasSources,creditsPanel,calendarPanel,menuPanel,layersPanel} from './cabina.js';
+import {dashboard,widgets,viewport,navActive,groupTabs,dock,speedsPanel,helpPanel,preferencesPanel,atlasSources,creditsPanel,calendarPanel,menuPanel,layersPanel,areasPanel} from './cabina.js';
 import {$,$$,web,icon,esc,prosa,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,saveFile,enterImage,PhotoLibrary,distanceLabel} from './ui.js';
 import * as places from './paradas.js';
 import * as services from './lineas.js';
@@ -30,9 +30,10 @@ import * as council from './consejo.js';
 import * as rivalry from './competencia.js';
 import * as audio from './sonido.js';
 import * as tableta from './tableta.js';
+import * as senda from './senda.js';
 import {abreCarga,precarga,preparaFaja} from './carga.js';
 
-const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch,rivalry,tableta];
+const modules=[places,services,journeys,connections,design,rail,company,market,press,audio,direction,council,dispatch,rivalry,tableta,senda];
 const panels=Object.assign({layers:layersPanel},...modules.map(m=>m.panels||{}));
 const actions=Object.assign({},...modules.map(m=>m.actions||{}));
 const small=()=>innerWidth<=720;
@@ -607,7 +608,7 @@ class Iberia{
       case 'saves':return this.saves();
       case 'save':if(await this.save(true))this.dismiss();return;
       case 'load':return this.start({save:id,copy:this.archive.list.find(r=>r.id===id)?.manual});
-      case 'duplicate':return this.modal('duplicate','Crear una copia',`<div class="stack">${field('Nombre',`<input type="text" id="copy-name" maxlength="60" value="${esc(this.s.name+', '+date(this.s.date))}">`)}${btn('do-copy','Guardar copia','copy','','primary')}</div>`,'slim',{focus:'#copy-name'});
+      case 'duplicate':return this.modal('duplicate','Crear una copia',`<div class="stack"><input type="text" id="copy-name" maxlength="60" aria-label="Nombre" value="${esc(this.s.name+', '+date(this.s.date))}">${btn('do-copy','Guardar copia','','','primary')}</div>`,'slim',{focus:'#copy-name'});
       case 'do-copy':return this.duplicate($('#copy-name').value);
       case 'delete-slot':return this.ask('Borrar partida','Se borrará la partida seleccionada de este navegador.','Borrar',async()=>{
         await this.archive.remove(id);if(this.sessionKey===id)this.sessionKey=makeId();
@@ -644,7 +645,7 @@ class Iberia{
       case 'north':return this.atlas.north();
       case 'tilt':return this.atlas.tilt();
       case 'home':this.stopFollow();return this.atlas.home();
-      case 'areas':return this.modal('areas','Territorio',`<div>${row('area','peninsula','Península y Baleares','Ceuta y Melilla incluidas','map')}${row('area','balear','Islas Baleares','Mallorca, Menorca, Ibiza y Formentera','waves')}</div>`,'slim');
+      case 'areas':return this.modal('areas','Territorio',areasPanel(),'slim');
       case 'area':this.dismiss();this.stopFollow();if(id==='balear')this.atlas.fit([[1.1,38.7],[4.4,40.05]]);else{await this.atlas.region(id);this.atlas.home()}return;
       case 'layer':return this.setMap({layer:id});
       case 'lamp':return this.setMap({light:id});

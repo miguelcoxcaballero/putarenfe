@@ -84,7 +84,7 @@ export function dashboard(g){
       <div id="follow-info" hidden></div>
       <div class="dashboard-bottom">
         <div class="transport">
-          <button data-do="calendar" class="date-btn" title="Calendario"><span id="hud-clock">${hora({minuto:()=>g.time??0,clave:'cabina'})}</span><span id="hud-day"></span></button>
+          <i class="hueco-tableta" aria-hidden="true"></i>
           <div class="cab-marcha" role="group" aria-label="Velocidad">${ib('pause','Pausa o continuar (Espacio)','pause','','pause-btn')}${SPEEDS.slice(1).map((v,i)=>`<button type="button" data-do="speed" data-id="${i+1}" title="${esc(v.description)}">${esc(v.label)}</button>`).join('')}
             <button type="button" id="speed-cycle" data-do="speeds" title="Velocidad">1×</button></div>
         </div>
@@ -111,12 +111,9 @@ export function widgets(g,force=false){
     const brand=MARCA,img=$('.home-button img');
     if(img.src!==brand)img.src=brand;
     setEra(s.date);
-    setText(el('hud-day'),initial(date(s.date,'wd'))+' '+date(s.date,'medium'));
     // La flecha de la caja compara con lo que había al empezar el día anterior.
     Object.assign(prev,{date:s.date,cajaAntes:prev.cajaHoy??s.cash,cajaHoy:s.cash});
-    el('hud-day').parentNode.title=initial(date(s.date,'paper'))+', abrir calendario';
   }
-  const reloj=$('.date-btn'),hh=clock(s.minute);if(reloj.dataset.hora!==hh){reloj.dataset.hora=hh;reloj.setAttribute('aria-label',hh+', abrir calendario')}
   setText(el('balance'),s.unlimited?'Sin límite':money(s.cash,s.cash<1e3?1:0));
   el('balance').classList.toggle('low',!s.unlimited&&s.cash<50);
   const salto=s.unlimited?0:s.cash-(prev.cajaAntes??s.cash);el('balance').dataset.va=salto>.05?'sube':salto<-.05?'baja':'';
@@ -154,7 +151,7 @@ export function widgets(g,force=false){
   }
   if(force||prev.goal!==sim.coaching?.id||prev.help!==s.coach){
     const q=sim.coaching;prev.goal=q?.id;prev.help=s.coach;
-    el('coach').innerHTML=s.coach&&q?`<div class="suggestion"><button data-do="guide" data-id="${q.id}" title="${esc(q.text)}"><b>${esc(q.title)}</b><small>+${num(q.award)} M€</small></button>${ib('hide-coach','Ocultar consejo','x','','small')}</div>`:'';
+    el('coach').innerHTML=s.coach&&q?`<div class="suggestion"><button data-do="hacer" data-id="${q.id}" title="${esc(q.text)}"><b>${esc(q.title)}</b><small>+${num(q.award)} M€</small></button>${ib('hide-coach','Ocultar consejo','x','','small')}</div>`:'';
   }
   g.lastShown=prev;
 }
@@ -238,7 +235,7 @@ const eleccion=(key,nombre,lista,v,o)=>`<div class="cab-eleccion">${obj(o,24)}<b
 export function preferencesPanel(g){
   const p=g.pref;
   return `<div class="cab-ajustes"><section><h3>Sonido</h3>${casilla('sound',p.sound,'sonido','Sonido','Música, ambiente y voces')}${regla('music','Música',p.music,'altavoz')}${regla('effects','Ambiente',p.effects,'anden')}${regla('speech','Voces',p.speech,'megafono')}
-      <h3>Avisos</h3>${casilla('titulares',p.titulares!==false,'periodico','Noticias','Cada noticia se abre en el centro y el reloj espera')}${casilla('autoSpeech',p.autoSpeech,'radio','Voces automáticas','Los personajes hablan solos en la guía y en las inauguraciones')}${g.sim?casilla('coach',g.s.coach,'bandera','Objetivos','Objetivos de inicio','session'):''}</section>
+      <h3>Avisos</h3>${casilla('titulares',p.titulares!==false,'periodico','Noticias','Cada noticia se abre en el centro y el reloj espera')}${casilla('autoSpeech',p.autoSpeech,'radio','Voces automáticas','Los personajes hablan solos en la guía y en las inauguraciones')}${casilla('subtitulos',p.subtitulos!==false,'chat','Subtítulos','Texto de las voces y de la megafonía')}${g.sim?casilla('coach',g.s.coach,'bandera','Objetivos','Objetivos de inicio','session'):''}</section>
     <section><h3>Mapa</h3>${casilla('auto3d',p.map.auto3d!==false,'estacion','Entrar al acercarse','Al acercarte entras en la estación en 3D','map')}${casilla('reference',p.reference,'tren-cercanias','Trenes de referencia','Trenes de los horarios de referencia')}${casilla('online',p.online,'montana','Relieve detallado','Descarga terreno detallado al acercar el mapa')}
       <h3>Gráficos</h3>${eleccion('graphics','Motor',[['auto','Auto'],['webgpu','WebGPU'],['webgl','WebGL'],['flat','Plano']],p.graphics,'engranaje')}${eleccion('quality','Detalle',[['low','Bajo'],['auto','Auto'],['high','Alto']],p.quality,'ojo')}${g.sim?`<p>En uso: ${esc(g.engine)}. El cambio se aplica al recargar.</p>`:''}</section>
     <footer><button type="button" class="btn" data-do="full">Pantalla completa</button><button type="button" class="btn" data-do="help">Ayuda</button><button type="button" class="btn" data-do="credits">Créditos</button></footer></div>`;

@@ -30,8 +30,8 @@
     },
     {
       "url": "proyecto/dist/red/ambiente.js",
-      "bytes": 11202,
-      "sha256": "7fc80d715b70fe64b1e087f9c4d74f87accea3c2f40a5bf218964451d2f46f81"
+      "bytes": 11270,
+      "sha256": "0bec8838735eba54e190cf38621e29d3892677ac383517956fbc66b8e088439a"
     },
     {
       "url": "proyecto/dist/red/anticipo.js",
@@ -3740,8 +3740,8 @@
     },
     {
       "url": "proyecto/dist/red/cabina.js",
-      "bytes": 25344,
-      "sha256": "446a6d9d9c06e496d11633cbe6b9e0e47602bbd806d2e5cf990971a5504f0d1c"
+      "bytes": 25002,
+      "sha256": "ce21da55c3cca04e1f34ff2a9285271475a1d5ad5da2ee6fe0f2843d0e33e983"
     },
     {
       "url": "proyecto/dist/red/calcografia-worker.js",
@@ -3840,8 +3840,8 @@
     },
     {
       "url": "proyecto/dist/red/combinaciones.js",
-      "bytes": 8105,
-      "sha256": "480cfb6ec845a5ad2340b9fe432bb04cf3e2c4b0dc5865c59cfc08a113afe73d"
+      "bytes": 10594,
+      "sha256": "25a580437e5e69697150fe5112f46fca318f05771fe018c83a424e765b319869"
     },
     {
       "url": "proyecto/dist/red/competencia.css",
@@ -3850,23 +3850,23 @@
     },
     {
       "url": "proyecto/dist/red/competencia.js",
-      "bytes": 16501,
-      "sha256": "2bff0fc9037ef9cc244b22a260a9b2af2abc5e78e318bd94a43c841ce5eff8f9"
+      "bytes": 16606,
+      "sha256": "ef8ecc1c68926a311cb9ff99c5180df11b9e78730321dc809acc5c93974f005e"
     },
     {
       "url": "proyecto/dist/red/consejo.css",
-      "bytes": 1324,
-      "sha256": "4c16e714ab3bacd7466aa9434896d170d0f5b64d00df444b7b659b27129c9edd"
+      "bytes": 1577,
+      "sha256": "1058cf6b40d403c46f84dc157f2e322587efa20251656b1a862b40075e67f69d"
     },
     {
       "url": "proyecto/dist/red/consejo.js",
-      "bytes": 12465,
-      "sha256": "e482df79b6faced31a180a4306a51149849ef55cc7607f65f6b76c6305f045e6"
+      "bytes": 10325,
+      "sha256": "62d2d3d1906eddfb51d944dfd8afc570fa96bc1afcb2894719d879d7ab588086"
     },
     {
       "url": "proyecto/dist/red/control.js",
-      "bytes": 18757,
-      "sha256": "5a7d966804319d4e34503e0babe0645356299e714ba1d998c7f765af5cfeef8c"
+      "bytes": 19833,
+      "sha256": "fc181c78cc43deba1a1db7addbb503d921cf87fe178b1112c50b48e61bde86bf"
     },
     {
       "url": "proyecto/dist/red/coordinacion.js",
@@ -3895,8 +3895,8 @@
     },
     {
       "url": "proyecto/dist/red/dibujos-empresa.js",
-      "bytes": 1268,
-      "sha256": "55e7c2bc32190e823cfd55f4c261b05456302c912fa7d81c59cd03bb5003d4a0"
+      "bytes": 1303,
+      "sha256": "333806cbc5ea2ed36720e7cc01414cf3e19f857eacda68509a4c48a545dd5792"
     },
     {
       "url": "proyecto/dist/red/dibujos-obra.js",
@@ -3910,8 +3910,8 @@
     },
     {
       "url": "proyecto/dist/red/direccion.js",
-      "bytes": 43311,
-      "sha256": "35e3ab646f5ebfb57816edd26339d3ac07c8687bcd09f04c44408883bbbcfb10"
+      "bytes": 43697,
+      "sha256": "cbebb235baa80c418bc903590903131902039bfcd66bf88af4e0a34b251b3b6c"
     },
     {
       "url": "proyecto/dist/red/eje-local.js",
@@ -3930,8 +3930,8 @@
     },
     {
       "url": "proyecto/dist/red/empresa.js",
-      "bytes": 30567,
-      "sha256": "7e6535049c655c5df5e4f9b313590e90ddda512b400ce8708609f9bbfb609556"
+      "bytes": 30953,
+      "sha256": "50a49d9ae01d5489aa0a7183003ee92fb50fe28941b188b931ab0c3f09cfd60d"
     },
     {
       "url": "proyecto/dist/red/enlace.js",
@@ -4130,8 +4130,8 @@
     },
     {
       "url": "proyecto/dist/red/lineas.js",
-      "bytes": 41034,
-      "sha256": "49fedaf428b2b9a48851cdd5e55159e191d5d562396a6c445d30b7261d9936d0"
+      "bytes": 42817,
+      "sha256": "bc8aa609083f4042ed0d76f7d6e2f1413cae2f1355ca3459d5e8b8e8d4bb8423"
     },
     {
       "url": "proyecto/dist/red/logistica.js",
@@ -4140,8 +4140,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 41674,
-      "sha256": "f03a8d9865e9adf005676b2886b4a182685804dad21e4634b2641a4203a1cd18"
+      "bytes": 41550,
+      "sha256": "5f8f1e9fcf9f9f7e191defc9a61e48d193ac0533845a5e42c6bb34305db4d334"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -4170,8 +4170,8 @@
     },
     {
       "url": "proyecto/dist/red/marco.css",
-      "bytes": 10182,
-      "sha256": "d48af6bac58644f74bffa72d4e4a65dd83ab2615898d58340377637676823fab"
+      "bytes": 11558,
+      "sha256": "012b029615f912264db01a10937cc57e7b9a26613c419a24c5749712e2136395"
     },
     {
       "url": "proyecto/dist/red/material.js",
@@ -4597,6 +4597,11 @@
       "url": "proyecto/dist/red/media/control/sala.webp",
       "bytes": 19496,
       "sha256": "eafe15294dd921ca4f1cf75ba01d73676a32ec6968b70e8be9b9ffd159f80cf1"
+    },
+    {
+      "url": "proyecto/dist/red/media/dioramas/averia-lluvia.webp",
+      "bytes": 127368,
+      "sha256": "de9239f5dc5d04c5e378021afe34eb37adbb207079acfd82f7bbbfa2014ea948"
     },
     {
       "url": "proyecto/dist/red/media/dioramas/lineas.webp",
@@ -5399,69 +5404,9 @@
       "sha256": "947d1764e0c46142e5605436621d80c7070cb71f23abec882d9d68d580d93331"
     },
     {
-      "url": "proyecto/dist/red/media/guia/profit-1.webp",
-      "bytes": 12666,
-      "sha256": "f8e5f986e28e508f15171d4624160f0ffb0848f1c007a70a347a526bfc0185dc"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/profit-2.webp",
-      "bytes": 16906,
-      "sha256": "9c9a896fc1068e883ab4734668d91acb70fe6ff67647b4cbca6f4fba9c0aa766"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/profit-3.webp",
-      "bytes": 13824,
-      "sha256": "88b58823df4176bc3a17602ae6fb614ffed3769357e89711d82323fa4ae3f27f"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/ridership-1.webp",
-      "bytes": 29374,
-      "sha256": "e803b9368f292a29feaa617a3383699d444e10f4250b53406d79d3a0dfc6f6c9"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/ridership-2.webp",
-      "bytes": 39698,
-      "sha256": "45a142774d564ce1aca36b2737ffa0839bf6d3e7a492782b5745e14ba3d4b5c9"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/ridership-3.webp",
-      "bytes": 39982,
-      "sha256": "8b59cbfe8d729fd4fb6002faed72352f823cea956dbf6fd421fcad28b67e9529"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/route-1.webp",
-      "bytes": 51804,
-      "sha256": "6cf9ec4321177216833351fe81908bd3c15fb3861afae70f013b3094c2f559f4"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/route-2.webp",
-      "bytes": 28014,
-      "sha256": "80bfe2db2b50f9d7578d8d426d27661582e75c853e6bb64652f3c91ab8060762"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/route-3.webp",
-      "bytes": 36926,
-      "sha256": "d4e5d524a2b4f3f568dcf2b75e448205d2ed5277b792b3f08eee1e5a09297e92"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/station-1.webp",
-      "bytes": 54356,
-      "sha256": "2df8820cc57b4561795666e62c6f62d6fc7cf3e711083a9ff051ad13f90628e0"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/station-2.webp",
-      "bytes": 21234,
-      "sha256": "7a7c25f65527d3b30314fb5695867dc147ec1f2d3f4767af68bfebf507c10977"
-    },
-    {
-      "url": "proyecto/dist/red/media/guia/station-3.webp",
-      "bytes": 28368,
-      "sha256": "ca5c477859e18222e504224bf9ae465233daee1765b1ab79b2384143535fbc14"
-    },
-    {
       "url": "proyecto/dist/red/media/objetos/anden.webp",
-      "bytes": 16712,
-      "sha256": "215e1b497ef4de9122b3499c775af29d18b3a9bc2a72b8a862931d53156c0f79"
+      "bytes": 41804,
+      "sha256": "9f01ffa745512ca188685f239465f116f39d3389c91f823b576d873a360491fd"
     },
     {
       "url": "proyecto/dist/red/media/objetos/archivador.webp",
@@ -5510,8 +5455,8 @@
     },
     {
       "url": "proyecto/dist/red/media/objetos/casco.webp",
-      "bytes": 9750,
-      "sha256": "b8a3e7147bc4ba9f8a42b6379c5b4d7f205660ca8f39184f21b94f2ead7318f3"
+      "bytes": 20696,
+      "sha256": "4a6dba3c59b4e5df53a5fb674341454775d78ceea4a12547f724a66380fa6503"
     },
     {
       "url": "proyecto/dist/red/media/objetos/catenaria.webp",
@@ -5569,6 +5514,11 @@
       "sha256": "b2dec498402555d3467738f58a887cff3c6a647250186f0ae3e75ed6ab91543d"
     },
     {
+      "url": "proyecto/dist/red/media/objetos/maquinista.webp",
+      "bytes": 28966,
+      "sha256": "7e67bdda38f62d2ed29cdf602b8ff1dcabd55ebbf12aa26a35deed6b44e86718"
+    },
+    {
       "url": "proyecto/dist/red/media/objetos/megafono.webp",
       "bytes": 15878,
       "sha256": "c258da12418352e8cc0776b88e8a16ffd19ed4e23d3ad343678e2723e7d180e0"
@@ -5615,18 +5565,18 @@
     },
     {
       "url": "proyecto/dist/red/media/objetos/tren-av.webp",
-      "bytes": 52706,
-      "sha256": "5935df0a5adf27303adcc19e9d28b71f3305e71a800a703a65bbacf16600d6f7"
+      "bytes": 54332,
+      "sha256": "8f09c40676dc29a311af8a5aa6f3bcbfbaac2d651b538abd4de070727a0a39e6"
     },
     {
       "url": "proyecto/dist/red/media/objetos/tren-carga.webp",
-      "bytes": 52306,
-      "sha256": "f1989a2610f6465dd614ce895de75f2a128a630d5839bef0e619a724ffea88ab"
+      "bytes": 53038,
+      "sha256": "2e5ab459bca6b252310c2d8378cfa1d9b5a9381bf47e42767d9a7e2e19f12f87"
     },
     {
       "url": "proyecto/dist/red/media/objetos/tren-cercanias.webp",
-      "bytes": 53722,
-      "sha256": "4545ee177dd219581936314136bdbac625cd1a3e4e3d2c4de485027d5266488e"
+      "bytes": 55102,
+      "sha256": "bcac49a89b3d8d689a87351d1044f1d17e0f28a9ef4c81083ff86a85713350eb"
     },
     {
       "url": "proyecto/dist/red/media/objetos/trofeo.webp",
@@ -5652,6 +5602,16 @@
       "url": "proyecto/dist/red/media/objetos/viajeros.webp",
       "bytes": 17040,
       "sha256": "d10eef23b844e104290488a7b17fc1336306e6761693a87cb4a639732a08c814"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/av2030-2027.webp",
+      "bytes": 33252,
+      "sha256": "eb16a7023bdc877db9d77dd74d4c4df94453781b47eda028722069c022e08905"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/av2030.webp",
+      "bytes": 34506,
+      "sha256": "e3978620d370c46e9212af27e9d08d0af61dff2d84a08696ff0960c6adb16332"
     },
     {
       "url": "proyecto/dist/red/media/perfiles/etr1000-2027.webp",
@@ -5694,6 +5654,26 @@
       "sha256": "d91a5a9b273be6eccc56e9823ce6d2b890e80d7b34c99d7a24fadab249c2e0f7"
     },
     {
+      "url": "proyecto/dist/red/media/perfiles/r592-2027.webp",
+      "bytes": 32064,
+      "sha256": "adeed642bfc1d4fbc980a8d70ca58f7c63c81e10ca62c8261911282964c81442"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/r592.webp",
+      "bytes": 31402,
+      "sha256": "9fbb91e5f4046dc461379eca3961a86567410950d7ce01034f23dd14e9bd3740"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/r599-2027.webp",
+      "bytes": 33406,
+      "sha256": "60da23fe4fa315c6647b5cfffaa8a139c685dbc4cbd21762cdf61d488c064ecd"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/r599.webp",
+      "bytes": 31162,
+      "sha256": "7080fab0c4bcadfe0b94cae744a436205805666c22886dbe2b995f20b9a62537"
+    },
+    {
       "url": "proyecto/dist/red/media/perfiles/s100-2027.webp",
       "bytes": 33720,
       "sha256": "9cdf53c8b9e600e4ed927fc55b6c4d81bab629bac5824162c859a79292401346"
@@ -5712,6 +5692,16 @@
       "url": "proyecto/dist/red/media/perfiles/s103.webp",
       "bytes": 32236,
       "sha256": "e96d35623ed57c5b263933addf102210ec604d1928e89ab881837cfe96eeec2b"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s104-2027.webp",
+      "bytes": 34984,
+      "sha256": "a5cde83fd537be25de006bc9686e778a2bdeeea286dfa7ebd4b593395c514cc0"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s104.webp",
+      "bytes": 32674,
+      "sha256": "beba5d58251932ae3e0171f21fa45d92e83009ab637395a896fff907fca55400"
     },
     {
       "url": "proyecto/dist/red/media/perfiles/s106avlo-2027.webp",
@@ -5754,6 +5744,46 @@
       "sha256": "ff9e58da7633bded0aab41cfc4a71a7f6f20fb6ce88a1b21aee5dc87122f8c42"
     },
     {
+      "url": "proyecto/dist/red/media/perfiles/s114-2027.webp",
+      "bytes": 34348,
+      "sha256": "7d9ae1da858b3036426a3513b01d1372663bc3b9b7565ed73dcd8a4161929b24"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s114.webp",
+      "bytes": 32582,
+      "sha256": "fead09dd6c6186bf537921a9bd1cd4857f611673f5ec3f6fda50a926f7b89ae0"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s120-2027.webp",
+      "bytes": 33402,
+      "sha256": "2fb4fa9aed0b15c5a876b8d7ffa6c3d2a50803222fe98e0a4baaf6f7e74d2195"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s120.webp",
+      "bytes": 31718,
+      "sha256": "cd24054f6b3a83812b5545794c817722f6edafbf8709a0895720ebc5d8541ec1"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s130-2027.webp",
+      "bytes": 32358,
+      "sha256": "961af39398dae7504d1214f7a229c8bcd82f3414d3471300df2a4abacf4f4885"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s130.webp",
+      "bytes": 34978,
+      "sha256": "6cff2c17d6b9e07572cb62908740f691869aac88e2489aead3f4737596560694"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s2400-2027.webp",
+      "bytes": 34038,
+      "sha256": "62542dbc7bf3b5d7fe8d3d0ad1d009db9dcc71f051b4a8d483c271f0b3a9a364"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s2400.webp",
+      "bytes": 31758,
+      "sha256": "ba9990591228e17ae2bb1d3e9d75ea49df498b82d996c2203f5fdd3cc6cbb113"
+    },
+    {
       "url": "proyecto/dist/red/media/perfiles/s253-2027.webp",
       "bytes": 41388,
       "sha256": "6345509ae0a544ca61f5447acdc902ce5b0527548f4f62a582471af0fb19f88e"
@@ -5762,6 +5792,116 @@
       "url": "proyecto/dist/red/media/perfiles/s253.webp",
       "bytes": 42084,
       "sha256": "a9c9637f27feea9ec271b09a3239947a2e99401a209ba8e7101c32d9bb034b88"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s2700-2027.webp",
+      "bytes": 28462,
+      "sha256": "337960e6ad9f9fb341b0d679f53a7befaa59701c20f98216a4516016be33f3f0"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s2700.webp",
+      "bytes": 26784,
+      "sha256": "1c177b1abaa49b5e6fb66b9160a27529dfc8814188df826bc4b17c3341a27647"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s333-2027.webp",
+      "bytes": 41876,
+      "sha256": "bd8559826f0cc2af11cf55f6a49e382137deb5d0709a6a15fd38dea5b0806ca0"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s333.webp",
+      "bytes": 43922,
+      "sha256": "639d8401c9b29d4d810d8aab95d97370a3e9ecef0c08b61e9565100a3354c61c"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s334-2027.webp",
+      "bytes": 34516,
+      "sha256": "e6da588eeaeffb4eb527fa658b7d60a1bb6ed04489db13c9a67a999cb74311b9"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s334.webp",
+      "bytes": 34192,
+      "sha256": "313a52ab901761b5dc78f1b8a6529bdc8d06116471269ae813d2d3c2a2c43893"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s3600-2027.webp",
+      "bytes": 34522,
+      "sha256": "b6813454301c01f052914a98f3b929603e45d91d63c9ac96728a6703989f69ec"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s3600.webp",
+      "bytes": 33086,
+      "sha256": "7598e2d949977c72c6417afc385fedd81a16c3bbb3da3455cd46d011a7f1e2b5"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s440-2027.webp",
+      "bytes": 34312,
+      "sha256": "97846b1207c99526389f253e479fab0e3dc4ed97dbb72b019be91df058a981c0"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s440.webp",
+      "bytes": 33978,
+      "sha256": "bd0e46748c8ef11125905c1a7e387008f8b33ff04862768f4d75b53a72e8f4ab"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s446-2027.webp",
+      "bytes": 34862,
+      "sha256": "c9218d47089e0d718a4e3b36f92fe85b7da32d081b75376b0c9b7c2c8717072c"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s446.webp",
+      "bytes": 34616,
+      "sha256": "c3224c7feaadab31d02b48e52cbf1c456a2c4e24f27b3a8b321f7adaf7273977"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s449-2027.webp",
+      "bytes": 32766,
+      "sha256": "a4a134dafd92273b8769363df1345d4d546990f300928c6b489b02d7d569e311"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s449.webp",
+      "bytes": 34274,
+      "sha256": "07705a7a130712d2cb36988443bd5a8632b193ea81181d201eac3853a996d564"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s450-2027.webp",
+      "bytes": 34010,
+      "sha256": "136c17eae7e01df78bb1538247782ca54f2b98a43f74cbfe6079e544c3e29bf8"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s450.webp",
+      "bytes": 34604,
+      "sha256": "9610de021595e5f40518297aa87dc80b008640e6e40d93bb059c52ee3858740a"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s452-2027.webp",
+      "bytes": 34312,
+      "sha256": "62c977aa201eca0279ef6025887d2b36b50781e25a8fa751027a75ca5e8db3f9"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s452.webp",
+      "bytes": 33300,
+      "sha256": "f4fd2d4800c58ed6d36fd2854625267283c67a3fd3f3596189612b0dadc3bfc5"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s594-2027.webp",
+      "bytes": 32900,
+      "sha256": "8e84f4594c370d6579022f7b14e9f2ae4c158d76ec76b51e8e1238fe1a7e1176"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s594.webp",
+      "bytes": 33566,
+      "sha256": "5e173979e16c1137354ace998e9297d67448b588077b3138b1b51de923c96020"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s730-2027.webp",
+      "bytes": 32698,
+      "sha256": "e5a89d9a247f9c75df391de9b91ff5a68437d118e34944fef337d463282dbc05"
+    },
+    {
+      "url": "proyecto/dist/red/media/perfiles/s730.webp",
+      "bytes": 32448,
+      "sha256": "1f08f17b2bc98b1c83275480831ed2691e8280cc8d8a23dea08541a8069f97b8"
     },
     {
       "url": "proyecto/dist/red/media/portada/abando-m.mp4",
@@ -5949,6 +6089,16 @@
       "sha256": "c8a96649484fdfc59a9f7686a2b59c214e3d645d838960a85bb6b699ef3f21db"
     },
     {
+      "url": "proyecto/dist/red/media/recortes/s100-2027.webp",
+      "bytes": 58698,
+      "sha256": "be87a912a7b9ab9751e02970273f2e15c3e75b2184b8a928890d11814a351ffe"
+    },
+    {
+      "url": "proyecto/dist/red/media/recortes/s100.webp",
+      "bytes": 54446,
+      "sha256": "42fde4ddba0fd67d8dd4faee7d41496a1cb9f945882031da261f72c44ea9d37f"
+    },
+    {
       "url": "proyecto/dist/red/media/recortes/s103-2027.webp",
       "bytes": 54008,
       "sha256": "31ce9c7f6de265e544584631fdba892dc1e2e5194998847126255694b85ae7db"
@@ -5957,6 +6107,16 @@
       "url": "proyecto/dist/red/media/recortes/s103.webp",
       "bytes": 57466,
       "sha256": "ef7621b743709d16bf67eea08cdc9d89f4236f33add2299fa7b4632e5ee063e8"
+    },
+    {
+      "url": "proyecto/dist/red/media/recortes/s104-2027.webp",
+      "bytes": 49160,
+      "sha256": "91a2a839912f857304275e8691adaa4af2bf5aed386ff2754646410f9a1112aa"
+    },
+    {
+      "url": "proyecto/dist/red/media/recortes/s104.webp",
+      "bytes": 52952,
+      "sha256": "9789908fbfeb3356b937bf3b022e4037b97d65f7d23b5172b92ca9ea1e530369"
     },
     {
       "url": "proyecto/dist/red/media/recortes/s106avlo-2027.webp",
@@ -5982,6 +6142,26 @@
       "url": "proyecto/dist/red/media/recortes/s106v.webp",
       "bytes": 50680,
       "sha256": "e3f136fdf788eeeab4b82f99dbfab799008757b0cb50bb7af8f29198a0063b76"
+    },
+    {
+      "url": "proyecto/dist/red/media/recortes/s112-2027.webp",
+      "bytes": 53942,
+      "sha256": "33aeaa0de781b86bd98628772360a640788a0ec1f4fdfa12a382b4ec7f5314c1"
+    },
+    {
+      "url": "proyecto/dist/red/media/recortes/s112.webp",
+      "bytes": 52264,
+      "sha256": "984545a06be694c4c3f186d01f38306c90a641314e2a77f596fe6e4c85dc8549"
+    },
+    {
+      "url": "proyecto/dist/red/media/recortes/s130-2027.webp",
+      "bytes": 56888,
+      "sha256": "9496aa2c07c24514a26b0dcbb150bbd70af0684854bfdea62e389ce0e58b5ae7"
+    },
+    {
+      "url": "proyecto/dist/red/media/recortes/s130.webp",
+      "bytes": 55314,
+      "sha256": "de8cc2e55179d7ff905a1e56e4789315829aaa03ecf11b84859e3c04680caa75"
     },
     {
       "url": "proyecto/dist/red/media/recortes/s253-2027.webp",
@@ -6035,13 +6215,13 @@
     },
     {
       "url": "proyecto/dist/red/mercancias.js",
-      "bytes": 8431,
-      "sha256": "4d553c6aab0fc15b9b731c8a5d58b3048ddd905eb890fe6287da3fac03eff7fe"
+      "bytes": 8523,
+      "sha256": "a2b4974bc54cb1cc9e16d0d8cc5c2bf1fdab830b2cf2414718ea65262a6b36f0"
     },
     {
       "url": "proyecto/dist/red/metas.js",
-      "bytes": 4752,
-      "sha256": "a72aa5021e2b5190407e62b6ed1e1468e28e858314fa27eae8db60a36bb27ea3"
+      "bytes": 4882,
+      "sha256": "e27e8197acd5255d242036965e51e1e96785285a539a8ad378f56af7325af960"
     },
     {
       "url": "proyecto/dist/red/movimiento.js",
@@ -6095,8 +6275,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 21175,
-      "sha256": "1d5e1df7e3a7057dde3369c62b0fb847cc22bc60593a1d67798788800c469a77"
+      "bytes": 21187,
+      "sha256": "43ab3a1a1840b07f3661f4c541a37c545b44462a0d4891cc90cdbb8306d89b79"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -6105,8 +6285,8 @@
     },
     {
       "url": "proyecto/dist/red/perfiles.js",
-      "bytes": 1280,
-      "sha256": "514aca7b259a1aceb6225b7da3ba3abf08b846df0a5d40647a27f3912a47aaeb"
+      "bytes": 1635,
+      "sha256": "97d74847511d2d5f5575995ced70752e0d24a3b0df3c5db1ee01054862fad3ca"
     },
     {
       "url": "proyecto/dist/red/pictos.js",
@@ -6115,8 +6295,8 @@
     },
     {
       "url": "proyecto/dist/red/piezas-linea.js",
-      "bytes": 13864,
-      "sha256": "ad7c62aa6eaab84c1bb13dcac56e07536c0668fd2024c2cd34aed7a21289b99b"
+      "bytes": 18331,
+      "sha256": "295ea34fc1c0a34ae9c9a2bfcf31bdf884385501099893076a498b794f61e3fa"
     },
     {
       "url": "proyecto/dist/red/piezas.js",
@@ -6135,13 +6315,13 @@
     },
     {
       "url": "proyecto/dist/red/prensa.css",
-      "bytes": 10276,
-      "sha256": "03a2787d82958c3f202e74872fa48a98fb9ccc353af25d3d56f98b20a63b03a1"
+      "bytes": 9856,
+      "sha256": "497b9c9c3faee99cb2aaf34dfcb9f5c9d56d579ac303fd82f71d3b2295f2854b"
     },
     {
       "url": "proyecto/dist/red/prensa.js",
-      "bytes": 6122,
-      "sha256": "fe16e03097beffa74485c9026018fb4ab02ed3fc07080ba03f9b61dde1f54618"
+      "bytes": 5847,
+      "sha256": "b12e853161e9c502b1afbf27e832033aafa0087e19576da72f86d95c9928cb93"
     },
     {
       "url": "proyecto/dist/red/preparador-worker.js",
@@ -6155,8 +6335,8 @@
     },
     {
       "url": "proyecto/dist/red/proyectos.js",
-      "bytes": 18347,
-      "sha256": "5d5b68978d70e04957602d22beaa7bd8b9a18beb886de9c2b2c17d59ab3046bd"
+      "bytes": 18305,
+      "sha256": "3973ca812f2e64b2debc631a4f3909035183208bb4498ff2a97870817da460d2"
     },
     {
       "url": "proyecto/dist/red/raster-urbano.js",
@@ -6229,6 +6409,11 @@
       "sha256": "cc8f6456d58ae7bcc8b8914174e14771675d5c09e28b52557f9e91121d9164fa"
     },
     {
+      "url": "proyecto/dist/red/senda.js",
+      "bytes": 8013,
+      "sha256": "bc59e96ca9bf44560540107eec9d5df1b1b6eb3a700262db235dc713b4394ebe"
+    },
+    {
       "url": "proyecto/dist/red/sentidos.js",
       "bytes": 4331,
       "sha256": "5e6cdab591144324d037ac310ae0c241793641f7a8fc8a7d19e0435c0834f3af"
@@ -6245,8 +6430,8 @@
     },
     {
       "url": "proyecto/dist/red/sonido.js",
-      "bytes": 10161,
-      "sha256": "e77d0449ac91b1266868fbe5af9b35d515a3ebb962faa9aa24b788813f1a6464"
+      "bytes": 10384,
+      "sha256": "fbf646e9ac5275eed638e094cbaef77f27fbb6cca349ea69c098af970841bac7"
     },
     {
       "url": "proyecto/dist/red/sonidos/botones.json",
@@ -6290,8 +6475,8 @@
     },
     {
       "url": "proyecto/dist/red/tableta.js",
-      "bytes": 18161,
-      "sha256": "74604e8884f404780e4d1f1936b2b9d74331c8ca7e85c5c946f0d6a011c7643c"
+      "bytes": 20873,
+      "sha256": "c38559c27c3f3c6bb191aa2fc8bc72dccb6e6d2ffd3e4176789c25e96b4d4d50"
     },
     {
       "url": "proyecto/dist/red/tema.css",
@@ -6330,13 +6515,13 @@
     },
     {
       "url": "proyecto/dist/red/trenespop.css",
-      "bytes": 15080,
-      "sha256": "c2b94a4c040fd75e46e355328ab26f9fb7a16f316b0ae9e65ccbcb64d21d711e"
+      "bytes": 17652,
+      "sha256": "68a842122a96f45751534a87ae9ae5581418ec273afd523809061602cf1f6bc9"
     },
     {
       "url": "proyecto/dist/red/trenespop.js",
-      "bytes": 14327,
-      "sha256": "75b1f2070f8d63e2bf063ed04dce9e45ff9af2db7612efd50062d7f883e28b97"
+      "bytes": 17835,
+      "sha256": "4e61c527d1cdb9cd31461fe1b73c02074619bf07a3b97ec0678f0d8143e71f35"
     },
     {
       "url": "proyecto/dist/red/turno-acceso.js",
@@ -6345,43 +6530,43 @@
     },
     {
       "url": "proyecto/dist/red/ui-cabina.css",
-      "bytes": 40271,
-      "sha256": "c59712263ff440efdd4492797524b58d17a7f9fd0061f88a4cd4d8251d015a10"
+      "bytes": 39778,
+      "sha256": "decc5ade1a288a957f4ede15deca993bc6291f38902964bc074162743c727954"
     },
     {
       "url": "proyecto/dist/red/ui-control.css",
-      "bytes": 11969,
-      "sha256": "6547190b7946b2e64b8a0b1e9ce88041f596c285660fab124d699ae72ba03d8f"
+      "bytes": 12019,
+      "sha256": "98128797d4db54643fcfe8f19f977d1c95f5254365f51968fcf2d93032eee856"
     },
     {
       "url": "proyecto/dist/red/ui-direccion.css",
-      "bytes": 43981,
-      "sha256": "3dfe38138b71f6a4188f193f22e6b52cd3fd783c6ab527d6d3b86ea8fb2ffe7a"
+      "bytes": 41847,
+      "sha256": "97039b6475048dbaf68fc52d54e5f04baebcf6a0d129da968540e5ee05599bd1"
     },
     {
       "url": "proyecto/dist/red/ui-empresa.css",
-      "bytes": 30961,
-      "sha256": "981d9a335a808786a7d52688fa4f0a34a21d586dba532eb5b011a1b6c54aa406"
+      "bytes": 31773,
+      "sha256": "59c24856ac65f117d20247ebd061a548a5272f89d5bd3505cbc40d53ad12846f"
     },
     {
       "url": "proyecto/dist/red/ui-estaciones.css",
-      "bytes": 25451,
-      "sha256": "2d109246955d26b871f94bcd8d4187f4ed8838edc2243a1f4a7945635375eec2"
+      "bytes": 25723,
+      "sha256": "e7982568888f3727d169684dffff52f96109cc8aab4caf358e21a3f35b57ad85"
     },
     {
       "url": "proyecto/dist/red/ui-lineas.css",
-      "bytes": 36647,
-      "sha256": "e9d21a725aeecc01534e2ae1a868fc76bba381cc87e438bddc780fe60d5b6fd6"
+      "bytes": 39009,
+      "sha256": "71945dc24e88adec3e58b9ef93fcad9bc5ebca9b8580ff3434435334008e25da"
     },
     {
       "url": "proyecto/dist/red/ui-obra.css",
-      "bytes": 47610,
-      "sha256": "96d02b2fb5b045a40d67836c641d8da6ad17c64847c5aa88eb942d09af39c333"
+      "bytes": 48543,
+      "sha256": "647142ccbd7a2bddee69865f20ad4ffabe325ecd3abf2bbc48210efac664776a"
     },
     {
       "url": "proyecto/dist/red/ui-tableta.css",
-      "bytes": 23857,
-      "sha256": "92e75c9b6b3fc3381e5703241360490bdaf3e6d59bb27addd8621211d9364b4e"
+      "bytes": 24195,
+      "sha256": "33b34af0e8e793a2c73834ad8abf472f6015b0c46f40b34907c8cc312f11049a"
     },
     {
       "url": "proyecto/dist/red/ui.js",
@@ -6405,13 +6590,23 @@
     },
     {
       "url": "proyecto/dist/red/viajes.js",
-      "bytes": 22000,
-      "sha256": "cd2096fef3a821d944149468c6da0265600bd5d1919b7be95707fc98dfab9e29"
+      "bytes": 23511,
+      "sha256": "1a1feb0ac8a5f95c3afc5e0c96a317b6368e1250034bd88c6e8b65a8dc2b7558"
     },
     {
       "url": "proyecto/dist/red/voces.js",
-      "bytes": 4606,
-      "sha256": "3296db243ee7cbe2830d84290c8c7cea6296364deeb7265b3226d639f6b4e581"
+      "bytes": 5653,
+      "sha256": "25b05e27c1c6f4e1be92680c46cae3140acb1b9032b3c708c0b5b97a73693e18"
+    },
+    {
+      "url": "proyecto/dist/red/voz-texto.css",
+      "bytes": 2626,
+      "sha256": "ae5dcfaaae5c92f8b51948285d665c8bdc2ba75406d2620ce9bed604f9c1a530"
+    },
+    {
+      "url": "proyecto/dist/red/voz-texto.js",
+      "bytes": 9024,
+      "sha256": "984160fede524bab8f4ecf0bceecaa3dbc3e2d80774594c6c6f9a9e9b1609eaf"
     },
     {
       "url": "proyecto/dist/estaciones/alignment.js",
@@ -6725,8 +6920,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/ficha-obra.js",
-      "bytes": 11074,
-      "sha256": "2d9605f2f67b3e979812c591e35d16ed54781250c3a130c730880127b5da5e33"
+      "bytes": 11093,
+      "sha256": "43e3104e31148d222f35d4e9976629d46b46313be25bc0fda5e7348dd1fb73c2"
     },
     {
       "url": "proyecto/dist/estaciones/fleet.js",
@@ -8855,8 +9050,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/shell.js",
-      "bytes": 74977,
-      "sha256": "ee6f94d1c5299176dab4459c3a27c380a2b8a5b2afab9993941accc62fe59a55"
+      "bytes": 75032,
+      "sha256": "2f32b0d1a57112bf74f49bfd3a23401479526c8ff20ebe7b3f31c9da8aac5e08"
     },
     {
       "url": "proyecto/dist/estaciones/signos.js",
@@ -9035,8 +9230,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/viewer.css",
-      "bytes": 109458,
-      "sha256": "681861edec2996cb3477b796c2c3b818d11e68a328a6456ccd8e9e2df41d5c5a"
+      "bytes": 112602,
+      "sha256": "0ac3ee7e3a290ad0c82869e12aaa1e98c455c884c268b8e166168ff5460fe166"
     },
     {
       "url": "proyecto/dist/estaciones/visibility.js",
@@ -10725,8 +10920,13 @@
     },
     {
       "url": "proyecto/dist/complementos/megafonia/index.js",
-      "bytes": 8565,
-      "sha256": "87efcbe6aca86f02acf64e35fdbe050ecc09538313c092818b7f3a6b96b1fba0"
+      "bytes": 10419,
+      "sha256": "cb4087915b5ff6adbfbc421a5f124407fc0ff6de7775479401d369b38a3cf91e"
+    },
+    {
+      "url": "proyecto/dist/complementos/megafonia/texto.js",
+      "bytes": 2012,
+      "sha256": "3bc677f02445c5cf4acc36765cb2880cdd37b598712dac16521bd6f1e776abc2"
     },
     {
       "url": "proyecto/dist/complementos/megafonia/voz-ca.bin",
@@ -11072,6 +11272,11 @@
       "url": "proyecto/dist/complementos/personas/reparto.js",
       "bytes": 6954,
       "sha256": "6ee3a7facc51d4ccf6847e0f65d5fe808ceff7e27d520f3871a929ed42ec436f"
+    },
+    {
+      "url": "proyecto/dist/complementos/personas/rutas.js",
+      "bytes": 15626,
+      "sha256": "3f1bb2b0815ec643af11f637d9717302b51a585b0c0b26c5af338f761fd2d505"
     },
     {
       "url": "proyecto/dist/complementos/personas/tripulacion.js",
@@ -11447,6 +11652,11 @@
       "url": "proyecto/dist/complementos/suelos/s-terrazo.webp",
       "bytes": 7878,
       "sha256": "9fb2eb9aebcb5970f2e024f5902465b576e86e1e307c1baeaf584d7f26f65aa0"
+    },
+    {
+      "url": "proyecto/dist/complementos/trenes/andar.js",
+      "bytes": 9796,
+      "sha256": "da37b2a216112dfe4271ac83c671b70ceebb8379d22cca54613da59bb6ca4ac6"
     },
     {
       "url": "proyecto/dist/complementos/trenes/bc7-obrero.js",

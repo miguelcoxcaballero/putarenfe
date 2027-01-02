@@ -40,7 +40,7 @@ function planObra(o,dia){
   const hay=FASES.filter(k=>o.fases[k]),H=[...o.hitos].sort((a,b)=>a[0]<b[0]?-1:1),hoy=mesN(dia);
   const desde=o.fases.durante?.desde||H[0][0],fin=o.fases.despues?.desde||H.at(-1)[0];
   const a0=Math.max(Math.floor(Math.min(mesN(H[0][0]),mesN(desde)-18)/12),Math.floor(mesN(desde)/12)-5),a1=Math.ceil((Math.max(mesN(H.at(-1)[0]),mesN(fin),hoy)+3)/12);
-  const W=620,izq=76,X=m=>izq+(m/12-a0)/(a1-a0)*(W-izq-12),paso=Math.max(1,Math.ceil((a1-a0)/9));let g='';
+  const W=620,izq=innerWidth<820?108:76,X=m=>izq+(m/12-a0)/(a1-a0)*(W-izq-12),paso=Math.max(1,Math.ceil((a1-a0)/9));let g='';
   for(let a=a0;a<=a1;a+=paso)g+=`<path d="M${X(a*12).toFixed(1)} 24V${92+hay.length*46}" class="anyo"/>${a<a1?`<text x="${(X(a*12)+4).toFixed(1)}" y="17">${a}</text>`:''}`;
   const tramo={antes:[a0*12,mesN(desde)],durante:[mesN(desde),mesN(fin)],despues:[mesN(fin),a1*12]};
   hay.forEach((k,i)=>{

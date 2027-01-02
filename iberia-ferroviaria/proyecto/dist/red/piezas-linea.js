@@ -1,10 +1,89 @@
 // Piezas de líneas y horarios: esquema de la red, malla espacio-tiempo, trenes de perfil y reglas.
 import {esc,icon,num,clock,pad,color,short} from './ui.js';
 import {obj} from './piezas.js';
-import {STOCK,trainColor,colorFor} from './material.js';
-import {MARCAS} from './rivales.js';
-import {brandLogo} from '../brands.js';
+import {STOCK} from './material.js';
 import {perfil} from './perfiles.js';
+import {addDays,referenceDay} from './catalogo.js';
+import {resolveStation,simulateTraffic} from '../estaciones/layout.js';
+import {LETRA} from '../complementos/pantallas/adif.js';
+
+// Las líneas con que empieza la partida repiten rojos y verdes. Aquí cada una lleva su color.
+const TINTES=['#4b3fa8','#55801a','#8a5a00','#1f2f5c','#c23a7a','#00707a'];
+const lab=c=>{const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),
+  l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);return [.2105*l+.7936*m-.0041*s,1.978*l-2.4286*m+.4506*s,.0259*l+.7828*m-.8087*s]};
+const lejos=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
+let reparto={};
+export function tinte(g,l){
+  const L=g.s.services,k=L.map(x=>x.id+x.color+!!x.original).join();
+  if(reparto.k!==k){
+    reparto={k};const fijos=L.filter(x=>!x.original).map(x=>color(x.color)),hechos=[];
+    for(const x of L){
+      let c=color(x.color);
+      if(x.original&&hechos.some(q=>lejos(q,c)<.09))c=TINTES.find(t=>[...hechos,...fijos].every(q=>lejos(q,t)>.09))||c;
+      hechos.push(c);reparto[x.id]=c;
+    }
+  }
+  return reparto[l.id]||color(l.color);
+}
+
+// La fecha que se enseña: la de la partida, aunque el horario sea el de su día tipo.
+export const fechaDe=(g,day)=>{
+  const f=g.cat.feed;
+  for(const iso of [g.s.date,g.schedule?.fecha])if(iso&&referenceDay(iso,f)===day)return iso;
+  for(let i=1;i<8;i++){const iso=addDays(g.s.date,i);if(referenceDay(iso,f)===day)return iso}
+  return f.dates[day];
+};
+
+// Vía de cada tren: la del reparto de la partida, la del plano de su estación o, en las paradas
+// sin plano, la de su mano (los números impares suben y los pares bajan).
+const planos=new Map(),mano=r=>String(1+((parseInt(String(r.number).replace(/\D/g,''),10)||0)+1)%2);
+export function ponVias(g,filas,listo){
+  const por=new Map();
+  for(const r of filas){
+    if(r.platform)continue;
+    const mia=(!r.day||r.day===g.s.date)&&g.sim?.slots?.byTrain.get(r.id)?.via?.[r.station];
+    if(mia){r.platform=String(mia);continue}
+    const plan=g.cat.plan(r.station,g.s);
+    if(!plan){r.platform=mano(r);continue}
+    if(!por.has(plan.id))por.set(plan.id,[]);por.get(plan.id).push(r);
+  }
+  for(const [id,rs] of por){
+    let q=planos.get(id);
+    const pon=()=>{
+      if(q.plano)try{
+        const hay=simulateTraffic(q.plano,{minute:g.s.minute,departures:rs.filter(r=>!r.llega).map(r=>({...r,de:r})),arrivals:rs.filter(r=>r.llega).map(r=>({...r,de:r}))});
+        for(const r of hay)r.de.platform=String(r.platform||'');
+      }catch{/* sin reparto, la de su mano */}
+      for(const r of rs)r.platform||=mano(r);
+      listo?.();
+    };
+    if(!q){planos.set(id,q={espera:[]});resolveStation({station:id}).then(r=>{q.plano=r.layout}).catch(()=>{}).finally(()=>{q.hecho=true;for(const f of q.espera)f();q.espera=[]})}
+    if(q.hecho)pon();else q.espera.push(pon);
+  }
+  listo?.();
+}
+
+// Las paradas que no caben se enseñan por tandas, y cambia una sola fila cada vez.
+const carteles=new Map();let ritmo=0,pincel;
+export function reparteParadas(clave,filas,ancho){
+  pincel||=document.createElement('canvas').getContext('2d');pincel.font='600 25px '+LETRA;
+  for(const r of filas){
+    const t=[[]];
+    for(const s of r.stops||[]){const u=t.at(-1);if(u.length&&pincel.measureText([...u,s].map(q=>q.n??q).join(' · ')).width>ancho*.95)t.push([s]);else u.push(s)}
+    r.tandas=t;r.tanda=0;r.stops=t[0];
+  }
+  carteles.set(clave,{filas,i:0});
+  if(!ritmo&&!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches)ritmo=setInterval(()=>{
+    let hay=false;
+    for(const [k,q] of carteles){
+      if(!document.querySelector(`canvas[data-pantalla="${CSS.escape(k)}"]`)){carteles.delete(k);continue}
+      hay=true;
+      for(let n=0;n<q.filas.length;n++){const r=q.filas[q.i++%q.filas.length];if(r.tandas.length>1){r.tanda=(r.tanda+1)%r.tandas.length;r.stops=r.tandas[r.tanda];break}}
+    }
+    if(!hay){clearInterval(ritmo);ritmo=0}
+  },2400);
+  return filas;
+}
 
 // Tren de perfil sobre su vía, como en el parque. La serie que aún no tiene perfil enseña su foto de taller.
 export const lateral=(g,id)=>{
@@ -44,16 +123,26 @@ export const enMarcha=(g,id)=>[...g.sim.nights,...g.sim.today].filter(t=>t.servi
 const SEMANA={all:[1,1,1,1,1,1,1],work:[1,1,1,1,1,0,0],rest:[0,0,0,0,0,1,1],fri:[0,0,0,0,1,0,1]};
 export const semana=(k,nombre='')=>`<span class="ln-semana" role="img" aria-label="${esc(nombre)}" title="${esc(nombre)}">${(SEMANA[k]||SEMANA.all).map((v,i)=>`<i class="${v?'si':''}">${'LMXJVSD'[i]}</i>`).join('')}</span>`;
 
+// Altura de cada rótulo: si dos se tocan, se apartan lo justo; solo falta alguno si no caben todos.
+function rotula(y,junto){
+  const v=y.map((_,i)=>i);
+  while(v.length>2&&(v.length-1)*junto>100){let k=1;for(let j=1;j<v.length-1;j++)if(y[v[j+1]]-y[v[j-1]]<y[v[k+1]]-y[v[k-1]])k=j;v.splice(k,1)}
+  const p=v.map(i=>y[i]);
+  for(let j=1;j<p.length;j++)p[j]=Math.max(p[j],p[j-1]+junto);
+  p[p.length-1]=Math.min(p.at(-1),100);
+  for(let j=p.length-2;j>0;j--)p[j]=Math.min(p[j],p[j+1]-junto);
+  return y.map((_,i)=>{const j=v.indexOf(i);return j<0?null:p[j]});
+}
+
 // Malla espacio-tiempo: las estaciones a la izquierda, las horas debajo y cada tren, una diagonal.
 export function mallaLinea({plan,ida,vuelta,tinte,nombres,ahora=null,ids=null,vivos='',asas=null,borrador=false,junto=movil()?15:1700/Math.max(150,innerHeight-600)}){
-  const y=escala(plan).map(v=>v*100),t0=Math.max(0,Math.floor((Math.min(...ida,...vuelta)-25)/60)*60),t1=Math.max(t0+360,Math.ceil((Math.max(...ida,...vuelta)+plan.minutes+15)/60)*60);
+  const y=escala(plan).map(v=>v*100),rot=rotula(y,junto),t0=Math.max(0,Math.floor((Math.min(...ida,...vuelta)-25)/60)*60),t1=Math.max(t0+360,Math.ceil((Math.max(...ida,...vuelta)+plan.minutes+15)/60)*60);
   const a=asas?0:t0,b=asas?Math.max(1440,t1):t1,x=t=>(t-a)/(b-a)*100,s=plan.stops,tot=plan.minutes;
   const d=(t,v)=>'M'+(v?[...s].reverse().map((q,i)=>[t+tot-q.departure,t+tot-q.arrival,y[s.length-1-i]]):s.map((q,i)=>[t+q.arrival,t+q.departure,y[i]])).flatMap(([p,q,h],i)=>i&&q>p&&i<s.length-1?[[p,h],[q,h]]:[[i?p:q,h]]).map(([t,h])=>(x(t)*10).toFixed(1)+' '+(h*10).toFixed(1)).join('L');
   const tren=(t,i,v)=>`<g class="ln-hilo ${v?'vuelta':'ida'}"${ids?` data-do="trip" data-id="${esc(ids(v,i))}"`:''}><title>${clock(t)}</title><path class="toque" d="${d(t,v)}"/><path d="${d(t,v)}"/></g>`;
   const paso=b-a>1080?180:b-a>600?120:60,horas=[];for(let h=Math.ceil(a/paso)*paso;h<=b;h+=paso)horas.push(h);
-  let libre=-99;
-  return {x,html:`<div class="ln-malla${borrador?' borrador':''}" style="--lin:${color(tinte)}"><div class="ln-estaciones">${s.map((q,i)=>{const fin=!i||i===s.length-1,cabe=fin||y[i]-libre>junto&&100-y[i]>junto;if(cabe)libre=y[i];
-      const dentro=`<i></i>${cabe?`<b>${esc(nombres[i])}</b>`:''}`;return borrador?`<span class="${fin?'fin':''}" style="top:${y[i].toFixed(2)}%">${dentro}</span>`:`<button type="button" class="${fin?'fin':''}" style="top:${y[i].toFixed(2)}%" data-do="place" data-id="${esc(q.id)}" title="${esc(nombres[i])}" aria-label="${esc(nombres[i])}">${dentro}</button>`}).join('')}</div>
+  return {x,html:`<div class="ln-malla${borrador?' borrador':''}" style="--lin:${color(tinte)}"><div class="ln-estaciones">${s.map((q,i)=>{const fin=!i||i===s.length-1,cabe=rot[i]!==null;
+      const dentro=`<i></i>${cabe?`<b${Math.abs(rot[i]-y[i])>.05?` style="--d:${(rot[i]-y[i]).toFixed(2)}"`:''}>${esc(nombres[i])}</b>`:''}`;return borrador?`<span class="${fin?'fin':''}" style="top:${y[i].toFixed(2)}%">${dentro}</span>`:`<button type="button" class="${fin?'fin':''}" style="top:${y[i].toFixed(2)}%" data-do="place" data-id="${esc(q.id)}" title="${esc(nombres[i])}" aria-label="${esc(nombres[i])}">${dentro}</button>`}).join('')}</div>
     <div class="ln-plano"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="${esc(num(ida.length)+' salidas de ida y '+num(vuelta.length)+' de vuelta, de '+clock(ida[0])+' a '+clock(ida.at(-1)))}">
       ${horas.map(h=>`<path class="hora" d="M${(x(h)*10).toFixed(1)} 0V1000"/>`).join('')}${y.map(v=>`<path class="via" d="M0 ${(v*10).toFixed(1)}H1000"/>`).join('')}
       ${vuelta.map((t,i)=>tren(t,i,true)).join('')}${ida.map((t,i)=>tren(t,i,false)).join('')}</svg>
@@ -62,15 +151,15 @@ export function mallaLinea({plan,ida,vuelta,tinte,nombres,ahora=null,ids=null,vi
 }
 
 // Esquema de la red propia: tramos horizontales, verticales y a 45 grados, con las líneas en paralelo.
-export function esquemaRed(lineas,W=600,H=470){
+export function esquemaRed(lineas,W=600,H=470,letra=[19,16]){
   const nudos=[],cerca=(a,b)=>Math.hypot((a[0]-b[0])*84,(a[1]-b[1])*111)<14,lin=lineas.filter(l=>l.paradas.length>1);
   for(const l of lin)l.n=l.paradas.map(p=>{let k=nudos.findIndex(n=>cerca(n.c,p.c));if(k<0)k=nudos.push({c:p.c,nombre:p.nombre,l:new Set(),fin:0})-1;nudos[k].l.add(l.id);return k});
   if(!nudos.length)return '';
   for(const l of lin){nudos[l.n[0]].fin++;nudos[l.n.at(-1)].fin++}
-  const X=nudos.map(n=>n.c[0]*.77),Y=nudos.map(n=>-n.c[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),mx=78,my=40;
-  const a=(W-2*mx)/Math.max(.4,x1-x0),b=(H-2*my)/Math.max(.4,y1-y0),k=Math.min(a,b*1.4),v=Math.min(b,a*1.4),cx=(W-(x1-x0)*k)/2,cy=(H-(y1-y0)*v)/2,R=12;
-  const usados=new Set();
-  nudos.forEach((n,i)=>{let x=Math.round((cx+(X[i]-x0)*k)/R)*R,y=Math.round((cy+(Y[i]-y0)*v)/R)*R;while(usados.has(x+','+y))y+=R*2;usados.add(x+','+y);n.x=x;n.y=y});
+  const X=nudos.map(n=>n.c[0]*.77),Y=nudos.map(n=>-n.c[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),mx=W*.1,my=Math.min(48,H*.11);
+  const a=(W-2*mx)/Math.max(.4,x1-x0),b=(H-2*my)/Math.max(.4,y1-y0),k=Math.min(a,b*1.5),v=Math.min(b,a*1.35),cx=(W-(x1-x0)*k)/2,cy=(H-(y1-y0)*v)/2,R=12;
+  const usados=new Set(),aire=H<300?34:22;
+  nudos.map((n,i)=>[n,i]).sort((a,b)=>b[0].fin-a[0].fin||b[0].l.size-a[0].l.size).forEach(([n,i])=>{let x=Math.round((cx+(X[i]-x0)*k)/R)*R,y=Math.round((cy+(Y[i]-y0)*v)/R)*R;const toca=(y,q)=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<aire},pega=[...usados].find(q=>toca(y,q)),va=pega&&(cy+(Y[i]-y0)*v)<+pega.split(',')[1]?-1:1;while([...usados].some(q=>toca(y,q)))y+=R*va;usados.add(x+','+y);n.x=x;n.y=y});
   const codos=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,m=Math.min(Math.abs(dx),Math.abs(dy)),sx=Math.sign(dx),sy=Math.sign(dy),r=(Math.max(Math.abs(dx),Math.abs(dy))-m)/2,h=Math.abs(dx)>Math.abs(dy);
     const p=[[a.x,a.y],h?[a.x+sx*r,a.y]:[a.x,a.y+sy*r],h?[b.x-sx*r,b.y]:[b.x,b.y-sy*r],[b.x,b.y]];return p.filter((q,i)=>!i||Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>.5)};
   // Las líneas que comparten tramo van en carriles contiguos.
@@ -87,15 +176,15 @@ export function esquemaRed(lineas,W=600,H=470){
       const p=desplaza(codos(nudos[q[0]],nudos[q[1]]),(c.indexOf(l.id)-(c.length-1)/2)*7.5);
       rutas[l.id].push(q[0]===l.n[i-1]?p:[...p].reverse());
       d+='M'+p.map(v=>v.map(n=>n.toFixed(1)).join(' ')).join('L');
-      p.slice(1).forEach((b,j)=>{const a=p[j],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/12));for(let f=0;f<=n;f++)puntos.push([a[0]+(b[0]-a[0])*f/n,a[1]+(b[1]-a[1])*f/n])});
+      p.slice(1).forEach((b,j)=>{const a=p[j],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/12));for(let f=0;f<=n*2;f++)puntos.push([a[0]+(b[0]-a[0])*f/n/2,a[1]+(b[1]-a[1])*f/n/2])});
     }
     trazos+=`<g class="ln-trazo${l.quieta?' quieta':''}" data-l="${esc(l.id)}" data-do="line" data-id="${esc(l.id)}"><title>${esc(l.nombre)}</title><path class="toque" d="${d}"/><path d="${d}" stroke="${color(l.color)}"/></g>`;
   }
   // Rótulos: primero los nudos importantes, en el hueco más limpio de los ocho de alrededor.
   const cajas=nudos.map(n=>[n.x-9,n.y-9,n.x+9,n.y+9]),choca=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   const rotulos=[...nudos].sort((a,b)=>(b.l.size*3+b.fin*2)-(a.l.size*3+a.fin*2)).map(n=>{
-    const grande=n.fin>0||n.l.size>2,px=grande?17:14.5,w=n.nombre.length*px*.56+4,h=px,g=13;let mejor=null;
-    for(const [dx,dy,an] of [[g,0,'start'],[-g,0,'end'],[0,-g-h/2,'middle'],[0,g+h/2,'middle'],[g-2,-g,'start'],[g-2,g,'start'],[-g+2,-g,'end'],[-g+2,g,'end']]){
+    const grande=n.fin>0||n.l.size>2,px=letra[grande?0:1],w=n.nombre.length*px*.58+4,h=px,g=13;let mejor=null;
+    for(const [dx,dy,an] of [[g,0,'start'],[-g,0,'end'],[0,-g-h/2,'middle'],[0,g+h/2,'middle'],[g-2,-g,'start'],[g-2,g,'start'],[-g+2,-g,'end'],[-g+2,g,'end'],[g+10,0,'start'],[-g-10,0,'end'],[g+4,-g-10,'start'],[g+4,g+10,'start'],[-g-4,-g-10,'end'],[-g-4,g+10,'end'],[0,-g-12-h/2,'middle'],[0,g+12+h/2,'middle']]){
       const x=n.x+dx,y=n.y+dy,c=[an==='start'?x:an==='end'?x-w:x-w/2,y-h/2-1];c.push(c[0]+w,y+h/2+1);
       const coste=puntos.filter(p=>p[0]>c[0]-4&&p[0]<c[2]+4&&p[1]>c[1]-4&&p[1]<c[3]+4).length+40*cajas.filter((q,i)=>nudos[i]!==n&&choca(c,q)).length+(c[0]<0||c[2]>W||c[1]<0||c[3]>H?60:0);
       if(!mejor||coste<mejor.coste)mejor={coste,x,y,an,c};
@@ -127,12 +216,6 @@ export const corre=(el,texto)=>{
 // Varias opciones y una elegida. lista: [id, contenido, nombre completo]
 export const opciones=(accion,lista,actual,nombre='')=>`<div class="ln-opciones" role="group" aria-label="${esc(nombre)}">${lista.map(([id,dentro,t])=>`<button type="button" data-do="${accion}" data-id="${esc(id)}" aria-pressed="${String(id)===String(actual)}" title="${esc(t||dentro)}"${t?` aria-label="${esc(t)}"`:''}>${dentro}</button>`).join('')}</div>`;
 
-// Sello de la compañía o del producto. Cada marca conserva su dibujo.
-export function sello(r,nombre,fecha,modelo){
-  if(r.rival)return `<span class="ln-sello rival" style="--c:${MARCAS[r.rival].color}" title="${esc(MARCAS[r.rival].nombre)}">${brandLogo(MARCAS[r.rival].nombre,{variant:'white',decorative:true})}</span>`;
-  if(/^[A-Z]{1,2}\d{1,2}[a-zA-Z]?$/.test(nombre))return `<span class="ln-sello nucleo" title="Cercanías ${esc(nombre)}">${esc(nombre)}</span>`;
-  return `<span class="ln-sello" style="--c:${colorFor(modelo,fecha)}" title="${esc(nombre)}">${esc(nombre)}</span>`;
-}
 export const dura=min=>!Number.isFinite(min)?'-':min<60?Math.round(min)+' min':Math.floor(Math.round(min)/60)+' h '+pad(Math.round(min)%60);
 // Páginas: lo que no cabe espera en la hoja siguiente, nunca detrás de una barra.
 export const hoja=(lista,porHoja,n=0)=>{const total=Math.max(1,Math.ceil(lista.length/porHoja)),i=Math.max(0,Math.min(total-1,n));return {total,i,trozo:lista.slice(i*porHoja,(i+1)*porHoja)}};

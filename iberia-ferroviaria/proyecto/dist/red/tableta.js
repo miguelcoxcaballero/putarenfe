@@ -1,4 +1,5 @@
-// La tableta: asoma encima de la barra y, al tocarla, ocupa el centro con su pantalla de inicio.
+// La tableta vive en la barra, en el sitio del reloj: su pantalla de bloqueo es la hora del juego.
+// Al tocarla sale al centro con su pantalla de inicio y la barra se corre para llenar el hueco.
 // Lo que ya es un panel o una ventana del juego se enseña dentro sin cambiar nada: la tableta mueve
 // aquí #sheet y #overlay mientras está abierta y los devuelve a su sitio al cerrarse. Lo demás
 // (Tiempo, Fotos, Mapas y Recortes) se pinta en este archivo.
@@ -10,12 +11,13 @@ import {timetableFor} from './operaciones.js';
 import {STOCK,productName,poster} from './material.js';
 import {photo} from './prensa.js';
 import {cityName} from './catalogo.js';
-import {salidas} from './pantalla.js';
+import {salidas,hora} from './pantalla.js';
 
 const porModal={},porPanel={};
 for(const [id,a] of Object.entries(APPS)){for(const m of a.modales||[])porModal[m]=id;for(const p of a.paneles||[])porPanel[p]=id}
 const quieta=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MARCO=2816/2155,CANTO=8.5/281.6;      // cuerpo de 281,6 × 215,5 mm y borde negro de 8,5 mm
+const SALIDA=280;                           // lo que tarda en salir o volver, en milisegundos
 const VUELVE=new Set(['close-panel','close-modal','back','pop-compra','confirm']);
 
 // Próximos trenes propios, con la forma de fila de las pantallas de estación.
@@ -34,7 +36,7 @@ class Tableta{
     this.g=g;this.estado='asoma';this.app='';this.vistoAnden=null;this.mensajes=0;this.ultimoAviso=null;this.ver={};
     const n=this.nodo=document.createElement('div');n.id='tableta';n.dataset.estado='asoma';
     n.innerHTML=`<button type="button" class="tab-fondo" data-do="tab-cierra" aria-label="Guardar la tableta" tabindex="-1"></button>
-      <button type="button" class="tab-saliente" data-do="tableta" title="Tableta: noticias, redes y aplicaciones" aria-label="Abrir la tableta"><b class="tab-globo" hidden></b></button>
+      <button type="button" class="tab-saliente" data-do="tableta" title="Abrir la tableta" aria-label="Abrir la tableta"><b class="tab-globo" hidden></b></button>
       <section class="tab-cuerpo" role="dialog" aria-label="Tableta" inert>
         <i class="tab-camara" aria-hidden="true"></i>
         <div class="tab-pantalla"><div class="tab-lienzo">
@@ -42,7 +44,7 @@ class Tableta{
           <div class="tab-inicio"></div>
           <div class="tab-app" hidden><div class="tab-hueco" tabindex="-1"><div class="tab-vista"></div></div></div>
           <div class="tab-estado"><time></time><span class="tab-dia"></span><span class="tab-senal">${glifo.wifi}<em></em>${glifo.bateria}</span></div>
-          <div class="tab-bloqueo" aria-hidden="true"><small></small><b></b></div>
+          <div class="tab-bloqueo" aria-hidden="true"><span id="hud-clock">${hora({minuto:()=>this.minuto,clave:'tableta-hora',nitidez:2})}</span><span id="hud-day"></span></div>
           <button type="button" class="tab-gesto" data-do="tab-inicio" aria-label="Volver al inicio de la tableta" title="Inicio"></button>
         </div></div>
       </section>
@@ -53,6 +55,7 @@ class Tableta{
     this.sheet=$('#sheet');this.overlay=g.overlay;
     this.mide=this.mide.bind(this);this.tecla=this.tecla.bind(this);this.toque=this.toque.bind(this);
     addEventListener('resize',this.mide);addEventListener('keydown',this.tecla,true);addEventListener('click',this.toque,true);
+    n.addEventListener('keydown',e=>{if(g.viewer)e.stopPropagation()});
     this.ojo=new MutationObserver(()=>this.sincroniza());
     this.ojo.observe(this.overlay,{childList:true});this.ojo.observe(this.sheet,{childList:true,attributes:true,attributeFilter:['hidden','class']});
     // El gesto de inicio también se puede arrastrar hacia arriba.
@@ -67,6 +70,9 @@ class Tableta{
     this.devuelve();this.nodo.remove();
   }
   get abierta(){return this.estado==='abierta'}
+  get tapado(){return !!this.g.modalName||!!this.g.viewer}
+  // Dentro de una estación manda la hora de la visita.
+  get minuto(){const {g}=this;return g.viewer?.api?.replay?.minute??g.time??g.s?.minute??0}
   suena(r){this.g.audio?.clic?.(r)}
 
   /* Medidas: el cuerpo conserva siempre su proporción; lo de dentro se compone a tamaño de tableta y se escala entero. */
@@ -80,12 +86,33 @@ class Tableta{
     const pw=ancho-2*canto,corto=Math.min(pw,pw*(pie?4/3:3/4)),mini=corto<500,base=mini?corto/.92:768;
     const lw=pie?base:base*4/3,lh=pie?base*4/3:base;
     n.classList.toggle('tab-mini',mini);this.lw=lw;this.lh=lh;this.k=pw/lw;
-    const barra=$('.dashboard-bottom')?.getBoundingClientRect(),techo=barra?.height?barra.top:H-64,ps=(small()?118:212)/ancho,ve=small()?40:54;
-    const px=W-(small()?14:150)-ancho*ps-x,py=techo-ve-y;
+    const h=this.sitio(W,H),ps=h.w/ancho,px=h.x-x,py=h.y-y;
     for(const [k,v] of Object.entries({'--ta':ancho,'--tx':x,'--ty':y,'--tc':canto,'--lw':lw,'--lh':lh,'--px':px,'--py':py,'--tp':pw}))n.style.setProperty(k,v.toFixed(2)+'px');
-    n.style.setProperty('--k',this.k.toFixed(5));n.style.setProperty('--ps',ps.toFixed(5));n.style.setProperty('--corte',Math.max(0,alto-ve/ps).toFixed(1)+'px');
-    Object.assign(this.saliente.style,{left:(x+px)+'px',top:(techo-ve)+'px',width:(ancho*ps)+'px',height:ve+'px'});
+    n.style.setProperty('--k',this.k.toFixed(5));n.style.setProperty('--ps',ps.toFixed(5));
+    // La pantalla de bloqueo se compone a su tamaño real y se agranda lo que la tableta encoge.
+    const canto0=canto*ps;n.style.setProperty('--r',(1/ps/this.k).toFixed(4));n.style.setProperty('--bw',(h.w-2*canto0).toFixed(1)+'px');n.style.setProperty('--bh',(H-h.pie-h.y-canto0).toFixed(1)+'px');
+    n.style.setProperty('--pie',h.pie+'px');
+    Object.assign(this.saliente.style,{left:h.x+'px',top:h.y+'px',width:h.w+'px',height:(H-h.pie-h.y)+'px'});
     const c=$('.tab-cerrar',n).style;c.left=Math.min(W-52,pie?x+ancho-48:x+ancho+12)+'px';c.top=Math.max(4,pie?y-52:y)+'px';
+  }
+
+  // Dónde asoma: en el hueco de la barra o, dentro de una estación, en la esquina que le deja el visor.
+  sitio(W,H){
+    const seguro=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom'))||0;
+    if(this.g.viewer){const ancha=W>=1100,pie=ancha?0:64+seguro,y=ancha?H-64-seguro-28:H-pie-44-28;return {x:0,w:196,y,pie}}
+    const r=$('.hueco-tableta')?.getBoundingClientRect(),q=r?.height?r:this.hueco0||{left:0,top:H-66,width:194,bottom:H};
+    if(r?.height)this.hueco0={left:r.left,top:r.top,width:r.width,bottom:r.bottom};
+    const chica=small();return {x:q.left+4,w:q.width-8,y:q.top-(chica?10:26),pie:chica?H-q.bottom:0};
+  }
+  // La barra se corre hacia el hueco (o le hace sitio) moviéndose solo con transform.
+  corre(fuera){
+    const c=$('.cockpit'),piezas=$$('.cab-marcha,.dock,.readings',c||document.body);if(!c||c.classList.contains('sin-tableta')===fuera)return;
+    const antes=piezas.map(n=>n.getBoundingClientRect().left);c.classList.toggle('sin-tableta',fuera);if(quieta())return;
+    this.pasos??=[];
+    piezas.forEach((n,i)=>{
+      this.pasos[i]?.cancel();const d=antes[i]-n.getBoundingClientRect().left;
+      if(Math.abs(d)>.5)this.pasos[i]=n.animate([{transform:`translateX(${d.toFixed(1)}px)`},{transform:'none'}],{duration:SALIDA,easing:'cubic-bezier(.2,.8,.2,1)'});
+    });
   }
 
   /* Inicio */
@@ -111,7 +138,8 @@ class Tableta{
     const {g}=this;if(!g.s||!g.sim)return;
     const s=g.s,h=clock(g.time??s.minute),q=x=>$(x,this.nodo),dia=initial(date(s.date,'week'))+', '+date(s.date,'long').replace(/ de \d+$/,'');
     setText(q('.tab-estado time'),h);setText(q('.tab-dia'),initial(date(s.date,'wd'))+' '+date(s.date,'short'));
-    setText(q('.tab-bloqueo b'),h);setText(q('.tab-bloqueo small'),dia);
+    setText(q('#hud-day'),initial(date(s.date,'wd'))+' '+date(s.date,'medium'));
+    const t=this.total;this.saliente.setAttribute('aria-label',h+', '+dia+'. Abrir la tableta'+(t?', '+t+(t===1?' aviso':' avisos'):''));
     const carga=Math.max(18,Math.round(100-((s.minute+1020)%1440)/1440*78));setText(q('.tab-senal em'),carga+' %');this.nodo.style.setProperty('--carga',carga/100);
     if(this.abierta&&!this.app&&!this.ocupada){
       const molde=document.createElement('div');molde.className='tab-inicio';molde.innerHTML=this.inicioHTML();funde(this.inicioN,molde);
@@ -120,12 +148,13 @@ class Tableta{
   }
   late(){
     const {g}=this;if(!g.ready||!g.s)return;
+    if(this.visor!==g.viewer){this.visor=g.viewer;if(this.abierta&&this.enVisor!==g.viewer)this.cierra(true);this.mide();this.sello=''}
     const t=performance.now(),s=g.s,sello=s.date+Math.floor(s.minute);
     if(t-(this.ultimoMuro||-9e9)>4000){this.ultimoMuro=t;this.muro()}
     const n=this.avisos(),total=Math.min(99,n.rail+n.correo+n.anden);
     if(total!==this.total){
       if(this.total!==undefined&&total>this.total&&!g.modalName&&!g.viewer&&!$('.titular')&&g.speed<4)this.suena([['campanilla',1.3,0,.3]]);
-      this.total=total;this.globo.hidden=!total;setText(this.globo,String(total||''));this.saliente.setAttribute('aria-label','Abrir la tableta'+(total?', '+total+' avisos':''));this.sello='';
+      this.total=total;this.globo.hidden=!total;setText(this.globo,String(total||''));this.sello='';
     }
     if(this.sello===sello||t-(this.pintado||0)<(this.abierta?400:900))return;
     this.sello=sello;this.pintado=t;this.pinta();
@@ -141,19 +170,20 @@ class Tableta{
   /* Abrir y guardar */
   abre(){
     if(this.abierta||!this.g.ready)return;
+    this.enVisor=this.g.viewer;const v=$('.visitor');if(v)v.inert=true;
     this.estado='abierta';this.base=this.g.page;this.desde=this.app?'fuera':'inicio';
-    this.fondo();this.pinta();this.nodo.dataset.estado='abierta';this.cuerpo.inert=false;this.g.root.inert=true;
+    clearTimeout(this.fin);this.mide();this.fondo();this.pinta();this.nodo.classList.remove('tab-vuelve');this.nodo.dataset.estado='abierta';this.corre(true);this.cuerpo.inert=false;this.g.root.inert=true;
     document.documentElement.classList.add('con-tableta');
     if(!this.app)this.cuerpo.querySelector('.tab-icono')?.focus({preventScroll:true});
   }
   cierra(ya=false){
     if(!this.abierta)return;
     if(ya)this.suelta();
-    const n=this.nodo;this.estado='asoma';n.dataset.estado='asoma';this.cuerpo.inert=true;this.ocupada=true;
-    document.documentElement.classList.remove('con-tableta');
+    const n=this.nodo;this.estado='asoma';n.classList.add('tab-vuelve');n.dataset.estado='asoma';this.corre(false);this.cuerpo.inert=true;this.ocupada=true;
+    document.documentElement.classList.remove('con-tableta');const v=$('.visitor');if(v)v.inert=false;
     clearTimeout(this.fin);
-    const fin=()=>{this.suelta();this.ocupada=false;this.g.root.inert=!!this.g.modalName;this.sello='';if(!this.g.modalName&&!this.g.viewer)this.saliente.focus({preventScroll:true})};
-    if(ya){this.ocupada=false;this.g.root.inert=!!this.g.modalName}else this.fin=setTimeout(fin,quieta()?0:360);
+    const fin=()=>{n.classList.remove('tab-vuelve');this.suelta();this.ocupada=false;this.g.root.inert=this.tapado;this.sello='';if(!this.tapado)this.saliente.focus({preventScroll:true})};
+    if(ya){this.ocupada=false;this.g.root.inert=this.tapado;this.fin=setTimeout(()=>n.classList.remove('tab-vuelve'),SALIDA)}else this.fin=setTimeout(fin,quieta()?0:SALIDA+10);
   }
   // Cierra en el juego lo que hubiera dentro y devuelve los contenedores a su sitio.
   suelta(){
@@ -175,7 +205,7 @@ class Tableta{
   sincroniza(){
     const g=this.g;if(this.ocupada||!g.ready)return;
     const m=g.modalName,k=g.page?.kind;
-    if(g.viewer){if(this.abierta)this.cierra(true);return}
+    if(g.viewer!==(this.abierta?this.enVisor:null)){if(this.abierta)this.cierra(true);return}
     if(m){
       const app=porModal[m];
       if(m==='confirm'){if(this.abierta)this.hospeda(this.overlay);return}
@@ -187,7 +217,8 @@ class Tableta{
     if(app&&(this.abierta||APPS[app].sola))return this.muestra(app,this.sheet);
     if(!this.abierta)return;
     g.root.inert=true;
-    if(k&&g.page!==this.base)return this.cierra(true);
+    // Una ficha del mapa pedida desde la tableta: se guarda y, si se estaba en una estación, se sale.
+    if(k&&g.page!==this.base){this.cierra(true);if(g.viewer)g.closeViewer?.();return}
     if(this.app&&!vistas[this.app]){
       if(this.desde==='fuera'||!VUELVE.has(this.mando))return this.cierra(true);
       this.recoge();
@@ -238,12 +269,12 @@ class Tableta{
   /* Teclas y toques */
   toque(e){const b=e.target.closest?.('[data-do]');if(b&&this.nodo.contains(b))this.mando=b.dataset.do}
   tecla(e){
-    if(!this.abierta||this.g.viewer||$('.titular'))return;
+    if(!this.abierta||$('.titular'))return;
     if(e.key!=='Escape'){return}
     this.mando='back';
-    if(this.g.modalName||this.app&&!vistas[this.app])return;
+    if(!this.g.viewer&&(this.g.modalName||this.app&&!vistas[this.app]))return;
     e.preventDefault();e.stopPropagation();
-    if(this.app&&vistas[this.app].atras?.(this.ver)){this.suena([['pulsador',.95,0,.5]]);return this.pintaVista()}
+    if(this.app&&vistas[this.app]?.atras?.(this.ver)){this.suena([['pulsador',.95,0,.5]]);return this.pintaVista()}
     this.inicio();
   }
 }

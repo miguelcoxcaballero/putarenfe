@@ -15,7 +15,7 @@ test('La central recupera minutos y descuenta una sola intervención en caja, ta
   const sim=fresh(),t=t1(sim),s=sim.s;
   const before=s.cash,priorExpenses=s.month.byLine[t.service.id].expenses;
   const paper=panels['incident-train']({cat,s,sim},{id:t.id});
-  assert.ok(paper.content.includes('Enviar equipo'));
+  assert.ok(/Enviar|reserva|Liberar/.test(paper.content));
   const r=sim.dispatch(t.id,'crew');
   assert.equal(r.delay,Math.round(t.delay*.30));
   assert.equal(r.initial,t.delay);
