@@ -1,6 +1,6 @@
 // La noticia en el centro de la pantalla: cabecera de EL RAÍL, foto y titular. El reloj
 // del juego espera mientras se lee. Se puede silenciar; entonces solo queda el aviso pequeño.
-import {esc,ib,btn,date,initial,icon,notice,prosa} from './ui.js';
+import {esc,date,initial,icon,notice,prosa} from './ui.js';
 import {savePrefs} from './memoria.js';
 import {photo} from './prensa.js';
 import {gesture} from './sonido.js';
@@ -37,14 +37,11 @@ export class Titulares {
     this.velocidad=this.velocidad||g.speed;if(g.speed)g.setSpeed(0);
     this.foco=document.activeElement;
     caja.className='titular';caja.innerHTML=`<article class="titular-hoja" role="dialog" aria-modal="true" aria-labelledby="titular-t" tabindex="-1">
-      <header><span class="titular-dia">${esc(initial(date(a.date,'paper')))}</span>${ib('titular-x','Cerrar la noticia','x')}</header>
-      <div class="masthead">EL RA<span>Í</span>L</div>
-      <figure>${photo(g,a,'',true)}</figure>
-      <div class="titular-texto"><span class="byline">${esc(a.topic||a.section)}</span><h2 id="titular-t">${esc(prosa(a.title))}</h2><p>${esc(prosa(a.lead||''))}</p></div>
-      <footer><button type="button" class="titular-calla" data-t="calla">${icon('bell-off',16)}<span>Silenciar noticias</span></button><span></span>
-        <button type="button" data-t="sigue" class="titular-sigue">Seguir</button><button type="button" data-t="lee" class="titular-lee">Leer la noticia</button></footer>
-      <i class="titular-tiempo" style="animation-duration:${ESPERA}ms"></i></article>`;
-    const x=caja.querySelector('header button');x.dataset.t='sigue';x.removeAttribute('data-do');
+      <div class="titular-papel"><div class="masthead">EL RA<span>Í</span>L</div>
+        <div class="titular-dia"><span>${esc(initial(date(a.date,'paper')))}</span><span>${esc(a.place||'')}</span></div>
+        <h2 id="titular-t">${esc(prosa(a.title))}</h2><figure>${photo(g,a,'',true)}</figure><p>${esc(prosa(a.lead||''))}</p></div>
+      <footer><i class="titular-tiempo" style="animation-duration:${ESPERA}ms"></i><button type="button" class="titular-calla" data-t="calla" aria-label="Silenciar noticias">${icon('bell-off',22)}<span>Silenciar</span></button><span></span>
+        <button type="button" data-t="sigue">Seguir</button><button type="button" data-t="lee" class="titular-lee">Leer</button></footer></article>`;
     caja.addEventListener('click',e=>{
       e.stopPropagation();
       const t=e.target.closest('[data-t]')?.dataset.t||(e.target===caja?'sigue':'');

@@ -1,4 +1,6 @@
-import {btn,ib,blurb,esc,empty,icon,num,date,clock,money,web} from './ui.js';
+import {btn,ib,esc,num,date,clock,money,web} from './ui.js';
+import {hoja,pasa} from './cabina.js';
+import {fotoPartida} from './portada.js';
 import {scenario} from './campanas.js';
 
 const key='iberia-8-',catalog=key+'index';
@@ -79,16 +81,18 @@ export class Archive{
     this.list=this.list.filter(r=>r.id!==id);
     store(catalog,this.list);
   }
+  // La última partida, a sangre; las demás, en lista. Pasa de página, nunca se desplaza.
   screen(playing){
-    const dt=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short'});
-    return `<div class="stack memory">${playing?`<div class="actions">${btn('save','Guardar ahora','save','','primary')}\n${btn('duplicate','Crear copia','copy-plus')}${btn('export','Descargar JSON','download')}</div>`:''}
-      <div class="save-list">${this.list.map((r,i)=>`<div class="save-slot">
-        <button data-do="load" data-id="${esc(r.id)}">${icon(r.manual?'bookmark':'history',21)}
-        <span><b>${esc(r.title)}, ${date(r.date)} ${clock(r.minute)}</b><small>${esc(scenario(r.scenario).name)}, ${num(r.lines)} líneas, ${r.unlimited?'Crédito libre':money(r.cash)}</small>
-        <small>${r.manual?'Copia':'Autoguardado'}, ${dt.format(r.modified)}</small></span></button>
-        ${ib('export-slot','Descargar','download',r.id)}${ib('delete-slot','Borrar','trash-2',r.id,'danger')}</div>`).join('')||empty('Aún no hay partidas','Cada partida nueva se guarda por separado en este navegador.','folder-open')}</div>
-      <div class="actions">${btn('import','Importar partida','upload')}<input type="file" id="import-file" accept=".json,application/json" hidden>
-      <a class="btn" href="${web('clasico.html')}">${icon('archive',16)}Partidas 7.x</a></div>
-      ${blurb('Guardado automático cada 30 segundos y al salir. Descarga una copia si vas a cambiar de navegador.')}</div>`;
+    const dt=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short'}),movil=globalThis.innerWidth<=720||globalThis.innerHeight<640;
+    const [ultima,...resto]=this.list,de=movil?4:Math.min(9,Math.max(5,Math.floor((Math.min(innerHeight-52,900)-130)/80)));
+    const total=Math.max(1,Math.ceil(resto.length/de)),aqui=Math.min(hoja('guardadas'),total-1);
+    const nota=r=>`${r.manual?'Copia':'Autoguardado'}, ${dt.format(r.modified)}`,llaves=r=>ib('export-slot','Descargar','download',r.id)+ib('delete-slot','Borrar','trash-2',r.id),caja=r=>r.unlimited?'Sin límite':money(r.cash);
+    const fila=r=>`<li><button type="button" class="cab-partida" data-do="load" data-id="${esc(r.id)}" title="${nota(r)}"><img src="${fotoPartida(r.scenario,r.date)}" alt=""><span><b>${esc(r.title)}</b><small>${esc(scenario(r.scenario).name)}</small></span><span><b>${date(r.date)}</b><small>${clock(r.minute)}</small></span><span><b>${caja(r)}</b><small>${num(r.lines)} líneas</small></span></button>${llaves(r)}</li>`;
+    const grande=r=>`<section class="cab-ultima"><img src="${fotoPartida(r.scenario,r.date)}" alt=""><div><h3>${esc(r.title)}</h3><p>${esc(scenario(r.scenario).name)}</p>
+      <dl><div><dt>${clock(r.minute)}</dt><dd>${date(r.date)}</dd></div><div><dt>Caja</dt><dd>${caja(r)}</dd></div><div><dt>Líneas</dt><dd>${num(r.lines)}</dd></div></dl>
+      <div class="cab-ultima-pie"><button type="button" class="btn primary" data-do="load" data-id="${esc(r.id)}" title="${nota(r)}">Cargar</button>${llaves(r)}</div></div></section>`;
+    const lista=Array.from({length:total},(_,p)=>`<ul${p===aqui?'':' hidden'}>${resto.slice(p*de,p*de+de).map(fila).join('')}</ul>`).join('');
+    return `<div class="cab-guardadas"><div class="cab-guardadas-cuerpo${resto.length?'':' sola'}">${ultima?grande(ultima):'<div class="vacio"><b>Aún no hay partidas</b></div>'}${resto.length?`<div data-paginas="guardadas" class="cab-partidas">${lista}</div>`:''}</div>
+      <footer>${playing?`${btn('save','Guardar ahora')}${btn('duplicate','Crear copia')}${btn('export','Descargar')}`:''}${btn('import','Importar')}<input type="file" id="import-file" accept=".json,application/json" hidden><a class="btn" href="${web('clasico.html')}">Partidas 7.x</a>${pasa('guardadas',total,aqui)}</footer></div>`;
   }
 }

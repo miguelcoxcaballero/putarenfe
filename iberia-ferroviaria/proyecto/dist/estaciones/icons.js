@@ -22,6 +22,7 @@ const paths={
   'sound-off':'M4 9v6h4l5 4V5L8 9H4Zm12 0 6 6m0-6-6 6',
   close:'M5 5l14 14M19 5 5 19',
   down:'m5 9 7 7 7-7',
+  prev:'m15 5-7 7 7 7',
   right:'m9 5 7 7-7 7',
   out:'M14 4h6v6M20 4 9 15M11 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-6',
   plus:'M4 12h16M12 4v16',

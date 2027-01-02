@@ -3,6 +3,7 @@
 import {stockItems,applyStock} from './mobiliario.js';
 import {tools,clean,hit,isFloor,isZone,isGate,cost,bill,preview,fitGate,fitDoor,builtPieces,placementProblem,securityEdits,isHung,celdasDe,tramosDe,PINTAR,RESTAURAR} from './reformas.js';
 import {groups as comunes,icon,rate} from './editor.js';
+import {icon as picto,GESTOS} from './signos.js';
 import {Salas,Mancha,PASO} from './salas.js';
 import {mitades,conTornos} from './zonas.js';
 import {leePlanta} from './planta.js';
@@ -14,7 +15,7 @@ const euros=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'})+' �
 // Aquí el suelo se pinta con pincel, losa a losa, con todos los pavimentos de la red.
 const groups=comunes.map(([n,k])=>n==='Acabados'?['Suelos',['pincel']]:[n,k]);
 const ALTO={mural:2.4,vertical:1.69,monitor:3.95,panel:3.62,banco:.89,retardies:1.93,info:1.4,embarque:1.4,bolardo:.9,wall:3.24,window:3.24,door:3.24,seat:.89,planter:1.1,board:3.47,clock:3.2,dispenser:1.93,bin:.94,rope:1,check:2.3,exit:1.25};
-const FAMILIA={Distribución:'wall',Suelos:'stone',Equipamiento:'seat',Pantallas:'panel',Servicios:'dispenser',Accesos:'secure'};
+const FAMILIA={Distribución:'pared',Suelos:'losas',Equipamiento:'seat',Pantallas:'timetable',Servicios:'ticket',Accesos:'zona'};
 const foto=k=>new URL('./catalogo/'+k+'.webp',import.meta.url).href;
 const clase=document.documentElement.classList;
 
@@ -30,9 +31,9 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
     <div class="o3-cuenta"><button data-o="undo" aria-label="Deshacer" title="Deshacer (Ctrl Z)"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button><button data-o="redo" aria-label="Rehacer" title="Rehacer (Ctrl Y)"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a6 6 0 0 0 0 12h3"/></svg></button>
       <output></output><button data-o="discard" class="o3-deja">Cancelar</button><button data-o="apply" class="o3-hecho">Construir</button></div></header>
   <p class="o3-nota" role="status"></p>
-  <section class="o3-paleta"><nav role="tablist">${groups.map(([n])=>`<button role="tab" data-g="${n}">${icon(FAMILIA[n])}<span>${n}</span></button>`).join('')}</nav>
+  <section class="o3-paleta"><nav role="tablist">${groups.map(([n])=>`<button role="tab" data-g="${n}">${picto(FAMILIA[n],24)}<span>${n}</span></button>`).join('')}</nav>
     <div class="o3-fichas"></div>
-    <div class="o3-modos"><button data-o="move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></svg>Mover</button><button data-o="rotate" title="Girar (R)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.5 6M20 4v7h-7"/></svg>Girar</button><button data-o="erase"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>Quitar</button></div></section>`;
+    <div class="o3-modos"><button data-o="move">${picto('mover',28)}Mover</button><button data-o="rotate" title="Girar (R)">${picto('rotar',28)}Girar</button><button data-o="erase">${picto('basura',28)}Quitar</button></div></section>`;
   box.append(ui);
   const $=s=>ui.querySelector(s),guia=$('.o3-guia'),ctx=guia.getContext('2d'),nota=$('.o3-nota'),fichas=$('.o3-fichas');
   const original=clean(layout,initial),past=[],future=[];
@@ -110,11 +111,18 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
   const visible=r=>r.level===l.id;
   const problem=(r,skip=drag?.piece?.id)=>!r?'':!hit(layout.bounds,r,10)?'Coloca la pieza dentro de la estación.':placementProblem(l,r,[...state.items,...stock,...layer.gates],skip);
   const m2=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'})+' m²';
-  const say=s=>{nota.classList.remove('no');if(nota.textContent!==s)nota.textContent=s};
-  const hint=()=>mode==='cambiar'?(serie().some(q=>q.nivel===l.id)?'Toca una pantalla para pasarla de LED a tele, o al revés.':'En esta planta no hay pantallas de serie. Prueba en otra.'):mode==='move'?'Arrastra una pieza para llevarla a otro sitio. Con un dedo en el suelo se gira la vista.':mode==='erase'?'Toca lo que quieras quitar.':
-    mode==='door'?'Pon el paso sobre un tabique.':isGate(mode)?'Ponlo sobre el borde de la zona segura. La flecha indica por dónde se pasa.':mode==='secure'?(conTornos(layout)?'En verde claro, lo que ya queda tras los tornos. Toca una sala para hacerla zona segura.':layer.zones.length?'Toca una sala y se llena hasta las paredes y las puertas. Tócala otra vez para dejarla pública.':'Estación abierta, sin zona segura. Toca una sala y se llena hasta sus paredes y puertas.'):
-    mode==='pincel'?(!muestrario?'Cargando los suelos…':suelo?'Arrastra para pintar losa a losa. Las líneas y los botones del andén se conservan.':'Arrastra para recuperar el suelo original.'):
-    tools[mode][5]==='area'?'Arrastra en el suelo para cubrirlo.':tools[mode][5]==='line'?'Arrastra de un extremo a otro.':mode==='mural'?'Acércala a una pared y toca para colgarla.':(matchMedia('(pointer:coarse)').matches?'Un toque':'Un clic')+' la coloca. Mantén pulsado y arrastra para girarla.';
+  // Una lista de pares [gesto, palabra] se pinta con dibujos; un texto, tal cual.
+  const say=s=>{
+    nota.classList.remove('no');const k=String(s);if(nota.dataset.dice===k)return;nota.dataset.dice=k;
+    if(typeof s==='string')nota.textContent=s;
+    else nota.innerHTML=s.map(([g,t])=>`<span>${GESTOS[g+(tactil?'Dedo':'')]}${t}</span>`).join('');
+  };
+  const tactil=matchMedia('(pointer:coarse)').matches;
+  const hint=()=>mode==='cambiar'?(serie().some(q=>q.nivel===l.id)?[['pulsar','LED o tele']]:'En esta planta no hay pantallas de serie'):
+    mode==='move'?[['arrastrar','Llevar']]:mode==='erase'?[['pulsar','Quitar']]:
+    mode==='door'?[['pulsar','Abrir en un tabique']]:isGate(mode)?[['pulsar','Al borde de la zona segura']]:mode==='secure'?[['pulsar','Elegir sala']]:
+    mode==='pincel'?(muestrario?[['arrastrar','Pintar']]:'Cargando los suelos'):
+    tools[mode][5]?[['arrastrar','Trazar']]:mode==='mural'?[['pulsar','Colgar en la pared']]:[['pulsar','Colocar'],['girar','Girar']];
   function pinta(){
     for(const b of ui.querySelectorAll('[data-g]'))b.setAttribute('aria-selected',b.dataset.g===grupo);
     for(const b of ui.querySelectorAll('.o3-modos [data-o],.o3-fichas [data-o]'))b.classList.toggle('elegida',b.dataset.o===mode);

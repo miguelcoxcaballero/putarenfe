@@ -7,11 +7,12 @@ import {MARCAS} from './rivales.js';
 // vehicle keeps its serial number, capacity and performance after repainting.
 export const ERA='2027-01-01';
 export const newBrand=iso=>!!iso&&iso>=ERA;
-// Los menús visten la imagen vigente en la fecha de la partida.
-export function setEra(iso){
+// Los menús llevan siempre la imagen nueva; la fecha solo cambia la pintura de los trenes y el periódico.
+export function setEra(){
   const root=globalThis.document?.documentElement;
-  if(root)root.dataset.epoca=newBrand(iso)?'nueva':'clasica';
+  if(root)root.dataset.epoca='nueva';
 }
+export const MARCA=file('red/media/tenfe-2027.svg');
 export const brandImage=iso=>file('red/media/tenfe'+(newBrand(iso)?'-2027':'')+'.svg');
 export const poster=(iso,scene='anden')=>file('red/media/'+scene+(newBrand(iso)?'-2027':'')+'.webp');
 export const FAMILIES={

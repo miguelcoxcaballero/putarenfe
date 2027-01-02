@@ -22,11 +22,12 @@ async function run(mobile){
   page.on('pageerror',e=>errors.push(String(e.stack||e)));
   const click=(key,id)=>page.locator(`[data-do="${key}"]${id?'[data-id="'+id+'"]':''}`).filter({visible:true}).first().click();
   const select=page.locator('select[data-compare]');
+  // La foto llena su hueco: con fotos de 3:2 no puede perder más de un tercio por un lado.
   const aspect=async selector=>{
     const loc=page.locator(selector).filter({visible:true}).first();
     await loc.waitFor();
     const {width:w,height:h}=await loc.boundingBox();
-    assert.ok(w>0&&Math.abs(w/h-1.5)<.015,selector+' recorta el encuadre del catálogo '+w+'×'+h);
+    assert.ok(w>0&&w/h>1&&w/h<2.25,selector+' recorta el encuadre del catálogo '+w+'×'+h);
   };
   const check=async model=>{
     await page.waitForFunction(id=>document.querySelector('[data-gallery][aria-busy=false]')?.dataset.train===id,model.id);
@@ -36,7 +37,7 @@ async function run(mobile){
     });
     const path='train-photos/'+model.photo+'.webp';
     assert.deepEqual(images,[[path,1536,1024],['2027/'+path,1536,1024]],model.id);
-    assert.equal(await page.locator('.gallery .plate-spec').evaluate(n=>/NaN|undefined|Infinity/.test(n.textContent)),false);
+    assert.equal(await page.locator('.gallery .catalogue').evaluate(n=>/NaN|undefined|Infinity/.test(n.textContent)),false);
     assert.equal(await page.locator('.gallery .modal-body').evaluate(n=>n.scrollWidth>n.clientWidth+1),false);
   };
   // Tener instalada la ruta antes de que el menú precargue el módulo.
@@ -53,17 +54,16 @@ async function run(mobile){
     await page.waitForFunction(()=>window.iberia.ready);
     await page.evaluate(()=>{iberia.closePage();iberia.setSpeed(0);iberia.pref.graphics='webgl'});
     await click('fleet');
-    await aspect('.ficha[data-do=model] .ficha-foto');
-    const cards=await page.locator('.ficha[data-do=model] img').evaluateAll(async pics=>{
-      const visible=pics.slice(0,4);
-      await Promise.all(visible.map(img=>img.decode()));
-      return visible.map(img=>[img.closest('[data-do=model]').dataset.id,new URL(img.currentSrc).pathname,img.naturalWidth,img.naturalHeight]);
+    const cards=await page.locator('.em-via[data-do=model] .em-perfil').evaluateAll(async pics=>{
+      await Promise.all(pics.map(img=>img.decode()));
+      return pics.map(img=>[img.closest('[data-do=model]').dataset.id,new URL(img.currentSrc).pathname,img.naturalWidth,img.naturalHeight]);
     });
+    assert.equal(await page.locator('#sheet .panel-body').evaluate(n=>n.scrollHeight>n.clientHeight+1),false);
     assert.ok(cards.length>0);
     for(const [id,path,w,h] of cards){
       if(sample&&id!==sample)continue;
-      assert.match(path,/\/fototeca\/fichas\/(?:2027\/)?train-photos\//,id);
-      assert.deepEqual([w,h],[648,432],id);
+      assert.match(path,new RegExp('/media/perfiles/'+id+'(?:-2027)?\\.webp$'),id);
+      assert.deepEqual([w,h],[1400,140],id);
     }
     await mark('parque');
     await click('compare-fleet');
@@ -117,8 +117,8 @@ async function run(mobile){
     assert.equal(await page.evaluate(()=>iberia.root.inert),false);
     await page.evaluate(()=>{iberia.closePage()});
     await click('fleet');await click('model','s103');
-    await aspect('.model-layout .train-strip');
-    await page.locator('.model-feature img').evaluate(img=>img.decode());
+    await aspect('.em-foto');
+    await page.locator('.em-foto img').evaluate(img=>img.decode());
     await mark('ficha');
     await click('compare-fleet');
     assert.equal(await select.inputValue(),'s103');
