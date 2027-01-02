@@ -1,5 +1,5 @@
 /* Ventanas grandes sobre el mapa. Un solo tamaño para todas, Trenes Pop incluido. */
-:root{--ventana-x:clamp(26px,2.6vw,60px);--ventana:min(1800px,calc(100vw - 2*var(--ventana-x)));--ventana-alto:calc(100% - var(--top) - var(--hud) - var(--barra) - var(--safe-bottom,0px) - 44px)}
+:root{--ventana-x:clamp(26px,2.6vw,60px);--ventana:min(1800px,calc(100vw - 2*var(--ventana-x)));--ventana-alto:calc(100% - var(--top) - var(--hud) - var(--barra) - var(--safe-bottom,0px) - 50px)}
 #sheet.grande{left:50%;right:auto;top:calc(var(--top) + var(--hud) + 18px);bottom:auto;width:var(--ventana);height:var(--ventana-alto);max-height:none;margin-left:calc(var(--ventana)/-2);z-index:32;
   border-radius:10px;box-shadow:0 0 0 1px #ffffff14,0 26px 80px #000b;animation:none}
 #sheet.grande.entra{animation:ventana .26s cubic-bezier(.2,.8,.3,1)}

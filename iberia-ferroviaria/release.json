@@ -15,8 +15,8 @@
     },
     {
       "url": "proyecto/dist/red/acciones-sonoras.js",
-      "bytes": 7796,
-      "sha256": "13bc6e234f71d6c1243be37ea81a55e3cca8c30e000670eca4a9f8cb29ab4182"
+      "bytes": 7914,
+      "sha256": "2d7f990ad5142a88fa3e509ee0d034e548f43f5d0643aa4994aeec0f707549fc"
     },
     {
       "url": "proyecto/dist/red/album.js",
@@ -6526,7 +6526,7 @@
     {
       "url": "proyecto/dist/red/tema.css",
       "bytes": 18014,
-      "sha256": "047af5526801be2108859be42567c2fe70fd1f721b2e3494543e546c44cee7fb"
+      "sha256": "ff9ad650a3abfe25ba8862887eda1a4a3fa6773ddb524ab60d3a9c80b35000a3"
     },
     {
       "url": "proyecto/dist/red/terminales.js",
@@ -6621,7 +6621,7 @@
     {
       "url": "proyecto/dist/red/ventanas.css",
       "bytes": 15307,
-      "sha256": "9dcddf232f48fd57e5a429285976e50ff598ae4738e802570109190be3e7f016"
+      "sha256": "1e5a461bbee938f01d62efd29c488e7b39e2ca0411921fab8dedb0536a786419"
     },
     {
       "url": "proyecto/dist/red/ventanas.js",

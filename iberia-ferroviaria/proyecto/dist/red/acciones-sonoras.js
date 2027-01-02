@@ -31,6 +31,8 @@ const DOS={
   'mesh-auto':[['rodillo',1.65,0,.72],['valida',1.18,.41,.69]],
   'refine':[['regla',1.16],['trazo',1.07,.15,.76]],
   'finish-work':[['acople',1],['campanilla',1,.25,.71]],
+  'bid-match':[['ficha',1.1],['ficha',1.25,.11,.8]],
+  'advance-public':[['billetes',1.1,0,.6],['anden',1.08,.3,.6]],
   'hacer':[['regla',1.1,0,.6],['campanilla',1.12,.07,.55]],
   'first-line':[['aguja2',1],['anden',1.05,.18,.6]],
   'skip':[['fichas',1.44,0,.71],['contador',1.6,.01,.58]],

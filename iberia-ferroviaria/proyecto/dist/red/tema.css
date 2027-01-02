@@ -155,8 +155,8 @@ input[type=checkbox].switch:not(:checked){background:var(--line)}
 .cockpit .north .i{fill:#fff}
 .more-map{position:absolute;right:58px;bottom:calc(100% + 12px);margin:0;color:#fff}
 .inset{left:18px;bottom:calc(var(--barra) + var(--safe-bottom) + 14px);border:0;border-radius:3px;width:150px;height:76px}
-#sheet{left:14px;top:calc(var(--top) + var(--hud) + 8px);max-height:calc(100% - var(--top) - var(--hud) - var(--barra) - var(--safe-bottom) - 22px)}
-#sheet.cover{bottom:calc(var(--barra) + var(--safe-bottom) + 14px)}
+#sheet{left:14px;top:calc(var(--top) + var(--hud) + 8px);max-height:calc(100% - var(--top) - var(--hud) - var(--barra) - var(--safe-bottom) - 40px)}
+#sheet.cover{bottom:calc(var(--barra) + var(--safe-bottom) + 32px)}
 #floater{bottom:calc(var(--barra) + var(--safe-bottom) + 12px);border-radius:var(--radius);color-scheme:var(--esquema)}
 #map-detail{bottom:calc(var(--barra) + var(--safe-bottom) + 14px)}
 #map-legend{background:var(--bar);border-radius:3px}
