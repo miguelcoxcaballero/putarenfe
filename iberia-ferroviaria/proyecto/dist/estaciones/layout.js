@@ -235,7 +235,7 @@ export function terminalAprons(l){
     aprons.push({x,z,w,d,y:l.y,level:l.id,axis:t});
   }
   if(l.connector)aprons.push(l.connector);
-  for(const p of l.puertas||[])aprons.push(p.acera);
+  for(const p of l.puertas||[])if(p.acera)aprons.push(p.acera);
   for(const p of l.aceras||[])aprons.push(p);
   return aprons;
 }

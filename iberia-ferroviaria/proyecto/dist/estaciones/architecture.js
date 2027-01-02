@@ -11,6 +11,7 @@ import {construirPlaya,recortarVias} from './playa3d.js';
 import {murciaHistorica} from './murcia.js';
 import {murciaNueva} from './murcia-nueva.js';
 import {fachadaPropia} from './fachadas.js';
+import {cimiento,gradasDe,adelanta,dibujaGradas} from './gradas.js';
 import {puertasDe,prepara,parteCaja,partePano,dibujaPuertas} from './puertas.js';
 import {colocarPiezas} from './piezas.js';
 import {fittings} from './interiors.js';
@@ -32,7 +33,11 @@ function room(base,cover,layout,rect,index,options,extra) {
   base.estilo=cover.estilo=rect.style||layout.style;
   hallFloor(base,layout,rect,index);
   const propia=fachadaPropia(layout,rect);
-  if(propia&&propia(base,cover,layout,rect,options.minute)!==false)return;
+  if(propia){
+    const nivel=layout.byId.get(rect.level),c=cimiento(layout,nivel);if(c)c.pies=nivel.pies??=[];
+    base.cimiento=cover.cimiento=c;
+    try{if(propia(base,cover,layout,rect,options.minute)!==false)return}finally{base.cimiento=cover.cimiento=null}
+  }
   if(variant(extra.specialHall,base,cover,layout,rect,options.minute))return;
   switch(rect.style){
     case 'atocha-historic':historicNave(base,cover,rect,options.minute,layout.byId.get(rect.level));break;
@@ -84,6 +89,7 @@ function levelObject(layout,level,look,options,traffic,extra){
   buildEnvelope(base,cover,layout,level,options,extra,pack);
   base.huecos=cover.huecos=null;
   if(level.puertas.length)dibujaPuertas(cover,level.puertas);
+  if(!pack)dibujaGradas(base,adelanta(gradasDe(layout,level),level.pies));
   if(!pack?.base)surveyedRooms(base,layout,level);
   if(!pack?.services||extra.props||layout.id==='60000'||extra.travellingLevel===level.id)
     fittings(services,layout,level,traffic,options.minute,extra,!!pack?.services);

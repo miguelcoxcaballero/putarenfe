@@ -3,6 +3,7 @@
 // o con la sala contigua, se abre el hueco de verdad en el muro, sea cual sea, y se coloca la puerta.
 import * as T from './vendor/three.js';
 import {contains,worldPoint} from './structure.js';
+import {gradasDe} from './gradas.js';
 
 const PI=Math.PI,cerrados=new Set(['atocha-historic','classic','campo-grande','murcia','toledo','murcia-mza','valencia-nord']);
 const ANCHO=3.3,ALTO=2.72,FONDO=.95,VUELO=2.3; // VUELO: cuerpos que se adelantan hacia el andén
@@ -49,6 +50,8 @@ export function puertasDe(layout,l,propia){
   }
   for(const p of l.extra||[])puertas.push({x:p.x,z:p.z,giro:p.giro*PI/180,w:ANCHO,h:ALTO,y:l.y,andenes:true,
     acera:{x:p.x,z:p.z,w:ANCHO-.5,d:1.6,angle:p.giro,y:l.y,level:l.id,puerta:true}});
+  // Entradas de la calle cuya fachada tenía ahí una ventana: el muro se abre y la puerta la pone el acceso.
+  for(const g of gradasDe(layout,l))if(g.puerta.hueco)puertas.push({x:g.x+Math.sin(g.giro)*.3,z:g.z+Math.cos(g.giro)*.3,giro:g.giro,w:g.puerta.hueco,h:ALTO,y:l.y,abierta:true});
   return puertas;
 }
 

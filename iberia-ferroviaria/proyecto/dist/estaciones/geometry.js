@@ -127,10 +127,19 @@ export class Batch {
     }
     return [this.look.mat(mat),color];
   }
+  // Lo que una fachada adelanta sobre la acera (pilares, contrafuertes, porches) baja hasta la calle
+  // en vez de quedar colgado a la altura del vestíbulo. cimiento={y,fondo,fuera(x,z)}
+  baja(m){
+    const c=this.cimiento,e=m.elements;if(!c||Math.abs(e[4])+Math.abs(e[6])+Math.abs(e[1])+Math.abs(e[9])>1e-4||e[5]<.05)return;
+    const pie=e[13]-e[5]/2;if(Math.abs(pie-c.y)>.24)return;
+    if(![[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].some(([a,b])=>c.fuera(e[12]+a*e[0]+b*e[8],e[14]+a*e[2]+b*e[10])))return;
+    c.pies?.push([e[12],e[14],[e[0]/2,e[2]/2],[e[8]/2,e[10]/2]]);
+    const alto=e[5]+pie-c.y+c.fondo;e[13]+=(e[5]-alto)/2;e[5]=alto;
+  }
   put(shape,m,color,mat='paint'){
     // Sin acabados medidos en metros, una caja con fábrica se dibuja por caras para no estirar la imagen.
     if(shape==='box'&&FABRICA.has(mat)&&!this.look.acabados?.nivel){
-      const r=this.tempMatrix.multiplyMatrices(this.transform,m),trozos=this.huecos?.caja(r);
+      const r=this.tempMatrix.multiplyMatrices(this.transform,m);this.baja(r);const trozos=this.huecos?.caja(r);
       this.caras(trozos||[r],color,mat);return;
     }
     const [material,tint]=this.finishFor(mat,color,shape);
@@ -138,7 +147,7 @@ export class Batch {
     let items=this.instances.get(key);
     if(!items){items={material,shape,data:[]};this.instances.set(key,items)}
     const c=colour(tint);
-    const result=this.tempMatrix.multiplyMatrices(this.transform,m);
+    const result=this.tempMatrix.multiplyMatrices(this.transform,m);this.baja(result);
     const trozos=this.huecos&&shape==='box'?this.huecos.caja(result):null;
     if(trozos){for(const q of trozos)items.data.push(...q.elements,c.r,c.g,c.b);return}
     items.data.push(...result.elements,c.r,c.g,c.b);
@@ -192,6 +201,17 @@ export class Batch {
     let s=this.surfaces.get(material);
     if(!s){s=new Surfaces();this.surfaces.set(material,s)}
     const pts=this.transform===identity?points:points.map(p=>this.point(p));
+    if(this.cimiento&&pts.length===4){
+      const c=this.cimiento,k=pts.findIndex((p,i)=>Math.abs(p[1]-c.y)<.24&&Math.abs(pts[(i+1)%4][1]-c.y)<.24&&pts[(i+2)%4][1]>p[1]+.4&&pts[(i+3)%4][1]>p[1]+.4);
+      if(k>=0){
+        const a=pts[k],b=pts[(k+1)%4],f=c.y-c.fondo;
+        if(c.fuera(a[0],a[2])&&c.fuera(b[0],b[2])){
+          const t=this.transform;this.transform=identity;this.cimiento=null;
+          this.panel([[a[0],f,a[2]],[b[0],f,b[2]],[...b],[...a]],mat==='glass'||Array.isArray(color)?0xa9a499:color,mat==='glass'||mat==='window'?'concrete':mat);
+          this.transform=t;this.cimiento=c;
+        }
+      }
+    }
     if(!uv){
       const w=len(pts[0],pts[1]),d=len(pts[0],pts.at(-1));
       // Las ventanas de oficinas y viviendas: un tercio largo se enciende de noche. Lo lleva el paño en su coordenada.

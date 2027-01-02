@@ -33,7 +33,8 @@ export class Revelado{
     this.hechos=new WeakMap();this.cola=new Map();this.urgentes=new Map();this.sueltos=new WeakSet();this.vuelta=this.n=0;this.fallos=new WeakSet();
     this.alAcabar=listo;this.abierto=this.todo=false;this.compacto=compacto;this.trabajando=false;this.muerto=false;this.vistos=0;
     this.boceto=bocetos();
-    this.fn=(...a)=>this.dibuja(...a);
+    // three guarda esta función en el módulo de las sombras: al acabar se queda hueca para no arrastrar la estación.
+    let yo=this;this.fn=(...a)=>yo?.dibuja(...a);this.ahueca=()=>{yo=null};
     renderer.setRenderObjectFunction(this.fn);
   }
   // En la aproximación ya se ven el pavimento, la playa y los volúmenes del
@@ -208,6 +209,7 @@ export class Revelado{
     if(this.muerto)return;
     this.muerto=true;this.cola.clear();this.urgentes.clear();
     if(this.renderer._renderObjectFunction===this.fn)this.renderer.setRenderObjectFunction(null);
+    this.ahueca();
     this.boceto.liso.dispose();this.boceto.tinta.dispose();
   }
 }

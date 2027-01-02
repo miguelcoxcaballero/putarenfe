@@ -1,3 +1,4 @@
+import {cimiento} from './gradas.js';
 import {footprint,span,centers,blend} from './geometry.js';
 import {clamp,seeded,liftDoor} from './layout.js';
 import {securityPlan} from './seguridad.js';
@@ -425,6 +426,9 @@ function liveBoard(b,room,layout,rows,minute) {
   });
 }
 
+function bajaCalle(layout,level,f){
+  const c=cimiento(layout,level);return c&&c.fuera(f.x,f.z)&&String(layout.id)!=='60000'?c.fondo:0;
+}
 export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
   const random=seeded(layout.id+level.id);
   // The ten surveyed buildings can include their own furnishings. Complete
@@ -468,7 +472,8 @@ export function fittings(b,layout,level,rows,minute,extra={},baked=false) {
           break;
         }
         case 'retail':case 'cafe':case 'lounge':case 'wc':shop(b,w,d,f,f.fid,random);break;
-        case 'taxi':case 'bus':taxi(b,w,d,f);break;
+        // La parada está en la calle, no a la altura del vestíbulo.
+        case 'taxi':case 'bus':b.at(0,-bajaCalle(layout,level,f),0,0,()=>taxi(b,w,d,f));break;
         default:signBox(b,0,1.493,0,Math.min(w,4.318),.474,f.name,0,sign);
       }
     }));

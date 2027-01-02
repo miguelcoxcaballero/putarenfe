@@ -246,6 +246,8 @@ function releaseDevice(device){
   // Ese último renderer arrastra el lienzo, y el lienzo la estación entera con sus trenes y su gente.
   // Cuando ya no queda nada en marcha se le vacían los bolsillos.
   setTimeout(()=>{
+    // Los nodos compartidos de three recuerdan el último objeto dibujado, y el objeto toda su escena.
+    for(const n of Object.values(T.TSL))if(n&&typeof n==='object'&&'object3d' in n)n.object3d=null;
     const b=renderer.backend;
     const vacia=(o,hondo)=>{
       for(const k of Object.keys(o)){
