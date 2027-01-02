@@ -363,6 +363,14 @@ function losaAbierta(b,w,d,huecos){
     else for(const k of [h.a,h.b])railGuard(b,k,z,h.e-h.c,Math.PI*.5);
   }
 }
+// Tramos de un borde de andén que dan a una vía: solo ahí van el pavimento de botones y la línea amarilla.
+function frenteVia(p,layout,s){
+  const d=p.d*.5;if(Math.abs(Math.sin(p.angle||0))>.02)return [[-d,d]];
+  const borde=p.x+s*p.w*.5,T=layout.tracks.filter(t=>t.level===p.level&&s*(t.x-borde)>-.4&&s*(t.x-borde)<2.6)
+    .map(t=>{const [a,c]=t.entero||[t.z0,t.z1];return [Math.max(-d,a-p.z),Math.min(d,c-p.z)]}).filter(([a,c])=>c-a>.5).sort((a,c)=>a[0]-c[0]),R=[];
+  for(const q of T){const u=R.at(-1);if(u&&q[0]<=u[1]+1)u[1]=Math.max(u[1],q[1]);else R.push(q)}
+  return R;
+}
 function platform(b,p,layout,index){
   const w=p.w,d=p.d,name=shortName(layout.name);
   footprint(b,p,()=>{
@@ -379,8 +387,10 @@ function platform(b,p,layout,index){
       const edge=w*.5,available=w>3.1;
       b.box(s*(edge-.083),-.048,0,.16,.103,d,0xe0dacf,'paint');
       // Las franjas del borde se interrumpen donde la escalera llega hasta él.
-      const cerca=huecos.filter(h=>s>0?h.b>edge-.95:h.a<-edge+.95).sort((p,q)=>p.c-q.c);let n=-d*.5;
-      for(const h of [...cerca,{c:d*.5,e:d*.5}]){
+      const cerca=huecos.filter(h=>s>0?h.b>edge-.95:h.a<-edge+.95);
+      for(const [desde,hasta] of frenteVia(p,layout,s)){
+      let n=desde;
+      for(const h of [...cerca.filter(h=>h.e>desde&&h.c<hasta).sort((p,q)=>p.c-q.c),{c:hasta,e:hasta}]){
         const t=h.c-n,z=(h.c+n)*.5;
         if(t>.05){
           if(available)b.floor(s*(edge-.402),.006,z,.478,t,0xf5f2e9,tactileMap(b.look));
@@ -388,7 +398,7 @@ function platform(b,p,layout,index){
           b.floor(s*(edge-(available?.883:.444)),.01,z,.036,t,0xedece0,'flat');
         }
         n=Math.max(n,h.e);
-      }
+      }}
       b.box(s*(edge-.131),-.482,0,.099,.441,d,0x453f3b,'paint');
     }
     const a=-d*.5,c=d*.5;

@@ -88,6 +88,7 @@ export function shapeGeometry(shape) {
   return g;
 }
 
+const FABRICA=new Set(['brick','concrete','corrugated','granite','slates','clay','ballast','turf']);
 export class Batch {
   constructor(look,name=''){
     this.look=look;
@@ -127,6 +128,11 @@ export class Batch {
     return [this.look.mat(mat),color];
   }
   put(shape,m,color,mat='paint'){
+    // Sin acabados medidos en metros, una caja con fábrica se dibuja por caras para no estirar la imagen.
+    if(shape==='box'&&FABRICA.has(mat)&&!this.look.acabados?.nivel){
+      const r=this.tempMatrix.multiplyMatrices(this.transform,m),trozos=this.huecos?.caja(r);
+      this.caras(trozos||[r],color,mat);return;
+    }
     const [material,tint]=this.finishFor(mat,color,shape);
     const key=shape+'|'+material.id;
     let items=this.instances.get(key);
@@ -136,6 +142,17 @@ export class Batch {
     const trozos=this.huecos&&shape==='box'?this.huecos.caja(result):null;
     if(trozos){for(const q of trozos)items.data.push(...q.elements,c.r,c.g,c.b);return}
     items.data.push(...result.elements,c.r,c.g,c.b);
+  }
+  caras(cajas,color,mat){
+    const [material,tint]=this.finishFor(mat,color);
+    let s=this.surfaces.get(material);if(!s){s=new Surfaces();this.surfaces.set(material,s)}
+    for(const {elements:e} of cajas){
+      const L=[0,4,8].map(i=>Math.hypot(e[i],e[i+1],e[i+2])),p=(a,b,c)=>[0,1,2].map(i=>e[i]*a+e[4+i]*b+e[8+i]*c+e[12+i]),h=.5;
+      const cara=(w,t,...q)=>{if(w>.005&&t>.005)s.polygon(q,tint,[[0,0],[w,0],[w,t],[0,t]])};
+      cara(L[0],L[1],p(-h,-h,h),p(h,-h,h),p(h,h,h),p(-h,h,h));cara(L[0],L[1],p(h,-h,-h),p(-h,-h,-h),p(-h,h,-h),p(h,h,-h));
+      cara(L[2],L[1],p(h,-h,h),p(h,-h,-h),p(h,h,-h),p(h,h,h));cara(L[2],L[1],p(-h,-h,-h),p(-h,-h,h),p(-h,h,h),p(-h,h,-h));
+      cara(L[0],L[2],p(-h,h,h),p(h,h,h),p(h,h,-h),p(-h,h,-h));cara(L[0],L[2],p(-h,-h,-h),p(h,-h,-h),p(h,-h,h),p(-h,-h,h));
+    }
   }
   solid(shape,x,y,z,w,h,d,color,mat='paint',yaw=0,pitch=0,roll=0){
     if(w<=0||h<=0||d<=0)return;

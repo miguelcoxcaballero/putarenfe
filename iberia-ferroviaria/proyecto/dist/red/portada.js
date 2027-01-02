@@ -12,6 +12,7 @@ export const SCENES=[
   ['st79400','franca','Barcelona Estació de França'],
   ['st60000','atocha','Madrid Puerta de Atocha'],
   ['st04040','delicias','Zaragoza Delicias',1],
+  ['st71801','sants-vestibulo','Barcelona Sants',1],
   ['st65000','nord','València Estació del Nord',1],
   ['st13200','abando','Bilbao Abando',1],
   ['st17000','chamartin','Madrid Chamartín',1]

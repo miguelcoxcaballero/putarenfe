@@ -5,7 +5,7 @@ import {clamp,clock,upcoming} from './layout.js';
 
 const textureBase=new URL('./textures/',import.meta.url);
 const surfaces={
-  brick:['red_brick_03',1.8,.87,.28,1.52],
+  brick:['red_brick_03',1.15,.87,.28,1.52],
   ballast:['gravel_stones',2,.95,.66,1.7],
   granite:['granite_tile_03',1.45,.34,.16,1.75],
   concrete:['concrete_tiles_02',3.3,.77,.24,1.56],

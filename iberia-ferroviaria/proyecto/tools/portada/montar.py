@@ -107,13 +107,14 @@ class Viajeros:
         d['C'] = R; d['L'] = ll; return d
 
     def en(s, f, P, b, sol, W, H):
-        L = np.where(np.isfinite(P[..., 0]), np.linalg.norm(P - b[0], axis=-1), 1e9); Y = np.zeros((H, W, 4), 'f4'); S = np.ones((H, W), 'f4'); pa = s.paso; e = s.c.c.get('gente', {}).get('estela', 1 if pa == 1 else 4); q = [(k, max(0, 1 - abs(k - f) / (e + 1))) for k in range(-(-(f - e) // pa) * pa, f + e + 1, pa) if os.path.exists(f'{s.c.dir}/v{k:03d}.npz')]; tot = sum(w for _, w in q) or 1
+        L = np.where(np.isfinite(P[..., 0]), np.linalg.norm(P - b[0], axis=-1), 1e9); Y = np.zeros((H, W, 4), 'f4'); S = np.ones((H, W), 'f4'); pa = s.paso; sol = gaussian_filter(sol.astype('f4'), 3.5 * W / 1920) if sol is not None else None   # el borde del sol viene punteado
+        e = s.c.c.get('gente', {}).get('estela', 1 if pa == 1 else 4); q = [(k, max(0, 1 - abs(k - f) / (e + 1))) for k in range(-(-(f - e) // pa) * pa, f + e + 1, pa) if os.path.exists(f'{s.c.dir}/v{k:03d}.npz')]; tot = sum(w for _, w in q) or 1
         for k, w in q:
             d = s.lee(k); y0, y1, x0, x1 = d['caja']; w /= tot; Y[y0:y1, x0:x1] += np.nan_to_num(d['C'].astype('f4')) * (d['L'] < L[y0:y1, x0:x1] + .06)[..., None] * w; T = np.ones((H, W), 'f4')
             for p in d['pies']:                               # sombra de contacto
                 r2 = (P[..., 0] - p[0]) ** 2 + (P[..., 2] - p[2]) ** 2; z = (r2 < 1.4) & (np.abs(P[..., 1] - p[1]) < .06); T[z] *= 1 - .5 * np.exp(-r2[z] / .07) - .16 * np.exp(-r2[z] / .45)
             if 's_g' in d and sol is not None and sol.any():
-                a = (P @ d['s_r'].astype('f4') - d['s_o'][0]) / d['s_res']; v = (P @ d['s_u'].astype('f4') - d['s_o'][1]) / d['s_res']; g = d['s_g']; z = np.isfinite(a) & (a > 0) & (v > 0) & (a < g.shape[1] - 1) & (v < g.shape[0] - 1) & sol; T[z] *= 1 - s.c.c.get('sombra', .72) * g[v[z].astype(int), a[z].astype(int)] / 255.
+                a = (P @ d['s_r'].astype('f4') - d['s_o'][0]) / d['s_res']; v = (P @ d['s_u'].astype('f4') - d['s_o'][1]) / d['s_res']; g = d['s_g']; z = np.isfinite(a) & (a > 0) & (v > 0) & (a < g.shape[1] - 1) & (v < g.shape[0] - 1) & (sol > .01); T[z] *= 1 - s.c.c.get('sombra', .72) * sol[z] * g[v[z].astype(int), a[z].astype(int)] / 255.
             S += (T - 1) * w
         k = W / 1600; return gaussian_filter(Y, (1.5 * k, 1.5 * k, 0)), S[..., None]
 

@@ -142,6 +142,18 @@ function portico(b,[x0,x1,z],y){
   for(let i=0;i<k;i++)b.beam([x0+w*i/k,y+(i%2?6.9:7.45),z],[x0+w*(i+1)/k,y+(i%2?7.45:6.9),z],.05,.05,0x8f9699);
 }
 
+// Boca de túnel: frente de hormigón con el arco, aletas a los lados y la losa ajardinada hasta el edificio.
+function bocaTunel(b,x,y,z,g,w,L){
+  b.at(x,y-1.03,z,g,()=>{
+    const H=7.2,o=w-3.4,c=0xf3eee2,n=10,P=i=>{const a=Math.PI*(1-i/n);return [Math.cos(a)*o/2,4+Math.sin(a)*2.2]};
+    for(const s of [-1,1]){b.box(s*(o/2+.85),H/2,.5,1.7,H,1,c,'concrete');const q=[[s*w/2,0,0],[s*(w/2+3),0,-9],[s*(w/2+3),.8,-9],[s*w/2,H,0]];b.panel(q,c,'concrete');b.panel([...q].reverse(),c,'concrete')}
+    for(let i=0;i<n;i++){const u=P(i),v=P(i+1);b.panel([[v[0],v[1],0],[u[0],u[1],0],[u[0],H,0],[v[0],H,0]],c,'concrete');b.panel([[u[0],u[1],0],[v[0],v[1],0],[v[0],v[1],6],[u[0],u[1],6]],0x4c4a45,'paint')}
+    b.box(0,H+.2,.3,w+.5,.45,1,0xd6d1c5,'paint');b.panel([[o/2,0,6],[-o/2,0,6],[-o/2,H,6],[o/2,H,6]],0x07080a,'paint');
+    for(const s of [-1,1]){b.panel([[s*o/2,0,0],[s*o/2,4,0],[s*o/2,4,6],[s*o/2,0,6]],0x4c4a45,'paint');b.panel([[s*o/2,0,6],[s*o/2,4,6],[s*o/2,4,0],[s*o/2,0,0]],0x4c4a45,'paint');b.box(s*(w/2-.2),H/2,L/2+.5,.4,H,L,c,'concrete')}
+    b.box(0,H-.1,L/2+.5,w,.4,L,0x8b9a5c,'paint');
+  });
+}
+
 // Una vía no sigue por debajo de un andén ni de un edificio: se corta en su borde.
 function fuera(v,suelos){
   const q=v.p.map(k=>k/10),pisa=(x,z)=>suelos.some(r=>contains(r,x,z,-.35));
@@ -178,6 +190,7 @@ export function construirPlaya(layout,look){
   }
   const y=propio&&propio.y>suelo+1?propio.y:suelo;
   for(const [i,[x,z,g,l]] of (playa.n||[]).entries())if(!l)desvio(b,x,y,z,g,i);
+  for(const [x,z,g,w,L] of playa.f||[])bocaTunel(b,x,y,z,g,w,L);
   for(const [x,z,g,l] of playa.t||[])if(!l)topera(b,x,y,z,g);
   for(const [x,z,g,l] of playa.s||[])if(!l)señal(b,x,y,z,g);
   // Cada pórtico va a la cota de las vías que cubre: las hay a pie de calle y en viaducto.
