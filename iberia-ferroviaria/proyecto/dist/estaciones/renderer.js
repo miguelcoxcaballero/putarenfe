@@ -151,6 +151,7 @@ function lighting(scene,layout,look,device,studio){
     dim=1;
     device.renderer.toneMappingExposure=studio?1.03:device.software?1.043:.986;
     look.night=d<.33;
+    if(look.acabados?.noche)look.acabados.noche.value=clamp((.5-d)/.3,0,1);
     if(look.pondDay)look.pondDay.value=.346+.667*d;
   }
   let lastRadius=0;

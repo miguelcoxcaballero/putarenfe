@@ -93,7 +93,7 @@ const elxParc=(base,b,layout,r)=>caja(base,b,layout,r,{H:5.6,col:0x3c4144,px:1.1
   huecos:(k,L,e)=>e?[]:k[0]==='x'?cada(L,4,{w:4.5,y0:0,y1:3.2,tono:0x6f8790}):[{x:0,w:6,y0:0,y1:3.2,tono:0x6f8790}],
   cara(k,L,e){if(!e.length)return;const t=e[0].t;b.box(t,4.5,.9,20,2.1,1.8,0x3c4144,'paint');for(const y of [3.9,4.45,5])b.box(t,y,1.81,20,.03,.02,0x2c3033,'paint');b.box(t,3.43,.9,19.8,.05,1.7,0xd9dad6,'paint');b.at(0,0,1.8,0,()=>{placa(b,t+2,4.6,.08,'Elx-Parc',6,1);admin(b,t-6.4,4.5,.06,.9,'#3c4144','#35a37a')});b.box(t+13,4,4.5,.9,8,.35,0xd0202d,'paint');b.sign(t+13,7.2,4.7,.72,.72,'C',0,{bg:'#ffffff',fg:'#d0202d',fontSize:.8,recorte:false})}});
 // ---------- Anexos de alta velocidad: hormigón claro, ventanal corrido y pies de color.
-const anexo=(o={})=>(base,b,layout,r)=>caja(base,b,layout,r,{H:r.h,col:o.col??0xdedad0,px:2.4,py:1.2,junta:o.junta??0xbdb9ae,coro:o.coro??0x9aa1a4,carp:0x343b3f,pw:11,ph:3.4,
+export const anexo=(o={})=>(base,b,layout,r)=>caja(base,b,layout,r,{H:r.h,col:o.col??0xdedad0,px:2.4,py:1.2,junta:o.junta??0xbdb9ae,coro:o.coro??0x9aa1a4,carp:0x343b3f,pw:11,ph:3.4,
   huecos:(k,L,e)=>e?[]:cada(L,Math.max(1,Math.round(L/8.5)),{w:6.6,y0:.3,y1:Math.min(4.8,r.h-1.8),m:1.65,t:2.2}),
   cara(k,L,e,H){for(let i=0,n=Math.max(1,Math.round(L/8.5));i<=n;i++){const x=-L/2+.3+i*(L-.6)/n;if(!e.some(q=>Math.abs(q.t-x)<6))b.box(x,H/2,.16,.42,H,.42,o.pie??0xcac6bb,'paint')}if(!e.length)return;const t=e[0].t;marquesina(b,14,3.8,3,o.coro??0x9aa1a4,t);if(o.nombre){letras(b,t,H-1.2,.1,9.6,.9,o.nombre,'#'+(o.col??0xdedad0).toString(16).padStart(6,'0'),'#3d4245');admin(b,t,H-2.3,.1,.8,'#'+(o.col??0xdedad0).toString(16).padStart(6,'0'))}}});
 

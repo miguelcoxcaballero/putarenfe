@@ -1,8 +1,7 @@
 // Acabados del visor de estaciones: suelos, muros, techos, metales y vidrio con textura
 // física propia, medida en metros. Se engancha a la clase Look de estaciones/materials.js.
 //
-//   import {ajusta} from '../memoria.js';
-import {vestir} from '../complementos/acabados/index.js';
+//   import {vestir} from '../complementos/acabados/index.js';
 //   look.acabados=vestir(look,{compacto});     // null si el equipo no da: Look sigue como estaba
 //   look.acabados.elige('paint',0xb7b5ac,lote) // [acabado, tinte] de una pieza del visor
 //   look.acabados.material('terrazo')          // material o null
@@ -12,6 +11,7 @@ import * as T from '../../estaciones/vendor/three.js';
 import {recetas,suelo,suelos} from './recetas.js';
 import {claseAcabado} from './superficie.js';
 import {elige} from './eleccion.js';
+import {ajusta} from '../memoria.js';
 export {recetas,suelo,suelos};
 
 const base=new URL('./texturas/',import.meta.url);
@@ -27,6 +27,7 @@ export function vestir(look,{compacto=false,nivel}={}){
 class Vestidor{
   constructor(look,nivel){
     this.look=look;this.nivel=nivel;this.texturas=new Map();this.hechos=new Map();this.serie=0;this.muerto=false;
+    this.noche=nivel?T.TSL.uniform(0):null;
   }
   // La textura existe desde ya; la imagen llega después y el visor se vuelve a dibujar.
   textura(archivo,color=false){
@@ -78,6 +79,11 @@ class Vestidor{
     if(r.ondas&&n>1)mapas.ondas=texture(this.textura('ondas_n'));
     const m=new Acabado(r,mapas,n,{color:0xffffff,vertexColors:true,side:T.DoubleSide,
       roughness:((r.rug?.[0]??.5)+(r.rug?.[1]??.7))/2,metalness:r.metal||0});
+    if(r.id==='ventana'){
+      // Luz de dentro: cálida, más fuerte arriba, con el color de cada despacho algo distinto.
+      const {uv,vec3,step,mix,fract}=T.TSL,u=uv();
+      m.emissiveNode=mix(vec3(.30,.185,.088),vec3(.21,.195,.155),fract(T.TSL.positionWorld.x.mul(.11).floor().mul(.37))).mul(step(500,u.x)).mul(u.y.mul(.3).clamp(0,1).mul(.45).add(.6)).mul(this.noche);
+    }
     if(r.vidrio){
       m.transparent=true;m.depthWrite=false;m.forceSinglePass=true;
       m.userData={order:r.id==='lucernario'?3:4};

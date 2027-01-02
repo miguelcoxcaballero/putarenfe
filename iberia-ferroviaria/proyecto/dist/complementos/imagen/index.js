@@ -68,6 +68,16 @@ class Imagen{
     // La fase del ruido la da Pantalla, que se crea después: se resuelve al compilar.
     this.sombra=new SombraSol(this.sol,{tam:gpu.compact?1024:2048,muestras:gpu.compact?8:12,buscas:gpu.compact?5:7,
       ruido:()=>this.pantalla.fase()});
+    // Salas de la calle: de noche su luz llena el volumen y se derrama a la acera, tengan muros o cristal.
+    if(!studio&&!model?.building&&layout?.levels){
+      datos.u.noche=TSL.uniform(0);
+      datos.salas=layout.levels.filter(l=>l.y>-2).flatMap(l=>l.halls.map(r=>({r,y:l.y,h:r.h||5}))).filter(q=>q.r.w*q.r.d>60)
+        .sort((a,b)=>b.r.w*b.r.d-a.r.w*a.r.d).slice(0,gpu.compact?4:7)
+        .map(({r,y,h})=>({c:[r.x,y+h/2,r.z],m:[r.w/2,h/2+.3,r.d/2],a:(r.angle||0)*Math.PI/180}));
+      // Las farolas de los andenes: cada andén ilumina su propia franja.
+      datos.andenes=layout.levels.filter(l=>l.y>-2).flatMap(l=>l.platforms.map(r=>({r,y:l.y}))).sort((a,b)=>b.r.w*b.r.d-a.r.w*a.r.d).slice(0,gpu.compact?5:9)
+        .map(({r,y})=>({c:[r.x,y+1.6,r.z],m:[Math.max(.6,r.w/2-.4),2.2,r.d/2],a:(r.angle||0)*Math.PI/180}));
+    }
     if(!studio&&!model?.building)datos.claridad=this.claridad=new Claridad(renderer,scene,caja,{
       direcciones:gpu.slow?8:gpu.compact?16:28,mapa:gpu.slow?256:gpu.compact?512:1024});
     this.cielo.dia({elevation:.8,yaw:-.6});
@@ -155,11 +165,12 @@ class Imagen{
     this.sombra.u.angulo.value=noche>.6?.02:.0085+.01*(1-suave(.05,.5,e));
     const estilo=this.layout?.main?.style||this.layout?.style,l=LAMPARA[estilo]||[1,.93,.83];
     // Radiancia equivalente de las luminarias. De día quedan por debajo del cielo.
-    const fuerza=.105+.03*noche;
+    const fuerza=.105+.21*noche;
     this.datos.u.lampara.value.setRGB(l[0]*fuerza,l[1]*fuerza,l[2]*fuerza);
-    this.datos.u.calle.value.setRGB(.021,.0165,.0115).multiplyScalar(noche);
+    this.datos.u.calle.value.setRGB(.017,.0128,.0085).multiplyScalar(noche);
+    if(this.datos.u.noche)this.datos.u.noche.value=noche;
     this.pantalla.U.expMin.value=.1;this.pantalla.U.expMax.value=noche>.5?4.2:5.2;
-    this.pantalla.U.clave.value=.118-.03*noche;
+    this.pantalla.U.clave.value=.118-.012*noche;
     // Balance de blancos a medias, como haría una cámara: el amanecer sigue siendo
     // cálido, pero no naranja.
     const s=u.colorSol.value,a=u.arriba.value,k=Math.max(0,Math.sin(this.cielo.elevacion))/Math.PI,L=['r','g','b'].map(c=>s[c]*k+a[c]+1e-5);

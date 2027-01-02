@@ -188,7 +188,9 @@ export class Batch {
     const pts=this.transform===identity?points:points.map(p=>this.point(p));
     if(!uv){
       const w=len(pts[0],pts[1]),d=len(pts[0],pts.at(-1));
-      uv=points.length===3?[[0,0],[w,0],[w*.5,d]]:[[0,0],[w,0],[w,d],[0,d]];
+      // Las ventanas de oficinas y viviendas: un tercio largo se enciende de noche. Lo lleva el paño en su coordenada.
+      const a=pts[0],s=mat==='window'?Math.sin(a[0]*12.9898+a[1]*78.233+a[2]*37.719)*43758.5453:0,luz=s&&s-Math.floor(s)<.38?1000:0;
+      uv=points.length===3?[[luz,0],[w+luz,0],[w*.5+luz,d]]:[[luz,0],[w+luz,0],[w+luz,d],[luz,d]];
     }
     const trozos=this.huecos?.pano(pts,uv);
     if(trozos){if(!Array.isArray(tint)||!trozos.length)for(const q of trozos)s.polygon(q.pts,tint,q.uv);else s.polygon(pts,tint,uv);return}

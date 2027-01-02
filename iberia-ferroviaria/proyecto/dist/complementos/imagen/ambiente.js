@@ -11,7 +11,7 @@ function clase(){
   class NodoAmbiente extends Nodo{
     static get type(){return 'NodoAmbienteImagen'}
     setup(builder){
-      const {vec3,vec4,float}=TSL,{cielo,claridad,sonda,u}=this.light.datos,c=cielo.u;
+      const {vec3,vec4,float}=TSL,{cielo,claridad,sonda,u,salas,andenes}=this.light.datos,c=cielo.u;
       const n=TSL.normalWorld,p=posicionPlano();
       const s=(claridad?claridad.lee(p.add(n.mul(vec3(1.7,1.05,1.9)))):vec4(1,0,.5,0)).toVar();
       const abierto=s.x.clamp(0,1).toConst();
@@ -22,7 +22,22 @@ function clase(){
       E.addAssign(c.suelo.mul(n.y.mul(-.5).add(.5)).mul(abierto.mul(abierto)).mul(u.rebote));
       E.addAssign(c.arriba.add(c.suelo.mul(.6)).mul(abierto).mul(abierto.oneMinus().mul(.55).add(.06)).mul(vec3(1.05,1,.93)));
       // Luminarias: donde el edificio tapa el cielo.
-      const dentro=TSL.smoothstep(.93,.42,abierto).toConst();
+      let dentro=TSL.smoothstep(.93,.42,abierto).toConst();
+      if(salas?.length){
+        const q=p.add(n.mul(.55)).toConst();
+        const lejos=cajas=>{
+          const d=float(1e3).toVar();
+          for(const {c,m,a} of cajas){
+            const e=q.sub(vec3(...c)),g=a?vec3(e.x.mul(Math.cos(a)).sub(e.z.mul(Math.sin(a))),e.y,e.x.mul(Math.sin(a)).add(e.z.mul(Math.cos(a)))):e;
+            d.assign(TSL.min(d,TSL.max(g.abs().sub(vec3(...m)),vec3(0)).length()));
+          }
+          return d;
+        };
+        const cerca=lejos(salas);
+        dentro=TSL.max(dentro,TSL.smoothstep(.3,.02,cerca).mul(u.noche)).toConst();
+        E.addAssign(u.lampara.mul(u.noche).mul(dentro.oneMinus()).mul(TSL.exp(cerca.mul(-.22))).mul(n.y.mul(.5).add(.5)).mul(.15));
+        if(andenes?.length)E.addAssign(u.lampara.mul(u.noche).mul(dentro.oneMinus()).mul(TSL.exp(lejos(andenes).mul(-.55))).mul(n.y.mul(.4).add(.6)).mul(.34));
+      }
       const reparto=TSL.mix(float(.52),float(1),n.y.mul(.5).add(.5));
       E.addAssign(u.lampara.mul(dentro).mul(reparto));
       // De noche, el alumbrado de la calle.

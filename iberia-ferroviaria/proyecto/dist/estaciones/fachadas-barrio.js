@@ -2,6 +2,7 @@
 import {span} from './geometry.js';
 import {lado,testero,pi,admin,letras,pilar,relojDePared,marquesina} from './fachadas-piezas.js';
 import {caja,corona,placa,cada} from './fachadas-modernas.js';
+import {anexo} from './fachadas-urbanas.js';
 
 const cuadro=(b,p,col,mat='paint')=>b.panel(p,col,mat);
 // Losa plana con vuelo, canto de color y cara inferior propia. v=[x0,x1,z0,z1] son los vuelos.
@@ -135,5 +136,16 @@ export const BARRIO={
   '05951':{'Vestíbulo':bastarreche},
   '06005':{'Vestíbulo':lorca},
   '11513':{'Vestíbulo':ategorrieta,'Acceso del otro andén':ategorrieta},
-  '11512':{'Vestíbulo':gros(true),'Paso sobre las vías':gros(false)}
+  '11512':{'Vestíbulo':gros(true),'Paso sobre las vías':gros(false)},
+  // Cuerpos añadidos, con la piedra, el revoco o el panel del edificio al que se pegan.
+  '05000':{'Galería lateral':anexo({col:0xf0ebdf,junta:0xd2ccbd,pie:0xd8b98c})},
+  '10000':{'Vestíbulo de Cercanías':anexo({col:0xf1eee5,junta:0xd3cfc4,pie:0xe2ddd0}),'Pabellón del paseo de la Florida':anexo({col:0xf1eee5,junta:0xd3cfc4,pie:0xe2ddd0}),'Pabellón del intercambiador':anexo({col:0xf1eee5,junta:0xd3cfc4,pie:0xe2ddd0})},
+  '15100':{'Galería de la estación histórica':anexo({col:0xd8d5dc,junta:0xb6b3bd,pie:0xe9e4d8}),'Paso a la galería histórica':anexo({col:0xd8d5dc,junta:0xb6b3bd,pie:0xe9e4d8})},
+  '21010':{'Acceso a la terminal de ancho métrico':anexo({col:0xe3ddcf,junta:0xc3bcab})},
+  '30100':{'Galería comercial':anexo({col:0xe0bc86,junta:0xbf9a64,pie:0xd2ab72}),'Acceso desde el paseo de la Estación':anexo({col:0xe0bc86,junta:0xbf9a64,pie:0xd2ab72})},
+  '11208':{'Acceso del Campus':anexo({col:0xd9b283,junta:0xb58a56,pie:0xc89a63})},
+  '06006':{'Vestíbulo de Sutullena':anexo({col:0xf0e6d4,junta:0xcfc2aa,pie:0xa8402f})},
+  '31412':{'Estación provisional':anexo({col:0xf2f4f4,junta:0xbfc6c8,pie:0x2f8a63}),'Terminal auxiliar':anexo({col:0xeceeee,junta:0xc4c9ca,pie:0x2f8a63}),'Distribuidor de cabecera':anexo({col:0xeceeee,junta:0xc4c9ca,pie:0x2f8a63})},
+  '60600':{'Galería de Vialia':anexo({col:0xe2d3b6,junta:0xc0b090,pie:0xb5603c}),'Vestíbulo de trenes':anexo({col:0xe2d3b6,junta:0xc0b090,pie:0xb5603c})}
 };
+for(const s of Object.values(BARRIO))for(const k of Object.keys(s))if(/Vialia/.test(k))s[k.replaceAll('Vialia','Vialío')]=s[k];
