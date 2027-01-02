@@ -311,7 +311,7 @@ function cityMaterial(layout,look,span){
   const street=road.mul(relief).mul(S.float(1).sub(wet.mul(.27)));
   material.colorNode=S.mix(ground,street,blend);
   material.roughnessNode=S.mix(1,S.float(.89).sub(wet.mul(.51)),blend);
-  material.userData.wet=wet;
+  material.userData.wet=wet;material.userData.texturas=[urban];
   material.addEventListener('dispose',()=>{urban.dispose();tex.dispose()});
   return material;
 }

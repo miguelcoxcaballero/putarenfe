@@ -5,6 +5,7 @@ import * as T from './vendor/three.js';
 import {respira} from '../complementos/turno.js';
 
 const esfera=new T.Sphere(),ojo=new T.Vector3();
+const MAPAS=['map','normalMap','roughnessMap','metalnessMap','aoMap','lightMap','emissiveMap','alphaMap'];
 const LOTE=3,A_LA_VEZ=36,FAMILIA=24,MENUDO=.018;
 
 function bocetos(){
@@ -189,7 +190,21 @@ export class Revelado{
     }
     if(!this.muerto)await Promise.all(vivos);
   }
+  // Compilar sube también las texturas, y dos planos de 4096 juntos paraban la imagen. Las
+  // grandes entran antes, soltando el hilo en cuanto se pasa de medio fotograma.
+  async sube(lote){
+    const ya=this.subidas||=new WeakMap();let t0=performance.now();
+    for(const {o} of lote)for(const m of [o.material].flat())for(const t of [...MAPAS.map(k=>m?.[k]),...m?.userData?.texturas||[]]){
+      const i=t?.image,lado=Math.max(i?.width||0,i?.height||0);
+      if(!t?.isTexture||t.isRenderTargetTexture||lado<700||!t.version||i.complete===false||ya.get(t)===t.version)continue;
+      if(performance.now()-t0>7){await respira();if(this.muerto)return;t0=performance.now()}
+      ya.set(t,t.version);
+      try{this.renderer.initTexture(t)}catch{}
+    }
+    if(performance.now()-t0>7)await respira();
+  }
   async compila(lote){
+    await this.sube(lote);if(this.muerto)return;
     const raiz=new T.Group();raiz.matrixWorldAutoUpdate=false;
     raiz.children=lote.map(q=>q.o);
     const antes=lote.map(({o})=>[o.visible,o.frustumCulled,o.children]);

@@ -560,6 +560,12 @@ class Iberia{
     const dt=Math.max(0,Math.min(.33,(t-this.lastFrame)/1000));
     this.lastFrame=t;
     if(document.hidden||this.skip||this.modalName||this.viewer)return;
+    // Con el mapa quieto se va dejando listo el horario que pedirá la próxima estación.
+    const pose=this.atlas.cam,sello=pose.x+pose.y+pose.scale;
+    if(sello!==this.selloMapa){this.selloMapa=sello;this.quietoDesde=t}
+    else if(t-this.quietoDesde>700&&this.cat.feed&&this.listoHorario!==this.s.date){
+      this.quietoDesde=t;if(!this.cat.calienta(this.s.date))this.listoHorario=this.s.date;
+    }
     if(this.speed)this.atlas.pulse(dt*1000);
     try{
       const advance=dt*SPEEDS[this.speed].n;

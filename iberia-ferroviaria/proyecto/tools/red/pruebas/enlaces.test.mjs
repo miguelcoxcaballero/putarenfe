@@ -34,7 +34,10 @@ test('En la red se elige la fecha publicada, Reyes, Año Nuevo o el mismo día s
   assert.ok(cat.journey('gt24-325'));
   assert.equal(cat.journey('gt98-325'),null);
   for(let i=0;i<10;i++)cat.day(i);
-  assert.ok(cat.dayIndexes.size<=4);
+  // Una visita usa cinco días seguidos (7 MB cada uno): con menos se recalculaban en bucle.
+  assert.ok(cat.dayIndexes.size<=5);
+  while(cat.calienta("2027-01-07"));
+  for(let k=-2;k<3;k++)assert.ok(cat.dayIndexes.has(referenceDay(addDays("2027-01-07",k),feed)));
 });
 function verify(v,margin){
   assert.ok(v.legs.length>=1&&v.legs.length<=3);

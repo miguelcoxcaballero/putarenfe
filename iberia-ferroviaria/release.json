@@ -3820,8 +3820,8 @@
     },
     {
       "url": "proyecto/dist/red/catalogo.js",
-      "bytes": 22924,
-      "sha256": "90019509404cfd7929636afb9f0736d5e992d7db64a6f0ff55ffb1771e718f58"
+      "bytes": 23304,
+      "sha256": "dbc153dd808632979675eef2fff66d295226feb0946260bdf45ddffece22ce7a"
     },
     {
       "url": "proyecto/dist/red/circulacion.js",
@@ -4115,8 +4115,8 @@
     },
     {
       "url": "proyecto/dist/red/main.js",
-      "bytes": 40885,
-      "sha256": "8526b63ca4f57ab47861102706993aa84a8e436e203f2a6659a3e032b77926ad"
+      "bytes": 41293,
+      "sha256": "1f539237e7c293b7c27ea2f4c909555a427862c9f312f9d40f92806dfd317a52"
     },
     {
       "url": "proyecto/dist/red/malla.css",
@@ -8185,8 +8185,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/revelado.js",
-      "bytes": 11976,
-      "sha256": "fc639b935b2cf22836fce9cc96b91c9f623a9081fbd5e77eb4111b97d964bd1e"
+      "bytes": 12939,
+      "sha256": "97275877b1f8a5d03ec54ca552c08f3a465b25f94d0e01c6c6dd10aa126e2496"
     },
     {
       "url": "proyecto/dist/estaciones/roadside.js",
@@ -8370,8 +8370,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/urban.js",
-      "bytes": 26397,
-      "sha256": "dab97163f6ba60e5a5139f525f822b41d889811aa2cb73e1de6a997fd857c68d"
+      "bytes": 26432,
+      "sha256": "ee38bb5596131ea91f628bc136c7afc7200f2132a92c05073a5fd89436387e74"
     },
     {
       "url": "proyecto/dist/estaciones/vecina.js",

@@ -370,8 +370,17 @@ export class Catalogue {
     for(const {i,calls,section} of rows)if(!section)for(let j=0;j<calls.length;j+=4)byStop[calls[j]].push([i,j]);
     for(const stop of byStop)stop.sort(([a,i],[b,j])=>rows[a].calls[i+2]-rows[b].calls[j+2]);
     result={byStop,rows,date:this.feed.dates[day]};
-    if(this.dayIndexes.size>=4)this.dayIndexes.delete(this.dayIndexes.keys().next().value);
+    if(this.dayIndexes.size>=5)this.dayIndexes.delete(this.dayIndexes.keys().next().value);
     this.dayIndexes.set(day,result);return result;
+  }
+  // Una visita a una estación mira dos días antes y dos después. Cada índice cuesta casi una
+  // décima: se preparan de uno en uno con el mapa quieto. Devuelve si ha hecho alguno.
+  calienta(iso){
+    for(const k of [0,-1,1,-2,2]){
+      const d=referenceDay(addDays(iso,k),this.feed);
+      if(!this.dayIndexes.has(d)){this.day(d);return true}
+    }
+    return false;
   }
   journey(id){
     if(/^r[vx]/.test(id))return this.rivals?.journey(id)||null;
