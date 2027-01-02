@@ -1,0 +1,3872 @@
+{
+  "schema": 1,
+  "imagenes": [
+    {
+      "id": "s100",
+      "foto": "100",
+      "nombre": "S-100",
+      "epoca": "antigua",
+      "serie": "s100",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "preferente",
+        "preferente",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s100/cerca.malla",
+        "sha256": "2b93da8ba7270b4dfe1f29b65d12864687a518c051294371a2439bfca387161b"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s100/ficha.json",
+        "sha256": "c24543cb90f9503cc2b706c23d13a6ec74e8c35b52f1b3703cdb6a9eb5c64476"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s100/libreas/ave-antigua.webp",
+        "sha256": "6d03c46a874c079107617e8a7a9ee2571d8f34a7e85dd05eae1989210b2d0637"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "100-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.5006,
+          1.8456,
+          -7.8022
+        ],
+        "focal": 54,
+        "giro": 17.8294,
+        "desplazamiento": -0.008881,
+        "encuadre": [
+          54.6,
+          128.2,
+          1196.5,
+          747.9
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 157454,
+      "sha256": "ab3ebf017ea1701589121d2ac8a92f31caf7db72647f3289ca20229012d8816c"
+    },
+    {
+      "id": "s100",
+      "foto": "100",
+      "nombre": "S-100",
+      "epoca": "nueva",
+      "serie": "s100",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "preferente",
+        "preferente",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s100/cerca.malla",
+        "sha256": "2b93da8ba7270b4dfe1f29b65d12864687a518c051294371a2439bfca387161b"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s100/ficha.json",
+        "sha256": "c24543cb90f9503cc2b706c23d13a6ec74e8c35b52f1b3703cdb6a9eb5c64476"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s100/libreas/ave-nueva.webp",
+        "sha256": "60edbce8c38eb76c7ff82f2cb41cdb6b9b1d7c20e831012d689a0012295b461c"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "100-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.5006,
+          1.8456,
+          -7.8022
+        ],
+        "focal": 54,
+        "giro": 17.8294,
+        "desplazamiento": -0.008881,
+        "encuadre": [
+          54.6,
+          128.2,
+          1196.5,
+          747.9
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 156918,
+      "sha256": "5576a80528795a36adc6fd38f05301c2add9a965936331d2e3a639ce1536465d"
+    },
+    {
+      "id": "s103",
+      "foto": "103",
+      "nombre": "S-103 Velaro",
+      "epoca": "antigua",
+      "serie": "s103",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto-preferente",
+        "primera",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s103/cerca.malla",
+        "sha256": "05c4b655963eb17a1aae5656acfb8fe9f86a36fbf79ec6ce768f0a3280f2c10d"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s103/ficha.json",
+        "sha256": "3e72b72650e8f3bc0241f9ec6964a676a2ed6aa1b3cb9c298d103503b9c4cd18"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s103/libreas/ave-antigua.webp",
+        "sha256": "ebc0a1a4c2ebb561d213d85ef2411ab7cb9390ba364c8daa579421e9c7753959"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "103-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.6062,
+          1.777,
+          -7.3985
+        ],
+        "focal": 54,
+        "giro": 17.8361,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.8,
+          129.2,
+          1196.4,
+          748.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 151776,
+      "sha256": "4497811d9ed3fdb88cd547e17581d70df8258fda578dbfce42e9e6bddae89d78"
+    },
+    {
+      "id": "s103",
+      "foto": "103",
+      "nombre": "S-103 Velaro",
+      "epoca": "nueva",
+      "serie": "s103",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto-preferente",
+        "primera",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s103/cerca.malla",
+        "sha256": "05c4b655963eb17a1aae5656acfb8fe9f86a36fbf79ec6ce768f0a3280f2c10d"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s103/ficha.json",
+        "sha256": "3e72b72650e8f3bc0241f9ec6964a676a2ed6aa1b3cb9c298d103503b9c4cd18"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s103/libreas/ave-nueva.webp",
+        "sha256": "cdc770af7c6f10e4a7bc365e2a45935f8e9f2f860e034daa7cc258e9f291df33"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "103-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.6062,
+          1.777,
+          -7.3985
+        ],
+        "focal": 54,
+        "giro": 17.8361,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.8,
+          129.2,
+          1196.4,
+          748.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 158586,
+      "sha256": "0f8370fdffe5c99d0ec3beda06f95bbcfec36d248ce84c6440d62659874dd2fe"
+    },
+    {
+      "id": "s104",
+      "foto": "104",
+      "nombre": "S-104",
+      "epoca": "antigua",
+      "serie": "s104",
+      "librea": "avant-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s104/cerca.malla",
+        "sha256": "48479441d1744c2a6e1848de50e23cd6d03fe0252d6dd01acaf4e96aa3616175"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s104/ficha.json",
+        "sha256": "43cd8617d0c1c74d99b8362e5edbad50ae5b0b0ed32e3ae0faa2eaedf0d1f713"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s104/libreas/avant-antigua.webp",
+        "sha256": "e6df508a783fe396bee40a2def5d38959d1da68f588c69b3b1bd28e587252287"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca",
+        "Continuidad de UV en el retorno inferior del capó"
+      ],
+      "archivo": "104-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.9205,
+          1.838,
+          -8.2403
+        ],
+        "focal": 54,
+        "giro": 18.6595,
+        "desplazamiento": 0.005602,
+        "encuadre": [
+          56.2,
+          126.6,
+          1196.3,
+          748.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 159966,
+      "sha256": "e20145d53e05b4ffa7eeba3e3caa418871778f1f90ad4144107bc5a78d69752b"
+    },
+    {
+      "id": "s104",
+      "foto": "104",
+      "nombre": "S-104",
+      "epoca": "nueva",
+      "serie": "s104",
+      "librea": "avant-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s104/cerca.malla",
+        "sha256": "48479441d1744c2a6e1848de50e23cd6d03fe0252d6dd01acaf4e96aa3616175"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s104/ficha.json",
+        "sha256": "43cd8617d0c1c74d99b8362e5edbad50ae5b0b0ed32e3ae0faa2eaedf0d1f713"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s104/libreas/avant-nueva.webp",
+        "sha256": "b310d96ddf58267d1db63b5c43ad884a81a0d2bd933b9eb7987b02800e04025c"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca",
+        "Continuidad de UV en el retorno inferior del capó"
+      ],
+      "archivo": "104-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.9205,
+          1.838,
+          -8.2403
+        ],
+        "focal": 54,
+        "giro": 18.6595,
+        "desplazamiento": 0.005602,
+        "encuadre": [
+          56.2,
+          126.6,
+          1196.3,
+          748.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 82,
+      "bytes": 156446,
+      "sha256": "70a2901101aa6ccf8497712de6e445f5709590aabb9363241d8324e1f742da96"
+    },
+    {
+      "id": "s106f",
+      "foto": "106",
+      "nombre": "S-106 Avril",
+      "epoca": "antigua",
+      "serie": "s106",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s106/cerca.malla",
+        "sha256": "c211053a0370a6093394196109eeb1ee73e5664c1cf0e70851f32978c08aac15"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s106/ficha.json",
+        "sha256": "feb7b5d927b66f90ca5da46e5443a0e213d58a6250f3a4029f3b8ea003bb473a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s106/libreas/ave-antigua.webp",
+        "sha256": "830823f4b2fcac242f7e11dad1893f742984c87407bdb12f10948d68c0820425"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "106-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.2151,
+          1.8462,
+          -8.7456
+        ],
+        "focal": 54,
+        "giro": 17.9689,
+        "desplazamiento": 0.00609,
+        "encuadre": [
+          55.3,
+          125.9,
+          1196.2,
+          749.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 155282,
+      "sha256": "38be0f17df25d083c72f7bda6ef69a418d66a1b02b539471caefd1f00a8e116b"
+    },
+    {
+      "id": "s106f",
+      "foto": "106",
+      "nombre": "S-106 Avril",
+      "epoca": "nueva",
+      "serie": "s106",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s106/cerca.malla",
+        "sha256": "c211053a0370a6093394196109eeb1ee73e5664c1cf0e70851f32978c08aac15"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s106/ficha.json",
+        "sha256": "feb7b5d927b66f90ca5da46e5443a0e213d58a6250f3a4029f3b8ea003bb473a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s106/libreas/ave-nueva.webp",
+        "sha256": "a0173dbfe0c7cb9f43abab319ee876cdbd06d499056488046534d7218ad192e8"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "106-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.2151,
+          1.8462,
+          -8.7456
+        ],
+        "focal": 54,
+        "giro": 17.9689,
+        "desplazamiento": 0.00609,
+        "encuadre": [
+          55.3,
+          125.9,
+          1196.2,
+          749.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 153888,
+      "sha256": "864d7c9fd934fb694e7e78c49b4184e302798fbff25105f74c233e74778f6724"
+    },
+    {
+      "id": "s106avlo",
+      "foto": "106avlo",
+      "nombre": "S-106 Avmi",
+      "epoca": "antigua",
+      "serie": "s106",
+      "librea": "avlo-antigua",
+      "anchoVia": 1435,
+      "variante": "s106avlo",
+      "vehiculos": [
+        "cabeza",
+        "extremo-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-snack",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "extremo-avlo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s106/cerca.malla",
+        "sha256": "c211053a0370a6093394196109eeb1ee73e5664c1cf0e70851f32978c08aac15"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s106/ficha.json",
+        "sha256": "feb7b5d927b66f90ca5da46e5443a0e213d58a6250f3a4029f3b8ea003bb473a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s106/libreas/avlo-antigua.webp",
+        "sha256": "cc19569d8855aa7e21ac2cb9879c1e3f0c7246ae72a5517e528b11640f5c3c9e"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "106avlo-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.2151,
+          1.8462,
+          -8.7456
+        ],
+        "focal": 54,
+        "giro": 17.9689,
+        "desplazamiento": 0.00609,
+        "encuadre": [
+          55.3,
+          125.9,
+          1196.2,
+          749.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 156104,
+      "sha256": "1c36ef113074af1fc49f46a6f1c275b4195bbd8afbf52b7aa28612633d82d2bb"
+    },
+    {
+      "id": "s106avlo",
+      "foto": "106avlo",
+      "nombre": "S-106 Avmi",
+      "epoca": "nueva",
+      "serie": "s106",
+      "librea": "avlo-nueva",
+      "anchoVia": 1435,
+      "variante": "s106avlo",
+      "vehiculos": [
+        "cabeza",
+        "extremo-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-snack",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "remolque-avlo",
+        "extremo-avlo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s106/cerca.malla",
+        "sha256": "c211053a0370a6093394196109eeb1ee73e5664c1cf0e70851f32978c08aac15"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s106/ficha.json",
+        "sha256": "feb7b5d927b66f90ca5da46e5443a0e213d58a6250f3a4029f3b8ea003bb473a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s106/libreas/avlo-nueva.webp",
+        "sha256": "bef2dd1bab8080411622922fd922c5e2164bf90847717fe40dfa801a897c783c"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "106avlo-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.2151,
+          1.8462,
+          -8.7456
+        ],
+        "focal": 54,
+        "giro": 17.9689,
+        "desplazamiento": 0.00609,
+        "encuadre": [
+          55.3,
+          125.9,
+          1196.2,
+          749.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 157376,
+      "sha256": "df96bccb5927f29c794442fc7f5d0f3f3145e7a5976ffeb8452bbb5599ac859a"
+    },
+    {
+      "id": "s106v",
+      "foto": "106v",
+      "nombre": "S-106 Avril variable",
+      "epoca": "antigua",
+      "serie": "s106",
+      "librea": "ave-antigua",
+      "anchoVia": 1668,
+      "variante": "s106v",
+      "vehiculos": [
+        "cabeza",
+        "extremo-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "cafeteria",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "extremo-variable",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s106/cerca.malla",
+        "sha256": "c211053a0370a6093394196109eeb1ee73e5664c1cf0e70851f32978c08aac15"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s106/ficha.json",
+        "sha256": "feb7b5d927b66f90ca5da46e5443a0e213d58a6250f3a4029f3b8ea003bb473a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s106/libreas/ave-antigua.webp",
+        "sha256": "830823f4b2fcac242f7e11dad1893f742984c87407bdb12f10948d68c0820425"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "106v-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.2151,
+          1.8462,
+          -8.7456
+        ],
+        "focal": 54,
+        "giro": 17.9689,
+        "desplazamiento": 0.00609,
+        "encuadre": [
+          55.3,
+          125.9,
+          1196.2,
+          749.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 155560,
+      "sha256": "0da1bafebe746e7479933aeed1101f865f8b0263713c0ae6aa1891fd46ebb794"
+    },
+    {
+      "id": "s106v",
+      "foto": "106v",
+      "nombre": "S-106 Avril variable",
+      "epoca": "nueva",
+      "serie": "s106",
+      "librea": "ave-nueva",
+      "anchoVia": 1668,
+      "variante": "s106v",
+      "vehiculos": [
+        "cabeza",
+        "extremo-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "cafeteria",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "remolque-variable",
+        "extremo-variable",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s106/cerca.malla",
+        "sha256": "c211053a0370a6093394196109eeb1ee73e5664c1cf0e70851f32978c08aac15"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s106/ficha.json",
+        "sha256": "feb7b5d927b66f90ca5da46e5443a0e213d58a6250f3a4029f3b8ea003bb473a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s106/libreas/ave-nueva.webp",
+        "sha256": "a0173dbfe0c7cb9f43abab319ee876cdbd06d499056488046534d7218ad192e8"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "106v-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.2151,
+          1.8462,
+          -8.7456
+        ],
+        "focal": 54,
+        "giro": 17.9689,
+        "desplazamiento": 0.00609,
+        "encuadre": [
+          55.3,
+          125.9,
+          1196.2,
+          749.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 153866,
+      "sha256": "cc2c83e03ac5f6556b146ec672de7cfa46d30d7464d9cf6d922c015136f20d3e"
+    },
+    {
+      "id": "s112",
+      "foto": "112",
+      "nombre": "S-112 Pato",
+      "epoca": "antigua",
+      "serie": "s112",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "preferente",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s112/cerca.malla",
+        "sha256": "5b9c0f08cac1fcbfd3f2e4c4fccc99258567a1181024cda45e9ce747dccd331f"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s112/ficha.json",
+        "sha256": "163ef8fcca78e991a259ad14572a5bb885a02663d83b6c62af248f450535f05d"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s112/libreas/ave-antigua.webp",
+        "sha256": "582c72ef00199a46e52453502c2c9f88674b9700919d50d9a53fa6075a9ea91b"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "112-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.5435,
+          1.8147,
+          -8.1393
+        ],
+        "focal": 54,
+        "giro": 17.8236,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.5,
+          127.9,
+          1196.5,
+          748.4
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 158884,
+      "sha256": "1dce44e54395d293201cc9a541b1d5f7e045a827283edd0b1e2473dfd6197e32"
+    },
+    {
+      "id": "s112",
+      "foto": "112",
+      "nombre": "S-112 Pato",
+      "epoca": "nueva",
+      "serie": "s112",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "preferente",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s112/cerca.malla",
+        "sha256": "5b9c0f08cac1fcbfd3f2e4c4fccc99258567a1181024cda45e9ce747dccd331f"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s112/ficha.json",
+        "sha256": "163ef8fcca78e991a259ad14572a5bb885a02663d83b6c62af248f450535f05d"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s112/libreas/ave-nueva.webp",
+        "sha256": "9cca4a27a5d4bd1c26c3074b42536e8c435ceb8675f73511e2705675383505bd"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "112-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.5435,
+          1.8147,
+          -8.1393
+        ],
+        "focal": 54,
+        "giro": 17.8236,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.5,
+          127.9,
+          1196.5,
+          748.4
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 157176,
+      "sha256": "1431394c8c3480d9993258353caed6ab9cde2cef0141f14dcf6afbb1ee63f49b"
+    },
+    {
+      "id": "s114",
+      "foto": "114",
+      "nombre": "S-114",
+      "epoca": "antigua",
+      "serie": "s114",
+      "librea": "avant-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "panto",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s114/cerca.malla",
+        "sha256": "e61a000ddcbd0466fd203da7e87e08b8a6a33baa0215a8d382f17176f73b9528"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s114/ficha.json",
+        "sha256": "7d107eb5944cee15c818ef58a837d985d0b23f46f47aaa42e218572f775912aa"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s114/libreas/avant-antigua.webp",
+        "sha256": "b63b62a6b59e8406beaeb5bd396d617774a134a3e54dfdd9fa32714928dd9074"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca",
+        "Continuidad de UV en el retorno inferior del capó"
+      ],
+      "archivo": "114-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.3443,
+          1.8612,
+          -7.4933
+        ],
+        "focal": 54,
+        "giro": 18.394,
+        "desplazamiento": -0.000398,
+        "encuadre": [
+          55.4,
+          128.1,
+          1196.6,
+          747.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 154980,
+      "sha256": "b81b3c49ee58397a3c86eba1715b386f23a0738920ddf0928b4db7e0b9320275"
+    },
+    {
+      "id": "s114",
+      "foto": "114",
+      "nombre": "S-114",
+      "epoca": "nueva",
+      "serie": "s114",
+      "librea": "avant-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "panto",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s114/cerca.malla",
+        "sha256": "e61a000ddcbd0466fd203da7e87e08b8a6a33baa0215a8d382f17176f73b9528"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s114/ficha.json",
+        "sha256": "7d107eb5944cee15c818ef58a837d985d0b23f46f47aaa42e218572f775912aa"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s114/libreas/avant-nueva.webp",
+        "sha256": "4f9c4210188c2e16598e13158970cd08919615ad6ae1b1956027643244851191"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca",
+        "Continuidad de UV en el retorno inferior del capó"
+      ],
+      "archivo": "114-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.3443,
+          1.8612,
+          -7.4933
+        ],
+        "focal": 54,
+        "giro": 18.394,
+        "desplazamiento": -0.000398,
+        "encuadre": [
+          55.4,
+          128.1,
+          1196.6,
+          747.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 83,
+      "bytes": 155376,
+      "sha256": "2d8739b3619f0bb6b6ce4264818d2da91eac2b2c7b52492733936adfcf5d3ef9"
+    },
+    {
+      "id": "s120",
+      "foto": "120",
+      "nombre": "S-120",
+      "epoca": "antigua",
+      "serie": "s120",
+      "librea": "alvia-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "primera",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s120/cerca.malla",
+        "sha256": "13650b366ab0a541ff858ef4e27ecbde0566245bf97215e5d214c02f4ce762c2"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s120/ficha.json",
+        "sha256": "122b233b600eec6f6081c51057e5959eaf72eb537a6daba01006697e06a8ca78"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s120/libreas/alvia-antigua.webp",
+        "sha256": "88f25e4049fdf75f39a668e4d5b3fee34e2ac82a8b6c655f92367fb48f7464e2"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "120-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.3354,
+          1.8608,
+          -8.9886
+        ],
+        "focal": 54,
+        "giro": 18.8391,
+        "desplazamiento": 0.021457,
+        "encuadre": [
+          56.9,
+          124.9,
+          1196.1,
+          749.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 159302,
+      "sha256": "915c39329236b19da2126ca58ce9f916c25ed1c1da9c6d289d9b39cbb783f7f1"
+    },
+    {
+      "id": "s120",
+      "foto": "120",
+      "nombre": "S-120",
+      "epoca": "nueva",
+      "serie": "s120",
+      "librea": "intercity-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "primera",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s120/cerca.malla",
+        "sha256": "13650b366ab0a541ff858ef4e27ecbde0566245bf97215e5d214c02f4ce762c2"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s120/ficha.json",
+        "sha256": "122b233b600eec6f6081c51057e5959eaf72eb537a6daba01006697e06a8ca78"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s120/libreas/intercity-nueva.webp",
+        "sha256": "a0978efb1b48802b24150e13c473e86ddbed0ff093dae79ed4d996a4a853b17c"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "120-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.3354,
+          1.8608,
+          -8.9886
+        ],
+        "focal": 54,
+        "giro": 18.8391,
+        "desplazamiento": 0.021457,
+        "encuadre": [
+          56.9,
+          124.9,
+          1196.1,
+          749.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 154466,
+      "sha256": "28ff4030e8150022c1f0ba6c1f2f62bcc77861d5e3487888577a97ab032b7267"
+    },
+    {
+      "id": "s130",
+      "foto": "130",
+      "nombre": "S-130 Patito",
+      "epoca": "antigua",
+      "serie": "s130",
+      "librea": "alvia-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "preferente",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s130/cerca.malla",
+        "sha256": "ca0b22c45e68619b66dff9c2b60531739f46988bfd030cc11c83fd8f4dbc66f1"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s130/ficha.json",
+        "sha256": "4efdec2e5020dd6108a735e9a2b788f9f7fff2bffcb97f18ff5ba54300864a0b"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s130/libreas/alvia-antigua.webp",
+        "sha256": "36878daecf52ebc15c34ad3c15c13cb951a72c3662e629a9db8ca45dad761a9d"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "130-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.4986,
+          1.8489,
+          -9.1809
+        ],
+        "focal": 54,
+        "giro": 18.161,
+        "desplazamiento": 0.01425,
+        "encuadre": [
+          55.9,
+          124.8,
+          1196,
+          749.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 157598,
+      "sha256": "f493de34291df9eddef5a3a923ef2fce68e9828b8b7079a02f7c6a0dd61b12df"
+    },
+    {
+      "id": "s130",
+      "foto": "130",
+      "nombre": "S-130 Patito",
+      "epoca": "nueva",
+      "serie": "s130",
+      "librea": "intercity-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "preferente",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s130/cerca.malla",
+        "sha256": "ca0b22c45e68619b66dff9c2b60531739f46988bfd030cc11c83fd8f4dbc66f1"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s130/ficha.json",
+        "sha256": "4efdec2e5020dd6108a735e9a2b788f9f7fff2bffcb97f18ff5ba54300864a0b"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s130/libreas/intercity-nueva.webp",
+        "sha256": "47fbda97cc0d07e91eebbb0a1c6a5523238083c3625e6e150dad7347ae8eb8ea"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "130-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.4986,
+          1.8489,
+          -9.1809
+        ],
+        "focal": 54,
+        "giro": 18.161,
+        "desplazamiento": 0.01425,
+        "encuadre": [
+          55.9,
+          124.8,
+          1196,
+          749.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 155610,
+      "sha256": "534bdceae81c65e9311ea563c6fa33696b5af646e778483fa54efacb7ab6bcf0"
+    },
+    {
+      "id": "s2400",
+      "foto": "2400",
+      "nombre": "S-2400 Apolo",
+      "epoca": "antigua",
+      "serie": "s2400",
+      "librea": "regional-antigua",
+      "anchoVia": 1000,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s2400/cerca.malla",
+        "sha256": "18ac7252b7b5179f80a13765ee787ee8f5dd48782da71994035bb434d5e08118"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s2400/ficha.json",
+        "sha256": "5d93609527471d84704d2adef2033d2c901adc666c7cddc897a9701696a9116f"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s2400/libreas/regional-antigua.webp",
+        "sha256": "3a4b939c10bf9fbdf25abcba66fae293773fd0efed42469e7716633272eb12d1"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "2400-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.6278,
+          1.8344,
+          -9.1386
+        ],
+        "focal": 54,
+        "giro": 20.9667,
+        "desplazamiento": 0.012955,
+        "encuadre": [
+          61.2,
+          123.5,
+          1195.5,
+          750.9
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 153430,
+      "sha256": "a70caa1cc136badb9a2e0d51b77b5f1f661a72335da3c1c69f133897f39e42bf"
+    },
+    {
+      "id": "s2400",
+      "foto": "2400",
+      "nombre": "S-2400 Apolo",
+      "epoca": "nueva",
+      "serie": "s2400",
+      "librea": "regional-nueva",
+      "anchoVia": 1000,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s2400/cerca.malla",
+        "sha256": "18ac7252b7b5179f80a13765ee787ee8f5dd48782da71994035bb434d5e08118"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s2400/ficha.json",
+        "sha256": "5d93609527471d84704d2adef2033d2c901adc666c7cddc897a9701696a9116f"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s2400/libreas/regional-nueva.webp",
+        "sha256": "3211f885e0420fde145bbbecf83b56902de0fadaee79f2d4c567e0b13ec2b474"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "2400-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.6278,
+          1.8344,
+          -9.1386
+        ],
+        "focal": 54,
+        "giro": 20.9667,
+        "desplazamiento": 0.012955,
+        "encuadre": [
+          61.2,
+          123.5,
+          1195.5,
+          750.9
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 155498,
+      "sha256": "9326e009041e6e21a9464d442b34192cdab8808b5d5f33c7f38335fe0d713536"
+    },
+    {
+      "id": "s253",
+      "foto": "253",
+      "nombre": "S-253 TRAXX",
+      "epoca": "antigua",
+      "serie": "s253",
+      "librea": "mercancias-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "plataforma",
+        "azul",
+        "triple",
+        "frigo",
+        "plataforma",
+        "triple",
+        "azul",
+        "plataforma",
+        "azul",
+        "frigo",
+        "plataforma",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s253/cerca.malla",
+        "sha256": "59036d208a7cb503d751b51ade48506c595cff97df54744eeb9ccf0aa0b37cf7"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s253/ficha.json",
+        "sha256": "dff823f65afdbc122ec795d1a48979f19678732fafd06a47c4b9a118f494745a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s253/libreas/mercancias-antigua.webp",
+        "sha256": "a24fb63f1bff812eec8643de3a90a45354f8e230a1ff91fd48c96478229c3754"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "253-antigua.webp",
+      "camara": {
+        "posicion": [
+          6.2007,
+          1.8916,
+          -11.0988
+        ],
+        "focal": 54,
+        "giro": 17.9466,
+        "desplazamiento": 0.04447,
+        "encuadre": [
+          56.2,
+          121.1,
+          1195.6,
+          751.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 159068,
+      "sha256": "21e8dd3324727fbc4960119d4c4f659fa08c2726e9860b9895b297dad7d989b2"
+    },
+    {
+      "id": "s253",
+      "foto": "253",
+      "nombre": "S-253 TRAXX",
+      "epoca": "nueva",
+      "serie": "s253",
+      "librea": "mercancias-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "plataforma",
+        "azul",
+        "triple",
+        "frigo",
+        "plataforma",
+        "triple",
+        "azul",
+        "plataforma",
+        "azul",
+        "frigo",
+        "plataforma",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s253/cerca.malla",
+        "sha256": "59036d208a7cb503d751b51ade48506c595cff97df54744eeb9ccf0aa0b37cf7"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s253/ficha.json",
+        "sha256": "dff823f65afdbc122ec795d1a48979f19678732fafd06a47c4b9a118f494745a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s253/libreas/mercancias-nueva.webp",
+        "sha256": "4ee596cdd570d87d8bae603a27c930ee92d45d9cc9d95f39efd9e0265b5433d6"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "UV de la chapa alineados con el marco de la luna frontal"
+      ],
+      "archivo": "253-nueva.webp",
+      "camara": {
+        "posicion": [
+          6.2007,
+          1.8916,
+          -11.0988
+        ],
+        "focal": 54,
+        "giro": 17.9466,
+        "desplazamiento": 0.04447,
+        "encuadre": [
+          56.2,
+          121.1,
+          1195.6,
+          751.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 152960,
+      "sha256": "f6d67a56d4d96785630ce8c1e6f85fb65d35145869edc765d0fe1b49db167a12"
+    },
+    {
+      "id": "s2700",
+      "foto": "2700",
+      "nombre": "S-2700",
+      "epoca": "antigua",
+      "serie": "s2700",
+      "librea": "regional-antigua",
+      "anchoVia": 1000,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s2700/cerca.malla",
+        "sha256": "1e23b45cf7915304dc5e7059e208a54c0076d68a5423c9c8bd5f540c840cb2cc"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s2700/ficha.json",
+        "sha256": "4c21c17f23de1f6995ba3bad229a6bb1635daa26999c76eca386be1563205f3a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s2700/libreas/regional-antigua.webp",
+        "sha256": "e28cf73974d91ae4c0bc8c7125dacaa55073dadca1963587330f4bda8069b862"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "2700-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.9983,
+          1.8352,
+          -8.8222
+        ],
+        "focal": 54,
+        "giro": 22.9113,
+        "desplazamiento": 0.012109,
+        "encuadre": [
+          66.2,
+          121,
+          1194.3,
+          753
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 156720,
+      "sha256": "774f2f652cf54b51b6b7d677fdada023e27af1a37c6639f44c004fb78df84bf0"
+    },
+    {
+      "id": "s2700",
+      "foto": "2700",
+      "nombre": "S-2700",
+      "epoca": "nueva",
+      "serie": "s2700",
+      "librea": "regional-nueva",
+      "anchoVia": 1000,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s2700/cerca.malla",
+        "sha256": "1e23b45cf7915304dc5e7059e208a54c0076d68a5423c9c8bd5f540c840cb2cc"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s2700/ficha.json",
+        "sha256": "4c21c17f23de1f6995ba3bad229a6bb1635daa26999c76eca386be1563205f3a"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s2700/libreas/regional-nueva.webp",
+        "sha256": "9fa9d7b73f939de5b92c72828eaddb0572accb8825fb68b65c16f117684eff6c"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "2700-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.9983,
+          1.8352,
+          -8.8222
+        ],
+        "focal": 54,
+        "giro": 22.9113,
+        "desplazamiento": 0.012109,
+        "encuadre": [
+          66.2,
+          121,
+          1194.3,
+          753
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 152292,
+      "sha256": "5a92e23c6704243558b49b279995b8709a64f19daf9fb64461e403e42fa92a28"
+    },
+    {
+      "id": "s333",
+      "foto": "333",
+      "nombre": "S-333.3 Prima",
+      "epoca": "antigua",
+      "serie": "s333",
+      "librea": "mercancias-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "plataforma",
+        "azul",
+        "triple",
+        "frigo",
+        "plataforma",
+        "triple",
+        "azul",
+        "plataforma",
+        "azul",
+        "frigo",
+        "plataforma",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s333/cerca.malla",
+        "sha256": "2436d8f72df7dbcd2c5fd362520ab20b0639b7f09af48ad5188ccd3317d35fcd"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s333/ficha.json",
+        "sha256": "e08070adefd4911e61545331f92cdda5e5562d0be78ec57131dc513db0168d71"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s333/libreas/mercancias-antigua.webp",
+        "sha256": "55395143c2d3ac0b896040b507acf4607d59e448aa0ff986a25a0315a388c3ad"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "333-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.6947,
+          1.8692,
+          -10.4061
+        ],
+        "focal": 54,
+        "giro": 17.8284,
+        "desplazamiento": 0.02784,
+        "encuadre": [
+          55.4,
+          123.2,
+          1195.9,
+          750.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 153296,
+      "sha256": "3f47949861136a750c9bfa6179dd86f0b76b2b6dc81999faee5eb5561ebda1ac"
+    },
+    {
+      "id": "s333",
+      "foto": "333",
+      "nombre": "S-333.3 Prima",
+      "epoca": "nueva",
+      "serie": "s333",
+      "librea": "mercancias-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "plataforma",
+        "azul",
+        "triple",
+        "frigo",
+        "plataforma",
+        "triple",
+        "azul",
+        "plataforma",
+        "azul",
+        "frigo",
+        "plataforma",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s333/cerca.malla",
+        "sha256": "2436d8f72df7dbcd2c5fd362520ab20b0639b7f09af48ad5188ccd3317d35fcd"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s333/ficha.json",
+        "sha256": "e08070adefd4911e61545331f92cdda5e5562d0be78ec57131dc513db0168d71"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s333/libreas/mercancias-nueva.webp",
+        "sha256": "39934fb0bccdb12e5c9d0484979ae857267ee59e9ae693e0784e568009fb8282"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "333-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.6947,
+          1.8692,
+          -10.4061
+        ],
+        "focal": 54,
+        "giro": 17.8284,
+        "desplazamiento": 0.02784,
+        "encuadre": [
+          55.4,
+          123.2,
+          1195.9,
+          750.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 155512,
+      "sha256": "d33fcca159690ce479a87548d65626cb969d5899c88d32b1b7a2d0655e5643e9"
+    },
+    {
+      "id": "s334",
+      "foto": "334",
+      "nombre": "334 y Tardo",
+      "epoca": "antigua",
+      "serie": "s334",
+      "librea": "alvia-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "furgon",
+        "preferente",
+        "preferente",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "furgon"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s334/cerca.malla",
+        "sha256": "316dd4301c093fb42e5f22ef4f6e9f2b6ba213a0520cd19b4be2838a98b5f4d1"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s334/ficha.json",
+        "sha256": "6a1d4a472ec91740547985bd5ca935cd80b45f877bd0bf5163e3478642d902c0"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s334/libreas/alvia-antigua.webp",
+        "sha256": "18293fc6e046bdd3d52b1e576098292f2e06e7f6a5399b9cbe61df9be421bd91"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "334-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.6719,
+          1.8669,
+          -10.2479
+        ],
+        "focal": 54,
+        "giro": 18.1381,
+        "desplazamiento": 0.026896,
+        "encuadre": [
+          55.9,
+          123.3,
+          1196,
+          750.4
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 157678,
+      "sha256": "a341e2361091a0e418c24ba8dc2ebc3d65e3945dd3f0dcc5b216042f8f94ff13"
+    },
+    {
+      "id": "s334",
+      "foto": "334",
+      "nombre": "334 y Tardo",
+      "epoca": "nueva",
+      "serie": "s334",
+      "librea": "intercity-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "furgon",
+        "preferente",
+        "preferente",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "furgon"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s334/cerca.malla",
+        "sha256": "316dd4301c093fb42e5f22ef4f6e9f2b6ba213a0520cd19b4be2838a98b5f4d1"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s334/ficha.json",
+        "sha256": "6a1d4a472ec91740547985bd5ca935cd80b45f877bd0bf5163e3478642d902c0"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s334/libreas/intercity-nueva.webp",
+        "sha256": "bcca965ab2c7a229e623f3820d39554b4c6eb19f581d37aeb4a5f78c5d0b5e85"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "334-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.6719,
+          1.8669,
+          -10.2479
+        ],
+        "focal": 54,
+        "giro": 18.1381,
+        "desplazamiento": 0.026896,
+        "encuadre": [
+          55.9,
+          123.3,
+          1196,
+          750.4
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 152920,
+      "sha256": "35f4965f189bf1a169193651aee468eb2633fc595c81e0c6b1aca604138670fc"
+    },
+    {
+      "id": "s3600",
+      "foto": "3600",
+      "nombre": "S-3600",
+      "epoca": "antigua",
+      "serie": "s3600",
+      "librea": "regional-antigua",
+      "anchoVia": 1000,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s3600/cerca.malla",
+        "sha256": "c7ac0484d197359677b211c38d4b36581d3870881fd9c750cd5ccac0f8b8b462"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s3600/ficha.json",
+        "sha256": "9d8495d60300575035c581e29eded9eb1a1e4384722be3aab3cb16bc7186439b"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s3600/libreas/regional-antigua.webp",
+        "sha256": "a9af2c10564ff1f16e3df9ee277a69266bc640b16c22801e75fb1b5ddb6c7838"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "3600-antigua.webp",
+      "camara": {
+        "posicion": [
+          6.8767,
+          1.8758,
+          -9.5807
+        ],
+        "focal": 54,
+        "giro": 23.879,
+        "desplazamiento": 0.029063,
+        "encuadre": [
+          69.8,
+          116.7,
+          1192.9,
+          755.9
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 156706,
+      "sha256": "f43d010eb0df827c3df84ade5dce623c99415625721ef5a24f3533bd6ffe4041"
+    },
+    {
+      "id": "s3600",
+      "foto": "3600",
+      "nombre": "S-3600",
+      "epoca": "nueva",
+      "serie": "s3600",
+      "librea": "regional-nueva",
+      "anchoVia": 1000,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s3600/cerca.malla",
+        "sha256": "c7ac0484d197359677b211c38d4b36581d3870881fd9c750cd5ccac0f8b8b462"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s3600/ficha.json",
+        "sha256": "9d8495d60300575035c581e29eded9eb1a1e4384722be3aab3cb16bc7186439b"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s3600/libreas/regional-nueva.webp",
+        "sha256": "75e2e667599bf46cf2a559c010706f9d45cc2ec65297170d96d6c9092f66f4ef"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "3600-nueva.webp",
+      "camara": {
+        "posicion": [
+          6.8767,
+          1.8758,
+          -9.5807
+        ],
+        "focal": 54,
+        "giro": 23.879,
+        "desplazamiento": 0.029063,
+        "encuadre": [
+          69.8,
+          116.7,
+          1192.9,
+          755.9
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 153814,
+      "sha256": "9d6ef3539c19d54f6017332ddf9023fc2877766c019cd1dfca7eb2d32890e91c"
+    },
+    {
+      "id": "s440",
+      "foto": "440",
+      "nombre": "S-440",
+      "epoca": "antigua",
+      "serie": "s440",
+      "librea": "regional-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s440/cerca.malla",
+        "sha256": "db971d4dec38d457652cf1cf3537662e62730cb52633cfd70b4de00f2ed5f3e7"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s440/ficha.json",
+        "sha256": "16ef392944b1adc8cdd9076d11f8da7515c390b7f4fa98d4f18ce7047268a592"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s440/libreas/regional-antigua.webp",
+        "sha256": "50aff799873cb5acdff61df82dfaf8ca80a5f41b453c3d097304e9aee87c15fe"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "440-antigua.webp",
+      "camara": {
+        "posicion": [
+          6.3015,
+          1.8729,
+          -10.5923
+        ],
+        "focal": 54,
+        "giro": 19.9177,
+        "desplazamiento": 0.035991,
+        "encuadre": [
+          59.8,
+          121.1,
+          1195.3,
+          751.8
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 151558,
+      "sha256": "8932230f372979e17050c48fec11256cbd78cc211bf9af0e0ad5266757c57486"
+    },
+    {
+      "id": "s440",
+      "foto": "440",
+      "nombre": "S-440",
+      "epoca": "nueva",
+      "serie": "s440",
+      "librea": "regional-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s440/cerca.malla",
+        "sha256": "db971d4dec38d457652cf1cf3537662e62730cb52633cfd70b4de00f2ed5f3e7"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s440/ficha.json",
+        "sha256": "16ef392944b1adc8cdd9076d11f8da7515c390b7f4fa98d4f18ce7047268a592"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s440/libreas/regional-nueva.webp",
+        "sha256": "b40d5e47ced4a10672c49d6de339789e13b8b77a1000fc5ff97bf3c179559937"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "440-nueva.webp",
+      "camara": {
+        "posicion": [
+          6.3015,
+          1.8729,
+          -10.5923
+        ],
+        "focal": 54,
+        "giro": 19.9177,
+        "desplazamiento": 0.035991,
+        "encuadre": [
+          59.8,
+          121.1,
+          1195.3,
+          751.8
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 157552,
+      "sha256": "56721ca7c72d0be16473d910679d1c9a777461d0804737d8f2d44dc4afd79df9"
+    },
+    {
+      "id": "s446",
+      "foto": "446",
+      "nombre": "S-446",
+      "epoca": "antigua",
+      "serie": "s446",
+      "librea": "cercanias-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s446/cerca.malla",
+        "sha256": "25c0bff2846de1f54099108d70a26ac9154962d3249fc9b706169b02fdef212f"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s446/ficha.json",
+        "sha256": "1f9462edbadf773deb7fb51cc5888c09d445fcf775bc4610075b30ddf0753489"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s446/libreas/cercanias-antigua.webp",
+        "sha256": "d039629b13c017136607f976df68ccc652140bc8df9acdfc6105bb70cc577d0f"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "446-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.7178,
+          1.8512,
+          -9.8594
+        ],
+        "focal": 54,
+        "giro": 19.718,
+        "desplazamiento": 0.021011,
+        "encuadre": [
+          58.8,
+          123.4,
+          1195.8,
+          750.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 159568,
+      "sha256": "9825ca52d3ecbcd962df9fbf2ac47186d71b21ccaa40a2ccea692178998e2f4a"
+    },
+    {
+      "id": "s446",
+      "foto": "446",
+      "nombre": "S-446",
+      "epoca": "nueva",
+      "serie": "s446",
+      "librea": "cercanias-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s446/cerca.malla",
+        "sha256": "25c0bff2846de1f54099108d70a26ac9154962d3249fc9b706169b02fdef212f"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s446/ficha.json",
+        "sha256": "1f9462edbadf773deb7fb51cc5888c09d445fcf775bc4610075b30ddf0753489"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s446/libreas/cercanias-nueva.webp",
+        "sha256": "3e1ef603b52a575d74198ee751c74f6f69d938a868912c1b77e4d2203cd6cf5e"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "446-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.7178,
+          1.8512,
+          -9.8594
+        ],
+        "focal": 54,
+        "giro": 19.718,
+        "desplazamiento": 0.021011,
+        "encuadre": [
+          58.8,
+          123.4,
+          1195.8,
+          750.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 158522,
+      "sha256": "c64ec662fe7a45001a78f5e937ebe0688e8d3994f56d5bda6d38364df3a84b95"
+    },
+    {
+      "id": "s449",
+      "foto": "449",
+      "nombre": "S-449",
+      "epoca": "antigua",
+      "serie": "s449",
+      "librea": "regional-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "accesible",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s449/cerca.malla",
+        "sha256": "45023a780f80cf6447eb529dfcbe8f888a280afa2d1c9392f2809279ab1b2d11"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s449/ficha.json",
+        "sha256": "de3f099a81e7d88f5a1444edd4b37247596216afd8d8a931bbbad52edecefabe"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s449/libreas/regional-antigua.webp",
+        "sha256": "cde86c83739d7a81db01f2ce33915fa3b67e3bec4d43681ebd037aae2203cde5"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "449-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.2575,
+          1.8487,
+          -9.3236
+        ],
+        "focal": 54,
+        "giro": 18.9458,
+        "desplazamiento": 0.017915,
+        "encuadre": [
+          56.9,
+          124.9,
+          1196.2,
+          749.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 152482,
+      "sha256": "333b270b72fe3ddd829ba75918ce91108d41b3c06cdea77c08ef740661f1a61b"
+    },
+    {
+      "id": "s449",
+      "foto": "449",
+      "nombre": "S-449",
+      "epoca": "nueva",
+      "serie": "s449",
+      "librea": "regional-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "accesible",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s449/cerca.malla",
+        "sha256": "45023a780f80cf6447eb529dfcbe8f888a280afa2d1c9392f2809279ab1b2d11"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s449/ficha.json",
+        "sha256": "de3f099a81e7d88f5a1444edd4b37247596216afd8d8a931bbbad52edecefabe"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s449/libreas/regional-nueva.webp",
+        "sha256": "78fb3c38195013d0c7a36be3fad707db18e2f33c3c11c8c9b102f12af43df5c5"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "449-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.2575,
+          1.8487,
+          -9.3236
+        ],
+        "focal": 54,
+        "giro": 18.9458,
+        "desplazamiento": 0.017915,
+        "encuadre": [
+          56.9,
+          124.9,
+          1196.2,
+          749.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 158438,
+      "sha256": "34b7923ad1bbd67c4d08e73bdb2ab8819abd3fb1e35cb65aeaea0f147ecf221c"
+    },
+    {
+      "id": "s450",
+      "foto": "450",
+      "nombre": "S-450 Doble piso",
+      "epoca": "antigua",
+      "serie": "s450",
+      "librea": "cercanias-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s450/cerca.malla",
+        "sha256": "6d613104ca7709f25f383602dfc8e77cb846ffcc91f13db9950fa0a9f4431e08"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s450/ficha.json",
+        "sha256": "0166296b9bc1f6fb901d4da0ebd345822cb6f2726f6507afd26dce77e244a0ef"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s450/libreas/cercanias-antigua.webp",
+        "sha256": "5a9c16caa2abbe3abb1ebadeee240b19e81eefe3f73e4313a37492acebb62982"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "450-antigua.webp",
+      "camara": {
+        "posicion": [
+          6.6614,
+          1.9113,
+          -11.8931
+        ],
+        "focal": 54,
+        "giro": 18.6354,
+        "desplazamiento": 0.053185,
+        "encuadre": [
+          57.8,
+          119.3,
+          1195.2,
+          752.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 157304,
+      "sha256": "b9a70751e1546501dbd6b15a5effe094e24b8a9e19794ac403166c2f58d09df3"
+    },
+    {
+      "id": "s450",
+      "foto": "450",
+      "nombre": "S-450 Doble piso",
+      "epoca": "nueva",
+      "serie": "s450",
+      "librea": "cercanias-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s450/cerca.malla",
+        "sha256": "6d613104ca7709f25f383602dfc8e77cb846ffcc91f13db9950fa0a9f4431e08"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s450/ficha.json",
+        "sha256": "0166296b9bc1f6fb901d4da0ebd345822cb6f2726f6507afd26dce77e244a0ef"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s450/libreas/cercanias-nueva.webp",
+        "sha256": "0fa51f975eb65f67cea40d159cd0179dbb332fb2259e6c009045e5e4ac2f52f6"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "450-nueva.webp",
+      "camara": {
+        "posicion": [
+          6.6614,
+          1.9113,
+          -11.8931
+        ],
+        "focal": 54,
+        "giro": 18.6354,
+        "desplazamiento": 0.053185,
+        "encuadre": [
+          57.8,
+          119.3,
+          1195.2,
+          752.6
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 158412,
+      "sha256": "fa2a8135061e910b8ff7a3af9513c122b39a78d2ff450cffe515e21b1752f072"
+    },
+    {
+      "id": "s452",
+      "foto": "452",
+      "nombre": "S-452 Gran capacidad",
+      "epoca": "antigua",
+      "serie": "s452",
+      "librea": "cercanias-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "central",
+        "doble",
+        "doble",
+        "central",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s452/cerca.malla",
+        "sha256": "acd3d06f5ae247849294b6c24c4ebf5217847e2cf827897a699606056e8522a1"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s452/ficha.json",
+        "sha256": "348873f89bc540ac43205b657dfcd7a18618a3229db1d0920d68afda78f6048b"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s452/libreas/cercanias-antigua.webp",
+        "sha256": "501c88d173b6f9d1b7581c9564fec7a2842cafd796799061cd02134b40c1a71d"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "452-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.6423,
+          1.8562,
+          -9.6151
+        ],
+        "focal": 54,
+        "giro": 19.0851,
+        "desplazamiento": 0.02251,
+        "encuadre": [
+          57.6,
+          123.9,
+          1195.9,
+          750.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 157542,
+      "sha256": "8628b976b5bf95d14eaed85a1d7038153b102e8bc8e8fc0d3582ae0ef10a0a02"
+    },
+    {
+      "id": "s452",
+      "foto": "452",
+      "nombre": "S-452 Gran capacidad",
+      "epoca": "nueva",
+      "serie": "s452",
+      "librea": "cercanias-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "central",
+        "doble",
+        "doble",
+        "central",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s452/cerca.malla",
+        "sha256": "acd3d06f5ae247849294b6c24c4ebf5217847e2cf827897a699606056e8522a1"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s452/ficha.json",
+        "sha256": "348873f89bc540ac43205b657dfcd7a18618a3229db1d0920d68afda78f6048b"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s452/libreas/cercanias-nueva.webp",
+        "sha256": "35b6da4668a86d78915decff333c0e78eb9fa9f3d33ce75c23453f4002fe9d8d"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "452-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.6423,
+          1.8562,
+          -9.6151
+        ],
+        "focal": 54,
+        "giro": 19.0851,
+        "desplazamiento": 0.02251,
+        "encuadre": [
+          57.6,
+          123.9,
+          1195.9,
+          750.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 159414,
+      "sha256": "bc3cfba26432aa587112e0f94c57da7d664cf69270521294ef2a0633de9d4151"
+    },
+    {
+      "id": "r465",
+      "foto": "465",
+      "nombre": "S-465 Civia",
+      "epoca": "antigua",
+      "serie": "r465",
+      "librea": "cercanias-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "accesible",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/r465/cerca.malla",
+        "sha256": "86d5609c538d8cbb55a963b5f786d6dcf681a5b261e89a6674a734792ad51c69"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/r465/ficha.json",
+        "sha256": "af413730feba02fee225464145b5fae78a1f8468a25ac9ff5ebf389b04ddec26"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/r465/libreas/cercanias-antigua.webp",
+        "sha256": "45c4014f82b1129b77af0b2b4160408ffae368affa11bd192a1df13e3f62f1de"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "465-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.4221,
+          1.8622,
+          -9.536
+        ],
+        "focal": 54,
+        "giro": 19.0222,
+        "desplazamiento": 0.022678,
+        "encuadre": [
+          57.2,
+          124.3,
+          1196.1,
+          749.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 156438,
+      "sha256": "9052143c20fe7681368232b8830958c84c8f82ee37a4a4adef48dcc628464c42"
+    },
+    {
+      "id": "r465",
+      "foto": "465",
+      "nombre": "S-465 Civia",
+      "epoca": "nueva",
+      "serie": "r465",
+      "librea": "cercanias-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "accesible",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/r465/cerca.malla",
+        "sha256": "86d5609c538d8cbb55a963b5f786d6dcf681a5b261e89a6674a734792ad51c69"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/r465/ficha.json",
+        "sha256": "af413730feba02fee225464145b5fae78a1f8468a25ac9ff5ebf389b04ddec26"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/r465/libreas/cercanias-nueva.webp",
+        "sha256": "31bf6c44c897e6132070ba5363e51b4e8bd07e9bb6865e6552bae3f24ba4e5ec"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "465-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.4221,
+          1.8622,
+          -9.536
+        ],
+        "focal": 54,
+        "giro": 19.0222,
+        "desplazamiento": 0.022678,
+        "encuadre": [
+          57.2,
+          124.3,
+          1196.1,
+          749.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 153488,
+      "sha256": "67c08883b81ed30b0e533c86d619b778721400c956a09539efc0604fdd329afe"
+    },
+    {
+      "id": "r592",
+      "foto": "592",
+      "nombre": "S-592 Camello",
+      "epoca": "antigua",
+      "serie": "r592",
+      "librea": "regional-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/r592/cerca.malla",
+        "sha256": "82c5bf4ba770cc889fe088de1f84126570acdb1f13080377b82b106bd0b453ff"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/r592/ficha.json",
+        "sha256": "feaa381e860be37c73dd482fe604e3dfd23ec703304a192542fdc532b34c8a07"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/r592/libreas/regional-antigua.webp",
+        "sha256": "981b7970f4a13eb997c2843a6736b57c1a03cf505e572021f970b871ae5605e0"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "592-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.4239,
+          1.834,
+          -9.3597
+        ],
+        "focal": 54,
+        "giro": 19.766,
+        "desplazamiento": 0.01475,
+        "encuadre": [
+          58.6,
+          124.4,
+          1195.9,
+          750.1
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 159346,
+      "sha256": "d75c4898836848cc566e129641c0a782a89936c7349a4a47063667aa16a51c1e"
+    },
+    {
+      "id": "r592",
+      "foto": "592",
+      "nombre": "S-592 Camello",
+      "epoca": "nueva",
+      "serie": "r592",
+      "librea": "regional-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "remolque",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/r592/cerca.malla",
+        "sha256": "82c5bf4ba770cc889fe088de1f84126570acdb1f13080377b82b106bd0b453ff"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/r592/ficha.json",
+        "sha256": "feaa381e860be37c73dd482fe604e3dfd23ec703304a192542fdc532b34c8a07"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/r592/libreas/regional-nueva.webp",
+        "sha256": "d30644d2dc12246a64b28a7a3486b128f9a4f6bb4d46ae187b0441e2e30377e1"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "592-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.4239,
+          1.834,
+          -9.3597
+        ],
+        "focal": 54,
+        "giro": 19.766,
+        "desplazamiento": 0.01475,
+        "encuadre": [
+          58.6,
+          124.4,
+          1195.9,
+          750.1
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 156286,
+      "sha256": "f53918efd7a409fdb754b9bb6416802511a104543e78e7705a8610c993437b8a"
+    },
+    {
+      "id": "s594",
+      "foto": "594",
+      "nombre": "S-594 TRD",
+      "epoca": "antigua",
+      "serie": "s594",
+      "librea": "regional-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s594/cerca.malla",
+        "sha256": "5b58baba17ecfd0c42d5d0762b82b0713648171659dcb7c67a6bf4d20a258292"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s594/ficha.json",
+        "sha256": "8b58ce8503898090d5134dbc5b88c01dea4b3e18c32405ce10139fbfd850d8bc"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s594/libreas/regional-antigua.webp",
+        "sha256": "5233fec18399d9468c21ab60d14a90a0ac84a5ff1cd3f545d46bad3ad67ee75a"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "594-antigua.webp",
+      "camara": {
+        "posicion": [
+          6.149,
+          1.8664,
+          -9.6003
+        ],
+        "focal": 54,
+        "giro": 21.5034,
+        "desplazamiento": 0.022796,
+        "encuadre": [
+          63,
+          121.4,
+          1194.8,
+          752.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 154196,
+      "sha256": "52ab81ace5c213f94288bc5f6096873a7dcc6f9009ce06dff854d1ebce6b3c40"
+    },
+    {
+      "id": "s594",
+      "foto": "594",
+      "nombre": "S-594 TRD",
+      "epoca": "nueva",
+      "serie": "s594",
+      "librea": "regional-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s594/cerca.malla",
+        "sha256": "5b58baba17ecfd0c42d5d0762b82b0713648171659dcb7c67a6bf4d20a258292"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s594/ficha.json",
+        "sha256": "8b58ce8503898090d5134dbc5b88c01dea4b3e18c32405ce10139fbfd850d8bc"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s594/libreas/regional-nueva.webp",
+        "sha256": "a75688e427da41f8b0db4ab12cafb423c398a2ecdb31fc10cf84adee200ff15d"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "594-nueva.webp",
+      "camara": {
+        "posicion": [
+          6.149,
+          1.8664,
+          -9.6003
+        ],
+        "focal": 54,
+        "giro": 21.5034,
+        "desplazamiento": 0.022796,
+        "encuadre": [
+          63,
+          121.4,
+          1194.8,
+          752.2
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 153420,
+      "sha256": "58628b90141a1b5530a84eb4a5298620bcfb553efe22aae13cfc373a212fd22d"
+    },
+    {
+      "id": "r599",
+      "foto": "599",
+      "nombre": "S-599",
+      "epoca": "antigua",
+      "serie": "r599",
+      "librea": "regional-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "accesible",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/r599/cerca.malla",
+        "sha256": "22f84b4fa66fa280f81f3cc8535f281dca662b458f9c885f0a6a57eb91351b9f"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/r599/ficha.json",
+        "sha256": "f80d13f470c24ff0579d48de14375b78b3990bcc64bbbac85f6ebcb57585274c"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/r599/libreas/regional-antigua.webp",
+        "sha256": "062fa79526a3a6c120e90cd502d03f5b94f48ca2d7ae30363c6fe36e8858a542"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "599-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.1713,
+          1.8388,
+          -9.0386
+        ],
+        "focal": 54,
+        "giro": 19.407,
+        "desplazamiento": 0.013023,
+        "encuadre": [
+          57.7,
+          125.3,
+          1196.2,
+          749.4
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 157900,
+      "sha256": "02178d4ab9e97cc04b0ea7f0eeb445450dcecfdf1b51c1fb2a0cfdb0d3f34ee1"
+    },
+    {
+      "id": "r599",
+      "foto": "599",
+      "nombre": "S-599",
+      "epoca": "nueva",
+      "serie": "r599",
+      "librea": "regional-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "accesible",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/r599/cerca.malla",
+        "sha256": "22f84b4fa66fa280f81f3cc8535f281dca662b458f9c885f0a6a57eb91351b9f"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/r599/ficha.json",
+        "sha256": "f80d13f470c24ff0579d48de14375b78b3990bcc64bbbac85f6ebcb57585274c"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/r599/libreas/regional-nueva.webp",
+        "sha256": "2419e64102f516b212abe22a32da97c77dc0fbb419621b8e6520613691ce81b8"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "599-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.1713,
+          1.8388,
+          -9.0386
+        ],
+        "focal": 54,
+        "giro": 19.407,
+        "desplazamiento": 0.013023,
+        "encuadre": [
+          57.7,
+          125.3,
+          1196.2,
+          749.4
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 156064,
+      "sha256": "41934d68a53457610ab074e93b3061a4ce74ec2b12c821ebe58caff1eb3844b8"
+    },
+    {
+      "id": "s730",
+      "foto": "730",
+      "nombre": "S-730 híbrido",
+      "epoca": "antigua",
+      "serie": "s730",
+      "librea": "alvia-antigua",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cet",
+        "preferente",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cet",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s730/cerca.malla",
+        "sha256": "e33c120f7fb0edba8c4976285bda0f38c15da9874c723b36ad449070fbeee264"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s730/ficha.json",
+        "sha256": "74f54a063124c22a2c6b24bee2f769ed8612976cc81dac6488dad6ae172e5236"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s730/libreas/alvia-antigua.webp",
+        "sha256": "3766fe56331d1038305485114548094a11ea380fc6086c69d1fd6385dc4a9467"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "730-antigua.webp",
+      "camara": {
+        "posicion": [
+          5.4918,
+          1.849,
+          -9.1844
+        ],
+        "focal": 54,
+        "giro": 18.1231,
+        "desplazamiento": 0.014225,
+        "encuadre": [
+          55.8,
+          124.8,
+          1196,
+          749.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 159876,
+      "sha256": "c442bc5321304cbf87cee72390beca99fbfc55ea97144c2562d66a4ffcf26211"
+    },
+    {
+      "id": "s730",
+      "foto": "730",
+      "nombre": "S-730 híbrido",
+      "epoca": "nueva",
+      "serie": "s730",
+      "librea": "intercity-nueva",
+      "anchoVia": 1668,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "cet",
+        "preferente",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cet",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s730/cerca.malla",
+        "sha256": "e33c120f7fb0edba8c4976285bda0f38c15da9874c723b36ad449070fbeee264"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s730/ficha.json",
+        "sha256": "74f54a063124c22a2c6b24bee2f769ed8612976cc81dac6488dad6ae172e5236"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s730/libreas/intercity-nueva.webp",
+        "sha256": "38d79240bce7379ba46852329f314d220acf8f998cc3979cb4a9d572adfa590d"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "730-nueva.webp",
+      "camara": {
+        "posicion": [
+          5.4918,
+          1.849,
+          -9.1844
+        ],
+        "focal": 54,
+        "giro": 18.1231,
+        "desplazamiento": 0.014225,
+        "encuadre": [
+          55.8,
+          124.8,
+          1196,
+          749.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 157090,
+      "sha256": "c3cb9be9e8796607a67ccf5cd7f2d998209d0ff3fb7e6b247adf4b58fd7fb454"
+    },
+    {
+      "id": "s103",
+      "foto": "bcbb",
+      "nombre": "BCBB · Alta velocidad en oferta",
+      "epoca": "antigua",
+      "serie": "s103",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto-preferente",
+        "primera",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s103/cerca.malla",
+        "sha256": "05c4b655963eb17a1aae5656acfb8fe9f86a36fbf79ec6ce768f0a3280f2c10d"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s103/ficha.json",
+        "sha256": "3e72b72650e8f3bc0241f9ec6964a676a2ed6aa1b3cb9c298d103503b9c4cd18"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s103/libreas/ave-antigua.webp",
+        "sha256": "ebc0a1a4c2ebb561d213d85ef2411ab7cb9390ba364c8daa579421e9c7753959"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "bcbb-antigua.webp",
+      "camara": {
+        "posicion": [
+          -4.6062,
+          1.777,
+          -7.3985
+        ],
+        "focal": 54,
+        "giro": -17.8361,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          99.6,
+          129.2,
+          1241.2,
+          748.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 79,
+      "bytes": 156736,
+      "sha256": "62a638c36967f52e722825e1b09ecdd1e26fb209aa568ddc901e51e860094a45"
+    },
+    {
+      "id": "s103",
+      "foto": "bcbb",
+      "nombre": "BCBB · Alta velocidad en oferta",
+      "epoca": "nueva",
+      "serie": "s103",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto-preferente",
+        "primera",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s103/cerca.malla",
+        "sha256": "05c4b655963eb17a1aae5656acfb8fe9f86a36fbf79ec6ce768f0a3280f2c10d"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s103/ficha.json",
+        "sha256": "3e72b72650e8f3bc0241f9ec6964a676a2ed6aa1b3cb9c298d103503b9c4cd18"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s103/libreas/ave-nueva.webp",
+        "sha256": "cdc770af7c6f10e4a7bc365e2a45935f8e9f2f860e034daa7cc258e9f291df33"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "bcbb-nueva.webp",
+      "camara": {
+        "posicion": [
+          -4.6062,
+          1.777,
+          -7.3985
+        ],
+        "focal": 54,
+        "giro": -17.8361,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          99.6,
+          129.2,
+          1241.2,
+          748.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 156764,
+      "sha256": "0613542d151464dfcfde7e868fbe38a278300ccd155b6282915bfe830431d08f"
+    },
+    {
+      "id": "s120",
+      "foto": "dorfler",
+      "nombre": "Dörfler · Alvia a medida",
+      "epoca": "antigua",
+      "serie": "s120",
+      "librea": "alvia-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "primera",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s120/cerca.malla",
+        "sha256": "13650b366ab0a541ff858ef4e27ecbde0566245bf97215e5d214c02f4ce762c2"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s120/ficha.json",
+        "sha256": "122b233b600eec6f6081c51057e5959eaf72eb537a6daba01006697e06a8ca78"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s120/libreas/alvia-antigua.webp",
+        "sha256": "88f25e4049fdf75f39a668e4d5b3fee34e2ac82a8b6c655f92367fb48f7464e2"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "dorfler-antigua.webp",
+      "camara": {
+        "posicion": [
+          -5.3354,
+          1.8608,
+          -8.9886
+        ],
+        "focal": 54,
+        "giro": -18.8391,
+        "desplazamiento": 0.021457,
+        "encuadre": [
+          99.9,
+          124.9,
+          1239.1,
+          749.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 155326,
+      "sha256": "4947d7c646fc95ea3b7397756a8a9bb04fc3f5a799b58cf58e33430c42d3962e"
+    },
+    {
+      "id": "s120",
+      "foto": "dorfler",
+      "nombre": "Dörfler · Alvia a medida",
+      "epoca": "nueva",
+      "serie": "s120",
+      "librea": "intercity-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "primera",
+        "panto",
+        "cola"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/s120/cerca.malla",
+        "sha256": "13650b366ab0a541ff858ef4e27ecbde0566245bf97215e5d214c02f4ce762c2"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/s120/ficha.json",
+        "sha256": "122b233b600eec6f6081c51057e5959eaf72eb537a6daba01006697e06a8ca78"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/s120/libreas/intercity-nueva.webp",
+        "sha256": "a0978efb1b48802b24150e13c473e86ddbed0ff093dae79ed4d996a4a853b17c"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "dorfler-nueva.webp",
+      "camara": {
+        "posicion": [
+          -5.3354,
+          1.8608,
+          -8.9886
+        ],
+        "focal": 54,
+        "giro": -18.8391,
+        "desplazamiento": 0.021457,
+        "encuadre": [
+          99.9,
+          124.9,
+          1239.1,
+          749.3
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 158888,
+      "sha256": "1eb86b47cb64e3af87e2b3079b571f34198dd0091b8e5ed68357f677a5a91b62"
+    },
+    {
+      "id": "etr1000",
+      "foto": "etr1000",
+      "nombre": "ETR 1000 Caracol Rossa",
+      "epoca": "antigua",
+      "serie": "iryo",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "salon",
+        "salon",
+        "cafeteria",
+        "preferente",
+        "panto",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/iryo/cerca.malla",
+        "sha256": "3065c214baed67ee09201309889ec16469e353c36a302dbac91c30c66ba0aaa5"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/iryo/ficha.json",
+        "sha256": "7ce16d976ae5cb1b36ad21218afb05c6ca94ea9a52ffabc33c0eae8a4a25d2ea"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/iryo/libreas/ave-antigua.webp",
+        "sha256": "c1ddaa143cf12aa11cfe7f0c9a8a1193642d9adc5d4060fd25c00dbea0ee3d5f"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca",
+        "Continuidad de UV en el retorno inferior del capó",
+        "Reflejo atenuado en la punta"
+      ],
+      "archivo": "etr1000-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.589,
+          1.7855,
+          -8.0173
+        ],
+        "focal": 54,
+        "giro": 17.8315,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.6,
+          128.7,
+          1196.5,
+          748.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 155492,
+      "sha256": "53dcabf2f695af9769467307902f0e6e71af955b0b3fca3e8539596375669d4e"
+    },
+    {
+      "id": "etr1000",
+      "foto": "etr1000",
+      "nombre": "ETR 1000 Caracol Rossa",
+      "epoca": "nueva",
+      "serie": "iryo",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "salon",
+        "salon",
+        "cafeteria",
+        "preferente",
+        "panto",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/iryo/cerca.malla",
+        "sha256": "3065c214baed67ee09201309889ec16469e353c36a302dbac91c30c66ba0aaa5"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/iryo/ficha.json",
+        "sha256": "7ce16d976ae5cb1b36ad21218afb05c6ca94ea9a52ffabc33c0eae8a4a25d2ea"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/iryo/libreas/ave-nueva.webp",
+        "sha256": "e6ab31bf26b23a7683c1feec97137d55997af89e85272a9c90cd87fc65df8f50"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca",
+        "Continuidad de UV en el retorno inferior del capó",
+        "Reflejo atenuado en la punta"
+      ],
+      "archivo": "etr1000-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.589,
+          1.7855,
+          -8.0173
+        ],
+        "focal": 54,
+        "giro": 17.8315,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.6,
+          128.7,
+          1196.5,
+          748.5
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 150532,
+      "sha256": "52016bdd655fc929452965a633aacbd919e0686ac4a9a54d0bcc6214be34b1e4"
+    },
+    {
+      "id": "euroduplex",
+      "foto": "euroduplex",
+      "nombre": "Euroduplex de dos pisos",
+      "epoca": "antigua",
+      "serie": "ouigo",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/ouigo/cerca.malla",
+        "sha256": "0e9a2242efe2f9cfb68c0fdd55ca209d3df0137a8bcd73905194cdb6fb57f7d9"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/ouigo/ficha.json",
+        "sha256": "3940f7df486e798e50a1e04b71e4c5808af82a74d05dc8f860fe68df4de645cb"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/ouigo/libreas/ave-antigua.webp",
+        "sha256": "a8ba3a46912b0f03068b606e30a7e413bf067bd23f4fd2a1c6c1b54e38ad5eb5"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "euroduplex-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.5341,
+          1.8293,
+          -7.9367
+        ],
+        "focal": 54,
+        "giro": 17.826,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.6,
+          128.3,
+          1196.5,
+          748.1
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 157714,
+      "sha256": "7c2d1953747f8b688531f490d53b9cea4ac8ba28bd474948e2646ce1763b159d"
+    },
+    {
+      "id": "euroduplex",
+      "foto": "euroduplex",
+      "nombre": "Euroduplex de dos pisos",
+      "epoca": "nueva",
+      "serie": "ouigo",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "extremo",
+        "remolque",
+        "remolque",
+        "remolque",
+        "cafeteria",
+        "remolque",
+        "remolque",
+        "extremo",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/ouigo/cerca.malla",
+        "sha256": "0e9a2242efe2f9cfb68c0fdd55ca209d3df0137a8bcd73905194cdb6fb57f7d9"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/ouigo/ficha.json",
+        "sha256": "3940f7df486e798e50a1e04b71e4c5808af82a74d05dc8f860fe68df4de645cb"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/ouigo/libreas/ave-nueva.webp",
+        "sha256": "6e6db9b1cf7586abbd9434e6054f6b2e79b76a8c43e5898a55fc97a96ab55e31"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "archivo": "euroduplex-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.5341,
+          1.8293,
+          -7.9367
+        ],
+        "focal": 54,
+        "giro": 17.826,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          54.6,
+          128.3,
+          1196.5,
+          748.1
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 80,
+      "bytes": 154734,
+      "sha256": "f31d58108329c1e54251ea317faa5997364fb82e9b2050ac9171531ccf6067ee"
+    },
+    {
+      "id": "av2030",
+      "foto": "future",
+      "nombre": "AV 2030, Concepto",
+      "epoca": "antigua",
+      "serie": "av2030",
+      "librea": "ave-antigua",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "salon",
+        "salon",
+        "cafeteria",
+        "preferente",
+        "panto",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/av2030/cerca.malla",
+        "sha256": "1c22eaf1190944dd12a119bb32524d261c97f4bdb474ac329582a5eda8bdfdf3"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/av2030/ficha.json",
+        "sha256": "ca57368cdd50457ddc7fd0f36cdeeb655e053742adcf08e020ca1a83b171ffb9"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/av2030/libreas/ave-antigua.webp",
+        "sha256": "de2361e080486777a7504aefeb75886806aa7562340cbcc6dcc84c549767cb4d"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "future-antigua.webp",
+      "camara": {
+        "posicion": [
+          4.3,
+          1.7712,
+          -7.5057
+        ],
+        "focal": 54,
+        "giro": 17.7887,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          52.4,
+          134.4,
+          1197.8,
+          745.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 81,
+      "bytes": 157780,
+      "sha256": "fca871d5a6d515ed35e52cd12372395010ada17d4ea8b790ca3e4b53d3af5b3a"
+    },
+    {
+      "id": "av2030",
+      "foto": "future",
+      "nombre": "AV 2030, Concepto",
+      "epoca": "nueva",
+      "serie": "av2030",
+      "librea": "ave-nueva",
+      "anchoVia": 1435,
+      "variante": null,
+      "vehiculos": [
+        "cabeza",
+        "panto",
+        "salon",
+        "salon",
+        "cafeteria",
+        "preferente",
+        "panto",
+        "cabeza"
+      ],
+      "malla": {
+        "ruta": "dist/complementos/trenes/modelos/av2030/cerca.malla",
+        "sha256": "1c22eaf1190944dd12a119bb32524d261c97f4bdb474ac329582a5eda8bdfdf3"
+      },
+      "ficha": {
+        "ruta": "dist/complementos/trenes/modelos/av2030/ficha.json",
+        "sha256": "ca57368cdd50457ddc7fd0f36cdeeb655e053742adcf08e020ca1a83b171ffb9"
+      },
+      "textura": {
+        "ruta": "dist/complementos/trenes/modelos/av2030/libreas/ave-nueva.webp",
+        "sha256": "ef335ee6770812feb7c818cd1af9b0a836c433f54d62be64995573469bc941be"
+      },
+      "nave": {
+        "ruta": "dist/estaciones/taller.js",
+        "sha256": "e58ba7b498a8dfb1cb7970a1132e433d0262732e9074767e83c17d6f36635289"
+      },
+      "ajustes": [
+        "Fondo transparente de la calca"
+      ],
+      "archivo": "future-nueva.webp",
+      "camara": {
+        "posicion": [
+          4.3,
+          1.7712,
+          -7.5057
+        ],
+        "focal": 54,
+        "giro": 17.7887,
+        "desplazamiento": -0.009259,
+        "encuadre": [
+          52.4,
+          134.4,
+          1197.8,
+          745.7
+        ]
+      },
+      "motor": "Blender 5.3.1, Cycles CPU + OpenImageDenoise + Embree (luz rasante)",
+      "muestras": 48,
+      "resolucion": [
+        1536,
+        1024
+      ],
+      "calidadWebP": 82,
+      "bytes": 158306,
+      "sha256": "b218bb4d49b9aab4897f2ec9b36effe1ad30ea98a316e25ee8db93664464f13c"
+    }
+  ]
+}
