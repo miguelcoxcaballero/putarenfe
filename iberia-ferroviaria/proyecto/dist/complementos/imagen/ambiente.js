@@ -17,10 +17,13 @@ function clase(){
       const abierto=s.x.clamp(0,1).toConst();
       const ve=TSL.max(s.x.mul(.5).add(s.yzw.dot(n)),s.x.mul(.1)).toConst();         // E/π de un cielo uniforme
       const color=TSL.mix(c.arriba,c.horizonte,TSL.smoothstep(.75,-.1,n.y).mul(.42)).toConst();
-      const E=color.mul(ve).toVar();
+      // El cenit es azul puro. La luz que llega a las cosas va rebajada, como la vería una cámara:
+      // sin esto las sombras del suelo parecían charcos de tinta.
+      const suave=q=>TSL.mix(vec3(q.dot(vec3(.2126,.7152,.0722))).mul(vec3(.94,1,1.1)),q,.24);
+      const E=suave(color).mul(ve).toVar();
       // Rebote del suelo exterior y de la propia luz que entra.
       E.addAssign(c.suelo.mul(n.y.mul(-.5).add(.5)).mul(abierto.mul(abierto)).mul(u.rebote));
-      E.addAssign(c.arriba.add(c.suelo.mul(.6)).mul(abierto).mul(abierto.oneMinus().mul(.55).add(.06)).mul(vec3(1.05,1,.93)));
+      E.addAssign(suave(c.arriba).add(c.suelo.mul(.6)).mul(abierto).mul(abierto.oneMinus().mul(.55).add(.06)).mul(vec3(1.05,1,.93)));
       // Luminarias: donde el edificio tapa el cielo.
       let dentro=TSL.smoothstep(.93,.42,abierto).toConst();
       if(salas?.length){

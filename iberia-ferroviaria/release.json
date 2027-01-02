@@ -5344,6 +5344,21 @@
       "sha256": "376b4d2e5b746a8bd756efbcf9cef7416a1bc1faf3178dd075c2ad488573ba4f"
     },
     {
+      "url": "proyecto/dist/red/media/portada/franca-vestibulo-m.mp4",
+      "bytes": 3375698,
+      "sha256": "ce9e796c6ade9cef29c977551f039497371aea9a9f2d00acbbe110f3a2aa88cf"
+    },
+    {
+      "url": "proyecto/dist/red/media/portada/franca-vestibulo.mp4",
+      "bytes": 8999205,
+      "sha256": "ba9b090c1c3b3f629efac70f6a9d3f138ff5e992c72ca0b4fa25d9afa16480af"
+    },
+    {
+      "url": "proyecto/dist/red/media/portada/franca-vestibulo.webp",
+      "bytes": 185534,
+      "sha256": "27202ec38d91e17ea23e75ee78e756df7511ecef8f7b477adc808bff393f25d1"
+    },
+    {
       "url": "proyecto/dist/red/media/portada/franca.webp",
       "bytes": 259106,
       "sha256": "237017da57dec99161742b402086c882a0d12199ebe370d397a8a494d7f87f78"
@@ -5530,8 +5545,8 @@
     },
     {
       "url": "proyecto/dist/red/portada.js",
-      "bytes": 8368,
-      "sha256": "c98930a8483f192db165895153b79ca009d6439e50b086c66ecff3f995fd4ee3"
+      "bytes": 8380,
+      "sha256": "90b59a7a693d3c557250aa083a859787edac268708752859bf7a47b0e44a5b30"
     },
     {
       "url": "proyecto/dist/red/prensa.css",
@@ -9940,8 +9955,8 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/ambiente.js",
-      "bytes": 6684,
-      "sha256": "b6ace9b7e8f72ad9df50ba646c755c3519cc7e0bcb8da067f274ee79c640ac8d"
+      "bytes": 6963,
+      "sha256": "309f537c21cf1d9d4d511278d7efd8d3a18e28f16dfd5850c1bd8204d8ad2ba9"
     },
     {
       "url": "proyecto/dist/complementos/imagen/atmosfera.js",
