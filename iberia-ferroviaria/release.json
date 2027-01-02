@@ -2520,8 +2520,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/calles/periferia/index.json",
-      "bytes": 21917,
-      "sha256": "3490d6b4cd4350136e153450cb87cc373eaf9a8a02814199406cda747ab46fea"
+      "bytes": 22031,
+      "sha256": "05a0084e6ef45e11d38f927c116a27b881db8bf35535f6934a87868d4ed044be"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/calles/periferia/sagrera.webp",
+      "bytes": 145986,
+      "sha256": "aa849876795bf329ff2057e800cf1e2f8e30825153e939e97b81fe0dcd86320d"
     },
     {
       "url": "proyecto/dist/red/atlas/canarias-terreno.bin",
@@ -2685,13 +2690,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/03100.bin",
-      "bytes": 36672,
-      "sha256": "d7245bb2a5792aa8b1ee15cb1cc3d4dd6c3beb0ac70e8a8a277bf8679f00aa4e"
+      "bytes": 36347,
+      "sha256": "5990ab45ccbc286d9954b48c3155b16a308c8aabd9be6b605b0261e55ee27821"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/03208.bin",
-      "bytes": 36951,
-      "sha256": "1d61f7ca42389884c922c8d233e263e95007b9a24f097f0a7b2dd4030286b592"
+      "bytes": 43245,
+      "sha256": "c2ea2dfc16224858c44e8c0997ea476348b58d80ad8e2a369ff57eaa5c24243c"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/03213.bin",
@@ -2710,18 +2715,18 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/04104.bin",
-      "bytes": 34158,
-      "sha256": "15eb4145c0f993ecb79b055b8335fd95ea659df46fa4bd6931147e038cd06347"
+      "bytes": 35677,
+      "sha256": "40bb0f66076990355fe11e9d779cceab3020b4b4e93154b1d74263d26cbc0861"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/04307.bin",
-      "bytes": 34131,
-      "sha256": "2f7fa0aec8fa76dc372eb3846306bdba5818ebae72d2036f32540c13f7be5393"
+      "bytes": 20491,
+      "sha256": "df4767f507ad314178f52bb3fc13a339dd07b5d686cca1f35278774701fc6d26"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/05000.bin",
-      "bytes": 36350,
-      "sha256": "20bfc556cc976b159d50e5259006dcb6f322c37de573d9b2f53d4387d0e8fef7"
+      "bytes": 35820,
+      "sha256": "9d73c0db85c054913552f5dc0587c5526282dcd8a07efa11b5920f516b639fb5"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/05203.bin",
@@ -2745,8 +2750,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/05451.bin",
-      "bytes": 37419,
-      "sha256": "b60ad8c07333a113ec1a2bc7d38b357f6e98a4bb4f96766293bc7b21861cb764"
+      "bytes": 38501,
+      "sha256": "c41da19eb3fb0ae6b770d5df3590e746a8cb502c8e303f91b9d9e821b171dbde"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/05778.bin",
@@ -2795,8 +2800,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/08223.bin",
-      "bytes": 31055,
-      "sha256": "e38ff1c0f8f7c89df92b9edb60bd166aefd7755c1f9da18ef9f100840ef11604"
+      "bytes": 31761,
+      "sha256": "4e99572ec63775fbdbe1be6f81a9f2b0071d071849c1cdf80a2f65cb7afd20f4"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/08240.bin",
@@ -2805,33 +2810,33 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/10000.bin",
-      "bytes": 36073,
-      "sha256": "0688b6f2dab2f1a46100ebce8b9a371801603071cc7ce6712353aa1a1b88630f"
+      "bytes": 36347,
+      "sha256": "ca5fd50cf38ddcd3522be88cbd5466ca2ca89611aee1612723f2325629d75132"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/10400.bin",
-      "bytes": 34085,
-      "sha256": "924b315b17b8bd0a6a613ff6ebea4108b152aa9cf32d8c7ead74c4166f67dc80"
+      "bytes": 34540,
+      "sha256": "3684eee130acb9b55ba5f70b98b8467e963eec522461dcdcdb817c57d7dfbea4"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/10500.bin",
-      "bytes": 38009,
-      "sha256": "3987ce1a19015198af8d18b1f76531cfa57340379441c69f1b397c65059948c1"
+      "bytes": 34846,
+      "sha256": "c3cb526aa4540308b12b5a0631907b563523a85cdfadb876ccdfb4948ca0222b"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/10600-despues.bin",
-      "bytes": 35574,
-      "sha256": "d40d1a847522830c4ee636c725052f918028a97730f31cd39e7edb3b3744e418"
+      "bytes": 35585,
+      "sha256": "a4fc314592aad35e782f7d984e40c03e34ac5a1b1cc127385426ea2b7948983c"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/10600-durante.bin",
-      "bytes": 36858,
-      "sha256": "11f6507f7cc396c0f44ece4c8b81c59a0460469349c501888ecfdb69ad16e3bb"
+      "bytes": 36476,
+      "sha256": "77cf570e46990c3bfce09b0566eef0b3cceaa2c0e161a87e21c9fd35cf553f31"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/10600.bin",
-      "bytes": 36858,
-      "sha256": "11f6507f7cc396c0f44ece4c8b81c59a0460469349c501888ecfdb69ad16e3bb"
+      "bytes": 36476,
+      "sha256": "77cf570e46990c3bfce09b0566eef0b3cceaa2c0e161a87e21c9fd35cf553f31"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/10610.bin",
@@ -2840,18 +2845,23 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11014.bin",
-      "bytes": 37155,
-      "sha256": "896f2f0b880c8da33d031a53bb4cb8499b33d11a7dafabeaf67de8f20f762f70"
+      "bytes": 37933,
+      "sha256": "c93bc17f1880d905b23636176d77f6d0a1f87f6fec45b8c68639ccf0deb45fcf"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11200.bin",
-      "bytes": 37065,
-      "sha256": "2bd4ef9b46593c3a432766d7db04d0d78e096442832afeb5c1a40883484b375c"
+      "bytes": 35905,
+      "sha256": "2e52337f2294a83a8ff6d97ce0f944ea28697662aa890f8abfccf433a01d2ca1"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/fachadas/11208-despues.bin",
+      "bytes": 36545,
+      "sha256": "d5a8eaf3ee975592894a78267023230d15a40aa9cdf732692807a66dbb1749d5"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11208.bin",
-      "bytes": 32695,
-      "sha256": "75701847ea0a8cc2a1a5dd24b4fa030182d40fc1c36db60d0f12d6cda95fc05f"
+      "bytes": 35818,
+      "sha256": "f636175c468be34ec544b527bcc32ecc9c3001b29f8e2dc67f3cbda4a915d244"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11510.bin",
@@ -2860,23 +2870,23 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11511-antes.bin",
-      "bytes": 35853,
-      "sha256": "bd2d8698fa600f8a5870d55ff6ccd06c2bd31efeeb57848094bfb1d365da868c"
+      "bytes": 36926,
+      "sha256": "ad8f7bd2a83159233c591542ecb0223d0b5ff6fd449687a3f14975a70b78a749"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11511-despues.bin",
-      "bytes": 35554,
-      "sha256": "5b915be762de1d81376094c92215b30aa4a297b5a9264ba94e4981cb74841fde"
+      "bytes": 35337,
+      "sha256": "39f87e38baab634b5a8642ecd2690a06b961df5e2f75da258b11a87c52d5cadb"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11511-durante.bin",
-      "bytes": 35554,
-      "sha256": "5b915be762de1d81376094c92215b30aa4a297b5a9264ba94e4981cb74841fde"
+      "bytes": 35337,
+      "sha256": "39f87e38baab634b5a8642ecd2690a06b961df5e2f75da258b11a87c52d5cadb"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11511.bin",
-      "bytes": 35554,
-      "sha256": "5b915be762de1d81376094c92215b30aa4a297b5a9264ba94e4981cb74841fde"
+      "bytes": 35337,
+      "sha256": "39f87e38baab634b5a8642ecd2690a06b961df5e2f75da258b11a87c52d5cadb"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11512.bin",
@@ -2895,18 +2905,18 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11600-durante.bin",
-      "bytes": 44723,
-      "sha256": "d5cb292c188a6766746084ae553d81300133e53a516aa5c6a8eea597a2ad72d0"
+      "bytes": 41903,
+      "sha256": "187185bc8a60237fbdcfa5d93e78a4f14d554a24712208374dbf9683a55ed552"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/11600.bin",
-      "bytes": 44723,
-      "sha256": "d5cb292c188a6766746084ae553d81300133e53a516aa5c6a8eea597a2ad72d0"
+      "bytes": 41903,
+      "sha256": "187185bc8a60237fbdcfa5d93e78a4f14d554a24712208374dbf9683a55ed552"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/12100.bin",
-      "bytes": 27687,
-      "sha256": "e6c79d7bfdd621226302f59fe19eaed4afb58229d55771be290b93ce5ffafad3"
+      "bytes": 35071,
+      "sha256": "693b9ee56ae0fc2b3c4900b019c8ca0e35d38001ea9bb709f1bf508934367698"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/13119.bin",
@@ -2940,13 +2950,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/14100.bin",
-      "bytes": 33956,
-      "sha256": "71fc559f779e117a7d9acc41b88744a0abde1c7cd611fd148bfb44e9e0bb663d"
+      "bytes": 34986,
+      "sha256": "62cbd963c52434ab1c941764896b2150956c049d1a3d2d4ebefe47e95a76e11b"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/14223.bin",
-      "bytes": 35637,
-      "sha256": "50d822767086a51cfd2bd8ae737998cf9ab488be2cd3f3c8c7788c46cfc9c649"
+      "bytes": 35317,
+      "sha256": "2fc383dc213e9ac346bae05cb6af8d8ff925ae5dd2ed47c409b7a27de7b28d7e"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/14230.bin",
@@ -2955,13 +2965,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/15100.bin",
-      "bytes": 41533,
-      "sha256": "46aff00e58c0a45e5b002964cb7149f840160c4cb16b4dc4ec0cadd0b2ae6827"
+      "bytes": 35704,
+      "sha256": "25316c499f25bf2f1f3f0df3bb25c2ada15e22c33cfc291fa827adb380f57625"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/15211.bin",
-      "bytes": 33223,
-      "sha256": "fefeaf8a391a7ca7098b361656b026bd932e511dd975d5b3429402a534771515"
+      "bytes": 35035,
+      "sha256": "03edeb65256c78bfc60769c996c887248107c8dc050665b825b65e6d29906f90"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/15217.bin",
@@ -2985,8 +2995,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/15410.bin",
-      "bytes": 36029,
-      "sha256": "e7c31183c0979a58f212f0b6551886a3a29fe0765675e42ecb2d53b146448c68"
+      "bytes": 36415,
+      "sha256": "5cb84d60da1e370219d33fd8281ed681665df0dda8e30e3b01efd1d71d3fb64c"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/16401.bin",
@@ -3024,9 +3034,14 @@
       "sha256": "3dadeb398f897e8afbc999e571447d8820497b9066d7f515b62192590bfc1771"
     },
     {
+      "url": "proyecto/dist/red/atlas/volumenes/fachadas/20309-despues.bin",
+      "bytes": 36398,
+      "sha256": "a04c3cd5662a6cb574ce76eb6fd0b260849db133a64297553c41faecc6baf131"
+    },
+    {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/20309.bin",
-      "bytes": 21237,
-      "sha256": "7c0ae0771c7170003d437dc314f079dcd815ace72e2950a84a33c038ae3e76d2"
+      "bytes": 29462,
+      "sha256": "4d335ea74b07c8158d0930a48da723955b3558cdcb672ac4f2fa16354b7553e8"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/20410.bin",
@@ -3035,18 +3050,18 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/21010.bin",
-      "bytes": 35818,
-      "sha256": "1fda688512946a0570d56a3cb25c6ac4cbb920330aee3cf8d138bbe1444ba675"
+      "bytes": 36112,
+      "sha256": "8427f0322d19cb95613ff83e069594d960e09aa035bad77c14c295123b5b5eea"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/22100-despues.bin",
-      "bytes": 38020,
-      "sha256": "3060bbc563a99074441957617e2539b4f5a8b478b1f708fa83900bebdef6c0e7"
+      "bytes": 36168,
+      "sha256": "ced70a7856f8586d8c76e254e047b28433a4b57ae34f1dcffd043773d7896ada"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/22100.bin",
-      "bytes": 38020,
-      "sha256": "3060bbc563a99074441957617e2539b4f5a8b478b1f708fa83900bebdef6c0e7"
+      "bytes": 36168,
+      "sha256": "ced70a7856f8586d8c76e254e047b28433a4b57ae34f1dcffd043773d7896ada"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/22308.bin",
@@ -3055,8 +3070,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/23004.bin",
-      "bytes": 30383,
-      "sha256": "78334172e2c943e2866b3e4a74269890696ddbb567d64669d5765a452630667e"
+      "bytes": 36357,
+      "sha256": "c21024976fce07ea695b2264c8a83cbdf8256895ef05b819e627d4e906a8188e"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/23018.bin",
@@ -3070,8 +3085,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/30100.bin",
-      "bytes": 35200,
-      "sha256": "1ea082c01856cfdfeb1854d3650f097e4a6c910ac810766c28348b801cab3236"
+      "bytes": 34945,
+      "sha256": "4df62f7ee5aedba6b954d77dc9b4be77518d7a247ac730c8a374a078946651b7"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/30110.bin",
@@ -3080,33 +3095,33 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/30200.bin",
-      "bytes": 37794,
-      "sha256": "164ecacd5aa89717e642c6449ab6b4afeefccd84c9cea54c8d81623f1f5aefa3"
+      "bytes": 35386,
+      "sha256": "4d65e696fedbfb6bc3fdb201d4c029ba03ce9585f892792a5180e9c73a79732e"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/31400.bin",
-      "bytes": 34361,
-      "sha256": "765c05c29da882b79360f637c3b6e55378c3ebfa22eeaf7234883011e230c684"
+      "bytes": 34786,
+      "sha256": "bc89257a79170869097cfd169da32f514f8cc9a7ccab5604cff75a16a90d8edc"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/31412-antes.bin",
-      "bytes": 36061,
-      "sha256": "c91f2e33f8061eb4ac8b5ce78b878e628c05d5f9625886a20d9f2b111bc0129a"
+      "bytes": 35858,
+      "sha256": "cd9c26938a4adcb185f07294be9b34d7bd9c92520e765cdec965e33a846f16cc"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/31412-despues.bin",
-      "bytes": 36061,
-      "sha256": "c91f2e33f8061eb4ac8b5ce78b878e628c05d5f9625886a20d9f2b111bc0129a"
+      "bytes": 35858,
+      "sha256": "cd9c26938a4adcb185f07294be9b34d7bd9c92520e765cdec965e33a846f16cc"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/31412-durante.bin",
-      "bytes": 35758,
-      "sha256": "038623e3b63ae641676272ddaf2d673fb5e387c1d363259142c1f76c4e3d3f70"
+      "bytes": 35787,
+      "sha256": "e2a994ad5722a57a909d0176b456272126dbc3cdb2e0855a1cba45d04252164a"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/31412.bin",
-      "bytes": 36033,
-      "sha256": "23a4d6a30e79f682ec47c5ff058d856fc221290e9bf468c0d81ea2952864d265"
+      "bytes": 35794,
+      "sha256": "62c3c824cfef7cf3220c4f64b6eb55d3bf8b1e2bc42b579fcaff52bad21d30aa"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/35200.bin",
@@ -3130,28 +3145,28 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/37200.bin",
-      "bytes": 35037,
-      "sha256": "ad6deda6ed0e125c6709b8cbc4b3173693849aa33f46f492cfcea0a8d8a7812c"
+      "bytes": 35804,
+      "sha256": "f09cd120a0f0ee63349fc71aafe12b20e4ae656077095235652925da01a18c64"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/37300.bin",
-      "bytes": 34648,
-      "sha256": "dbcdb04f1f16863932afa03d027709f4bf16c3c22eede7161389505c9dc887cd"
+      "bytes": 28730,
+      "sha256": "fa61c609d7d459a1f2ede9d924c305afefb2e594aa698c50494cabe3cedc23fd"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/37500.bin",
-      "bytes": 37797,
-      "sha256": "28869bfc9db06b650cb7b625a937cca9dc5792f8491bbf098a6675f96ac2d595"
+      "bytes": 34627,
+      "sha256": "0f02c499d9c8ec1019d3fe79c219423c9fcfd6b6755aff1cd01c67386aaa3b71"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/37606.bin",
-      "bytes": 22010,
-      "sha256": "0976ba8a6d2ad6087591eea5a30499fd882b974200e77d5f27961f0bc6552c2a"
+      "bytes": 25615,
+      "sha256": "21d281feeb800442dee01dcb525039882abc7bd8766b8aae7dd05c1347287e9c"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/43019.bin",
-      "bytes": 36513,
-      "sha256": "7194c96610b150f921e2b1eca51cb3f6978b4e69449f3d34697ed9d4cc5cceee"
+      "bytes": 27716,
+      "sha256": "81f61bdb2fe164544088ee539d175eca95e181c1f8d5cc472d607da456d30b2b"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/50300.bin",
@@ -3165,8 +3180,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/50500.bin",
-      "bytes": 34446,
-      "sha256": "f5359e079738137dfebc2583d755d9ff7a0b47f54b5859f4f706e196ac5f60f3"
+      "bytes": 22737,
+      "sha256": "5764169a541978feec017998eabddd4c8a5c6b989a452641d4ede09c668ddf5b"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/51010.bin",
@@ -3195,8 +3210,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/51300.bin",
-      "bytes": 30162,
-      "sha256": "a238a67ac61b93ef94c0047b3d34cfa980e63aa28e8f1af30d7b6df24dc09f6a"
+      "bytes": 36038,
+      "sha256": "0a53fae9f205e2cb71c545d5abfc2d46c5afd7b5c2b496ec01b216eacbb09bd8"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/51404.bin",
@@ -3205,8 +3220,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/51405.bin",
-      "bytes": 36312,
-      "sha256": "c7111fe2793a6da36ff17a586f8e91d7a63d22663a770e8a211c58075be9bc95"
+      "bytes": 36830,
+      "sha256": "e35314b742a7afe1bd9497df0e2730ccb71579c32b8991e7efa750523994a9e7"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/51407.bin",
@@ -3240,18 +3255,18 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/54517.bin",
-      "bytes": 8523,
-      "sha256": "0dcabe562c07b30fabd9666de42b3fe3a7d7097daa17847d8d9f08a6db88b9b4"
+      "bytes": 8515,
+      "sha256": "1af9d01d07e625dbfd3069d2a233b7a34785630e9612bb0ff37433ab8179c384"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/55007.bin",
-      "bytes": 25705,
-      "sha256": "62f907beaeab22a743cdf4b2c8dc4cfbb126ad11c74a77d385eacc156ec9b0c6"
+      "bytes": 37232,
+      "sha256": "bd204af1a11b78d5d50dab88d7684691146a6cb26e99fe15554e6cfd1aed5421"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/55020.bin",
-      "bytes": 34061,
-      "sha256": "4bfc4abadd13f486761af7e9ec26eb100e1c8149c46cf996bb6591ed2e45118b"
+      "bytes": 37447,
+      "sha256": "622246ea4f190e2fe93b5c3cf7a3f00f58a231c130811324c294d0cd04342489"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/56310.bin",
@@ -3285,13 +3300,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/60400.bin",
-      "bytes": 36341,
-      "sha256": "6874535cd282b2b7e9bc00adec9e36eb303d3339b3c59341f502e47981dd507d"
+      "bytes": 35311,
+      "sha256": "21ce65d659a6e1ff629fd778915335e227eafe4d8ddc746cdc86e82cf1b43297"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/60600.bin",
-      "bytes": 35348,
-      "sha256": "bf83c51014fe7d239ad7edf7aab287b033e759e90ebafc11161577fec7af0f8b"
+      "bytes": 35749,
+      "sha256": "bb488c18a4b819136920d65aff40151a1d03e9e7627c3188e828908c0101cffe"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/60900.bin",
@@ -3300,8 +3315,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/60911.bin",
-      "bytes": 35861,
-      "sha256": "347bea00c4daa2722ba47440a6cc0ec583d317891252b7454a956e776de12869"
+      "bytes": 36232,
+      "sha256": "91220396449e7cbbb5db289dc79a9d77655c6c6e6b4903613f709a9b86a2c1a9"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/61200-antes.bin",
@@ -3325,8 +3340,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/61307.bin",
-      "bytes": 36924,
-      "sha256": "8c24ba180827b48a701eb92b9ffba405a9489677a5e07cc2c65847f42aa782ed"
+      "bytes": 37464,
+      "sha256": "2391b2d704588d59ee8f1b1d056ff2d36d3bbded392673373f70b4b96d377827"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/62102.bin",
@@ -3345,8 +3360,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/64100.bin",
-      "bytes": 35705,
-      "sha256": "6ff5c125d09d5c1e0a58c98c3795f874ceaa178c1286254dc27326c59e63fe7e"
+      "bytes": 36298,
+      "sha256": "bc89099d94b0974ef73d8f146408eb9ff63922705e490d542e7c5ab27cf6d0e5"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/65002.bin",
@@ -3360,13 +3375,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/65200.bin",
-      "bytes": 30539,
-      "sha256": "f6c7b60514508417c4b15615e00e4e9b19481f03c82c4110f8640095f6f88ce0"
+      "bytes": 35965,
+      "sha256": "81e826e8b3ae5460646a661220c198c7a336ba71a5ea9947d8daa285f3fc7d39"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/65300.bin",
-      "bytes": 34382,
-      "sha256": "89345ee7b38f375f11ed811cc1be7a83ac413ce8f0af7140a33f1f912d71822f"
+      "bytes": 18746,
+      "sha256": "58a103e918b7e9d002ee294043d0a31eca0a3308fbb6b1f2558144bb48e604d7"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/66202.bin",
@@ -3380,8 +3395,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/67200.bin",
-      "bytes": 23632,
-      "sha256": "eaf67b5bb5db71efdbd48277ac71107a9afbd118168355b75da9b5a6c89c49e3"
+      "bytes": 35638,
+      "sha256": "4d689ccd644224da9fda63c3aabb3c39810e3cab90d85d6abb4005d89cee8cc1"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/70002.bin",
@@ -3390,13 +3405,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/70200.bin",
-      "bytes": 25109,
-      "sha256": "8bfcc6356868c63cbf9dd9f458806ff1f536cf75a4177a913b5959f90cf3df8f"
+      "bytes": 30483,
+      "sha256": "f13e060a9033af2d043e27cb8e9dadbf70f0502f2d0919abc6ea3b8254a8d4c8"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/70600.bin",
-      "bytes": 27881,
-      "sha256": "63839458010024e54d1468be4c93a3f2ff2d92baeda78d1209b7fe343fcc3f90"
+      "bytes": 28865,
+      "sha256": "26dc22eaf7f3bb4cdda43ee16c55525c78c4a63d9bd7e3369a1562aa338240ce"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/70806.bin",
@@ -3415,8 +3430,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/71500.bin",
-      "bytes": 18185,
-      "sha256": "7e6c47167cdc18a6107d76216c1f1321e6e455cd4b58a614879f80c17e08b543"
+      "bytes": 35025,
+      "sha256": "144322170bbe2b429ab4c27e37147721979a3cab34df94b48a44a392ce1d1675"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/71801.bin",
@@ -3430,13 +3445,13 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/74200.bin",
-      "bytes": 36334,
-      "sha256": "dc5b5191786c4e084695d37335a69a11099808697755720066a195f813283cb6"
+      "bytes": 35776,
+      "sha256": "8e2434c3f7010253fc67a1c93587e4d65fd083bc41e7ee2ec0dc27ca7f79ee04"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/78400.bin",
-      "bytes": 37976,
-      "sha256": "67205a7ebed35d2582f1f494eab6deca9825ff4cf942b04cd4dc8d6c56957d52"
+      "bytes": 37567,
+      "sha256": "10b3c16dcb5e0a8adeee9b827189f017e1de4d670ed640dfb164c9978b39d256"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/78801.bin",
@@ -3475,18 +3490,18 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/79300.bin",
-      "bytes": 35603,
-      "sha256": "79c1e5507c737b07c3ab237ef4f51a03de7b61c1cca6650741830d7591058e4b"
+      "bytes": 36405,
+      "sha256": "689b3cfea7bc55c16dde9e7643e1f936de9b79858274fbb588652b121bb53c41"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/79309.bin",
-      "bytes": 20402,
-      "sha256": "a4abc2b860bd81c89e6b32a60187f18f2c334bbc9db4ec6d1fbc9856179a9a94"
+      "bytes": 30354,
+      "sha256": "1f3b050159773e8dd154e72def3bf5d0a9e492917d502de30b91d3b35a2c14f7"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/80100.bin",
-      "bytes": 28452,
-      "sha256": "920894d3af464b80406e1571da53a2cfffd5a77a09430b6940b8909d62ff5869"
+      "bytes": 35978,
+      "sha256": "03cdc1fd3bbaa2edbe38f559835712588c8590bc9d0e1a9e85734fb30ca4524c"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/81100.bin",
@@ -3495,8 +3510,8 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/82100.bin",
-      "bytes": 15536,
-      "sha256": "d9f9390b5f53b3560436e23539c549d2401c9dff1ca39352bed8378eef1aa454"
+      "bytes": 21770,
+      "sha256": "070ca74e348602aa1ea8995cf826db0d93ad86f9f3089607653b4868ff8d6ff8"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/97201.bin",
@@ -3510,13 +3525,23 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/fachadas/indice.json",
-      "bytes": 21896,
-      "sha256": "4707397218b1ffa763d48db9fab1d618e9fbb9005448090215369c2ef401360a"
+      "bytes": 22511,
+      "sha256": "ef0d72e509e571c666fe71dc581f987894bb47c91848626e2d312d67cd3d84db"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/fachadas/sagrera-durante.bin",
+      "bytes": 3884,
+      "sha256": "20c74e216b5958f1dd993973a83f377ab2a36e0fb8de7ee9d0f7f4ff85b4bde8"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/fachadas/sagrera.bin",
+      "bytes": 7739,
+      "sha256": "c22bccbea182d973225c991b95bff68a1dba9920eabf7f2779e330528b232e39"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/indice.json",
       "bytes": 2134,
-      "sha256": "bb95a9d557a3d5fbb7528ca7a8f33c6bf7191bb6ae983f9fca6857d94d878a17"
+      "sha256": "6c84f26af1443312e664b2bf19647ded4e96db4d04775a9dd47460e63075ff42"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/03216-despues.bin",
@@ -3547,6 +3572,16 @@
       "url": "proyecto/dist/red/atlas/volumenes/obras/10600-durante.bin",
       "bytes": 36948,
       "sha256": "b1bed80bfdfe1fb0d9fb9a9125e74795710ad0e1275db5938da505d601320fde"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/obras/11208-despues.bin",
+      "bytes": 23272,
+      "sha256": "6f7e75d1e2f7ce477de47b6b557357fdef9f1481d57dab341ec212b5f28275bc"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/obras/11208-durante.bin",
+      "bytes": 36000,
+      "sha256": "63347b35e41671fd907555f85019c2aa6dacf59e3ce7f057ab85dfc3eba88587"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/11511-antes.bin",
@@ -3587,6 +3622,16 @@
       "url": "proyecto/dist/red/atlas/volumenes/obras/17000-durante.bin",
       "bytes": 36843,
       "sha256": "e2e1ac7cc0b80ec5d31e1bbf61c51e9dcc0c176ecc2e76bb47831e068f93257c"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/obras/20309-despues.bin",
+      "bytes": 33486,
+      "sha256": "6c435d4a9177c948e4d39d5dd370ec6250d044d73b9a6e262eb182e64ae4f150"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/obras/20309-durante.bin",
+      "bytes": 36214,
+      "sha256": "b54f1280743f87d40daac510e0b8c9ab8b752b3da7e24ea9e9410f945e7baa65"
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/22100-despues.bin",
@@ -3650,8 +3695,23 @@
     },
     {
       "url": "proyecto/dist/red/atlas/volumenes/obras/indice.json",
-      "bytes": 3451,
-      "sha256": "b8a14462a15b625378cdfeb2f8289a5c2fbfb4265bceab4f69c1c40584fa329e"
+      "bytes": 4386,
+      "sha256": "3b2cd5bbc74056699844860b66adbd03db3255e841b335abad0b0d8ec865bdf1"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/obras/sagrera-antes.bin",
+      "bytes": 32247,
+      "sha256": "6d04cd77857d127126ca851001a0f03d04b83a50253f9e4f2fd04f507e0d0bd8"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/obras/sagrera-despues.bin",
+      "bytes": 37884,
+      "sha256": "0de69d1ae344b21d2b1fb6e90554d6caeaeca5b5588faa03234fb35a48cc06cb"
+    },
+    {
+      "url": "proyecto/dist/red/atlas/volumenes/obras/sagrera-durante.bin",
+      "bytes": 35593,
+      "sha256": "ae2b945a166bbea3037768bd89d9769d825669d5d863f6e1894cb8ac937da73d"
     },
     {
       "url": "proyecto/dist/red/atlas.js",
@@ -5145,8 +5205,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/cubiertas-propias.js",
-      "bytes": 4144,
-      "sha256": "a350ecc717427108a63053282a5d0bf3512e284e625004ed3ca230dcde720824"
+      "bytes": 4863,
+      "sha256": "d781dcf03b14bcaa54e49f96004bf06d3f3ee0e6349797641783c922bdbceeb1"
     },
     {
       "url": "proyecto/dist/estaciones/curva.js",
@@ -5224,6 +5284,11 @@
       "sha256": "3b95461d1ffa302938024be0c36aa4db4f9b0719606e9aeda9e7e5a20b98a28d"
     },
     {
+      "url": "proyecto/dist/estaciones/fachadas-obras.js",
+      "bytes": 4026,
+      "sha256": "a55e6dbc3fa80351e188ddb446e6cdd9d0bb64719291c6c3f730dc76ff4d65d6"
+    },
+    {
       "url": "proyecto/dist/estaciones/fachadas-piezas.js",
       "bytes": 11155,
       "sha256": "21bc5dfa4356a4e4c058918f271f637375561113761ec01920478dddf61e060a"
@@ -5235,8 +5300,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/fachadas.js",
-      "bytes": 20648,
-      "sha256": "e5f5b9306715fdac34760dd745279ab32ca4c627bcfbdba4361bea02f3dcfc38"
+      "bytes": 20719,
+      "sha256": "760266981d1c0ea8426cb23739ce504b64fd17c10aff36a9826f821b170c6997"
     },
     {
       "url": "proyecto/dist/estaciones/ficha-obra.js",
@@ -5255,8 +5320,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/geometry.js",
-      "bytes": 11728,
-      "sha256": "0e7a1c10f4a9d6cdfd50458babbfd120672fd105a2df66a062011ac7cb457bae"
+      "bytes": 11737,
+      "sha256": "2f1020ce4cfbc6cac1ed5eeedd7d1249ba7c19476bd131a86afb59b0f611e220"
     },
     {
       "url": "proyecto/dist/estaciones/glazing.js",
@@ -5404,6 +5469,21 @@
       "sha256": "c47a978c2d032514ac909dbb91fcc5c34b7a591154b5f32c29fa0493c327e09f"
     },
     {
+      "url": "proyecto/dist/estaciones/obras/11208-antes.webp",
+      "bytes": 47700,
+      "sha256": "712396568eb694795a071c26abc6e591abf030532e6c991afb3c1f44c09700af"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/11208-despues.webp",
+      "bytes": 50444,
+      "sha256": "875d39351c78a7eb7d7b1a5a062bf167831eb1acd3393af9c0496cd21e8d4da4"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/11208-durante.webp",
+      "bytes": 80580,
+      "sha256": "16fc4ec1fed22575ca678e7da907f2e5418436bdb8d19e8aa99c811b9f849fd5"
+    },
+    {
       "url": "proyecto/dist/estaciones/obras/11511-antes.webp",
       "bytes": 53842,
       "sha256": "b9da682531d012c63a7ce047fbd5d6035a7d4008a82e395f032b45cc025b1015"
@@ -5442,6 +5522,21 @@
       "url": "proyecto/dist/estaciones/obras/17000-durante.webp",
       "bytes": 107310,
       "sha256": "346006add3d4a2cef59ecf5b1b2065466d9815d56855d4424e50c37d7a4c2fea"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/20309-antes.webp",
+      "bytes": 35302,
+      "sha256": "6c72394d197278f9d39223332c7270e2cf7e6f642a58bc1ce04872cf4ee4cca2"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/20309-despues.webp",
+      "bytes": 39694,
+      "sha256": "b74568567084d0cb914cabacdd54880fedda7afea2ed05f8a647f8a791a5dbf4"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/20309-durante.webp",
+      "bytes": 51752,
+      "sha256": "24075af7927ae8d79e813899e9598683cebdde9a6755cf9d91e34f770f22cf9f"
     },
     {
       "url": "proyecto/dist/estaciones/obras/22100-antes.webp",
@@ -5515,8 +5610,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/obras/61200-durante.webp",
-      "bytes": 50966,
-      "sha256": "63c0d1f9185b04d99ade8c87b5fa5a0f68a6b5c8eb8f7a32b0235403a635c2c9"
+      "bytes": 52854,
+      "sha256": "ac66854fc8f3079aea7c157a60eb11f9c9dda2fe195774cc3a3985e85eaf3e09"
     },
     {
       "url": "proyecto/dist/estaciones/obras/almeria.js",
@@ -5554,6 +5649,11 @@
       "sha256": "411bff422a7836c293e0cffe68c0a2ff4669dbfbd25692b7993603c6968602f8"
     },
     {
+      "url": "proyecto/dist/estaciones/obras/lugo.js",
+      "bytes": 3908,
+      "sha256": "5372febf7c4c30f10cafb4a3c18fc81280d1373218e5d85265d9f06e45e8825c"
+    },
+    {
       "url": "proyecto/dist/estaciones/obras/murcia.js",
       "bytes": 6754,
       "sha256": "123ae8d519be982930057992061ebd43b6de9eb92a8b0b50d2132eb34667adc4"
@@ -5562,6 +5662,26 @@
       "url": "proyecto/dist/estaciones/obras/ourense.js",
       "bytes": 2506,
       "sha256": "170aadeed09f282d4a8a030d13dd711258c5e9ea2fffe7ba34b766b03f17c9c0"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/sagrera-antes.webp",
+      "bytes": 36382,
+      "sha256": "695918221827fe4db49d6428e30ce3c056b8b1cb9cb9ece0b4edc22be760b72a"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/sagrera-despues.webp",
+      "bytes": 63356,
+      "sha256": "e45934a93fc051facf943926cb00a1f34e4a675a005b1799552ef742dc7a0aa6"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/sagrera-durante.webp",
+      "bytes": 42300,
+      "sha256": "ddc40d80f0728645c4fc8acac842ae3c6aee78ee297f8458c63aa8a72eefc835"
+    },
+    {
+      "url": "proyecto/dist/estaciones/obras/sagrera.js",
+      "bytes": 3914,
+      "sha256": "c3e961172e72e655ed6d4d3c6ca6088ca02f52d6a95dc74b712eb9ccebfda0d5"
     },
     {
       "url": "proyecto/dist/estaciones/obras/sorolla.js",
@@ -5574,9 +5694,14 @@
       "sha256": "27b2784b2408b14abfc69bbf4a6cb1af2bd22110b4514ae872fbf0613ad3f438"
     },
     {
+      "url": "proyecto/dist/estaciones/obras/vitoria.js",
+      "bytes": 4245,
+      "sha256": "15b1bb840ba72683c4f7fea3d5e9c955bee68a052d6b6e904261aefcda864954"
+    },
+    {
       "url": "proyecto/dist/estaciones/obras.js",
-      "bytes": 2666,
-      "sha256": "82541c3469a8317aeb64caaa20b55d89135930e2860f153e7bbbb616c68be825"
+      "bytes": 2713,
+      "sha256": "22ace565a7f46c145b2708ab7462025fb884098ed7d02ce74665945677795d93"
     },
     {
       "url": "proyecto/dist/estaciones/pack-visibility.js",
@@ -5609,9 +5734,14 @@
       "sha256": "9d13d6d8239f5ce92a7133cf635c8bab3107157ad6a6efa990618a6df5461dfb"
     },
     {
+      "url": "proyecto/dist/estaciones/piezas-proyecto.js",
+      "bytes": 4125,
+      "sha256": "27a920ee159665e32994a88b57ff13ebf53a68437e0536701a97b7b62ef93f13"
+    },
+    {
       "url": "proyecto/dist/estaciones/piezas.js",
-      "bytes": 17590,
-      "sha256": "0f42864dae9d52f3792a927ab09efcc3955f2328344ee0d55b642d0f3ea9d488"
+      "bytes": 17712,
+      "sha256": "8a8bf0e9b2afebdf2240d4f7895db3f36f0ca92c0b7b014151c06b34fffe66ce"
     },
     {
       "url": "proyecto/dist/estaciones/planos/02003.json",
@@ -5741,7 +5871,7 @@
     {
       "url": "proyecto/dist/estaciones/planos/10000.json",
       "bytes": 30350,
-      "sha256": "8f8b7c821c899fb92a161ff81093813a6cd13b46d44ab2642180b900af7f42a5"
+      "sha256": "9d771ec4af7cfe4b4b842dd22f770b480a826bda580767a4b1b67e54a833d3e8"
     },
     {
       "url": "proyecto/dist/estaciones/planos/10400.json",
@@ -6010,8 +6140,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/37001.json",
-      "bytes": 44324,
-      "sha256": "e4e936dc8846226a654f51708eadfedbec827c4e802d02bd120765e349c75ef5"
+      "bytes": 44318,
+      "sha256": "4794077c746c745c22178fd63fccaa4def2e6a24dbc22dbdca7657278f777371"
     },
     {
       "url": "proyecto/dist/estaciones/planos/37200.json",
@@ -6070,8 +6200,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/51051.json",
-      "bytes": 13828,
-      "sha256": "e789fa56f36560ad6513e02c37ef05c0fbf34df0ec30bb7d1f6c3b5c36f89c75"
+      "bytes": 13834,
+      "sha256": "200e62e431cdf246981a107a382532b813b4e9923a41079539858bfe45369b4e"
     },
     {
       "url": "proyecto/dist/estaciones/planos/51100.json",
@@ -6136,7 +6266,7 @@
     {
       "url": "proyecto/dist/estaciones/planos/54517.json",
       "bytes": 55092,
-      "sha256": "2a92a91e6395ac7c6087731ad21e7d72e99a1cbb5b415c17c860c5b927eb712e"
+      "sha256": "f20432f2b700d5d3719834f246fdee992b17c9cb3137587cda271adff6bcbfec"
     },
     {
       "url": "proyecto/dist/estaciones/planos/55007.json",
@@ -6350,8 +6480,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/79300.json",
-      "bytes": 55996,
-      "sha256": "c15a9b8f42ef470353584b1947c5549b874df5b57bd3353114c6a8f84735a30e"
+      "bytes": 56011,
+      "sha256": "88f5db5340ad2c5b5548383c89a4904f17e6ab15295aa5c8e6ed123dd34b8b24"
     },
     {
       "url": "proyecto/dist/estaciones/planos/79309.json",
@@ -6395,8 +6525,13 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/index.json",
-      "bytes": 31759,
-      "sha256": "205b7a22563ea7d52e95561bcf15e9565e15738409062c913d1f3f541a8afad1"
+      "bytes": 31970,
+      "sha256": "dcdbecbffd7232f60c76b7285f7ea878dc10a3d5b62be9e002c488cae286311c"
+    },
+    {
+      "url": "proyecto/dist/estaciones/planos/sagrera.json",
+      "bytes": 68091,
+      "sha256": "be1bf9b56c7b599cce7974ce0278eadddc47fd9c32ffbf334cb11b36f3a0cb3f"
     },
     {
       "url": "proyecto/dist/estaciones/planta.js",
@@ -7217,6 +7352,11 @@
       "url": "proyecto/dist/estaciones/playas/98305.json",
       "bytes": 2387,
       "sha256": "9650da298c746339b131a657a059b4c2fe3025daed656449e708512987146f5e"
+    },
+    {
+      "url": "proyecto/dist/estaciones/playas/sagrera.json",
+      "bytes": 18867,
+      "sha256": "b236a4f7782d6c61861d79ce35900f305eb5cfff47ecc9309a4ab45efd578e7f"
     },
     {
       "url": "proyecto/dist/estaciones/pluma.js",

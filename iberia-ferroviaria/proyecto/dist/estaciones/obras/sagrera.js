@@ -1,0 +1,19 @@
+import {pieza,quitar} from '../obras.js';
+const nada=p=>{p.halls=[];p.roofs=[];p.features=[];p.platforms=[];p.levels=p.levels.filter(l=>l.id==='P0')};
+export default {
+  estacion:'sagrera',titulo:'La Sagrera, la gran estación del norte de Barcelona',promotor:'Admin y Barcelona Sagrera Alta Velocitat',coste:'1.274 millones de euros contratados',avance:.7,
+  resumen:'Ocho vías de alta velocidad, un vestíbulo debajo y Cercanías en el nivel más hondo, con un parque lineal encima. La caja de hormigón ya está hecha y los trenes la cruzan sin parar. Falta el edificio de viajeros.',
+  datos:[['Contratado hasta ahora','1.274 M€, con más de 1.000 ejecutados'],['Edificio de viajeros','287,2 M€ sin IVA'],['Alta velocidad','8 vías de ancho internacional'],['En servicio sin parada','3 vías desde marzo de 2025'],['Bicicletas','1.500 plazas'],['Parque','Más de 4 km sobre las vías'],['Proyecto','B720 Fermín Vázquez Arquitectos']],
+  hitos:[['2010-02-08','Empiezan las obras de la estructura'],['2013-01-08','Cruzan los primeros trenes de alta velocidad'],['2025-03-01','Tres vías en servicio dentro de la caja'],['2026-12-21','Se autoriza la licitación del edificio'],['2027-12-31','Empieza el edificio de viajeros',1],['2032-12-31','Apertura, como pronto',1]],
+  fases:{
+    antes:{playa:null,texto:'Una playa de mercancías abandonada que parte en dos Sant Andreu y Sant Martí. Solo quedan vías oxidadas, montones de tierra y naves cerradas.',esquema:'Vías muertas de la antigua estación de mercancías.',
+      plano(p){nada(p);p.tracks=[]},
+      piezas:[...[-30,-22,-14,2,10,26].map((x,i)=>pieza('via',x,(i%3-1)*26,3,300-i*24,{gauge:1668,hecho:1,giro:0})),pieza('tierra',0,0,84,380),pieza('monton',-4,-60,18,14),pieza('monton',18,70,22,16),pieza('monton',-34,110,16,12),pieza('nave',-62,-36,16,84,{h:6.4}),pieza('nave',-66,58,19,54,{h:5.6}),pieza('acopio',34,-30,10,12),pieza('valla',0,0,92,400)]},
+    durante:{desde:'2010-02-08',texto:'La estructura está terminada y cubierta. Los trenes entre Sants y Francia pasan por tres de las ocho vías mientras a su lado se preparan el patio intermodal y el edificio de viajeros.',esquema:'Tres vías en servicio sin parada. Las otras cinco esperan.',
+      plano(p){nada(p);p.tracks=p.tracks.filter(t=>['6','7','8'].includes(t.n));for(const t of p.tracks)t.platform=false},
+      piezas:[pieza('cajaAV',0,0,86,410,{h:9.4,hecho:.86,pilares:[-20.25,-.15,20.05]}),pieza('grua',-64,-44,7,7,{h:46,largo:54,pluma:.5,gancho:22}),pieza('grua',-58,64,7,7,{h:40,largo:46,pluma:5.4,gancho:12}),pieza('tierra',-78,0,58,170),pieza('valla',-78,0,66,180),pieza('pantallas',-72,0,40,70,{hecho:.5}),pieza('excavadora',-84,-20,6,6,{giro:40}),pieza('excavadora',-60,20,6,6,{giro:230}),pieza('camion',-98,30,3,9,{giro:8}),pieza('camion',-99,-40,3,9,{giro:176,cuba:1}),pieza('monton',-90,60,18,14),pieza('acopio',-96,-66,12,16),pieza('casetas',-102,8,24,3,{giro:90}),pieza('cuadrilla',-76,40,16,16,{n:7}),pieza('cuadrilla',-76,-58,14,14,{n:5}),pieza('rotulo',-112,-10,12,1,{giro:-90,texto:'Estació de La Sagrera',pie:'Alta velocidad, Cercanías, metro y autobuses'})]},
+    despues:{desde:'2032-12-31',previsto:true,aprox:true,texto:'El patio intermodal recibe a los viajeros bajo una gran pérgola de madera. Se baja a un vestíbulo único y desde allí se sube a la alta velocidad o se baja a Cercanías. Encima corre el parque del Camí Comtal.',esquema:'Ocho vías de alta velocidad y cuatro de Cercanías debajo.',
+      piezas:[pieza('cajaAV',0,0,86,410,{h:9.4,hecho:1,parque:1,pilares:[-20.25,-.15,20.05]}),pieza('pergola',-76,0,60,120,{h:12.5}),pieza('pavimento',-82,0,70,160),pieza('jardin',-82,-112,60,50,{cada:60}),pieza('jardin',-82,112,60,50,{cada:60})]}
+  },
+  fuentes:['Ara, licitación del edificio, diciembre de 2026','Ara, la obra entra en fase decisiva, febrero de 2026','Moncloa.com, octubre de 2026','OpenStreetMap, trazado de las vías']
+};

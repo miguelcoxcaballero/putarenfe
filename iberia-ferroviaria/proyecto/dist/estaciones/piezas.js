@@ -1,5 +1,6 @@
 // Piezas sueltas de un plano: maquinaria y cierres de obra, estructuras a medio hacer, andenes nuevos,
 // jardines y cubiertas singulares. Cada una ocupa un rectángulo (x, z, w, d, giro) del plano.
+import {pasarela,pergola,cajaAV,nave} from './piezas-proyecto.js';
 import {span,centers} from './geometry.js';
 import {streetLevel} from './subsuelo.js';
 
@@ -275,9 +276,9 @@ function eliptica(b,p){
   b.at(0,0,0,0,()=>{b.column(0,2,0,.16,4,0xbfc5c8,'metal');b.box(0,4.9,0,3.2,1.9,.35,0x23303a,'screen')});
   for(let i=0;i<10;i++){const a=i/10*6.283+.3;b.at(Math.cos(a)*A*.5,0,Math.sin(a)*B*.5,-a+Math.PI/2,()=>b.box(0,.24,0,2.2,.46,.6,0xcac2b2,'concrete'))}
 }
-const piezas={grua,valla,casetas,excavadora,camion,monton,tierra:tierraMovida,acopio,cuadrilla,estructura,andamio,pantallas,rotulo,via,anden,edificio,losaPlaza,arbol:(b,p)=>arbol(b,{h:p.h}),palmera,jardin,pavimento,eliptica};
+const piezas={grua,valla,casetas,excavadora,camion,monton,tierra:tierraMovida,acopio,cuadrilla,estructura,andamio,pantallas,rotulo,via,anden,edificio,losaPlaza,arbol:(b,p)=>arbol(b,{h:p.h}),palmera,jardin,pavimento,eliptica,pasarela,pergola,cajaAV,nave};
 // Las que tapan el interior se ocultan con la cubierta en los cortes por planta.
-const altas=new Set(['grua','edificio','losaPlaza','estructura','andamio']);
+const altas=new Set(['grua','edificio','losaPlaza','estructura','andamio','pergola','cajaAV','nave']);
 
 export function colocarPiezas(base,cover,layout,level){
   const lista=(Array.isArray(layout.piezas)?layout.piezas:[]).filter(p=>(p.level||'P0')===level.id&&piezas[p.tipo]);

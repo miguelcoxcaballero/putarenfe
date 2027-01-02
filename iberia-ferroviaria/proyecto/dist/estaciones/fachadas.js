@@ -9,6 +9,7 @@ import {CATALUNA} from './fachadas-cataluna.js';
 import {NOROESTE} from './fachadas-noroeste.js';
 import {SUR} from './fachadas-sur.js';
 import {EBRO} from './fachadas-ebro.js';
+import {OBRAS} from './fachadas-obras.js';
 import {NORTE} from './fachadas-norte.js';
 import {INTERIOR} from './fachadas-interior.js';
 
@@ -243,4 +244,4 @@ const PROPIAS={...MESETA,...LEVANTE,...CATALUNA,...NOROESTE,...SUR,...EBRO,
   '60600':{'Vestíbulo':albacete},
   '05000':{'Edificio histórico':granada,'Vestíbulo':granadaNueva}
 };
-export const fachadaPropia=(layout,r)=>PROPIAS[layout.id]?.[r.name]||null;
+export const fachadaPropia=(layout,r)=>OBRAS[layout.id]?.[r.name]||PROPIAS[layout.id]?.[r.name]||null;

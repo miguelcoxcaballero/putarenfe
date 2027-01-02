@@ -59,6 +59,7 @@ function signature(){
   const files=[fileURLToPath(import.meta.url),fileURLToPath(new URL('./volumenes-obra.mjs',import.meta.url)),
     ...['layout','parodia','subsuelo','architecture','structure','geometry','historic','canopies',
         'murcia','murcia-nueva','infrastructure','urban','obras'].map(name=>dir+name+'.js'),
+    ...fs.readdirSync(dir).filter(f=>/^(fachadas|cubiertas|piezas-proyecto|curva).*\.js$/.test(f)).sort().map(f=>dir+f),
     root+'complementos/estaciones3d/capas.js',
     ...fs.readdirSync(modules,{recursive:true}).sort().filter(f=>f.endsWith('.js')).map(f=>path.join(modules,f))];
   return digest(files.map(f=>digest(fs.readFileSync(f))).join('.'));

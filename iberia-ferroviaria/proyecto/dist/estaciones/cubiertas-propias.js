@@ -41,7 +41,17 @@ function aguas(b,layout,r){
     span(-d/2+3,d/2-3,7,z=>b.box(0,y-.14,z,1.4,.08,.24,0xfff0d4,'light'));
   });
 }
+// Marquesina de madera laminada: pilares en V, costillas y tablero, como en los proyectos nuevos.
+function madera(b,r){
+  const {w,d}=r,h=r.h||5,pin=0xb98a57;
+  b.at(r.x,r.y||0,r.z,0,()=>{
+    b.box(0,h+.42,0,w,.16,d,0x62686a,'metal');b.box(0,h+.3,0,w-.1,.1,d-.1,0xcba36f,'floor');for(const s of [-1,1])b.box(s*w/2,h+.3,0,.14,.42,d+.1,pin,'floor');
+    span(-d/2+.6,d/2-.6,2.4,z=>b.box(0,h+.08,z,w-.3,.36,.16,pin,'floor'));b.box(0,h-.2,0,.3,.5,d-1,pin,'floor');
+    span(-d/2+4,d/2-4,9.6,z=>{b.box(0,.3,z,.7,.6,.7,0xbdb9ae,'concrete');for(const s of [-1,1])b.beam([0,.5,z],[0,h-.3,z+s*1.9],.22,.3,pin,'floor');b.box(0,h-.52,z+4.8,.3,.08,3,0xfff0d4,'light')});
+  });
+}
 export function cubiertaPropia(b,layout,r){
   if(r.style==='cercha'){cercha(b,r);return true}
+  if(r.style==='madera'){madera(b,r);return true}
   if(r.style==='aguas'){aguas(b,layout,r);return true}
 }

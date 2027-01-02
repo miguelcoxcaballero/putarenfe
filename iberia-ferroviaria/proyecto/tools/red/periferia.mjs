@@ -140,3 +140,4 @@ for(const entry of plans){
   pages[entry.id]=await bake({...entry,...plan});
 }
 if(!filter.length)fs.writeFileSync(out+'index.json',JSON.stringify({span,pages,lines:hash(rails),sources,source:Object.fromEntries(source)})+'\n');
+else if(filter.length){const f=out+"index.json",d=read(f);Object.assign(d.pages,pages);Object.assign(d.source,Object.fromEntries(source));fs.writeFileSync(f,JSON.stringify(d)+"\n")}

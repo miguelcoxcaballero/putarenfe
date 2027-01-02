@@ -2,7 +2,7 @@
 // El plano guardado corresponde a una de ellas; las otras lo modifican antes de levantar el modelo.
 export const FASES=['antes','durante','despues'];
 export const NOMBRE_FASE={antes:'Antes de la obra',durante:'Durante la obra',despues:'Obra terminada'};
-const fichas={61200:'murcia',11511:'donostia',56312:'almeria',11600:'irun',31412:'coruna',22100:'ourense',10600:'valladolid','06006':'lorca','03216':'sorolla',60000:'atocha',17000:'chamartin'};
+const fichas={61200:'murcia',11511:'donostia',56312:'almeria',11600:'irun',31412:'coruna',22100:'ourense',10600:'valladolid','06006':'lorca','03216':'sorolla',60000:'atocha',17000:'chamartin',20309:'lugo',11208:'vitoria',sagrera:'sagrera'};
 const cargadas=new Map();
 
 export const tieneObra=id=>!!fichas[id];
