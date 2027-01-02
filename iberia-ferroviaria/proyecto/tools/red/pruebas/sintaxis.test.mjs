@@ -18,3 +18,6 @@ test('los acabados del visor cargan y se ofrecen',async()=>{
   const m=await import(path.join(raiz,'complementos/acabados/index.js'));
   assert.equal(typeof m.vestir,'function');assert.ok(m.hayNodos);assert.ok(Object.keys(m.recetas).length>20);
 });
+for(const k of ['estaciones','estaciones3d','trenes','objetos','ciudad','jardin','personas','imagen'])test('carga el complemento '+k,async()=>{
+  const m=await import(path.join(raiz,'complementos',k,'index.js'));assert.ok(Object.keys(m).length);
+});

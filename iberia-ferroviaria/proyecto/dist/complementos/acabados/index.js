@@ -11,7 +11,7 @@ import * as T from '../../estaciones/vendor/three.js';
 import {recetas,suelo,suelos} from './recetas.js';
 import {claseAcabado} from './superficie.js';
 import {elige} from './eleccion.js';
-import {ajusta} from '../memoria.js';
+import {ajusta,ladoMax} from '../memoria.js';
 export {recetas,suelo,suelos};
 
 const base=new URL('./texturas/',import.meta.url);
@@ -35,7 +35,8 @@ class Vestidor{
     let listo;
     this.look.pending?.push(new Promise(r=>{listo=r}));
     const t=new T.TextureLoader().load(new URL(archivo+'.webp',base).href,()=>{
-      ajusta(t);
+      // En tableta, un pavimento de 1024 por cada par de metros ya supera lo que enseña la pantalla.
+      ajusta(t,this.nivel<2?Math.min(1024,ladoMax()):ladoMax());
       if(this.muerto)t.dispose();else this.look.invalidate?.();listo();
     },undefined,()=>listo());
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;

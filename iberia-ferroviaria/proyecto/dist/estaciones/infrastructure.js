@@ -247,7 +247,7 @@ export function terminalHead(b,l){
   }
 }
 
-function platformBoard(b,p,offset,name,index,showName=true,led=false){
+function platformBoard(b,p,offset,name,index,showName=true,led=false,aparte=false){
   const clear=Math.min(3.21,p.w-.8);
   if(clear<.76)return;
   for(const s of [-1,1]){
@@ -257,9 +257,9 @@ function platformBoard(b,p,offset,name,index,showName=true,led=false){
   const lines=p.tracks;
   if(clear>2.385&&index%2===0&&b.hasModel?.('monitor-colgado')){
     const via=lines[index%lines.length];
-    if(led){
-      // El panel LED es más ancho que una tele y tapaba el rótulo: lleva su propio pórtico, unos metros más allá.
-      const z=offset+6.4,x=Math.min(1.34,p.w*.5-.36);
+    if(aparte){
+      // La pantalla tapaba el número de vía y el nombre: lleva su propio pórtico, unos metros más allá.
+      const z=offset+6.4,x=Math.min(led?1.34:.92,p.w*.5-.36);
       for(const s of [-1,1])b.box(s*x,2.03,z,.084,4.06,.084,0x535c65,'steel');
       b.box(0,4.02,z,x*2+.084,.12,.11,0x535c65,'steel');
       b.contact(0,0,z,x*2.6,.6,.4);
@@ -414,7 +414,7 @@ function platform(b,p,layout,index){
         let z=q;
         while(!open(z)&&z<q+19)z+=2.8;
         if(!open(z)||z>c-2.8)continue;
-        platformBoard(b,p,z,name,i,(i+index)%3!==2,led&&z+6.4<c-1.5&&open(z+6.4,1.2));
+        platformBoard(b,p,z,name,i,(i+index)%3!==2,led,z+6.4<c-1.5&&open(z+6.4,1.2));
         if(w>=4.5&&z<c-9.5&&open(z+5.734,3)&&(b.detailed||i%2===0)){
           const cnt=clamp(Math.floor((w-2.8)/.57),2,5);
           bench(b,0,0,z+5.734,Math.PI*.5,cnt,0x596c78);

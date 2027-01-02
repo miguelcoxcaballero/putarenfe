@@ -1,6 +1,7 @@
 // Viajeros de los trenes. Comparten vestuario, huesos, mallas y texturas con
 // el vestíbulo. Un atlas común reúne las posturas de asiento y de pie.
 // El módulo se importa al acercarse a una composición que transporta viajeros.
+import {ajusta,ladoGente} from '../memoria.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {medir, posturaDe, HUESOS, CUERPO, COLUMNAS} from '../personas/animacion.js';
 import {cargarModelos, Lote, aMedia, crearMateriales, compatible, mallaSombra} from '../personas/malla.js';
@@ -76,7 +77,7 @@ async function cargar() {
   if(!compatible()) throw new Error('Las figuras requieren materiales de nodos.');
   const modelos=await cargarModelos();
   const color=await new T.TextureLoader().loadAsync(new URL('../personas/viajeros-color.webp',import.meta.url).href);
-  color.colorSpace=T.SRGBColorSpace;color.anisotropy=4;
+  color.colorSpace=T.SRGBColorSpace;color.anisotropy=4;ajusta(color,ladoGente());
   const movimiento=movimientos(modelos);
   const {cuerpo,sombra}=crearMateriales({movimiento,color,detalle:false});
   cuerpo.name='Viajeros en tren';

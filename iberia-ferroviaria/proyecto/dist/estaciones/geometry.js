@@ -162,6 +162,12 @@ export class Batch {
     this.put(shape,matrix.compose(position,rotation,scale),color,mat);
   }
   box(x,y,z,w,h,d,color,mat='paint',yaw=0,pitch=0,roll=0){
+    // Un carril de quinientos metros y cuatro centímetros pierde precisión al recortarse y salpica píxeles: va por tramos.
+    if(d>90&&w<.35&&h<.35&&!pitch&&!roll){
+      const n=Math.ceil(d/48),l=d/n,s=Math.sin(yaw),c=Math.cos(yaw);
+      for(let i=0;i<n;i++){const q=(i+.5)*l-d/2;this.solid('box',x+s*q,y,z+c*q,w,h,l,color,mat,yaw)}
+      return;
+    }
     this.solid('box',x,y,z,w,h,d,color,mat,yaw,pitch,roll);
   }
   column(x,y,z,r,h,color,mat='steel',shape='column'){

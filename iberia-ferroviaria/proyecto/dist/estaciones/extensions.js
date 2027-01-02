@@ -20,7 +20,7 @@ export const calienta=()=>Promise.allSettled(Object.values(modules).map(f=>f()))
 export async function extensions(options={},layout){
   const flags={...available,...options.extensions};
   const studio=layout?.tier==='studio';
-  const issue=(key,error)=>options.onExtensionIssue?.(key,error);
+  const issue=(key,error)=>{console.error(`Complemento «${key}» sin cargar:`,error);options.onExtensionIssue?.(key,error)};
   const add=async key=>{
     if(!flags[key])return null;
     if(studio&&!['trenes','imagen'].includes(key))return null;

@@ -29,6 +29,8 @@ export function aprieta(recuerda=true){
   return true;
 }
 export const ladoMax=()=>[4096,2048,1024,512][aprieto()];
+// La gente va difuminada y se ve pequeña: en una tableta su lámina no pasa de 1024.
+export const ladoGente=()=>justa()?Math.min(1024,ladoMax()):ladoMax();
 export const presupuesto=()=>[1400,520,300,170][aprieto()];
 export function ajusta(t,tope=ladoMax()){
   const i=t.image,w=i?.naturalWidth||i?.width||0,h=i?.naturalHeight||i?.height||0,k=tope/Math.max(w,h);

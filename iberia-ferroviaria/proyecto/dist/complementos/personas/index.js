@@ -3,7 +3,7 @@
 //   crowd.group · crowd.people · crowd.level · crowd.refresh(tiempo, posiciónDeCámara, forzar, cámara?)
 // Lo que va con «?» es optativo: sin `fleet` nadie sube a los trenes y sin cámara no se
 // descarta a quien queda fuera de plano. Si el navegador no puede, pinta la multitud de siempre.
-import {ajusta} from '../memoria.js';
+import {ajusta,ladoGente} from '../memoria.js';
 import * as T from '../../estaciones/vendor/three.js';
 import {respira} from '../turno.js';
 import {medir,hornear,GESTO} from './animacion.js';
@@ -38,7 +38,7 @@ export class Crowd{
   async preparar(){
     if(!compatible())throw Error('faltan TSL o DecompressionStream');
     const {look}=this,cargador=new T.TextureLoader(),tex=(n,srgb)=>new Promise((ok,mal)=>cargador.load(new URL('./'+n,import.meta.url).href,t=>{
-      t.colorSpace=srgb?T.SRGBColorSpace:'';ajusta(t);t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.anisotropy=look.detailed?4:1;ok(t)},undefined,()=>mal(Error('textura '+n))));
+      t.colorSpace=srgb?T.SRGBColorSpace:'';ajusta(t,ladoGente());t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.anisotropy=look.detailed?4:1;ok(t)},undefined,()=>mal(Error('textura '+n))));
     const detalle=!look.software;
     let m,color,relieve;
     [m,color,relieve]=await Promise.all([modelos||(modelos=cargarModelos().catch(e=>{modelos=null;throw e})),tex('viajeros-color.webp',true),detalle?tex('viajeros-relieve.jpg',false):null]);

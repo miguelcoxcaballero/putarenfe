@@ -64,12 +64,13 @@ function patternedGlass(){
 // even on signs that are repeated along hundreds of metres of platform.
 class Signs {
   constructor(look) {
-    this.look=look; this.size=2048; this.pages=[]; this.hojas=[]; this.hoja=null; this.cache=new Map(); this.dynamic=[];
+    this.look=look; this.size=2048; this.alto=1024; this.pages=[]; this.hojas=[]; this.hoja=null; this.cache=new Map(); this.dynamic=[];
   }
   page(){
-    const c=canvasOf(this.size,this.size);
+    // Casi ninguna estación llena media hoja: van de 2048 por 1024 y se añaden las que hagan falta.
+    const c=canvasOf(this.size,this.alto);
     const ctx=c.getContext('2d',{alpha:false});
-    ctx.fillStyle='#19273b';ctx.fillRect(0,0,this.size,this.size);
+    ctx.fillStyle='#19273b';ctx.fillRect(0,0,this.size,this.alto);
     const tex=drawnTexture(c,8);
     const material=configure(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false}),
      'Rótulos '+this.pages.length,{noCast:true});
@@ -115,7 +116,7 @@ class Signs {
     }
     let p=this.pages.filter(q=>!q.reloj).at(-1)||this.page();
     if(p.x+dw>=this.size){p.y+=p.h;p.x=2;p.h=0}
-    if(p.y+dh>=this.size)p=this.page();
+    if(p.y+dh>=this.alto)p=this.page();
     const x=p.x+pad,y=p.y+pad;
     p.x+=dw;p.h=Math.max(p.h,dh);
     const g=p.ctx;
@@ -124,8 +125,8 @@ class Signs {
     this.draw(g,width,height,String(text),opt,pad);
     g.restore();
     p.tex.needsUpdate=true;
-    const u=(x+.6)/this.size,v=1-(y+.6)/this.size;
-    const uu=(x+width-.6)/this.size,vv=1-(y+height-.6)/this.size;
+    const u=(x+.6)/this.size,v=1-(y+.6)/this.alto;
+    const uu=(x+width-.6)/this.size,vv=1-(y+height-.6)/this.alto;
     const result={material:p.material,uv:[[u,vv],[uu,vv],[uu,v],[u,v]]};
     if(opt.style==='board')this.dynamic.push({p,x,y,width,height,pad,opt,text});
     this.cache.set(key,result);

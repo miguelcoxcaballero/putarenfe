@@ -5985,8 +5985,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/extensions.js",
-      "bytes": 2090,
-      "sha256": "f245b48fac756d087c1276ef978c591eef0cb7e9f8ec249b0598f49d5102cb3e"
+      "bytes": 2150,
+      "sha256": "2cfb4ad17bf81d70a009ba537cfee3559dc42eee42203bc4e1d7d0a83d7ddd2b"
     },
     {
       "url": "proyecto/dist/estaciones/fachadas-barrio.js",
@@ -6080,8 +6080,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/geometry.js",
-      "bytes": 13596,
-      "sha256": "5456903f50208e194ecf20003ad48a1bbb1c3ac31e312d2bb3213728a02f1f66"
+      "bytes": 13956,
+      "sha256": "f52d2b09814d302e4844759c65b3c7d73eecefc072d5d27d8bff5008ea5b6c15"
     },
     {
       "url": "proyecto/dist/estaciones/glazing.js",
@@ -6105,8 +6105,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/infrastructure.js",
-      "bytes": 20874,
-      "sha256": "9eba691eb09808975c4080c8fddcb3f08e1f49633616280d659fef684990abac"
+      "bytes": 20887,
+      "sha256": "d699fd678ac98238d9c2464208043550474e0e35e9c6a4727645494dc649cc44"
     },
     {
       "url": "proyecto/dist/estaciones/interiors.js",
@@ -6160,8 +6160,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/materials.js",
-      "bytes": 18324,
-      "sha256": "b57c922e46dc4873e97940d3ea87f9d87ba01265d8acfe2f3a65d40ee60b09fd"
+      "bytes": 18443,
+      "sha256": "071561e7721bf60bf1c0969d2aba3a898ffea1ddfbab6b963f082d79193bcf4c"
     },
     {
       "url": "proyecto/dist/estaciones/mobiliario.js",
@@ -6680,8 +6680,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/11511.json",
-      "bytes": 69731,
-      "sha256": "7eaa047db5147e19801ecbbb43aff52d8b1b4bb1870e3cda4bf990b75a1de7f6"
+      "bytes": 69732,
+      "sha256": "adb7488390afa665fec1f9db5f53e3a84649e3fc953483d5f5e1bb42361f4efe"
     },
     {
       "url": "proyecto/dist/estaciones/planos/11512.json",
@@ -6695,8 +6695,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/11600.json",
-      "bytes": 70040,
-      "sha256": "3dbceb0c7716d792e47724cfdb3c20d3dd7f9a818b441b4145c8c1829d2771d1"
+      "bytes": 70049,
+      "sha256": "1021f55e9871b3aae71f8823c5031c7b5560b9a6d9850d1bbe5bcf207c696822"
     },
     {
       "url": "proyecto/dist/estaciones/planos/12100.json",
@@ -7221,7 +7221,7 @@
     {
       "url": "proyecto/dist/estaciones/planos/78804.json",
       "bytes": 45327,
-      "sha256": "f53f9d261133d71afdfef487c3110f5a8aa35b14f981abd3ccde31cac8da2148"
+      "sha256": "a71860343e57b85c2b00ba506b3be23d52bd31a4739f70466748345d81438788"
     },
     {
       "url": "proyecto/dist/estaciones/planos/78805.json",
@@ -7235,8 +7235,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/79004.json",
-      "bytes": 41846,
-      "sha256": "883a4833c8fa0a278ab003cdb609def02912b615c1328ef5c9eebd56ed818d31"
+      "bytes": 41847,
+      "sha256": "0410cbe55a32d19a26e40d178e9c4289b8b0f13471c7b4e0f0477d03d320a8a7"
     },
     {
       "url": "proyecto/dist/estaciones/planos/79009.json",
@@ -8395,8 +8395,8 @@
     },
     {
       "url": "proyecto/dist/complementos/acabados/index.js",
-      "bytes": 6240,
-      "sha256": "c26bc33caac9d045a3df138627fb0dbd3185d94508cbdea90ab9c841c928a79b"
+      "bytes": 6399,
+      "sha256": "7dfd9d5865c023a6a2443efe8ae54be5f9174902d29d92a6a4ed77a610d4f770"
     },
     {
       "url": "proyecto/dist/complementos/acabados/recetas.js",
@@ -10120,8 +10120,8 @@
     },
     {
       "url": "proyecto/dist/complementos/memoria.js",
-      "bytes": 3023,
-      "sha256": "6391f4640a6eadd46d749c4f1d89256695600dc90c928941e1d6895a5a71b36e"
+      "bytes": 3181,
+      "sha256": "61b4726acece1f5c0d811e68633aeb336a3c425eea93777025b00071d79a0da4"
     },
     {
       "url": "proyecto/dist/complementos/objetos/animaciones.js",
@@ -10290,8 +10290,8 @@
     },
     {
       "url": "proyecto/dist/complementos/objetos/paleta.js",
-      "bytes": 3125,
-      "sha256": "798bab2cd2245cf9b127881935da6876d48a4a441238624b0611246b6ed1961a"
+      "bytes": 3185,
+      "sha256": "3885011373457b83b7bce4d0b70de3ed8512fa9e671a1aaa6d761c748187d9f1"
     },
     {
       "url": "proyecto/dist/complementos/objetos/pantallas.js",
@@ -10390,8 +10390,8 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/index.js",
-      "bytes": 8878,
-      "sha256": "7ade79d99b7cbe210590a460bd2b6e6204b221496be54dedde4a9995d9048161"
+      "bytes": 8900,
+      "sha256": "4d721758ee393e7549549f1c497dbe64810db85c0b2c80abb83a8163f09d6e2b"
     },
     {
       "url": "proyecto/dist/complementos/personas/malla.js",
@@ -12245,8 +12245,8 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/viajeros.js",
-      "bytes": 9396,
-      "sha256": "4c219e36fa6b7b7c16f6914c5f7db545f536a7fea932888c162d6c9d3798273a"
+      "bytes": 9470,
+      "sha256": "196f4d9f49d64a37b1e23efadb2c9717ae68e102de5c47f7e01a77c7eb4c5180"
     },
     {
       "url": "proyecto/dist/complementos/trenes/voz.js",
