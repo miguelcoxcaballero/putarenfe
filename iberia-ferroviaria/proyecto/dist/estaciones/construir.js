@@ -51,7 +51,18 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
     const p={...rig.pose},cerca=primera&&!antes.walk&&p.range<160||primera&&antes.walk;
     view.focus(l.id);
     const f=rig.animation?.end||rig.pose,hall=[...l.halls].sort((a,b)=>b.w*b.d-a.w*a.d)[0];
-    const c=cerca?{x:p.x,z:p.z}:hall||f,rango=clamp(cerca&&!antes.walk?p.range*.9:hall?Math.max(hall.w,hall.d)*.58:f.range*.7,15,58);
+    let c=cerca?{x:p.x,z:p.z}:hall||f;
+    // Nada de abrir sobre un hueco: si lo que se mira casi no tiene suelo, se busca la sala o el andén más cercano.
+    const firme=q=>{let n=0;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(nav.paths?.surface(l,q.x+i*5,q.z+j*5))n++;return n/25};
+    if(nav.paths&&firme(c)<.4){
+      const cerca=q=>Math.hypot(q.x-c.x,q.z-c.z),sitios=[...l.halls,...l.platforms].flatMap(h=>{
+        const a=rad(h.angle||0),n=Math.max(1,Math.floor(h.d/40));
+        return Array.from({length:n},(_,i)=>{const d=((i+.5)/n-.5)*h.d;return {x:h.x+Math.sin(a)*d,z:h.z+Math.cos(a)*d}});
+      }).sort((a,b)=>cerca(a)-cerca(b));
+      const mejor=sitios.find(q=>firme(q)>.5)||sitios.map(q=>({q,f:firme(q)})).sort((a,b)=>b.f-a.f)[0]?.q;
+      if(mejor&&firme(mejor)>firme(c))c=mejor;
+    }
+    const rango=clamp(cerca&&!antes.walk?p.range*.9:hall?Math.max(hall.w,hall.d)*.58:f.range*.7,15,58);
     rig.go({x:c.x,y:l.y,z:c.z,range:rango,yaw:cerca?p.yaw:f.yaw,tilt:.86},{duration:quieto?1:950});
   }
 

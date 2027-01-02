@@ -1,7 +1,7 @@
 // Public routes in plan coordinates. Both landings of every stair/escalator
 // are navigable even when the plan stores only its lower end. This is a
 // visitor camera, not a reconstruction of actual access restrictions.
-import {clamp} from './layout.js';
+import {clamp,liftDoor} from './layout.js';
 import {gatePoint,securityPlan} from './seguridad.js';
 import {contains,localPoint,worldPoint} from './structure.js';
 import {roomAt} from './rooms.js';
@@ -195,7 +195,7 @@ export class Paths {
   // inicial de la estación puede estar a otra cota o tras el control.
   approachPoint(link){
     const l=this.layout.byId.get(link.level),f=link.feature;
-    const signs=link.lift?[f.liftExit||1,-(f.liftExit||1)]:[link.sign];
+    const signs=link.lift?[liftDoor(f),-liftDoor(f)]:[link.sign];
     for(const dir of signs)for(const d of [1.12,.54,1.9,0,2.77]){
       for(const width of [0,.28,-.28,.65,-.65]){
         const v=worldPoint(f,Math.min(3,f.w)*width,dir*(f.d*.5+d));
@@ -212,7 +212,7 @@ export class Paths {
     const f=link.feature,l=this.layout.byId.get(link.dest);
     const anchor=link.lift?link:worldPoint(f,0,-link.sign*f.d*.5);
     const valid=q=>q&&this.security.linked(link.level,p,l,q)&&this.allowed(l,anchor,q);
-    const off=f.liftExit||(link.lift?(localPoint(f,p.x,p.z).z>0?1:-1):-link.sign);
+    const off=link.lift?liftDoor(f):-link.sign;
     const exits=link.lift&&!f.liftExit?[off,-off]:[off];
     for(const dir of exits){
       const target=worldPoint(f,0,dir*(f.d*.5+7));

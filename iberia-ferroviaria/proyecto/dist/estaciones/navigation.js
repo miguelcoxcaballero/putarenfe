@@ -427,7 +427,7 @@ export class Navigation {
     if(!link||avance>n*.45||Math.abs(q.y-this.level.y-1.697)>.3)return false;
     const f=link.feature,hacia=link.lift?{x:f.x-q.x,z:f.z-q.z}:(()=>{const a=worldPoint(f,0,0);return {x:a.x-link.x,z:a.z-link.z}})();
     const frente=(hacia.x*dx+hacia.z*dz)/(n*Math.max(.01,Math.hypot(hacia.x,hacia.z)));
-    return frente>.5&&d<(link.lift?1:2)&&usa(link);
+    return frente>.5&&d<(link.lift?1.25:2)&&usa(link);
   }
   // Dentro del tren: adelante se entra al salón y se recorre; hacia la puerta, se baja.
   pasea(metros){

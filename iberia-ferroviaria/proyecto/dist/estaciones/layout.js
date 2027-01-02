@@ -353,6 +353,9 @@ function orientar(raw,features,bases){
   }
 }
 
+// La cabina tiene una sola puerta: hacia -z de la ficha, salvo que el plano la vuelva.
+export const liftDoor=f=>f.liftExit===1?1:-1;
+
 export function boundingBox(rects, fallback) {
   if (!rects.length) return fallback || {x:0,z:0,w:60,d:100,left:-30,right:30,near:-50,far:50};
   let left=Infinity, right=-Infinity, near=Infinity, far=-Infinity;

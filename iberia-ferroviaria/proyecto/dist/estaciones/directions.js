@@ -1,7 +1,7 @@
 // A floor-by-floor diagram for the game. It follows public passenger
 // spaces in the plan, not actual access rules or accessibility guarantees.
 // The first-person controller separately checks walls and furniture.
-import {rad,clamp,animationTrack,servesPassengers} from './layout.js';
+import {rad,clamp,liftDoor,animationTrack,servesPassengers} from './layout.js';
 import {push,pop} from './walking.js';
 import {gatePoint,securityPlan} from './seguridad.js';
 
@@ -101,7 +101,7 @@ function grid(layout){
   const links=new Map();
   for(const f of layout.features){
     if(!f.to||!lifts.has(f.kind)||!layer.has(f.to))continue;
-    const lift=f.kind==='lift',out=lift?f.liftExit||1:-1;
+    const lift=f.kind==='lift',out=lift?liftDoor(f):-1;
     const a=nearest(offset(f,out*(f.d*.5+.7)),f.level,4.2);
     const b=nearest(offset(f,(lift?out:1)*(f.d*.5+.7)),f.to,4.2);
     if(a<0||b<0||!plan.linked(f.level,point(a),f.to,point(b)))continue;
