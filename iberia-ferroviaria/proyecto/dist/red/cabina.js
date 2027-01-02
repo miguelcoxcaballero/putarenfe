@@ -222,9 +222,10 @@ export const calendarPanel=g=>{
 // Pausa: la columna de la portada sobre el mapa, con la hora de la pantalla de estación.
 cabeceras.set('game-menu',(c,t,{id,cerrar,g})=>`<div class="cab-pausa-alto"><h2 id="${id}"><span class="solo-voz">${esc(t)}. </span>${esc(g.s.name)}</h2>${cerrar}</div>`);
 export function menuPanel(g){
-  const {s}=g,op=(a,t)=>`<button type="button" class="opening-choice" data-do="${a}">${t}</button>`;
-  return `<div class="cab-pausa-hora">${hora({minuto:s.minute,clave:'pausa'})}<span>${esc(initial(date(s.date,'paper')))}</span></div>
-    <nav class="opening-nav"><button type="button" class="opening-choice opening-play" data-do="close-modal"><b>Seguir</b></button>${op('save','Guardar')}${op('saves','Partidas guardadas')}${op('settings','Ajustes')}${op('music','Banda sonora')}${op('help','Ayuda')}${op('title','Salir al inicio')}</nav>`;
+  const {s}=g,op=(a,t,o)=>`<button type="button" class="opening-choice" data-do="${a}">${obj(o,28)}<span>${t}</span></button>`,dato=(o,v,t)=>`<div>${obj(o,24)}<dt class="solo-voz">${t}</dt><dd title="${t}">${v}</dd></div>`;
+  return `<div class="cab-pausa-hora">${hora({minuto:s.minute,clave:'pausa'})}<span>${esc(initial(date(s.date,'paper')))}</span>
+      <dl class="cab-pausa-datos">${dato('moneda',s.unlimited?'Sin límite':esc(money(s.cash)),'Caja')}${dato('desvio',num(s.services.length),'Líneas')}${dato('tren-av',num(Object.values(s.fleet).reduce((n,f)=>n+(f.qty||0),0)),'Trenes')}</dl></div>
+    <nav class="opening-nav"><button type="button" class="opening-choice opening-play" data-do="close-modal">${obj('seguir',32)}<b>Seguir</b></button>${op('save','Guardar','guardar')}${op('saves','Partidas guardadas','archivador')}${op('settings','Ajustes','ajustes')}${op('music','Banda sonora','vinilo')}${op('help','Ayuda','ayuda')}${op('title','Salir al inicio','salir')}</nav>`;
 }
 
 // Ajustes: dos columnas de líneas, con reglas graduadas para los volúmenes.
@@ -235,9 +236,9 @@ const eleccion=(key,nombre,lista,v,o)=>`<div class="cab-eleccion">${obj(o,24)}<b
 export function preferencesPanel(g){
   const p=g.pref;
   return `<div class="cab-ajustes"><section><h3>Sonido</h3>${casilla('sound',p.sound,'sonido','Sonido','Música, ambiente y voces')}${regla('music','Música',p.music,'altavoz')}${regla('effects','Ambiente',p.effects,'anden')}${regla('speech','Voces',p.speech,'megafono')}
-      <h3>Avisos</h3>${casilla('titulares',p.titulares!==false,'periodico','Noticias','Cada noticia se abre en el centro y el reloj espera')}${casilla('autoSpeech',p.autoSpeech,'radio','Voces automáticas','Los personajes hablan solos en la guía y en las inauguraciones')}${casilla('subtitulos',p.subtitulos!==false,'chat','Subtítulos','Texto de las voces y de la megafonía')}${g.sim?casilla('coach',g.s.coach,'bandera','Objetivos','Objetivos de inicio','session'):''}</section>
-    <section><h3>Mapa</h3>${casilla('auto3d',p.map.auto3d!==false,'estacion','Entrar al acercarse','Al acercarte entras en la estación en 3D','map')}${casilla('reference',p.reference,'tren-cercanias','Trenes de referencia','Trenes de los horarios de referencia')}${casilla('online',p.online,'montana','Relieve detallado','Descarga terreno detallado al acercar el mapa')}
-      <h3>Gráficos</h3>${eleccion('graphics','Motor',[['auto','Auto'],['webgpu','WebGPU'],['webgl','WebGL'],['flat','Plano']],p.graphics,'engranaje')}${eleccion('quality','Detalle',[['low','Bajo'],['auto','Auto'],['high','Alto']],p.quality,'ojo')}${g.sim?`<p>En uso: ${esc(g.engine)}. El cambio se aplica al recargar.</p>`:''}</section>
+      <h3>Avisos</h3>${casilla('titulares',p.titulares!==false,'periodico','Noticias','Cada noticia sale en la tableta y el reloj espera')}${casilla('autoSpeech',p.autoSpeech,'radio','Voces automáticas','Los personajes hablan solos en la guía y en las inauguraciones')}${casilla('subtitulos',p.subtitulos!==false,'chat','Subtítulos','Texto de las voces y de la megafonía')}${g.sim?casilla('coach',g.s.coach,'bandera','Objetivos','Objetivos de inicio','session'):''}</section>
+    <section><h3>Mapa</h3>${casilla('auto3d',p.map.auto3d!==false,'estacion','Entrar al acercarse','Al acercarte entras en la estación en 3D','map')}${casilla('reference',p.reference,'tren-cercanias','Otros trenes','Trenes de los horarios reales que no son tuyos')}${casilla('online',p.online,'montana','Relieve detallado','Descarga terreno detallado al acercar el mapa')}
+      <h3>Gráficos</h3>${eleccion('graphics','Vista 3D',[['auto','Auto'],['webgpu','Alta'],['webgl','Media'],['flat','Sin 3D']],p.graphics,'estacion')}${eleccion('quality','Detalle',[['low','Bajo'],['auto','Auto'],['high','Alto']],p.quality,'ojo')}${g.sim?'<p>La vista 3D cambia al volver a abrir el juego.</p>':''}</section>
     <footer><button type="button" class="btn" data-do="full">Pantalla completa</button><button type="button" class="btn" data-do="help">Ayuda</button><button type="button" class="btn" data-do="credits">Créditos</button></footer></div>`;
 }
 
@@ -247,13 +248,13 @@ export function helpPanel(){
 }
 
 // Capas: miniaturas reales del mapa con cada capa puesta.
-const CAPAS=[['atlas','Relieve'],['aerial','Satélite'],['schematic','Esquema'],['altitude','Curvas'],['people','Población'],['access','Cobertura'],['gauge','Ancho'],['power','Tensión'],['vmax','Velocidad']];
-const DETALLES=[['track','Vías'],['lines','Líneas'],['trains','Trenes'],['jobs','Obras'],['showStations','Apeaderos'],['cargo','Mercancías'],['towns','Pueblos'],['names','Nombres'],['borders','Fronteras'],['grid','Cuadrícula']];
+const CAPAS=[['atlas','Relieve'],['aerial','Satélite'],['schematic','Esquema'],['altitude','Altitud'],['people','Población'],['access','Cercanía'],['gauge','Ancho'],['power','Electricidad'],['vmax','Velocidad']];
+const DETALLES=[['track','Vías','via'],['lines','Líneas','desvio'],['trains','Trenes','tren-av'],['jobs','Obras','excavadora'],['showStations','Apeaderos','anden'],['cargo','Mercancías','tren-carga'],['towns','Pueblos','pueblo'],['names','Nombres','idioma'],['borders','Fronteras','mapa'],['grid','Cuadrícula','plano']];
 export function layersPanel(g){
   const {style}=g.atlas;
   return {title:'Capas',content:`<div class="cab-capas">${CAPAS.map(([key,t])=>`<button type="button" data-do="layer" data-id="${key}" aria-pressed="${style.layer===key}"><img src="${file('red/media/capas/'+key+'.webp')}" alt=""><b>${t}</b></button>`).join('')}</div>
     <div class="cab-segmento cab-luz" role="group" aria-label="Luz del mapa">${[['day','Día'],['auto','Hora real'],['night','Noche']].map(([id,t])=>`<button type="button" data-do="lamp" data-id="${id}" aria-pressed="${(style.light||'auto')===id}">${t}</button>`).join('')}</div>
-    <div class="cab-detalles">${DETALLES.map(([k,t])=>`<label><input type="checkbox" data-map="${k}"${style[k]?' checked':''}>${t}</label>`).join('')}<label><input type="checkbox" data-pref="reference"${g.pref.reference?' checked':''}>Referencia</label><button type="button" data-do="sources">Fuentes</button></div>`};
+    <div class="cab-detalles">${DETALLES.map(([k,t,o])=>`<label><input type="checkbox" data-map="${k}"${style[k]?' checked':''}>${obj(o,20)}${t}</label>`).join('')}<label><input type="checkbox" data-pref="reference"${g.pref.reference?' checked':''}>${obj('tren-cercanias',20)}Otros trenes</label><button type="button" data-do="sources">Fuentes</button></div>`};
 }
 
 export function atlasSources(){

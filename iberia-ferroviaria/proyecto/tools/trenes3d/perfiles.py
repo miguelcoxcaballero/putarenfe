@@ -73,8 +73,8 @@ class Plato(acabados.Acabado):
 
 
 ft.Acabado = Plato
-# En el taller la sombra tapaba la junta de la lámina bajo el morro de los TGV.
-acabados.RETORNOS.update({m: (.8, .2, 1.25, 1.45) for m in ('ouigo', 's100')})
+# En el taller la sombra tapaba la junta de la lámina bajo el morro de estos tres.
+acabados.RETORNOS.update({m: (.8, .2, 1.25, 1.45) for m in ('ouigo', 's100', 'av2030')})
 
 
 def suave(x, a, b):

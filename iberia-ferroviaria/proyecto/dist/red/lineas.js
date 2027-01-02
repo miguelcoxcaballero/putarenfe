@@ -2,8 +2,10 @@ import {meshActions} from './malla.js';
 import {boardAt,nextDeparture} from './embarque.js';
 import {projectServices,linePreferences} from './obras.js';
 import {FREIGHT,commodity,cargoDraft,nearestTerminal,freightRate} from './logistica.js';
-import {clamp,coordinates,distance} from './geo.js';
+import {clamp,coordinates,distance,project} from './geo.js';
 import {shortName} from './catalogo.js';
+import {mapita} from './ventanas.js';
+import {meta} from './metas.js';
 import {planGeometry,planPoints} from './red.js';
 import {patterns,departuresOf,departureNo,duty,runs,leaseEntry,TRACK_EASY,TRACK_LIMIT} from './operaciones.js';
 import {productName,STOCK,MODELS,palette,traction,fareFor,gaugeSize} from './material.js';
@@ -11,7 +13,7 @@ import {finder,visit} from './paradas.js';
 import {cabeceras,marquesina,pista,diorama} from './piezas.js';
 import {salidas as tableroSalidas} from './pantalla.js';
 import {serviceDepartures} from './circulacion.js';
-import {lateral,mil,tono,ganancia,cifra,barra,escala,tramoEn,avanceEn,enMarcha,semana,mallaLinea,esquemaRed,enRuta,regla,corre,opciones,dura,hoja,pasahojas,movil,tinte,ponVias,reparteParadas} from './piezas-linea.js';
+import {lateral,mil,tono,ganancia,cifra,barra,escala,tramoEn,avanceEn,enMarcha,semana,mallaLinea,esquemaRed,enRuta,regla,corre,opciones,dura,hoja,pasahojas,movil,tinte,ponVias,reparteParadas,repinta} from './piezas-linea.js';
 import {$,$$,icon,esc,field,checked,options,clock,readTime,date,money,pct,num,notice,color,disabled,distanceLabel,euro,saveFile,csv,funde,ib} from './ui.js';
 
 export const chip=l=>`<i class="line-chip" style="--ink-line:${color(l.color)}">${esc(l.id)}</i>`;
@@ -23,7 +25,7 @@ const extremos=(g,l)=>[corto(g,l.stations[0]),corto(g,l.stations.at(-1))];
 export const vuelve=(o,accion,id='')=>o.antes||ib(accion,'Atrás','arrow-left',id,'before');
 const unidades=n=>num(n)+(n===1?' tren':' trenes');
 
-const corta=t=>t.replace(/^(Madrid|Barcelona)[-\s].*/,'$1');
+const corta=t=>t.replace(/^(Madrid|Barcelona)[-\s].*/,'$1').replace(/ · /g,', ');
 
 /* ---------- Todas las líneas: esquema de la red y cuadro de servicio ---------- */
 const marcha=g=>{
@@ -75,13 +77,13 @@ function malla(g,l,p){
   p.x=hoy?m.x:null;return m.html;
 }
 function pantallaLinea(g,l,p){
-  const [a,b]=extremos(g,l),hoy=runs(g.s.date,l.days)&&!l.paused&&!l.blocked,hueco=innerHeight-(movil()?0:308),alto=movil()?6:Math.max(6,Math.round((hueco-56)/(clamp(innerWidth*.54,640,900)/16)));
+  const [a,b]=extremos(g,l),hoy=runs(g.s.date,l.days)&&!l.paused&&!l.blocked,hueco=movil()?Math.min(640,innerHeight-150)-176:innerHeight-308,alto=movil()?6:Math.max(6,Math.round((hueco-56)/(clamp(innerWidth*.54,640,900)/16)));
   const de=v=>l.stations[v?l.stations.length-1:0],filas=v=>hoy?serviceDepartures(g.sim,de(v),0,4000).filter(r=>r.service===l.id):[];
   const salidos=q=>q.filter(r=>r.dep+r.delay<g.s.minute).length;
   const tablon=(v,lista,n)=>`<div class="ln-pantalla" style="--n:${n+1}">${ponVias(g,lista)||tableroSalidas({filas:reparteParadas('linea'+v,lista,movil()?406:778),ahora:salidos(lista),filasVisibles:n,minuto:()=>g.time,fecha:()=>g.s.date,estacion:g.cat.name(de(v),g.s),accion:'trip',clave:'linea'+v,compacta:movil(),ajusta:true})}</div>`;
   const ida=filas(false),vuelta=filas(true),baja=extra=>`<div class="ln-bajo">${extra}<span class="ln-hueco"></span>`;
   // Si caben los dos sentidos, una pantalla por cabecera; si no, una con su selector y sus hojas.
-  if(!movil()&&(ida.length+vuelta.length+2)*43<=hueco)return `<div class="ln-torre">${tablon(false,ida,Math.max(2,ida.length))}${tablon(true,vuelta,Math.max(2,vuelta.length))}</div>`;
+  if((ida.length+vuelta.length+2)*(movil()?36:43)<=hueco)return `<div class="ln-torre">${tablon(false,ida,Math.max(2,ida.length))}${tablon(true,vuelta,Math.max(2,vuelta.length))}</div>`;
   const todas=p.back?vuelta:ida,n=alto-1,sig=todas.findIndex(r=>r.dep+r.delay>=g.s.minute),h=hoja(todas,n,p.hoja??Math.floor(Math.max(0,sig)/n));
   return tablon(!!p.back,h.trozo,n)+baja(opciones('line-sentido',[['ida',esc(a)],['vuelta',esc(b)]],p.back?'vuelta':'ida','Salidas desde'))+pasahojas('line-hoja',h)+'</div>';
 }
@@ -164,7 +166,7 @@ const entrada=(g,a)=>g.s.unlimited||!listo(a)?0:leaseEntry(a.snapshot,g.sim.serv
 const servicePreview=(g,a)=>{
   const q=a.snapshot;
   if(a.invalid)return `<p class="ln-falta mal">${icon('triangle-alert',20)}06:45, 10:30</p>`;
-  if(q.stations.length<2)return `<p class="ln-falta">${icon('map-pin',20)}Toca ${q.stations.length?'el destino':'el origen'} en el mapa</p>`;
+  if(q.stations.length<2)return g.senda?'':`<p class="ln-falta">${icon('map-pin',20)}Toca ${q.stations.length?'el destino':'el origen'} en el mapa</p>`;
   if(q.blocked||!q.plan.ok)return `<p class="ln-falta mal">${icon('triangle-alert',20)}${esc(q.blocked||q.plan.reason)}${!q.plan.ok?`<button type="button" class="btn" data-do="build-line">Construir vía</button>`:''}</p>`;
   const s=q.stats;
   return `<div class="ln-cifras">${q.freight?cifra(num(s.teu),'contenedores'):cifra(num(s.passengers),'viajeros')}${cifra(dura(q.plan.minutes),distanceLabel(q.plan.km,0))}${cifra(num(q.need),q.rented?num(q.rented)+' en alquiler':q.need===1?'tren':'trenes',{titulo:q.rented?'Alquiler: '+money(s.lease)+' al día':''})}${cifra(mil(s.profit)+' €','al día',{t:tono(s.profit)})}</div>`;
@@ -229,17 +231,53 @@ function trainPicker(g,a){
   const {draft:d,choices}=a,m=STOCK[d.model];
   if(a.cajon)return `<div class="ln-fina"><label class="ln-tilde"><input type="checkbox" id="line-lease" data-line="lease"${checked(d.lease)}><span>Alquilar los trenes que falten</span></label>${bajo(a)}</div>`;
   const todos=choices?.length?choices.map(c=>({m:c.model,min:c.plan.minutes})):MODELS.filter(t=>t.freight===m.freight&&(g.s.unlimited||t.year<=g.sim.year)).map(m=>({m}));
-  const caben=movil()?3:Math.max(2,Math.min(7,Math.floor((innerHeight-(m.freight?570:518))/78))),h=hoja(todos,caben,a.hojaTren??Math.floor(Math.max(0,todos.findIndex(c=>c.m.id===m.id))/caben));
+  const caben=movil()?3:Math.max(2,Math.min(5,Math.floor((innerHeight-(m.freight?570:518))/78))),h=hoja(todos,caben,a.hojaTren??Math.floor(Math.max(0,todos.findIndex(c=>c.m.id===m.id))/caben));
   return `<div class="ln-tren">${m.freight?cargoSelector(d):''}
     <div class="ln-modelos" role="radiogroup" aria-label="Tren" style="--filas:${caben}">${h.trozo.map(({m:x,min})=>`<label title="${esc(x.name+', '+gaugeSize(x.gauge)+', '+traction(x))}"><input type="radio" name="ln-modelo" id="modelo-${x.id}" data-line="model" value="${x.id}"${checked(x.id===m.id)}>
       ${lateral(g,x.id)}<b>${esc(x.name)}</b><em title="Duración">${min?dura(min):''}</em><em title="${x.freight?'Contenedores':'Plazas'}">${icon(x.freight?'container':'users',17)}${num(x.freight?x.teu:x.capacity)}</em></label>`).join('')}</div>
     ${a.snapshot.plan.ok&&d.stations.length>1?tarifa(g,a):''}${bajo(a,pasahojas('line-hoja-tren',h))}</div>`;
 }
 const cargoSelector=d=>`<div class="ln-opciones" role="radiogroup" aria-label="Tipo de mercancía">${Object.entries(FREIGHT).map(([k,v])=>`<label title="${esc(v.from+', '+v.mass+' t por contenedor')}"><input type="radio" name="ln-carga" id="carga-${k}" data-line="cargo" value="${k}"${checked((d.cargo||'general')===k)}>${esc(v.name.replace('Carga ','').replace(/^./,c=>c.toUpperCase()))}</label>`).join('')}</div>`;
+// Recorridos que todavía no tiene la compañía. Los de Retos van primero, con su mismo tren y sus mismas salidas.
+const IDEAS=[['mad,sal','s130',4],['bcn,gir','s104',6],['sev,mal','s112'],['mad,mal'],['mad,bur'],['zar,bil'],['vlc,mur'],['mad,gra'],['mad,zar,bcn','s103',8]];
+const IDEAS_CARGA=['mg1,mg23','mg2,mg22','mg0,mg22','mg1,mg22','mg2,mg23'];
+const lugarDe=(g,id)=>{const n=g.cat.node(id,g.s);return n?.kind==='city'?id:n?.city||id};
+function hayServicio(g,ids,carga){
+  const k=ids.map(id=>lugarDe(g,id));
+  return g.s.services.some(l=>!!STOCK[l.model]?.freight===carga&&(v=>k.every(x=>v.includes(x)))(l.stations.map(id=>lugarDe(g,id))));
+}
+function idea(g,d,ids,model,count){
+  const q=structuredClone(d),trenes=g.sim.net.suggest(ids,g.s.unlimited?2500:g.sim.year,d.prefer,!!STOCK[d.model]?.freight);
+  if(!trenes.length)return null;
+  q.stations=ids;q.fare=null;q.model=(trenes.find(t=>t.model.id===model)||trenes[0]).model.id;if(count)q.count=count;
+  const r=g.sim.quote(q);
+  return r.blocked||!r.plan?.ok||!r.stats?null:{id:ids.join(','),ids,model:q.model,count:q.count,plan:r.plan,gana:r.stats.profit};
+}
+function buscaIdeas(g,a){
+  const d=a.draft,uno=d.stations[0]||'',carga=!!STOCK[d.model]?.freight,caben=movil()?3:clamp(Math.floor((innerHeight-510)/(innerHeight>900?92:80)),3,5)-(uno?1:0),k=[uno,carga,d.cargo,g.s.date,g.s.services.length,caben].join('|');
+  if(a.ideas?.k===k)return a.ideas.l;
+  const todas=uno?(carga?['mg1','mg23','mg2','mg22','mg3']:['mad','bcn','sev','vlc','zar','vll','mal','bil']).filter(x=>lugarDe(g,uno)!==x).map(x=>[uno+','+x]):
+    carga?IDEAS_CARGA.map(x=>[x]):[...meta(g.sim).tareas.filter(t=>t.accion==='propose-route'&&!t.hecha&&t.id).map(t=>[t.id]),...IDEAS];
+  const l=[],vistos=new Set();
+  for(const [x,model,count] of todas){
+    if(l.length===caben)break;
+    const ids=x.split(',');if(vistos.has(x)||hayServicio(g,ids,carga))continue;vistos.add(x);
+    const r=idea(g,d,ids,model,count);if(r&&r.gana>0)l.push(r);
+  }
+  a.ideas={k,l};return l;
+}
+// La miniatura marca los dos extremos del viaje.
+const conPuntas=(plan,svg)=>{
+  const p=planPoints(plan),r=(+/viewBox="\S+ \S+ (\S+)/.exec(svg)?.[1]||100)/34;
+  return svg.replace('</svg>',[p[0],p.at(-1)].map(q=>{const [x,y]=project(q);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" stroke-width="${(r*.7).toFixed(2)}"/>`}).join('')+'</svg>');
+};
+const ideas=(g,a)=>{
+  const n=a.draft.stations.length,l=buscaIdeas(g,a);
+  return `<div class="ln-ejemplos" style="--lin:${color(a.draft.color)}">${l.map(r=>`<button type="button" data-do="${n?'add-stop':'example-line'}" data-id="${esc(n?r.ids[1]:r.id)}">${conPuntas(r.plan,mapita(planGeometry(r.plan),{color:color(a.draft.color),prop:1.6,min:120}))}
+    <b>${r.ids.map(x=>esc(corta(corto(g,x)).split(', ')[0])).join('<br>')}</b>${ganancia(r.gana)}</button>`).join('')}</div>`;
+};
 function routeForm(g,a){
   const d=a.draft,q=a.snapshot,n=d.stations.length;
-  const quick=q.freight?(n?['mg1','mg23','mg2','mg22','mg3'].filter(k=>k!==d.stations[0]).slice(0,3):['mg1,mg23','mg2,mg22','mg0,mg22']):
-    (n?['mad','sev','zar','bcn','vll','vlc'].filter(k=>k!==d.stations[0]).slice(0,3):['mad,sev','mad,zar,bcn','leo,ovi']);
   if(a.cajon){const prefs=linePreferences(g.sim);return `<div class="ln-fina"><div class="field"><span>Itinerario</span><div class="ln-opciones" role="radiogroup" aria-label="Itinerario">${[['time','Más rápido'],['distance','Más corto']].map(([k,t])=>`<label><input type="radio" name="ln-prioridad" id="prioridad-${k}" data-line="priority" value="${k}"${checked((d.priority||'time')===k)}>${t}</label>`).join('')}</div></div>
       ${prefs.length?field('Vía preferente',`<select data-line="prefer" id="line-prefer">${options([['','Toda la red'],...prefs],d.prefer||'')}</select>`):''}${bajo(a)}</div>`}
   const caben=movil()?3:Math.max(5,Math.floor((innerHeight-500)/46)),h=hoja(d.stations.map((id,i)=>[id,i]),caben,a.hojaRuta??99);
@@ -250,8 +288,8 @@ function routeForm(g,a){
     return `<li><i></i><b title="${esc(t?.name||nombre)}">${esc(nombre)}</b><small>${s&&i?dura(s.arrival):''}</small>
       ${i?boton('move-up',i,'chevron-up','Subir '+nombre):'<u></u>'}${i<n-1?boton('move-down',i,'chevron-down','Bajar '+nombre):'<u></u>'}${boton('remove-stop',i,'x','Quitar '+nombre)}</li>`}).join('');
   return `<div class="ln-ruta">${n<22?finder('add-stop',{filter:q.freight?'freight':'service',limit:innerHeight<820?4:6,placeholder:q.freight?'Terminal':'Ciudad o estación'}):''}
-    <ol class="ln-paradas" style="--lin:${color(d.color)}">${paradas}</ol>
-    ${n<2?`<div class="ln-ejemplos">${quick.map(r=>{const k=r.split(',');return `<button type="button" data-do="${n?'add-stop':'example-line'}" data-id="${r}">${(n?[d.stations[0],r]:k).map(x=>esc(corta(corto(g,x)))).join(icon('arrow-right',16))}</button>`}).join('')}</div>`:
+    ${n?`<ol class="ln-paradas" style="--lin:${color(d.color)}">${paradas}</ol>`:''}
+    ${n<2?ideas(g,a):
       bajo(a,pasahojas('line-hoja-ruta',h)+ib('undo-stop','Quitar la última parada','undo-2')+ib('invert-line','Invertir el recorrido','arrow-up-down'))}</div>`;
 }
 function editor(g,p){
@@ -396,7 +434,7 @@ export function tick(g,newDay,plans){
     // Actualizar únicamente al pasar una salida o llegada, sin reconstruir
     // el panel en cada fotograma ni interrumpir una pulsación.
     const changed=g.page.validUntil<=g.s.minute;
-    if(newDay||plans||changed)g.render();
+    if(newDay||plans||changed)repinta(g);
   }
   if(g.page.kind==='lines'){if(newDay)g.render();else{const m=$('#sheet [data-moviles]');if(m)pon(m,marcha(g))}}
   if(g.page.kind==='line'&&!newDay&&!plans)mueveVivos(g);
@@ -423,10 +461,16 @@ export const actions={
     newLine(g,[],d);g.line.manual=!!model;
   },
   'first-line':g=>newLine(g,['mad','sev']),
-  'example-line':(g,id)=>{g.line.draft.stations=id.split(',');updateDraft(g,true,true)},
+  'example-line':(g,id)=>{
+    const a=g.line,r=a.ideas?.l.find(x=>x.id===id);
+    a.draft.stations=id.split(',');
+    // El borrador sale con el tren y las salidas con que se calculó la ganancia anunciada.
+    if(r){a.draft.model=r.model;a.draft.count=r.count;a.manual=true}
+    updateDraft(g,true,true);
+  },
   'lines-filter':(g,id)=>{g.page.tab=id;g.page.hoja=0;g.render(false)},
   'lines-hoja':(g,id)=>{g.page.hoja=+id;g.render()},
-  'line-hoja':(g,id)=>{g.page.hoja=+id;g.render()},
+  'line-hoja':(g,id)=>{g.page.hoja=+id;repinta(g)},
   'line-hoja-ruta':(g,id)=>{g.line.hojaRuta=+id;g.render()},
   'line-hoja-tren':(g,id)=>{g.line.hojaTren=+id;g.render()},
   'line-cajon':g=>{g.line.cajon=!g.line.cajon;g.render()},

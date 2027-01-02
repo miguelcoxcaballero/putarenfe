@@ -158,8 +158,9 @@ export function esquemaRed(lineas,W=600,H=470,letra=[19,16]){
   for(const l of lin){nudos[l.n[0]].fin++;nudos[l.n.at(-1)].fin++}
   const X=nudos.map(n=>n.c[0]*.77),Y=nudos.map(n=>-n.c[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),mx=W*.1,my=Math.min(48,H*.11);
   const a=(W-2*mx)/Math.max(.4,x1-x0),b=(H-2*my)/Math.max(.4,y1-y0),k=Math.min(a,b*1.5),v=Math.min(b,a*1.35),cx=(W-(x1-x0)*k)/2,cy=(H-(y1-y0)*v)/2,R=12;
-  const usados=new Set(),aire=H<300?34:22;
-  nudos.map((n,i)=>[n,i]).sort((a,b)=>b[0].fin-a[0].fin||b[0].l.size-a[0].l.size).forEach(([n,i])=>{let x=Math.round((cx+(X[i]-x0)*k)/R)*R,y=Math.round((cy+(Y[i]-y0)*v)/R)*R;const toca=(y,q)=>{const [a,b]=q.split(',');return Math.hypot(a-x,b-y)<aire},pega=[...usados].find(q=>toca(y,q)),va=pega&&(cy+(Y[i]-y0)*v)<+pega.split(',')[1]?-1:1;while([...usados].some(q=>toca(y,q)))y+=R*va;usados.add(x+','+y);n.x=x;n.y=y});
+  const usados=new Map(),aire=(a,b)=>!a.fin||!b.fin?H<300?15:22:H<300?46:40;
+  nudos.map((n,i)=>[n,i]).sort((a,b)=>b[0].fin-a[0].fin||b[0].l.size-a[0].l.size).forEach(([n,i])=>{let x=Math.round((cx+(X[i]-x0)*k)/R)*R,y=Math.round((cy+(Y[i]-y0)*v)/R)*R;const toca=(y,q)=>Math.hypot(q.x-x,q.y-y)<aire(n,q),pega=[...usados.values()].find(q=>toca(y,q)),va=pega&&(cy+(Y[i]-y0)*v)<pega.y?-1:1;while([...usados.values()].some(q=>toca(y,q)))y+=R*va;n.x=x;n.y=y;usados.set(i,n)});
+  const alto=Math.max(...nudos.map(n=>n.y))+18,arriba=Math.min(0,Math.min(...nudos.map(n=>n.y))-18);H=Math.max(H,alto);
   const codos=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,m=Math.min(Math.abs(dx),Math.abs(dy)),sx=Math.sign(dx),sy=Math.sign(dy),r=(Math.max(Math.abs(dx),Math.abs(dy))-m)/2,h=Math.abs(dx)>Math.abs(dy);
     const p=[[a.x,a.y],h?[a.x+sx*r,a.y]:[a.x,a.y+sy*r],h?[b.x-sx*r,b.y]:[b.x,b.y-sy*r],[b.x,b.y]];return p.filter((q,i)=>!i||Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>.5)};
   // Las líneas que comparten tramo van en carriles contiguos.
@@ -180,20 +181,22 @@ export function esquemaRed(lineas,W=600,H=470,letra=[19,16]){
     }
     trazos+=`<g class="ln-trazo${l.quieta?' quieta':''}" data-l="${esc(l.id)}" data-do="line" data-id="${esc(l.id)}"><title>${esc(l.nombre)}</title><path class="toque" d="${d}"/><path d="${d}" stroke="${color(l.color)}"/></g>`;
   }
-  // Rótulos: primero los nudos importantes, en el hueco más limpio de los ocho de alrededor.
-  const cajas=nudos.map(n=>[n.x-9,n.y-9,n.x+9,n.y+9]),choca=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
-  const rotulos=[...nudos].sort((a,b)=>(b.l.size*3+b.fin*2)-(a.l.size*3+a.fin*2)).map(n=>{
-    const grande=n.fin>0||n.l.size>2,px=letra[grande?0:1],w=n.nombre.length*px*.58+4,h=px,g=13;let mejor=null;
-    for(const [dx,dy,an] of [[g,0,'start'],[-g,0,'end'],[0,-g-h/2,'middle'],[0,g+h/2,'middle'],[g-2,-g,'start'],[g-2,g,'start'],[-g+2,-g,'end'],[-g+2,g,'end'],[g+10,0,'start'],[-g-10,0,'end'],[g+4,-g-10,'start'],[g+4,g+10,'start'],[-g-4,-g-10,'end'],[-g-4,g+10,'end'],[0,-g-12-h/2,'middle'],[0,g+12+h/2,'middle']]){
+  // Rótulos: primero los nudos importantes, en el hueco más limpio de alrededor. Se repasan dos veces
+  // más para que los primeros se aparten de los que llegaron después.
+  const vecinos=nudos.map(n=>n.l.size>1?[n.x-26,n.y-22,n.x+26,n.y+22]:[n.x-12,n.y-10,n.x+12,n.y+10]),marcas=nudos.map(n=>[n.x-9,n.y-9,n.x+9,n.y+9]),choca=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],puestos=new Map();
+  const orden=[...nudos].sort((a,b)=>(b.l.size*3+b.fin*2)-(a.l.size*3+a.fin*2));
+  for(let vez=0;vez<3;vez++)for(const n of orden){
+    const grande=n.fin>0||n.l.size>2,px=letra[grande?0:1],w=n.nombre.length*px*.58+4,h=px,g=13,d=h/2+7;let mejor=null;
+    for(const [dx,dy,an] of [[g,0,'start'],[-g,0,'end'],[0,-g-h/2,'middle'],[0,g+h/2,'middle'],[g-5,-d,'start'],[g-5,d,'start'],[-g+5,-d,'end'],[-g+5,d,'end'],[g+10,0,'start'],[-g-10,0,'end'],[g+4,-g-10,'start'],[g+4,g+10,'start'],[-g-4,-g-10,'end'],[-g-4,g+10,'end'],[0,-g-12-h/2,'middle'],[0,g+12+h/2,'middle']]){
       const x=n.x+dx,y=n.y+dy,c=[an==='start'?x:an==='end'?x-w:x-w/2,y-h/2-1];c.push(c[0]+w,y+h/2+1);
-      const coste=puntos.filter(p=>p[0]>c[0]-4&&p[0]<c[2]+4&&p[1]>c[1]-4&&p[1]<c[3]+4).length+40*cajas.filter((q,i)=>nudos[i]!==n&&choca(c,q)).length+(c[0]<0||c[2]>W||c[1]<0||c[3]>H?60:0);
-      if(!mejor||coste<mejor.coste)mejor={coste,x,y,an,c};
+      let coste=puntos.filter(p=>p[0]>c[0]-4&&p[0]<c[2]+4&&p[1]>c[1]-4&&p[1]<c[3]+4).length+40*marcas.filter((q,i)=>nudos[i]!==n&&choca(c,q)).length+34*vecinos.filter((q,i)=>nudos[i]!==n&&choca(c,q)).length+(c[0]<0||c[2]>W||c[1]<arriba||c[3]>H?90:0);
+      for(const [m,q] of puestos)if(m!==n&&choca(c,q.c))coste+=q.grande||!grande?60:6;
+      if(!mejor||coste<mejor.coste)mejor={coste,x,y,an,c,px,grande};
     }
-    if(mejor.coste>=40&&!grande)return '';
-    cajas.push(mejor.c);
-    return `<text class="${grande?'grande':''}" x="${mejor.x}" y="${(mejor.y+px*.35).toFixed(1)}" text-anchor="${mejor.an}" font-size="${px}">${esc(n.nombre)}</text>`;
-  }).join('');
-  return {rutas,svg:`<svg class="ln-red" viewBox="0 0 ${W} ${H}" role="group" aria-label="Esquema de la red">${trazos}<g class="ln-nudos">${nudos.map(n=>`<circle cx="${n.x}" cy="${n.y}" r="${n.l.size>1?8.5:n.fin?7:5}"/>`).join('')}</g><g class="ln-moviles" data-moviles></g><g class="ln-nombres">${rotulos}</g></svg>`};
+    puestos.set(n,mejor);
+  }
+  const rotulos=[...puestos].filter(([n,q])=>q.grande||q.coste<40&&!vecinos.some((v,i)=>nudos[i]!==n&&nudos[i].l.size>2&&choca(q.c,v))).map(([n,q])=>`<text class="${q.grande?'grande':''}" x="${q.x}" y="${(q.y+q.px*.35).toFixed(1)}" text-anchor="${q.an}" font-size="${q.px}">${esc(n.nombre)}</text>`).join('');
+  return {rutas,svg:`<svg class="ln-red" viewBox="0 ${arriba} ${W} ${H-arriba}" role="group" aria-label="Esquema de la red">${trazos}<g class="ln-nudos">${nudos.map(n=>`<circle cx="${n.x}" cy="${n.y}" r="${n.l.size>1?8.5:n.fin?7:5}"/>`).join('')}</g><g class="ln-moviles" data-moviles></g><g class="ln-nombres">${rotulos}</g></svg>`};
 }
 // Punto a una fracción de una quebrada.
 export function enRuta(p,f){
@@ -222,3 +225,19 @@ export const hoja=(lista,porHoja,n=0)=>{const total=Math.max(1,Math.ceil(lista.l
 export const pasahojas=(accion,{total,i},cls='')=>total<2?'':`<nav class="ln-hojas ${cls}" aria-label="Hoja ${i+1} de ${total}"><button type="button" data-do="${accion}" data-id="${i-1}" aria-label="Anterior"${i?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 6 12l10 9z"/></svg></button>
   ${total<=9?`<span aria-hidden="true">${Array.from({length:total},(_,k)=>`<i class="${k===i?'es':''}"></i>`).join('')}</span>`:total>40?'':`<b>${num(i+1)}<small>/${num(total)}</small></b>`}<button type="button" data-do="${accion}" data-id="${i+1}" aria-label="Siguiente"${i<total-1?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l10 9-10 9z"/></svg></button></nav>`;
 export const movil=()=>innerWidth<=720;
+// Un lienzo nuevo nace negro hasta el siguiente cuadro. Al actualizar se conserva el que ya estaba pintado.
+const LIENZO='canvas[data-pantalla]';
+export function mideLienzos(viejo,nuevo){
+  for(const c of nuevo.querySelectorAll(LIENZO)){
+    const o=[...viejo.querySelectorAll(LIENZO)].find(o=>o.dataset.pantalla===c.dataset.pantalla);
+    if(o){c.setAttribute('width',o.width);c.setAttribute('height',o.height)}
+  }
+}
+export function repinta(g,...args){
+  const antes=new Map([...document.querySelectorAll('#sheet '+LIENZO)].map(c=>[c.dataset.pantalla,c]));
+  g.render(...args);
+  for(const c of document.querySelectorAll('#sheet '+LIENZO)){
+    const o=antes.get(c.dataset.pantalla);
+    if(o&&!o.isConnected){o.setAttribute('aria-label',c.getAttribute('aria-label')||'');c.replaceWith(o)}
+  }
+}

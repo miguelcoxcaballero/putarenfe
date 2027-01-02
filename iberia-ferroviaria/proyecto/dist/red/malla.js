@@ -119,12 +119,12 @@ function display(g,m,first=false,focus=''){
     <div class="mesh-control">
       <select aria-label="Circulación para ajustar" id="mesh-train">${options(times,selection(m))}</select>
       <div>${ib('mesh-step','Adelantar cinco minutos','minus',-5,'small')}
-        <input type="time" aria-label="Hora de salida del tren" id="mesh-time" lang="es-ES" value="${clock(time(m))}">
+        <input type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Hora de salida del tren" id="mesh-time" value="${clock(time(m))}">
         ${ib('mesh-step','Retrasar cinco minutos','plus',5,'small')}</div>
     </div>
     <div class="mesh-stats">${summary(g,m)}</div>
     ${linked(g,m)}
-    <small class="smallprint">Arrastra un tren o escribe su hora. ${m.line.freight?'':"Coordinar prueba desplazamientos de hasta 30 minutos y prefiere enlaces con holgura. Se exige la misma estación, días compatibles y entre 6 y 60 min para el cambio (10 min como mínimo en grandes estaciones). El cálculo de demanda pondera los días y la espera."} Las horas con +1 corresponden a la madrugada siguiente. Los cambios se guardan al confirmar la línea.</small>
+    <small class="smallprint">Arrastra un tren o escribe su hora.</small>
     </div>`;
   if(first)g.modal('mesh','Malla horaria',html,'wide mesh-modal',{cancel:()=>{g.mesh=null}});
   else{

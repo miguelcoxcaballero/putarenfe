@@ -17,10 +17,10 @@ export function makeInitial(s,cat,net,count){
   const templates=[
     ['mad zar bcn','s103',8,387,1230,5,78,'#b13748'],
     ['mad seg vll pal leo ovi gij','s130',4,412,1120,7,67,'#176e9c'],
-    ['mad cor sev','s112',7,420,1210,15,68,'#b13748'],
+    ['mad cor sev','s112',7,420,1210,15,68,'#4b3fa8'],
     ['mad cue vlc','s112',7,390,1250,15,54,'#ce651b'],
     ['mad our scq aco','s130',4,406,1110,10,76,'#11645b'],
-    ['sev jer cad','r599',6,398,1220,23,14,'#287665'],
+    ['sev jer cad','r599',6,398,1220,23,14,'#55801a'],
     ['bcn tar vlc','s120',5,432,1200,12,39,'#943f8b'],
     ['mad tol','s104',9,353,1260,18,14,'#805535']
   ];

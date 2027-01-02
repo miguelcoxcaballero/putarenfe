@@ -9,7 +9,7 @@ import {template,vuelve} from './lineas.js';
 import {MARCA,fromSchedule,STOCK,productName,rowProduct,colorFor} from './material.js';
 import {cabeceras,marquesina,pista} from './piezas.js';
 import {salidas,llegadas,anden} from './pantalla.js';
-import {cifra,regla,corre,opciones,dura,hoja,pasahojas,movil,tinte,fechaDe,ponVias,reparteParadas} from './piezas-linea.js';
+import {cifra,regla,corre,opciones,dura,hoja,pasahojas,movil,tinte,fechaDe,ponVias,reparteParadas,mideLienzos,repinta} from './piezas-linea.js';
 import {$,$$,icon,esc,clock,readTime,date,pct,num,setText,pair,blurb,color,disabled,initial,travelTime,saveFile,csv,funde,ib} from './ui.js';
 
 const root=(g,id)=>({station:id||'mad',to:'',fecha:g.s.date,day:referenceDay(g.s.date,g.cat.feed),from:Math.floor(g.s.minute),vivo:true,number:'',scope:'',arrivals:false,pagina:0,which:'real'});
@@ -41,7 +41,7 @@ const times=(g,q)=>{
   return g.cat.departures(q.station,q.day,{showArrivals:q.arrivals,from:q.from,scope:q.scope,number:q.number,destination:q.to,limit:Infinity});
 };
 // Las dos pantallas del vestíbulo: a la izquierda lo que sale y a la derecha lo que llega.
-const ladrillo=()=>{const m=movil(),w=m?innerWidth-24:(Math.min(1800,innerWidth-67)-36)/2,h=m?innerHeight-400:innerHeight-387;return {n:m?Math.max(4,Math.floor((innerHeight-464)/(innerWidth/10.3))-1):Math.max(4,Math.round(h/(80*w/1280))-1),compacta:m}};
+const ladrillo=()=>{const m=movil(),w=m?innerWidth-24:(Math.min(1800,innerWidth-67)-36)/2,h=innerHeight-387;return {n:m?Math.max(4,Math.floor((innerHeight-414)/(innerWidth/10.3))-1):Math.max(4,Math.round(h/(80*w/1280))-1),compacta:m}};
 function filasDe(g,q,arrivals){
   const clave=[q.station,q.to,q.day,q.from,q.number,q.scope,q.which,q.which==='own'?Math.floor(g.s.minute)+g.s.date:''].join();
   const memo=g.schedule.memo?.clave===clave?g.schedule.memo:g.schedule.memo={clave};
@@ -63,7 +63,7 @@ function pantallas(g){
     return `<div class="ln-pantalla ${ll?'llega':'sale'}">${(ll?llegadas:salidas)({filas,ahora:otro?0:filas.filter(r=>(ll?r.arrival:r.dep)+(r.delay||0)<Math.floor(g.s.minute)).length,filasVisibles:n,compacta,minuto:()=>g.time,fecha:()=>q.which==='real'?q.fecha:g.s.date,estacion:q.station?g.cat.name(q.station,g.s):'',accion:'trip',clave:'horario'+ll,ajusta:true,...(otro||!q.station?{cuenta:()=>999}:{})})}</div>`}).join('');
 }
 const avance=g=>{const q=g.schedule,{n}=ladrillo(),l=movil()?filasDe(g,q,q.arrivals):[false,true].map(v=>filasDe(g,q,v)).sort((a,b)=>b.length-a.length)[0];return pasahojas('time-hoja',hoja(l,n,q.pagina||0))};
-const pon=(n,html)=>{if(!n)return;const c=n.cloneNode(false);c.innerHTML=html;funde(n,c)};
+const pon=(n,html)=>{if(!n)return;const c=n.cloneNode(false);c.innerHTML=html;mideLienzos(n,c);funde(n,c)};
 const pinta=g=>{pon($('#gt-results'),pantallas(g));pon($('#gt-hojas'),avance(g))};
 const lugar=(g,id,accion,nombre)=>id?`<button type="button" class="ln-lugar" data-do="${accion}-change" title="${nombre}, cambiar"><small>${nombre}</small><b>${esc(shortName(g.cat.name(id,g.s)))}</b>${icon('pencil',16)}</button>`:
   `<div class="ln-lugar">${finder(accion,{filter:'service',placeholder:nombre,id:'search-'+accion,limit:6})}</div>`;
@@ -93,11 +93,12 @@ function schedules(g,p){
     footer:g.preview?`<div class="ln-pie"><button type="button" class="btn" data-do="title">Menú</button><span class="ln-hueco"></span><div id="gt-hojas">${avance(g)}</div><button type="button" class="btn primary" data-do="claim">Jugar</button></div>`:
       `<div class="ln-pie">${m?tipos:''}${real?dia(g,q):''}<div class="ln-desde">${regla({min:0,max:1440,paso:15,valor:q.from,datos:'data-query="from"',nombre:'Desde las',id:'query-hour',texto:clock(q.from),marcas:horasRegla})}</div>
       <div id="gt-hojas">${avance(g)}</div></div>`,
+    after:()=>{$('#sheet').onpointerdown=e=>{if(!g.schedule?.mas||g.page?.kind!=='schedules'||e.target.closest('.ln-mas'))return;g.schedule.mas=false;$('.ln-mas-caja')?.remove();$('.ln-mas-abre')?.setAttribute('aria-expanded','false')}},
     focus:{ids:[q.station,q.to].filter(Boolean)},fit:()=>{if(to&&station)g.atlas.fit([coordinates(to),coordinates(station)])}};
 }
 cabeceras.set('schedules',(k,titulo,o)=>marquesina(k,titulo,{...o,botones:`<button type="button" class="ib" data-do="schedule-csv" title="Descargar tabla" aria-label="Descargar tabla">${icon('download',22)}</button><button type="button" class="ib" data-do="time-info" title="Fuentes y días" aria-label="Fuentes y días">${icon('info',22)}</button>`+o.botones}));
 function patch(g,values){
-  Object.assign(g.schedule,{pagina:0},values);g.render(true);
+  Object.assign(g.schedule,{pagina:0,mas:false},values);repinta(g,true);
 }
 const otroDia=(g,iso)=>{const hoy=iso===g.s.date;patch(g,{fecha:iso,day:referenceDay(iso,g.cat.feed),vivo:hoy,from:hoy?Math.floor(g.s.minute):360})};
 function clear(g,which){
@@ -164,7 +165,7 @@ function journey(g,p){
       <div class="ln-recorrido">${m?`<button type="button" class="ln-foto" data-do="trip-view" data-id="${esc(a.id)}" title="Subir a bordo">${g.photos.image('train-photos/'+m.photo,dia,m.name,'',true)}<span><em>${esc(m.name)}</em></span></button>`:''}
         <section id="duty-status">${liveStatus(g,a)}</section></div></div>`,
     footer:`<div class="ln-pie">${notas?pista(notas,'sube'):''}${parte?b('incident-train',a.id,'Parte','','danger'):''}${rt?.rival?b('rivals',rt.rival,'Rival'):ref&&!rt.bus?b('trip-template',p.id,icon('plus',18)+'Crear línea','Crear una línea mía con estas paradas y a esta hora'):own&&g.sim.service(own.service.id)?b('line',own.service.id,'Línea '+esc(own.service.id.replace(/^L/,'')),own.service.name):''}
-      <span class="ln-hueco"></span>${sig?b('board-at',sig.day+'|'+sig.id,icon('skip-forward',20)+clock(sig.minute),'Avanzar hasta la salida','board-at'):''}${canPlay?b('play-trip',a.id,icon(g.playback?'square':'play',18)+(g.playback?'Parar':'Ver viaje'),g.playback?'Volver al reloj':'Recorrer el viaje entero')+b('follow',a.id,g.follow?'Soltar':'Seguir tren','','primary ln-sigue'):''}</div>`,
+      <span class="ln-hueco"></span>${sig?b('board-at',sig.day+'|'+sig.id,icon('skip-forward',20)+clock(sig.minute),'Avanzar hasta la salida','board-at'):''}${canPlay?b('play-trip',a.id,icon(g.playback?'square':'play',18)+(movil()?'':g.playback?'Parar':'Ver viaje'),g.playback?'Volver al reloj':'Recorrer el viaje entero')+b('follow',a.id,g.follow?'Soltar':'Seguir tren','','primary ln-sigue'):''}</div>`,
     fit:()=>g.atlas.fit(a.points,{maxScale:55}),
     focus:{unit:a.id,id:own?.service.id,ids,paths:[{main:true,paths,color:color(tint)}],pins:ids.map(k=>({node:g.cat.node(k,g.s),soft:true,color:color(tint)}))}};
 }
@@ -219,7 +220,7 @@ export function tick(g,newDay,plans){
     return;
   }
   if(g.page.kind!=='journey')return;
-  if(newDay||plans){g.render();return}
+  if(newDay||plans){repinta(g);return}
   const a=g.page.train,n=$('#duty-status');
   if(!a||!n)return;
   const copia=n.cloneNode(false);copia.innerHTML=liveStatus(g,a);funde(n,copia);
@@ -232,11 +233,11 @@ export const actions={
   'trip':(g,id)=>g.open('journey',id),
   // Se ha salido de una estación dentro del tren: el viaje sigue desde ese andén.
   'ride':async(g,value)=>{
-    const [id,from]=value.split('|');
+    const [id,from]=value.split('|'),lugar=g.lugarTren;g.lugarTren=null;
     g.open('journey',id,{focus:false});
-    return actions['trip-view'](g,id,from);
+    return actions['trip-view'](g,id,from,lugar);
   },
-  'trip-view':async(g,id,from)=>{
+  'trip-view':async(g,id,from,lugar=null)=>{
     const a=details(g,id);
     if(!a?.model||a.rt?.bus)return;
     const {leg,active,t}=currentLeg(g,a);
@@ -262,11 +263,12 @@ export const actions={
       const speed=current?.kmh||Math.min(m?.speed||100,km*60/Math.max(1,a.end-a.start));
       if(point)Object.assign(info,{speed,lon:point[0],lat:point[1],altitude:g.atlas.surface.raw(...project(point))});
     }
+    if(lugar&&info.journey&&!m.freight)return visit(g,'','walk',{...info,lugar});
     return visit(g,'',info.journey?m.freight?'cabina':'ventanilla':'home',info);
   },
   'time-day':(g,id)=>{if(id)otroDia(g,id)},
   'time-mas':g=>patch(g,{mas:!g.schedule.mas,pagina:g.schedule.pagina}),
-  'time-source':(g,id)=>patch(g,{which:id,...(id==='own'?{fecha:g.s.date,day:referenceDay(g.s.date,g.cat.feed)}:{})}),
+  'time-source':(g,id)=>patch(g,{which:id,mas:true,...(id==='own'?{fecha:g.s.date,day:referenceDay(g.s.date,g.cat.feed)}:{})}),
   'time-side':(g,id)=>patch(g,{arrivals:id==='arrive'}),
   'time-from':(g,id)=>patch(g,{station:id}),
   'time-to':(g,id)=>patch(g,{to:id}),
@@ -285,7 +287,7 @@ export const actions={
     ${blurb('Fuera de las fechas disponibles se usa el mismo día de la semana de referencia. Nochevieja, Año Nuevo y Reyes tienen horario especial. Los modelos, la posición y las vías de salida son estimaciones, sin seguimiento en directo.')}
     <details><summary>Servicios por fecha</summary>${g.cat.feed.dates.slice().sort().map(day=>pair(initial(date(day,'paper')),num(g.cat.feed.journeys[g.cat.feed.dates.indexOf(day)].length))).join('')}</details>
     <a class="btn" href="https://data.renfe.com/" target="_blank" rel="noopener">Datos abiertos del operador ${icon('external-link',15)}</a></div>`),
-  'trip-hoja':(g,id)=>{g.page.hoja=+id;g.render()},
+  'trip-hoja':(g,id)=>{g.page.hoja=+id;repinta(g)},
   'play-trip':(g,id)=>playTrip(g,id),
   'follow':(g,id)=>track(g,id),
   'fit-trip':g=>{g.stopFollow();g.atlas.fit(g.page.train.points,{maxScale:55})},

@@ -107,7 +107,9 @@ function marca(g,l,x,y,h,px){
     return w;
   }
   const w=Math.max(h*1.55,g.measureText(l.texto).width+h*.6);
-  caja(g,x,y,w,h,h/2,LINEA[l.k]||'#6c7280');g.fillStyle='#fff';g.fillText(l.texto,x+w/2,y+h/2+px*.36);return w;
+  caja(g,x,y,w,h,h/2,LINEA[l.k]||'#6c7280');
+  if(/^C-?4/.test(l.k)||/^C-?4/.test(l.texto)){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;g.stroke()} // azul sobre azul
+  g.fillStyle='#fff';g.fillText(l.texto,x+w/2,y+h/2+px*.36);return w;
 }
 // El acceso: una letra grande, o dos líneas menores si es un nombre («Planta / primera»).
 function puerta(g,s,x,y,w,grande,chica){

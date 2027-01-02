@@ -2,7 +2,7 @@ import {SCENARIOS,scenario} from './campanas.js';
 import {poster,MARCA} from './material.js';
 import {file} from './geo.js';
 import {ib,esc,date,clock,money,checked} from './ui.js';
-import {pista} from './piezas.js';
+import {pista,obj} from './piezas.js';
 
 // Fondos: escenas de las estaciones del juego. Las que llevan un 1 al final son vídeos
 // trazados con rayos; las demás, imágenes. Se puede entrar en cada estación.
@@ -27,14 +27,14 @@ const FOTOS={today:['anden'],history:['','estaciones/10600'],pajares:['sierra'],
 export const fotoPartida=(id,day='')=>{const [lamina,otra]=FOTOS[id]||FOTOS.today;return lamina?poster(day||scenario(id).date,lamina):file('red/media/'+otra+'.webp')};
 export function titleScreen({owned=null,music=false}={}){
   const [id,key,name]=SCENES[first];
-  const opcion=(texto,accion)=>`<button type="button" class="opening-choice" data-do="${accion}">${texto}</button>`;
+  const opcion=(texto,accion,o)=>`<button type="button" class="opening-choice" data-do="${accion}">${obj(o,28)}<span>${texto}</span></button>`;
   return `<section class="opening" aria-label="Menú principal">
     <div class="opening-scene" aria-hidden="true">${layer().replace('capa"','capa on"').replace('<img','<img src="'+sceneImage(key)+'" fetchpriority="high"')}${layer()}</div>
     <div class="opening-panel">
       <div class="opening-title"><img src="${MARCA}" alt="ten fe"><h1>Iberia <br>Ferroviaria</h1></div>
       <nav class="opening-nav" aria-label="Jugar">
-        <button type="button" class="opening-choice opening-play" data-do="${owned?'resume':'quick'}"><b>${owned?'Continuar':'Jugar'}</b>${owned?`<small>${esc(date(owned.date))}, ${clock(owned.minute)}</small>`:''}</button>
-        ${opcion('Nueva partida','scenarios')}${opcion('Partidas guardadas','saves')}${opcion('Estaciones','explore')}${opcion('Horarios','schedules')}${opcion('Créditos','credits')}
+        <button type="button" class="opening-choice opening-play" data-do="${owned?'resume':'quick'}">${owned?`<img src="${fotoPartida(owned.scenario,owned.date)}" alt="">`:obj('seguir',32)}<b>${owned?'Continuar':'Jugar'}</b>${owned?`<small>${esc(date(owned.date))}<br>${clock(owned.minute)}</small>`:''}</button>
+        ${opcion('Nueva partida','scenarios','bandera')}${opcion('Partidas guardadas','saves','archivador')}${opcion('Estaciones','explore','estacion')}${opcion('Horarios','schedules','panel')}${opcion('Créditos','credits','libro')}
       </nav>
     </div>
     <div class="opening-tools">
@@ -104,18 +104,19 @@ export function liveCover(){
   pon(actual,first);
 }
 // Nueva partida: siete fotos a toda altura. La elegida se abre y enseña fecha, caja y líneas.
+const nivel=n=>`<svg viewBox="0 0 20 16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${i*7+1} ${11-i*5}h5V16h-5z"${i<n?'':' opacity=".3"'}/>`).join('')}</svg>`;
 const segmento=(grupo,lista,valor,nombre)=>`<div class="cab-segmento" role="radiogroup" aria-label="${nombre}">${lista.map(([v,t])=>`<label><input type="radio" name="${grupo}" data-start="${grupo}" value="${v}"${checked(String(v)===String(valor))}><span>${t}</span></label>`).join('')}</div>`;
 export function scenarioPicker({id='today',difficulty='standard',startYear=2027,company='ten fe',teach=true}={}){
   const elegido=scenario(id),caja=elegido.funds*(difficulty==='easy'?1.5:difficulty==='hard'?.63:1);
   const ficha=s=>{
     const dia=s.unlimited?startYear+'-01-01':s.date;
     return `<div class="cab-epoca on"><img src="${fotoPartida(s.id,dia)}" alt=""><div class="cab-epoca-pie"><h3>${esc(s.name)}</h3><p>${esc(date(dia,'long'))}, ${clock(s.minute)}</p>
-      <dl><div><dt>Caja</dt><dd>${s.unlimited?'Sin límite':esc(money(caja))}</dd></div><div><dt>Líneas</dt><dd>${s.lines}</dd></div><div class="cab-epoca-lugar"><dt>Salida</dt><dd>${esc(s.place)}</dd></div></dl>${pista((s.forecast?'Previsión simulada. ':'')+s.blurb,'dcha')}</div></div>`};
-  return `<div class="cab-nueva"><div class="cab-epocas" role="group" aria-label="Escenarios">${SCENARIOS.map(s=>s.id===id?ficha(s):`<button type="button" class="cab-epoca" data-do="scenario" data-id="${s.id}" title="${esc(s.name)}" aria-label="${esc(s.name)}, ${s.unlimited?'año a elegir':s.date.slice(0,4)}"><img src="${fotoPartida(s.id,s.date)}" alt=""><b>${s.unlimited?'Libre':esc(date(s.date,'medium').split(' ').slice(1).join(' '))}</b></button>`).join('')}</div>
+      <dl><div>${obj('moneda',26)}<dt>Caja</dt><dd>${s.unlimited?'Sin límite':esc(money(caja))}</dd></div><div>${obj('desvio',26)}<dt>Líneas</dt><dd>${s.lines}</dd></div><div class="cab-epoca-lugar">${obj('estacion',26)}<dt>Salida</dt><dd>${esc(s.place)}</dd></div></dl>${pista((s.forecast?'Previsión simulada. ':'')+s.blurb,'dcha')}</div></div>`};
+  return `<div class="cab-nueva"><div class="cab-epocas" role="group" aria-label="Escenarios">${[...SCENARIOS].sort((a,b)=>!!a.unlimited-!!b.unlimited||a.date.localeCompare(b.date)).map(s=>s.id===id?ficha(s):`<button type="button" class="cab-epoca" data-do="scenario" data-id="${s.id}" title="${esc(s.name)}" aria-label="${esc(s.name)}, ${s.unlimited?'año a elegir':s.date.slice(0,4)}"><img src="${fotoPartida(s.id,s.date)}" alt=""><b>${s.unlimited?'Libre':esc(date(s.date,'medium').split(' ').slice(1).join(' '))}</b></button>`).join('')}</div>
     <div class="cab-nueva-pie">
       <label class="cab-campo"><span>Compañía</span><input type="text" name="company" data-start="company" maxlength="38" value="${esc(company)}" autocomplete="off" spellcheck="false"></label>
-      ${elegido.unlimited?`<label class="cab-campo cab-anio"><span>Año</span><select data-start="startYear">${Array.from({length:10},(_,i)=>`<option${2022+i===+startYear?' selected':''}>${2022+i}</option>`).join('')}</select></label>`:segmento('difficulty',[['easy','Fácil'],['standard','Normal'],['hard','Difícil']],difficulty,'Dificultad')}
-      <label class="cab-marca"><input type="checkbox" data-start="teach"${checked(teach)}><span>Guía inicial</span></label>
+      ${elegido.unlimited?`<label class="cab-campo cab-anio"><span>Año</span><select data-start="startYear">${Array.from({length:10},(_,i)=>`<option${2022+i===+startYear?' selected':''}>${2022+i}</option>`).join('')}</select></label>`:segmento('difficulty',[['easy',nivel(1)+'Fácil'],['standard',nivel(2)+'Normal'],['hard',nivel(3)+'Difícil']],difficulty,'Dificultad')}
+      <label class="cab-marca"><input type="checkbox" role="switch" data-start="teach"${checked(teach)}><span>Guía inicial</span></label>
       <button type="button" class="btn primary cab-empezar" data-do="launch">Empezar</button>
     </div></div>`;
 }

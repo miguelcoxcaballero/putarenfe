@@ -123,8 +123,10 @@ export function progress(message='Preparando la red…',subtitle='',cancellable=
 // Cambia solo lo que es distinto: las fotos, el foco y la posición siguen en su sitio.
 const clave=n=>n.nodeType===1?n.dataset.key||'':'';
 export function funde(viejo,nuevo){
-  for(const {name} of [...viejo.attributes])if(!nuevo.hasAttribute(name))viejo.removeAttribute(name);
-  for(const {name,value} of nuevo.attributes)if(viejo.getAttribute(name)!==value)viejo.setAttribute(name,value);
+  // Tocar las medidas de un lienzo lo borra: las pone quien lo pinta.
+  const suyo=viejo.localName==='canvas'?n=>n==='width'||n==='height':()=>false;
+  for(const {name} of [...viejo.attributes])if(!nuevo.hasAttribute(name)&&!suyo(name))viejo.removeAttribute(name);
+  for(const {name,value} of nuevo.attributes)if(viejo.getAttribute(name)!==value&&!suyo(name))viejo.setAttribute(name,value);
   if(viejo.localName==='input'&&viejo!==document.activeElement&&viejo.value!==nuevo.value)viejo.value=nuevo.value;
   const claves=new Map();
   for(const n of viejo.childNodes)if(clave(n))claves.set(clave(n),n);

@@ -46,13 +46,13 @@ function precio(g,v){
 }
 const nombre=(t,tinta)=>t.r.rival?`<span class="ln-marca-tren" title="${esc(t.marca)}">${brandLogo(MARCAS[t.r.rival].nombre,{decorative:true})}</span>`:
   t.r.local?`<span class="ln-pildora" style="--c:${tinta}">${esc(t.marca.replace(/^C-?(?=\d)/,'C-'))}</span>`:`<b>${esc(t.marca)}</b>`;
-const largo=t=>t.r.rival?58:t.r.local?t.marca.length*10+20:t.marca.length*8.6;
+const largo=t=>t.r.rival?58:t.r.local?(t.marca.length+1)*9.5+22:t.marca.length*8.6;
 // Cada viaje, una barra sobre la misma escala de horas: se ve cuál llega antes y dónde se espera.
 // Encima, el nombre de cada tren. Si un tramo es corto, su nombre se corre lo justo para no pisar al anterior.
 function tira(g,v,a,b,ancho){
   const x=m=>100*(m-a)/(b-a);let libre=0;
   return v.legs.map((l,i)=>{
-    const t=tren(g,l),c=tonoDe(t),espera=i?l.dep-v.legs[i-1].arr:0,de=Math.max(x(l.dep)*ancho/100,libre),sig=v.legs[i+1],cabe=de+largo(t)<=(sig?x(sig.arr)*ancho/100:ancho)+4;
+    const t=tren(g,l),c=tonoDe(t),espera=i?l.dep-v.legs[i-1].arr:0,de=Math.max(x(l.dep)*ancho/100,libre),sig=v.legs[i+1],cabe=de+largo(t)<=(sig?x(sig.arr)*ancho/100:ancho+20);
     if(cabe)libre=de+largo(t)+8;
     return (i?`<u style="left:${x(v.legs[i-1].arr).toFixed(2)}%;width:${(100*espera/(b-a)).toFixed(2)}%" title="${esc(station(g,l.from)+', '+dura(espera))}"></u>`:'')+`<i style="left:${x(l.dep).toFixed(2)}%;width:${(100*(l.arr-l.dep)/(b-a)).toFixed(2)}%;--c:${c}" title="${esc(t.marca+' '+l.number)}"></i>${cabe?`<span class="ln-tramo" style="left:${(100*de/ancho).toFixed(2)}%">${nombre(t,c)}</span>`:''}`}).join('');
 }
@@ -70,7 +70,7 @@ function alternatives(g,p){
     content:`<div class="ln-enlaces"><div class="ln-barra-filtros">${opciones('connect-changes',[[0,via(0),'Directo'],[1,via(1),'Un cambio'],[2,via(2),'Dos cambios']],maxChanges(p),'Cambios')}
         ${opciones('connect-sort',[['arrival','Llega antes'],['duration','Más corto'],['departure','Sale antes']],sort,'Orden')}
         ${maxChanges(p)?opciones('connect-margin',[8,12,20,30].map(n=>[n,n+"'",n+' minutos para cambiar']),marginOf(p),'Tiempo para cambiar'):''}</div>
-      ${h.trozo.length?`<div class="ln-horas-eje">${pista('Trenes publicados ese día desde las '+clock(q.from)+'. Se descartan esperas de más de tres horas y viajes de más de 18. Los enlaces son estimaciones.')}<span>${horas.map(t=>`<i style="left:${(100*(t-a)/(b-a)).toFixed(2)}%">${Math.floor(t/60)%24}</i>`).join('')}</span></div><div class="ln-lista" style="--filas:${h.total>1?caben:Math.max(movil()?3:4,h.trozo.length)}">${h.trozo.map(fila).join('')}</div>`:`<div class="ln-nada"><p>${icon('route',40)}<b>Sin viajes posibles</b></p>${maxChanges(p)<2?`<button type="button" class="btn primary" data-do="connect-changes" data-id="${maxChanges(p)+1}">Probar con ${maxChanges(p)?'dos cambios':'un cambio'}</button>`:''}</div>`}</div>`,
+      ${h.trozo.length?`<div class="ln-horas-eje">${pista('Trenes publicados ese día desde las '+clock(q.from)+'. Se descartan esperas de más de tres horas y viajes de más de 18. Los enlaces son estimaciones.')}<span>${horas.map(t=>`<i style="left:${(100*(t-a)/(b-a)).toFixed(2)}%">${Math.floor(t/60)%24}</i>`).join('')}</span></div><div class="ln-lista" style="--filas:${h.total>1?caben:Math.max(3,h.trozo.length)}">${h.trozo.map(fila).join('')}</div>`:`<div class="ln-nada"><p>${icon('route',40)}<b>Sin viajes posibles</b></p>${maxChanges(p)<2?`<button type="button" class="btn primary" data-do="connect-changes" data-id="${maxChanges(p)+1}">Probar con ${maxChanges(p)?'dos cambios':'un cambio'}</button>`:''}</div>`}</div>`,
     footer:h.total>1?`<div class="ln-pie"><span class="ln-hueco"></span>${pasahojas('connect-hoja',h)}</div>`:'',
     focus:{ids:[q.station,q.to]},fit:()=>g.atlas.fit([coordinates(A),coordinates(B)],{maxScale:44})};
 }
@@ -97,7 +97,7 @@ function combination(g,p){
     }
     ids.push(b.id);points.push(coordinates(b));
     pins.push({node:b,id:b.id,label:String.fromCharCode(66+i),endpoint:i===v.legs.length-1,color:shade});
-    filas.push({id:l.id,ref:l.id,station:a.id,day:t.d,model:t.m,dep:l.dep,arrival:l.arr,delay:0,product:t.marca,number:l.number,line:t.r.local?t.marca:'',local:!!t.r.local,destination:station(g,l.to),stops:[{n:'Desde '+station(g,l.from)},{n:'llega '+clock(l.arr)}]});
+    filas.push({id:l.id,ref:l.id,station:a.id,day:t.d,model:t.m,dep:l.dep,arrival:l.arr,delay:0,product:t.marca,number:l.number,line:t.r.local?t.marca:'',local:!!t.r.local,destination:station(g,l.to),stops:[{n:'Llega a las '+clock(l.arr)}]});
     if(i)cambios.push(`<div class="ln-cambio">${icon(l.walk?'footprints':'arrow-left-right',20)}<b>${esc(station(g,l.from))}</b><em>${dura(l.dep-v.legs[i-1].arr)}</em>${a.plan?`<button type="button" class="btn" data-do="visit" data-id="${esc(a.id)}">Entrar</button>`:''}</div>`);
   }
   ponVias(g,filas);
