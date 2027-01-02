@@ -15,7 +15,7 @@ import {picto} from './pictos.js';
 import {savePrefs} from './memoria.js';
 import {reparte} from '../complementos/megafonia/texto.js';
 
-const hoja=document.createElement('link');hoja.rel='stylesheet';hoja.href=new URL('voz-texto.css',import.meta.url).href;document.head.append(hoja);
+if(globalThis.document?.head){const hoja=document.createElement('link');hoja.rel='stylesheet';hoja.href=new URL('voz-texto.css',import.meta.url).href;document.head.append(hoja)}
 let marcas;
 const listas=new Map();
 /** Comienzo de cada palabra de una voz y final de la última, en segundos. */

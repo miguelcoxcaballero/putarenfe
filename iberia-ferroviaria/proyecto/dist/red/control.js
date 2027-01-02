@@ -30,7 +30,9 @@ export const motivo=texto=>(MOTIVOS.find(([r])=>r.test(texto))||[0,'aviso'])[1];
 
 // Lo que resuelve cada avería: qué se manda, con qué dibujo y cómo se cuenta después.
 // Maquetas ya hechas de cada causa. Las demás enseñan el tren en el taller.
-const ESCENAS={lluvia:'averia-lluvia',nieve:'averia-nieve'};
+const ESCENAS={lluvia:'averia-lluvia',nieve:'averia-nieve',viento:'averia-viento',puerta:'averia-puerta','semaforo-rojo':'averia-senal'};
+// Llevan la pintura de 2027, y la de la puerta es un Cercanías: con otro tren no cuadrarían.
+const escena=(causa,m,fecha)=>fecha>='2027-01-01'&&(causa!=='puerta'||/cercan|retard/i.test(productName(m,fecha)))?ESCENAS[causa]:null;
 const taller=['Enviar mecánico','llave','Mecánico enviado'];
 const REMEDIO={otro:['Enviar equipo','casco','Equipo enviado'],freno:taller,puerta:taller,llave:taller,'tren-cercanias':['Tren de reserva','tren-av','Reserva en marcha'],cronometro:['Liberar la vía','semaforo-verde','Vía liberada']};
 
@@ -175,13 +177,13 @@ function sheet(g,p){
       <span class="coste">${obj('moneda',18)}${a.price?money(a.price):'0 €'}</span>${t.freight||n<.05?'':`<span class="agrado" title="Satisfacción de los viajeros">${obj('estrella',17)}−${num(n,1)}</span>`}</button>`;
   };
   return {title:por,content:`<div class="averia">
-    <div class="averia-foto${ESCENAS[motivo(por)]?' maqueta':''}"><img src="${esc(ESCENAS[motivo(por)]?new URL('media/dioramas/'+ESCENAS[motivo(por)]+'.webp',import.meta.url).href:g.photos?.url('train-photos/'+m.photo,s.date))}" alt="${esc(productName(m,s.date))}"></div>
+    <div class="averia-foto${escena(motivo(por),m,s.date)?' maqueta':''}"><img src="${esc(escena(motivo(por),m,s.date)?new URL('media/dioramas/'+escena(motivo(por),m,s.date)+'.webp',import.meta.url).href:g.photos?.url('train-photos/'+m.photo,s.date))}" alt="${esc(productName(m,s.date))}"></div>
     ${anden({clave:'averia',numero:String(fila.platform||''),tren:fila,minuto:()=>g.time??s.minute,fecha:s.date,alto:150,accion:'trip'})}
     <aside><div class="averia-motivo">${obj(motivo(por),60)}<b${t.delay>5&&!t.reply?'':' class="bien"'}>${t.delay?'+'+num(t.delay)+'<small>min</small>':'En hora'}</b></div>
       <div class="averia-datos"><span>${obj(t.freight?'contenedor':'viajeros',24)}<b>${t.freight?num(t.tonnes)+' t':num(t.passengers)}</b>${t.freight?'':'viajeros'}</span>
         ${riesgo.length&&pendiente?`<span class="mal" title="${esc('Enlaces en riesgo: '+riesgo.slice(0,8).map(x=>cat.name(x.station,s)+', '+num(x.projected)).join('. '))}">${obj('desvio',24)}<b>${num(enlaces)}</b>sin enlace</span>`:''}</div>
       ${pendiente?`<div class="opciones">${['crew',...(t.passengers>0?['care']:[]),'carry'].map(opcion).join('')}</div>`
-        :`<div class="averia-hecha">${obj('check',40)}<b>${t.reply?{crew:mandado,care:'Viajeros atendidos',carry:'En espera'}[t.reply]:t.delay>5?'Ha salido':'En hora'}</b></div>
+        :`<div class="averia-hecha">${obj('check',40)}<b>${t.reply?{crew:mandado,care:'Viajeros atendidos',carry:'En espera'}[t.reply]:t.delay>5?tarde>s.minute?'Sale con retraso':'Ha salido':'En hora'}</b></div>
           ${t.reply?`<dl class="antes"><dt>Antes</dt><dd>${barra(t.baseDelay)}<b>+${num(t.baseDelay)} min</b></dd><dt>Ahora</dt><dd>${barra(t.delay,'bien')}<b>+${num(t.delay)} min</b></dd><dt>Coste</dt><dd class="solo"><b>${RESPONSES[t.reply].price?money(RESPONSES[t.reply].price):'0 €'}</b></dd></dl>`:''}
           ${tarde>=s.minute?`<button type="button" class="btn primary" data-do="board-at" data-id="${esc(s.date+'|'+t.id)}">Ir a la salida, ${clock(tarde)}</button>`:''}`}
     </aside></div>`,

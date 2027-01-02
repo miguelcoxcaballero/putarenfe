@@ -149,7 +149,7 @@ const onda=id=>[...ONDAS[id]||''].map((c,i)=>{const h=Math.max(1,(c.charCodeAt(0
 function screen(g){
   const t=preload(g),de=globalThis.innerWidth<=720?6:Math.max(7,Math.min(14,Math.floor((Math.min(innerHeight-52,900)-130)/46))),total=Math.ceil(SONGS.length/de);
   const aqui=Math.min(hoja('piezas',Math.floor(Math.max(0,SONGS.indexOf(current(g)))/de)),total-1);
-  g.modal('music','Banda sonora',`<div class="cab-musica"><div class="cab-suena" id="audio-player"><img src="${file('red/media/portada/franca.webp')}" alt=""><div>
+  g.modal('music','Banda sonora',`<div class="cab-musica"><div class="cab-suena" id="audio-player"><img src="${file('red/media/portada/franca-vestibulo.webp')}" alt=""><div>
       <h3 id="song-title" aria-live="polite"></h3><p id="audio-section"></p>
       <div class="cab-onda"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="cab-llena" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="audio-seek" step=".1" min="0" aria-label="Posición en la pieza"></div>
       <div id="audio-cues" aria-label="Secciones"></div><div class="cab-tiempos"><time id="audio-time"></time><time id="audio-end"></time></div>
