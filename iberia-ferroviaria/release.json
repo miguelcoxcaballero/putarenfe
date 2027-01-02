@@ -5409,49 +5409,9 @@
       "sha256": "9f01ffa745512ca188685f239465f116f39d3389c91f823b576d873a360491fd"
     },
     {
-      "url": "proyecto/dist/red/media/objetos/archivador.webp",
-      "bytes": 14300,
-      "sha256": "eefbcae931ec568fd24d93e5949cf36c10000eec04c5eb80f571397cd4d8999a"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/aviso.webp",
-      "bytes": 12864,
-      "sha256": "9dbc28a311af4049eeeb2a3e43a5dc85d30c76852af665cc106b0e3daab798cc"
-    },
-    {
       "url": "proyecto/dist/red/media/objetos/billete.webp",
       "bytes": 48780,
       "sha256": "03844435633eef75aaf6e44aea6ead02ea731c29ceb5e98c232b7e1fcc76be31"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/cafe.webp",
-      "bytes": 13974,
-      "sha256": "c11864b0bf48bc3e027a0cef966b0ff4d55387e5edd409d2e387f7eaaddd84e3"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/calendario.webp",
-      "bytes": 12250,
-      "sha256": "36434af9484b150ed992846226eb59fb051e540213ac516b99868b0ad2c5e15b"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/candado.webp",
-      "bytes": 12164,
-      "sha256": "5b26abbd74fb023b906523ef540803272d119bcdfdc36eeaddbac06546c01af2"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/cara-feliz.webp",
-      "bytes": 11704,
-      "sha256": "c82415d19e74c3d7f691297a88c46c0e68a728f08ac5694684e527a72b407533"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/cara-seria.webp",
-      "bytes": 11456,
-      "sha256": "94237386f4bd1dc182659a5342ce8325f7711e5a1c9d6d78112743c836d83c11"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/cara-triste.webp",
-      "bytes": 12110,
-      "sha256": "61ad176a88112b3f09bdf4f98528f228af4b607794c9666b6a9bcea4e004dbfa"
     },
     {
       "url": "proyecto/dist/red/media/objetos/casco.webp",
@@ -5459,59 +5419,9 @@
       "sha256": "4a6dba3c59b4e5df53a5fb674341454775d78ceea4a12547f724a66380fa6503"
     },
     {
-      "url": "proyecto/dist/red/media/objetos/catenaria.webp",
-      "bytes": 14182,
-      "sha256": "00612f4720895dbceb1a5a6dc2103b00684da085cca7dd044d753172597d38dd"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/check.webp",
-      "bytes": 10804,
-      "sha256": "577c8544d5395303ddcecbb21ff5285b4652995521f56046bcd316e498638fe3"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/contenedor.webp",
-      "bytes": 18830,
-      "sha256": "0e1446920e0dc8f9a2adb71dcc9345273b38860b03649bbe1cf0784874cfc2f2"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/cronometro.webp",
-      "bytes": 13978,
-      "sha256": "afb70bc7068144c7b40eaca1d5d0c6940f964a4674f2fd9cc4faec8829dc73f1"
-    },
-    {
       "url": "proyecto/dist/red/media/objetos/estacion.webp",
       "bytes": 28780,
       "sha256": "c1cf945b166ff3f41766e8884254b669385e18234d1f219a81cb11090723b043"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/estrella.webp",
-      "bytes": 11246,
-      "sha256": "378257f50ef6222e3f80e234af88287edfe1f3df7d72f47c120a9fde6125b999"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/hucha.webp",
-      "bytes": 14508,
-      "sha256": "83673764c653fb6b66e16b5c80cb4735a98e4ab1a5acc3d890194145099ed848"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/llave.webp",
-      "bytes": 9434,
-      "sha256": "0e811af734e324fb938f96d1239496357df4f9537ae30e97819809e944e98fe0"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/lluvia.webp",
-      "bytes": 14640,
-      "sha256": "7a5914e91334ea0c7da53a759b30b5873da9b870a267adfc28eaa58d9091da89"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/maleta.webp",
-      "bytes": 13440,
-      "sha256": "191eb048c4bb878ca787298e656045a7f651cccdec265f0b0cfa7ecac6ff1338"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/mapa.webp",
-      "bytes": 14252,
-      "sha256": "b2dec498402555d3467738f58a887cff3c6a647250186f0ae3e75ed6ab91543d"
     },
     {
       "url": "proyecto/dist/red/media/objetos/maquinista.webp",
@@ -5519,49 +5429,9 @@
       "sha256": "7e67bdda38f62d2ed29cdf602b8ff1dcabd55ebbf12aa26a35deed6b44e86718"
     },
     {
-      "url": "proyecto/dist/red/media/objetos/megafono.webp",
-      "bytes": 15878,
-      "sha256": "c258da12418352e8cc0776b88e8a16ffd19ed4e23d3ad343678e2723e7d180e0"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/moneda.webp",
-      "bytes": 15790,
-      "sha256": "66af78a4ca8a279aaac939593f351da6e980ea485189a61bbee9b79181d5e948"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/monedas.webp",
-      "bytes": 18194,
-      "sha256": "bc40084aa6eff0ae5323b0ad499025045728ab7c99ed1a46d4a047b007577068"
-    },
-    {
       "url": "proyecto/dist/red/media/objetos/placa.webp",
       "bytes": 42380,
       "sha256": "98c63e4220f97442bc0cb72da77537284591193d851dcff8672ebe8998cd76cb"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/puerta.webp",
-      "bytes": 14496,
-      "sha256": "d4271d985bb6d10154e3b0abb794c42c007991c60c700b372a5bfdbd3b47d85a"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/puerto.webp",
-      "bytes": 19256,
-      "sha256": "549d9d72dc9408c647691d0b012a7fc7353c3a79467bb184aeb643962576ab5f"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/reloj.webp",
-      "bytes": 15066,
-      "sha256": "16a025ce7a72380aedab19c636cd93f27db99514ce8cd6caf08436a3d173642a"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/semaforo-rojo.webp",
-      "bytes": 7366,
-      "sha256": "1f6a66f7a1063b9ac2eb1b11148ea1377e727238b8e3a873cc6e1f19a3a0bbee"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/semaforo-verde.webp",
-      "bytes": 7404,
-      "sha256": "aa1498d060cdd30549b2ff3aef64c7ea7565d00e1b848707ade88fc78232acf5"
     },
     {
       "url": "proyecto/dist/red/media/objetos/tren-av.webp",
@@ -5577,31 +5447,6 @@
       "url": "proyecto/dist/red/media/objetos/tren-cercanias.webp",
       "bytes": 55102,
       "sha256": "bcac49a89b3d8d689a87351d1044f1d17e0f28a9ef4c81083ff86a85713350eb"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/trofeo.webp",
-      "bytes": 15974,
-      "sha256": "3e98eb93167c9357d093e32122b946ebf3409339544f6dd59619bf94f339dd1e"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/tunel.webp",
-      "bytes": 14094,
-      "sha256": "064b94a2c1b5ea56d5c54e94046f323a9bd47e6a8389d36432e14f510c6d25f7"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/via.webp",
-      "bytes": 12308,
-      "sha256": "a931f4e0d5712b5ee1bffd3163d06e8f3d490ec3b09145a0610cfdc864634160"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/viajero.webp",
-      "bytes": 12882,
-      "sha256": "980c37002f5fa42b984599dbdd4b959efabb4285dd82c963e5f74c1381b5a5a6"
-    },
-    {
-      "url": "proyecto/dist/red/media/objetos/viajeros.webp",
-      "bytes": 17040,
-      "sha256": "d10eef23b844e104290488a7b17fc1336306e6761693a87cb4a639732a08c814"
     },
     {
       "url": "proyecto/dist/red/media/perfiles/av2030-2027.webp",
