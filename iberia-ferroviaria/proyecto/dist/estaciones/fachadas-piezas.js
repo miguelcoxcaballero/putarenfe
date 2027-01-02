@@ -1,5 +1,6 @@
 // Piezas comunes de las fachadas con edificio propio: plantas de muro con huecos, cornisas, cubiertas y relojes.
 import {span} from './geometry.js';
+import {contains,worldPoint} from './structure.js';
 export const pi=Math.PI;
 
 // Una planta de muro con sus huecos abiertos: machones, antepecho, dintel, cerco y carpintería.
@@ -64,6 +65,12 @@ export const lado=(b,r,s,fn)=>b.at(s*r.w/2,0,0,s*pi/2,fn),testero=(b,r,s,fn)=>b.
 // Muro interior entre dos cuerpos de un edificio, con un paso ancho en el centro.
 export const tabique=(b,L,H,G,col,P=3.2,A=3)=>{for(const k of [-1,1])b.box(k*(L+P)/4,H/2,-.3,(L-P)/2,H,G,col,'paint');b.box(0,(H+A)/2,-.3,P,H-A,G,col,'paint')};
 export const sitio=(b,r,fn)=>b.at(r.x,r.y,r.z,(r.angle||0)*pi/180,fn);
+// Columna interior en coordenadas del edificio; se omite si cae sobre un mueble o un acceso.
+export function pilar(base,layout,r,x,z,g,h,col,mat){
+  const p=worldPoint(r,x,z);
+  if(layout.features.some(f=>(f.level===r.level||f.to===r.level)&&contains(f,p.x,p.z,g*.5+.35)))return;
+  sitio(base,r,()=>base.box(x,h/2,z,g,h,g,col,mat));
+}
 
 export function tejado(b,w,d,y,h){
   const q=w*.5+.3,e=d/2+.2,c=Math.max(0,e-w*.5);

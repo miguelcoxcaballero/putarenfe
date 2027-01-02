@@ -1,7 +1,7 @@
 // Tercera serie de edificios propios, según fotografías: Valladolid, Salamanca, Irun, Cartagena, Zamora, Ávila,
 // Burgos, Huesca, Castelló, Puertollano, Gijón, Ourense, Mérida, Jaén, Ferrol y Príncipe Pío.
 import {span} from './geometry.js';
-import {sillares,balaustrada,columna,alero,marquesina,planta,faja,cornisa,tronco,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi,admin,letras,cortina,juntas,hilada,ladrillo,arcada,abanico} from './fachadas-piezas.js';
+import {sillares,balaustrada,columna,alero,marquesina,planta,faja,cornisa,tronco,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi,admin,letras,cortina,juntas,hilada,ladrillo,arcada,abanico,pilar} from './fachadas-piezas.js';
 
 // ---------- Valladolid-Campo Grande: cabezal de piedra con tres grandes arcos y alas de ladrillo.
 function valladolid(base,b,layout,r,minuto){
@@ -124,7 +124,7 @@ function huesca(base,b,layout,r){
     for(const s of [-1,1])testero(b,r,s,()=>{cortina(b,w*.5,H,{m:2.2,t:2.5,tono:0x9fb9bf});for(const k of [-1,1])b.at(k*w*.375,0,0,0,()=>{b.box(0,H/2,-.3,w*.25,H,.7,ma,'paint');juntas(b,w*.25,H,1.1,7,0x54321f,{z:.07});for(const q of [-1,0,1])b.wall(q*w*.075,2.2,.08,w*.055,3.2,0x2f3b40,'window')});if(s<0){letras(b,w*.14,H+.72,10.56,6.4,.86,'HUESCA','#6f4630');admin(b,-1,H+.7,10.56,.8,'#6f4630','#35c08a');span(-w/2,w/2,9,x=>b.column(x,H/2,7.6,.2,H,0x3a3330))}});
     for(const s of [-1,1])lado(b,r,s,()=>{b.box(0,H/2,-.3,d,H,.6,ma,'paint');juntas(b,d,H,1.1,7,0x54321f);for(let i=0;i<5;i++)b.wall(-d/2+(i+.5)*d/5,2.3,.05,4.4,3.2,0x2f3b40,'window')});
     for(const [x,W,z,D,h] of [[-w*.3,16,0,14,19],[w*.2,18,2,14,10]]){b.box(x,H+1.1+h/2,z,W,h,D,ro,'paint');const n=Math.round(h/3.1);for(const [X,Z,g,L] of [[x,z-D/2,pi,W],[x,z+D/2,0,W],[x-W/2,z,-pi/2,D],[x+W/2,z,pi/2,D]])b.at(X,H+1.1,Z,g,()=>{for(let j=0;j<n;j++)for(let i=0;i<5;i++){const q=-L/2+(i+.5+(j%2?.12:-.12))*L/5;b.wall(q,(j+.55)*h/n,.09,1.25,1.25,0x2f3b40,'window');b.box(q,(j+.55)*h/n,.03,1.5,1.5,.04,0xb98a70,'paint')}});b.box(x,H+1.3+h,z,W+.3,.4,D+.3,0xbd8d73,'paint')}
-    techo(b,w,d,H-.1,0xe9dfd0);for(const x of [-w*.3,0,w*.3])for(const z of [-d*.25,d*.25])base.box(x,H/2,z,.7,H,.7,0xd9cfc0,'paint');
+    techo(b,w,d,H-.1,0xe9dfd0);for(const x of [-w*.3,0,w*.3])for(const z of [-d*.25,d*.25])pilar(base,layout,r,x,z,.7,H,0xd9cfc0,'paint');
   });
 }
 

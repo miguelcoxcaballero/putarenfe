@@ -1,7 +1,7 @@
 // Recorridos de viajeros en las zonas públicas del plano de cada estación.
 import {clamp,seeded} from '../../estaciones/layout.js';
 import {contains,worldPoint,localPoint} from '../../estaciones/structure.js';
-import {Guion,Camino,recorridoValido} from './guion.js';
+import {Guion,Camino,recorridoValido,pisaVia} from './guion.js';
 import {uniformeDe,puestosDe,ratos,reparto,conversacion,servicio,uniforma,embarca,abreEmbarque,cuerpoDe,CIERRE} from './tripulacion.js';
 import {gatePoint,securityPlan} from '../../estaciones/seguridad.js';
 
@@ -69,6 +69,7 @@ export class Conducta{
   ocupa(x,z,d=.45){this.quita.push([x,z,d])}
   alta(ref,p,g,{desfase=0,tren=false,umbral}={}){
     if(!g.T||!recorridoValido(this.layout,this.seguridad,ref.level,g))return null;
+    if(!tren&&pisaVia(ref.level,g))return null;
     Object.assign(p,{g,desfase,level:ref.level,y:ref.y});if(umbral!==undefined)p.umbral=umbral;
     (tren?this.tren:this.gente).push(p);return p;
   }
@@ -428,14 +429,21 @@ export class Conducta{
     const lateral=f.d>f.w*1.377,ancho=lateral?f.d:f.w,giro=rad(f.angle||0)+(lateral?PI/2:0);
     // Dentro es el lado donde hay vestíbulo.
     const P=(x,z)=>[f.x+cos(giro)*x+sin(giro)*z,y,f.z-sin(giro)*x+cos(giro)*z];
-    const den=l.halls.some(h=>{const q=P(0,4);return contains(h,q[0],q[2],0)})?1:-1;
+    const pisa=z=>{const q=P(0,z);return [...l.halls,...l.platforms,...l.aceras||[]].some(h=>contains(h,q[0],q[2],0))};
+    const den=pisa(4)?1:pisa(-4)?-1:pisa(1.6)?1:-1;
     const pon=(x,z)=>{const q=P(x,z);return this.libre(l,q[0],q[2],.5)&&this.hueco(q[0],q[2],.4)?q:null};
     // Gente que entra y sale.
     const m=this.detalle?min(4,1+round(ancho/4)):1;
     for(let i=0;i<m;i++){
       const x=(r()-.5)*ancho*.55,ent=i%2===0,a=P(x*1.5+(r()-.5)*4,-den*(6+r()*3)),b=P(x,0),c=P(x*1.2+(r()-.5)*6,den*(9+r()*6));
-      if(!this.recto(l,b,c,.3,false)||!this.libre(l,a[0],a[2],.2))continue;
-      const p=v.persona(r),g=new Guion(),ruta=ent?[a,b,c]:[c,b,a];
+      // Si se entra directamente a un andén, se dobla hacia él en vez de seguir de frente.
+      const dentro=P(0,den*1.6),and=l.platforms.find(q=>contains(q,dentro[0],dentro[2],.4)),tramo=[b];
+      if(and&&!l.halls.some(h=>contains(h,dentro[0],dentro[2],0))){
+        const q=localPoint(and,b[0],b[2]),eje=clamp(q.x,-and.w/2+1.05,and.w/2-1.05)*(r()*.9),z=clamp(q.z+(r()<.5?-1:1)*(7+r()*26),-and.d/2+2,and.d/2-2);
+        for(const u of [worldPoint(and,eje,clamp(q.z,-and.d/2+2,and.d/2-2)),worldPoint(and,eje,z)])tramo.push([u.x,y,u.z]);
+      }else tramo.push(c);
+      if(tramo.some((q,i)=>i&&!this.recto(l,tramo[i-1],q,.3,false))||!this.libre(l,a[0],a[2],.2))continue;
+      const p=v.persona(r),g=new Guion(),ruta=ent?[a,...tramo]:[...tramo.toReversed(),a];
       g.anda(ruta,p.v,p.andar,{entra:1,sale:1}).oculto(2+r()*9);this.alta(ref,p,g,{desfase:r()*g.T});
     }
     // Corrillo fuera, junto a la puerta, y alguien pendiente del móvil.

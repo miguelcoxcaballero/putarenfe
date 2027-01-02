@@ -236,10 +236,15 @@ function clearTracks(layout,r){
   const tier=layout.byId.get(r.level),walls=[true,true],grow=[0,0];
   if(!r.angle)for(const [i,s] of [-1,1].entries()){
     const edge=r.x+s*r.w*.5;
-    const along=q=>Math.min(q.z1??q.z+q.d*.5,r.z+r.d*.5)-Math.max(q.z0??q.z-q.d*.5,r.z-r.d*.5)>8;
-    const over=tier.tracks.filter(t=>Math.abs(t.x-edge)<1.9&&along(t));
-    if(!over.length)continue;
-    const reach=Math.max(...over.map(t=>s*(t.x-edge)))+2.2;
+    const along=q=>Math.min(q.z1??q.z+q.d*.5,r.z+r.d*.5)-Math.max(q.z0??q.z-q.d*.5,r.z-r.d*.5)>1;
+    // Al librar una vía el borde puede caer sobre la siguiente: se repite hasta quedar despejado.
+    let reach=0;
+    for(let k=0;k<6;k++){
+      const over=tier.tracks.filter(t=>Math.abs(s*(t.x-edge)-reach)<1.9&&along(t));
+      if(!over.length)break;
+      reach=Math.max(...over.map(t=>s*(t.x-edge)))+2.2;
+    }
+    if(!reach)continue;
     const gaps=tier.roofs.filter(q=>q!==r&&!q.angle&&along(q)&&s*(q.x-r.x)>0)
       .map(q=>s*(q.x-edge)-q.w*.5).filter(g=>g>-.5&&g<reach+4.5);
     walls[i]=!gaps.length;

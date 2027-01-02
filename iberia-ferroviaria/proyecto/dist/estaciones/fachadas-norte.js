@@ -1,7 +1,7 @@
 // Más edificios propios compuestos sobre fotografías: Donostia, Oviedo, León, Santiago, A Coruña, Córdoba,
 // Cádiz, Santander, Jerez y Vigo.
 import {span} from './geometry.js';
-import {sillares,balaustrada,columna,alero,marquesina,planta,faja,cornisa,tronco,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi} from './fachadas-piezas.js';
+import {sillares,balaustrada,columna,alero,marquesina,planta,faja,cornisa,tronco,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi,pilar} from './fachadas-piezas.js';
 
 // ---------- Estación del Norte de Donostia: ladrillo rojo y arenisca, pórtico de columnas con reloj y volumen de lamas.
 function donostia(base,b,layout,r,minuto){
@@ -60,7 +60,7 @@ function oviedo(base,b,layout,r,minuto){
     for(const s of [-1,1])testero(b,r,s,()=>{planta(b,w,4,{alto:5,o:2.6,h:4.3,col:pi1,arco:true,vidrio:'glass',tono:0xa3bbb6});planta(b,w,4,{y:5,alto:3.7,o:1.6,base:.6,h:2.1,col:0xd3bd98,cerco:som,carp:0x5b2f2b})});
     lado(b,r,1,()=>{planta(b,d,18,{alto:5,o:2.7,h:4.2,col:pi1,vidrio:'glass',tono:0xa9bfc0});b.box(0,6.9,-.3,d,3.8,.5,0xd3bd98,'paint')});
     b.at(0,0,0,0,()=>tejado(b,w+1.6,d+1.6,8.9,2.6));b.box(-w*.18,11.2,0,w*.64+3,5.2,M-.4,0xd3bd98,'paint');b.at(-w*.18,0,0,0,()=>tejado(b,w*.64+5,M+1.5,13.9,2.4));
-    techo(b,w,d,4.9,0xe8dcc4);for(let i=0;i<9;i++)base.box(w*.1,2.45,-d/2+(i+.5)*d/9,.8,4.9,.8,pi1,'paint');
+    techo(b,w,d,4.9,0xe8dcc4);for(let i=0;i<9;i++)pilar(base,layout,r,w*.1,-d/2+(i+.5)*d/9,.8,4.9,pi1,'paint');
   });
 }
 
@@ -204,7 +204,7 @@ function cadiz(base,b,layout,r){
     b.box(0,H+.5,0,w-.5,.3,d-.5,0x6c5e66,'corrugated');
     // Techo de lamas de madera, como el de los andenes.
     b.box(0,H-1,0,w-1.4,.16,d-1.4,0xb5713f,'paint');for(let i=0;i<34;i++)b.box(-w/2+1.4+i*(w-2.8)/33,H-1.12,0,.1,.08,d-1.6,0x8b4f2a,'paint');for(let i=0;i<5;i++)b.box(-w*.4+i*w*.2,H-1.2,0,.3,.08,d*.84,0xfff0d4,'light');
-    for(const x of [-w*.26,w*.06,w*.34])for(const z of [-d*.25,d*.2])base.box(x,(H-1)/2,z,.6,H-1,.6,os,'metal');
+    for(const x of [-w*.26,w*.06,w*.34])for(const z of [-d*.25,d*.2])pilar(base,layout,r,x,z,.6,H-1,os,'metal');
   });
 }
 
@@ -226,7 +226,7 @@ function santander(base,b,layout,r){
     for(const s of [-1,1])lado(b,r,s,()=>{cuerpo(d,0,5);b.box(0,H+.2,.3,d,.36,1.4,0xd8c9a4,'paint')});
     testero(b,r,1,()=>{planta(b,w,Math.round(w/5),{alto:4.8,o:3.4,h:3.8,col:cr,vidrio:'glass',tono:0xa9bfc0});b.box(0,7.4,-.3,w,5.2,.5,cr,'paint')});
     // Cubierta a cuatro aguas con el caballete a lo largo.
-    b.at(0,0,0,pi/2,()=>tejado(b,d+1.4,w+1.4,H+.4,3.2));techo(b,w,d,5.6,0xece4d2);for(let i=0;i<Math.round(w/9);i++)base.box(-w/2+(i+.5)*w/Math.round(w/9),2.8,d*.1,.8,5.6,.8,pie,'paint');
+    b.at(0,0,0,pi/2,()=>tejado(b,d+1.4,w+1.4,H+.4,3.2));techo(b,w,d,5.6,0xece4d2);for(let i=0;i<Math.round(w/9);i++)pilar(base,layout,r,-w/2+(i+.5)*w/Math.round(w/9),d*.1,.8,5.6,pie,'paint');
   });
 }
 

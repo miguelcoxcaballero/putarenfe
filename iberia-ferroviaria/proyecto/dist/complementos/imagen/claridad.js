@@ -128,6 +128,8 @@ export class Claridad{
       this.paseFinal.dibuja(this.final);this.lista=true;this.u.mezcla.value=1;
     }
     r.setRenderTarget(null);
+    // Lo de trabajo ya no hace falta: se devuelve esa memoria y se recrea sola si hay que repetir.
+    if(this.lista){this.acum.dispose();this.mapa.dispose()}
     return !this.lista;
   }
   dispose(){

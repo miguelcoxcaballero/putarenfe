@@ -1,6 +1,6 @@
 // Orthographic fallback and inspection mode. Shares station coordinates,
 // simulated platform assignments and date-dependent stock with the 3D view.
-import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers,railOffsets,trackInk} from './layout.js';
+import {clamp,rad,deg,seeded,boundingBox,featureLabels,servesPassengers,railOffsets,trackInk,propios} from './layout.js';
 import {stageTrains} from './fleet.js';
 import {approach} from './replay.js';
 import {paint,vehicleFor} from './liveries.js';
@@ -9,6 +9,8 @@ import {roomAt} from './rooms.js';
 import {Eje} from './eje.js';
 import {pluma} from './pluma.js';
 import {situarEnVia,antes,despues} from './playa.js';
+import {puertasDe} from './puertas.js';
+import {fachadaPropia} from './fachadas.js';
 
 const dark='#173443',navy='#14303c',green='#117969',teal='#66d3bd',stone='#cecabb',
       sand='#f0eee4',yellow='#d6a253';
@@ -98,6 +100,16 @@ function hall(g,r,s){
       }
     }
   });
+}
+// Las puertas de un edificio al andén: el muro se interrumpe y se marca el paso.
+function puertas(g,layout,l,s){
+  l.puertas??=propios.has(String(layout.id))?[]:puertasDe(layout,l,fachadaPropia);
+  for(const p of l.puertas){
+    g.save();g.translate(p.x,p.z);g.rotate(-p.giro);
+    rect(g,0,0,p.w,Math.max(.7,3.4/s),0,'#faf9f3');
+    for(const k of [-1,1])rect(g,k*p.w*.5,0,Math.max(.22,1.6/s),Math.max(.9,4.4/s),0,navy);
+    g.restore();
+  }
 }
 function infrastructure(g,l,s){
   for(const t of l.tracks){
@@ -303,7 +315,9 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       background(g,layout,level,s,s>=1,papel);
       const effective=Math.max(.21,s);
       playa(papel,layout,level,effective);
+      for(const a of level.aceras||[])drawOn(papel,a,(w,d)=>rect(papel,0,0,w,d,.2,'#e6e1d3','#b9b3a3',Math.max(.1,.8/effective)));
       for(const h of level.halls)hall(papel,h,effective);
+      puertas(papel,layout,level,effective);
       publicRooms(papel,level,effective,selected);
       infrastructure(papel,level,effective);
       for(const f of level.features)service(papel,f.anchor?{...f,...f.anchor}:f,effective);
@@ -352,7 +366,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
     const maxLength=Math.min(122,width*.22),max=maxLength/s,base=Math.pow(10,Math.floor(Math.log10(max)));
     const n=[5,2,1].find(k=>base*k<=max)*base;
     if(n>0&&height>371&&width>610){
-      const x=26,y=height-118,px=n*s;
+      const x=layout.levels.length>1?72:26,y=height-118,px=n*s; // A la derecha del selector de planta.
       rect(g,x+px*.5,y,px,2,.48,navy);
       for(const j of [0,.5,1])rect(g,x+px*j,y-2,1.44,6,.45,navy);
       text(g,x+px*.5,y-14,String(+n.toPrecision(3)).replace('.',',')+' m',11.4,navy,690);

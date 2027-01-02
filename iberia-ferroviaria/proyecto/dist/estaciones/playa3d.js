@@ -180,7 +180,12 @@ export function construirPlaya(layout,look){
   for(const [i,[x,z,g,l]] of (playa.n||[]).entries())if(!l)desvio(b,x,y,z,g,i);
   for(const [x,z,g,l] of playa.t||[])if(!l)topera(b,x,y,z,g);
   for(const [x,z,g,l] of playa.s||[])if(!l)señal(b,x,y,z,g);
-  for(const c of playa.c||[])portico(b,c,y);
+  // Cada pórtico va a la cota de las vías que cubre: las hay a pie de calle y en viaducto.
+  const altas=[...new Set([...layout.tracks.filter(t=>t.y>suelo+1),...(playa.v||[]).filter(v=>v.l&&cota(v.l)>suelo+1)])];
+  const sobre=([x0,x1,z])=>Math.max(y,...altas.filter(t=>t.p?
+    t.p.some((q,i)=>!(i%2)&&q/10>x0-1&&q/10<x1+1&&Math.abs(t.p[i+1]/10-z)<9):
+    t.x>x0-1&&t.x<x1+1&&z>t.z0-9&&z<t.z1+9).map(t=>t.p?cota(t.l):t.y));
+  for(const c of playa.c||[])portico(b,c,sobre(c));
   const g=b.finish();
   g.traverse(o=>{if(o.isMesh&&/ballast|grava|travies/i.test(o.name))o.castShadow=false});
   return g;

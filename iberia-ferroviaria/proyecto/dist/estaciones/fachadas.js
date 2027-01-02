@@ -2,7 +2,7 @@
 // Girona, Tarragona, Albacete-Los Llanos y Granada. La planta y las cotas salen del plano de cada estación;
 // aquí van el ritmo de huecos, los cuerpos, los remates y los materiales.
 import {span} from './geometry.js';
-import {planta,faja,cornisa,tronco,mansarda,cupulin,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi} from './fachadas-piezas.js';
+import {planta,faja,cornisa,tronco,mansarda,cupulin,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi,pilar} from './fachadas-piezas.js';
 import {MESETA} from './fachadas-meseta.js';
 import {LEVANTE} from './fachadas-levante.js';
 import {CATALUNA} from './fachadas-cataluna.js';
@@ -60,7 +60,7 @@ function lleida(base,b,layout,r,minuto){
       b.box(x,HT+2,-k*(P/2-.25),A,4,.5,col,'paint');b.box(x,HT+4.2,0,A,.25,P,cla,'paint');mansarda(b,x,0,HT+4.3,A-.6,P-.6,5.2);
     });
     b.box(0,HT+.55,0,w-.4,.25,d-2*P,0xb7b2a6,'paint');b.at(0,0,0,0,()=>techo(b,w,d,H[0]-.1));
-    for(let z=-C/2-E;z<=C/2+E;z+=E/4)base.box(w*.2,H[0]/2,z,.6,H[0],.6,cla,'paint');
+    for(let z=-C/2-E;z<=C/2+E;z+=E/4)pilar(base,layout,r,w*.2,z,.6,H[0],cla,'paint');
   });
 }
 
@@ -130,7 +130,7 @@ function girona(base,b,layout,r,minuto){
     lado(b,r,1,()=>{for(let i=0;i<=12;i++)b.box(-d/2+i*d/12,3.4,0,.9,6.8,.7,hor,'paint');b.box(0,3.4,-.3,d,6.8,.2,0xd8d3c6,'paint')});
     // Techo de lamas con las líneas de luz del vestíbulo.
     b.box(0,6.75,0,w-.6,.2,d-.6,0xded9cc,'paint');span(-w/2+4,w/2-4,7.2,x=>b.box(x,6.6,0,.34,.1,d*.9,0xfff4dc,'light'));
-    for(const x of [-w*.22,w*.22])for(let i=0;i<9;i++)base.box(x,3.35,-d/2+(i+.5)*d/9,1.1,6.7,1.1,0xd5cfc0,'paint');
+    for(const x of [-w*.22,w*.22])for(let i=0;i<9;i++)pilar(base,layout,r,x,-d/2+(i+.5)*d/9,1.1,6.7,0xd5cfc0,'paint');
   });
 }
 
@@ -159,7 +159,7 @@ function tarragona(base,b,layout,r,minuto){
     });
     lado(b,r,1,()=>pl(d,22,0,false));for(const s of [-1,1])testero(b,r,s,()=>pl(w,4,0,true));
     b.box(0,H+.15,0,w-.3,.3,d-.3,0xb3a894,'clay');techo(b,w,d,4.6);b.box(0,4.85,0,w-.9,.2,d-.9,0xd9d2c2,'paint');
-    for(let i=0;i<11;i++)base.box(w*.12,2.3,-d/2+(i+.5)*d/11,.55,4.6,.55,0xd8ceb9,'paint');
+    for(let i=0;i<11;i++)pilar(base,layout,r,w*.12,-d/2+(i+.5)*d/11,.55,4.6,0xd8ceb9,'paint');
   });
 }
 

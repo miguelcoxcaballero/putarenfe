@@ -105,6 +105,20 @@ export class Guion{
 // Validate the final, rounded paths, including the short sections added by a
 // train at a platform. Checking only start/end points misses thin repaints and
 // excursions into the other district. Hidden cuts restart the same scene.
+// ¿Algún paso del guion cruza o pisa una vía de su planta?
+export function pisaVia(level,script){
+  const toca=(x,z)=>level.tracks.some(t=>Math.abs(x-t.x)<1.3&&z>t.z0-.5&&z<t.z1+.5);
+  for(const t of script.t){
+    if(t.q===9)continue;
+    const P=t.q===1?t.c.p:t.q===2?[t.a,t.b]:[t.p];
+    for(let i=0;i<P.length;i++){
+      const a=P[i],b=P[i+1]||a;if(Math.abs(a[1]-level.y)>.9)continue;
+      const n=Math.ceil(Math.hypot(a[0]-b[0],a[2]-b[2])/.8)||1;
+      for(let k=0;k<=n;k++)if(toca(a[0]+(b[0]-a[0])*k/n,a[2]+(b[2]-a[2])*k/n))return true;
+    }
+  }
+  return false;
+}
 export function recorridoValido(layout,plan,level,script){
   const first=plan.level(level);
   if(!first.zones.length&&!first.solids.length&&!first.gates.length&&layout.levels.length===1)return true;
