@@ -12,6 +12,8 @@ import {EBRO} from './fachadas-ebro.js';
 import {OBRAS} from './fachadas-obras.js';
 import {NORTE} from './fachadas-norte.js';
 import {INTERIOR} from './fachadas-interior.js';
+import {PROVINCIAS} from './fachadas-provincias.js';
+import {MODERNAS} from './fachadas-modernas.js';
 
 // ---------- Lleida-Pirineus: dos pabellones con mansarda, cuerpo central entre torrecillas y reloj en el hastial.
 function lleida(base,b,layout,r,minuto){
@@ -244,4 +246,4 @@ const PROPIAS={...MESETA,...LEVANTE,...CATALUNA,...NOROESTE,...SUR,...EBRO,
   '60600':{'Vestíbulo':albacete},
   '05000':{'Edificio histórico':granada,'Vestíbulo':granadaNueva}
 };
-export const fachadaPropia=(layout,r)=>OBRAS[layout.id]?.[r.name]||PROPIAS[layout.id]?.[r.name]||null;
+export const fachadaPropia=(layout,r)=>OBRAS[layout.id]?.[r.name]||PROPIAS[layout.id]?.[r.name]||PROVINCIAS[layout.id]?.[r.name]||MODERNAS[layout.id]?.[r.name]||null;

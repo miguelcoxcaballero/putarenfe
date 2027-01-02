@@ -139,13 +139,13 @@ function lighting(scene,layout,look,device,studio){
     scene.background=skyline;
     scene.fog.color.copy(skyline);
     hemi.color.copy(blend(0x718cba,0xfffcf7,d));
-    hemi.groundColor.copy(blend(0x77727a,0xaaa49d,d));
+    hemi.groundColor.copy(blend(0x77727a,0xbdb9b2,d));
     hemi.intensity=(device.software?1.32:.914)*(.87+d*.18)*(1+cover*d*.235);
     sun.color.copy(blend(blend(0xa7bef3,0xfff5e6,d),0xffb06b,g*.82));
     sun.intensity=studio&&!journey?2.36:(.52+d*1.95-g*.24)*(1-cover*.69);
     sun.color.lerp(new T.Color(0xe4efff),cover*d*.74);
     fill.intensity=studio?.392:.22+(1-d)*.066;
-    scene.environmentIntensity=(studio?.329:.184)*(.826+.174*d);
+    scene.environmentIntensity=(studio?.46:.36)*(.826+.174*d);
     Object.assign(normal,{hemi:hemi.intensity,sun:sun.intensity,fill:fill.intensity,
       environment:scene.environmentIntensity,skyline});
     dim=1;

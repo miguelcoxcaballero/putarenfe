@@ -110,7 +110,7 @@ export function initialDistricts(layout){
         row({level:'N1',x:-25,z:103,angle:90,n:1});
         gate('exit','N1',22,103,90);
         break;
-      case '03216':head(-23,32);break;
+      case '03216':head(-24.2,32);break;
       case '60911':head(-extent,-30.8);break;
       case '03410': side();all('P1');break;
       case '03213':

@@ -206,6 +206,25 @@ export function fareMachine(b,x,z,yaw=0,rodalies=false){
   });
 }
 
+// Carteles de destinos para las espaldas de taquillas y locales, que de otro modo son paredes en blanco.
+const destinos=[['SEGOVIA',0xe9b872,0x8a5a3a,0x5b7a4a],['CÁDIZ',0x86c5dc,0xf2e6c8,0x2f7fa3],['GRANADA',0xe58a6a,0x7b4a62,0x3f5b4a],['BILBAO',0x9fb4bf,0x4f6d5a,0x35505a],['SORIA',0xf0cf8f,0x9a7a3e,0x6a7f46],['VIGO',0x7fb0c9,0x3f6f5c,0x274a63]];
+function cartel(b,x,y,z,i){
+  const [nombre,cielo,monte,suelo]=destinos[i%destinos.length],W=1.14,H=1.66;
+  b.at(x,y,z,0,()=>{
+    b.box(0,0,0,W+.1,H+.1,.05,0x4b5157,'metal');b.wall(0,0,.03,W,H,cielo,'flat');
+    b.ball(.22,.34,.033,.26,.26,.01,0xfff2cf,'flat');
+    b.panel([[-W/2,-.34,.036],[W/2,-.34,.036],[W*.18,.12,.036],[-W*.16,-.06,.036]],monte,'flat');b.panel([[-W/2,-.34,.037],[W*.1,-.34,.037],[-W*.24,.24,.037]],monte,'flat');
+    b.wall(0,-.5,.038,W,.34,suelo,'flat');b.wall(-.1,-.43,.041,W*.8,.1,0xf6f4ef,'flat');b.wall(-.1,-.425,.043,W*.74,.03,0x2c3a44,'flat');b.wall(-.1,-.465,.043,W*.8,.014,0x862554,'flat');
+    b.sign(0,-.74,.034,W,.2,nombre,0,{bg:'#f7f3e9',fg:'#33272d',fontSize:.74,weight:760});
+  });
+}
+function trasera(b,w,z,color,texto,i=0){
+  b.box(0,.13,z,w,.26,.03,0x6d6a66,'paint');
+  b.box(0,2.68,z,w,.46,.03,color,'paint');
+  b.sign(0,2.68,z+.018,Math.min(2.6,w*.8),.36,texto,0,{bg:color,fg:'#fff7ea',fontSize:.7,weight:680});
+  const n=clamp(Math.floor((w-.5)/2.5),1,6);
+  if(w>1.5)for(let k=0;k<n;k++)cartel(b,(k-(n-1)/2)*Math.min(2.5,(w-.6)/n),1.42,z+.01,i+k);
+}
 function ticketOffice(b,w,d,r,info=false){
   if(info&&w>=2.06&&b.hasModel?.('mostrador-info')){
     b.place('mostrador-info',0,.006,0,pi);
@@ -242,6 +261,7 @@ function ticketOffice(b,w,d,r,info=false){
       b.box(x,2.815,0,span*.7,.044,.177,light,'light');
     }
     signBox(b,0,2.932,-back-.279,Math.min(w+.061,8.618),.486,info?signs.info:signs.ticket,0,info?ticketSign:purpleSign);
+    trasera(b,w,back+.09,info?'#17736b':'#862554',info?'Información':'ten fe',info?0:1);
     b.contact(0,.009,-back,w*1.235,1.425,.56);
   });
   if(!info&&w>6&&d>3.1){
@@ -311,6 +331,7 @@ function shop(b,w,d,r,index,rand){
       });
     }
   });
+  b.at(0,0,d*.5+.085,0,()=>trasera(b,w,0,scheme[index%scheme.length],names[index%names.length].replace(/ {2,}/,'  '),index));
   if(cafe&&d-depth>2.829){
     centers(-w*.5+.69,w*.5-.69,2.918,(x)=>{
       const z=-d*.5+1.568;
@@ -351,8 +372,12 @@ function entry(b,w,d,r,layout){
   b.box(0,2.724,0,width+.268,.289,.389,0x879293,'aluminium');
   b.box(0,3.032,0,width+.679,.123,Math.min(d+1.35,3.49),0x6f8587,'aluminium');
   const label=underground?r.name:shortName(layout.name);
-  signBox(b,0,3.355,0,Math.min(Math.max(3.69,width*.911),11.23),.544,label,0,
-    underground?{bg:'#be243a',fg:'#ffffff',fontSize:.66}:sign);
+  // El nombre va en los dos cantos de la visera: en medio lo tapaba el propio tejadillo.
+  const vuelo=Math.min(d+1.35,3.49)*.5,largo=Math.min(Math.max(3.69,width*.911),11.23),pinta=underground?{bg:'#be243a',fg:'#ffffff',fontSize:.66}:sign;
+  for(const s of [-1,1]){
+    b.box(0,3.16,s*(vuelo-.02),Math.max(largo+.12,width+.5),.6,.1,underground?0x8f1a2b:0x29323a,'metal');
+    b.sign(0,3.16,s*(vuelo+.035),largo,.52,label,s>0?0:pi,pinta);
+  }
   b.floor(0,.015,0,width,Math.min(2.187,d),0x464d4e,'floor');
 }
 function taxi(b,w,d,r){

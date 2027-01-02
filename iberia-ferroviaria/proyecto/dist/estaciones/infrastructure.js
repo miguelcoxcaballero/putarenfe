@@ -113,6 +113,7 @@ export function poster(b,x,y,z,yaw=0,caption='Red ferroviaria') {
   b.at(x,y,z,yaw,()=>{
     b.box(0,1.153,0,1.093,2.245,.121,0x5d6167,'metal');
     b.sign(0,1.287,.064,1.004,1.846,caption,0,{style:'map',bg:'#f3ede3',resolution:264});
+    b.sign(0,1.287,-.064,1.004,1.846,caption,Math.PI,{style:'map',bg:'#f3ede3',resolution:264});
     b.box(0,.184,0,1.11,.16,.253,0xaaa9a1,'steel');
   });
 }

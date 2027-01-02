@@ -253,6 +253,24 @@ export function boardContent(rows=[],minute=0) {
     r.delay>0?'+'+Math.round(r.delay):''].map(s=>String(s).replace(/\s+/g,' ')).join('\t'))].join('\n');
 }
 
+// El sol ya lo pone la luz direccional con su sombra. Si además va en la fotografía de ambiente, se refleja
+// en el suelo de un vestíbulo atravesando el techo. Se recorta, y la mitad de abajo se deja neutra: es la
+// que ilumina los techos.
+function templa({data,width:W,height:H},tope=3.2){
+  if(!(data instanceof Uint16Array)||data.length!==W*H*4)return;
+  const f=new Float32Array(1),n=new Uint32Array(f.buffer);
+  const sube=h=>{const e=h>>10&31,m=h&1023;return e?2**(e-15)*(1+m/1024):m*2**-24};
+  const baja=v=>{if(v<6.2e-5)return Math.round(v*2**24);f[0]=Math.min(v,65000);return (n[0]>>>13)-114688};
+  for(let y=0,i=0;y<H;y++){
+    const k=Math.min(1,Math.max(0,(y/H-.47)/.1));
+    for(let x=0;x<W;x++,i+=4){
+      let r=sube(data[i]),g=sube(data[i+1]),b=sube(data[i+2]);const l=.25*r+.62*g+.13*b,q=l>tope?(tope+Math.log1p(l-tope)*.25)/l:1;
+      r*=q;g*=q;b*=q;
+      if(k){const c=Math.min(l,1.4)*1.12+.22;r+=(c-r)*k*.8;g+=(c*.985-g)*k*.8;b+=(c*.95-b)*k*.8}
+      data[i]=baja(r);data[i+1]=baja(g);data[i+2]=baja(b);
+    }
+  }
+}
 export class Look {
   constructor({detailed=true,night=false,invalidate=()=>{},textures=true,software=false}={}){
     this.detailed=detailed;this.night=night;
@@ -362,6 +380,7 @@ export class Look {
       const env=await new T.HDRLoader().loadAsync(url.href);
       if(this.disposed){env.dispose();return}
       env.mapping=T.EquirectangularReflectionMapping;
+      templa(env.image);
       this.env=scene.environment=env;
       scene.environmentIntensity=this.night?.4:.32;
       this.invalidate();
