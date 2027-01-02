@@ -943,7 +943,6 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .drawer { border-radius:4px }
 @container (max-width:1070px) { :is(.station,.studio) .tab { min-width:62px } :is(.station,.studio) .dock { justify-content:flex-end; padding-right:8px } }
 @container (max-width:780px) {
-  :is(.station,.studio) { --bottom:calc(114px + env(safe-area-inset-bottom)) }
   :is(.station,.studio) .dock { justify-content:stretch; padding-right:0 } :is(.station,.studio) .tabs { width:100%; display:flex } :is(.station,.studio) .tab { flex:1; min-width:0; font-size:12px; padding-inline:2px } :is(.station,.studio) .tab svg { width:21px; height:21px }
   .station .replay.visit { left:0; bottom:calc(var(--barra) + env(safe-area-inset-bottom)); height:42px; background:var(--pane); padding:0 8px 0 10px; border-radius:0 4px 0 0 }
   :is(.station,.studio) .station-title strong { font-size:21px } :is(.station,.studio) .heading { max-width:calc(100% - 175px) }
@@ -958,6 +957,9 @@ canvas.dragging,canvas:active { cursor:grabbing }
 .embedded .loader { visibility:hidden }
 :is(.station,.studio) .dock { width:100% }
 @container (max-width:780px) { .walkpad { bottom:calc(var(--bottom) + 18px); left:22px } }
+/* En el móvil el reloj va encima de la barra: las plantas y el mando de andar suben para no quedar debajo. */
+@container (max-width:780px) { .station .floors { bottom:calc(var(--bottom) + 36px) } .station .walkpad { bottom:calc(var(--bottom) + 46px) } }
+@media (pointer:coarse) { @container (max-width:780px) { .station .hud:has(.walkpad:not([hidden])) .floors { bottom:calc(var(--bottom) + 182px) } } }
 
 /* Horario: la pantalla de la estación, no una lista. */
 .drawer[data-panel=trains] { left:50%; right:auto; translate:-50% 0; width:min(940px,100% - 2*var(--s)); background:#14171b; border:0; border-radius:8px; padding:0 }

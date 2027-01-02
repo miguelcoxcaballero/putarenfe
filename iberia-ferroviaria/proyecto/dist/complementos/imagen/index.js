@@ -141,7 +141,7 @@ class Imagen{
         // El cenit es azul puro: sin rebajarlo, las sombras del suelo salían como charcos.
         const azul=TSL.mix(u.arriba,u.horizonte,TSL.smoothstep(.75,-.1,y).mul(.42)),gris=azul.dot(TSL.vec3(.2126,.7152,.0722));
         const cielo=TSL.mix(TSL.vec3(gris).mul(TSL.vec3(.94,1,1.1)),azul,.22).mul(y.mul(.5).add(.5));
-        color=color.add(TSL.diffuseColor.rgb.mul(cielo.add(u.suelo.mul(y.mul(-.5).add(.5)).mul(.85)).add(this.datos.u.calle)));
+        color=color.add(TSL.diffuseColor.rgb.mul(cielo.add(u.suelo.mul(y.mul(-.5).add(.5)).mul(.85)).add(this.datos.u.calle)).mul(u.noche.mul(-.62).add(1)));
       }
       // Rótulos, pantallas y luminarias: su brillo se fija en pantalla, no en escena.
       if(m.toneMapped===false&&!m.isSpriteNodeMaterial){

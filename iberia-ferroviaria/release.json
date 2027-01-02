@@ -8390,8 +8390,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/viewer.css",
-      "bytes": 78184,
-      "sha256": "363a417e04bc89e64eb4409e7417245ccfd01487e3981c7a36201a275476da33"
+      "bytes": 78511,
+      "sha256": "86a6c99a1c98f75ef45bd67bbc9827914513bec70f1e3431181aa88922e0f158"
     },
     {
       "url": "proyecto/dist/estaciones/visibility.js",
@@ -9975,8 +9975,8 @@
     },
     {
       "url": "proyecto/dist/complementos/imagen/index.js",
-      "bytes": 26949,
-      "sha256": "18dc2ac3e1b9c2878166d6856ff191c8c2058f4ca6ca7439a109ff3b288f548e"
+      "bytes": 26979,
+      "sha256": "1d8971601592764a3aff10d834da26969b07f7150d4b03729e6ea581143a6457"
     },
     {
       "url": "proyecto/dist/complementos/imagen/niveles.js",
