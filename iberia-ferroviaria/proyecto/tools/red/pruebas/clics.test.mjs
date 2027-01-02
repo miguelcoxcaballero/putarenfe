@@ -76,8 +76,8 @@ test('Ambos temas de guitarra tienen dos arreglos publicados y título propio',(
   }
 });
 test('Cada portada de estación del visor está codificada en WebP',()=>{
-  const lista=lee('ventanas.js').toString().match(/const FOTOS=new Set\(\[(.+?)\]\)/)[1].match(/\d{5}/g);
-  assert.ok(lista.length>=11);
+  const lista=lee('ventanas.js').toString().match(/const FOTOS=new Set\('([\d ]+)'/)[1].match(/\d{5}/g);
+  assert.ok(lista.length>=150);
   for(const id of lista){
     const f=lee('media/estaciones/'+id+'.webp');
     assert.equal(f.toString('ascii',8,12),'WEBP',id);

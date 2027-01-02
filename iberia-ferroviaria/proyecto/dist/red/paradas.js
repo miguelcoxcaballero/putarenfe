@@ -105,7 +105,7 @@ function stations(g,p){
     const best=rows.filter(n=>detailed.has(String(n.plan?.id))),others=rows.filter(n=>!best.includes(n));
     section=`${best.length?`<div>${sub('Modeladas al detalle',tag(num(best.length)))}
       ${galeria(best.map(n=>ficha({accion:'visit',id:n.id,titulo:shortName(n.name),imagen:fotoEstacion(n.plan.id),nota:planLabel(g.cat,n.plan)})))}</div>`:''}<div>${sub(best.length?'Las demás estaciones':'Recorrer una estación',tag(num(others.length)+' modelos'))}
-      <div class="columnas">${others.slice(0,count).map(n=>stationRow(g,n)).join('')}</div>
+      ${galeria(others.slice(0,count).map(n=>ficha({accion:'visit',id:n.id,titulo:shortName(n.name),imagen:fotoEstacion(n.plan.id),nota:planLabel(g.cat,n.plan)})),'chica')}
       ${count<others.length?btn('more-stations','Mostrar más','chevron-down','','wide'):''}</div>`;
   }else if(tab==='manage'){
     section=own.length?`<div>${sub('Mis estaciones')}${own.map(n=>{
@@ -209,6 +209,8 @@ function place(g,p){
     [['Población',num(n.population)],['Altitud',Number.isFinite(n.altitude)?num(n.altitude)+' m':'—']];
   const body=[];
   if(n.plan){
+    const foto=fotoEstacion(n.plan.id);
+    if(foto)body.push(`<button type="button" class="foto-estacion" data-do="visit" data-id="${esc(n.id)}" aria-label="Entrar en 3D">${foto}</button>`);
     body.push(`<div class="actions">${btn('visit','Entrar en 3D','box',n.id,'primary tall fill')}${btn('plan','Plantas','layers-3',n.id,'tall')}</div>`);
   }
   if(accessible)body.push(`<section id="live-departures">${stopBoard(g,n.id)}</section>`);

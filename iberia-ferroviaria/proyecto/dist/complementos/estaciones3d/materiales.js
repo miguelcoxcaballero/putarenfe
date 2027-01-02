@@ -186,6 +186,7 @@ function clase(){
         const pos=local?local.mul(vec4(positionWorld,1)).xyz:posicionPlano();
         E.assign(L.deSondas(pos.add(n.mul(.35)),n));
       }
+      L.templa(E);
       E.addAssign(u.rebote.div(E.mul(1.7).add(1)));
       let pigmento;
       if(o.espejo)pigmento=mix(o.color,vec3(1),o.espejo);

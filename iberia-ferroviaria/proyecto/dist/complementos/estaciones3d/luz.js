@@ -339,6 +339,12 @@ export class Luz{
     const e=S.max(S.max(g.x.negate(),g.x.sub(u.talla.x.sub(1))),S.max(g.y.negate(),g.y.sub(u.talla.y.sub(1))));
     return {lee,una,c,fuera:S.smoothstep(.25,2.5,e).toConst()};
   }
+  // Los mapas se hornearon bajo un cielo muy azul. En cubiertas y plazas, donde no llega
+  // ningún rebote, ese azul tiñe el suelo entero: se templa solo donde domina.
+  templa(E){
+    const l=E.dot(S.vec3(.2126,.7152,.0722)).max(1e-5).toConst();
+    E.assign(S.mix(E,S.vec3(.97,1,1.06).mul(l),S.smoothstep(.06,.5,E.z.sub(E.x).div(l)).mul(.8)));
+  }
   abierto(n){return S.mix(this.u.suelo,this.u.cielo,n.y.mul(.5).add(.5)).mul(Math.PI)}
   // Irradiancia de las sondas en un punto y una dirección.
   deSondas(p,n){
@@ -399,6 +405,7 @@ class LuzObra extends NodoDeLuz{
         E.mulAssign(d.dot(n).add(1).max(.25).div(d.dot(g).add(1).max(.35)).clamp(.45,1.7));
       }
     }else E.assign(L.deSondas(X.add(g.mul(.35)),n));
+    L.templa(E);
     E.addAssign(u.rebote.div(E.mul(1.7).add(1)));
     b.context.irradiance.addAssign(E);
     // Lo translúcido deja pasar la luz del otro lado.
