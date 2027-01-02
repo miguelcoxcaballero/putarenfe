@@ -1,5 +1,5 @@
 // Consejo de dirección y primeros pasos.
-import {actors,voices as grabaciones,situation,subjects,portrait,titleOf} from './voces.js';
+import {actors,voices as grabaciones,situation,subjects,portrait,titleOf,mandosVoz} from './voces.js';
 import {planGeometry} from './red.js';
 import {mapita} from './ventanas.js';
 import {coaching,nextMonth} from './partida.js';
@@ -10,14 +10,14 @@ import {btn,esc,icon,signed,money,pct,num,short,date,travelTime} from './ui.js';
 import {clamp} from './geo.js';
 import {readVoice} from './sonido.js';
 import {obj} from './piezas.js';
-import {retos} from './direccion.js';
+import {retos,tira,centra,fotoMedida,mejoras,delNivel,puntos} from './direccion.js';
 
 const voices={line:'1mv6adg',ridership:'nkkhn0',station:'z7gbtm',route:'195bbfb',profit:'1pw3f47'};
 const labels=['Explotación','Tarifas','Material','Territorio','Inversión'];
 const name=(g,id)=>g.cat.name(id,g.s);
 const path=(g,ids)=>ids.map(id=>name(g,id)).join(' – ');
 
-function entry(g,ids,model=null,count=5){
+export function entry(g,ids,model=null,count=5){
   const stations=ids.split(' '),sim=g.sim;
   const compatible=sim.net.suggest(stations,g.s.unlimited?2500:sim.year);
   const choice=compatible.find(t=>t.model.id===model)||compatible[0];
@@ -66,17 +66,18 @@ export function atajos(g,id){
   return `<div class="dx-atajos" role="group" aria-label="Sugerencias">${l.join('')}</div>`;
 }
 // Botón de voz: el altavoz lo actualiza por sus tres piezas (i, span y em).
-const escucha=(g,q)=>{const on=g.speaker?.id===q.id&&g.speaker.playing;return `<button type="button" class="dx-voz" data-do="voice" data-id="${esc(q.id)}" aria-pressed="${!!on}"><i>${icon(on?'pause':'play',14)}</i><span>${on?'Pausar':'Escuchar, '+Math.ceil(q.duration)+' s'}</span><em style="width:${g.speaker?.id===q.id?g.speaker.progress*100:0}%"></em></button>`};
+const escucha=(g,q)=>{const on=g.speaker?.id===q.id&&g.speaker.playing;return `<button type="button" class="dx-voz" data-do="voice" data-id="${esc(q.id)}" aria-pressed="${!!on}"><i>${icon(on?'pause':'play',14)}</i><span>${on?'Pausar':'Escuchar, '+Math.ceil(q.duration)+' s'}</span><em style="width:${g.speaker?.id===q.id?g.speaker.progress*100:0}%"></em></button>${mandosVoz(g,q.id)}`};
 const vozDe=(g,id)=>id==='line'&&g.s.scenario==='today'?'xundv2':voices[id];
-/** Lo que dice el consejero sobre el objetivo: retrato, texto completo y voz. */
-export function consejo(g,id){
+/** Una frase sobre el reto elegido. La voz dice algo más; su texto sale en el rótulo mientras suena. */
+export function consejo(g,id,frase){
   const q=grabaciones.get(vozDe(g,id));if(!q)return '';
   const quien=actors.find(a=>a.id===q.person)?.name||'';
-  return `<div class="dx-dice"><img alt="" src="${esc(portrait(q))}"><p>${q.text.startsWith(quien)?'':`<b>${esc(quien)}</b>`}<span data-voz="${esc(q.id)}">${esc(q.text)}</span></p>${escucha(g,q)}</div>`;
+  return `<div class="dx-dice"><img alt="" src="${esc(portrait(q))}"><p><b>${esc(quien)}</b>${esc(frase||q.text)}</p>${escucha(g,q)}</div>`;
 }
 function guide(g,p){
   const q=coaching.find(o=>o.id===p.id)||g.sim.coaching||coaching[0];
   return {...retos(g,q.id),after:(_,__,enter)=>{
+    centra();
     if(!enter||g.s.guideSeen[q.id])return;
     g.s.guideSeen[q.id]=true;
     if(g.pref.autoSpeech&&g.s.coach)readVoice(g,vozDe(g,q.id),true);
@@ -98,24 +99,51 @@ function advice(g,id){
   if(id===4&&project)return [project.name,date(project.due||project.initialDate)+', '+pct(project.progress),project.progress>.7?'happy':'determined','project',project.id,'Examinar las obras'];
   return ['Tu compañía',s.services.length+' servicios, '+money(s.cash),'determined','new-line','','Abrir una línea'];
 }
-const defaultPeople=['riders','treasury','workshop','mayor','adif'];
-// Quién lleva la contraria en cada asunto, y con qué ánimo.
-const enfrente=['treasury','riders','treasury','treasury','minister'],CONTRA={happy:'worried',proud:'worried',determined:'worried',worried:'determined',angry:'determined',surprised:'determined',disappointed:'determined'};
+// Cada consejero defiende las medidas de lo suyo, de más a menos querida.
+const DEFENSA={president:['estacion-viva','arte','museo','asiento-silencio'],minister:['abono-gratis','taquilla','tarifa-rural'],successor:['seguridad-agil','maquinistas'],treasury:['precio-dinamico','control-billetes','conduccion'],
+  riders:['wifi','atencion','cafeteria','devolucion-retraso'],workshop:['formacion','limpieza'],adif:['noche-via','cabras','solar','conduccion'],mayor:['parada-demanda','autobus','tarifa-rural'],rival:['mercancias-noche','bicis','mascotas']};
+// En cada asunto, dos voces enfrentadas y lo que pide cada una.
+const ASUNTOS=[
+  [[['riders','maquinistas'],['riders','atencion']],[['treasury','conduccion'],['treasury','control-billetes']]],
+  [[['riders','abono-gratis'],['riders','devolucion-retraso']],[['treasury','precio-dinamico'],['treasury','control-billetes'],['mayor','tarifa-rural']]],
+  [[['workshop','formacion'],['workshop','limpieza']],[['riders','wifi'],['riders','bicis'],['riders','asiento-silencio']]],
+  [[['mayor','parada-demanda'],['mayor','autobus'],['mayor','tarifa-rural']],[['adif','cabras'],['adif','noche-via'],['rival','mascotas']]],
+  [[['adif','solar'],['adif','noche-via'],['successor','maquinistas']],[['treasury','mercancias-noche'],['treasury','conduccion']]]
+];
+/** La medida que pone sobre la mesa: la votada este mes, la primera que se puede aprobar o la que ya está en vigor. */
+function ponencia(g,a,opciones,no){
+  const todas=a.familias.flatMap(f=>f.politicas),mes=g.s.date.slice(0,7),l=opciones.map(([who,id])=>({who,m:todas.find(m=>m.id===id)})).filter(q=>q.m&&q.m.id!==no);
+  const votada=l.find(q=>q.m.nivel&&q.m.desdeFecha?.slice(0,7)===mes);
+  if(votada)return {...votada,v:votada.m.niveles[votada.m.nivel-1],votada:true};
+  const sube=q=>q.m.niveles[q.m.nivel],libre=l.find(q=>sube(q)?.abierto&&q.m.abierta&&!q.m.nivel)||l.find(q=>sube(q)?.abierto&&q.m.abierta)||l.find(q=>q.m.nivel)||l[0];
+  return {...libre,v:sube(libre)||libre.m.niveles.at(-1),vigor:!sube(libre)};
+}
+const CONTRA={happy:'worried',proud:'worried',determined:'worried',worried:'determined',angry:'determined',surprised:'determined',disappointed:'determined'};
 function boardroom(g,p){
-  const topic=clamp(Number(p.topic)||0,0,4);
-  const [what,number,mood,action,id,call]=advice(g,topic);
-  const speaker=p.speaker||defaultPeople[topic],idle=!p.speaker&&action==='new-line';
-  const current=grabaciones.get((idle?{id:voices.line}:situation(speaker,topic,mood)).id);
-  const otro=enfrente[topic]===current.person?'president':enfrente[topic],replica=situation(otro,topic,CONTRA[mood])||situation(otro,topic,'determined');
-  const persona=q=>actors.find(a=>a.id===q.person);
-  const postura=(q,lado)=>`<article class="${lado}"><img alt="" src="${esc(portrait(q))}"><div><small>${esc(titleOf[q.person]||'')}</small><b>${esc(persona(q)?.name||'')}</b><p data-voz="${esc(q.id)}">${esc(q.text)}</p>${escucha(g,q)}</div></article>`;
-  return {title:'Consejo',overline:date(g.s.date,'long'),cover:true,
-    content:`<div class="dx dx-consejo"><div class="dx-segmentos" role="group" aria-label="Orden del día">${labels.map((n,i)=>`<button type="button" data-do="agenda" data-id="${i}" aria-pressed="${i===topic}">${n}</button>`).join('')}</div>
-      <div class="dx-debate">${postura(current,'uno')}<section><div class="dx-escena">${g.photos.image(['rescate/etapa-s2','rescate/tech-dinamico','rescate/mega-taller','rescate/territorio-soria','rescate/mega-teruel'][topic],g.s.date,'','',true)}</div><small>${esc(idle?'Antes de la primera salida':subjects[topic])}</small><h3>${esc(what)}</h3><p>${esc(number)}</p></section>${replica?postura(replica,'dos'):''}</div>
-      <div class="dx-mesa" role="group" aria-label="Pedir otra opinión">${actors.map(a=>{const q=situation(a.id,topic,mood);return q?`<button type="button" data-do="select-actor" data-id="${a.id}" title="${esc(a.name)}" aria-label="${esc(a.name)}" aria-pressed="${a.id===current.person}"><img alt="" src="${esc(portrait(q))}"><small>${esc(titleOf[a.id])}</small></button>`:''}).join('')}</div></div>`,footer:btn(action,call,'arrow-right',id,'primary')};
+  const topic=clamp(Number(p.topic)||0,0,4),a=g.sim.insight().politicas();
+  const [what,number,mood,action,id,call]=advice(g,topic),[lado1,lado2]=ASUNTOS[topic];
+  const B=ponencia(g,a,lado2),A=ponencia(g,a,p.speaker&&p.speaker!==B.who?DEFENSA[p.speaker].map(id=>[p.speaker,id]):lado1,B.m.id);
+  const postura=(q,otra,lado)=>{
+    const voz=situation(q.who,topic,lado==='uno'?mood:CONTRA[mood])||situation(q.who,topic,'determined'),quien=actors.find(a=>a.id===q.who),cuesta=q.v.nivel-q.m.nivel,libres=a.libres+(otra.votada?1:0),puede=q.v.abierto&&q.m.abierta&&libres>=cuesta&&!q.m.bloqueo||otra.votada&&q.v.abierto&&q.m.abierta&&libres>=cuesta;
+    const mando=q.votada?`<span class="dx-vigor">${obj('check',22)}Aprobada</span>`:q.vigor?`<span class="dx-vigor">${obj('check',22)}En vigor</span>`:`<button type="button" class="dx-vota" data-do="council-vote" data-id="${esc([q.m.id,q.v.nivel,otra.votada?otra.m.id:''].join('|'))}"${puede?'':' disabled'}>${!q.v.abierto||!q.m.abierta?obj('candado',18)+'Nivel '+q.v.pide:!puede?'Faltan puntos':otra.votada?'Cambiar a esta':'Aprobar'}</button>`;
+    return `<article class="${lado} ${q.votada?'votada':otra.votada?'descartada':''}"><figure><img alt="" src="${esc(portrait(voz))}"><figcaption><b>${esc(quien?.name||'')}</b><small>${esc(titleOf[q.who]||'')}</small></figcaption></figure>
+      <div><span class="dx-escena">${fotoMedida(g,q.m.id)}</span><h3>${esc(q.m.nombre)}</h3><p title="${esc(q.m.explica)}">${esc(q.v.nombre)}</p>
+        <span class="dx-mejoras">${mejoras(delNivel(q.v))}</span><p class="dx-coste">${puntos(Math.max(1,q.votada||q.vigor?q.m.nivel:cuesta))}<b class="${q.v.netoMes<0?'mal':'bien'}">${esc(signed(q.v.netoMes))}<small> al mes</small></b></p>
+        <footer>${mando}${escucha(g,voz)}</footer></div></article>`};
+  return {title:'Consejo',overline:date(g.s.date,'long'),cover:true,after:centra,
+    content:`${tira(labels.map((n,i)=>`<button type="button" data-do="agenda" data-id="${i}" aria-pressed="${i===topic}">${n}</button>`).join(''),'Orden del día',`<span class="dx-puntos" title="Puntos de dirección libres">${Array.from({length:a.cupo},(_,i)=>`<i class="${i<a.libres?'':'gastado'}"></i>`).join('')}<b>${a.libres} de ${a.cupo} libres</b></span>`)}
+    <div class="dx dx-consejo"><header class="dx-orden"><p><b>${esc(what)}</b><span>${esc(number)}</span></p>${btn(action,call,'arrow-right',id)}</header>
+      <div class="dx-debate">${postura(A,B,'uno')}<i class="dx-contra">o</i>${postura(B,A,'dos')}</div>
+      <div class="dx-mesa" role="group" aria-label="Pedir otra opinión">${actors.map(a=>{const q=situation(a.id,topic,mood);return q?`<button type="button" data-do="select-actor" data-id="${a.id}" title="${esc(titleOf[a.id])}" aria-pressed="${a.id===A.who||a.id===B.who}"><img alt="" src="${esc(portrait(q))}"><b>${esc(a.name)}</b></button>`:''}).join('')}</div></div>`,footer:' '};
 }
 export const panels={guide,boardroom};
 export const actions={
+  // Aprueba la medida de un lado. Si este mes ya se votó la del otro, la retira antes.
+  'council-vote':(g,id)=>{
+    const [k,nivel,otra]=id.split('|');
+    if(otra)g.sim.policy(otra,0);
+    g.sim.policy(k,+nivel);g.changed();
+  },
   lesson:(g,id)=>{g.speaker?.stop();g.open('guide',id,{replace:true})},
   'learn-line':(g,id)=>{
     const [ids,model,count]=id.split('|');

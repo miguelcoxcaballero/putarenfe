@@ -3860,8 +3860,8 @@
     },
     {
       "url": "proyecto/dist/red/consejo.js",
-      "bytes": 10325,
-      "sha256": "62d2d3d1906eddfb51d944dfd8afc570fa96bc1afcb2894719d879d7ab588086"
+      "bytes": 13409,
+      "sha256": "d45808ce677d7104cbbf3bf56440cf866c41ae6b5b273a12a2a7483f37313a12"
     },
     {
       "url": "proyecto/dist/red/control.js",
@@ -3910,8 +3910,8 @@
     },
     {
       "url": "proyecto/dist/red/direccion.js",
-      "bytes": 43889,
-      "sha256": "cccb0334885f690a2a138fe1fffc26aa2941674ac465c409a8b7310b92b4ceeb"
+      "bytes": 55944,
+      "sha256": "0c28ec8fd8963e6b294535966f79a6b7c01c290b581d7c08df6f7968fda048d9"
     },
     {
       "url": "proyecto/dist/red/eje-local.js",
@@ -7005,8 +7005,8 @@
     },
     {
       "url": "proyecto/dist/red/ui-direccion.css",
-      "bytes": 43303,
-      "sha256": "36624e30a54fe02106cec79c3e5b9fdf59030620b7330c453d9440caf8742ce8"
+      "bytes": 56302,
+      "sha256": "c762f136ed31ac6cc623cbb8893a8ed7d0e416217e0d405c8add2e17941523a2"
     },
     {
       "url": "proyecto/dist/red/ui-empresa.css",
@@ -11810,8 +11810,8 @@
     },
     {
       "url": "proyecto/dist/complementos/proposito/carrera.js",
-      "bytes": 59655,
-      "sha256": "3f027643194514f2a4935347ec716c1fb10855f92c5bc60ac4328dc2d549a1cb"
+      "bytes": 61314,
+      "sha256": "80c357beff1c90ad8d33a11217c2ce03571333fa0a90005d22170ed0ca8aa792"
     },
     {
       "url": "proyecto/dist/complementos/proposito/ejemplo.js",

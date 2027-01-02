@@ -288,6 +288,18 @@ const M = {
     falta: d => plural(Math.ceil(d), 'mes más en verde', 'meses más en verde'), consejo: 'Mira qué líneas pierden dinero y decide cuáles lo merecen: no todas tienen que ganarlo.' }
 };
 
+// Lo mismo que `texto`, en tres o cuatro palabras: es lo que se lee en la ficha de la carrera.
+const CORTO = {
+  trenes: x => `${plural(x, 'tren', 'trenes')} más al día`, lineas: x => plural(x, 'línea nueva', 'líneas nuevas'),
+  propios: x => `${personas(x)} en tus trenes`, propiosMes: x => `${personas(x)} al mes en tus trenes`,
+  pueblos: x => plural(x, 'pueblo que revive', 'pueblos que reviven'), obras: x => plural(x, 'obra terminada', 'obras terminadas'), km: x => `${cifra(x)} km de obra`,
+  estaciones: x => plural(x, 'mejora de estación', 'mejoras de estación'), mercancias: x => `${plural(x, 'mercancías', 'mercancías')} más al día`, internacional: () => 'Una línea al extranjero',
+  crece: x => `${plural(x, 'año', 'años')} con más viajeros`, encargos: x => plural(x, 'encargo cumplido', 'encargos cumplidos'), co2: x => `${cifra(x)}.000 t de CO₂ menos`,
+  conTren: x => `${cifra(x, 1)} % más de población con tren`, tiempo: x => `${plural(x, 'minuto', 'minutos')} menos de viaje`, edad: x => `Trenes ${plural(x, 'año', 'años')} más jóvenes`,
+  satisfaccion: x => `Satisfacción ${cifra(x)}`, puntual: (x, q, b) => `Puntualidad ${liston(b, q.k)} %${q.meses > 1 ? `, ${q.meses} meses` : ''}`, puntualMedia: (x, q) => `Puntualidad ${cifra(x)} %, ${q.meses === 12 ? 'un año' : 'dos años'}`,
+  verdes: (x, q) => q.meses === 1 ? 'Un mes con beneficio' : q.de ? `${cifra(q.meses)} de ${cifra(q.de)} meses con beneficio` : `${cifra(q.meses)} meses con beneficio`
+};
+
 // [medida, cantidad] o [medida, { meses, k|de }]. El primero de cada lista es la clave.
 const pide = (...qs) => qs.map(([tipo, q], i) => ({ tipo, clave: i === 0, ...(typeof q === 'object' ? { ...q, x: q.x ?? (tipo === 'puntualMedia' ? q.k : q.meses) } : { x: q }) }));
 
@@ -441,7 +453,7 @@ function requisitos(nivel, m, c) {
     const v = redondea(valor, def.dec ?? 0);
     const enseña = x => q.tipo === 'propios' || q.tipo === 'propiosMes' ? personas(x).replace(/ (de )?viajeros?$/, '') : cifra(x, def.dec ?? 0);
     salida.push({
-      id, medida: q.tipo, clave: q.clave, texto: def.texto(meta, q, b) + '.', valor: v, meta, unidad: def.unidad,
+      id, medida: q.tipo, clave: q.clave, texto: def.texto(meta, q, b) + '.', corto: CORTO[q.tipo](meta, q, b), valor: v, meta, unidad: def.unidad,
       marca: hecho && !hay ? 'hecho' : `${enseña(hecho ? Math.max(valor, sellado ? meta : 0) : valor)} / ${enseña(meta)}`,
       fraccion: redondea(fraccion, 3), hecho,
       falta: hecho ? '' : def.falta(hay ? meta - valor : NaN, meta, q, b), consejo: def.consejo, bruto
@@ -484,6 +496,7 @@ function monta(c, m) {
   const reqs = requisitos(prox, m, c), j = juzga(prox, reqs, espera(c));
   Object.assign(vista, { barra: j.barra, falta: j.falta, basta: j.basta, cumplidos: j.cumplidos, requisitos: reqs.map(({ bruto, ...r }) => r),
     regla: j.basta >= reqs.length ? 'Hacen falta todos.' : `Basta con cumplir ${j.basta} de ${reqs.length}; el marcado como clave es obligatorio.`,
+    proximos: NIVELES.slice(c.nivel, c.nivel + 3).map(q => ({ n: q.n, nombre: q.nombre, premio: dinero(importe(q, c.base)) })),
     siguiente: { n: prox.n, nombre: prox.nombre, lema: prox.lema, premio: dinero(importe(prox, c.base)), desbloqueos: prox.desbloqueos.map(id => POR_ID.get(id)) } });
   return Object.defineProperty(vista, 'juicio', { value: { ...j, reqs }, enumerable: false });
 }
