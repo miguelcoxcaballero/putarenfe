@@ -162,14 +162,14 @@ export function entradas(coches,lado,nivel) {
           let suelo=techo-corte(g,1,x,zz,techo,-1);
           if(!Number.isFinite(suelo)||suelo<q.y0-.185||suelo>q.y0+.486)suelo=q.y0+.076;
           const y=Math.min(q.y1-.275,suelo+1.498);
-          acceso={id:'vestibulo',nombre:'Vestíbulo · Coche '+coche,
+          acceso={id:'vestibulo',nombre:'Vestíbulo, coche '+coche,
             ojo:punto([x,y,zz]),mira:punto([-.612*h,y-.396,q.z+sentido*1.496]),fov:82};
           return acceso;
         },
         get salon(){
           if(!v || salon)return salon;
           const recorrido=nivel && pasillo(c,v,nivel,punto);
-          salon={id:v.id,nombre:v.nombre+' · Coche '+coche, fov:v.fov,
+          salon={id:v.id,nombre:v.nombre+', coche '+coche, fov:v.fov,
             ojo:punto(v.ojo),mira:punto(v.mira),...recorrido};
           const r=salon.ruta;
           if(r&&Math.abs(z-r.at(-1).ojo[2])<Math.abs(z-r[0].ojo[2])) {

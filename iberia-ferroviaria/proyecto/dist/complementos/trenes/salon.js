@@ -124,7 +124,7 @@ export function ventanillas(coches,asientos,nivel) {
       const clave=plaza.coche+'/'+piso;
       const ordinal=(ordinales.get(clave)||0)+1;
       ordinales.set(clave,ordinal);
-      const nombre=['Coche '+plaza.coche,piso,plaza.plaza?'Plaza '+plaza.plaza:'Ventana '+ordinal].filter(Boolean).join(' · ');
+      const nombre=['Coche '+plaza.coche,piso,plaza.plaza?'Plaza '+plaza.plaza:'Ventana '+ordinal].filter(Boolean).join(', ');
       disponibles.push({ojo:[x,y,z],mira:[x+s*4,y-.461,z+dir*3.28],coche:plaza.coche,piso,nombre,
         fila:plaza.fila,letra:plaza.letra,plaza:plaza.plaza});
     }

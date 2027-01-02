@@ -5415,18 +5415,18 @@
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla-vestibulo-m.mp4",
-      "bytes": 3653690,
-      "sha256": "9aa8966a832197fb42ae3cb0540bf5807acb50f425e7b5aa548072b4bdd000c6"
+      "bytes": 3603614,
+      "sha256": "e078f5740fbfabba52af3dc701bfde1d11771da93b4081a64fbe41255488e81c"
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla-vestibulo.mp4",
-      "bytes": 10111694,
-      "sha256": "7f2fd7db61b1a59b61487631d080513dc883c9e9e78a4ad3eec72b79efb3f6ff"
+      "bytes": 9735961,
+      "sha256": "4dec813b8a4b5267b7fdb38eec5fc369edbce8334058f7496d5dc3440827591c"
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla-vestibulo.webp",
-      "bytes": 164958,
-      "sha256": "d7b4843bbe06d3b1f7cfa574f3bd3d93045bbebed1b335da5dfe35b5d84c3c46"
+      "bytes": 157826,
+      "sha256": "e62a59aee555766f7429c5bc3e77adf398e2f3577b8918dac9040b070d77cf6c"
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla.mp4",
@@ -12015,13 +12015,13 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/pasillo.js",
-      "bytes": 9758,
-      "sha256": "c39130d0e68a0309a049e343a377aa90cb7c31562500859a27e623925246d5d2"
+      "bytes": 9754,
+      "sha256": "57cb3310fa608fa87f6fa8cb0e3ff95665ad6fb4f464c86164554a72e4fcf518"
     },
     {
       "url": "proyecto/dist/complementos/trenes/salon.js",
-      "bytes": 12899,
-      "sha256": "81e3142391b0aaba259fdf6f467a5adb85fd6b56ac13ecd71f02a359c2fd3f08"
+      "bytes": 12897,
+      "sha256": "af37eea5a99fa4f623ded230e399a259fbc50fc25b0ca8461d78497e3f201113"
     },
     {
       "url": "proyecto/dist/complementos/trenes/sonidos/PROCEDENCIA.md",
