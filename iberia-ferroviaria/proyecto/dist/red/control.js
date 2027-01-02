@@ -31,7 +31,7 @@ export const motivo=texto=>(MOTIVOS.find(([r])=>r.test(texto))||[0,'aviso'])[1];
 // Lo que resuelve cada avería: qué se manda, con qué dibujo y cómo se cuenta después.
 // Maquetas de cada causa: «causa-familia» con la pintura de 2026 o de 2027. Solo se usa la que
 // lleva el tren que toca; si no existe todavía, se ve ese mismo tren en el taller.
-const MAQUETAS=new Set('lluvia-ave-2027 nieve-intercity-2027 viento-regional-2027 puerta-local-2027 senal-avant-2027'.split(' '));
+const MAQUETAS=new Set('lluvia-ave-2027 nieve-intercity-2027 viento-regional-2027 puerta-local-2027 senal-avant-2027 puerta-ave senal-ave puerta-regional senal-regional puerta-intercity lluvia-ave'.split(' '));
 const escena=(causa,m,fecha)=>{
   const k=(causa==='semaforo-rojo'?'senal':causa)+'-'+m.family+(fecha>='2027-01-01'?'-2027':'');
   return MAQUETAS.has(k)?new URL('media/dioramas/averia-'+k+'.webp',import.meta.url).href:'';

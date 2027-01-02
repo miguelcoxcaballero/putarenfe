@@ -504,7 +504,7 @@ class Iberia{
     if(brand)return;
     for(const {key,record,story} of events.slice(-7)){
       if(story&&key!=='month'&&prensa.activo())continue;
-      if(key==='commission'){notice(record.titulo||'Hay una nueva propuesta en el buzón.','info','commissions','Ver',6800);continue}
+      if(key==='commission'){if(!tableta.avisa(this,'encargo',record))notice(record.titulo||'Hay una nueva propuesta en el buzón.','info','commissions','Ver',6800);continue}
       if(key==='bid'){notice(record.marca+' puja por tu andén de '+record.sitio+'.','warn','slots','Responder',12000);continue}
       if(key==='rival'){notice(story.title,'news','rivals','Ver',8500);continue}
       if(key==='career'&&story){notice(story.title,'news',story.link?.type||'goals','Ver',7500);continue}

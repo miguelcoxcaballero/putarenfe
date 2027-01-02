@@ -2,17 +2,23 @@
 // Al tocarla sale al centro con su pantalla de inicio y la barra se corre para llenar el hueco.
 // Lo que ya es un panel o una ventana del juego se enseña dentro sin cambiar nada: la tableta mueve
 // aquí #sheet y #overlay mientras está abierta y los devuelve a su sitio al cerrarse. Lo demás
-// (Tiempo, Fotos, Mapas y Recortes) se pinta en este archivo.
+// tiene su archivo: tableta-correo, tableta-anden, tableta-musica, tableta-calendario y tableta-vistas.
 import {APPS,DOCK,REJILLA,icono,glifo} from './tableta-iconos.js';
-import {vistas,cielo,tiempoEn,MADRID} from './tableta-vistas.js';
+import {vistas,cielo,tiempoEn,MADRID,ciudad} from './tableta-vistas.js';
+import * as correo from './tableta-correo.js';
+import * as anden from './tableta-anden.js';
+import * as musica from './tableta-musica.js';
+import * as calendario from './tableta-calendario.js';
+import {Avisos,vistaAverias,graves} from './tableta-avisos.js';
+import {panels as control} from './control.js';
 import {$,$$,esc,icon,date,initial,clock,money,signed,num,setText,funde,prosa} from './ui.js';
 import {cause,tripNo} from './regulacion.js';
 import {timetableFor} from './operaciones.js';
 import {STOCK,productName,poster} from './material.js';
 import {photo} from './prensa.js';
-import {cityName} from './catalogo.js';
 import {salidas,hora} from './pantalla.js';
 
+Object.assign(vistas,{correo:correo.vista,anden:anden.vista,musica:musica.vista,calendario:calendario.vista,averias:vistaAverias(control)});
 const porModal={},porPanel={};
 for(const [id,a] of Object.entries(APPS)){for(const m of a.modales||[])porModal[m]=id;for(const p of a.paneles||[])porPanel[p]=id}
 const quieta=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -21,10 +27,12 @@ const SALIDA=280;                           // lo que tarda en salir o volver, e
 const VUELVE=new Set(['close-panel','close-modal','back','pop-compra','confirm']);
 
 // Próximos trenes propios, con la forma de fila de las pantallas de estación.
-const ciudad=(g,id)=>{const n=g.cat.node(id,g.s),c=n?.city&&cityName(n.city);return c&&c!==n.city?c:g.cat.name(id,g.s)};
 export function misSalidas(g,n){
-  const t0=g.s.minute;
-  return g.sim.today.filter(t=>!t.freight&&t.start+(t.delay||0)>=t0).slice(0,n).map(t=>{
+  // Una sola estación, como en un panel de verdad: la que más trenes despacha de aquí a la noche.
+  const sale=t=>t.service.plan.stops.at(t.back?-1:0).id,l=g.sim.today.filter(t=>!t.freight&&t.start+(t.delay||0)>=g.s.minute),c=new Map();
+  for(const t of l)c.set(sale(t),(c.get(sale(t))||0)+1);
+  const aqui=[...c].sort((a,b)=>b[1]-a[1])[0]?.[0];
+  return l.filter(t=>sale(t)===aqui).slice(0,n).map(t=>{
     const calls=timetableFor(t.service,t.back),de=calls[0],a=calls.at(-1);
     return {id:t.id,dep:t.start,arrival:t.start+a.arrival,delay:t.delay,origin:ciudad(g,de.id),destination:ciudad(g,a.id),product:productName(STOCK[t.service.model],g.s.date),
       number:tripNo(t),platform:g.sim.slots?.byTrain.get(t.id)?.via?.[de.id],stops:calls.slice(1,-1).map(c=>({n:ciudad(g,c.id),t:t.start+c.arrival}))};
@@ -45,17 +53,22 @@ class Tableta{
           <div class="tab-app" hidden><div class="tab-hueco" tabindex="-1"><div class="tab-vista"></div></div></div>
           <div class="tab-estado"><time></time><span class="tab-dia"></span><span class="tab-senal">${glifo.wifi}<em></em>${glifo.bateria}</span></div>
           <div class="tab-bloqueo" aria-hidden="true"><span id="hud-clock">${hora({minuto:()=>this.minuto,clave:'tableta-hora',nitidez:2})}</span><span id="hud-day"></span></div>
+          <div class="tab-aviso" role="status" hidden></div>
           <button type="button" class="tab-gesto" data-do="tab-inicio" aria-label="Volver al inicio de la tableta" title="Inicio"></button>
         </div></div>
       </section>
       <button type="button" class="tab-cerrar" data-do="tab-cierra" title="Guardar la tableta (Esc)" aria-label="Guardar la tableta">${icon('x',26)}</button>`;
     document.body.append(n);
     const q=s=>$(s,n);
-    Object.assign(this,{cuerpo:q('.tab-cuerpo'),pantalla:q('.tab-pantalla'),lienzo:q('.tab-lienzo'),inicioN:q('.tab-inicio'),appN:q('.tab-app'),hueco:q('.tab-hueco'),vistaN:q('.tab-vista'),globo:q('.tab-globo'),saliente:q('.tab-saliente'),gesto:q('.tab-gesto'),papel:q('.tab-papel')});
+    Object.assign(this,{cuerpo:q('.tab-cuerpo'),pantalla:q('.tab-pantalla'),lienzo:q('.tab-lienzo'),inicioN:q('.tab-inicio'),appN:q('.tab-app'),hueco:q('.tab-hueco'),vistaN:q('.tab-vista'),globo:q('.tab-globo'),saliente:q('.tab-saliente'),gesto:q('.tab-gesto'),papel:q('.tab-papel'),cintaN:q('.tab-aviso')});
+    this.sitios={};this.avisador=new Avisos(this);
     this.sheet=$('#sheet');this.overlay=g.overlay;
     this.mide=this.mide.bind(this);this.tecla=this.tecla.bind(this);this.toque=this.toque.bind(this);
     addEventListener('resize',this.mide);addEventListener('keydown',this.tecla,true);addEventListener('click',this.toque,true);
     n.addEventListener('keydown',e=>{if(g.viewer)e.stopPropagation()});
+    // Las listas largas siguen al llegar abajo; las búsquedas se hacen al escribir.
+    this.vistaN.addEventListener('scroll',e=>{const c=e.target;if(c.dataset?.sitio!==undefined)this.sitios[this.app+c.dataset.sitio]=c.scrollTop;if(c.dataset?.mas&&c.scrollHeight-c.scrollTop-c.clientHeight<700){c.dataset.mas='';this.ver.n=(+this.ver.n||18)+18;this.pintaVista(true)}},{capture:true,passive:true});
+    this.vistaN.addEventListener('input',e=>{if(e.target.dataset.busca===undefined)return;this.ver.busca=e.target.value;this.ver.n=18;this.pintaVista(true)});
     this.ojo=new MutationObserver(()=>this.sincroniza());
     this.ojo.observe(this.overlay,{childList:true});this.ojo.observe(this.sheet,{childList:true,attributes:true,attributeFilter:['hidden','class']});
     // El gesto de inicio también se puede arrastrar hacia arriba.
@@ -65,7 +78,7 @@ class Tableta{
     this.reloj=setInterval(()=>this.late(),400);
   }
   fuera(){
-    clearInterval(this.reloj);this.ojo.disconnect();
+    clearInterval(this.reloj);this.ojo.disconnect();this.avisador.fuera();
     removeEventListener('resize',this.mide);removeEventListener('keydown',this.tecla,true);removeEventListener('click',this.toque,true);
     this.devuelve();this.nodo.remove();
   }
@@ -119,17 +132,16 @@ class Tableta{
   fondo(){const u=this.g.pref.fondoTableta||poster(this.g.s?.date||'2027-01-01','anden');if(this.papel.getAttribute('src')!==u)this.papel.src=u}
   avisos(){
     const {s,sim}=this.g;
-    return {rail:s.press.filter(a=>!a.read).length,correo:sim.purpose.pendiente||0,anden:this.mensajes};
+    return {rail:s.press.filter(a=>!a.read).length,correo:(sim.purpose.pendiente||0)+correo.sinLeer(this.g),anden:this.mensajes,averias:graves(this.g).length};
   }
   inicioHTML(){
     const {g}=this,{s,sim}=g,a=s.press[0],w=tiempoEn(g,MADRID),filas=misSalidas(g,4),n=this.avisos();
-    const tarde=sim.today.filter(t=>t.delay>5),causas=new Map();for(const t of tarde){const c=cause(s,t);causas.set(c,(causas.get(c)||0)+1)}
-    const clima=new Set(tarde.filter(t=>t.weather).map(t=>t.weather)),peor=[...causas].sort((x,y)=>clima.has(y[0])-clima.has(x[0])||y[1]-x[1])[0],mes=s.month.income-s.month.expenses;
+    const mes=s.month.income-s.month.expenses,max=Math.max(...[780,930].map(m=>tiempoEn(g,MADRID,s.date,m).temperature),w.temperature),min=Math.min(...[300,420].map(m=>tiempoEn(g,MADRID,s.date,m).temperature),w.temperature);
     const app=(id,nombre=true)=>`<button type="button" class="tab-icono" data-key="i-${id}" data-do="tab-app" data-id="${id}" aria-label="${esc(APPS[id].n+(n[id]?', '+n[id]+' sin leer':''))}">${icono(id,g)}${nombre?`<span>${esc(APPS[id].n)}</span>`:''}${n[id]?`<b class="tab-globo">${n[id]>99?'99+':n[id]}</b>`:''}</button>`;
     return prosa(`<div class="tab-widgets">
       ${a?`<button type="button" class="tab-w tab-noticia" data-do="read" data-id="${esc(a.id)}">${photo(g,a,'',true)}<span><em class="tab-mancheta" aria-hidden="true">EL RA<i>Í</i>L</em><b>${esc(a.title)}</b><small>${date(a.date,'short')}</small></span></button>`:''}
       <div class="tab-w tab-trenes${filas.length?'':' nada'}">${filas.length?salidas({filas,filasVisibles:4,compacta:true,minuto:()=>g.time??0,fecha:()=>s.date,accion:'trip',clave:'tableta'}):`<button type="button" data-do="new-line">${icon('route',30)}<b>Crea tu primera línea</b></button>`}</div>
-      <button type="button" class="tab-w tab-wt" data-do="tab-app" data-id="tiempo" aria-label="Tiempo en Madrid, ${w.temperature} grados, ${esc(w.kind)}">${cielo(w,46)}<span><b>${w.temperature}°</b><small>Madrid</small></span><p>${peor?num(peor[1])+(peor[1]===1?' tren tarde, ':' trenes tarde, ')+esc(peor[0][0].toLowerCase()+peor[0].slice(1)):esc(w.kind)}</p></button>
+      <button type="button" class="tab-w tab-wt" data-do="tab-app" data-id="tiempo" aria-label="Tiempo en Madrid, ${w.temperature} grados, ${esc(w.kind)}">${cielo(w,46)}<span><b>${w.temperature}°</b><small>Madrid</small></span><p>${esc(w.kind)}<br>Máx. ${max}°, mín. ${min}°</p></button>
       <button type="button" class="tab-w tab-wc" data-do="finances"><small>Caja</small><b>${s.unlimited?'Sin límite':money(s.cash,s.cash<1e3?1:0)}</b><p class="${mes<0?'mal':'bien'}">${signed(mes)} este mes</p></button></div>
       <nav class="tab-rejilla" aria-label="Aplicaciones">${REJILLA.map(id=>app(id)).join('')}</nav>
       <nav class="tab-dock" aria-label="Aplicaciones principales">${DOCK.map(id=>app(id)).join('')}</nav>`);
@@ -144,14 +156,16 @@ class Tableta{
     if(this.abierta&&!this.app&&!this.ocupada){
       const molde=document.createElement('div');molde.className='tab-inicio';molde.innerHTML=this.inicioHTML();funde(this.inicioN,molde);
     }
-    if(this.abierta&&this.app&&vistas[this.app]?.viva)this.pintaVista();
+    const viva=this.abierta&&vistas[this.app]?.viva;if(viva&&performance.now()-(this.vistaEn||0)>viva)this.pintaVista();
   }
   late(){
     const {g}=this;if(!g.ready||!g.s)return;
     if(this.visor!==g.viewer){this.visor=g.viewer;if(this.abierta&&this.enVisor!==g.viewer)this.cierra(true);this.mide();this.sello=''}
+    this.avisador.late();
+    if(this.abierta&&this.app)vistas[this.app]?.late?.(g,this);
     const t=performance.now(),s=g.s,sello=s.date+Math.floor(s.minute);
     if(t-(this.ultimoMuro||-9e9)>4000){this.ultimoMuro=t;this.muro()}
-    const n=this.avisos(),total=Math.min(99,n.rail+n.correo+n.anden);
+    const n=this.avisos(),total=Math.min(99,n.rail+n.correo+n.anden+n.averias);
     if(total!==this.total){
       if(this.total!==undefined&&total>this.total&&!g.modalName&&!g.viewer&&!$('.titular')&&g.speed<4)this.suena([['campanilla',1.3,0,.3]]);
       this.total=total;this.globo.hidden=!total;setText(this.globo,String(total||''));this.sello='';
@@ -163,6 +177,7 @@ class Tableta{
   muro(){
     const s=this.g.s,hora=s.date+Math.floor(s.minute/60);if(hora===this.horaMuro)return;this.horaMuro=hora;
     let l=[];try{l=this.g.sim.insight().dia({fecha:s.date},s.minute/60).mensajes}catch{return}
+    anden.archiva(this.g,l);
     if(!this.vistoAnden||this.app==='anden')this.vistoAnden=new Set(l.map(m=>m.id));
     this.mensajes=l.filter(m=>!this.vistoAnden.has(m.id)).length;
   }
@@ -182,7 +197,7 @@ class Tableta{
     const n=this.nodo;this.estado='asoma';n.classList.add('tab-vuelve');n.dataset.estado='asoma';this.corre(false);this.cuerpo.inert=true;this.ocupada=true;
     document.documentElement.classList.remove('con-tableta');const v=$('.visitor');if(v)v.inert=false;
     clearTimeout(this.fin);
-    const fin=()=>{n.classList.remove('tab-vuelve');this.suelta();this.ocupada=false;this.g.root.inert=this.tapado;this.sello='';if(!this.tapado)this.saliente.focus({preventScroll:true})};
+    const fin=()=>{if(!quieta()&&this.cuerpo.getAnimations().some(a=>a.playState==='running'))return this.fin=setTimeout(fin,60);n.classList.remove('tab-vuelve');this.suelta();this.ocupada=false;this.g.root.inert=this.tapado;this.sello='';if(!this.tapado)this.saliente.focus({preventScroll:true})};
     if(ya){this.ocupada=false;this.g.root.inert=this.tapado;this.fin=setTimeout(()=>n.classList.remove('tab-vuelve'),SALIDA)}else this.fin=setTimeout(fin,quieta()?0:SALIDA+10);
   }
   // Cierra en el juego lo que hubiera dentro y devuelve los contenedores a su sitio.
@@ -204,7 +219,9 @@ class Tableta{
   // Dice qué hay que enseñar mirando el estado del juego. Se puede llamar las veces que haga falta.
   sincroniza(){
     const g=this.g;if(this.ocupada||!g.ready)return;
-    const m=g.modalName,k=g.page?.kind;
+    const m=g.modalName,k=g.page?.kind,mia=porModal[m]||g.page!==this.base&&porPanel[k];
+    // Lo que ya tiene aplicación propia se abre en ella y la ventana de antes se cierra.
+    if(mia&&vistas[mia]&&(this.abierta||APPS[mia].sola)){this.ocupada=true;if(m)g.dismiss();else g.closePage();this.ocupada=false;return this.lanza(mia)}
     if(g.viewer!==(this.abierta?this.enVisor:null)){if(this.abierta)this.cierra(true);return}
     if(m){
       const app=porModal[m];
@@ -254,27 +271,34 @@ class Tableta{
     if(!this.abierta||this.ocupada)return;
     if(this.app){this.suena([['pulsador',.95,0,.5]]);this.recoge()}else{this.suena([['seguro',.9,0,.6]]);this.cierra()}
   }
-  lanza(id){
+  // Cambia de aplicación sin pasar por el inicio.
+  cambia(f){if(this.app)this.suelta();this.base=this.g.page;f()}
+  lanza(id,ver={}){
     const a=APPS[id],g=this.g;if(!a||this.ocupada)return;
     if(!this.inicioN.firstChild)this.pinta();
-    this.mando='';
+    this.mando='';if(this.app&&this.app!==id)this.suelta();
     if(a.hace){if(g.page&&a.paneles){this.ocupada=true;g.closePage();this.ocupada=false}this.base=null;if(!a.paneles)this.base=g.page;return g.do(a.hace)}
-    this.suena([['pulsador',1.2,0,.6]]);this.ver={};this.muestra(id);this.pintaVista();
+    this.suena([['pulsador',1.2,0,.6]]);this.ver={...ver};this.muestra(id);this.pintaVista(true);
   }
-  pintaVista(){
-    const v=vistas[this.app];if(!v)return;
+  pintaVista(ya=false){
+    const v=vistas[this.app];if(!v||!ya&&document.activeElement?.localName==='textarea'&&this.vistaN.contains(document.activeElement))return;
+    this.vistaEn=performance.now();
     const molde=document.createElement('div');molde.className='tab-vista';molde.innerHTML=prosa(v.pinta(this.g,this.ver,this));funde(this.vistaN,molde);
+    // Cada lista recuerda por dónde iba; una pantalla nueva empieza arriba.
+    for(const c of $$('[data-sitio]',this.vistaN))if(c.sitio!==c.dataset.sitio){c.sitio=c.dataset.sitio;c.scrollTop=this.mando==='back'||this.vuelve?this.sitios[this.app+c.sitio]||0:0}
+    this.vuelve=false;v.tras?.(this.g,this.ver,this);
   }
 
   /* Teclas y toques */
-  toque(e){const b=e.target.closest?.('[data-do]');if(b&&this.nodo.contains(b))this.mando=b.dataset.do}
+  toque(e){const b=e.target.closest?.('[data-do]');if(!b||!this.nodo.contains(b))return;this.mando=b.dataset.do;if(this.vistaN.contains(b)){this.vuelve=/^(hilo|perfil|busca|foto)=(&|$)/.test(b.dataset.id||'');if(!/^tab-/.test(this.mando))setTimeout(()=>this.abierta&&this.pintaVista(),90)}}
   tecla(e){
-    if(!this.abierta||$('.titular'))return;
+    if(!this.abierta)return;
     if(e.key!=='Escape'){return}
     this.mando='back';
     if(!this.g.viewer&&(this.g.modalName||this.app&&!vistas[this.app]))return;
     e.preventDefault();e.stopPropagation();
-    if(this.app&&vistas[this.app]?.atras?.(this.ver)){this.suena([['pulsador',.95,0,.5]]);return this.pintaVista()}
+    if(this.app&&vistas[this.app]?.atras?.(this.ver,this)){this.suena([['pulsador',.95,0,.5]]);return this.pintaVista(true)}
+    if(this.desde==='fuera'){this.suena([['seguro',.9,0,.6]]);return this.cierra()}
     this.inicio();
   }
 }
@@ -283,13 +307,29 @@ const small=()=>innerWidth<=720;
 let tab=null;
 export function init(g){tab?.fuera();tab=new Tableta(g)}
 export function dispose(){tab?.fuera();tab=null}
+// Lo que llega de fuera: una noticia o un encargo nuevo.
+export function avisa(g,que,a){
+  if(!tab)return false;
+  if(que==='noticia')tab.avisador.pide({clave:'noticia',app:'rail',titulo:'El Raíl',texto:a.title,caduca:()=>a.read,abre:()=>g.do('read',a.id)});
+  else tab.avisador.pide({clave:'encargo',app:'correo',titulo:a.pide?.quien||'Consejo de dirección',texto:a.titulo||'Encargo nuevo',abre:()=>tab.lanza('correo',a.id?{id:'e:'+a.id}:{})});
+  return true;
+}
 export const actions={
   'tableta':()=>tab?.abre(),
   'tab-cierra':()=>{if(!tab||tab.ocupada)return;tab.suena([['seguro',.9,0,.6]]);tab.cierra()},
   'tab-inicio':()=>{if(performance.now()-(tab?.arrastrado||-999)>400)tab?.inicio()},
   'tab-app':(g,id)=>tab?.lanza(id),
   // Dentro de una aplicación propia: clave=valor.
-  'tab-ve':(g,id)=>{for(const par of id.split('&')){const [k,v]=par.split('=');tab.ver[k]=v}tab.pintaVista()},
+  'tab-ve':(g,id)=>{for(const par of id.split('&')){const [k,v]=par.split('=');tab.ver[k]=v}tab.pintaVista(true)},
+  'platform':()=>tab?.lanza('anden'),
+  'tab-musica':(g,id)=>musica.toca(g,id,tab),
+  'tab-carta':(g,id)=>tab?.lanza('correo',{id:'e:'+id}),
+  'tab-social':(g,id)=>anden.social(g,id,tab),
+  'tab-responde':(g,id)=>correo.responde(g,id,tab),
+  'tab-averia':(g,id)=>tab?.lanza('averias',{id}),
+  'tab-remedio':(g,id)=>{const [tren,que]=id.split('|');g.sim.dispatch(tren,que);g.speaker?.stop();g.changed();tab.sello='';tab.pintaVista(true)},
+  'tab-aviso':()=>tab.avisador.siguiente(),
+  'tab-calla':()=>tab.avisador.calla(),
   'tab-capa':(g,id)=>{tab.cierra(true);return g.setMap({layer:id})},
   'tab-papel':(g,id)=>{g.updatePreference('fondoTableta',id);tab.fondo();tab.pintaVista()}
 };
