@@ -3910,8 +3910,8 @@
     },
     {
       "url": "proyecto/dist/red/direccion.js",
-      "bytes": 43697,
-      "sha256": "cbebb235baa80c418bc903590903131902039bfcd66bf88af4e0a34b251b3b6c"
+      "bytes": 43889,
+      "sha256": "cccb0334885f690a2a138fe1fffc26aa2941674ac465c409a8b7310b92b4ceeb"
     },
     {
       "url": "proyecto/dist/red/eje-local.js",
@@ -6455,8 +6455,8 @@
     },
     {
       "url": "proyecto/dist/red/senda.js",
-      "bytes": 8013,
-      "sha256": "bc59e96ca9bf44560540107eec9d5df1b1b6eb3a700262db235dc713b4394ebe"
+      "bytes": 8066,
+      "sha256": "e21a7f8958a1ccfe339cf128f0dd8b10bf7cf9e3497cc859add3979b77600a74"
     },
     {
       "url": "proyecto/dist/red/sentidos.js",
@@ -6585,8 +6585,8 @@
     },
     {
       "url": "proyecto/dist/red/ui-direccion.css",
-      "bytes": 41996,
-      "sha256": "d554488ddfb440b51287cf2a0e989f3de1d6bf2a9bf8415b25344ad437b8d0ad"
+      "bytes": 43303,
+      "sha256": "36624e30a54fe02106cec79c3e5b9fdf59030620b7330c453d9440caf8742ce8"
     },
     {
       "url": "proyecto/dist/red/ui-empresa.css",

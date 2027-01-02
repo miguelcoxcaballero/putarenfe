@@ -72,7 +72,7 @@ function monta(){
 function pinta(g){
   const q=g.senda;if(!q)return cierra(g);
   if(hecho(g,q)){return cierra(g)}
-  const fuera=g.viewer||document.hidden||document.querySelector('.titular')||document.body.classList.contains('cargando');
+  const fuera=g.viewer||['goals','campaign','guide'].includes(g.page?.kind)||document.hidden||document.querySelector('.titular')||document.body.classList.contains('cargando');
   const p=fuera?null:siguiente(g);
   if(!p){marca.hidden=true;return}
   const r=p.e.getBoundingClientRect(),[aro,globo]=marca.children;

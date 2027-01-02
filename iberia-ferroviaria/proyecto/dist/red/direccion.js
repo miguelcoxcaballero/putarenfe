@@ -67,21 +67,21 @@ const PRACTICA={
   station:['estacion','Mejorar una estación',s=>[s.goals.station?1:0,1]],route:['via','Primera obra',s=>[s.goals.route?1:0,1]],
   profit:['grafica','Tres meses en verde',s=>[s.goals.profit?3:rachaVerde(s),3]]
 };
-const hacer=(g,accion,id='',principal=false)=>{const k=accion+'|'+(id||''),sigue=g.senda?.clave===k;return `<button type="button" class="${principal?'dx-ya':'dx-otro'} dx-hacer" data-do="hacer" data-id="${esc(k)}">${sigue?'Seguir':'Hacer'}</button>`};
+const hacer=(g,accion,id='',principal=false,otra=false)=>{const k=accion+'|'+(id||''),sigue=!otra&&g.senda?.clave===k;return `<button type="button" class="${principal?'dx-ya':'dx-otro'} dx-hacer" data-do="hacer" data-id="${esc(k)}">${sigue?'Seguir':'Hacer'}</button>`};
 // Los cinco de la guía y los de la campaña, sin repetir el que pide lo mismo.
 export function objetivos(g){
   const s=g.s,m=meta(g.sim),tareas=m.tareas.slice(),lista=coaching.map(c=>{
     const [dibujo,nombre,cuenta]=PRACTICA[c.id],[n,de]=cuenta(s),k=tareas.findIndex(q=>q.accion===c.action&&q.de===de),doble=k>=0;if(doble)tareas.splice(k,1);
     return {clave:c.id,dibujo,nombre,largo:c.title,n,de,hecha:!!s.goals[c.id],accion:c.action,id:'',premio:c.award,campana:doble};
   });
-  for(const q of tareas){const k=lista.findLastIndex(x=>x.accion===q.accion);lista.splice(k<0?lista.length:k+1,0,{clave:'',dibujo:SITIO[q.accion]||'bandera',nombre:q.corto||q.nombre,largo:q.nombre,n:q.n||0,de:q.de||1,hecha:q.hecha,accion:q.accion,id:q.id,premio:0,campana:true})}
+  for(const q of tareas){const k=lista.findLastIndex(x=>x.accion===q.accion);lista.splice(k<0?lista.length:k+1,0,{clave:'',dibujo:q.dibujo==='viajeros'?'viajeros':SITIO[q.accion]||'bandera',nombre:q.corto||q.nombre,largo:q.nombre,n:q.n||0,de:q.de||1,hecha:q.hecha,accion:q.accion,id:q.id,premio:0,campana:true})}
   return {lista,m};
 }
 export function retos(g,elegido=''){
   const {lista,m}=objetivos(g),ahora=lista.find(q=>elegido&&q.clave===elegido)||lista.find(q=>!q.hecha),resto=lista.filter(q=>q!==ahora).sort((a,b)=>a.hecha-b.hecha),hechas=m.tareas.filter(q=>q.hecha).length;
   const premio=q=>`<span class="dx-premia">${q.premio?`<b>${q.premio} M€</b><small>${q.hecha?'cobrado':'premio'}</small>`:`${obj('trofeo',24,'','Cuenta para el premio de la campaña')}`}</span>`;
-  const fila=(q,grande)=>`<li class="${grande?'ahora':''} ${q.hecha?'hecha':''}" title="${esc(q.largo)}">${obj(q.hecha&&!grande?'check':q.dibujo,grande?64:32)}<div><b>${esc(q.nombre)}</b>${barra(q.n/q.de,q.hecha?'bien':'',num(q.n)+' de '+num(q.de))}</div><em>${short(q.n)} / ${short(q.de)}</em>${premio(q)}${q.hecha?`<span class="dx-hecho">${grande?obj('check',28):''}Hecho</span>`:hacer(g,q.accion,q.id,grande)}</li>`;
-  return {title:'Retos',cover:true,overline:m.nombre,content:`<div class="dx dx-retos"><ol class="dx-objetivos" style="--n:${resto.length}">${ahora?fila(ahora,true):''}${resto.map(q=>fila(q)).join('')}</ol>
+  const fila=(q,grande)=>`<li class="${grande?'ahora':''} ${q.hecha?'hecha':''}" title="${esc(q.largo)}">${obj(q.hecha&&!grande?'check':q.dibujo,grande?64:32)}<div><b>${esc(q.nombre)}</b>${barra(q.n/q.de,q.hecha?'bien':'',num(q.n)+' de '+num(q.de))}</div><em>${short(q.n)} / ${short(q.de)}</em>${premio(q)}${q.hecha?`<span class="dx-hecho">${grande?obj('check',28):''}Hecho</span>`:hacer(g,q.accion,q.id,grande,q!==(ahora?.accion===q.accion&&ahora.id===q.id?ahora:lista.find(x=>!x.hecha&&x.accion===q.accion&&x.id===q.id)))}</li>`;
+  return {title:'Retos',cover:true,overline:m.nombre,content:`<div class="dx dx-retos"><ol class="dx-objetivos ${resto.length>5?'muchas':''}">${ahora?fila(ahora,true):''}${resto.map(q=>fila(q)).join('')}</ol>
     <aside><div class="dx-maqueta"><img src="${diorama('lineas')}" alt="" decoding="async"></div>${m.tareas.length?`<div class="dx-campana"><small>Campaña</small><h3>${esc(m.nombre)}</h3><p><b>${hechas} / ${m.tareas.length}</b><b>${m.premio} M€</b></p>${barra(hechas/m.tareas.length,'',hechas+' de '+m.tareas.length)}${m.final?ya('annual','Ver balance'):''}</div>`:''}${ahora?.clave&&!ahora.hecha?atajos(g,ahora.clave):''}</aside></div>`,footer:consejo(g,ahora?.clave||'profit')};
 }
 const goals=g=>retos(g),campaign=goals;
@@ -94,7 +94,7 @@ function direction(g){
   return hoja('Carrera',`<div class="dx dx-carrera">
     <ol class="dx-paradas">${NIVELES.map((q,i)=>{const n=i+1,v=visto.get(n);return `<li title="${v?.fecha?esc(fecha(v.fecha.slice(0,7))):''}" class="${n<=c.nivel?'hecha':n===c.nivel+1?'ahora':''}"><i></i><span>${n}</span><b>${esc(q.nombre)}</b></li>`}).join('')}</ol>
     <section class="dx-ascenso"><div><small>Cargo actual, nivel ${c.nivel}</small><h3>${esc(c.nombre)}</h3></div>
-      ${k?`<div class="dx-requisitos"><h4>Siguiente: ${esc(k.nombre)}</h4>${c.requisitos.map(q=>{const a=DESTINO[q.medida]||'goals';return `<div class="${q.hecho?'hecha':''}" title="${esc(q.consejo)}"><i class="dx-casilla">${q.hecho?obj('check',28):sitio(a,28)}</i><b>${esc(q.texto)}${q.clave?'<u title="Imprescindible">Imprescindible</u>':''}</b><em>${esc(q.hecho?q.marca.replace(/^[\d.,]+( \/ )(.+)$/,'$2$1$2'):q.marca)}</em>${q.hecho?'<span class="dx-hecho">Hecho</span>':hacer(g,a,'',q===c.requisitos.find(x=>!x.hecho))}${barra(q.hecho?1:q.fraccion,q.hecho?'bien':'',q.marca)}</div>`}).join('')}</div>`:`<p>${esc(c.lema)}</p>`}</section>
+      ${k?`<div class="dx-requisitos"><h4>Siguiente: ${esc(k.nombre)}</h4>${c.requisitos.map(q=>{const a=DESTINO[q.medida]||'goals';return `<div class="${q.hecho?'hecha':''}" title="${esc(q.consejo)}"><i class="dx-casilla">${q.hecho?obj('check',28):sitio(a,28)}</i><b>${esc(q.texto).replaceAll(' %','\u00a0%')}${q.clave?'<u title="Imprescindible">Imprescindible</u>':''}</b><em>${esc(q.hecho?q.marca.replace(/^[\d.,]+( \/ )(.+)$/,'$2$1$2'):q.marca)}</em>${q.hecho?'<span class="dx-hecho">Hecho</span>':hacer(g,a,'',q===c.requisitos.find(x=>!x.hecho))}${barra(q.hecho?1:q.fraccion,q.hecho?'bien':'',q.marca)}</div>`}).join('')}</div>`:`<p>${esc(c.lema)}</p>`}</section>
     <section class="dx-atribuciones"><div class="dx-escena">${foto(g,c.nivel<4?'tech-segunda':c.nivel<8?'etapa-s2':c.nivel<12?'mega-ctc':'fin-victoria')}</div>
       ${k?`<div><small>Nivel ${k.n}</small><p class="dx-premio"><b>${esc(k.premio)}</b> de premio</p>${k.desbloqueos.map(d=>`<dl title="${esc(d.permite)}"><dt>${obj({obra:'via',estacion:'estacion',servicio:'billete',material:'tren-av',mercancias:'tren-carga',politica:'contrato',honor:'medalla'}[d.categoria]||'estrella',22)}${esc(AMBITO[d.categoria]||d.categoria)}</dt><dd>${esc(d.nombre)}</dd></dl>`).join('')}</div>`:''}</section></div>`,{overline:g.s.name});
 }
