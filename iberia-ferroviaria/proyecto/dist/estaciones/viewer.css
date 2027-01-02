@@ -1292,3 +1292,4 @@ canvas.dragging,canvas:active { cursor:grabbing }
 /* Sobre el plano en dos dimensiones el fondo es claro en las dos épocas. */
 .view.is-plan .floors .floor:not([aria-pressed=true]),.view.is-plan .right-tools .icon-btn,.view.is-plan .right-tools .compass text,.view.is-plan .switch { color:#35202c!important; fill:#35202c }
 .view.is-plan .right-tools .icon-btn svg { fill:none } .view.is-plan :is(.floors,.right-tools) { filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #fffc) }
+@container (min-width:781px) { .view.station .locator { left:66px; right:auto; bottom:calc(var(--bottom) + 2px) } }

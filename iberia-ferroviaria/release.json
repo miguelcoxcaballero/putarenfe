@@ -4770,8 +4770,8 @@
     },
     {
       "url": "proyecto/dist/red/paneles.css",
-      "bytes": 21876,
-      "sha256": "2bab8795f77649e0537062c5f4335b7b9e94daa8d879cf614e8715aefa1733b1"
+      "bytes": 21900,
+      "sha256": "48c9bc9a051624eec4285a0c85b1a68f1e5a72cbb2255fd03ce05cfbe1c2386e"
     },
     {
       "url": "proyecto/dist/red/paradas.js",
@@ -4940,8 +4940,8 @@
     },
     {
       "url": "proyecto/dist/red/tema.css",
-      "bytes": 17901,
-      "sha256": "44792df9a0ffe68c36fa89b712303b123bf0468faee73a3a54e358a7bae568fe"
+      "bytes": 17909,
+      "sha256": "d925128613f4dd5d103117eb64d984e545682fbae3f180ccd864d011908fbaa4"
     },
     {
       "url": "proyecto/dist/red/terminales.js",
@@ -5005,13 +5005,13 @@
     },
     {
       "url": "proyecto/dist/red/viabilidad.css",
-      "bytes": 1909,
-      "sha256": "c7454385ee530facb57249db7e4ea9f540f314e14acadc98bbb82f79a4350ece"
+      "bytes": 1975,
+      "sha256": "0c1d0136e73593a8d8c7f6c34eb1bf71a85aa2edb2902d6ec10bf9a1b68f7a1c"
     },
     {
       "url": "proyecto/dist/red/viajes.js",
-      "bytes": 19552,
-      "sha256": "a09a1ea2c58e2a3fe3935673739c30576ba2bf8fa94c3782782d098b3a381280"
+      "bytes": 19546,
+      "sha256": "ce037668c28afe3dcacdb4e6c09c8f7e5f8203dd0ba20d5c546dd3fcbab20a97"
     },
     {
       "url": "proyecto/dist/red/voces.js",
@@ -7595,8 +7595,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/viewer.css",
-      "bytes": 76088,
-      "sha256": "ab7853b561a880deb1877872eff2efc20d4ce23db937e1135cf99c3d0096d19b"
+      "bytes": 77875,
+      "sha256": "c81d3050f709cbdc0cb05a55ce92338f721b42243a02c8603606a91b9ce7f9a9"
     },
     {
       "url": "proyecto/dist/estaciones/visibility.js",
@@ -9620,8 +9620,8 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/index.js",
-      "bytes": 8731,
-      "sha256": "d5fb86b4db8e7ae893888b3a9dd9433aeaf8072baf7321ae210bcd791ce020ed"
+      "bytes": 8878,
+      "sha256": "7ade79d99b7cbe210590a460bd2b6e6204b221496be54dedde4a9995d9048161"
     },
     {
       "url": "proyecto/dist/complementos/personas/malla.js",

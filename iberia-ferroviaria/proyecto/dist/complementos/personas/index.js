@@ -12,7 +12,7 @@ import {Vestuario} from './reparto.js';
 import {Conducta,afluencia} from './conducta.js';
 import {Crowd as Sencilla} from '../../estaciones/people.js';
 
-const {hypot,tan,PI,max,min}=Math;
+const {hypot,tan,PI,max,min,abs}=Math;
 let modelos;                                     // una sola lectura para todas las estaciones
 
 
