@@ -1,7 +1,7 @@
 import {clamp} from './geo.js';
 import {addDays} from './catalogo.js';
 import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue,dividendDue,DIVIDEND} from './partida.js';
-import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName,newBrand,brandImage} from './material.js';
+import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName} from './material.js';
 import {visit} from './paradas.js';
 import {brandLogo} from '../brands.js';
 import {ficha,galeria,barras} from './ventanas.js';
@@ -9,9 +9,9 @@ import {$,icon,esc,ib,btn,row,tabs,sub,blurb,field,options,clock,date,money,cash
 
 const count=n=>num(n)+(n===1?' unidad':' unidades');
 const families=day=>[['','Todas las familias'],...Object.keys(FAMILIES).map(k=>[k,productName({family:k},day)])];
-const trainCards=(g,list)=>galeria(list.map(m=>{
+const trainCards=(g,list)=>galeria(list.map((m,i)=>{
   const q=g.s.fleet[m.id].qty,libres=g.sim.ops.free[m.id],puntos=Math.min(q,40);
-  return ficha({accion:'model',id:m.id,titulo:m.name,imagen:g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',true),marca:num(m.speed)+' km/h',
+  return ficha({accion:'model',id:m.id,titulo:m.name,imagen:g.photos.image('train-photos/'+m.photo,g.s.date,m.name,'',i<4,true),marca:num(m.speed)+' km/h',
     nota:(m.freight?m.teu+' TEU':num(m.capacity)+' plazas')+', '+gaugeName(m.gauge).toLowerCase(),
     pie:`<span class="plazas" aria-hidden="true">${Array.from({length:puntos},(_,i)=>`<i class="${i<Math.round(puntos*(q-libres)/q)?'uso':'libre'}"></i>`).join('')}</span><small>${count(q)}, ${num(libres)+(libres===1?' libre':' libres')}</small>`});
 }));
@@ -31,7 +31,7 @@ function fleet(g,p){
     content.push(`<div>${list.length?trainCards(g,list):empty('Sin trenes de esta familia','Búscalos en Trenes Pop.','train-front',btn('trenespop','Abrir Trenes Pop','shopping-bag'))}</div>`);
   }
   return {title:'Material rodante',cover:true,content:`<div class="stack">${content.join('')}</div>`,
-    footer:`<div class="actions even">${btn('compare-fleet','Libreas','palette','s103')}${btn('trenespop','Comprar trenes','shopping-bag','','primary tall')}</div>`};
+    footer:`<div class="actions even">${btn('compare-fleet','Taller 3D','box','s103')}${btn('trenespop','Comprar trenes','shopping-bag','','primary tall')}</div>`};
 }
 function model(g,p){
   const id=p.id,m=STOCK[id];if(!m)return;
@@ -45,7 +45,7 @@ function model(g,p){
   content.push(`<div class="metrics three">${metric('En parque',num(f.qty))}${metric('Libres',num(free))}${metric('Estado',f.qty?num(f.condition,1)+' %':'-')}</div>
     <div>${pair('Ancho',gaugeSize(m.gauge))}${pair('Tracción',traction(m))}${pair('Longitud',num(m.length,1)+' m')}
       ${m.freight?pair('Capacidad de carga',m.teu+' TEU, 12 Sgnss'):pair('Plazas sentadas',num(m.seats))}${m.standing?pair('De pie',num(m.standing)):''}\n${pair('Año de referencia',m.year)}${pair('Precio',money(m.price))}${pair('Plazo de entrega',labelMonth(m.lead))}</div>
-    ${btn('compare-fleet','Comparar libreas de 2026 y 2027','palette',id,'wide')}`);
+    `);
   if(m.freight)content.push(btn('freight-line','Crear servicio de mercancías','container','|general|'+m.id,'wide'));
   if(orders.length)content.push(`<div>${sub('Pedidos y revisiones')}${orders.map(o=>orderRow(g,o)).join('')}</div>`);
   if(f.qty)content.push(`<div class="stack tight">
@@ -53,22 +53,78 @@ function model(g,p){
       ${pair('Edad técnica tras reformas',num(f.age,1)+' años')}
       <div class="actions even">${btn('overhaul','Revisar','wrench',id,'',disabled(f.maintenance||f.condition>=98))}${btn('sell','Vender una','coins',id,'',disabled(!free||f.maintenance))}</div></div>`);
   if(lines.length)content.push(`<div>${sub('Líneas asignadas')}${lines.map(l=>row('line',l.id,l.name,l.paused?'En pausa':count(l.need)+', '+l.rented+' en alquiler','route')).join('')}</div>`);
-  return {title:m.name,overline:productName(m,s.date),content:`<div class="stack">${content.join('')}</div>`,
+  return {title:m.name,overline:productName(m,s.date),content:`<div class="model-layout">
+      <div class="stack model-feature">${content[0]}${btn('compare-fleet','Comparar libreas de 2026 y 2027','palette',id,'wide')}</div>
+      <div class="stack">${content.slice(1).join('')}</div>
+    </div>`,
     footer:`<div class="actions even">${btn('view-train','Visitar 3D','box',id)}${btn('pop-ver',eligible?'Comprar':'Desde '+m.year,'plus','n-'+id,'primary tall',disabled(!eligible))}</div>`};
 }
-function compare(g,id){
+// Se conservan las dos tomas anteriores hasta que las nuevas estén listas.
+// Las imágenes están en la propia fototeca y nunca se guardan en la partida.
+async function workshopPair(g,id,priority){
+  const key='train-photos/'+STOCK[id].photo;
+  await Promise.all(['2026-01-01','2027-01-01'].map(day=>{
+    const img=new Image();
+    img.decoding='async';img.fetchPriority=priority;
+    img.src=g.photos.url(key,day);
+    return img.decode().catch(()=>{});
+  }));
+}
+async function compare(g,id,mode='pair'){
   const m=STOCK[id]||STOCK.s103;
-  const photo=(year)=>{
+  const n=MODELS.indexOf(m),next=d=>MODELS[(n+d+MODELS.length)%MODELS.length].id;
+  const slide=mode==='slide',prior=$('[data-gallery]');
+  const wanted=document.activeElement;
+  const focus=wanted?.matches('[data-compare]')?'[data-compare]':
+    wanted?.closest('.plate-modes')?'.plate-modes [aria-pressed=true]':
+    wanted?.closest('.plate-controls')?'.plate-controls button:'+(wanted===wanted.parentElement.firstElementChild?'first':'last')+'-child':null;
+  if(prior&&prior.dataset.train!==m.id){
+    const token=prior.pending=Symbol();
+    prior.setAttribute('aria-busy','true');
+    const select=prior.querySelector('select');
+    select.value=m.id;
+    await workshopPair(g,m.id,'high');
+    if(!prior.isConnected||prior.pending!==token)return;
+  }
+  const split=prior?.querySelector('[data-curtain]')?.valueAsNumber??Number(prior?.dataset.split||50);
+  const picture=(year,cls='')=>{
     const day=year+'-01-01';
-    return `<figure><div>${g.photos.image('train-photos/'+m.photo,day,trainName(m,day),'',true)}
-      <img class="compare-mark" src="${esc(brandImage(day))}" alt="ten fe"></div>
-      <figcaption class="flex split"><b>${year}, ${esc(productName(m,day))}</b>${btn('era-train','Visita 3D','box',m.id+'|'+day,'tiny')}</figcaption></figure>`;
+    return g.photos.image('train-photos/'+m.photo,day,trainName(m,day)+' · '+year,cls,true);
   };
-  g.modal('compare','Libreas de ten fe',`<div class="stack">
-    <select aria-label="Modelo" data-compare>${options(MODELS.map(m=>[m.id,m.name]),m.id)}</select>
-    <div class="compare-fleet">${photo(2026)}${photo(2027)}</div>
+  const button=(year)=>{
+    const day=year+'-01-01';
+    return `<div class="plate-caption"><b>${year} · ${esc(productName(m,day))}</b>
+      ${btn('era-train','Visita 3D','box',m.id+'|'+day,'tiny','aria-label="Visita 3D de '+year+'"')}</div>`;
+  };
+  const photo=year=>`<figure>${picture(year)}<figcaption>${button(year)}</figcaption></figure>`;
+  const wipe=()=>`<div class="plate-split">
+    <div class="plate-lens" style="--cut:${split}%">${picture(2027)}${picture(2026,'before')}
+      <span class="plate-year first">2026</span><span class="plate-year last">2027</span>
+      <span class="cut" aria-hidden="true"><i>${icon('chevron-left',15)}${icon('chevron-right',15)}</i></span>
+      <input type="range" min="0" max="100" step="1" value="${split}" aria-label="Comparar las pinturas de 2026 y 2027" aria-valuetext="${split} % de 2026 y ${100-split} % de 2027" data-curtain>
+    </div>
+    <div class="plate-visits">${button(2026)}${button(2027)}</div>
+  </div>`;
+  const modeButton=(key,title,symbol)=>btn('plate-mode',title,symbol,m.id+'|'+key,'tiny','aria-pressed="'+(mode===key)+'"');
+  g.modal('compare','Taller de material rodante',`<div class="stack catalogue" data-gallery="${mode}" data-train="${m.id}" data-split="${split}" aria-busy="false">
+    <div class="plate-head"><div class="plate-controls">
+      ${ib('plate-mode','Modelo anterior','chevron-left',next(-1)+'|'+mode,'small')}
+      <select aria-label="Modelo" data-compare>${options(MODELS.map(m=>[m.id,m.name]),m.id)}</select>
+      ${ib('plate-mode','Modelo siguiente','chevron-right',next(1)+'|'+mode,'small')}
+    </div><div class="plate-modes" role="group" aria-label="Vista de las libreas">
+      ${modeButton('pair','En paralelo','columns-2') }${modeButton('slide','Superponer','layers')}
+    </div></div>
+    ${slide?wipe():`<div class="compare-fleet">${photo(2026)}${photo(2027)}</div>`}
+    <div class="plate-spec"><span>${esc(gaugeSize(m.gauge))}</span><span>${num(m.speed)} km/h</span><span>${num(m.length,1)} m</span><span>${m.freight?m.teu+' TEU':num(m.seats)+' plazas sentadas'}</span></div>
     ${m.freight?blurb('La decoración de 2027 para mercancías es una adaptación de ten fe. La identidad presentada para viajeros no incluye estas locomotoras.','palette'):''}
-    <p class="smallprint">Recreación de las dos identidades de la compañía. La vista comparativa te permite ver ambas épocas aunque el tren se incorpore más adelante.</p></div>`,'wide');
+  </div>`,'wide gallery',{focus,keep:true});
+  if(navigator.connection?.saveData||/^(2g|slow-2g)$/.test(navigator.connection?.effectiveType))return;
+  const panel=$('[data-gallery]');
+  setTimeout(()=>{
+    if(!panel?.isConnected||panel.pending)return;
+    const other=next(1);
+    if(g.photos.items.get('train-photos/'+STOCK[other].photo)?.modelo3d)workshopPair(g,other,'low');
+  },410);
 }
 function buy(g,id){
   const m=STOCK[id];g.purchase={id,n:1,now:g.s.unlimited};
@@ -137,8 +193,17 @@ export function input(g,el,value,finished){
   if(el.dataset.order){
     g.purchase[el.dataset.order]=el.dataset.order==='n'?value:value==='yes';quote(g);return true;
   }
+  if(el.dataset.curtain!==undefined){
+    const value=clamp(Number(el.value),0,100);
+    el.parentElement.style.setProperty('--cut',value+'%');
+    el.setAttribute('aria-valuetext',`${value} % de 2026 y ${100-value} % de 2027`);
+    return true;
+  }
   if(!finished)return;
-  if(el.dataset.compare!==undefined){compare(g,value);return true}
+  if(el.dataset.compare!==undefined){
+    const mode=el.closest('[data-gallery]')?.dataset.gallery;
+    compare(g,value,mode);return true;
+  }
   if(el.dataset.fleet){g.page.family=value;g.render(false);return true}
   if(el.dataset.report!==undefined){g.page.index=+value;g.render(true);return true}
 }
@@ -151,10 +216,19 @@ export function tick(g,newDay,plans){
 export const panels={fleet,model,finances};
 export const actions={
   'fleet-tab':(g,id)=>{g.page.tab=id;g.page.family='';g.render(false)},
+  'plate-mode':(g,key)=>{
+    const [id,mode]=key.split('|');compare(g,id,mode);
+  },
   'compare-fleet':(g,id)=>compare(g,id),
   'era-train':(g,id)=>{
     const [model,day]=id.split('|');
-    return visit(g,'','home',{model,date:day,product:productName(STOCK[model],day),...(STOCK[model].freight?{freight:true,teu:27,tonnes:351,occupancy:.75,coches:13}:{})});
+    const mode=$('[data-gallery]')?.dataset.gallery||'pair';
+    const split=$('[data-curtain]')?.valueAsNumber??50;
+    return visit(g,'','home',{model,date:day,backToGallery:()=>{
+      compare(g,model,mode);
+      const curtain=$('[data-curtain]');
+      if(curtain){curtain.value=split;curtain.dispatchEvent(new Event('input',{bubbles:true}))}
+    },product:productName(STOCK[model],day),...(STOCK[model].freight?{freight:true,teu:27,tonnes:351,occupancy:.75,coches:13}:{})});
   },
   'buy':buy,
   'sign-purchase':(g,id)=>{

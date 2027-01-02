@@ -10,7 +10,7 @@ const tag=a=>`<span class="byline">${esc(a.topic||a.section)}</span>`;
 const meta=a=>`<span class="press-meta"><b>EL RAÍL</b> <span> | </span> ${esc(a.place)}, ${date(a.date)}</span>`;
 export function photo(g,a,cls='',big=false){
   const key=a.image||'poster/sierra',era=a.date;
-  if(key.startsWith('poster/'))return `<img src="${esc(poster(era,key.slice(7)))}" alt="${a.brand?'Serie 103 azul en el andén de Sevilla Santa Justa':'Tren de ten fe'}" class="${cls}">`;
+  if(key.startsWith('poster/'))return `<img src="${esc(poster(era,key.slice(7)))}" alt="Tren de ten fe" class="${cls}">`;
   return g.photos.image(key,era,a.caption||'Recreación de la red ferroviaria',cls,big);
 }
 function header(g,section,article){

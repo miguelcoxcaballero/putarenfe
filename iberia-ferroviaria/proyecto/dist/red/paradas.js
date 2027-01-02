@@ -363,12 +363,13 @@ export async function visit(g,id,mode='home',train=null){
     vista(false);
     g.lastFrame=performance.now();g.closeViewer=null;
     g.updateMarkers();g.audio?.exitStation?.();
+    if(train?.backToGallery&&!back.depart&&g.ready)train.backToGallery();
   };
   g.closeViewer=close;
   // Lo que más memoria pide es la vista 3D: antes de abrirla, la partida queda a salvo.
   if(!g.preview)g.save();
   vista(true);
-  const act=(action,key)=>{close();return g.run(()=>g.do(action,key))};
+  const act=(action,key)=>{close({depart:true});return g.run(()=>g.do(action,key))};
   g.stopFollow();g.closeFloat();if(g.modalName)g.dismiss();
   mount.className='visitor'+(train?'':' over');mount.setAttribute('role','dialog');
   mount.setAttribute('aria-label',train?'Visita al tren':plan.name);

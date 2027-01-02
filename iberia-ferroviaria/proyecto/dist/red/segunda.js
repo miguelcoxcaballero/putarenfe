@@ -1,5 +1,5 @@
 // Mercado de segunda mano: anuncios con lotes finitos que cambian cada mes.
-import {MODELS,STOCK} from './material.js';
+import {MODELS,STOCK,productName} from './material.js';
 import {addDays} from './catalogo.js';
 const VIDA=2;       // meses que dura un anuncio
 export const VENDEDORES=[
@@ -53,7 +53,7 @@ export function nuevos(s){
       vendedor:{id:f,nombre:f,lugar:'Venta de fábrica',nota:4.7,ventas:MODELS.length*9,pro:true,fabrica:true},texto:m.description,publicado:'Siempre en catálogo',...o};
   };
   const l=MODELS.map(m=>de(m));
-  if(STOCK.s120)l.push(de(STOCK.s120,{id:'n-dorfler',marca:'Dörfler',titulo:'Alvia a medida',foto:'dorfler',precio:redondea(STOCK.s120.price*1.05),dias:Math.ceil(STOCK.s120.lead*21),texto:'Hecho a mano en los Alpes. Llega antes, cuesta más y las bandejas cierran con un clic precioso.'}));
+  if(STOCK.s120)l.push(de(STOCK.s120,{id:'n-dorfler',marca:'Dörfler',titulo:productName(STOCK.s120,s.date)+' a medida',foto:'dorfler',precio:redondea(STOCK.s120.price*1.05),dias:Math.ceil(STOCK.s120.lead*21),texto:'Hecho a mano en los Alpes. Llega antes, cuesta más y las bandejas cierran con un clic precioso.'}));
   if(STOCK.s103)l.push(de(STOCK.s103,{id:'n-bcbb',marca:'BCBB',titulo:'Alta velocidad en oferta',foto:'bcbb',estado:79,precio:redondea(STOCK.s103.price*.74),dias:Math.ceil(STOCK.s103.lead*15),texto:'Bueno, chino, bonito, barato. Las instrucciones vienen en doce idiomas y ninguno es español. Pasará por el taller antes que los demás.'}));
   return l;
 }

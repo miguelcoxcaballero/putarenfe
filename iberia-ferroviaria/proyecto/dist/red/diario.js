@@ -43,7 +43,7 @@ export function brandEdition(s){
     key:'2027-marca',date:ERA,permanent:true,weight:5,section:'Material',kind:'scenario',
     topic:'Especial de Año Nuevo',title:'Ten fe cambia de piel y se despide de Alvia',
     lead:'La compañía estrena el azul noche en alta velocidad, reúne la larga distancia bajo Intercity y recupera Regional. El emblema de la vía rota llega a la flota.',
-    image:'poster/anden',caption:'Serie 103 en Sevilla Santa Justa con los colores de ten fe de 2027. Recreación en 3D.',
+    image:'poster/anden',caption:'Un tren de alta velocidad con la nueva librea de ten fe. Recreación de la edición de 2027.',
     paragraphs:[
       'Las primeras circulaciones del año salen con una imagen distinta. Una vía con el carril partido forma la nueva galleta de ten fe. El dibujo aparece junto al nombre de la compañía en trenes, carteles y comunicaciones.',
       'AVE conserva su nombre y pasa a vestir de azul profundo con bandas diagonales. Avmi mantiene las tarifas de bajo coste y suma trazos turquesa. Los círculos enlazados distinguen a los Avant de media distancia y alta velocidad.',

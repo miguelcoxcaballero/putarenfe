@@ -247,7 +247,7 @@ export function atlasSources(g){
 export function creditsPanel(){
   return `<div class="stack">
     <div>${sub('Iberia Ferroviaria')}<p>Un juego de gestión de Miguel Cox Caballero. Ten fe es una compañía ficticia. Esta simulación independiente emplea nombres de lugares y datos ferroviarios públicos.</p></div>
-    <div>${sub('Arte y sonido')}<p>La portada muestra escenas de las estaciones 3D del juego. Las fotografías de trenes y retos y los retratos del reparto se han recreado con generación de imágenes. Música original de Iberia Ferroviaria y voces de su reparto. El segundo banco de efectos de los menús se ha creado con Sound y se ha editado para el juego. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
+    <div>${sub('Arte y sonido')}<p>La portada muestra escenas de las estaciones 3D del juego. Las fichas del taller y de Trenes Pop se han renderizado con los modelos y las pinturas del juego en Blender Cycles. Los retratos y las ilustraciones de los retos se han creado con generación de imágenes. Música original de Iberia Ferroviaria y voces de su reparto. El segundo banco de efectos de los menús se ha creado con Sound y se ha editado para el juego. Las grabaciones y su procedencia se conservan en el auditorio.</p></div>
     <div>${sub('Diseño y tecnología')}<p>Three.js, Lucide, Barlow, Inter, Archivo y Manrope, también en los rótulos de las estaciones. Las estaciones incorporan sus fuentes al consultar sus planos. Las recreaciones pueden diferir de la configuración real.</p></div>
     <div>${sub('Instrumentos y datos con licencia')}${[
       ['Salamander Grand Piano: Alexander Holm, CC BY 3.0','https://sfzinstruments.github.io/pianos/salamander/'],

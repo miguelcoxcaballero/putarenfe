@@ -10,7 +10,8 @@ const accion=(k,id,cuerpo,cls='',extra='')=>`<button type="button" data-do="pop-
 const estrellas=n=>`<span class="tp-stars" aria-label="${num(n,1)} de 5">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="${n>=i-.3?'#ffb239':'#dfe4e7'}" d="m12 2.5 2.9 6.1 6.6.9-4.8 4.6 1.2 6.7L12 17.6l-5.9 3.2 1.2-6.7L2.5 9.5l6.6-.9z"/></svg>`).join('')}</span>`;
 const CATS=[['','Todo','layout-grid'],['ave','AVE','train-front'],['avant','Avant','train-front'],['intercity','','shuffle'],['regional','','train-track'],['local','Cercanías','tram-front'],['narrow','Vía estrecha','railway'],['freight','Mercancías','container']];
 const titulo=a=>a.titulo||a.m.name;
-const foto=(g,a,grande=false)=>a.foto?`<img src="../fototeca/${g.s.date>='2027'?'2027/':''}rescate/tren-${a.foto}.webp" alt="${esc(titulo(a))}" loading="lazy">`:g.photos.image('train-photos/'+a.m.photo,g.s.date,titulo(a),'',grande);
+const foto=(g,a,grande=false)=>g.photos.image(a.foto?'rescate/tren-'+a.foto:'train-photos/'+a.m.photo,
+  g.s.date,titulo(a),'',grande,!grande);
 const estado=a=>a.usado?a.estado>78?'Como nuevo':a.estado>58?'En buen estado':'Lo ha dado todo':'Nuevo';
 const corazon=(s,a)=>{const si=memoria(s).fav.includes(a.id);return accion('fav',a.id,icon('heart',19),'tp-heart'+(si?' on':''),`aria-pressed="${si}" aria-label="Guardar en favoritos"`)};
 const tarjeta=(g,a)=>{
@@ -82,7 +83,7 @@ function vender(g){
   const {s,sim}=g,l=Object.values(STOCK).filter(m=>s.fleet[m.id]?.qty);
   return `<h3 class="tp-h">Vende lo que ya no usas</h3>${l.length?l.map(m=>{
     const f=s.fleet[m.id],libres=sim.ops.free[m.id]||0,no=libres<1||f.maintenance;
-    return `<div class="tp-row"><span>${g.photos.image('train-photos/'+m.photo,s.date,m.name)}</span><b>${money(saleValue(m,f),2)}<small>${esc(m.name)}</small><small>${no?f.maintenance?'En el taller':'Todos en servicio':libres+(libres===1?' libre':' libres')}</small></b>${accion('vende',m.id,'Vender','tp-pill on',no?'disabled':'')}</div>`}).join(''):'<div class="tp-empty"><b>No tienes trenes que vender</b></div>'}`;
+    return `<div class="tp-row"><span>${g.photos.image('train-photos/'+m.photo,s.date,m.name,'',false,true)}</span><b>${money(saleValue(m,f),2)}<small>${esc(m.name)}</small><small>${no?f.maintenance?'En el taller':'Todos en servicio':libres+(libres===1?' libre':' libres')}</small></b>${accion('vende',m.id,'Vender','tp-pill on',no?'disabled':'')}</div>`}).join(''):'<div class="tp-empty"><b>No tienes trenes que vender</b></div>'}`;
 }
 export function abre(g,cat=''){
   g.pop={vista:'inicio',id:'',cat,orden:'cerca',estado:'',texto:'',pila:[],pagina:'inicio/'};pinta(g);

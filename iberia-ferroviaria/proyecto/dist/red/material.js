@@ -66,7 +66,7 @@ const types=[
 const metropolitan={r465:997,s446:759,s450:1844,s452:927,s2400:350,s2700:90,s3600:244};
 export const MODELS=types.map(([id,name,family,gauge,power,speed,seats,price,v,year,description])=>{
   const voltages=v?v.split(' '):[];
-  const photo=({av2030:'future',etr1000:'etr1000',euroduplex:'euroduplex',s106f:'106',s106v:'106'})[id]||id.slice(1);
+  const photo=({av2030:'future',etr1000:'etr1000',euroduplex:'euroduplex',s106f:'106',s106v:'106v'})[id]||id.slice(1);
   const local=['local','narrow'].includes(family);
   const energy=power==='diesel'?1.44:power==='hybrid'?1.23:.86;
   const old=year<1998;

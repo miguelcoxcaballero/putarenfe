@@ -53,7 +53,9 @@ Al colocar un banco, la sombra y el modelo deben coincidir con la huella verde d
 
 ## Visitar el taller
 
-En **Trenes** elige una serie y pulsa **Visitar 3D**. La nave tiene un foso de inspección, dos pasillos de servicio, cerchas, lucernarios y puentes grúa. Las paredes y la cubierta se retiran por secciones al girar la cámara o ver el tren entero. En **Comparar libreas de 2026 y 2027** puedes abrir el modelo en cualquiera de las dos fechas.
+En **Trenes** elige una serie y pulsa **Visitar 3D**. La nave tiene un foso de inspección, dos pasillos de servicio, cerchas, lucernarios y puentes grúa. Las paredes y la cubierta se retiran por secciones al girar la cámara o ver el tren entero. En **Trenes → Taller 3D**, cambia de modelo con las flechas o el selector. Elige **En paralelo** para ver las dos épocas o **Superponer** para deslizar la frontera entre 2026 y 2027. Con el cursor en el separador puedes moverlo con las flechas del teclado. **Visita 3D** abre el modelo con esa pintura. Al volver, el separador se queda donde lo dejaste.
+
+La [fototeca](docs/FOTOTECA.md) incluye 29 parejas del parque y dos de las ofertas de Trenes Pop. Para cada pareja se han usado la misma cámara y el mismo taller.
 
 ## Comparar voces
 

@@ -92,8 +92,14 @@ export class PhotoLibrary{
     const row=this.items.get(id);
     return row?file(newBrand(day)&&row.url2027?row.url2027:row.url):file('red/media/'+(id.includes('tren')?'anden':'sierra')+(newBrand(day)?'-2027':'')+'.webp');
   }
-  image(id,day,alt,cls='',eager=false){
-    return `<img class="${cls}" src="${esc(this.url(id,day))}" alt="${esc(alt)}" data-fallback="yes" loading="${eager?'eager':'lazy'}" decoding="async">`;
+  image(id,day,alt,cls='',eager=false,card=false){
+    const row=this.items.get(id),mini=row?.[newBrand(day)?'mini2027':'mini'];
+    const src=card&&mini?file(mini.url):this.url(id,day);
+    // El inventario ya incluye el primer encuadre. Así la tarjeta puede
+    // ocupar su sitio antes de que llegue la lámina de la edición elegida.
+    const preview=mini&&/^[a-zA-Z0-9+/=]+$/.test(mini.sample)?
+      ` style="background:center/cover no-repeat url(data:image/webp;base64,${mini.sample})"`:'';
+    return `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" data-fallback="yes" loading="${eager?'eager':'lazy'}" decoding="async"${preview}>`;
   }
 }
 export function notice(text,kind='info',action='',caption='',time=4100){
