@@ -144,6 +144,8 @@ export const BARRIO={
   '21010':{'Acceso a la terminal de ancho métrico':anexo({col:0xe3ddcf,junta:0xc3bcab})},
   '30100':{'Galería comercial':anexo({col:0xe0bc86,junta:0xbf9a64,pie:0xd2ab72}),'Acceso desde el paseo de la Estación':anexo({col:0xe0bc86,junta:0xbf9a64,pie:0xd2ab72})},
   '11208':{'Acceso del Campus':anexo({col:0xd9b283,junta:0xb58a56,pie:0xc89a63})},
+  '15410':{'Acceso de la calle Carlos Marx':anexo({col:0xe3e4e2,junta:0xb4b9ba,pie:0x8b9498,coro:0x5f6a70})},
+  '31400':{'Acceso desde la plaza':anexo({col:0xe9e7e1,junta:0xc4c1b8,pie:0xd6d2c8,coro:0x8a9296}),'Acceso desde los autobuses':anexo({col:0xe9e7e1,junta:0xc4c1b8,pie:0xd6d2c8,coro:0x8a9296})},
   '06006':{'Vestíbulo de Sutullena':anexo({col:0xf0e6d4,junta:0xcfc2aa,pie:0xa8402f})},
   '31412':{'Estación provisional':anexo({col:0xf2f4f4,junta:0xbfc6c8,pie:0x2f8a63}),'Terminal auxiliar':anexo({col:0xeceeee,junta:0xc4c9ca,pie:0x2f8a63}),'Distribuidor de cabecera':anexo({col:0xeceeee,junta:0xc4c9ca,pie:0x2f8a63})},
   '60600':{'Galería de Vialia':anexo({col:0xe2d3b6,junta:0xc0b090,pie:0xb5603c}),'Vestíbulo de trenes':anexo({col:0xe2d3b6,junta:0xc0b090,pie:0xb5603c})}

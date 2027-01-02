@@ -11,6 +11,7 @@ import {pluma} from './pluma.js';
 import {situarEnVia,antes,despues} from './playa.js';
 import {puertasDe} from './puertas.js';
 import {fachadaPropia} from './fachadas.js';
+import {gradasDe} from './gradas.js';
 
 const dark='#173443',navy='#14303c',green='#117969',teal='#66d3bd',stone='#cecabb',
       sand='#f0eee4',yellow='#d6a253';
@@ -108,6 +109,23 @@ function puertas(g,layout,l,s){
     g.save();g.translate(p.x,p.z);g.rotate(-p.giro);
     rect(g,0,0,p.w,Math.max(.7,3.4/s),0,'#faf9f3');
     for(const k of [-1,1])rect(g,k*p.w*.5,0,Math.max(.22,1.6/s),Math.max(.9,4.4/s),0,navy);
+    g.restore();
+  }
+}
+// La escalinata y la rampa de cada entrada, con las mismas medidas que en el modelo.
+function escalinatas(g,layout,l,s){
+  l.gradas??=propios.has(String(layout.id))?[]:gradasDe(layout,l);
+  const borde='#b1ab9c',fino=Math.max(.08,.7/s);
+  for(const e of l.gradas){
+    const n=Math.max(1,Math.ceil(e.alto/.168)-1),a=e.avance||0,fin=1.75+n*.34;
+    g.save();g.translate(e.x,e.z);g.rotate(-e.giro);
+    if(e.rampa){
+      const x0=e.rampa*e.w*.5,x1=x0+e.rampa*e.L,z=a+.965;
+      rect(g,(x0+x1)*.5,z,e.L,1.45,0,'#ece7d9',borde,fino);
+      if(s>3)poly(g,[[x0+e.rampa*.6,z],[x1-e.rampa*.6,z]],borde,fino);
+    }
+    rect(g,0,(a+fin)*.5,e.w,a+fin,0,'#f2eee2',borde,fino);
+    if(s>2)for(let i=0;i<=n;i++)poly(g,[[-e.w*.5,a+1.75+i*.34],[e.w*.5,a+1.75+i*.34]],borde,fino);
     g.restore();
   }
 }
@@ -316,6 +334,7 @@ export function makeDiagram(canvas,layout,settings,rows,handlers={}) {
       const effective=Math.max(.21,s);
       playa(papel,layout,level,effective);
       for(const a of level.aceras||[])drawOn(papel,a,(w,d)=>rect(papel,0,0,w,d,.2,'#e6e1d3','#b9b3a3',Math.max(.1,.8/effective)));
+      escalinatas(papel,layout,level,effective);
       for(const h of level.halls)hall(papel,h,effective);
       puertas(papel,layout,level,effective);
       publicRooms(papel,level,effective,selected);

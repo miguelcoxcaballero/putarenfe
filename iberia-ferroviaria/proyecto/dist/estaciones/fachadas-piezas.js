@@ -93,7 +93,7 @@ export const cortina=(b,W,h,{x=0,y=0,z=0,m=1.6,t=1.6,col=0x3a4247,tono=0x8fb0bb,
 // Las juntas del despiece se cortan en los huecos que ya tiene ese mismo paño de muro.
 const vanos=new WeakMap();
 const clave=b=>Array.from(b.transform.elements,v=>v.toFixed(2)).join();
-const apunta=(b,x0,x1,y0,y1)=>{const k=clave(b);let m=vanos.get(b);if(!m)vanos.set(b,m=new Map());(m.get(k)||m.set(k,[]).get(k)).push([x0,x1,y0,y1])};
+export const apunta=(b,x0,x1,y0,y1)=>{const k=clave(b);let m=vanos.get(b);if(!m)vanos.set(b,m=new Map());(m.get(k)||m.set(k,[]).get(k)).push([x0,x1,y0,y1])};
 const libres=(a,c,tapan)=>{let r=[[a,c]];for(const [p,q] of tapan)r=r.flatMap(([u,v])=>q<=u||p>=v?[[u,v]]:[[u,p],[q,v]]);return r.filter(([u,v])=>v-u>.04)};
 export function hilada(b,x0,x1,y,z,a,c,col){const V=vanos.get(b)?.get(clave(b))||[];for(const [u,v] of libres(x0,x1,V.filter(h=>y>h[2]&&y<h[3])))b.box((u+v)/2,y,z,v-u,a,c,col,'paint')}
 export const juntas=(b,W,h,px,py,col,{x=0,y=0,z=.02}={})=>{

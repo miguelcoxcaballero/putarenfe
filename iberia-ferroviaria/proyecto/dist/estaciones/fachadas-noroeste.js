@@ -1,6 +1,6 @@
 // Edificios según fotografías: Pontevedra, Lugo, Segovia, Guadalajara, Ciudad Real y Cuenca.
 import {span} from './geometry.js';
-import {planta,faja,cornisa,tronco,reloj,techo,sillares,lado,testero,sitio,pi,admin,letras,cortina,juntas,arcada,abanico,marquesina,cuerpo,calle,dosaguas} from './fachadas-piezas.js';
+import {planta,faja,cornisa,tronco,reloj,techo,sillares,lado,testero,sitio,pi,admin,letras,cortina,juntas,arcada,abanico,marquesina,cuerpo,calle,dosaguas,apunta} from './fachadas-piezas.js';
 
 // ---------- Pontevedra: granito tostado, hastial amarillo con gran medio punto acristalado y terrazas corridas.
 function pontevedra(base,b,layout,r,minuto){
@@ -75,7 +75,7 @@ function guadalajara(base,b,layout,r,minuto){
 
 // ---------- Ciudad Real: bloque de piedra artificial de tres plantas abierto en V y gran mirador de acero y vidrio.
 const PA=0xdcc8a6,PJ=0xbba682;
-const franjas=(b,W,H,n,p,o={})=>{b.box(o.x||0,H/2,-.3,W,H,.6,PA,'paint');juntas(b,W,H,1.1,.4,PJ,{x:o.x||0,z:.006});const h=H/p;for(let j=o.desde||0;j<p;j++){b.box(o.x||0,j*h+h*.86,.05,W,.34,.16,0xe7d8ba,'paint');for(let i=0;i<n;i++){const x=(o.x||0)-W/2+(i+.5)*W/n;b.wall(x,j*h+h*.5,.03,W/n*.52,h*.42,0x2b3a44,'window');b.box(x,j*h+h*.27,.06,W/n*.58,.12,.2,0xe7d8ba,'paint')}}};
+const franjas=(b,W,H,n,p,o={})=>{const h=H/p;b.box(o.x||0,H/2,-.3,W,H,.6,PA,'paint');for(let j=o.desde||0;j<p;j++)for(let i=0;i<n;i++){const x=(o.x||0)-W/2+(i+.5)*W/n;apunta(b,x-W/n*.27,x+W/n*.27,j*h+h*.28,j*h+h*.72)}juntas(b,W,H,1.1,.4,PJ,{x:o.x||0,z:.006});for(let j=o.desde||0;j<p;j++){b.box(o.x||0,j*h+h*.86,.05,W,.34,.16,0xe7d8ba,'paint');for(let i=0;i<n;i++){const x=(o.x||0)-W/2+(i+.5)*W/n;b.wall(x,j*h+h*.5,.03,W/n*.52,h*.42,0x2b3a44,'window');b.box(x,j*h+h*.27,.06,W/n*.58,.12,.2,0xe7d8ba,'paint')}}};
 function ciudadReal(base,b,layout,r){
   const {w,d}=r,H=8.4,P=14.6;
   calle(b,r,-1,()=>{
@@ -95,7 +95,7 @@ function ciudadRealPlaza(base,b,layout,r){
     for(const k of [-1,1]){
       const ai=[k*(d/2+.2),f-7],af=[k*(d/2+4.6),f-.5],ae=[k*(d/2+B),f-4.5],at=[k*(d/2+B),z0-.4],ab=[k*(d/2+.2),z0-.4],P5=[ab,ai,af,ae,at];
       for(let i=0;i<4;i++){const p=P5[i],q=P5[i+1],L=Math.hypot(q[0]-p[0],q[1]-p[1]),m=[(p[0]+q[0])/2,(p[1]+q[1])/2],a=Math.atan2(k*(q[1]-p[1]),k*-(q[0]-p[0]))*1,nx=-(q[1]-p[1])/L*-k,nz=(q[0]-p[0])/L*-k*-1;
-        b.at(m[0],0,m[1],Math.atan2(-k*(q[1]-p[1]),k*(q[0]-p[0])),()=>{if(i===0){if(L>1)franjas(b,L,P,5,3);}else if(i===1){b.box(0,P/2,-.3,L,P,.6,PA,'paint');juntas(b,L,P,1.1,.4,PJ,{z:.006});for(const y of [2.4,7.2,11.6])b.wall(0,y,.03,L*.74,2.7,0x24323c,'window');for(const y of [4.5,9.4,13.9])b.box(0,y,.05,L,.34,.16,0xe7d8ba,'paint')}else franjas(b,L,P,i===2?4:6,3);if(i===2)admin(b,0,P+.85,-.1,1.5,'#cdb892')})}
+        b.at(m[0],0,m[1],Math.atan2(-k*(q[1]-p[1]),k*(q[0]-p[0])),()=>{if(i===0){if(L>1)franjas(b,L,P,5,3);}else if(i===1){b.box(0,P/2,-.3,L,P,.6,PA,'paint');for(const y of [2.4,7.2,11.6])apunta(b,-L*.38,L*.38,y-1.4,y+1.4);juntas(b,L,P,1.1,.4,PJ,{z:.006});for(const y of [2.4,7.2,11.6])b.wall(0,y,.03,L*.74,2.7,0x24323c,'window');for(const y of [4.5,9.4,13.9])b.box(0,y,.05,L,.34,.16,0xe7d8ba,'paint')}else franjas(b,L,P,i===2?4:6,3);if(i===2)admin(b,0,P+.85,-.1,1.5,'#cdb892')})}
       const T=P5.map(p=>[p[0],P+.02,p[1]]);const o=k>0?T:T.slice().reverse();b.panel([o[0],o[1],o[2],o[3]].reverse(),0xb3a78f,'paint');b.panel([o[0],o[3],o[4]].reverse(),0xb3a78f,'paint');b.panel([o[0],o[1],o[2],o[3]],0xb3a78f,'paint');b.panel([o[0],o[3],o[4]],0xb3a78f,'paint');
     }
     // Fondo acristalado y cuerpo de ventanas corridas sobre la entrada.
