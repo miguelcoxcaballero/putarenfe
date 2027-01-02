@@ -105,6 +105,8 @@ export class Crowd{
       this.actual.push(pos);
       const d=max(.3,hypot(E.x-ojo.x,E.y+.9-ojo.y,E.z-ojo.z)),h=1.72*p.escala/(d*plano);
       if(h<U[2]||d>(this.maxDistance||900))continue;
+      // A pie, quien queda pegado a la cara no tapa la vista.
+      if(d<1.9&&abs(ojo.y-E.y-.9)<1.2&&hypot(E.x-ojo.x,E.z-ojo.z)<1.2)continue;
       if(camara){
         esfera.center.set(E.x,E.y+.9,E.z);esfera.radius=this.sombras&&h>.05?3.2:1.5;
         if(!tronco.intersectsSphere(esfera))continue;

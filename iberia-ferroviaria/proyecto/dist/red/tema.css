@@ -96,7 +96,7 @@ input[type=checkbox].switch:not(:checked){background:var(--line)}
 .group-tabs button{font:600 15px/1 'Barlow Condensed',sans-serif;color:var(--muted);padding:3px 0 7px;border-bottom:3px solid transparent}
 .group-tabs button:hover{color:var(--ink)}
 .group-tabs [aria-pressed=true]{color:var(--ink);border-color:var(--marca)}
-.group-tabs+.panel-header{padding-top:8px}
+#sheet .group-tabs+.panel-header{padding-top:14px}
 
 /* Mesa de mando: una barra pegada al borde, herramientas en el centro y cifras a los lados. */
 .cockpit{--hud-bg:var(--bar);--fg:var(--ink);--tint:var(--muted);color:var(--ink)}

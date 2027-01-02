@@ -1104,7 +1104,9 @@ canvas.dragging,canvas:active { cursor:grabbing }
 #ver-obra:hover,#ver-obra[aria-expanded=true] { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px }
 #ver-obra svg { width:20px; height:20px }
 @container (max-width:620px) { #ver-obra { margin-left:2px } #ver-obra span { display:none } }
-.view[data-epoca=nueva].station .floors :is(.icon-btn,.floor):not([aria-pressed=true]) { color:#fff }
+.view[data-epoca=nueva].station .floors :is(.icon-btn,.floor:not([aria-pressed=true])) { color:#fff }
+/* El horario y el plano de a pie son oscuros en las dos épocas. */
+.view .drawer[data-panel=trains] .drawer-header .icon-btn { color:#dfe6ea } .view .drawer[data-panel=trains] .drawer-body>p { color:#c8d6d6; margin:0; padding:18px 6px 22px; font-size:15px }
 /* Informe de obra: carpeta de cartulina con hojas de papel. */
 .drawer[data-panel=obra] { inset:0;margin:auto;width:min(1240px,100% - 2*clamp(10px,2.4vw,40px));height:min(860px,100% - 2*clamp(10px,2.6vh,30px));max-height:none;z-index:30;background:none;box-shadow:none;overflow:visible }
 .carpeta { --tinta:#23252b;--papel:#fbfaf6;--raya:#23252b2e;position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:var(--tinta);font-family:Archivo,var(--body) }
@@ -1269,7 +1271,7 @@ canvas.dragging,canvas:active { cursor:grabbing }
   .o3-alto { flex-wrap:wrap; gap:5px 8px; padding-inline:12px 8px }
   .o3-titulo { flex:1 1 40% } .o3-titulo b { font-size:22px } .o3-titulo span { display:none }
   .o3-plantas button { min-width:38px; height:38px }
-  .o3-cuenta { width:100% } .o3-cuenta output { flex:1; min-width:0; padding:0 6px; font-size:18px; white-space:nowrap } .o3-cuenta button { height:40px; padding:0 10px } .obra3d .o3-hecho { padding:0 15px }
+  .o3-cuenta { width:100% } .o3-cuenta output { flex:1; min-width:0; padding:0 6px; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .o3-cuenta button { height:40px; padding:0 10px } .obra3d .o3-hecho { padding:0 15px }
   .o3-paleta { grid-template:42px auto 52px / 1fr }
   .o3-paleta nav { padding:0 4px } .o3-paleta nav button { padding:0 10px; font-size:14px } .o3-paleta nav svg { display:none }
   .o3-fichas { padding:6px 8px } .o3-fichas button { flex-basis:104px; grid-template-rows:58px auto auto; font-size:14px }
@@ -1279,3 +1281,14 @@ canvas.dragging,canvas:active { cursor:grabbing }
 @media (prefers-reduced-motion:reduce) { .obra3d *,.obra3d::before,#space { transition:none!important; animation:none!important } }
 /* Ventanas medianas: las vistas empiezan donde acaba el reloj. */
 @container (min-width:781px) and (max-width:1070px) { .station .dock { padding-left:222px; box-sizing:border-box } .station .dock .tabs { flex:1; display:flex; min-width:0 } .station .dock .tab { flex:1; min-width:0; padding-inline:2px } .station .dock .construir { flex:0 0 84px } }
+.view.station .locator,.view.station .locator * { color:#eef6f5 }
+/* Con la imagen de 2027 las fichas son claras: su letra, oscura. */
+.view[data-epoca=nueva] .drawer:not([data-panel=trains]) .drawer-body :is(strong,b,h3,h4,.wide.light,.wide.light span) { color:var(--paper) }
+.view[data-epoca=nueva] .drawer:not([data-panel=trains]) .drawer-body :is(dd,div>strong+span,a>span,.caption) { color:#6a4459 }
+.view[data-epoca=nueva] .drawer:not([data-panel=trains]) .drawer-body :is(.caption a,.links a) { color:var(--aqua) }
+.view[data-epoca=nueva] .drawer .rail-key:not(:hover) { background:#5b064b17; color:var(--paper) }
+.view[data-epoca=nueva] .drawer .rail-key:hover { background:var(--marca); color:var(--sobre) }
+.view[data-epoca=nueva] .place-search { background:#5b064b0f; color:#6a4459 } .view[data-epoca=nueva] .place-search input { color:var(--paper) } .view[data-epoca=nueva] .place-search input::placeholder { color:#8a6a7d }
+/* Sobre el plano en dos dimensiones el fondo es claro en las dos épocas. */
+.view.is-plan .floors .floor:not([aria-pressed=true]),.view.is-plan .right-tools .icon-btn,.view.is-plan .right-tools .compass text,.view.is-plan .switch { color:#35202c!important; fill:#35202c }
+.view.is-plan .right-tools .icon-btn svg { fill:none } .view.is-plan :is(.floors,.right-tools) { filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #fffc) }

@@ -65,7 +65,7 @@ function calendar(g,q,table){
   const select=sorted.map(day=>[dates.indexOf(day),initial(date(day,'wd'))+' '+date(day)]);
   return `<div class="timetable-days">
     <div>${go(-1,'Anterior')}<select data-query="day" aria-label="Fecha del horario publicado">${options(select,q.day)}</select>${go(1,'Siguiente')}</div>
-    <div><small>${num(table.rows.filter(r=>!r.section).length)} servicios, GTFS</small>${q.day===on?`<small>${table.date===g.s.date?'Fecha de la partida':'Día de referencia'}</small>`:btn('time-day','Volver al día de referencia','calendar-days',on,'tiny ghost')}</div>
+    <div><small>${num(table.rows.filter(r=>!r.section).length)} servicios</small>${q.day===on?`<small>${table.date===g.s.date?'Fecha de la partida':'Día de referencia'}</small>`:btn('time-day','Volver al día de referencia','calendar-days',on,'tiny ghost')}</div>
   </div>`;
 }
 function schedules(g,p){
