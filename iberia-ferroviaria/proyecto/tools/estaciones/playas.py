@@ -152,6 +152,95 @@ def sigue(P, vias, i, k, t, sentido, largo=LEJOS):
     return np.array(ruta)
 
 
+RADIO = 190.
+
+
+def rumbo_radio(q, hasta):
+    """Quiebro en la punta (grados) y radio mínimo de los primeros metros."""
+    d = densa(q, 3.); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(d, axis=0), axis=1))]; m = np.arange(0, min(s[-1], hasta), 10.)
+    if len(m) < 4: return 0., 1e9
+    p = np.c_[np.interp(m, s, d[:, 0]), np.interp(m, s, d[:, 1])]; g = np.unwrap(np.arctan2(*np.diff(p, axis=0).T)); giro = abs(math.degrees(math.atan2(p[1][0] - p[0][0], abs(p[1][1] - p[0][1]))))
+    k = np.abs(g[2:] - g[:-2]) / 20 if len(g) > 2 else np.zeros(1); return giro, 1 / max(float(k.max()), 1e-6)
+
+
+def endereza(res, tracks, inf):
+    """Salidas de andén con quiebro: una curva de enlace suave desde la vía recta hasta la vía real."""
+    viejas = {k: densa(np.array(r, float).reshape(-1, 2) / 100, 2.) for k, r in res['r'].items() if len(r) >= 4}
+    cerca = lambda P, Q, tol: np.array([bool((np.hypot(Q[:, 0] - p[0], Q[:, 1] - p[1]) < tol).any()) for p in P])
+    for t in tracks:
+        for lado in (1, -1):
+            k = f"{t['level']}|{t['n']}|{'z1' if lado > 0 else 'z0'}"; r = viejas.get(k)
+            if r is None: continue
+            giro, radio = rumbo_radio(r, 200)
+            if giro < 1.2 and radio > 120: continue
+            zf = r[0][1]; h = (r[:, 1] - zf) * lado
+            if np.any(np.diff(h[h < 200]) < 0): continue
+            # Regla flexible: clavada recta en el andén, pegada a la vía real lejos, y entre medias lo menos doblada posible.
+            mejor = None; paso = 3.; u = np.arange(0, h[-1], paso); xr = np.interp(u, h, r[:, 0]); n = min(len(u), 96)
+            if n < 12: continue
+            D2 = np.diff(np.eye(n + 2), 2, axis=0) / paso**2; fijo = np.full(2, t['x']); w = np.where(u[:n] > 210, 60., .02 + (u[:n] / 130)**2); w[n - 3:] = 400
+            DD = D2[:, 2:].T @ D2[:, 2:]; df = D2[:, 2:].T @ (D2[:, :2] @ fijo); W = np.diag(w) + 9e4 * np.diag(np.arange(n) < 2); listo = False
+            for S in (0, 40, 70, 100, 140, 180):
+                if S > h[-1] - 10 or listo: break
+                x0 = t['x'] + (xr - t['x']) * (suave(u / S) if S else 1)
+                for dobla in np.geomspace(3e2, 1e8, 14):
+                    x = x0.copy(); x[:n] = np.linalg.solve(W + dobla * DD, w * x0[:n] + 9e4 * (np.arange(n) < 2) * t['x'] - dobla * df)
+                    q = np.c_[x, zf + lado * u]; dif = float(np.abs(x - xr).max())
+                    if dif > 6.5: continue
+                    g2, r2 = rumbo_radio(q, 250); nota = max(0, RADIO - r2) + 6 * max(0, dif - 1.5) + 12 * max(0, g2 - .8) + S * .02
+                    if mejor is None or nota < mejor[0] - .5: mejor = (nota, min(float(u[n - 1]), h[-1] - 6), q)
+                    if nota <= S * .02: listo = True; break
+            if mejor is None or mejor[0] >= max(0, RADIO - radio) + 12 * max(0, giro - .8): continue
+            _, S, q = mejor; m = (q[:, 1] - zf) * lado <= S + 4; nueva = q[m]; resto = r[h > S + 4]; fin = np.vstack([nueva, resto]) if len(resto) else nueva
+            res['r'][k] = np.round(poda(fin, .03) * 100).astype(int).ravel().tolist(); inf['suaves'] += 1
+            # Se quita el dibujo viejo que solo usaba esta vía y se pone el nuevo.
+            otras = [o[np.abs(o[:, 1] - zf) < S + 40] for c, o in viejas.items() if c != k and c.split('|')[0] == t['level']]; otras = np.vstack([o for o in otras if len(o)]) if any(len(o) for o in otras) else np.zeros((1, 2)) + 1e6
+            viejas[k] = densa(fin, 2.); vs = []; base = None; trozo = r[h < S + 2]
+            for v in res['v']:
+                P = np.array(v['p'], float).reshape(-1, 2) / 10; z = (P[:, 1] - zf) * lado
+                if v.get('l') != t['level'] or z.min() > S or z.max() < -1: vs.append(v); continue
+                D = densa(P, 2.); z = (D[:, 1] - zf) * lado; mio = (z > -1) & (z < S + 1)
+                if mio.any(): i = np.where(mio)[0]; mio[i] = cerca(D[i], trozo, 1.15) & ~cerca(D[i], otras, 1.15)
+                if not mio.any(): vs.append(v); continue
+                base = base or v; a = 0
+                while a < len(D):
+                    if mio[a]: a += 1; continue
+                    b = a
+                    while b + 1 < len(D) and not mio[b + 1]: b += 1
+                    T = D[max(0, a - 1):min(len(D), b + 2)]
+                    if len(T) > 1 and np.linalg.norm(np.diff(T, axis=0), axis=1).sum() > 5: vs.append(dict(v, p=np.round(poda(T) * 10).astype(int).ravel().tolist()))
+                    a = b + 1
+            res['v'] = vs
+            if base is None: base = min((v for v in vs if v.get('l') == t['level']), key=lambda v: np.hypot(*(np.array(v['p'], float).reshape(-1, 2) / 10 - r[0]).T).min(), default=None)
+            if base is not None: res['v'].append(dict({c: w for c, w in base.items() if c not in ('o', 'm', 'y')}, p=np.round(poda(nueva, .03) * 10).astype(int).ravel().tolist(), **({'g': [t['gauge']]} if t.get('gauge') else {})))
+
+
+def completa(res, tracks, inf):
+    """Todo recorrido de salida tiene su vía dibujada: se tiende la que falte en los primeros metros."""
+    V = {}
+    for v in res['v']: V.setdefault(v.get('l'), []).append(densa(np.array(v['p'], float).reshape(-1, 2) / 10, 1.))
+    for t in tracks:
+        for lado in ('z1', 'z0'):
+            k = f"{t['level']}|{t['n']}|{lado}"; r = res['r'].get(k)
+            if not r or len(r) < 4: continue
+            q = densa(np.array(r, float).reshape(-1, 2) / 100, 2.); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+            if s[-1] < 25: continue
+            q = q[s < 320]; Q = np.vstack(V.get(t['level'], [np.zeros((1, 2)) + 1e6])); falta = np.array([np.hypot(Q[:, 0] - p[0], Q[:, 1] - p[1]).min() > .75 for p in q])
+            for o in tracks:
+                if o['level'] == t['level'] and o is not t: falta &= ~((np.abs(q[:, 0] - o['x']) < 1.2) & (q[:, 1] > o['z0'] + .2) & (q[:, 1] < o['z1'] - .2))
+            a = 0
+            while a < len(q):
+                if not falta[a]: a += 1; continue
+                b = a
+                while b + 1 < len(q) and falta[b + 1]: b += 1
+                T = q[max(0, a - 2):min(len(q), b + 3)]
+                if len(T) > 3:
+                    cerca = min((v for v in res['v'] if v.get('l') == t['level']), key=lambda v: np.hypot(*(np.array(v['p'], float).reshape(-1, 2) / 10 - T[-1]).T).min(), default={})
+                    w = dict(p=np.round(poda(T, .03) * 10).astype(int).ravel().tolist(), g=[t['gauge']] if t.get('gauge') else cerca.get('g', [1668]), l=t['level']); w.update({c: 1 for c in 'be' if cerca.get(c)})
+                    res['v'].append(w); V.setdefault(t['level'], []).append(densa(T, 1.)); inf['tendidas'] += 1
+                a = b + 1
+
+
 def genera(cod, carpeta):
     P = Playa(cod, carpeta); p = P.p; res = dict(v=[], r={}, n=[], t=[], s=[], c=[]); inf = collections.Counter(); niveles = {t['level'] for t in p['tracks']}
     vecina = None
@@ -224,6 +313,17 @@ def genera(cod, carpeta):
         for t, lado, (x, i, k, u) in pares:
             zf = t['z1'] if lado > 0 else t['z0']; v = V[i]; cerca = min(v['i'], key=lambda n_: (PT[n_][0] - x) ** 2 + (PT[n_][1] - zf) ** 2)
             if np.hypot(PT[cerca][0] - x, PT[cerca][1] - zf) < 9 and abs(meta.get(cerca, (t['x'] - x,))[0] - (t['x'] - x)) < 1.2: meta[cerca] = (t['x'] - x, 5.)
+        # Los primeros metros fuera del andén siguen rectos: así la vía no hace un quiebro justo en el empalme.
+        for t, lado, (x, i, k, u) in pares:
+            if abs(t['x'] - x) > 3: continue
+            zf = t['z1'] if lado > 0 else t['z0']; q = sigue(P, V, i, k, u, lado, 60)
+            if len(q) < 2: continue
+            q = densa(q, 1.5); h = (q[:, 1] - zf) * lado; q = q[(h > -1) & (h < 15)]
+            if not len(q): continue
+            c = PT[:, None] - q[None]; m = np.hypot(c[..., 0], c[..., 1]).min(1)
+            for n_ in np.where(m < .9)[0]:
+                d = t['x'] - PT[n_][0]; h = (PT[n_][1] - zf) * lado
+                if abs(d) < 3.2 and (n_ not in meta or meta[n_][1] < 2.5): meta[n_] = (d, 2.4 * (1 - max(h, 0) / 22))
         F, Cc, W, B = [], [], [], []; fila = 0
         def pon(ind, val, igual=0.):
             nonlocal fila
@@ -323,6 +423,7 @@ def genera(cod, carpeta):
                 else: yaw = round(math.atan2(q[0][0] - q[1][0], q[0][1] - q[1][1]), 3)
                 res['t'].append([x, z, yaw] + extra)
             elif k and k[0] == 'signal': res['s'].append([x, z, yaw] + extra)
+        endereza(res, ts, inf); completa(res, ts, inf)
         # Catenaria: pórticos cada 55 m sobre los grupos de vías electrificadas paralelas.
         if not bajo:
             E = [(np.array(w['p']).reshape(-1, 2) / 10) for w in res['v'] if w.get('e') and not w.get('b') and not w.get('o')]
