@@ -204,7 +204,7 @@ export class Pantallas{
     const r=this.contenido(q)[0];
     g.fillStyle='#102341';g.fillRect(0,0,W,H);
     if(!r){escribe(g,'Vía '+(q.via||'–'),W/2,H/2,W*.9,H*.5,{peso:500,lado:'center'});return}
-    escribe(g,`${r.product} ${r.number} · ${r.destination}`,W*.03,H*.5,W*.72,H*.46,{peso:500});
+    escribe(g,`${r.product} ${r.number} ${r.destination}`,W*.03,H*.5,W*.72,H*.46,{peso:500});
     escribe(g,hora(r.dep),W*.97,H*.5,W*.2,H*.5,{peso:500,lado:'right'});
   }
   _hora(g,W,H){reloj(g,W,H,{minuto:this.ahora??0})}

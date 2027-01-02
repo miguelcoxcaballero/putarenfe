@@ -83,7 +83,7 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
   function refresh(monta=true){
     stock=stockItems(layout,l,state);plan=preview(layout,state);layer=plan.level(l.id);
     const total=importe();
-    $('.o3-cuenta output').textContent=total?(libre?'Ensayo, ':'')+euros(total):'Sin cambios';
+    $('.o3-cuenta output').classList.toggle('hay',!!total);$('.o3-cuenta output').textContent=total?(libre?'Ensayo, ':'')+euros(total):'Sin cambios';
     $('[data-o=undo]').disabled=!past.length;$('[data-o=redo]').disabled=!future.length;$('[data-o=apply]').disabled=same(original,state);
     if(monta){
       applyStock(layout,state);model.reform.show(state,...filas());
@@ -103,7 +103,7 @@ export function construir({root,view,layout,initial,aplica,signal,libre=false,fi
   const hint=()=>mode==='cambiar'?(serie().some(q=>q.nivel===l.id)?'Toca una pantalla para pasarla de LED a tele, o al revés.':'En esta planta no hay pantallas de serie. Prueba en otra.'):mode==='move'?'Arrastra una pieza para llevarla a otro sitio. Con un dedo en el suelo se gira la vista.':mode==='erase'?'Toca lo que quieras quitar.':
     mode==='door'?'Pon el paso sobre un tabique.':isGate(mode)?'Ponlo sobre el borde de la zona segura. La flecha indica por dónde se pasa.':mode==='secure'?(conTornos(layout)?'En verde claro, lo que ya queda tras los tornos. Toca una sala para hacerla zona segura.':layer.zones.length?'Toca una sala y se llena hasta las paredes y las puertas. Tócala otra vez para dejarla pública.':'Estación abierta, sin zona segura. Toca una sala y se llena hasta sus paredes y puertas.'):
     mode==='pincel'?(!muestrario?'Cargando los suelos…':suelo?'Arrastra para pintar losa a losa. Las líneas y los botones del andén se conservan.':'Arrastra para recuperar el suelo original.'):
-    tools[mode][5]==='area'?'Arrastra en el suelo para cubrirlo.':tools[mode][5]==='line'?'Arrastra de un extremo a otro.':mode==='mural'?'Acércala a una pared y toca para colgarla.':'Un clic la coloca. Mantén pulsado y arrastra para girarla.';
+    tools[mode][5]==='area'?'Arrastra en el suelo para cubrirlo.':tools[mode][5]==='line'?'Arrastra de un extremo a otro.':mode==='mural'?'Acércala a una pared y toca para colgarla.':(matchMedia('(pointer:coarse)').matches?'Un toque':'Un clic')+' la coloca. Mantén pulsado y arrastra para girarla.';
   function pinta(){
     for(const b of ui.querySelectorAll('[data-g]'))b.setAttribute('aria-selected',b.dataset.g===grupo);
     for(const b of ui.querySelectorAll('.o3-modos [data-o],.o3-fichas [data-o]'))b.classList.toggle('elegida',b.dataset.o===mode);

@@ -4570,18 +4570,18 @@
     },
     {
       "url": "proyecto/dist/red/media/portada/abando-m.mp4",
-      "bytes": 3421560,
-      "sha256": "562a4f601a24824d03808f8489bc6c036bfa5d0bfbaf3b4a7a3d84e73dcb3e04"
+      "bytes": 3413750,
+      "sha256": "e7c3772c0553d838ec71263d0055acb5a46ca62c9030bf51a413f4f313c34270"
     },
     {
       "url": "proyecto/dist/red/media/portada/abando.mp4",
-      "bytes": 9079929,
-      "sha256": "4a99203c66efb00b60f1ff56b3dfbd04c6d0208555a6e465932c202ac2618986"
+      "bytes": 9141748,
+      "sha256": "d8fe33b0e37997dd810a6cdf87fc274a4d31b7f7f111373ee23462b1722fc1e6"
     },
     {
       "url": "proyecto/dist/red/media/portada/abando.webp",
-      "bytes": 178266,
-      "sha256": "08b7d6feac3ba5d8908d10b8b46c9ef73e46dd9772f5cc72e66eeb17a910b012"
+      "bytes": 181066,
+      "sha256": "54ef0f6ef442b3ee9fa1e144295a74d0f6f9c967c16c4fcce16d1299179aecff"
     },
     {
       "url": "proyecto/dist/red/media/portada/atocha.webp",
@@ -4655,8 +4655,8 @@
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla-m.mp4",
-      "bytes": 2731077,
-      "sha256": "3e510db1b186407df69153d2e0a8b7462b28a8cbb9dd8017133d73044b35ac33"
+      "bytes": 2091917,
+      "sha256": "5912df53e3e1978c6d3f3970bba9359d7edbdd43848c0d51ca5c4ba900ac7047"
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla-vestibulo-m.mp4",
@@ -4675,13 +4675,13 @@
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla.mp4",
-      "bytes": 8762675,
-      "sha256": "801c769b67c7327d36ec8d5ed719b85e5702cfb74fccd36804b1b715a0484ade"
+      "bytes": 5741053,
+      "sha256": "3867a1dbd1fa3822dc1861c289b04ee32393b1f904a133ee9d7f43b62271aeed"
     },
     {
       "url": "proyecto/dist/red/media/portada/sorolla.webp",
-      "bytes": 86174,
-      "sha256": "f528853abc3626e3d8aa1468e511b60b312888273dedc3d1a7e4306b4497d444"
+      "bytes": 84310,
+      "sha256": "3b3b456ce74f887d9e75a3cfa25e9cc7109991b0e188cfd52a6ca2100cda3017"
     },
     {
       "url": "proyecto/dist/red/media/relieve-base.webp",
@@ -5185,8 +5185,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/construir.js",
-      "bytes": 35007,
-      "sha256": "a38cde432093b20c795be1874b97015a4fa557d16ad1ba2ba666d844b747ec01"
+      "bytes": 35117,
+      "sha256": "e975b79718fedc94a40d732fb44d6b7d65ad2534579d434b76e2a8ebfb74f1e1"
     },
     {
       "url": "proyecto/dist/estaciones/control3d.js",
@@ -7595,8 +7595,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/viewer.css",
-      "bytes": 77875,
-      "sha256": "c81d3050f709cbdc0cb05a55ce92338f721b42243a02c8603606a91b9ce7f9a9"
+      "bytes": 78184,
+      "sha256": "363a417e04bc89e64eb4409e7417245ccfd01487e3981c7a36201a275476da33"
     },
     {
       "url": "proyecto/dist/estaciones/visibility.js",
@@ -9525,8 +9525,8 @@
     },
     {
       "url": "proyecto/dist/complementos/objetos/pantallas.js",
-      "bytes": 15028,
-      "sha256": "cda5ce096a33faaa975b56946848ddb9af2e05a3dbe61a501b16a9e64d0dfdd6"
+      "bytes": 15025,
+      "sha256": "0f86ca7cbaa79b7a83cb645f45bf47041d83af8fb12cca29025c44461d54783a"
     },
     {
       "url": "proyecto/dist/complementos/objetos/texturas/exterior.webp",
