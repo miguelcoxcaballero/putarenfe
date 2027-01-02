@@ -15,8 +15,8 @@
     },
     {
       "url": "proyecto/dist/red/acciones-sonoras.js",
-      "bytes": 8654,
-      "sha256": "461743f214d17576ee5ed5a0ca6af6252f4d27e5b29dd553cbcac48f6ef25e1f"
+      "bytes": 8768,
+      "sha256": "358a527f4ca3efbbd9f7825b8d7192b2886b6a2badf14bc2a693057953b673bf"
     },
     {
       "url": "proyecto/dist/red/album.js",
@@ -3850,8 +3850,8 @@
     },
     {
       "url": "proyecto/dist/red/competencia.js",
-      "bytes": 16606,
-      "sha256": "ef8ecc1c68926a311cb9ff99c5180df11b9e78730321dc809acc5c93974f005e"
+      "bytes": 22179,
+      "sha256": "ff3ddbd01526442ffea7e38fb06410dfb74fcafb32b6aff1531141a68350a6ef"
     },
     {
       "url": "proyecto/dist/red/consejo.css",
@@ -3900,8 +3900,8 @@
     },
     {
       "url": "proyecto/dist/red/dibujos-obra.js",
-      "bytes": 11669,
-      "sha256": "be2cf1de8584400182a37a771114f2cad8834e57b1ae89c79f4b1379a5063ff4"
+      "bytes": 11846,
+      "sha256": "0f8ad2e58d42317010d023faa7f7d670ce082f856c748546532a039d3b23ee81"
     },
     {
       "url": "proyecto/dist/red/direccion.css",
@@ -6775,8 +6775,8 @@
     },
     {
       "url": "proyecto/dist/red/proyectos.js",
-      "bytes": 18305,
-      "sha256": "3973ca812f2e64b2debc631a4f3909035183208bb4498ff2a97870817da460d2"
+      "bytes": 21242,
+      "sha256": "5b0e811a86cebec59d694084dba290fd71ac8a0e7952380bc118e1f88f77796a"
     },
     {
       "url": "proyecto/dist/red/raster-urbano.js",
@@ -6975,8 +6975,8 @@
     },
     {
       "url": "proyecto/dist/red/trazado.js",
-      "bytes": 46023,
-      "sha256": "0fe5710b6ac04097a7471d57a0718f44945fec417ff4813c75784c6ddabc05bb"
+      "bytes": 50571,
+      "sha256": "1a1f19f87ee304c4ad333b3b41e1f5d8142ed3e1354d8f58be3e5427d0851363"
     },
     {
       "url": "proyecto/dist/red/trenespop.css",
@@ -7025,8 +7025,8 @@
     },
     {
       "url": "proyecto/dist/red/ui-obra.css",
-      "bytes": 48543,
-      "sha256": "647142ccbd7a2bddee69865f20ad4ffabe325ecd3abf2bbc48210efac664776a"
+      "bytes": 58364,
+      "sha256": "35889a4d617f35cebee7caceb62287f24c68cdaef58f8abca351950b91c6feb7"
     },
     {
       "url": "proyecto/dist/red/ui-tableta.css",

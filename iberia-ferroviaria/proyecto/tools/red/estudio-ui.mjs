@@ -18,10 +18,10 @@ async function study(width){
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(180000);
   const click=(key,id)=>page.locator(`[data-do="${key}"]${id?`[data-id="${id}"]`:''}`).filter({visible:true}).first().click();
-  const overlay=async(id,count)=>{
-    await page.locator('[data-track=overlay]').selectOption(id);
-    assert.equal(await page.locator('[data-track=overlay]').inputValue(),id);
-    assert.equal(await page.locator('.ev-diff').count(),count===2?1:0);
+  // El botón del ojo deja en el mapa los cuatro trazados o solo el elegido.
+  const enMapa=async(solo,count)=>{
+    const b=page.locator('[data-do=route-solo]').filter({visible:true}).first();
+    if(/los cuatro/i.test(await b.getAttribute('aria-label')||await b.getAttribute('title')||'')!==solo)await b.click();
     if(local)await page.waitForFunction(n=>window.iberia.focus?.paths?.length===n,count);
   };
   try{
@@ -31,7 +31,7 @@ async function study(width){
       await page.waitForFunction(()=>window.iberia?.ready);
       await page.evaluate(()=>window.iberia.updatePreference('online',false));
     }
-    await click('build');await click('example-work','mad,vll');
+    await click('build');await page.locator('[data-do=example-work]').first().click();
     if(width>600){
       await page.locator('.ob-camino [data-do=work-point]').first().click();
       await click('axis-open');await click('axis-offset','5');await click('axis-confirm');
@@ -44,25 +44,22 @@ async function study(width){
     const snapshot=()=>local?page.evaluate(()=>[window.iberia.work.order,window.iberia.s.cash]):
       page.locator('.alt-choice').allTextContents();
     const start=await snapshot();
-    await overlay('single',1);
-    await overlay('time',2);
-    for(const [index,other] of [[0,'time'],[1,'balanced'],[0,'time']]){
+    await enMapa(true,1);
+    for(const index of [1,0]){
+      await click('alt',String(index));
       const chosen=page.locator('.alt-choice[aria-pressed=true]');
-      if(String(index)!==await chosen.getAttribute('data-id'))await click('alt',String(index));
       assert.equal(await chosen.getAttribute('data-id'),String(index));
-      const view=await page.evaluate(()=>({
-        ref:document.querySelector('[data-track=overlay]').value,
-        paths:window.iberia?.focus?.paths.map(t=>[t.id,t.main,!!t.reference]),
-        diff:document.querySelector('.ev-diff')?.innerText,width:document.body.scrollWidth
-      }));
-      assert.equal(view.ref,other);
-      if(local)assert.deepEqual(view.paths,[[0,!index,!!index],[1,!!index,!index]]);
-      assert.match(view.diff,/Inversión/);assert.doesNotMatch(view.diff,/NaN|undefined/);
-      assert.ok(view.width<=width);
-      assert.ok((await page.locator('[data-track=overlay]').boundingBox()).height<=48);
+      if(local)assert.deepEqual(await page.evaluate(()=>window.iberia.focus.paths.map(t=>[t.id,t.main])),[[index,true]]);
+    }
+    await enMapa(false,4);
+    for(const index of [1,0]){
+      await click('alt',String(index));
+      if(local)assert.deepEqual(await page.evaluate(()=>window.iberia.focus.paths.map(t=>t.main)),[0,1,2,3].map(i=>i===index));
+      const tabla=await page.locator('.alt-list').innerText();
+      assert.match(tabla,/Tu parte/);assert.doesNotMatch(tabla,/NaN|undefined/);
+      assert.ok(await page.evaluate(()=>document.body.scrollWidth)<=width);
       assert.deepEqual(await snapshot(),start);
     }
-    await overlay('all',4);
     await click('work-tab','cost');await click('contract-track');await click('confirm');
     await click('finish-work');
     await page.getByText('inauguración',{exact:true}).first().waitFor();

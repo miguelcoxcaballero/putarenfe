@@ -21,6 +21,11 @@ export function tren(id,fecha,cls=''){
   let u='';try{u=perfiles?.perfil?.(id,fecha)||''}catch{}
   return u?`<img class="ob-tren ${cls}" src="${esc(u)}" alt="" decoding="async" draggable="false">`:'';
 }
+// El mismo tren en tres cuartos, con su sombra, para verlo en grande.
+export function recorta(id,fecha,cls=''){
+  let u='';try{u=perfiles?.recorte?.(id,fecha)||''}catch{}
+  return u?`<img class="ob-recorte ${cls}" src="${esc(u)}" alt="" decoding="async" draggable="false">`:'';
+}
 // Modelo de ten fe que aprovecha una velocidad de diseño: [foto de taller, tope].
 const ESCALA=[['2400',80],['440',100],['592',120],['449',160],['334',200],['120',250],['100',300],['106',330],['103',350]];
 export const trenPara=(v,carga=false)=>'train-photos/'+(carga?'253':ESCALA.find(x=>v<=x[1])?.[0]||'103');
@@ -34,8 +39,10 @@ export function fotoVia({gauge='std',power='25kv',tracks=2},texto=''){
 // Sección transversal acotada, a 20 unidades por metro.
 export function seccion({gauge='std',power='25kv',tracks=2,speed=250}){
   const K=21,cx=210,y=132,dos=tracks>1,eje=speed>300?4.7:speed>250?4.5:speed>160?4.3:4,plat=(dos?eje:0)+(speed>250?9.3:speed>160?8.3:7.6),ejes=dos?[cx-eje*K/2,cx+eje*K/2]:[cx],ancho=gauge==='ib'?1.668:gauge==='met'?1:1.435,tinta=TINTA_VIA[gauge]||TINTA_VIA.std;
+  // Testero de un tren de alta velocidad a escala dentro del gálibo: 2,9 m de ancho y 3,9 de alto.
+  const frente=x=>`<g transform="translate(${f1(x)} ${y-16})"><path d="M-29-6-31-40C-31-64-19-80 0-80S31-64 31-40L29-6 23 0H-23z" fill="#5b064b"/><path d="M-20-46C-20-62-12-70 0-70S20-62 20-46L16-40H-16z" fill="#2a0c25"/><path d="M-27-29h12l-3 6h-8zM27-29H15l3 6h8z" fill="#fffdf8"/><path d="M-11-12H11V-5H-11z" fill="#2a0c25"/></g>`;
   const P=plat*K/2,via=x=>{const a=ancho*K/2,r=[x-a,x+a];if(gauge==='mixto')r.push(x-a+1.668*K);
-    return `<path d="M${f1(x-27)} ${y-9}h54v5h-54z" fill="#d9cfbf"/>${r.map(q=>`<path d="M${f1(q-1.6)} ${y-15}h3.2v6h-3.2z" fill="${tinta}"/>`).join('')}<path d="M${f1(x-30)} ${y-17}v-58q0-20 20-22h20q20 2 20 22v58z" fill="none" stroke="#35062c" stroke-dasharray="4 3" opacity=".55"/>`};
+    return `<path d="M${f1(x-27)} ${y-9}h54v5h-54z" fill="#d9cfbf"/>${frente(x)}${r.map(q=>`<path d="M${f1(q-1.6)} ${y-15}h3.2v6h-3.2z" fill="${tinta}"/>`).join('')}<path d="M${f1(x-35)} ${y-16}v-64q0-24 24-26h22q24 2 24 26v64z" fill="none" stroke="#35062c" stroke-dasharray="4 3" opacity=".6"/>`};
   const poste=(x,s)=>{const c=s<0?ejes[0]:ejes.at(-1);return `<path d="M${f1(x)} ${y}V18" stroke="#35062c" stroke-width="3"/><path d="M${f1(x)} 24H${f1(c)}M${f1(x)} 46 ${f1(c+s*14)} 24" stroke="#35062c" fill="none"/><circle cx="${f1(c)}" cy="27" r="2.4" fill="#e14924"/><path d="m${f1(c-9)} 35 9-8 9 8" fill="none" stroke="#35062c" stroke-width="1.5"/>`};
   const cota=(a,b,h,t)=>`<path d="M${f1(a)} ${h-5}v10M${f1(b)} ${h-5}v10M${f1(a)} ${h}H${f1(b)}" stroke="#75596b"/><text x="${f1((a+b)/2)}" y="${h+17}" text-anchor="middle">${t}</text>`;
   return `<svg class="ob-seccion" viewBox="0 8 420 184" role="img" aria-label="Sección de la plataforma, ${num(plat,1)} metros de ancho${dos?' y '+num(eje,1)+' entre ejes':''}">
@@ -50,9 +57,6 @@ const MIN=60,MAX=350,pos=v=>(100*(clamp(v,MIN,MAX)-MIN)/(MAX-MIN)).toFixed(2);
 export const regla=v=>`<div class="ob-regla-v" id="ob-regla" style="--v:${pos(v)}%"><input type="range" min="${MIN}" max="${MAX}" value="${v}" step="5" data-track="speed" id="design-speed" aria-label="Velocidad de diseño, en kilómetros por hora">
   <span class="ob-escala" aria-hidden="true">${Array.from({length:30},(_,i)=>60+i*10).map(k=>`<i class="${k%50?'':'m'}" style="left:${pos(k)}%">${k%50?'':`<b>${k}</b>`}</i>`).join('')}</span><span class="ob-marca" aria-hidden="true"></span></div>`;
 export const posicion=pos;
-export const norma=(radio,rampa)=>`<span title="Radio mínimo de curva"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 44C6 22 22 6 44 6M14 44c0-17 13-30 30-30" fill="none" stroke="currentColor" stroke-width="3"/><path d="m44 44-14-14" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></svg><b>${esc(radio)} m</b><small>radio</small></span>
-  <span title="Pendiente máxima"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40h40V18z" fill="currentColor"/></svg><b>${esc(rampa)} ‰</b><small>pendiente</small></span>`;
-
 /* ---------- Andén orientado ---------- */
 // Gira un instrumento arrastrando y avisa al control accesible que lleva dentro.
 function agarra(caja,entrada,angulo){

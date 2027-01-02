@@ -12,6 +12,7 @@ const UNO={
   'incident-train':'aviso','line-tab':'contador','open-service':'perforar','mesh-open':'paletas','mesh-zoom':'pinza',
   'mesh-undo':'corte','mesh-step':'teclaCorta','mesh-apply':'valida','reverse-table':'inversor','board-at':'paletas',
   'trip':'junta','calendar':'reloj','schedules':'paletas','close-trip':'cierre',
+  'rival-modo':'paletas','rival-rel':'perforar','route-solo':'trazo','obra-ficha':'valida','slot-vista':'lector',
   'edit-line':'trazo','deja-senda':'cierre','slot-hora':'paletas','line-hora':'contador','line-mas':'pinza','slot-pick':'perforar','slot-elige':'valida','slot-estacion':'lector','slots':'paletas','dispatch-page':'trinquete','dx-page':'hoja','time-day':'hoja','time-mas':'contador','elige-ruta':'aguja2','award-select':'ficha','award-see':'selloObra','bid-yield':'moneda','rival-pick':'enclava','lines-filter':'teclaCorta','export-schedule':'rodillo',
   'set-price':'moneda','save-fare':'ficha','connections':'enclava','follow':'conmutador','fit-line':'regla',
   // Taller, despacho, estaciones, agenda y periódico
