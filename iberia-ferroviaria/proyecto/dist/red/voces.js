@@ -18,7 +18,7 @@ const playing=(g,id)=>g.speaker?.id===id&&g.speaker.playing;
 const buttonText=(active,duration)=>active?'Pausar':'Escuchar, '+Math.ceil(duration)+' s';
 const picture=(q,alt='')=>`<img loading="lazy" decoding="async" alt="${esc(alt)}" src="${esc(portrait(q))}">`;
 /** Repetir y silenciar. El texto sigue corriendo aunque la voz esté en silencio. */
-export const mandosVoz=(g,id)=>`<span class="voz-mandos"><button type="button" data-do="voz-repite" data-id="${esc(id)}" aria-label="Repetir" title="Repetir">${icon('rotate-ccw',18)}</button><button type="button" data-do="voz-muda" aria-pressed="${!!g.pref.vozMuda}" aria-label="Silenciar la voz" title="Silenciar la voz">${icon(g.pref.vozMuda?'volume-x':'volume-2',18)}</button></span>`;
+export const mandosVoz=(g,id)=>`<span class="voz-mandos"><button type="button" data-do="voz-repite" data-id="${esc(id)}" aria-label="Repetir" title="Repetir">${icon('rotate-ccw',18)}</button><button type="button" data-do="voz-muda" aria-pressed="${!!g.pref?.vozMuda}" aria-label="Silenciar la voz" title="Silenciar la voz">${icon(g.pref?.vozMuda?'volume-x':'volume-2',18)}</button></span>`;
 export function interview(g,key,compact=false){
   const q=voices.get(key);if(!q)return '';
   const person=people.get(q.person),active=playing(g,key);

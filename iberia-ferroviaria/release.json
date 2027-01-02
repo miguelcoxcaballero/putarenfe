@@ -6750,8 +6750,8 @@
     },
     {
       "url": "proyecto/dist/red/voces.js",
-      "bytes": 5653,
-      "sha256": "25b05e27c1c6f4e1be92680c46cae3140acb1b9032b3c708c0b5b97a73693e18"
+      "bytes": 5655,
+      "sha256": "c91848805f84eaf5f0483dfa610b3d4aac2e6750e4126ca37e27572c66ca8af0"
     },
     {
       "url": "proyecto/dist/red/voz-texto.css",
@@ -6775,8 +6775,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/architecture.js",
-      "bytes": 11660,
-      "sha256": "159289bfa20858dd14eee5267933658a5f931afe37786855855aee5851cc2efd"
+      "bytes": 11685,
+      "sha256": "e02da8c0041fa8cf7cf155fe799c755b0738fa81eb53c9c8963ee318557760d0"
     },
     {
       "url": "proyecto/dist/estaciones/blueprint.js",
@@ -11415,18 +11415,23 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/conducta.js",
-      "bytes": 42543,
-      "sha256": "d8a30816017e07e7f2e61f90063e964e80276dc1315f7f67b3c8cbe8507f1902"
+      "bytes": 26410,
+      "sha256": "9195852f5eb985245dc119f4e998f097214901299533e72d4c067b189a6ff207"
     },
     {
       "url": "proyecto/dist/complementos/personas/guion.js",
-      "bytes": 6963,
-      "sha256": "fedb48fdb4c6b2f690965ae860d588c0ffb50169362e154d1609979e65f2725f"
+      "bytes": 7436,
+      "sha256": "fa1e85fa7c0a7f65ad1c33ac7ab7da4abe9d617351795dc03dd1915e3db35c34"
     },
     {
       "url": "proyecto/dist/complementos/personas/index.js",
-      "bytes": 8900,
-      "sha256": "4d721758ee393e7549549f1c497dbe64810db85c0b2c80abb83a8163f09d6e2b"
+      "bytes": 11383,
+      "sha256": "0f9f680f887933df40ec2de4e8f2cac795983f84d6d449cc30d64b2d140786d4"
+    },
+    {
+      "url": "proyecto/dist/complementos/personas/itinerario.js",
+      "bytes": 36125,
+      "sha256": "87f181d77748cc08b536e9e2a754bcd37bfb334f4e4873016c9b6c2da9f3391f"
     },
     {
       "url": "proyecto/dist/complementos/personas/malla.js",
@@ -11440,8 +11445,8 @@
     },
     {
       "url": "proyecto/dist/complementos/personas/rutas.js",
-      "bytes": 15626,
-      "sha256": "3f1bb2b0815ec643af11f637d9717302b51a585b0c0b26c5af338f761fd2d505"
+      "bytes": 19822,
+      "sha256": "a58ce31a1951be978dab757fe67522bcb0c24e8903573e403ca54e258829781b"
     },
     {
       "url": "proyecto/dist/complementos/personas/tripulacion.js",

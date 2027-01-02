@@ -36,7 +36,10 @@ for(const item of layout('index')){
       const end=walk(a,b),reverse=walk(b,a);
       assert(Math.hypot(end.x-b.x,end.z-b.z)<.01,msg);
       assert.equal(l.secure(reverse.x,reverse.z),l.secure(b.x,b.z),msg);
-      assert(crowd.gente.some(p=>p.control?.id===g.id||p.salida===g.id),msg);
+      // Los viajeros saben pasar por aquí, de un lado al otro, y en el control hay sitio para la cola.
+      const paso=crowd.rutas.pasos.find(e=>e.f.id===g.id&&e.tipo===(g.kind==='check'?'control':'salida')&&!e.socorro);
+      assert(paso&&paso.a.lado!==paso.b.lado,msg+' sin paso para los viajeros');
+      if(g.kind==='check')assert(paso.fondo>0&&crowd.gente.some(p=>p.puesto===g.id),msg+' sin cola o sin vigilante');
       gates++;
     }
   }

@@ -8,7 +8,7 @@ import {contains,worldPoint,localPoint} from '../../estaciones/structure.js';
 import {gatePoint,securityPlan} from '../../estaciones/seguridad.js';
 
 const {hypot,min,max,abs,round,floor,ceil,sign}=Math;
-const H=.5,LIBRE=1,SEGURA=2,MURO=3,TOPE=70000;
+const H=.5,LIBRE=1,SEGURA=2,MURO=3;
 export const PASO=1.2;                                  // m/s con los que se echan las cuentas
 const caja=(r,m=0)=>{
   const a=(r.angle||0)*Math.PI/180,c=abs(Math.cos(a)),s=abs(Math.sin(a)),w=(c*r.w+s*r.d)/2+m,d=(s*r.w+c*r.d)/2+m;
@@ -18,13 +18,13 @@ const caja=(r,m=0)=>{
 // Una planta: qué celdas se pisan y a qué lado del control queda cada una.
 class Planta{
   constructor(l,P,seguridad,rutas){
-    Object.assign(this,{l,P,rutas});this.zona=seguridad.level(l);
+    Object.assign(this,{l,P,rutas});this.zona=seguridad.level(l);this.mamparas=this.zona.zones.length+this.zona.solids.length+this.zona.gates.length>0;
     let a=1e9,b=-1e9,c=1e9,d=-1e9;
     for(const r of [...l.halls,...l.platforms,...l.aprons||[]]){const q=caja(r);a=min(a,q[0]);b=max(b,q[1]);c=min(c,q[2]);d=max(d,q[3])}
     if(!(b>a)){a=c=0;b=d=.5}
     this.x0=floor(a/H)*H-H;this.z0=floor(c/H)*H-H;this.nx=ceil((b-this.x0)/H)+3;this.nz=ceil((d-this.z0)/H)+3;
-    this.e=new Uint8Array(this.nx*this.nz);
-    this.vias=l.tracks.filter(t=>!t.projected);
+    this.e=new Uint8Array(this.nx*this.nz);this.isla=new Uint16Array(this.nx*this.nz);
+    this.tramos=new Map();this.baldosas=new Map();this.vias=l.tracks.filter(t=>!t.projected);
     // Se pasa por los tornos, no por encima ni rozándolos.
     this.tornos=l.features.filter(f=>f.kind==='gate').map(f=>({...f,w:f.w+1.6,d:f.d+.2}));
     this.cintas=P.available.get(l.id)?.walkways||[];
@@ -34,10 +34,26 @@ class Planta{
     return i<0||j<0||i>=this.nx||j>=this.nz?-1:j*this.nx+i;
   }
   punto(k){return {x:this.x0+(k%this.nx)*H,z:this.z0+floor(k/this.nx)*H}}
+  // La planta troceada en baldosas de ocho metros: para saber si se pisa un punto basta con mirar
+  // las salas, muebles y servicios de su baldosa, no los de toda la estación.
+  baldosa(x,z){
+    const i=floor(x/8),j=floor(z/8),k=i*65536+j;let b=this.baldosas.get(k);if(b)return b;
+    const {l,P}=this,cx=i*8+4,cz=j*8+4,q=P.available.get(l.id);
+    const cerca=r=>{
+      if(!(r.w>=0&&r.d>=0)){const m=(r.r??0)*1.5+5.5;return abs(r.x-cx)<m&&abs(r.z-cz)<m}
+      const a=(r.angle||0)*Math.PI/180,c=abs(Math.cos(a)),s=abs(Math.sin(a));
+      return abs(r.x-cx)<(c*r.w+s*r.d)/2+5.5&&abs(r.z-cz)<(s*r.w+c*r.d)/2+5.5;
+    };
+    const p=Object.create(P);
+    p.available=new Map([[l.id,{...q,objects:q.objects.filter(cerca),obstacles:q.obstacles.filter(cerca),slopes:q.slopes.filter(cerca)}]]);
+    b={P:p,l:{...l,halls:l.halls.filter(cerca),platforms:l.platforms.filter(cerca),aprons:l.aprons?.filter(cerca),rooms:l.rooms?.filter(cerca)}};
+    this.baldosas.set(k,b);return b;
+  }
   // Suelo de verdad bajo un punto cualquiera, sin redondear a la celda.
   pisable(x,z){
     const {l,P}=this;
-    if(!P.surface(l,x,z))return MURO;
+    if(this.zona.blocked(x,z,.2))return MURO;
+    const b=this.baldosa(x,z);if(!b.P.surface(b.l,x,z))return MURO;
     for(const t of this.vias)if(abs(x-t.x)<1.45&&z>t.z0-.5&&z<t.z1+.5)return MURO;
     for(const f of this.tornos)if(contains(f,x,z))return MURO;
     for(const c of this.cintas){
@@ -76,37 +92,42 @@ class Planta{
       const e=this.estado(k);if(e===MURO||s&&e!==s)return false;s=e;
       if(!justo&&u*d>1.2&&(1-u)*d>1.2&&!this.holgada(k))return false;
     }
-    return true;
+    return !this.mamparas||this.zona.canMove(a,b,.185);
+  }
+  explora(k0,k1,s,m){
+    const n=this.nx,R=this.rutas,{g,de,marca,hecha,cola}=R.mesa(this.e.length),v=++R.vuelta,x1=k1%n,z1=floor(k1/n);
+    const h=k=>{const q=floor(k/n),x=abs(k-q*n-x1),z=abs(q-z1);return (x>z?x+.4142*z:z+.4142*x)*1.55};
+    g[k0]=0;de[k0]=-1;marca[k0]=v;cola.vacia();cola.mete(h(k0),k0);
+    let hechas=0,fin=-1;
+    while(cola.n){
+      const k=cola.saca();if(k===k1){fin=k;break}
+      if(m>1){const q=floor(k/n),x=x1-(k-q*n),z=z1-q;if(abs(x)<2&&abs(z)<2&&this.estado(k+x)===s&&this.estado(k+z*n)===s){fin=k;break}}
+      if(hecha[k]===v)continue;
+      hecha[k]=v;hechas++;const gk=g[k];
+      for(let i=0;i<8;i++){
+        const dx=VX[i],dz=VZ[i]*n,a=k+dx+dz;if(this.estado(a)!==s)continue;
+        if(i>3&&(this.estado(k+dx)!==s||this.estado(k+dz)!==s))continue;
+        let q=a;
+        if(m>1){q=a+dx+dz;if(this.estado(q)!==s||i>3&&(this.estado(a+dx)!==s||this.estado(a+dz)!==s))continue}
+        if(hecha[q]===v)continue;
+        const w=gk+m*(i>3?1.4142:1)*(this.holgada(q)?1:1.9);
+        if(marca[q]===v&&w>=g[q])continue;
+        g[q]=w;de[q]=k;marca[q]=v;cola.mete(w+h(q),q);
+      }
+    }
+    R.cuentas.celdas+=hechas;
+    if(fin<0){if(m===1){const t=++R.islas;for(let k=0;k<this.e.length;k++)if(marca[k]===v)this.isla[k]=t}return null}
+    const c=[];for(let k=fin;k>=0;k=de[k])c.push(k);c.reverse();if(fin!==k1)c.push(k1);return c;
   }
   // Camino más corto entre dos puntos del mismo lado del control, ya con las esquinas tensadas.
   camino(a,b){
     const s=this.en(a.x,a.z);if(s===MURO||this.en(b.x,b.z)!==s)return null;
     if(this.recto(a,b))return [a,b];
-    const k0=this.celda(a.x,a.z),k1=this.celda(b.x,b.z),n=this.nx,R=this.rutas,{g,de,marca}=R.mesa(this.e.length),v=++R.vuelta;
-    const x1=k1%n,z1=floor(k1/n),h=k=>{const x=abs(k%n-x1),z=abs(floor(k/n)-z1);return (max(x,z)+.4142*min(x,z))*1.06};
-    const cola=[[h(k0),k0]];g[k0]=0;de[k0]=-1;marca[k0]=v;
-    const mete=q=>{let i=cola.push(q)-1;while(i){const p=i-1>>1;if(cola[p][0]<=q[0])break;cola[i]=cola[p];i=p}cola[i]=q};
-    const saca=()=>{
-      const r=cola[0],q=cola.pop();if(!cola.length)return r;
-      let i=0;for(;;){let j=2*i+1;if(j>=cola.length)break;if(j+1<cola.length&&cola[j+1][0]<cola[j][0])j++;if(cola[j][0]>=q[0])break;cola[i]=cola[j];i=j}
-      cola[i]=q;return r;
-    };
-    let hechas=0,hay=false;
-    while(cola.length){
-      const [f,k]=saca();if(k===k1){hay=true;break}
-      if(f>g[k]+h(k)+1e-4)continue;
-      if(++hechas>TOPE)break;
-      for(const [dx,dz,c] of VECINAS){
-        const q=k+dx+dz*n;if(this.estado(q)!==s)continue;
-        if(dx&&dz&&(this.estado(k+dx)!==s||this.estado(k+dz*n)!==s))continue;
-        const w=g[k]+c*(this.holgada(q)?1:1.9);
-        if(marca[q]===v&&w>=g[q]-1e-6)continue;
-        g[q]=w;de[q]=k;marca[q]=v;mete([w+h(q),q]);
-      }
-    }
-    R.cuentas.celdas+=hechas;
-    if(!hay)return null;
-    const c=[];for(let k=k1;k>=0;k=de[k])c.push(k);c.reverse();
+    const k0=this.celda(a.x,a.z),k1=this.celda(b.x,b.z);
+    // Islas ya conocidas: si no se tocan, no hay nada que buscar.
+    if(this.isla[k0]&&this.isla[k1]!==this.isla[k0]||this.isla[k1]&&this.isla[k0]!==this.isla[k1])return null;
+    // De lejos se busca de metro en metro, que cuesta la cuarta parte; por un paso estrecho, celda a celda.
+    const c=hypot(a.x-b.x,a.z-b.z)>14&&this.explora(k0,k1,s,2)||this.explora(k0,k1,s,1);if(!c)return null;
     const P=c.map(k=>this.punto(k));P[0]=a;P[P.length-1]=b;
     const apuro=[0];for(const k of c)apuro.push(apuro.at(-1)+(this.holgada(k)?0:1));
     // Cuerda tensa: se salta hasta el último punto al que se llega de frente.
@@ -121,7 +142,23 @@ class Planta{
     return r;
   }
 }
-const VECINAS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.4142],[1,-1,1.4142],[-1,1,1.4142],[-1,-1,1.4142]];
+const VX=[1,-1,0,0,1,1,-1,-1],VZ=[0,0,1,-1,1,-1,1,-1];
+// Montón binario sin basura: se reutiliza en todas las búsquedas.
+class Cola{
+  constructor(){this.f=new Float32Array(4096);this.k=new Int32Array(4096);this.n=0}
+  vacia(){this.n=0}
+  mete(f,k){
+    if(this.n===this.f.length){const a=new Float32Array(2*this.n),b=new Int32Array(2*this.n);a.set(this.f);b.set(this.k);this.f=a;this.k=b}
+    const F=this.f,K=this.k;let i=this.n++;
+    while(i){const p=i-1>>1;if(F[p]<=f)break;F[i]=F[p];K[i]=K[p];i=p}
+    F[i]=f;K[i]=k;
+  }
+  saca(){
+    const F=this.f,K=this.k,r=K[0],n=--this.n,f=F[n],k=K[n];let i=0;
+    for(;;){let j=2*i+1;if(j>=n)break;if(j+1<n&&F[j+1]<F[j])j++;if(F[j]>=f)break;F[i]=F[j];K[i]=K[j];i=j}
+    F[i]=f;K[i]=k;return r;
+  }
+}
 export const largo=P=>{let d=0;for(let i=1;i<P.length;i++)d+=hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z);return d};
 
 export class Rutas{
@@ -130,10 +167,11 @@ export class Rutas{
     this.P=new Paths(layout,{inclines,building:{walkways:walkways||[]},
       levels:levels||layout.levels.map(level=>({level,lighting:{obstacles:[]}}))});
     this.plantas=new Map(layout.levels.map(l=>[l.id,new Planta(l,this.P,this.seguridad,this)]));
-    this.tramos=new Map();this.rutas=new Map();this.vuelta=0;this.cuentas={celdas:0,tramos:0,rutas:0,fallos:0};
+    this.rutas=new Map();this.vuelta=this.islas=0;this.cuentas={celdas:0,tramos:0,rutas:0,fallos:0};
   }
+  get muebles(){let n=0;for(const q of this.P.available.values())n+=q.obstacles.length;return n}
   mesa(n){
-    if(!this._m||this._m.g.length<n)this._m={g:new Float32Array(n),de:new Int32Array(n),marca:new Uint32Array(n)};
+    if(!this._m||this._m.g.length<n)this._m={g:new Float32Array(n),de:new Int32Array(n),marca:new Uint32Array(n),hecha:new Uint32Array(n),cola:new Cola()};
     return this._m;
   }
   planta(l){return this.plantas.get(l?.id??l)}
@@ -208,7 +246,11 @@ export class Rutas{
     for(const z of this.seguridad.levels){
       const l=layout.byId.get(z.id);
       for(const g of z.gates)if(g.active)
+{
         pon(g.kind==='check'?'control':'salida',g,{l,...gatePoint(g,-2.62)},{l,...gatePoint(g,2.62)},g.kind==='check'?16:4.5);
+        // Último recurso para salir de un andén sin puerta de salida: por el pasillo del control.
+        if(g.kind==='check')pon('salida',g,{l,...gatePoint(g,2.62)},{l,...gatePoint(g,-2.62)},600,{socorro:true});
+      }
     }
     for(const l of layout.levels)for(const c of this.plantas.get(l.id).cintas){
       if(!c.speed)continue;
@@ -219,17 +261,29 @@ export class Rutas{
     return L;
   }
   // --- tramos a pie por una planta ---------------------------------------------------
+  // Siempre de centro a centro de celda y en el mismo orden: así el camino no depende de quién
+  // lo pidió primero, y dos equipos (o una hora rebobinada) ven pasar a la gente por el mismo sitio.
   tramo(l,a,b){
-    const p=this.planta(l),k=p.l.id+'|'+p.celda(a.x,a.z)+'|'+p.celda(b.x,b.z);
-    let r=this.tramos.get(k);
+    const p=this.planta(l),ka=p.celda(a.x,a.z),kb=p.celda(b.x,b.z),n=p.e.length,k=ka*n+kb;
+    let r=p.tramos.get(k);
     if(r===undefined){
-      const P=p.camino(a,b);r=P?{P,L:largo(P)}:null;
-      this.tramos.set(k,r);this.cuentas.tramos++;
-      this.tramos.set(p.l.id+'|'+p.celda(b.x,b.z)+'|'+p.celda(a.x,a.z),r&&{P:P.slice().reverse(),L:r.L});
+      const P=p.camino(p.punto(min(ka,kb)),p.punto(max(ka,kb))),L=P&&largo(P),v=P&&{P:P.slice().reverse(),L};
+      const u=P&&{P,L};this.cuentas.tramos++;
+      p.tramos.set(min(ka,kb)*n+max(ka,kb),u);p.tramos.set(max(ka,kb)*n+min(ka,kb),v);r=ka<=kb?u:v;
     }
     return r;
   }
-  sabido(l,a,b){const p=this.planta(l);return this.tramos.get(p.l.id+'|'+p.celda(a.x,a.z)+'|'+p.celda(b.x,b.z))}
+  sabido(l,a,b){const p=this.planta(l);return p.tramos.size?p.tramos.get(p.celda(a.x,a.z)*p.e.length+p.celda(b.x,b.z)):undefined}
+  // Lleva las puntas de un tramo de los centros de celda a los sitios exactos.
+  puntas(l,P,a,b){
+    const p=this.planta(l),r=[a];
+    if(P.length>2){
+      if(!p.recto(a,P[1],true))r.push(P[0]);
+      for(let i=1;i<P.length-1;i++)r.push(P[i]);
+      if(!p.recto(P.at(-2),b,true))r.push(P.at(-1));
+    }else if(!p.recto(a,b,true))r.push(P[0],P[1]);
+    r.push(b);return r;
+  }
   // Ruta completa entre dos puntos {l,x,z}. `clase`: normal, maleta, silla o corre.
   // `evita(paso)` descarta pasos; lleva su propia `seña` para la caché.
   ruta(a,b,{clase='normal',gusto=0,sena='',evita}={}){
@@ -240,9 +294,10 @@ export class Rutas{
   }
   // La caché redondea a la celda: las puntas se llevan al sitio exacto.
   ajusta(r,a,b){
-    const t=r.t.slice(),x=t[0],z=t.at(-1);
-    if(x?.P){const P=x.P.slice();P[0]={x:a.x,z:a.z};t[0]={...x,P}}
-    if(z?.P){const q=t[t.length-1],P=q.P.slice();P[P.length-1]={x:b.x,z:b.z};t[t.length-1]={...q,P}}
+    const t=r.t.slice(),n=t.length-1;
+    for(const i of n?[0,n]:[0])if(t[i].P){
+      const {P,l}=t[i];t[i]={...t[i],P:this.puntas(l,P,i?P[0]:a,i===n?b:P.at(-1))};
+    }
     return {...r,t};
   }
   peso(e,clase,gusto){
@@ -256,18 +311,28 @@ export class Rutas{
   busca(a,b,clase,gusto,evita){
     const A=this.planta(a.l),B=this.planta(b.l),sa=A.en(a.x,a.z),sb=B.en(b.x,b.z);
     if(sa===MURO||sb===MURO)return null;
+    a={l:a.l,...A.punto(A.celda(a.x,a.z))};b={l:b.l,...B.punto(B.celda(b.x,b.z))};
     const E=this.pasos,n=E.length,por=this._por||(this._por=(()=>{const m=new Map();for(const e of E){const k=e.a.l.id+'|'+e.a.lado;if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return m})());
-    const d=new Float64Array(n),de=new Int32Array(n),hecho=new Uint8Array(n);
-    const coste=(l,p,q)=>{const r=this.sabido(l,p,q);return r===null?Infinity:(r?r.L:hypot(p.x-q.x,p.z-q.z)*1.04)/PASO};
-    for(let vuelta=0;vuelta<24;vuelta++){
+    const d=new Float64Array(n),de=new Int32Array(n),hecho=new Uint8Array(n),M=this._M||(this._M=new Float32Array(n*n).fill(-1));
+    // Lo que aún no se ha andado se supone en línea recta, que nunca es más largo que lo real: al
+    // repetir hasta que el camino elegido esté medido entero, sale siempre el mejor, lo pida quien lo pida.
+    const recta=(p,q)=>hypot(p.x-q.x,p.z-q.z)/PASO,sabe=(l,p,q)=>{const r=this.sabido(l,p,q);return r===undefined?recta(p,q):r?r.L/PASO:Infinity};
+    const de0=new Float64Array(n+1).fill(-1),a1=new Float64Array(n).fill(-1);
+    const coste=(i,j)=>{
+      if(i===n)return de0[j]<0?de0[j]=sabe(a.l,a,j===n?b:E[j].a):de0[j];
+      if(j===n)return a1[i]<0?a1[i]=sabe(b.l,E[i].b,b):a1[i];
+      const k=i*n+j,c=M[k];return c<0?M[k]=sabe(E[i].b.l,E[i].b,E[j].a):c;
+    };
+    const apunta=(i,j,c)=>{if(i===n)de0[j]=c;else if(j===n)a1[i]=c;else M[i*n+j]=c};
+    for(let vuelta=0;vuelta<300;vuelta++){
       d.fill(Infinity);hecho.fill(0);de.fill(-1);
-      let mejor=A===B&&sa===sb?coste(a.l,a,b):Infinity,ultimo=-1;
+      let mejor=A===B&&sa===sb?coste(n,n):Infinity,ultimo=-1;
       const abre=(l,lado,p,base,desde)=>{
         for(const e of por.get(l.id+'|'+lado)||[]){
           if(hecho[e.id]||evita?.(e))continue;
           // Dos pasos seguidos de la misma pieza serían dar media vuelta.
           if(desde>=0&&E[desde].f===e.f)continue;
-          const w=base+coste(l,p,e.a)+this.peso(e,clase,gusto);if(w<d[e.id]){d[e.id]=w;de[e.id]=desde}
+          const w=base+coste(desde<0?n:desde,e.id)+this.peso(e,clase,gusto);if(w<d[e.id]){d[e.id]=w;de[e.id]=desde}
         }
       };
       abre(A.l,sa,a,0,-1);
@@ -275,22 +340,23 @@ export class Rutas{
         let k=-1,m=mejor;for(let i=0;i<n;i++)if(!hecho[i]&&d[i]<m){m=d[i];k=i}
         if(k<0)break;
         hecho[k]=1;const e=E[k];
-        if(e.b.l===B.l&&e.b.lado===sb){const w=m+coste(B.l,e.b,b);if(w<mejor){mejor=w;ultimo=k}}
+        if(e.b.l===B.l&&e.b.lado===sb){const w=m+coste(k,n);if(w<mejor){mejor=w;ultimo=k}}
         abre(e.b.l,e.b.lado,e.b,m,k);
       }
       if(mejor===Infinity)return null;
       const S=[];for(let k=ultimo;k>=0;k=de[k])S.unshift(E[k]);
       // Se comprueban a pie los tramos elegidos; si alguno era más largo de lo que parecía, se repite.
-      let repite=false,p=a,l=A.l;const t=[];
+      let repite=false,p=a,l=A.l,antes=-1;const t=[];
       for(const e of [...S,null]){
         const q=e?e.a:b;
         if(hypot(p.x-q.x,p.z-q.z)>.05||!e&&!t.length){
-          const nuevo=this.sabido(l,p,q)===undefined,r=this.tramo(l,p,q);
+          const i=antes<0?n:antes,j=e?e.id:n,r=this.tramo(l,p,q),c=r?r.L/PASO:Infinity;
+          if(c>coste(i,j)+.02)repite=true;
+          apunta(i,j,c);
           if(!r){repite=true;break}
-          if(nuevo&&r.L>hypot(p.x-q.x,p.z-q.z)*1.3+3&&S.length)repite=true;
-          t.push({tipo:'pie',l,P:r.P,L:r.L});
+          t.push({tipo:'pie',l,P:this.puntas(l,r.P,p,q),L:r.L});
         }
-        if(e){t.push({tipo:e.tipo,e});p=e.b;l=e.b.l}
+        if(e){t.push({tipo:e.tipo,e});p=e.b;l=e.b.l;antes=e.id}
       }
       if(repite)continue;
       return {t,coste:mejor,metros:t.reduce((s,x)=>s+(x.L||0),0)};
