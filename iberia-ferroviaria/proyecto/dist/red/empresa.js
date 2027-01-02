@@ -3,7 +3,7 @@ import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue,dividendD
 import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName} from './material.js';
 import {visit} from './paradas.js';
 import {cabeceras,marquesina,pista,obj} from './piezas.js';
-import {perfil,paginas,lim} from './dibujos-empresa.js';
+import {perfil,conPerfil,paginas,lim} from './dibujos-empresa.js';
 import {$,icon,esc,ib,options,date,dateOf,money,cash,signed,pct,num,notice,disabled,labelMonth,initial,short,color,funde,prosa,saveFile,csv} from './ui.js';
 
 const POR_PAGINA=5;
@@ -26,7 +26,7 @@ function via(g,m){
   const r=reparto(g,m),{f,libres,uso,taller}=r,{s}=g;
   return `<button type="button" class="em-via" data-do="model" data-id="${m.id}" aria-label="${esc(m.name)}: ${count(f.qty)}, ${num(libres)} libres, conservación ${num(f.condition)} %">
     <span class="em-via-nombre"><b>${esc(m.name)}</b><small>${esc(productName(m,s.date))}</small></span>
-    <span class="em-via-tren ancho-${m.gauge}">${perfil(m,s.date)}</span>
+    <span class="em-via-tren ancho-${m.gauge}">${perfil(g,m,s.date)}</span>
     <span class="em-via-cifra"><b>${num(f.qty)}</b></span>
     <span class="em-via-reparto">${tramos(r)}<span><b class="libre" title="Libres">${num(libres)}</b><b class="uso" title="En servicio">${num(uso)}</b>${taller?`<b class="taller" title="En el taller">${num(taller)}</b>`:''}</span></span>
     <span class="em-via-estado ${salud(f.condition)}"><b>${num(f.condition)} %</b><i style="--n:${num(f.condition)}%"></i></span></button>`;
@@ -36,7 +36,7 @@ function enCamino(g,o){
   const {s}=g,m=STOCK[o.model],obra=o.type!=='stock',total=Math.max(1,dias(o.start||s.date,o.due)),queda=dias(s.date,o.due);
   return `<button type="button" class="em-via em-pedido" data-do="model" data-id="${m.id}" aria-label="${esc(m.name)}, ${count(o.qty)}, ${obra?'revisión hasta':'llega'} el ${date(o.due)}">
     <span class="em-via-nombre"><b>${esc(m.name)}</b><small>${obra?'Revisión':'Compra'}</small></span>
-    <span class="em-via-tren ancho-${m.gauge}" style="--n:${(lim(1-queda/total)*100).toFixed(1)}%">${perfil(m,o.due>s.date?o.due:s.date)}<i></i></span>
+    <span class="em-via-tren ancho-${m.gauge}" style="--n:${(lim(1-queda/total)*100).toFixed(1)}%">${perfil(g,m,o.due>s.date?o.due:s.date)}<i></i></span>
     <span class="em-via-cifra"><b>${num(o.qty)}</b></span>
     <span class="em-via-entrega"><b>${faltan(queda)}</b><small>${date(o.due,'short')}</small></span></button>`;
 }
@@ -47,8 +47,8 @@ function fleet(g,p){
   const cabeza=pedidos?'<span>Serie</span><span></span><span>Trenes</span><span>Entrega</span>':'<span>Serie</span><span></span><span>Trenes</span><span class="em-clave"><i class="libre">Libres</i><i class="uso">En servicio</i></span><span>Conservación</span>';
   return {title:'Trenes',cover:true,content:`<div class="em-parque"><aside class="em-lado"><div class="em-total"><b>${num(t.qty)}</b><small>trenes</small>${tramos({f:t,...t})}<dl><div><dt>Libres</dt><dd>${num(t.libres)}</dd></div><div><dt>En servicio</dt><dd>${num(t.uso)}</dd></div>${t.taller?`<div><dt>En el taller</dt><dd>${num(t.taller)}</dd></div>`:''}${fuera?`<div><dt>Alquilados</dt><dd>${num(fuera)}</dd></div>`:''}</dl></div>
       <nav class="em-familias" aria-label="Familias">${['',...Object.keys(FAMILIES)].map(familia).join('')}</nav></aside>
-    <section class="em-vias ${pedidos?'pedidos':''}"><header>${cabeza}</header>${trozo.map(x=>pedidos?enCamino(g,x):via(g,x)).join('')||`<p class="em-nada">${pedidos?'No hay pedidos en curso':'No hay trenes de esta familia'}</p>`}
-      <footer><label class="em-casilla" title="Revisa los trenes que bajan del 74 %"><input type="checkbox" data-session="autoMaintain"${s.autoMaintain?' checked':''}>Revisión automática</label><button type="button" class="btn" data-do="compare-fleet" data-id="${esc(trozo[0]?.model||trozo[0]?.id||'s103')}">Libreas</button><span></span>${paginas('fleet-page',n,de)}<button type="button" class="btn primary" data-do="trenespop" data-id="${pedidos?'':esc(p.family||'')}">Comprar trenes</button></footer></section></div>`};
+    <section class="em-vias${pedidos?' pedidos':''}${trozo.length<5?' pocas':''}" style="--r:${trozo.length};--filas:${Math.max(3,trozo.length)}"><header>${cabeza}</header>${trozo.map(x=>pedidos?enCamino(g,x):via(g,x)).join('')||`<figure class="em-hueco">${g.photos.image(pedidos?'rescate/mega-taller':'rescate/mega-estacion',s.date,'','',true)}<figcaption>${pedidos?'No hay pedidos en curso':'No hay trenes de esta familia'}</figcaption></figure>`}
+      ${trozo.length&&trozo.length<5?`<figure class="em-hueco em-resto">${g.photos.image('train-photos/'+STOCK[trozo[0].model||trozo[0].id].photo,s.date,'','',true)}</figure>`:''}<footer><label class="em-casilla" title="Revisa los trenes que bajan del 74 %"><input type="checkbox" data-session="autoMaintain"${s.autoMaintain?' checked':''}>Revisión automática</label><button type="button" class="btn" data-do="compare-fleet" data-id="${esc(trozo[0]?.model||trozo[0]?.id||'s103')}">Libreas</button><span></span>${paginas('fleet-page',n,de)}<button type="button" class="btn primary" data-do="trenespop" data-id="${pedidos?'':esc(p.family||'')}">Comprar trenes</button></footer></section></div>`};
 }
 
 /* La ficha técnica de una serie. */
@@ -60,16 +60,16 @@ function model(g,p){
   const sale=m.year<=sim.year||s.unlimited,era=p.era||(s.date>='2027-01-01'?'2027':'2026'),dia=era+'-01-01';
   const llega=pedido?`<button type="button" class="em-llega" data-do="pedido"><b>${num(pedido.qty)}</b><small>${pedido.type==='stock'?'en camino':'en revisión'}, ${faltan(dias(s.date,pedido.due))}</small></button>`:'';
   const fila=(k,v,mas='')=>`<div><dt>${k}</dt><dd>${v}${mas?`<small>${mas}</small>`:''}</dd></div>`;
-  return {title:m.name,overline:productName(m,dia),content:`<div class="em-ficha"><figure class="em-foto">${g.photos.image('train-photos/'+m.photo,dia,trainName(m,dia)+', '+era,'',true)}
+  return {title:m.name,overline:productName(m,dia),content:`<div class="em-ficha${conPerfil(m,dia)?'':' sin-alzado'}"><figure class="em-foto">${g.photos.image('train-photos/'+m.photo,dia,trainName(m,dia)+', '+era,'',true)}
       <div class="em-libreas" role="group" aria-label="Librea">${['2026','2027'].map(y=>`<button type="button" data-do="model-era" data-id="${y}" aria-pressed="${era===y}">${y}</button>`).join('')}</div><button type="button" class="em-entra em-compara" data-do="compare-fleet" data-id="${id}">Comparar</button>
       <button type="button" class="em-entra" data-do="view-train" data-id="${id}">${icon('box',20)}Ver en 3D</button></figure>
-    <div class="em-alzado"><div class="em-alzado-tren ancho-${m.gauge}">${perfil(m,dia)}</div><div class="em-cota"><span>${num(m.length)} m</span></div></div>
-    <section class="em-tecnica"><dl>${fila('Velocidad',num(m.speed)+' km/h',`<i class="em-escala" style="--n:${(m.speed/3.6).toFixed(1)}%"></i>`)}${m.freight?fila('Carga',m.teu+' TEU'):fila('Plazas',num(m.seats),m.standing?num(m.standing)+' de pie':'')}${fila('Tracción',esc(traction(m)))}${fila('Ancho de vía',`<span class="em-ancho ancho-${m.gauge}">${esc(gaugeName(m.gauge))}</span>`,esc(gaugeSize(m.gauge)))}${fila('En servicio desde',m.year)}</dl>${pista(m.description,'dcha')}
-      ${f.qty?`<div class="em-mios"><div class="em-mios-cifras"><span><b>${num(f.qty)}</b><small>en propiedad</small></span><span><b class="libre">${num(libres)}</b><small>libres</small></span><span><b>${num(uso)}</b><small>en servicio</small></span>${taller?`<span><b class="taller">${num(taller)}</b><small>en el taller</small></span>`:''}${pedido?.type==='stock'||pedido&&!taller?llega:''}</div>${tramos(r)}
+    ${conPerfil(m,dia)?`<div class="em-alzado"><div class="em-alzado-tren ancho-${m.gauge}">${perfil(g,m,dia)}</div><div class="em-cota"><span>${num(m.length)} m</span></div></div>`:''}
+    <section class="em-tecnica"><dl>${fila('Velocidad',num(m.speed)+' km/h',`<i class="em-escala" style="--n:${(m.speed/3.6).toFixed(1)}%"></i>`)}${m.freight?fila('Carga',m.teu+' TEU'):fila('Plazas',num(m.seats),m.standing?num(m.standing)+' de pie':'')}${fila('Tracción',esc(traction(m)))}${fila('Ancho de vía',`<span class="em-ancho ancho-${m.gauge}">${esc(gaugeName(m.gauge))}</span>`,esc(gaugeSize(m.gauge)))}${conPerfil(m,dia)?'':fila('Longitud',num(m.length)+' m')}${fila('En servicio desde',m.year)}</dl>${pista(m.description,'dcha')}
+      ${f.qty?`<div class="em-mios"><div class="em-mios-cifras"><span><b>${num(f.qty)}</b><small>en total</small></span><span><b class="libre">${num(libres)}</b><small>libres</small></span><span><b>${num(uso)}</b><small>en servicio</small></span>${taller?`<span><b class="taller">${num(taller)}</b><small>en el taller</small></span>`:''}${pedido?.type==='stock'||pedido&&!taller?llega:''}</div>${tramos(r)}
         <div class="em-mios-estado ${salud(f.condition)}"><span>Conservación</span><i style="--n:${num(f.condition)}%"></i><b>${num(f.condition)} %</b></div>
         ${lineas.length?`<div class="em-lineas">${lineas.slice(0,9).map(chapa).join('')}${lineas.length>9?`<span>+${lineas.length-9}</span>`:''}</div>`:''}
         <div class="em-mios-pie"><button type="button" class="btn" data-do="overhaul" data-id="${id}"${disabled(f.maintenance||f.condition>=98)}>Revisar</button><button type="button" class="btn" data-do="sell" data-id="${id}"${disabled(!libres||f.maintenance)}>Vender</button>${m.freight?`<button type="button" class="btn" data-do="freight-line" data-id="|general|${id}">Crear servicio</button>`:''}</div></div>`
-        :`<div class="em-mios em-ninguno">${pedido?`<div class="em-mios-cifras">${llega}</div>`:'<p>No tienes ninguno</p>'}${m.freight?`<button type="button" class="btn" data-do="freight-line" data-id="|general|${id}">Crear servicio</button>`:''}</div>`}
+        :`<div class="em-mios em-ninguno">${pedido?`<div class="em-mios-cifras">${llega}</div>`:''}${m.freight?`<button type="button" class="btn" data-do="freight-line" data-id="|general|${id}">Crear servicio</button>`:''}</div>`}
       <div class="em-compra"><span><b>${sale?esc(money(m.price)):m.year}</b><small>${sale?'Entrega en '+esc(labelMonth(m.lead).replace(/ y .*/,'')):'Aún no está a la venta'}</small></span><button type="button" class="btn primary" data-do="pop-ver" data-id="n-${id}"${disabled(!sale)}>Comprar</button></div></section></div>`};
 }
 // Se conservan las dos tomas anteriores hasta que las nuevas estén listas.
@@ -137,7 +137,7 @@ const period=month=>month+'-01';
 const amounts=r=>[['Billetes',r.fares],['Portes',r.freight||0],['Ayudas y primas',r.assistance],['Estaciones',r.station],['Otros ingresos',r.income-r.fares-r.assistance-r.station-(r.freight||0)],
   ['Operación de trenes',-r.operations],['Incidencias',-(r.incidents||0)],['Plantilla',-r.payroll],['Alquileres',-r.rentals],['Dirección',-r.management],['Mantenimiento',-r.maintenance],['Intereses',-r.interest],
   ['Resultado operativo',r.income-r.expenses],['Inversión',-r.invested],['Financiación y ventas',r.finances],['Variación de caja',r.income-r.expenses-r.invested+r.finances]];
-const BREVE={'Ayudas y primas':'Ayudas','Otros ingresos':'Otros','Operación de trenes':'Energía y vías','Financiación y ventas':'Crédito y ventas'};
+const BREVE={'Ayudas y primas':'Ayudas','Otros ingresos':'Otros','Operación de trenes':'Energía y vías','Financiación y ventas':'Crédito y ventas','Variación de caja':'Variación'};
 const breve=k=>BREVE[k]||k;
 const cifra=v=>num(v,Math.abs(v)<10?2:Math.abs(v)<100?1:0);
 const redondo=v=>cash(v,Math.abs(v)<100?1:0);
@@ -186,7 +186,7 @@ function credito(g){
   const paso=max>800?50:max>200?10:1,salto=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(k=>max/k<=9)||1e4,marcas=Array.from({length:Math.floor(max/salto*5)+1},(_,i)=>i*salto/5),parte=n=>(lim(n/Math.max(1,tope))*100).toFixed(2)+'%';
   return `<div class="em-credito" style="--n:${(valor/max*100).toFixed(2)}%"><aside class="em-caja">${vista(g,'mega-mediterraneo','Un tren junto al mar')}<small>Deuda</small><strong>${esc(money(s.debt,0))}</strong><dl><div><dt>Cuota al mes</dt><dd>${esc(cuota(s,s.debt))}</dd></div><div><dt>Interés anual</dt><dd>${pct(interestRate(s),1)}</dd></div><div><dt>Disponible</dt><dd>${s.unlimited?'Sin límite':esc(money(queda,0))}</dd></div></dl></aside>
     <section class="em-simula"><header><h3>Importe</h3><div class="em-importe"><button type="button" data-do="credit-step" data-id="${-paso}" aria-label="${paso} millones menos">${icon('minus',26)}</button><label><input type="number" id="credit-number" min="1" max="${max}" step="1" value="${valor}" inputmode="numeric" aria-label="Importe en millones de euros"><span>M€</span></label><button type="button" data-do="credit-step" data-id="${paso}" aria-label="${paso} millones más">${icon('plus',26)}</button></div></header>
-      <div class="em-regla"><div class="em-regla-marcas" aria-hidden="true">${marcas.map((v,i)=>`<i${i%5?'':' class="larga"'} style="left:${(v/max*100).toFixed(2)}%"></i>`).join('')}</div><span class="em-regla-cursor" aria-hidden="true"></span><input type="range" id="credit-amount" min="1" max="${max}" step="1" value="${valor}" data-max="${max}" aria-label="Importe del crédito" aria-valuetext="${num(valor)} millones de euros"><div class="em-regla-cifras" aria-hidden="true">${marcas.filter((v,i)=>i%5===0).map(v=>`<span style="left:${(v/max*100).toFixed(2)}%">${num(v)}</span>`).join('')}</div></div>
+      <div class="em-regla"><div class="em-regla-marcas" aria-hidden="true">${marcas.map((v,i)=>`<i${i%5?'':' class="larga"'} style="left:${(v/max*100).toFixed(2)}%"></i>`).join('')}</div><span class="em-regla-cursor" aria-hidden="true"></span><input type="range" id="credit-amount" min="1" max="${max}" step="1" value="${valor}" data-max="${max}" aria-label="Importe del crédito" aria-valuetext="${num(valor)} millones de euros"><div class="em-regla-cifras" aria-hidden="true">${marcas.filter((v,i)=>i%5===0).map(v=>`<span style="left:${(v/max*100).toFixed(2)}%${v/max>.94?';translate:-100% 0':''}">${num(v)}</span>`).join('')}</div></div>
       ${s.unlimited?'':`<div class="em-capacidad" title="Parte del límite de ${esc(money(tope,0))}"><div><i class="deuda" style="width:${parte(s.debt)}"></i><i class="nueva" style="width:${parte(Math.min(queda,valor))}"></i></div><p><span><i class="deuda"></i>Deuda</span><span><i class="nueva"></i>Nuevo crédito</span><b>${esc(money(tope,0))}</b></p></div>`}
       <div class="em-opciones"><div><h4>Pedir</h4><dl><div><dt>Cuota al mes</dt><dd>+<b id="credit-cost">${esc(cuota(s,valor))}</b></dd></div><div><dt>Deuda</dt><dd id="credit-after">${esc(money(s.debt+valor,0))}</dd></div></dl><button type="button" class="btn primary" data-do="loan"${disabled(queda<1||s.unlimited)}>Pedir crédito</button></div>
         <div><h4>Devolver</h4><dl><div><dt>Cuota al mes</dt><dd>-<b id="credit-save">${esc(cuota(s,Math.min(valor,s.debt)))}</b></dd></div><div><dt>Deuda</dt><dd id="credit-less">${esc(money(Math.max(0,s.debt-valor),0))}</dd></div></dl><button type="button" class="btn" data-do="repay"${disabled(s.debt<=0)}>Devolver</button></div></div></section></div>`;
@@ -238,7 +238,7 @@ export function tick(g,newDay,plans){
 export const panels={fleet,model,finances};
 // Antes de gastar o vender, lo que va a pasar y su precio.
 function parte(g,titulo,m,filas,monto,firma,submit){
-  g.modal('parte',titulo,`<div class="em-parte"><div class="em-alzado-tren ancho-${m.gauge}">${perfil(m,g.s.date)}</div><dl>${filas.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="em-parte-pie"><strong>${esc(monto)}</strong><button type="button" class="btn" data-do="close-modal">Cancelar</button><button type="button" class="btn primary" data-do="confirm">${firma}</button></div></div>`,'slim',{submit});
+  g.modal('parte',titulo,`<div class="em-parte"><div class="em-alzado-tren ancho-${m.gauge}">${perfil(g,m,g.s.date)}</div><dl>${filas.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="em-parte-pie"><strong>${esc(monto)}</strong><button type="button" class="btn" data-do="close-modal">Cancelar</button><button type="button" class="btn primary" data-do="confirm">${firma}</button></div></div>`,'slim',{submit});
 }
 export const actions={
   'fleet-tab':(g,id)=>{Object.assign(g.page,{tab:id,family:'',hoja:0});g.render(false)},

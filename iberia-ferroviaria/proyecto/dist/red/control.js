@@ -28,6 +28,12 @@ const MOTIVOS=[[/nieve|nev/i,'nieve'],[/viento|rachas/i,'viento'],[/torm|lluv|da
   [/maniobra|plataforma/i,'contenedor'],[/rotaci/i,'tren-cercanias'],[/señal|vía libre/i,'semaforo-rojo'],[/velocidad/i,'cronometro'],[/calor/i,'rayo']];
 export const motivo=texto=>(MOTIVOS.find(([r])=>r.test(texto))||[0,'aviso'])[1];
 
+// Lo que resuelve cada avería: qué se manda, con qué dibujo y cómo se cuenta después.
+// Maquetas ya hechas de cada causa. Las demás enseñan el tren en el taller.
+const ESCENAS={lluvia:'averia-lluvia',nieve:'averia-nieve'};
+const taller=['Enviar mecánico','llave','Mecánico enviado'];
+const REMEDIO={otro:['Enviar equipo','casco','Equipo enviado'],freno:taller,puerta:taller,llave:taller,'tren-cercanias':['Tren de reserva','tren-av','Reserva en marcha'],cronometro:['Liberar la vía','semaforo-verde','Vía liberada']};
+
 export function deskLink(sim){
   const n=risks(sim).length;
   return row('dispatch','','Centro de control','','radio',n?`<span class="tag warn">${num(n)}</span>`:'');
@@ -36,7 +42,7 @@ export function deskLink(sim){
 // ---------------------------------------------------------------- Sala
 // Doce teles iguales de 16:9 en cuatro columnas. Las dos de los lados van giradas: su contenido
 // sigue la perspectiva de la foto. Cada pieza de información ocupa una tele entera.
-const ESQUINAS={C: [[0.2752, 0.0439], [0.7248, 0.0439], [0.7248, 0.83423], [0.2752, 0.83423]], I: [[0.03049, 0.00984], [0.27539, 0.04396], [0.27539, 0.8342], [0.03049, 0.84978]], D: [[0.72461, 0.04396], [0.96951, 0.00984], [0.96951, 0.84978], [0.72461, 0.8342]]};
+const ESQUINAS={C: [[0.29044, 0.04318], [0.70956, 0.04318], [0.70956, 0.77993], [0.29044, 0.77993]], I: [[0.06232, 0.01143], [0.29062, 0.04324], [0.29062, 0.7799], [0.06232, 0.79443]], D: [[0.70938, 0.04324], [0.93768, 0.01143], [0.93768, 0.79443], [0.70938, 0.7799]]};
 const urgente=g=>risks(g.sim).sort((a,b)=>b.delay-a.delay||a.start-b.start);
 const tele=(nombre,dentro,cls='')=>`<section class="tele ${cls}" aria-label="${esc(nombre)}">${dentro}</section>`;
 const cifra=(picto,valor,nombre)=>`<div title="${esc(nombre)}" role="group" aria-label="${esc(nombre+': '+valor)}">${obj(picto,24)}<b>${esc(valor)}</b></div>`;
@@ -50,10 +56,14 @@ function dispatch(g,p){
   const {s,sim}=g,cola=urgente(g),m=s.minute,hoy=sim.today;
   // Cuenta el día entero: lo que ya ha salido y lo que se prevé.
   const bien=hoy.filter(t=>t.delay<=5).length,ver=hoy.length?100*bien/hoy.length:null;
-  const sale=hoy.filter(t=>t.start+t.delay>=m).sort((a,b)=>a.start-b.start).slice(0,4).map(t=>deTren(g,t));
-  const llega=hoy.filter(t=>t.start<m&&t.arrival+t.delay>=m).sort((a,b)=>a.arrival+a.delay-b.arrival-b.delay).slice(0,4).map(t=>({...deTren(g,t),platform:sim.slots?.byTrain.get(t.id)?.via?.[extremos(t)[1]]}));
+  const quedan=hoy.filter(t=>t.start+t.delay>=m).sort((a,b)=>a.start-b.start),veces=new Map();
+  for(const t of quedan){const id=extremos(t)[0];veces.set(id,(veces.get(id)||0)+1)}
+  // Las dos pantallas son de una sola estación: la que más trenes despacha en lo que queda de día.
+  const puesto=[...veces].sort((a,b)=>b[1]-a[1])[0]?.[0],sitio=puesto?g.cat.name(puesto,s):'';
+  const sale=quedan.filter(t=>extremos(t)[0]===puesto).slice(0,4).map(t=>deTren(g,t));
+  const llega=hoy.filter(t=>extremos(t)[1]===puesto&&t.arrival+t.delay>=m).sort((a,b)=>a.arrival+a.delay-b.arrival-b.delay).slice(0,4).map(t=>({...deTren(g,t),platform:sim.slots?.byTrain.get(t.id)?.via?.[extremos(t)[1]]}));
   const k=Math.min(p.turno||0,Math.max(0,cola.length-1)),sig=cola[k],marcha=hoy.filter(t=>m>=t.start+t.delay&&m<=t.arrival+t.delay).length;
-  const minuto=()=>g.time??s.minute,comun={filasVisibles:4,compacta:760,ajusta:true,nitidez:2,minuto,fecha:s.date,accion:'incident-train'};
+  const minuto=()=>g.time??s.minute,comun={filasVisibles:4,compacta:760,ajusta:true,nitidez:2,minuto,fecha:s.date,estacion:sitio,accion:'incident-train'};
   const caso=sig?`<button type="button" class="camara" data-do="incident-train" data-id="${esc(sig.id)}" aria-label="${esc('Atender '+train(g,sig)+', '+cause(s,sig)+', '+num(sig.delay)+' minutos')}">
       <img src="${esc(g.photos?.url('train-photos/'+STOCK[sig.service.model].photo,s.date))}" alt=""><span${cola.length>1?' class="con-nav"':''}>${obj(motivo(cause(s,sig)),26)}<em>+${num(sig.delay)}${cola.length>1?'':' min'}</em></span><strong>Atender</strong></button>
       ${cola.length>1?`<nav><button type="button" data-do="dispatch-page" data-id="-1" aria-label="Anterior"${disabled(!k)}>${icon('chevron-left',20)}</button><b>${k+1}/${num(cola.length)}</b><button type="button" data-do="dispatch-page" data-id="1" aria-label="Siguiente"${disabled(k>=cola.length-1)}>${icon('chevron-right',20)}</button></nav>`:''}`
@@ -65,8 +75,8 @@ function dispatch(g,p){
     <div class="muro izquierda">${tele('Próximas salidas',salidas({...comun,clave:'sala-sale',filas:sale}))}${tele('Trenes que llegan',llegadas({...comun,clave:'sala-llega',filas:llega,accion:'trip'}))}${tele('Por resolver',caso,'tele-caso')}</div>
     <div class="muro centro"><section class="red-viva" aria-label="La red en directo"><canvas id="pared-red"></canvas></section><i class="junta v"></i><i class="junta a"></i><i class="junta b"></i><div id="pared-avisos"></div></div>
     <div class="muro derecha">
-      ${tele('Puntualidad de hoy',`<h3>Puntualidad prevista</h3><b class="gran-cifra ${ver==null||ver>=90?'':ver>=75?'regular':'mal'}">${ver==null?'–':pct(ver/100,1)}</b>${horas(g,hoy)}`,'tele-puntual')}
-      ${tele('Ahora mismo',`<div class="cuatro">${cifra('tren-av',num(marcha),'Trenes en marcha')}${cifra('viajeros',num(cola.reduce((n,t)=>n+t.passengers,0)),'Viajeros con demora')}${cifra('cronometro',num(hoy.reduce((n,t)=>n+t.delay,0)/Math.max(1,hoy.length),1)+' min','Retraso medio de hoy')}${cifra('moneda',money(s.month.incidents,0),'Gasto en averías este mes')}</div>`)}
+      ${tele('Puntualidad de hoy',`<h3>En hora hoy</h3><b class="gran-cifra ${ver==null||ver>=90?'':ver>=75?'regular':'mal'}">${ver==null?'–':pct(ver/100,1)}</b>${horas(g,hoy)}`,'tele-puntual')}
+      ${tele('Ahora mismo',`<div class="cuatro">${cifra('tren-av',num(marcha),'Trenes en marcha')}${cifra('viajeros',num(cola.reduce((n,t)=>n+t.passengers,0)),'Viajeros con demora')}${cifra('cronometro',num(hoy.reduce((n,t)=>n+t.delay,0)/Math.max(1,hoy.length),1)+' min','Retraso medio de hoy')}${cifra('moneda',s.month.incidents?money(s.month.incidents,0):'0 €','Gasto en averías este mes')}</div>`)}
       ${!ultimas.length&&vista?tele('Cámara de '+g.cat.name(vista[0],s),`<button type="button" class="camara" data-do="station" data-id="${esc(vista[0])}" aria-label="${esc(g.cat.name(vista[0],s))}">${vista[1]}<span><b>${esc(g.cat.name(vista[0],s))}</b></span></button>`,'tele-estacion'):tele('Últimas decisiones',`<h3>Decisiones</h3>${ultimas.length?`<ol class="hechas">${ultimas.map(q=>`<li title="${esc((RESPONSES[q.action]?.label||'')+', '+q.title)}">${obj({crew:'llave',care:'personas',carry:'reloj'}[q.action]||'check',20)}<time>${clock(q.minute)}</time><span>${esc(q.title.split(/ [–-] /)[1]||q.title)}</span><b>${q.delay<=5?'En hora':'+'+num(q.delay)}</b></li>`).join('')}</ol>`:'<p class="nada">Ninguna</p>'}`,'tele-hechas')}
     </div></div>`,after:pared};
 }
@@ -156,22 +166,22 @@ function sheet(g,p){
   const calls=timetableFor(t.service,t.back),m=STOCK[t.service.model],por=cause(s,t),fila=deTren(g,t);
   const pendiente=canDecide(s,t),riesgo=connections(sim,t),q=effect(t.baseDelay,'crew'),salvados=riesgo.filter(a=>t.delay-q.delay>=a.extra).length,tarde=t.start+t.delay;
   const tope=Math.max(t.delay,t.baseDelay,10),enlaces=riesgo.reduce((n,x)=>n+x.projected,0);
-  const nota=id=>effect(t.baseDelay,id).harm,NOMBRE={crew:'Enviar equipo',care:'Atender viajeros',carry:'Esperar'},DIBUJO={crew:'casco',care:'personas',carry:'reloj'};
+  const nota=id=>effect(t.baseDelay,id).harm,[manda,util,mandado]=REMEDIO[motivo(por)]||REMEDIO.otro,NOMBRE={crew:manda,care:'Atender viajeros',carry:'Esperar'},DIBUJO={crew:util,care:'personas',carry:'reloj'};
   const barra=(min,cls='')=>`<i class="regla ${cls}"><u style="width:${100*min/tope}%"></u></i>`;
   const opcion=id=>{
     const a=RESPONSES[id],caro=a.price>s.cash&&a.price>0&&!s.unlimited,min=id==='crew'?q.delay:t.delay,n=nota(id);
     return `<button type="button" class="opcion${id==='crew'?' principal':''}" data-do="dispatch-action" data-id="${id}" aria-label="${esc(NOMBRE[id]+', demora de '+num(min)+' minutos, '+(t.freight?'':'satisfacción menos '+num(n,1)+', ')+(a.price?money(a.price):'sin coste')+(id==='crew'&&salvados?', '+num(salvados)+' enlaces a salvo':''))}"${disabled(caro)}>
       ${obj(DIBUJO[id],34)}<b>${NOMBRE[id]}</b><em>+${num(min)} min</em>${barra(min)}
-      <span class="coste">${obj('moneda',18)}${a.price?money(a.price):'0 €'}</span>${t.freight?'':`<span class="agrado" title="Satisfacción de los viajeros">${obj('estrella',17)}${n>=.05?'−'+num(n,1):'='}</span>`}</button>`;
+      <span class="coste">${obj('moneda',18)}${a.price?money(a.price):'0 €'}</span>${t.freight||n<.05?'':`<span class="agrado" title="Satisfacción de los viajeros">${obj('estrella',17)}−${num(n,1)}</span>`}</button>`;
   };
   return {title:por,content:`<div class="averia">
-    <div class="averia-foto"><img src="${esc(g.photos?.url('train-photos/'+m.photo,s.date))}" alt="${esc(productName(m,s.date))}"></div>
+    <div class="averia-foto${ESCENAS[motivo(por)]?' maqueta':''}"><img src="${esc(ESCENAS[motivo(por)]?new URL('media/dioramas/'+ESCENAS[motivo(por)]+'.webp',import.meta.url).href:g.photos?.url('train-photos/'+m.photo,s.date))}" alt="${esc(productName(m,s.date))}"></div>
     ${anden({clave:'averia',numero:String(fila.platform||''),tren:fila,minuto:()=>g.time??s.minute,fecha:s.date,alto:150,accion:'trip'})}
     <aside><div class="averia-motivo">${obj(motivo(por),60)}<b${t.delay>5&&!t.reply?'':' class="bien"'}>${t.delay?'+'+num(t.delay)+'<small>min</small>':'En hora'}</b></div>
       <div class="averia-datos"><span>${obj(t.freight?'contenedor':'viajeros',24)}<b>${t.freight?num(t.tonnes)+' t':num(t.passengers)}</b>${t.freight?'':'viajeros'}</span>
         ${riesgo.length&&pendiente?`<span class="mal" title="${esc('Enlaces en riesgo: '+riesgo.slice(0,8).map(x=>cat.name(x.station,s)+', '+num(x.projected)).join('. '))}">${obj('desvio',24)}<b>${num(enlaces)}</b>sin enlace</span>`:''}</div>
       ${pendiente?`<div class="opciones">${['crew',...(t.passengers>0?['care']:[]),'carry'].map(opcion).join('')}</div>`
-        :`<div class="averia-hecha">${obj('check',40)}<b>${t.reply?{crew:'Equipo enviado',care:'Viajeros atendidos',carry:'En espera'}[t.reply]:t.delay>5?'Ha salido':'En hora'}</b></div>
+        :`<div class="averia-hecha">${obj('check',40)}<b>${t.reply?{crew:mandado,care:'Viajeros atendidos',carry:'En espera'}[t.reply]:t.delay>5?'Ha salido':'En hora'}</b></div>
           ${t.reply?`<dl class="antes"><dt>Antes</dt><dd>${barra(t.baseDelay)}<b>+${num(t.baseDelay)} min</b></dd><dt>Ahora</dt><dd>${barra(t.delay,'bien')}<b>+${num(t.delay)} min</b></dd><dt>Coste</dt><dd class="solo"><b>${RESPONSES[t.reply].price?money(RESPONSES[t.reply].price):'0 €'}</b></dd></dl>`:''}
           ${tarde>=s.minute?`<button type="button" class="btn primary" data-do="board-at" data-id="${esc(s.date+'|'+t.id)}">Ir a la salida, ${clock(tarde)}</button>`:''}`}
     </aside></div>`,

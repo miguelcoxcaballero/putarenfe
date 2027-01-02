@@ -77,3 +77,16 @@ body,button,input,select,textarea{font-family:var(--letra)}
 }
 
 .modal-confirm .modal-body p{margin:0;font-size:17px;line-height:1.5;color:var(--tinta)}.modal-confirm .actions{margin-top:22px}
+
+/* «Hacer»: aro y globo sobre el botón que toca. No recogen el ratón, salvo el aspa. */
+#senda{position:fixed;inset:0;z-index:400;pointer-events:none}
+#senda>i{position:absolute;border:3px solid #ffb02e;border-radius:7px;transition:left .18s,top .18s,width .18s,height .18s}
+#senda>i::after{content:'';position:absolute;inset:-3px;border:3px solid #ffb02e;border-radius:7px;animation:senda 1.3s ease-out infinite}
+#senda>div{position:absolute;display:flex;align-items:center;gap:6px;min-height:42px;padding:0 4px 0 15px;border-radius:4px;background:#ffb02e;color:#2a0c25;box-shadow:0 8px 22px #0007}
+#senda>div::after{content:'';position:absolute;left:var(--punta);width:14px;height:14px;margin-left:-7px;background:#ffb02e;rotate:45deg}
+#senda>.arriba::after{bottom:-6px}#senda>.abajo::after{top:-6px}
+#senda b{font:600 17px/1.2 var(--letra);white-space:nowrap}
+#senda button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none;color:inherit;cursor:pointer;pointer-events:auto;border-radius:3px;z-index:1}#senda button:hover{background:#2a0c2522}
+#senda.nuevo>div{animation:senda-globo .22s ease-out}
+@keyframes senda{to{inset:-15px;opacity:0;border-radius:16px}}@keyframes senda-globo{from{opacity:0;translate:0 7px}}
+@media(prefers-reduced-motion:reduce){#senda>i,#senda>i::after,#senda.nuevo>div{animation:none;transition:none}}

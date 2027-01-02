@@ -154,7 +154,7 @@ export async function stationModel(layout,look,options,traffic,extra={}){
   const benches=extra.props?.benches??extra.building?.benches;
   const inclines=extra.props?.inclines;
   const walkways=extra.building?.walkways;
-  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines,walkways});
+  const crowd=new (extra.Crowd||Crowd)(layout,look,{fleet,options,decks,benches,inclines,walkways,levels,rows:traffic});
   await respira(extra.signal);
   const reform=fittingsLayer(layout,levels,look,options,traffic,extra.props);
   const security=securityLayer(layout,levels,look,options,extra,crowd);
@@ -222,7 +222,7 @@ export async function stationModel(layout,look,options,traffic,extra={}){
     },
     update(rows,settings){
       fleet.update(rows,settings);
-      crowd.actualizar?.(settings);
+      crowd.actualizar?.(settings,rows);
       look.signs.refresh(settings.minute,rows);
       extra.building?.update(rows,settings);
       extra.props?.update(rows,settings);

@@ -319,7 +319,7 @@ export const actions={
   contract:(g,id)=>{
     const e=g.s.stations[g.page.id],item=S.mejoras(e).find(x=>x.id===id);
     const extra=Math.max(0,item.coste-e.caja);
-    g.ask(item.nombre,'Duración estimada de '+labelMonth(item.plazo)+'. La estación aporta '+cash(item.coste-extra)+' y tu compañía aporta '+cash(extra)+'.','Contratar',()=>{
+    g.ask(item.nombre,'Duración estimada de '+labelMonth(item.plazo)+'. La estación aporta '+money((item.coste-extra)/1e6)+' y tu compañía aporta '+money(extra/1e6)+'.','Contratar',()=>{
       notice(manageStation(g.sim,g.page.id,'works',id),'work');g.changed();
     });
   },

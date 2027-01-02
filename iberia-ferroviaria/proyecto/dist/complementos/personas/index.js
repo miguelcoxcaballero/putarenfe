@@ -17,9 +17,9 @@ let modelos;                                     // una sola lectura para todas 
 
 
 export class Crowd{
-  constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla,decks,benches,inclines,walkways}={}){
+  constructor(layout,look,{fleet=null,options={},densidad=1,sombras,Reserva=Sencilla,decks,benches,inclines,walkways,levels,rows}={}){
     this.layout=layout;this.look=look;this.fleet=fleet;this.options=options;this.Reserva=Reserva;
-    this.decks=decks;this.benches=benches;this.inclines=inclines;this.walkways=walkways;
+    this.decks=decks;this.benches=benches;this.inclines=inclines;this.walkways=walkways;this.levels=levels;this.rows=rows;
     this.densidad=densidad;this.sombras=sombras??look.detailed;
     this.group=new T.Group();this.group.name='Viajeros';
     this.actual=[];this.people=[];this.level=null;this.last=-1e6;this.E={x:0,y:0,z:0,yaw:0,f0:0,f1:0,m:0,v:1};
@@ -75,32 +75,49 @@ export class Crowd{
     if(this.reserva){this.reserva.replan();this.people=this.reserva.people;return}
     if(!this.lotes)return;
     const {look,modelos:m}=this;
-    this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet,this.decks,this.benches,this.inclines,this.walkways);
+    this.conducta=new Conducta(this.layout,new Vestuario(m,this.options.date),look.detailed,this.fleet,this.decks,this.benches,this.inclines,this.walkways,
+      {levels:this.levels,rows:this.rows,densidad:this.densidad});
     this.people=[...this.conducta.gente,...this.conducta.tren];
+    this.deprisa=true;
     this.last=-1e6;look.invalidate?.();
   }
   // Cambio de hora o de fecha sin rehacer la estación.
-  actualizar(options){this.options={...this.options,...options}}
+  actualizar(options,rows){
+    this.options={...this.options,...options};
+    if(rows){this.rows=rows;this.conducta?.viajeros?.cambia(rows,this.options.date)}
+  }
+  // Los itinerarios se escriben a ratos sueltos, unos minutos antes de hacer falta. Solo al entrar
+  // en la estación o al saltar de hora se les da más tiempo por cuadro, hasta ponerse al día.
+  planifica(){
+    const q=this.conducta.viajeros,m=this.fleet?.minute;if(!q||!Number.isFinite(m))return;
+    if(abs(m-(this.minuto??m))>3)this.deprisa=true;
+    this.minuto=m;
+    if(q.avanza(m,this.deprisa?24:this.look.detailed?2.5:1.5))this.deprisa=false;
+    else if(this.deprisa)this.look.invalidate?.();
+  }
   dispose(){this.cerrada=true;this.materiales?.cuerpo.dispose();this.materiales?.sombra.dispose()}
   refresh(tiempo,ojo,forzar=false,camara=null){
     if(this.reserva){this.reserva.level=this.level;return this.reserva.refresh(tiempo,ojo,forzar)}
     if(!this.conducta||!forzar&&tiempo-this.last<(this.look.detailed?.024:.09)&&tiempo>=this.last)return false;
     this.last=tiempo;
-    this.conducta.trenes();
+    this.planifica();this.conducta.trenes();
     const {E,umbrales:U,ajuste:K,cuerpos,atrezo,esfera,tronco}=this,cuanta=afluencia(this.options.minute)*this.densidad;
     const plano=camara?.isPerspectiveCamera?2*tan(camara.fov*PI/360)/(camara.zoom||1):.83;
     if(camara){this.mat.multiplyMatrices(camara.projectionMatrix,camara.matrixWorldInverse);tronco.setFromProjectionMatrix(this.mat,camara.coordinateSystem,camara.reversedDepth)}
     this.actual.length=0;
     let vistos=0,cerca=0;
-    for(const p of this.people){
-      if(p.umbral>cuanta||this.level&&p.y>=this.level.y+.015)continue;
-      if(!this.conducta.estado(p,tiempo,E))continue;
+    const ahora=this.conducta.ahora,viajeros=this.conducta.viajeros?.gente||[],fijos=this.people.length;
+    for(let i=fijos+viajeros.length-1;i>=0;i--){
+      const p=i<fijos?this.people[i]:viajeros[i-fijos];
+      if(p.itinerario){if(ahora<p.t0||ahora>=p.t1)continue}
+      else if(p.umbral>cuanta||this.level&&p.y>=this.level.y+.015)continue;
+      if(!this.conducta.estado(p,tiempo,E)||this.level&&p.itinerario&&E.y>=this.level.y+.35)continue;
       if(this.level&&E.y>this.level.y+2.2)continue;
       const pos=p.posicion||={};
       pos.x=E.x;pos.y=E.y;pos.z=E.z;
       if(p.control){
         pos.canal=p.control.id;pos.maleta=!!p.maleta;
-        pos.progreso=((tiempo+p.desfase)%p.g.T-p.control.inicio)/p.control.tiempo;
+        pos.progreso=((p.itinerario?ahora-p.t0:(tiempo+p.desfase)%p.g.T)-p.control.inicio)/p.control.tiempo;
       }
       this.actual.push(pos);
       const d=max(.3,hypot(E.x-ojo.x,E.y+.9-ojo.y,E.z-ojo.z)),h=1.72*p.escala/(d*plano);

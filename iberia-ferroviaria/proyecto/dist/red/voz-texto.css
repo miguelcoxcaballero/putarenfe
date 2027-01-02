@@ -1,0 +1,32 @@
+/* Texto de las voces: lo dicho, pleno; la palabra que suena, sobre color plano; lo pendiente, más tenue. */
+.vt-p{border-radius:2px}
+.vt-viva .vt-p{opacity:.68}
+.vt-viva .vt-ya,.vt-viva .vt-va{opacity:1}
+.vt-viva .vt-va{background:var(--vt-fondo,#c93a17);color:var(--vt-tinta,#fff);box-shadow:0 0 0 2px var(--vt-fondo,#c93a17)}
+
+.vt-rotulo{position:fixed;z-index:303;display:flex;align-items:center;box-sizing:border-box;border-radius:4px;color:#fff;font-family:var(--letra,'Panel IF',sans-serif);animation:vt-entra .18s ease-out}
+.vt-rotulo .vt-texto{margin:0;text-align:left;overflow:hidden;overflow-wrap:anywhere}
+.vt-rotulo nav{display:flex;flex:none;align-self:stretch}
+.vt-rotulo nav button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;border:0;border-left:1px solid #ffffff2e;border-radius:0;background:none;color:inherit;cursor:pointer}
+.vt-rotulo nav button:last-child{border-radius:0 4px 4px 0}
+.vt-rotulo nav button:hover{background:#ffffff1f}
+.vt-rotulo nav button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+/* Megafonía: dos líneas, con los colores de las pantallas de la estación. */
+.vt-mega{--vt-fondo:#5fe0af;--vt-tinta:#102341;background:#102341;border:1px solid #2b4468}
+.vt-mega i{display:grid;place-items:center;align-self:stretch;flex:none;width:52px;border-radius:3px 0 0 3px;background:#bfefd5;color:#102341}
+.vt-mega .vt-texto{flex:1;min-width:0;height:54px;margin:7px 14px;padding:0 3px;font-size:19px;font-weight:600;line-height:27px}
+/* Personajes: cuando hablan y su texto no está en la pantalla. */
+.vt-persona{background:#2a0c25;border:1px solid #5b2a52}
+.vt-persona img{flex:none;align-self:stretch;width:72px;min-height:84px;object-fit:cover;object-position:50% 15%;border-radius:3px 0 0 3px}
+.vt-persona>div{flex:1;min-width:0;padding:9px 14px 11px}
+.vt-persona b{display:block;font-size:15px;font-weight:600;line-height:1.3;color:#f3d9a4}
+.vt-persona .vt-texto{max-height:150px;margin:2px -3px 0;padding:0 3px;font-size:18px;line-height:25px}
+@media(max-width:720px){
+  .vt-mega i{width:38px}.vt-mega .vt-texto{height:46px;margin:6px 9px;font-size:16px;line-height:23px}
+  .vt-persona{flex-wrap:wrap}.vt-persona img{position:absolute;left:0;top:0;width:48px;height:48px;min-height:0;border-radius:3px 0 4px}
+  .vt-persona>div{padding:0 10px 9px}.vt-persona b{padding-left:48px;line-height:46px}
+  .vt-persona .vt-texto{max-height:198px;font-size:16px;line-height:22px}
+  .vt-persona nav{width:100%;border-top:1px solid #ffffff2e}.vt-persona nav button{flex:1}.vt-persona nav button:first-child{border-left:0}
+}
+@keyframes vt-entra{from{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.vt-rotulo{animation:none}}

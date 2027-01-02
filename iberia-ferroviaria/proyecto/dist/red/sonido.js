@@ -7,6 +7,7 @@ import {savePrefs} from './memoria.js';
 import {Album,SONGS} from './album.js';
 import {regla,hoja,pasa} from './cabina.js';
 import {ONDAS} from './ondas.js';
+import {vigila} from './voz-texto.js';
 globalThis.IBERIA_SAMPLE_BASE=file('assets/');
 globalThis.TENFE_MUSIC_ROOT=file('assets/musica/');
 globalThis.TENFE_COMPLEMENTOS_ROOT=file('complementos/');
@@ -92,7 +93,7 @@ function mixAll(g){
   g.audio?.mix(g.pref);g.speaker?.mix();
 }
 export function init(g){
-  g.audioEnable=()=>refresh(g);
+  g.audioEnable=()=>refresh(g);vigila(g);
   mixAll(g);
 }
 export function dispose(g){
@@ -176,6 +177,8 @@ function select(g,song){
 }
 export const actions={
   'voice':(g,id)=>readVoice(g,id),
+  'voz-repite':(g,id)=>{g.speaker??=new Speaker(g);return g.speaker.repite(id||g.speaker.id)},
+  'voz-muda':g=>{g.speaker??=new Speaker(g);g.speaker.calla(!g.pref.vozMuda)},
   'music':g=>{g.speaker?.stop();screen(g)},
   'sound':g=>toggle(g,!g.pref.sound),
   'audio-play':g=>{

@@ -17,6 +17,8 @@ export const situation=(who,subject,mood)=>dialogues.find(q=>q.person===who&&q.t
 const playing=(g,id)=>g.speaker?.id===id&&g.speaker.playing;
 const buttonText=(active,duration)=>active?'Pausar':'Escuchar, '+Math.ceil(duration)+' s';
 const picture=(q,alt='')=>`<img loading="lazy" decoding="async" alt="${esc(alt)}" src="${esc(portrait(q))}">`;
+/** Repetir y silenciar. El texto sigue corriendo aunque la voz esté en silencio. */
+export const mandosVoz=(g,id)=>`<span class="voz-mandos"><button type="button" data-do="voz-repite" data-id="${esc(id)}" aria-label="Repetir" title="Repetir">${icon('rotate-ccw',18)}</button><button type="button" data-do="voz-muda" aria-pressed="${!!g.pref.vozMuda}" aria-label="Silenciar la voz" title="Silenciar la voz">${icon(g.pref.vozMuda?'volume-x':'volume-2',18)}</button></span>`;
 export function interview(g,key,compact=false){
   const q=voices.get(key);if(!q)return '';
   const person=people.get(q.person),active=playing(g,key);
@@ -26,8 +28,8 @@ export function interview(g,key,compact=false){
       <button type="button" class="listen" data-do="voice" data-id="${esc(q.id)}" aria-pressed="${!!active}">
         <i>${icon(a,14)}</i><span>${buttonText(active,q.duration)}</span>
         <em style="width:${g.speaker?.id===q.id?g.speaker.progress*100:0}%"></em>
-      </button></header>
-    ${compact?`<details><summary>Leer la intervención</summary><p>${esc(q.text)}</p></details>`:`<p>${esc(q.text)}</p>`}
+      </button>${mandosVoz(g,q.id)}</header>
+    <p data-voz="${esc(q.id)}">${esc(q.text)}</p>
   </article>`;
 }
 export class Speaker{
@@ -49,7 +51,20 @@ export class Speaker{
     return clamp(this.media.currentTime/total,0,1);
   }
   buttons(){return $$('[data-do="voice"]')}
+  repite(key=this.id){
+    if(!key)return;
+    if(this.id===key&&this.media.getAttribute('src'))this.media.currentTime=0;
+    if(!(this.id===key&&this.playing))return this.speak(key);
+    this.showProgress();
+  }
+  calla(on){
+    this.g.pref.vozMuda=!!on;savePrefs(this.g.pref);this.media.muted=!!on;
+    this.g.track?.attenuate(this.playing&&!on?.22:undefined);this.update();
+  }
   update(){
+    for(const n of $$('[data-do="voz-muda"]')){
+      const on=!!this.g.pref.vozMuda;n.setAttribute('aria-pressed',String(on));n.innerHTML=icon(on?'volume-x':'volume-2',18);
+    }
     for(const n of this.buttons()){
       const q=voices.get(n.dataset.id);if(!q)continue;
       const active=playing(this.g,q.id);
@@ -65,7 +80,7 @@ export class Speaker{
     }
   }
   mix(){
-    this.media.volume=clamp(Number(this.g.pref.speech)||0,0,1);
+    this.media.volume=clamp(Number(this.g.pref.speech)||0,0,1);this.media.muted=!!this.g.pref.vozMuda;
     if(this.playing&&(!this.g.pref.sound||this.media.volume===0))this.stop();
   }
   stop(reset=true){
@@ -89,7 +104,8 @@ export class Speaker{
     }
     this.mix();this.playing=true;
     const token=++this.epoch;
-    g.track?.attenuate(.22);this.update();
+    if(!g.pref.vozMuda)g.track?.attenuate(.22);
+    this.update();
     try{await this.media.play()}
     catch(e){
       if(this.epoch!==token)return;

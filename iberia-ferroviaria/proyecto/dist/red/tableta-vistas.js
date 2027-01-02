@@ -15,6 +15,8 @@ const ve=(id,dentro,cls='',mas='')=>`<button type="button" data-do="tab-ve" data
 const pestanas=(k,lista,hoy)=>`<nav class="tab-fichas">${lista.map(([id,t])=>ve(k+'='+id,esc(t),'',`aria-pressed="${id===hoy}"`)).join('')}</nav>`;
 const hojas=(n,total)=>total<2?'':`<nav class="tab-hojas">${ve('hoja='+(n+total-1)%total,icon('chevron-left',24),'','aria-label="Página anterior"')}<span>${n+1} / ${total}</span>${ve('hoja='+(n+1)%total,icon('chevron-right',24),'','aria-label="Página siguiente"')}</nav>`;
 
+export const ciudad=(g,id)=>{const n=g.cat.node(id,g.s),c=n?.city&&cityName(n.city);return c&&c!==n.city?c:g.cat.name(id,g.s)};
+
 /* Tiempo */
 const lugar=(nombre,lon,lat,izq)=>({nombre,lon,lat,izq});
 export const MADRID=lugar('Madrid',-3.69,40.41);
@@ -44,7 +46,7 @@ function tiempo(g,v){
   const tarde=new Map();for(const t of g.sim.today){if(t.delay<=5)continue;const k=cause(s,t),q=tarde.get(k)||{n:0,max:0};q.n++;q.max=Math.max(q.max,t.delay);tarde.set(k,q)}
   const causas=[...tarde].sort((a,b)=>b[1].n-a[1].n).slice(0,4),tope=causas[0]?.[1].n||1;
   const svg=mapita([[[-3.7,40]]],{prop:RELIEVE,min:5000}),[x,y,an]=svg.match(/viewBox="(\S+) (\S+) (\S+)/).slice(1).map(Number),al=an/RELIEVE;
-  const marcas=CIUDADES.map((l,i)=>{const [a,b]=project([l.lon,l.lat]),q=w(l,s.minute);return ve('ciudad='+i,`${cielo(q,30)}<b>${q.temperature}°</b>`,'tab-marca',`style="left:${((a-x)/an*100).toFixed(1)}%;top:${Math.max(6.5,Math.min(93.5,(b-y)/al*100)).toFixed(1)}%" aria-pressed="${l===c}" aria-label="${esc(l.nombre+', '+q.temperature+' grados, '+q.kind)}" title="${esc(l.nombre)}"`)}).join('');
+  const marcas=CIUDADES.map((l,i)=>{const [a,b]=project([l.lon,l.lat]),q=w(l,s.minute);return ve('ciudad='+i,`${cielo(q,30)}<b>${q.temperature}°</b>`,'tab-marca',`style="left:${((a-x)/an*100+(l.nombre==='Sevilla'?-3:l.nombre==='Málaga'?5:0)).toFixed(1)}%;top:${Math.max(6.5,Math.min(93.5,(b-y)/al*100)).toFixed(1)}%" aria-pressed="${l===c}" aria-label="${esc(l.nombre+', '+q.temperature+' grados, '+q.kind)}" title="${esc(l.nombre)}"`)}).join('');
   return `<div class="tab-tiempo"><div class="tab-tizq"><div class="tab-tmapa">${svg}${marcas}</div>
       <div class="tab-causas"><h3>Retrasos de hoy</h3>${causas.map(([k,q])=>`<p title="Hasta ${num(q.max)} minutos"><span>${esc(k)}</span><i style="--n:${(q.n/tope).toFixed(3)}"></i><b>${num(q.n)}</b></p>`).join('')||'<p><span>Ninguno. Todo sale a su hora.</span></p>'}</div></div>
     <section><header>${cielo(hoy,84)}<p><b>${hoy.temperature}°</b><span>${esc(c.nombre)}<small>${esc(hoy.kind)}</small></span></p></header>

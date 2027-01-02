@@ -5,16 +5,16 @@ import {esc,date,initial} from './ui.js';
 // Con `sola`, la tableta se abre aunque el juego llame a esa ventana desde otro sitio.
 export const APPS={
   rail:{n:'El Raíl',hace:'paper',modales:['paper'],sola:true},
-  anden:{n:'El Andén',hace:'platform',paneles:['platform'],sola:true},
+  anden:{n:'El Andén',paneles:['platform'],sola:true},
   pop:{n:'Trenes Pop',hace:'trenespop',modales:['trenespop'],sola:true},
-  correo:{n:'Correo',hace:'commissions',paneles:['commissions','assignment']},
+  correo:{n:'Correo'},averias:{n:'Averías'},
   musica:{n:'Música',hace:'music',modales:['music']},
   calendario:{n:'Calendario',hace:'calendar',modales:['calendar']},
   tiempo:{n:'Tiempo'},mapas:{n:'Mapas'},fotos:{n:'Fotos'},recortes:{n:'Recortes'},
   ajustes:{n:'Ajustes',hace:'settings',modales:['settings','help','credits','sources']}
 };
 export const DOCK=['rail','anden','pop','correo','musica'];
-export const REJILLA=['calendario','tiempo','mapas','fotos','recortes','ajustes'];
+export const REJILLA=['averias','calendario','tiempo','mapas','fotos','ajustes'];
 
 // Superelipse |x|⁵ + |y|⁵ = 1: la esquina continua de los iconos de sistema.
 const SQ=(()=>{let d='';for(let i=0;i<96;i++){const t=i/96*Math.PI*2,c=Math.cos(t),s=Math.sin(t),f=v=>60+60*Math.sign(v)*Math.abs(v)**.4;d+=(i?'L':'M')+f(c).toFixed(2)+' '+f(s).toFixed(2)}return d+'Z'})();
@@ -25,6 +25,7 @@ const DIBUJOS={
   anden:()=>caja('#5b064b',`<path fill="#fff" d="M36 24h48a16 16 0 0 1 16 16v34a16 16 0 0 1-16 16H62L44 104V90h-8a16 16 0 0 1-16-16V40a16 16 0 0 1 16-16z"/><path fill="#5b064b" d="M40 35h40a8 8 0 0 1 8 8v13H32V43a8 8 0 0 1 8-8z"/><circle cx="39" cy="73" r="6" fill="#e14924"/><circle cx="81" cy="73" r="6" fill="#e14924"/><path fill="#5b064b" d="M52 70h16v6H52z"/>`),
   pop:()=>caja('#13c1ac',`<g transform="translate(-15.500 -3.500) scale(2.080)"><path d="M19 26a11 11 0 0 1 10-9 13 13 0 0 1 24 6 10 10 0 0 1 1 20H19a9 9 0 1 1 0-17z" fill="#fff"/><path d="M31 25h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H31a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3zM31 32h13M31 38l-4 5m17-5 4 5" fill="none" stroke="#006e60" stroke-width="2.300" stroke-linecap="round"/></g>`),
   correo:()=>caja('#1f5f8f',`<path fill="#fff" d="M27 34h66a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8z"/><path d="M23 39.500 54 66a9.500 9.500 0 0 0 12 0l31-26.500M23 81l23-21m51 21L74 60" fill="none" stroke="#1f5f8f" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>`),
+  averias:()=>caja('#d8321b',`<path fill="#fff" d="M53 24a8 8 0 0 1 14 0l31 56a8 8 0 0 1-7 12H29a8 8 0 0 1-7-12z"/><path fill="#d8321b" d="M55 46h10l-1.500 23h-7z"/><circle cx="60" cy="79" r="5.500" fill="#d8321b"/>`),
   musica:()=>caja('#e14924',`<path fill="#fff" d="M47 35.500 89 26a3 3 0 0 1 3.700 3v46.500a13.500 11.500 0 1 1-8-10.500V45.500L55 52v32.500A13.500 11.500 0 1 1 47 74z"/>`),
   calendario:g=>caja('#fff',`<path fill="#e14924" d="M0 0h120v36H0z"/><text x="60" y="26" text-anchor="middle" font-family="Panel IF,sans-serif" font-weight="600" font-size="20" fill="#fff">${esc(initial(date(g.s.date,'wd')))}</text><text x="60" y="99" text-anchor="middle" font-family="Panel IF,sans-serif" font-weight="500" font-size="64" letter-spacing="-2" fill="#35062c">${+g.s.date.slice(8)}</text>`),
   tiempo:()=>caja('#2b76ab',`<circle cx="45" cy="47" r="22" fill="#f8b84e"/><path fill="#fff" d="M46 91a17 17 0 0 1-1-34 23 23 0 0 1 43-3 19 19 0 0 1 1 37z"/>`),

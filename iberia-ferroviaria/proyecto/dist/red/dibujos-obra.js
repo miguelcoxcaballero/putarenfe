@@ -7,7 +7,7 @@ import {obj} from './piezas.js';
 const MES=new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',month:'short',year:'numeric'});
 export const mes=iso=>{const d=new Date(String(iso||'').slice(0,10)+'T12:00Z');return Number.isFinite(d.getTime())?MES.format(d).replace(/\./g,'').replace(' de ',' '):'-'};
 // Nombre de estación sin el apellido de homenaje, para rótulos.
-export const corto=n=>String(n||'').replace(/-(Almudena Grandes|Clara Campoamor)\b/g,'');
+export const corto=n=>String(n||'').replace(/-(Almudena Grandes|Clara Campoamor)\b/g,'').replace(/\s+[–—]\s+/g,' - ');
 export const dura=m=>m<24?num(m)+(Math.round(m)===1?' mes':' meses'):num(m/12,1)+' años';
 const CORTAS=['Estudio','Suelo','Plataforma','Vía','Energía','Pruebas'];
 const f1=v=>Math.round(v*10)/10;

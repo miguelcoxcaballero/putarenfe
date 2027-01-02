@@ -75,3 +75,4 @@
   .averia-hecha b{font-size:36px}.antes dt{font-size:21px}.antes b{font-size:28px}.antes dd{grid-template-columns:1fr 124px}.averia .btn{min-height:60px;font-size:20px}
 }
 .antes{flex:1;align-content:space-evenly;margin:0}
+.averia-foto.maqueta img{object-position:72% 50%}

@@ -143,7 +143,7 @@ def extruye(P, y0, y1, b=0.):
 M_ = dict(pintura=dict(r=.32, capa=.5), mate=dict(r=.75), muro=dict(r=.85, rel=(3., .35), var=(1.2, .16)), piedra=dict(r=.82, rel=(4.5, .6), var=(.9, .3)), roca=dict(r=.9, rel=(1.6, .9), var=(.5, .4)),
           teja=dict(r=.62, var=(2., .3)), madera=dict(r=.34, capa=.6, veta=1), tabla=dict(r=.62, veta=1), laton=dict(r=.24, m=1., var=(1.5, .12)), oro=dict(r=.27, m=1., rel=(7., .08), var=(.8, .1)), acero=dict(r=.3, m=1.), hierro=dict(r=.5, m=.35),
           goma=dict(r=.7), tierra=dict(r=.95, rel=(5., .7), var=(2.2, .16)), hierba=dict(r=.7, tras=.35), hoja=dict(r=.5, tras=.35, azar=1), balasto=dict(r=.9, var=(3., .3)), agua=dict(r=.045, capa=.6, rel=(.55, .12)),
-          algodon=dict(r=1., sss=.6), cristal2=dict(r=.08, capa=.8), cristal=dict(r=.03, vidrio=.72), luz=dict(em=5.), luzfuerte=dict(em=26.), luzsuave=dict(em=1.4), luzreloj=dict(em=1.5), espuma=dict(r=.15, sss=.4, capa=.5), tela=dict(r=.9, rel=(20., .3)), papel=dict(r=.8), nieve=dict(r=.6, sss=.3, rel=(2., .2)), tablero=dict(r=.55, veta=1), lucido=dict(r=.5), lluvia=dict(r=.2, vidrio=.45), chapa=dict(r=.62, var=(1.2, .1)), asfalto=dict(r=.8, rel=(18., .3), var=(.8, .15)), pizarra=dict(r=.5, var=(3., .14)), hormigon=dict(r=.85, rel=(3., .3), var=(.6, .22)),
+          algodon=dict(r=1., sss=.6), cristal2=dict(r=.08, capa=.8), cristal=dict(r=.03, vidrio=.72), luz=dict(em=5.), luzfuerte=dict(em=26.), luzsenal=dict(em=1.5), luzsuave=dict(em=1.4), luzreloj=dict(em=1.5), espuma=dict(r=.15, sss=.4, capa=.5), tela=dict(r=.9, rel=(20., .3)), papel=dict(r=.8), nieve=dict(r=.6, sss=.3, rel=(2., .2)), tablero=dict(r=.55, veta=1), lucido=dict(r=.5), charco=dict(r=.14, capa=.5, rel=(3., .08)), lluvia=dict(r=.2, vidrio=.45), chapa=dict(r=.62, var=(1.2, .1)), asfalto=dict(r=.8, rel=(18., .3), var=(.8, .15)), pizarra=dict(r=.5, var=(3., .14)), hormigon=dict(r=.85, rel=(3., .3), var=(.6, .22)),
           suelo=dict(r=.22, var=(.3, .15)), esmalte=dict(r=.14, capa=.8), ladrillo=dict(r=.85, var=(2.5, .2)), mamposteria=dict(r=.88, rel=(2.6, .9), var=(1.6, .28)), cuero=dict(r=.45, rel=(14., .25), var=(1., .2)))
 
 
@@ -174,7 +174,7 @@ def material(n):
     if d.get('azar'): o = N('ShaderNodeObjectInfo'); sal = por(sal, o.outputs['Random'], .88, 1.12)
     if d.get('veta'):
         q = N('ShaderNodeMapping'); q.inputs['Scale'].default_value = (.35, 5., 6.); K(tc, q.inputs[0]); w = N('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 1.1; w.inputs['Detail'].default_value = 7; w.inputs['Distortion'].default_value = 1.4; K(q.outputs[0], w.inputs['Vector']); sal = por(sal, w.outputs[0], .55, 1.3)
-    if n not in ('agua', 'acero', 'cristal', 'nieve', 'tablero', 'laton'): sal = _nevar(nt, sal)
+    if n not in ('agua', 'charco', 'acero', 'cristal', 'nieve', 'tablero', 'laton'): sal = _nevar(nt, sal)
     K(sal, p.inputs['Base Color']); p.inputs['Roughness'].default_value, p.inputs['Metallic'].default_value = d['r'], d.get('m', 0.)
     if 'capa' in d: p.inputs['Coat Weight'].default_value, p.inputs['Coat Roughness'].default_value = d['capa'], .08
     if 'rel' in d: b = N('ShaderNodeBump'); b.inputs['Strength'].default_value = d['rel'][1]; b.inputs['Distance'].default_value = .12; K(ruidoso(d['rel'][0], 6.), b.inputs['Height']); K(b.outputs[0], p.inputs['Normal'])
@@ -628,8 +628,8 @@ def banco(L, M, color='#8a4a2c'):
 def semaforo(L, M, estado='rojo', h=4.6, e=1., focos=3):
     """Señal luminosa española: pantalla negra orlada de blanco, verde arriba, rojo en medio y amarillo abajo, con su placa."""
     M = M @ S(e); L.mas('hormigon', caja(.7, .7, .35, .04, True), '#a89f92', M); L.mas('hierro', cil(.085, h, 12), '#a7adae', M); hp = .42 * focos + .3; L.mas('lucido', caja(.78, .05, hp + .1, .1), '#e9e6dd', M @ T(0, -.06, h)); L.mas('lucido', caja(.68, .07, hp, .09), '#141214', M @ T(0, -.09, h)); L.mas('lucido', caja(.4, .26, hp * .86, .05), '#1c1a1d', M @ T(0, .1, h))
-    for i, (k, q) in enumerate((('amarillo', '#ffb02e'), ('rojo', '#ff2a14'), ('verde', '#2dff9a'))[:focos]):
-        z = h + .42 * (i - (focos - 1) / 2); on = k == estado; L.mas('luzfuerte' if on else 'lucido', cil(.12, .04, 18), q if on else '#0a090b', M @ T(0, -.12, z) @ Rx(90)); L.mas('hierro', barrido([(-.008, 0), (.008, 0), (.008, .2), (-.008, .2)], [(.15 * math.cos(a), -.12, .15 * math.sin(a)) for a in np.linspace(-.3, 3.44, 12)], arriba=(0, -1, 0)), '#141214', M @ T(0, 0, z))
+    for i, (k, q) in enumerate((('amarillo', '#ffb02e'), ('rojo', '#ff0a04'), ('verde', '#2dff9a'))[:focos]):
+        z = h + .42 * (i - (focos - 1) / 2); on = k == estado; L.mas('luzsenal' if on else 'lucido', cil(.12, .04, 18), q if on else '#0a090b', M @ T(0, -.12, z) @ Rx(90)); L.mas('hierro', barrido([(-.008, 0), (.008, 0), (.008, .2), (-.008, .2)], [(.15 * math.cos(a), -.12, .15 * math.sin(a)) for a in np.linspace(-.3, 3.44, 12)], arriba=(0, -1, 0)), '#141214', M @ T(0, 0, z))
     L.mas('lucido', caja(.34, .03, .46, .015), '#e9e6dd', M @ T(0, -.1, h - hp / 2 - .5)); L.copias('hierro', caja(.4, .04, .03, .008), [M @ T(0, .16, .7 + i * .35) for i in range(int((h - 1) / .35))], '#a7adae'); [L.mas('hierro', caja(.03, .03, h - .8, .006, True), '#a7adae', M @ T(x, .16, .5)) for x in (-.2, .2)]
 
 

@@ -5,7 +5,7 @@ import {getGeometry,addDays} from './catalogo.js';
 import {jobPhase,jobDate,jobPaths,projectServices,proposed,upgradeOptions,publicJobs,PHASES} from './obras.js';
 import {dossiers,summaryName,profile,budgetDetail,riskDetail,bindProfile} from './trazado.js';
 import {gaugeName,gaugeSize,powerName} from './material.js';
-import {mapita} from './ventanas.js';
+import {mapita,fotoEstacion} from './ventanas.js';
 import {obj,fichero,vacio} from './piezas.js';
 import {faseNum,fotoFase,diagrama,seccion,fotoVia,reparto,boton,hojas,contrato,mes,dura,corto,TINTA_VIA} from './dibujos-obra.js';
 import {FASES,NOMBRE_FASE,cargarObra,faseDe,conObra} from '../estaciones/obras.js';
@@ -13,7 +13,7 @@ import {planNode} from './paradas.js';
 import {$,$$,icon,esc,ib,btn,row,tabs,sub,blurb,field,checked,selected,options,clock,readTime,date,money,signed,pct,num,short,setText,notice,progress,metric,ratio,pair,empty,color,disabled,labelMonth,distanceLabel,euro,initial,travelTime,signClass,toggle,saveFile} from './ui.js';
 
 const label=job=>job.type==='public'?job.forecast?'Plan público, simulación':'Obra histórica':job.type==='track'?'Vía propia':job.type==='project'?'Proyecto cofinanciado':job.type==='upgrade'?'Mejora':'Proyecto disponible';
-const edgeName=(g,e)=>g.cat.name(e.a,g.s)+' – '+g.cat.name(e.b,g.s);
+const edgeName=(g,e)=>g.cat.name(e.a,g.s)+' - '+g.cat.name(e.b,g.s);
 const engineeringTypes={via:'Vía cartografiada',obra:'Obra cartografiada',propuesta:'Propuesta cartografiada',calculo:'Conexión simulada',base:'Eje de referencia'};
 const engineeringName=(g,e)=>edgeName(g,e).replaceAll('Nudo de Bergara · ','Bergara ');
 const projectsList=g=>publicJobs(g.s,g.cat).concat(g.s.jobs);
@@ -43,7 +43,7 @@ function stationWorks(g){
     const fase=faseDe(o,hoy),hito=o.hitos.find(h=>h[0]>hoy);
     if(fase==='despues')return null;
     return {orden:hito?.[0]||'9',html:`<button type="button" class="ob-losa" data-do="visit" data-id="${esc(n.id)}" aria-label="${esc(n.name+', estación en obra'+(hito?', '+hito[1]:''))}">
-      <img src="${new URL(`../estaciones/obras/${id}-${fase}.webp`,import.meta.url).href}" alt="" loading="lazy" onerror="this.src=this.src.replace(/-\\w+\\.webp/,'-despues.webp');this.onerror=null"><span><b>${esc(corto(n.name))}</b><small>${hito?mes(hito[0]):NOMBRE_FASE[fase]}</small></span></button>`};
+      ${fotoEstacion(id)||mapita([[coordinates(n),coordinates(n).map(v=>v+.002)]],{color:'#ff8a5c',prop:2.3,min:60})}<span><b>${esc(corto(n.name))}</b><small>${hito?mes(hito[0]):NOMBRE_FASE[fase]}</small></span></button>`};
   }).filter(Boolean).sort((a,b)=>a.orden.localeCompare(b.orden));
   return lista.map(x=>x.html);
 }
@@ -86,13 +86,7 @@ function project(g,p){
     if(!idea&&!j.done)h.push(diagrama(j.start,jobDate(s,j)||j.due,s.date,j.progress,PHASES));
     h.push(`<div class="ob-hechos">${hecho(distanceLabel(j.km,0),'longitud')}${idea?hecho(distanceLabel(j.estimate.tunnels,0),'túnel')+hecho(distanceLabel(j.estimate.bridges,0),'viaducto'):hecho(mes(j.start),'comienzo')+hecho(j.paused?'En pausa':mes(jobDate(s,j)),j.done?'inauguración':'apertura')}</div>`);
     if(idea)h.push(`<div class="ob-hechos">${hecho(money(j.plan.total,0),'tu parte')}${hecho(dura(j.plan.duration),'de obra')}${hecho(pct(j.plan.probability),'riesgo')}</div>`);
-    const extra=[];
-    if(pub&&j.forecast&&!j.done&&j.remaining>31&&j.advance<18){
-      const months=Math.min(3,Math.max(1,Math.floor(j.remaining/31)-1),18-j.advance);
-      extra.push(`<button type="button" class="btn" data-do="advance-public" data-id="${esc(j.id)}">Abrir ${labelMonth(months)} antes, ${money(j.km*months*.32)}</button>`);
-    }
-    if(!pub&&s.unlimited&&!j.done&&!idea)extra.push(`<button type="button" class="btn" data-do="finish-work" data-id="${esc(j.id)}">Terminar ahora</button>`);
-    if(extra.length)h.push(extra.join(''));
+    if(!pub&&s.unlimited&&!j.done&&!idea)h.push(`<button type="button" class="btn" data-do="finish-work" data-id="${esc(j.id)}">Terminar ahora</button>`);
   }else if(tab==='dinero'&&idea)h.push(budgetDetail(j.plan));
   else if(tab==='dinero'){
     const falta=Math.max(0,j.cost-j.paid),extra=j.cost-j.originalCost;
@@ -103,14 +97,18 @@ function project(g,p){
     if(r)h.push(profile(r),seccion(r),`<div class="ob-hechos">${hecho(num(r.speed)+' km/h','velocidad')}${hecho(gaugeName(r.gauge),'ancho')}${hecho(powerName(r.power),'energía')}</div>`);
     else{const q=pagina(g,ends.filter(e=>g.cat.proposals?.[e.id]),6);h.push(`<div class="ob-tabla tramos"><div class="cab" aria-hidden="true"><span></span><span>km</span><span>túnel</span><span>viaducto</span></div>${q.lista.map(e=>{const t=g.cat.proposals[e.id];return `<button type="button" data-do="engineering" data-id="${esc(e.id)}"><b>${esc(engineeringName(g,e))}</b><span>${num(t.km,0)}</span><span>${num(t.tunnels,1)}</span><span>${num(t.bridges,1)}</span></button>`}).join('')}</div>${q.mandos}`)}
   }else if(tab==='paradas'){
-    const filas=servicios.length>1?servicios.map((q,i)=>`<button type="button" data-do="open-service" data-id="${esc(j.id+'|'+i)}" title="Nueva línea por el trazado abierto">${obj(q.freight?'tren-carga':'tren-av',22)}<b>${esc([q.stations[0],q.stations.at(-1)].map(id=>g.cat.name(id,s)).join(' – '))}</b></button>`):
+    const filas=servicios.length>1?servicios.map((q,i)=>`<button type="button" data-do="open-service" data-id="${esc(j.id+'|'+i)}" title="Nueva línea por el trazado abierto">${obj(q.freight?'tren-carga':'tren-av',22)}<b>${esc([q.stations[0],q.stations.at(-1)].map(id=>g.cat.name(id,s)).join(' - '))}</b></button>`):
       paradas.map(n=>j.done?`<button type="button" data-do="place" data-id="${esc(n.id)}"><b>${esc(n.name)}</b></button>`:`<div><b>${esc(n.name)}</b><span>${n.kind==='new'?'Nueva':''}</span></div>`);
     const q=pagina(g,filas,7);h.push(`<div class="ob-tabla paradas">${q.lista.join('')}</div>${q.mandos}`);
   }else{const q=pagina(g,hitos,5);h.push(`<div class="ob-tabla avisos">${q.lista.map(e=>`<div title="${esc(e.text)}"><b>${esc(e.title)}</b><span>+${money(e.amount)}</span><span>+${num(e.days)} días</span></div>`).join('')}</div>${q.mandos}`)}
-  let footer='';
+  let footer='',adelanto='';
+  if(pub&&j.forecast&&!j.done&&j.remaining>31&&j.advance<18){
+    const months=Math.min(3,Math.max(1,Math.floor(j.remaining/31)-1),18-j.advance),n=dura(months);
+    adelanto=`<button type="button" class="btn" data-do="advance-public" data-id="${esc(j.id)}" title="Abrir ${n} antes">−${n}, ${money(j.km*months*.32,0)}</button>`;
+  }
   if(idea)footer=boton({accion:'develop',id:j.id,texto:'Contratar',dato:money(j.plan.deposit)});
   else if(j.done)footer=servicios.length===1?boton({accion:'open-service',id:j.id,texto:servicios[0].freight?'Programar mercancías':'Programar un tren'}):boton({accion:'new-line',texto:'Crear línea'});
-  else footer=`<div class="ob-pie">${!pub&&!j.paused?`<button type="button" class="btn" data-do="pause-work" data-id="${esc(j.id)}">Pausar</button>`:''}${j.paused?boton({accion:'pause-work',id:j.id,texto:'Reanudar'}):boton({accion:'skip',id:jobDate(s,j),texto:'Ir a la apertura'})}</div>`;
+  else footer=`<div class="ob-pie">${adelanto}${!pub&&!j.paused?`<button type="button" class="btn" data-do="pause-work" data-id="${esc(j.id)}">Pausar</button>`:''}${j.paused?boton({accion:'pause-work',id:j.id,texto:'Reanudar'}):boton({accion:'skip',id:jobDate(s,j),texto:'Ir a la apertura'})}</div>`;
   const style={main:true,color:j.done?'#31b091':'#ffb643',dash:j.done?null:[7,4]},estado=idea?'Proyecto':j.paused?'En pausa':jobPhase(j);
   return {title:j.name,head:ib('fit-job','Ver recorrido','scan',j.id,'small'),
     content:`<div class="ob-ficha expediente">${fichas.length>1?fichero('obra-ficha',fichas,tab):''}<div class="ob-foto-obra">${g.photos.image(fotoFase(faseNum(idea?0:j.progress,j.done)),s.date,'')}<span><b>${esc(estado)}</b>${idea||j.done?'':`<strong>${pct(j.progress)}</strong>`}</span></div><div class="ob-pagina de-${tab}">${h.join('')}</div></div>`,footer,

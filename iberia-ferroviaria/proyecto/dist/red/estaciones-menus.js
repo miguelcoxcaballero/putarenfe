@@ -102,17 +102,17 @@ export function place(g,p){
 // r: recuadro sobre la imagen (x, y, ancho, alto en %); v: nota de 0 a 1; m: mejoras; z: zonas de los consejos; p: regla.
 const TURNOS=[['justos','Mínimo'],['medidos','Según demanda'],['todos','Todos']],LIMPIA=[[.5,'Básica'],[1,'Normal'],[1.5,'Reforzada'],[2,'Intensiva']],RENTA=[.6,.8,1,1.2,1.5,1.8].map(x=>[x,pct(x)]);
 const ZONAS={
-  calle:{r:[2.4,46,16,20],n:'Accesos en calle',o:'llave',m:['bicis','aparcamiento','intercambiador'],v:e=>(Math.min(1,e.bicis/120)+Math.min(1,e.aparcamiento/300)+(e.intercambiador?1:0))/3,z:['barrio']},
+  calle:{r:[2.4,46,16,20],n:'Accesos en calle',o:'aparcamiento',m:['bicis','aparcamiento','intercambiador'],v:e=>(Math.min(1,e.bicis/120)+Math.min(1,e.aparcamiento/300)+(e.intercambiador?1:0))/3,z:['barrio']},
   cubierta:{r:[18.9,33.5,20.7,11.5],n:'Cubierta',o:'rayo',m:['solar'],v:e=>e.solar?1:0,z:[]},
   control:{r:[18.9,47.3,10.6,18.5],n:'Control',o:'maleta',m:['carril-control','escaner-rapido'],v:(e,q,d)=>1-d.ahora.cola/14,t:(e,q)=>num(q.colaMin,1)+' min',si:e=>e.controles>0,z:['control'],p:e=>regla({clave:'turnos',nombre:'Turnos',pasos:TURNOS,valor:e.turnos})},
   tornos:{r:[29.9,47.3,9.5,18.5],n:'Tornos',o:'billete',m:['tornos'],v:(e,q,d)=>1-(d.ahora.colaTornos||0)/8,si:e=>e.tornos>0||e.tipo!=='av',z:['tornos']},
-  pantallas:{r:[43.3,33.5,14.8,13.5],n:'Información',o:'megafono',m:['paneles','imagen-2027'],v:e=>e.paneles,z:[]},
+  pantallas:{r:[43.3,33.5,14.8,13.5],n:'Información',o:'panel',m:['paneles','imagen-2027'],v:e=>e.paneles,z:[]},
   vestibulo:{r:[39.9,49,21.5,17],n:'Vestíbulo',o:'viajeros',m:['vestibulo','climatizacion','reforma'],v:(e,q,d)=>1.15-d.ahora.ocupVestibulo*.7,t:(e,q,d)=>pct(d.ahora.ocupVestibulo),z:['vestibulo','confort']},
-  club:{r:[62.2,29,18.9,17.5],n:'Sala Club',o:'estrella',m:['sala-club'],v:e=>e.salaClub?1:0,si:e=>['av','mixta'].includes(e.tipo),z:[]},
-  tiendas:{r:[62.2,48,10.7,17.5],n:'Comercio',o:'cafe',m:['locales'],v:(e,q,d)=>d.comercio.cobertura,t:e=>num(e.locales),z:['locales','renta'],p:e=>regla({clave:'renta',nombre:'Alquiler',pasos:RENTA,valor:e.renta})},
-  aseos:{r:[73.5,48,7.8,17.5],n:'Aseos y limpieza',o:'escoba',m:['aseos'],v:e=>(e.aseos+e.conservacion/100)/2,z:['conservacion'],p:e=>regla({clave:'limpieza',nombre:'Limpieza',pasos:LIMPIA,valor:e.limpieza})},
+  club:{r:[62.2,29,18.9,17.5],n:'Sala Club',o:'plaza',m:['sala-club'],v:e=>e.salaClub?1:0,si:e=>['av','mixta'].includes(e.tipo),z:[]},
+  tiendas:{r:[62.2,48,10.7,17.5],n:'Comercio',o:'tienda',m:['locales'],v:(e,q,d)=>d.comercio.cobertura,t:e=>num(e.locales),z:['locales','renta'],p:e=>regla({clave:'renta',nombre:'Alquiler',pasos:RENTA,valor:e.renta})},
+  aseos:{r:[73.5,48,7.8,17.5],n:'Aseos y limpieza',o:'aseo',m:['aseos'],v:e=>(e.aseos+e.conservacion/100)/2,z:['conservacion'],p:e=>regla({clave:'limpieza',nombre:'Limpieza',pasos:LIMPIA,valor:e.limpieza})},
   anden:{r:[18.9,66.8,15.2,17.8],n:'Andenes',o:'anden',m:['marquesina','anden-largo','via-nueva'],v:(e,q,d)=>1.25-d.ahora.ocupAnden*.5-d.ahora.usoVias*.4,t:(e,q,d)=>pct(d.ahora.usoVias),z:['anden','vias','trenes']},
-  acceso:{r:[51,61,11,24.5],n:'Accesibilidad',o:'puerta',m:['ascensores','escaleras-mecanicas'],v:(e,q,d)=>d.notas.acceso/100,z:['acceso']},
+  acceso:{r:[51,61,11,24.5],n:'Accesibilidad',o:'accesible',m:['ascensores','escaleras-mecanicas'],v:(e,q,d)=>d.notas.acceso/100,z:['acceso']},
   fachada:{r:[85.5,7,8.2,57],n:'Fachada',o:'estacion',m:['fachada'],v:e=>e.fachada?1:.34,z:[]}
 };
 const MEJORA={'carril-control':['Carril de control','escaner'],'escaner-rapido':['Escáner continuo','escaner'],tornos:['Más tornos','tornos'],vestibulo:['Ampliar vestíbulo','sala'],climatizacion:['Climatización','clima'],reforma:['Reforma integral','boveda'],paneles:['Pantallas','panel'],'imagen-2027':['Imagen 2027','senal'],
@@ -133,7 +133,7 @@ export function management(g,p){
   const tab=p.tab==='results'?'results':p.tab==='goals'?'goals':'desk',avisos=S.consejos(e,4),malos=new Map();
   for(const t of avisos){const k=Object.keys(ZONAS).find(k=>(t.mejora&&ZONAS[k].m.includes(t.mejora))||ZONAS[k].z.includes(t.zona));if(k&&!malos.has(k))malos.set(k,t)}
   const alto=`<div class="es-alto">${managed?fichero('station-mode',[['desk','Estación','estacion',e.evento?1:0],['results','Resultados','grafica'],['goals','Objetivos','bandera']],tab):''}
-    ${cifras([cifra('cara-feliz',num(q.satisfaccion),'Satisfacción sobre 100',estado(q.satisfaccion/100),'Satisfacción'),cifra('reloj',num(q.colaMin,1)+' min','Espera en el control',q.colaMin>8?'mal':'','Espera'),cifra('viajeros',short(e.viajerosDia),'Viajeros al día','','Al día'),managed&&cifra('moneda',millones(e.caja),'Caja de la estación','','Caja'),managed&&!!e.obras.length&&cifra('grua',e.obras.length+'/3','Obras a la vez','','Obras')])}
+    ${cifras([cifra('medalla',num(q.satisfaccion),'Satisfacción sobre 100',estado(q.satisfaccion/100),'Satisfacción'),cifra('reloj',num(q.colaMin,1)+' min','Espera en el control',q.colaMin>8?'mal':'','Espera'),cifra('viajeros',short(e.viajerosDia),'Viajeros al día','','Al día'),managed&&cifra('moneda',millones(e.caja),'Caja de la estación','','Caja'),managed&&!!e.obras.length&&cifra('grua',e.obras.length+'/3','Obras a la vez','','Obras')])}
     ${managed?btn('cash-station','Aportar 1 M€','',n.id):btn('assume','Asumir la gestión','',n.id,'primary')}</div>`;
   let cuerpo='';
   if(tab==='desk'){

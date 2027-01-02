@@ -32,7 +32,7 @@ export class Rig {
     this.pose=orbitPose([bounds.x,1,bounds.z],70);
     this.walk=false;this.inside=false;this.rotate=false;this.zoomMin=1.92;
     this.zoomMax=Math.max(bounds.w,bounds.d)*3.63+89;
-    this.floor=0;this.ceiling=45;
+    this.floor=0;this.ceiling=45;this.alza=0;this.suelto=false;
     this.abort=new AbortController();
     const on=(target,name,fn,passive=false)=>target.addEventListener(name,fn,{passive,signal:this.abort.signal});
     on(canvas,'pointerdown',e=>this.down(e));
@@ -206,6 +206,7 @@ export class Rig {
     this.limitPan();
   }
   limitPan(){
+    if(this.suelto)return;                     // a bordo manda el tren, aunque salga del plano
     const b=this.bounds,p=this.pose;
     const margin=Math.max(23,.32*Math.max(b.w,b.d));
     p.x=clamp(p.x,b.left-margin,b.right+margin);
@@ -333,7 +334,7 @@ export class Rig {
     c.userData.paseante=this.walk&&!this.inside;
     const tilt=!this.walk&&this.sectionTilt?this.sectionTilt(p):p.tilt;
     const horizontal=Math.cos(tilt)*p.range;
-    c.position.set(p.x+Math.sin(p.yaw)*horizontal,p.y+Math.sin(tilt)*p.range,p.z+Math.cos(p.yaw)*horizontal);
+    c.position.set(p.x+Math.sin(p.yaw)*horizontal,p.y+Math.sin(tilt)*p.range+(this.walk&&this.alza||0),p.z+Math.cos(p.yaw)*horizontal);
     c.rotation.set(-tilt,p.yaw,0,'YXZ');
     // Keep fine depth resolution from a human eye to a city-wide overview.
     const near=this.walk?.044:clamp(p.range*.00335,.052,1.9);

@@ -62,7 +62,9 @@ export class Guion{
   // ajustando la zancada un pelo. Así nadie arranca ni frena con las piernas abiertas.
   vueltas(a,g,k){return max(.5,Math.round(2*a.c.L/(g.S*k))/2)}
   // Escribe en E la situación en el instante t. `k` = zancada propia (pierna × escala).
-  en(t,E,k,fase){
+  // `vida` es el reloj de los gestos de quien está parado: así, con el tiempo a x30 o en pausa,
+  // la gente respira a su ritmo aunque su itinerario vaya deprisa.
+  en(t,E,k,fase,vida=t){
     const T=this.T,L=this.t;
     t%=T;if(t<0)t+=T;
     let i=L.length-1;while(i>0&&L[i].t0>t)i--;
@@ -82,9 +84,9 @@ export class Guion{
       const w=u/a.d;
       if(a.curva)a.curva(w,E);
       else for(let j=0;j<3;j++){const x=a.a[j]+(a.b[j]-a.a[j])*w;if(j===0)E.x=x;else if(j===1)E.y=x;else E.z=x}
-      E.yaw=a.g;f=t/g.seg+fase;
+      E.yaw=a.g;f=vida/g.seg+fase;
     }else{
-      [E.x,E.y,E.z]=a.p;E.yaw=a.a;f=a.q===3?(a.reves?1-u/a.d:u/a.d):t/g.seg+fase;
+      [E.x,E.y,E.z]=a.p;E.yaw=a.a;f=a.q===3?(a.reves?1-u/a.d:u/a.d):vida/g.seg+fase;
       const n=L[(i+1)%L.length];
       if(previo&&u<.75){const y=b.q===1?b.c.g1:b.q===2?b.g:b.a;E.yaw=mezclaGiro(y,a.a,suave(0,.75,u))}
       if(a.q===0&&n.q===1&&a.d-u<.6&&!n.entra)E.yaw=mezclaGiro(a.a,n.c.g0,suave(.6,0,a.d-u));
@@ -93,7 +95,7 @@ export class Guion{
     E.gesto=a.gesto;E.f0=g.fila+j;E.f1=g.fila+(g.una?min(j+1,n-1):(j+1)%n);E.m=x-j;
     if(previo&&u<CRUCE&&b.gesto!==a.gesto){
       const h=GESTO[b.gesto];let w;
-      if(b.q===1)w=JUNTOS+this.vueltas(b,h,k);else if(b.q===3)w=b.reves?0:.9999;else w=t/h.seg+fase;
+      if(b.q===1)w=JUNTOS+this.vueltas(b,h,k);else if(b.q===3)w=b.reves?0:.9999;else w=vida/h.seg+fase;
       if(!h.una)w-=floor(w);
       const p=suave(0,CRUCE,u);
       E.f0=h.fila+min(h.n-1,floor(w*h.n));E.f1=g.fila+min(n-1,Math.round(x)%n);E.m=p;

@@ -22,12 +22,12 @@ async function run(mobile){
   page.on('pageerror',e=>errors.push(String(e.stack||e)));
   const click=(key,id)=>page.locator(`[data-do="${key}"]${id?'[data-id="'+id+'"]':''}`).filter({visible:true}).first().click();
   const select=page.locator('select[data-compare]');
-  // La foto llena su hueco: con fotos de 3:2 no puede perder más de un tercio por un lado.
-  const aspect=async selector=>{
+  // Las fotos son de 3:2 y llenan su hueco. En el anuncio abierto va a sangre y en vertical a propósito.
+  const aspect=async (selector,menor=1)=>{
     const loc=page.locator(selector).filter({visible:true}).first();
     await loc.waitFor();
     const {width:w,height:h}=await loc.boundingBox();
-    assert.ok(w>0&&w/h>1&&w/h<2.25,selector+' recorta el encuadre del catálogo '+w+'×'+h);
+    assert.ok(w>0&&w/h>menor&&w/h<2.25,selector+' recorta el encuadre del catálogo '+w+'×'+h);
   };
   const check=async model=>{
     await page.waitForFunction(id=>document.querySelector('[data-gallery][aria-busy=false]')?.dataset.train===id,model.id);
@@ -129,7 +129,7 @@ async function run(mobile){
     await aspect('.tp-photo');
     await mark('venta');
     await page.locator('.tp-open').filter({visible:true}).first().click();
-    await aspect('.tp-big');
+    await aspect('.tp-big',.8);
     await mark('oferta');
     console.log(mobile?'móvil':'ordenador',sample?'un par':MODELS.length+' pares','y regreso correctos');
   }catch(e){await mark('error');console.error(errors.slice(0,3));throw e}

@@ -3,7 +3,7 @@ import {picto,PICTOS} from '../red/pictos.js';
 import {icon as linea} from './icons.js';
 const IGUAL={overview:'capa',facade:'estacion',hall:'viajeros',platforms:'anden',security:'maleta',train:'tren-av',timetable:'panel',daylight:'dia',moon:'noche','sound-on':'sonido','sound-off':'silencio',help:'ayuda',
   search:'lupa',camera:'ojo',eye:'ojo',cab:'maquinista',seat:'plaza',doors:'puerta',pantograph:'catenaria',cargo:'contenedor',landscape:'montana',route:'via',clock:'reloj',up:'escalera',city:'ciudad',settings:'engranaje',plan:'mapa',play:'seguir',pause:'pausa',new:'plus',
-  lift:'ascensor',stairs:'escalera',metro:'metro',ticket:'taquilla',garden:'hoja',work:'casco',shop:'tienda',toilet:'aseo',bus:'autobus',parking:'aparcamiento',food:'cafe',door:'salir',build:'llave'};
+  lift:'ascensor',stairs:'escalera',metro:'metro',ticket:'taquilla',garden:'hoja',work:'casco',shop:'tienda',toilet:'aseo',bus:'autobus',parking:'aparcamiento',food:'cafe',door:'salir',build:'llave',hecho:'check'};
 const PROPIO={
   cut:'<path fill-rule="evenodd" d="M24 4 44 14v30H4V14zM24 9.500 10 16.500V22h28v-5.500zM10 27v12h11V27zm17 0v12h11V27z"/>',
   walk:'<circle cx="28" cy="7" r="4.500"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="m14 25 4-7 8-3 2 12-7 7-5 9m12-16 6 7 2 9M27 17l5 6 6 1"/>',

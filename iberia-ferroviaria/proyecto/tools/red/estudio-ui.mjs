@@ -13,6 +13,8 @@ const local=['localhost','127.0.0.1','[::1]'].includes(new URL(url).hostname);
 async function study(width){
   const page=await browser.newPage({viewport:{width,height:844},hasTouch:width<600});
   const errors=[];
+  // Los titulares de prensa tapan la pantalla. Se silencian al salir el primero.
+  await page.addLocatorHandler(page.locator('.titular-calla'),b=>b.click());
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(180000);
   const click=(key,id)=>page.locator(`[data-do="${key}"]${id?`[data-id="${id}"]`:''}`).filter({visible:true}).first().click();
@@ -63,7 +65,7 @@ async function study(width){
     await overlay('all',4);
     await click('work-tab','cost');await click('contract-track');await click('confirm');
     await click('finish-work');
-    await page.getByText('Inauguración',{exact:true}).first().waitFor();
+    await page.getByText('inauguración',{exact:true}).first().waitFor();
     assert.equal(await page.locator('[data-do=finish-work]').count(),0);
     if(local){
       const job=await page.evaluate(()=>window.iberia.s.jobs.at(-1));

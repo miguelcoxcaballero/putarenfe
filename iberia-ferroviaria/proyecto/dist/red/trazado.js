@@ -17,7 +17,7 @@ export const summaryName=r=>keyName(r.purpose)?.name||'Estudio';
 const fresh=()=>({phase:'proposal',landMode:'auto',nodes:[],serial:0,stops:[],name:'',study:false,accelerate:false,speed:250,gauge:'std',power:'25kv',tracks:2,mixed:false,
   routes:[],chosen:0,stage:'start',progress:0,candidate:null,message:'',tab:'path',precision:false,adding:'end',overlay:'all',order:0});
 const routeOf=w=>w.routes[w.chosen]||w.candidate;
-const name=w=>w.name||corto(w.nodes[0]?.name)+' – '+corto(w.nodes.at(-1)?.name);
+const name=w=>w.name||corto(w.nodes[0]?.name)+' - '+corto(w.nodes.at(-1)?.name);
 function stopCount(w,route){
   return w.nodes.filter(isNew).length;
 }
@@ -310,7 +310,7 @@ function planning(g,w){
     if(w.nearby.length)suggestions=w.nodes.length<3?`<div class="ob-camino">${w.nearby.slice(0,innerHeight<840?2:4).map(t=>`<button type="button" data-do="work-point" data-id="in${t.id}" aria-label="Añadir ${esc(t.name)}"><i aria-hidden="true">+</i><b>${esc(t.name)}</b></button>`).join('')}</div>`:`<details class="ob-cerca"><summary>De camino<em>${w.nearby.length}</em></summary><div>${w.nearby.map(t=>`<button type="button" data-do="work-point" data-id="in${t.id}" aria-label="Añadir ${esc(t.name)}"><b>${esc(t.name)}</b><small>${short(t.population)} hab.</small></button>`).join('')}</div></details>`;
   }
   const busca=finder('work-point',{placeholder:!w.nodes.length?'Origen':w.nodes.length===1?'Destino':'Añadir parada'});
-  const puntos=!w.nodes.length?`<div class="ob-pagina ob-inicio">${busca}<div class="ob-ejemplos">${[['leo,ovi','León','Oviedo'],['mad,vll','Madrid','Valladolid'],['sev,hue','Sevilla','Huelva']].map(([ids,a,b])=>`<button type="button" data-do="example-work" data-id="${ids}" aria-label="Probar ${a} y ${b}">${mapita([ids.split(',').map(k=>coordinates(g.cat.node(k,g.s)))],{color:'#e14924',prop:4.3,min:80})}<b>${a} – ${b}</b></button>`).join('')}</div>${dossiers(g.s,2)}</div>`:
+  const puntos=!w.nodes.length?`<div class="ob-pagina ob-inicio">${busca}<div class="ob-ejemplos">${[['leo,ovi','León','Oviedo'],['mad,vll','Madrid','Valladolid'],['sev,hue','Sevilla','Huelva']].map(([ids,a,b])=>`<button type="button" data-do="example-work" data-id="${ids}" aria-label="Probar ${a} y ${b}">${mapita([ids.split(',').map(k=>coordinates(g.cat.node(k,g.s)))],{color:'#e14924',prop:4.3,min:80})}<b>${a} - ${b}</b></button>`).join('')}</div>${dossiers(g.s,2)}</div>`:
     `<div class="ob-pagina">${ordered(w,g)}${busca}${w.nodes.length<3?suggestions:''}<div class="ob-utiles">${w.nodes.length<3?'':suggestions}${valid?`<button type="button" data-do="add-via" aria-pressed="${w.adding==='via'}" title="Marcar un paso en el mapa">Paso</button><button type="button" data-do="work-reverse">Invertir</button>`:''}<button type="button" data-do="work-reset">Borrar</button></div>
       ${problem?aviso(problem):''}${innerHeight>900&&innerWidth>720&&w.nodes.length<5?`<div class="ob-relleno">${g.photos.image('rescate/mega-mediterraneo',g.s.date,'')}</div>`:''}${valid?`<div class="ob-hechos abajo"><span><b>${distanceLabel(offer.km,0)}</b><small>en línea recta</small></span><span><b>${mes(offer.due)}</b><small>entrega</small></span></div>`:''}</div>`;
   return {...base,

@@ -21,6 +21,7 @@ import {montarInformacion, ventanillas} from './salon.js';
 import {acabados, coordenadas,paletaInterior,revestimientos,zonasInteriores} from './superficies.js';
 import {Trazado} from './trazado.js';
 import {entradas,reparto} from './pasillo.js';
+import {Andable} from './andar.js';
 
 // Modelos bajo demanda. El paquete puede residir en la web del juego o en
 // un segundo origen (manual de instalación en tools/trenes3d).
@@ -999,6 +1000,8 @@ export function crearTren(opciones) {
       }))
       .sort((a,b) => a.z - b.z),
     // Dónde quedan las puertas de cada costado, en metros desde el morro.
+    // Por dónde se pisa dentro, para recorrerlo andando. Solo con el modelo de cerca en memoria.
+    andable: () => c.niveles.includes('cerca')&&c.m.niveles.cerca ? c.andar??=new Andable(c.coches,c.m.niveles.cerca,c.m.ficha.id) : null,
     posicionesPuertas: lado => {
       if(!c.entradas.has(lado))c.entradas.set(lado,entradas(c.coches,lado,c.m.niveles.cerca));
       return c.entradas.get(lado).slice();

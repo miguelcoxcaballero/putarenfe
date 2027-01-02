@@ -12,7 +12,7 @@ const legends={
   access:['Acceso al tren, 0 a 100','Sin enlace','Óptimo'],
   gauge:['Ancho de vía',[['Internacional',gaugeInk.std],['Ibérico',gaugeInk.ib],['Mixto',gaugeInk.mixto],['Métrico',gaugeInk.met]]],
   power:['Electrificación',[['25 kV',voltageInk['25kv']],['3 kV',voltageInk['3kv']],['Sin electrificar',voltageInk.no],['Otros',voltageInk.other]]],
-  vmax:['Velocidad máxima',[['< 160','#126a78'],['160–249','#c16b12'],['≥ 250 km/h','#952852']]]
+  vmax:['Velocidad máxima',[['< 160','#126a78'],['160 a 249','#c16b12'],['≥ 250 km/h','#952852']]]
 };
 export function legend(layer){
   const l=legends[layer];

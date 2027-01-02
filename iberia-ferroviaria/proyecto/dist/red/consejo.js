@@ -9,13 +9,13 @@ import {newLine} from './lineas.js';
 import {btn,esc,icon,signed,money,pct,num,short,date,travelTime} from './ui.js';
 import {clamp} from './geo.js';
 import {readVoice} from './sonido.js';
-import './direccion.js';
+import {obj} from './piezas.js';
+import {retos} from './direccion.js';
 
 const voices={line:'1mv6adg',ridership:'nkkhn0',station:'z7gbtm',route:'195bbfb',profit:'1pw3f47'};
 const labels=['Explotación','Tarifas','Material','Territorio','Inversión'];
 const name=(g,id)=>g.cat.name(id,g.s);
 const path=(g,ids)=>ids.map(id=>name(g,id)).join(' – ');
-const captura=(goal,n)=>`<img src="${new URL('media/guia/'+goal+'-'+n+'.webp',import.meta.url).href}" alt="" decoding="async">`;
 
 function entry(g,ids,model=null,count=5){
   const stations=ids.split(' '),sim=g.sim;
@@ -43,57 +43,45 @@ function introLines(g){
   return suggestions;
 }
 
-// Cada reto en tres pasos, con el nombre corto que se ve en pantalla.
-const PASOS={
-  line:['Abrir una línea',['Elige una relación','Ajusta tren y horario','Guarda y circula']],
-  ridership:['Llegar a 100.000 viajeros',['Pon el tiempo en marcha','Busca trenes llenos','Añade salidas']],
-  station:['Mejorar una estación',['Abre una estación','Asume su gestión','Encarga una mejora']],
-  route:['Construir vía',['Elige origen y destino','Repasa el trazado','Encarga el estudio']],
-  profit:['Tres meses en positivo',['Revisa las cuentas','Corrige la que pierde','Cierra el mes']]
-};
-const relacion=(g,{d,q,label},i)=>`<button type="button" class="dx-relacion-nueva" data-do="learn-line" data-id="${esc(d.stations.join(',')+'|'+d.model+'|'+d.count)}"><span class="dx-escena">${mapita(planGeometry(q.plan),{color:'#e14924',prop:1.15})}</span>
-  <b>${esc(label)}</b><span class="dx-datos"><span><b>${travelTime(q.plan.minutes)}</b><small>de viaje</small></span><span class="${q.stats.profit>=0?'bien':'mal'}"><b>${signed(q.stats.profit)}</b><small>al día</small></span><span><b>${pct(q.stats.occupancy)}</b><small>ocupación</small></span></span><small>${esc(STOCK[d.model].name)}, ${d.count} trenes por sentido</small></button>`;
-const fila=(accion,id,titulo,dato='')=>`<button type="button" data-do="${accion}" data-id="${esc(id)}"><b>${esc(titulo)}</b><em>${esc(dato)}</em>${icon('chevron-right',18)}</button>`;
-function goal(g,q){
-  const {s,sim}=g;
-  if(q.id==='line'){
-    const c=sim.public.find(v=>v.id===s.scenario),list=introLines(g);
-    const extra=(c&&!c.done?fila('project',c.id,'Ver la apertura',c.name+', '+date(c.date)):'')+(s.scenario==='brand'&&!sim.late?fila('skip','2027-01-01','Avanzar al 1 de enero de 2027'):'');
-    return [`<div class="dx-relaciones">${list.map((q,i)=>relacion(g,q,i)).join('')}</div>${extra?`<div class="dx-filas">${extra}</div>`:''}`,['new-line','Elegir mis propias paradas','map-pin']];
-  }
-  const pasos=`<ol class="dx-capturas">${PASOS[q.id][1].map((t,i)=>`<li><span class="dx-escena">${captura(q.id,i+1)}</span><p><i>${i+1}</i>${t}</p></li>`).join('')}</ol>`;
-  if(q.id==='ridership'){
-    const busiest=sim.ops.list.filter(l=>!l.paused&&!l.blocked&&!l.freight).sort((a,b)=>b.stats.denied-a.stats.denied)[0];
-    const expected=sim.expected.riders,d=Math.max(1,Math.ceil((100000-s.all.riders)/Math.max(1,expected)));
-    return [pasos+`<div class="dx-filas"><div><b>Previsión de hoy</b><em>${num(expected)} viajeros</em></div>${busiest?fila('line',busiest.id,busiest.name,num(busiest.stats.denied)+' sin plaza'):''}</div>`,
-      expected?['skip',d===1?'Avanzar un día':'Avanzar '+Math.min(d,7)+' días','fast-forward',addDays(s.date,Math.min(d,7))]:['new-line','Abrir una línea','route']];
-  }
-  if(q.id==='station'){
+// Atajos del objetivo en curso: propuestas ya calculadas, estaciones con más gente, la línea que pierde.
+const atajo=(accion,id,icono,titulo,dato='',tono='',dibujo='')=>`<button type="button" class="${dibujo?'con-mapa':''}" data-do="${accion}" data-id="${esc(id)}">${dibujo||obj(icono,26)}<b>${esc(titulo)}</b><em class="${tono}">${esc(dato)}</em></button>`;
+export function atajos(g,id){
+  const {s,sim}=g,l=[];
+  if(id==='line'){
+    for(const {d,q,label} of introLines(g).slice(0,3))l.push(atajo('learn-line',d.stations.join(',')+'|'+d.model+'|'+d.count,'tren-av',label,signed(q.stats.profit)+' al día',q.stats.profit>=0?'bien':'mal',mapita(planGeometry(q.plan),{color:'#e14924',prop:1.3})));
+    if(s.scenario==='brand'&&!sim.late)l.push(atajo('skip','2027-01-01','calendario','1 de enero de 2027'));
+  }else if(id==='ridership'){
+    const lleno=sim.ops.list.filter(q=>!q.paused&&!q.blocked&&!q.freight).sort((a,b)=>b.stats.denied-a.stats.denied)[0],hoy=sim.expected.riders,d=Math.min(7,Math.max(1,Math.ceil((1e5-s.all.riders)/Math.max(1,hoy))));
+    if(hoy)l.push(atajo('skip',addDays(s.date,d),'calendario',d===1?'Avanzar un día':'Avanzar '+d+' días','+'+short(hoy*d)+' viajeros','bien'));
+    if(lleno)l.push(atajo('line',lleno.id,'viajeros',lleno.name,num(lleno.stats.denied)+' sin plaza','mal'));
+  }else if(id==='station'){
     let ids=Object.entries(sim.ops.totals).filter(([id,o])=>o.travelers>0&&g.cat.plan(id,s)).sort((a,b)=>b[1].travelers-a[1].travelers).slice(0,3).map(([id])=>id);
     if(!ids.length)ids=['st60000','st71801','st04040'];
-    return [pasos+`<div class="dx-filas">${ids.map(id=>fila('management',id,name(g,id),s.stations[id]?'En gestión':num(sim.ops.totals[id]?.travelers||0)+' viajeros')).join('')}</div>`,['stations','Ver todas las estaciones','map']];
+    for(const k of ids)l.push(atajo('management',k,'estacion',name(g,k),s.stations[k]?'En gestión':short(sim.ops.totals[k]?.travelers||0)+' al día'));
+  }else if(id==='route')l.push(atajo('example-work','vll,sal','via','Valladolid – Salamanca'),atajo('example-work','ovi,leo','tunel','Oviedo – León'));
+  else if(id==='profit'){
+    const peor=worst(g);if(peor)l.push(atajo('line',peor.id,'retraso',peor.name,signed(peor.stats.profit)+' al día',peor.stats.profit<0?'mal':'bien'));
+    l.push(atajo('skip',nextMonth(s.date),'calendario','Cerrar el mes',signed(s.month.income-s.month.expenses),s.month.income>=s.month.expenses?'bien':'mal'));
   }
-  if(q.id==='route')return [pasos+`<div class="dx-filas">${fila('example-work','vll,sal','Valladolid – Salamanca','Meseta')}${fila('example-work','ovi,leo','Oviedo – León','Cordillera Cantábrica')}</div>`,['build','Proyectar otra línea','pencil']];
-  const deficit=worst(g);
-  return [pasos+`<div class="dx-filas"><div><b>Este mes</b><em>${signed(s.month.income-s.month.expenses)}</em></div>${deficit?fila('line',deficit.id,deficit.name,signed(deficit.stats.profit)+' al día'):''}${fila('skip',nextMonth(s.date),'Cerrar el mes',date(nextMonth(s.date),'long'))}</div>`,['finances','Revisar las cuentas','wallet']];
+  return `<div class="dx-atajos" role="group" aria-label="Sugerencias">${l.join('')}</div>`;
 }
 // Botón de voz: el altavoz lo actualiza por sus tres piezas (i, span y em).
 const escucha=(g,q)=>{const on=g.speaker?.id===q.id&&g.speaker.playing;return `<button type="button" class="dx-voz" data-do="voice" data-id="${esc(q.id)}" aria-pressed="${!!on}"><i>${icon(on?'pause':'play',14)}</i><span>${on?'Pausar':'Escuchar, '+Math.ceil(q.duration)+' s'}</span><em style="width:${g.speaker?.id===q.id?g.speaker.progress*100:0}%"></em></button>`};
+const vozDe=(g,id)=>id==='line'&&g.s.scenario==='today'?'xundv2':voices[id];
+/** Lo que dice el consejero sobre el objetivo: retrato, texto completo y voz. */
+export function consejo(g,id){
+  const q=grabaciones.get(vozDe(g,id));if(!q)return '';
+  const quien=actors.find(a=>a.id===q.person)?.name||'';
+  return `<div class="dx-dice"><img alt="" src="${esc(portrait(q))}"><p>${q.text.startsWith(quien)?'':`<b>${esc(quien)}</b>`}<span data-voz="${esc(q.id)}">${esc(q.text)}</span></p>${escucha(g,q)}</div>`;
+}
 function guide(g,p){
-  const q=coaching.find(o=>o.id===p.id)||g.sim.coaching||coaching[0],number=coaching.indexOf(q);
-  const [body,[key,title,symbol,id='']]=goal(g,q),[titulo,pasos]=PASOS[q.id];
-  const speaker=q.id==='line'&&g.s.scenario==='today'?'xundv2':voices[q.id],voz=grabaciones.get(speaker),complete=!!g.s.goals[q.id];
-  return {title:'Primeros pasos',overline:q.title,cover:true,
-    content:`<div class="dx dx-guia"><aside><nav aria-label="Lecciones">${coaching.map((o,i)=>`<button type="button" class="${g.s.goals[o.id]?'hecha':''}" data-do="lesson" data-id="${o.id}"${o===q?' aria-current="step"':''}><i>${g.s.goals[o.id]?icon('check',16):i+1}</i><b>${PASOS[o.id][0]}</b></button>`).join('')}</nav>
-      ${voz?`<div class="dx-consejero"><img alt="" src="${esc(portrait(voz))}">${escucha(g,voz)}</div>`:''}</aside>
-      <section data-do-lesson="${q.id}"><header><h3>${esc(titulo)}</h3><p>${complete?'Cobrado':'Premio'} <b>${money(q.award,0)}</b></p></header>${q.id==='line'?`<ol class="dx-orden">${pasos.map((t,i)=>`<li><i>${i+1}</i>${t}</li>`).join('')}</ol>`:''}${body}</section></div>`,
-    footer:btn(key,title,symbol,id,'primary'),
-    after:(_,__,enter)=>{
-      if(!enter||g.s.guideSeen[q.id])return;
-      g.s.guideSeen[q.id]=true;
-      if(g.pref.autoSpeech&&g.s.coach)readVoice(g,speaker,true);
-      g.laterSave();
-    }};
+  const q=coaching.find(o=>o.id===p.id)||g.sim.coaching||coaching[0];
+  return {...retos(g,q.id),after:(_,__,enter)=>{
+    if(!enter||g.s.guideSeen[q.id])return;
+    g.s.guideSeen[q.id]=true;
+    if(g.pref.autoSpeech&&g.s.coach)readVoice(g,vozDe(g,q.id),true);
+    g.laterSave();
+  }};
 }
 const inService=g=>g.sim.ops.list.filter(l=>l.stats&&!l.paused&&!l.blocked);
 const worst=g=>inService(g).sort((a,b)=>a.stats.profit-b.stats.profit)[0];
@@ -120,7 +108,7 @@ function boardroom(g,p){
   const current=grabaciones.get((idle?{id:voices.line}:situation(speaker,topic,mood)).id);
   const otro=enfrente[topic]===current.person?'president':enfrente[topic],replica=situation(otro,topic,CONTRA[mood])||situation(otro,topic,'determined');
   const persona=q=>actors.find(a=>a.id===q.person);
-  const postura=(q,lado)=>`<article class="${lado}"><img alt="" src="${esc(portrait(q))}"><div><small>${esc(titleOf[q.person]||'')}</small><b>${esc(persona(q)?.name||'')}</b><p>${esc(q.text)}</p>${escucha(g,q)}</div></article>`;
+  const postura=(q,lado)=>`<article class="${lado}"><img alt="" src="${esc(portrait(q))}"><div><small>${esc(titleOf[q.person]||'')}</small><b>${esc(persona(q)?.name||'')}</b><p data-voz="${esc(q.id)}">${esc(q.text)}</p>${escucha(g,q)}</div></article>`;
   return {title:'Consejo',overline:date(g.s.date,'long'),cover:true,
     content:`<div class="dx dx-consejo"><div class="dx-segmentos" role="group" aria-label="Orden del día">${labels.map((n,i)=>`<button type="button" data-do="agenda" data-id="${i}" aria-pressed="${i===topic}">${n}</button>`).join('')}</div>
       <div class="dx-debate">${postura(current,'uno')}<section><div class="dx-escena">${g.photos.image(['rescate/etapa-s2','rescate/tech-dinamico','rescate/mega-taller','rescate/territorio-soria','rescate/mega-teruel'][topic],g.s.date,'','',true)}</div><small>${esc(idle?'Antes de la primera salida':subjects[topic])}</small><h3>${esc(what)}</h3><p>${esc(number)}</p></section>${replica?postura(replica,'dos'):''}</div>

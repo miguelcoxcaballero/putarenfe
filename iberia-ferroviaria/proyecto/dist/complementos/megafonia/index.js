@@ -5,6 +5,7 @@
 // destino, hora y vía. Solo se descargan los que hacen falta. La sala añade el altavoz,
 // una segunda bocina algo más lejos y una cola de eco corta, para que se entienda.
 import {pausa} from './guion.js';
+import {textosVoz,palabras} from './texto.js';
 
 const limita=(v,a,b)=>Math.min(b,Math.max(a,v));
 // Un paquete por idioma: índice de fragmentos y un .bin que se lee a trozos.
@@ -88,7 +89,7 @@ export class Megafonia{
   mezcla(a){
     const m=a.mode,fuera=['exterior','facade','home','cut'].includes(m)&&!a.walk,tren=!!a.inside;
     const v=tren?(a.doors>.3?.34:.1):fuera?.16:.8,t=this.ctx.currentTime;
-    this.nivel.gain.setTargetAtTime(a.playing?v:0,t,.25);
+    this.nivel.gain.setTargetAtTime(a.playing&&!this.muda?v:0,t,.25);
     this.lejos.frequency.setTargetAtTime(tren&&a.doors<=.3?750:fuera?2600:9000,t,.25);
     this.eco.gain.setTargetAtTime(m==='platforms'||m==='track'?.13:.22,t,.3);
   }
@@ -96,6 +97,8 @@ export class Megafonia{
   tick(a,avisos){
     if(!this.vivo||!a||a.studio||a.journey){this.calla();return}
     this.mezcla(a);
+    // Con el juego en pausa la frase se queda a medias y sigue por donde iba.
+    if(a.pausa??!a.playing)this.congela();else this.descongela();
     if(!a.playing)return;
     this.propia=a.lengua?this.lenguas[a.lengua]||=new Voz(this.ctx,a.lengua):null;
     const m=a.minute,antes=this.minuto,ritmo=a.ritmo||1;this.minuto=m;
@@ -112,22 +115,49 @@ export class Megafonia{
   voz(l){return l==='propia'?this.propia:this[l]}
   pide(q){return q.lista||=Promise.all(q.frases.map(async([l,ks])=>Promise.all(ks.map(async k=>{const b=await this.voz(l)?.trozo(k);return b&&{k,b:acelera(this.ctx,b,q.vel)}}))))}
   async lee(q,tarde){
-    this.sonando=true;const turno=this.turno=(this.turno||0)+1,t0=this.ctx.currentTime;
+    this.sonando=true;this.ultimo=q;const turno=this.turno=(this.turno||0)+1,t0=this.ctx.currentTime;
     try{
-      const frases=await this.pide(q);
+      const [frases,T]=await Promise.all([this.pide(q),textosVoz()]);
       if(!this.vivo||turno!==this.turno)return;
       tarde+=this.ctx.currentTime-t0;
       let t=this.ctx.currentTime+.04;
       const k=Math.min(1.5,q.vel);
       if(q.sintonia&&tarde<1.2)t=this.sintonia(t,k)+.35/k;
       this.dicho=frases.map(l=>l.filter(Boolean).map(x=>x.k).join(' '));this.texto=q.frases[0]?.[1];
-      for(const l of frases)if(l.every(Boolean))t=this.frase(l,t,q.vel)+.55/q.vel;
-      await new Promise(r=>{this.despierta=r;this.espera=setTimeout(r,Math.max(0,(t-this.ctx.currentTime)*1000-260))});
-    }finally{if(turno===this.turno){this.sonando=false;this.fuentes=[]}}
+      // La línea que se lee: cada palabra con el instante en que suena, para los subtítulos.
+      const linea=this.linea={id:turno,frases:[]};
+      frases.forEach((l,n)=>{
+        if(!l.every(Boolean))return;
+        const lengua=q.frases[n][0]==='propia'?this.propia?.idioma:q.frases[n][0],f={lengua,ini:t,palabras:[]};let s=t;
+        for(const {k,b} of l){for(const [w,d,junto] of palabras(T,lengua,k,b.duration*q.vel))f.palabras.push([w,s+d/q.vel,junto]);s+=b.duration+pausa(k)/q.vel}
+        t=this.frase(l,t,q.vel);f.fin=t;t+=.55/q.vel;if(f.palabras.length)linea.frases.push(f);
+      });
+      this.acaba=t;
+      await new Promise(r=>{this.despierta=r;this.arma()});
+    }finally{if(turno===this.turno){this.sonando=false;this.fuentes=[];this.linea=null;this.helado=null}}
   }
+  arma(){clearTimeout(this.espera);this.espera=setTimeout(()=>this.despierta?.(),Math.max(0,(this.acaba-this.ctx.currentTime)*1000-260))}
+  suena(b,t,desde=0){
+    const f=this.ctx.createBufferSource();f.buffer=b;f.connect(this.entrada);f.start(t,desde);f.desde=t-desde;(this.fuentes||=[]).push(f);
+  }
+  congela(){
+    if(!this.sonando||!this.linea||this.helado)return;
+    this.helado=this.ctx.currentTime;clearTimeout(this.espera);
+    for(const f of this.fuentes)try{f.stop()}catch{/* ya había acabado */}
+  }
+  descongela(){
+    if(!this.helado)return;
+    const t=this.ctx.currentTime,va=this.helado,d=t-va,antes=this.fuentes;this.helado=null;this.fuentes=[];
+    for(const f of antes)if(f.buffer&&f.desde+f.buffer.duration>va)this.suena(f.buffer,Math.max(t,f.desde+d),Math.max(0,va-f.desde));
+    for(const f of this.linea?.frases||[]){f.ini+=d;f.fin+=d;for(const w of f.palabras)w[1]+=d}
+    this.acaba+=d;this.arma();
+  }
+  // Instante de la frase para los subtítulos, parado mientras lo está el juego.
+  get ahora(){return this.helado||this.ctx.currentTime}
+  repite(){const q=this.ultimo;if(!q)return;this.corta();this.lee({...q,sintonia:false},0)}
   frase(l,t,vel=1){
     for(const {k,b} of l){
-      const f=this.ctx.createBufferSource();f.buffer=b;f.connect(this.entrada);f.start(t);(this.fuentes||=[]).push(f);
+      this.suena(b,t);
       t+=b.duration+pausa(k)/vel;
     }
     return t;
@@ -147,7 +177,7 @@ export class Megafonia{
   }
   corta(){
     for(const f of this.fuentes||[])try{f.stop()}catch{/* ya había acabado */}
-    this.fuentes=[];this.turno=(this.turno||0)+1;clearTimeout(this.espera);this.despierta?.();this.sonando=false;
+    this.fuentes=[];this.turno=(this.turno||0)+1;clearTimeout(this.espera);this.despierta?.();this.sonando=false;this.linea=this.helado=null;
   }
   calla(){if(this.sonando)this.corta();this.minuto=undefined;this.nivel.gain.setTargetAtTime(0,this.ctx.currentTime,.1)}
 }

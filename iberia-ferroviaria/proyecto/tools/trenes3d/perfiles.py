@@ -10,6 +10,7 @@ antigua y en la de 2027 (los rivales solo tienen una):
   dist/red/media/recortes/<id>[-2027].webp   tres cuartos, 960 × 540, sombra dentro del alfa
 """
 import argparse
+import fcntl
 import gc
 from io import BytesIO
 import math
@@ -321,15 +322,19 @@ def guardar(im, ruta, limite):
 
 
 def anotar(salida):
-    """Pone al día en perfiles.js la lista de trenes que ya tienen las dos vistas."""
+    """Pone al día en perfiles.js las listas de imágenes que ya existen."""
     js = AQUI.parents[1] / 'dist/red/perfiles.js'
     if salida.resolve() != MEDIA.resolve() or not js.exists():
         return
-    hay = sorted({f.stem for f in (salida / 'perfiles').glob('*.webp')} & {f.stem for f in (salida / 'recortes').glob('*.webp')})
-    texto = re.sub(r"new Set\('[^']*'", "new Set('" + ' '.join(hay) + "'", js.read_text(encoding='utf-8'), count=1)
-    tmp = js.with_suffix('.js.tmp')
-    tmp.write_text(texto, encoding='utf-8')
-    tmp.replace(js)
+    with open(AQUI / 'perfiles.py') as cierre:           # dos tandas pueden ir a la vez
+        fcntl.flock(cierre, fcntl.LOCK_EX)
+        texto = js.read_text(encoding='utf-8')
+        for carpeta in ('perfiles', 'recortes'):
+            hay = ' '.join(sorted(f.stem for f in (salida / carpeta).glob('*.webp')))
+            texto = re.sub(carpeta.upper() + r"=new Set\('[^']*'", f"{carpeta.upper()}=new Set('{hay}'", texto, count=1)
+        tmp = js.with_suffix('.js.tmp')
+        tmp.write_text(texto, encoding='utf-8')
+        tmp.replace(js)
 
 
 def serie(item, args):
@@ -369,8 +374,8 @@ def serie(item, args):
                     som = plato.tirar(args.exr / f"{item['id']}-sombra.exr", True, 64)
                 rgb, a = reducir(revelar(lin, args.ev, .10), TAM)
                 peso = guardar(imagen(*sombrear(rgb, a, som, pose)), ruta[v, e], 70000)
+            anotar(args.salida)
             print(item['id'], e, v, peso, pose['marco'], f'{time.monotonic() - t:.0f} s', flush=True)
-    anotar(args.salida)
     del plato, nivel
     gc.collect()
 
