@@ -1,6 +1,6 @@
 import {interview,historicVoices} from './voces.js';
 import {file} from './geo.js';
-import {initial,icon,esc,ib,btn,date,clock,money,num,pct,notice,$} from './ui.js';
+import {initial,icon,esc,ib,btn,date,clock,money,num,pct,notice,prosa,$} from './ui.js';
 import {brandImage,poster,newBrand} from './material.js';
 import {daysBetween} from './catalogo.js';
 
@@ -85,11 +85,11 @@ function article(g,a){
 function show(g,section='Portada',a=null){
   if(g.modalName!=='paper'){g.returnFocus=document.activeElement;g.closeFloat();g.root.inert=true}
   g.modalName='paper';g.section=section;
-  g.overlay.innerHTML=`<div class="daily-paper" role="dialog" aria-modal="true" aria-label="El Raíl">
+  g.overlay.innerHTML=prosa(`<div class="daily-paper" role="dialog" aria-modal="true" aria-label="El Raíl">
     <main class="paper-page">
       ${header(g,section,a)}${a?article(g,a):front(g,section)}
       <footer>${masthead}<span>EL RAÍL, diario ferroviario de Iberia Ferroviaria</span><button data-do="close-modal">Volver al mapa</button></footer>
-    </main></div>`;
+    </main></div>`);
   $('.press-back .ib')?.focus({preventScroll:true});
   if(section==='Portada'&&!a){for(const b of g.s.press.slice(0,5))b.read=true;g.laterSave()}
 }

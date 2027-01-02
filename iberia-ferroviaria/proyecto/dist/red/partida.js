@@ -371,7 +371,7 @@ export class Simulation{
       const m=STOCK[line.model];
       const product=serviceProduct(line,s.date);
       const story=publish(s,{title:line.name+' estrena un nuevo servicio de '+product,
-        lead:'Ten fe programa '+line.count+' trenes por sentido con '+m.name+'. El trayecto tendrá '+q.plan.stops.length+' paradas y un tiempo previsto de '+q.plan.minutes+' minutos.',
+        lead:'Ten fe programa '+line.count+' trenes por sentido con '+m.name+'. El trayecto tendrá '+q.plan.stops.length+' paradas y un tiempo previsto de '+(q.plan.minutes<60?q.plan.minutes+' minutos':Math.floor(q.plan.minutes/60)+' h '+(Math.round(q.plan.minutes%60)||'')).trim()+(q.plan.minutes>=60&&Math.round(q.plan.minutes%60)?' min':'')+'.',
         image:'train-photos/'+m.photo,section:'Red',place:cat.name(q.stations[0],s),weight:2,
         paragraphs:m.freight?['La primera salida está fijada a las '+clock(departuresOf(line)[0])+'. La tarifa del porte es de '+num(line.fare,2)+' euros por TEU.',
           'La compañía estima que circularán '+num(q.stats.tonnes)+' toneladas netas de mercancías al día en las doce plataformas de cada convoy.']:

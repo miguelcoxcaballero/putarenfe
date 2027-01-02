@@ -107,11 +107,13 @@ export function notice(text,kind='info',action='',caption='',time=4100){
   if(!area)return;
   const n=document.createElement('div');n.className='toast toast-'+kind;
   const symbol=({ok:'circle-check',warn:'triangle-alert',info:'info',train:'train-front',news:'newspaper',save:'save',work:'construction'})[kind]||'info';
-  n.innerHTML=icon(symbol,19)+'<span>'+esc(text)+'</span>'+(action?btn(action,caption||'Ver','','','tiny'):'')+ib('dismiss','Cerrar aviso','x','','small');
+  n.innerHTML=icon(symbol,19)+'<span>'+esc(prosa(text))+'</span>'+(action?btn(action,caption||'Ver','','','tiny'):'')+ib('dismiss','Cerrar aviso','x','','small');
   area.append(n);
   while(area.children.length>3)area.firstElementChild.remove();
   const close=()=>{n.classList.add('vanish');setTimeout(()=>n.remove(),180)};
-  const id=setTimeout(close,time);
+  // Con una noticia abierta en el centro el aviso espera detrás, sin gastar su tiempo.
+  let id;const cuenta=()=>{id=document.querySelector('.titular')?setTimeout(cuenta,400):setTimeout(()=>document.querySelector('.titular')?cuenta():close(),time)};
+  cuenta();
   n.addEventListener('click',()=>{clearTimeout(id);close()},{once:true});
 }
 export function progress(message='Preparando la red…',subtitle='',cancellable=false){

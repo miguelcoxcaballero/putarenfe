@@ -1,6 +1,6 @@
 // La noticia en el centro de la pantalla: cabecera de EL RAÍL, foto y titular. El reloj
 // del juego espera mientras se lee. Se puede silenciar; entonces solo queda el aviso pequeño.
-import {esc,ib,btn,date,initial,icon,notice} from './ui.js';
+import {esc,ib,btn,date,initial,icon,notice,prosa} from './ui.js';
 import {savePrefs} from './memoria.js';
 import {photo} from './prensa.js';
 import {gesture} from './sonido.js';
@@ -40,7 +40,7 @@ export class Titulares {
       <header><span class="titular-dia">${esc(initial(date(a.date,'paper')))}</span>${ib('titular-x','Cerrar la noticia','x')}</header>
       <div class="masthead">EL RA<span>Í</span>L</div>
       <figure>${photo(g,a,'',true)}</figure>
-      <div class="titular-texto"><span class="byline">${esc(a.topic||a.section)}</span><h2 id="titular-t">${esc(a.title)}</h2><p>${esc(a.lead||'')}</p></div>
+      <div class="titular-texto"><span class="byline">${esc(a.topic||a.section)}</span><h2 id="titular-t">${esc(prosa(a.title))}</h2><p>${esc(prosa(a.lead||''))}</p></div>
       <footer><button type="button" class="titular-calla" data-t="calla">${icon('bell-off',16)}<span>Silenciar noticias</span></button><span></span>
         <button type="button" data-t="sigue" class="titular-sigue">Seguir</button><button type="button" data-t="lee" class="titular-lee">Leer la noticia</button></footer>
       <i class="titular-tiempo" style="animation-duration:${ESPERA}ms"></i></article>`;
