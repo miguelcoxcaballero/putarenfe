@@ -429,7 +429,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       const changedRig=rig.tick(dt,now);
       // Las puertas automáticas y los tornos también se abren para quien pasea.
       vista.userData.paseante=camera.userData.paseante=!!rig.walk&&!rig.inside;
-      const changed=nav.follow?.()||changedRig||(animate||nav.lift||nav.guide)&&nav.ride?.(studio||nav.guide?dt:dt*(pace||1));
+      const changed=nav.follow?.()||changedRig||(animate||nav.guide)&&nav.ride?.(studio||nav.guide?dt:dt*(pace||1));
       // On software drivers a frame can run longer than the idle debounce.
       // Keep presenting lightweight geometry while fresh gestures are queued
       // and only restore full quality after the last input reached the screen.
@@ -441,7 +441,9 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       if(animate)activeSeconds+=life;
       let moving=false;
       if(model.fleet){
-        moving=model.fleet.tick(dt*(pace||1),vista,animate);
+        moving=model.fleet.tick(dt*(pace||1),vista,animate,camera);
+        // Con cada tren ya en su sitio: quien va dentro de uno se mueve con él.
+        if(nav.abordo?.tick(dt))moving=true;
         moving=look.signs.tick(settings.minute)||moving;
         if(vecina?.tick(dt,camera))moving=true;
       }
@@ -455,7 +457,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       let changedModel=false;
       if(studio){
         changedModel=model.tick?.(animate?dt:0,activeSeconds,camera);
-        nav.followTrajectory();
+        nav.followTrajectory(dt);
         const trip=model.journey;
         if(trip?.active)trip.eye(camera,rig.pose.range,model.train,model.aperture);
         if(trip?.active&&trip.clock&&(Math.abs(trip.minute-travelLight.minute)>2||
@@ -553,7 +555,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
   }
   function visibility(on){
     active=Boolean(on);
-    rig.active=active&&!nav?.lift;
+    rig.active=active;
     if(!active){
       rig.release();cancelAnimationFrame(raf);clearTimeout(timer);raf=timer=0;
     }else{lastTime=0;resize();invalidate()}
@@ -703,7 +705,8 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     resize();
     const pedida=entrada?.pose?.(),start=curva&&pedida?curva.posePlano(pedida):pedida;
     const firstView=start?'exterior':options.focus||(studio&&options.journey?'cabina':'home');
-    const pendingFocus=!focus(firstView,{},true);
+    const detalle=options.lugar?{lugar:options.lugar,level:layout.byId.get(options.lugar.level),landing:studio?null:options.lugar}:{};
+    const pendingFocus=!focus(firstView,detalle,true);
     if(pendingFocus)focus('home',{},true);
     if(start){
       rig.lens();rig.zoomMax=Math.max(rig.zoomMax,start.range*1.6);
@@ -712,14 +715,14 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
     if(extra.crearCiudad&&!studio)model.context(options.showCity===true);
     handlers.progress?.('Ajustando la luz',.79);
     await maxWait(Promise.allSettled([...look.pending,lights]),options.embedded?40:2400);
-    if(pendingFocus&&!focus(firstView,{},true)&&studio){
+    if(pendingFocus&&!focus(firstView,detalle,true)&&studio){
       // On a slow connection the lightweight train can become interactive
       // before its detailed carriage is ready. Respect a camera the user
       // has deliberately changed in the meantime.
       const startMode=nav.mode,version=moveVersion;
       model.ready.then(()=>{
         if(!disposed&&active&&!signal.aborted&&version===moveVersion&&nav.mode===startMode)
-          focus(firstView,{},true);
+          focus(firstView,detalle,true);
       });
     }
     abort(signal);
@@ -762,7 +765,7 @@ export async function makeView(canvas,options,layout,traffic,handlers,signal){
       sounds(running){
         const list=model?.fleet?.sounds?.(running);if(!list)return null;
         const c=rig.camera,e=c.matrixWorld.elements;
-        return {ojo:c.position.toArray(),derecha:[e[0],e[1],e[2]],trenes:list,ritmo:pace,dentro:nav?.inside?nav.item?.key||true:null};
+        return {ojo:c.position.toArray(),derecha:[e[0],e[1],e[2]],trenes:list,ritmo:pace,dentro:nav?.inside?nav.item?.key||true:nav?.abordo?.item?.key||null};
       },
       engine,detailed,software,slow,info,model,layout,rig,nav,
       get status(){return nav.status},get preset(){return preset},

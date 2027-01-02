@@ -6715,8 +6715,8 @@
     },
     {
       "url": "proyecto/dist/red/paradas.js",
-      "bytes": 21187,
-      "sha256": "43ab3a1a1840b07f3661f4c541a37c545b44462a0d4891cc90cdbb8306d89b79"
+      "bytes": 22624,
+      "sha256": "b3ec89f6703d038a4ac1463d86e26a39a1252d59038b0f5d9e4c984acb86fe24"
     },
     {
       "url": "proyecto/dist/red/partida.js",
@@ -7079,6 +7079,11 @@
       "sha256": "cb6bb2e6c899d3a7c821f528658725a08be63f33f5b5f25fdba0aeff39d5ef84"
     },
     {
+      "url": "proyecto/dist/estaciones/abordo.js",
+      "bytes": 17312,
+      "sha256": "54b35f9216f8dc0b721d6b58558e05eaccf32c807ba67f96e6fbafa648be446e"
+    },
+    {
       "url": "proyecto/dist/estaciones/alignment.js",
       "bytes": 12613,
       "sha256": "16cb012b6173ee41ed6fa314babc316ea5468fcd55af5e2dfca10b3d9ba0d80b"
@@ -7255,8 +7260,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/controls.js",
-      "bytes": 14853,
-      "sha256": "01b06e12d3c218e2263a3bb62cfd3930acd91b6fdb3073a2bec7e25abf99d868"
+      "bytes": 15005,
+      "sha256": "8fe2b399c6561fe50a2bc771a5b01e8245260dda7c09aa1906daa60ed0f46285"
     },
     {
       "url": "proyecto/dist/estaciones/corridor.js",
@@ -7395,8 +7400,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/fleet.js",
-      "bytes": 20358,
-      "sha256": "f201e40a01fa8eb1338e1dfaaee14425a4f7bbb5d92115f8532f74a1ebde69ed"
+      "bytes": 20470,
+      "sha256": "1e2c67a465dd08d66f7425f3f3ff8250d750d2dd8669c406eace7afd11d6f855"
     },
     {
       "url": "proyecto/dist/estaciones/garden.js",
@@ -7430,8 +7435,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/index.js",
-      "bytes": 22688,
-      "sha256": "1a2c2a1640bb8005e697cbcd983ec3d4c273294cd30631f559530f5c7a673d96"
+      "bytes": 22972,
+      "sha256": "694645f33cdbef000a3b98acea4f1ee5dd5dae1df27e0ee18b988dbc6ba5ee22"
     },
     {
       "url": "proyecto/dist/estaciones/infrastructure.js",
@@ -7510,8 +7515,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/navigation.js",
-      "bytes": 38655,
-      "sha256": "de068dc22b6811ea5e594194b350d448131bdb7269a52bf68ca81c50f874c24c"
+      "bytes": 35626,
+      "sha256": "ee084ccec7958a83b17260b4709ee643d674602256f399e5047bf123eb4bfef8"
     },
     {
       "url": "proyecto/dist/estaciones/obras/03216-antes.webp",
@@ -9480,8 +9485,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/renderer.js",
-      "bytes": 37490,
-      "sha256": "07426fff77e0459e2643a3920605976d74312fa56323b33ee44ab1aa1f11e288"
+      "bytes": 37778,
+      "sha256": "5b60db2a4ba9ffeecb1e8cf0d72e67412959e7027ae0a6cf8771a903133d41c0"
     },
     {
       "url": "proyecto/dist/estaciones/replay.js",
@@ -9535,8 +9540,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/studio.js",
-      "bytes": 17260,
-      "sha256": "5c5d4d7fcfa8dc854e267fea19ede87af6ba942e962c772baaafc95ee315d220"
+      "bytes": 18090,
+      "sha256": "d77a7c615eaf003e8ae38d452a750dc439476590717c8b4e459b92754e04e3ce"
     },
     {
       "url": "proyecto/dist/estaciones/subsuelo.js",
@@ -9697,6 +9702,11 @@
       "url": "proyecto/dist/estaciones/vendor/three.js",
       "bytes": 1307023,
       "sha256": "7d912623feadcd908f57218f5d792068541a310e2e656b74376a5b8ab5f5f682"
+    },
+    {
+      "url": "proyecto/dist/estaciones/viaje-apie.js",
+      "bytes": 4415,
+      "sha256": "78f1f77d66bab0c952f3d86b0e74fb9b09849fe885728943dc8eedea295eeadf"
     },
     {
       "url": "proyecto/dist/estaciones/viewer.css",
@@ -12135,8 +12145,8 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/andar.js",
-      "bytes": 9796,
-      "sha256": "da37b2a216112dfe4271ac83c671b70ceebb8379d22cca54613da59bb6ca4ac6"
+      "bytes": 12434,
+      "sha256": "351089930e7ac948f2a5428144583199c218fd13394157f810f40a6a8e2da369"
     },
     {
       "url": "proyecto/dist/complementos/trenes/bc7-obrero.js",
@@ -12375,8 +12385,8 @@
     },
     {
       "url": "proyecto/dist/complementos/trenes/index.js",
-      "bytes": 52212,
-      "sha256": "5dcfbe0aa01c8b386ba3fde5fb3eb347085692844df598136c9f72d8e2909505"
+      "bytes": 52486,
+      "sha256": "e66fefd606dff206a5edf748f069751e193a9be9078716c3e54ad703108cd513"
     },
     {
       "url": "proyecto/dist/complementos/trenes/malla.js",

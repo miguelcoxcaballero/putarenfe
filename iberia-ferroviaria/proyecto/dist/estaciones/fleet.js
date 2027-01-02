@@ -341,7 +341,8 @@ export class Fleet {
     }
     if(far)this.loadDetail(far,true);
   }
-  tick(seconds,camera,animate=true){
+  // `camera` es la del plano; `lente`, la que pinta, que en una estación en curva no es la misma.
+  tick(seconds,camera,animate=true,lente=camera){
     this.tryNearby(camera);
     let active=false;
     for(const item of this.items) {
@@ -381,7 +382,7 @@ export class Fleet {
         item.formado=item.group;
         if(data.grounding)data.grounding.visible=!item.doblado;
         data.tick?.(animate?seconds:0,{velocidad,distancia,fecha:this.date,minuto:this.minute,trazado,
-          camara:camera,lluvia:this.precipitation});
+          camara:lente,lluvia:this.precipitation});
       }
     }
     return active;

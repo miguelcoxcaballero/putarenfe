@@ -3,10 +3,10 @@
 // mesas y butacas, lo que queda a la altura del cuerpo. Se guarda en casillas de cinco centímetros,
 // una vez por tipo de coche, y se levanta a trozos para no quitarle tiempo a ningún cuadro.
 export const CASILLA=.05,ALTURA=1.697;
-export const CUERPO=.17;
-const CAPAS=3,TRAMO=.07,SUBE=.43,BAJA=.5,LIBRE=1.72;
-// La chapa de fuera no cuenta: por dentro todo va forrado.
-const clases=new Set(['tapizado','mate','satinado','metal','vidrio','vidrio_claro','interior_luz','luz_puerta']);
+export const CUERPO=.12;
+const CAPAS=3,TRAMO=.07,SUBE=.43,BAJA=.5,LIBRE=1.6;
+// La chapa y el bastidor no cuentan: por dentro todo va forrado.
+const clases=new Set(['tapizado','satinado','metal','vidrio','vidrio_claro','interior_luz','luz_puerta']);
 const {floor,ceil,min,max,abs,hypot}=Math;
 
 // Recorta un polígono [x,y,z,…] por un plano de X (0) o Z (2).
@@ -35,7 +35,7 @@ export class Planta{
   }
   // ¿Hay algo entre esas dos alturas?
   lleno(k,y0,y1){
-    const a=max(0,ceil(y0/TRAMO-.001)),b=min(63,floor(y1/TRAMO));
+    const a=max(0,ceil(y0/TRAMO-.001)),b=min(63,floor(y1/TRAMO)-1);
     if(a>b)return false;
     const bits=(i,j)=>i>j?0:(j-i===31?0xffffffff:(1<<j-i+1)-1<<i)>>>0;
     return !!(a<32&&this.bajo[k]&bits(a,min(31,b))||b>=32&&this.alto[k]&bits(max(0,a-32),b-32));
@@ -48,6 +48,7 @@ export class Planta{
       abs(T[2]-q.z)<.19&&abs(T[5]-q.z)<.19&&abs(T[8]-q.z)<.19)return;
     const ux=T[3]-T[0],uy=T[4]-T[1],uz=T[5]-T[2],vx=T[6]-T[0],vy=T[7]-T[1],vz=T[8]-T[2];
     const ex=uy*vz-uz*vy,ey=uz*vx-ux*vz,ez=ux*vy-uy*vx,l=hypot(ex,ey,ez);if(l<1e-9)return;
+    if(this.libres&&yb-ya>.1&&this.libres.some(([a,b,c,d])=>min(T[0],T[3],T[6])>a&&max(T[0],T[3],T[6])<b&&min(T[2],T[5],T[8])>c&&max(T[2],T[5],T[8])<d))return;
     const llano=pisa&&abs(ey)/l>.83,tumbado=abs(ey)/l>.25,vuelo=(abs(ex)+abs(ez))/abs(ey)*h*.5;let celdas=0;
     const i0=max(0,floor((min(T[0],T[3],T[6])-x0)/h)),i1=min(nx-1,floor((max(T[0],T[3],T[6])-x0)/h));
     const k0=max(0,floor(min(T[2],T[5],T[8])/h)),k1=min(nz-1,floor(max(T[2],T[5],T[8])/h));
@@ -87,7 +88,7 @@ export class Planta{
   }
   // Las puertas de vidrio entre vestíbulo y sala, y si el testero de cada extremo está abierto.
   *huecos(grupos){
-    const v=this.v;let tapaI=false,tapaF=false,n=0;
+    const v=this.v;const tapa={ini:[0,0],fin:[0,0]};let n=0;
     for(const g of grupos||[]){
       const {pos:p,ind:t}=g,vidrio=g.clase==='vidrio_claro';if(!vidrio&&g.clase!=='carroceria')continue;
       for(let i=0;i<t.length;i+=3){
@@ -97,16 +98,23 @@ export class Planta{
           const y0=min(p[a+1],p[b+1],p[c+1]),y1=max(p[a+1],p[b+1],p[c+1]),x0=min(p[a],p[b],p[c]),x1=max(p[a],p[b],p[c]);
           if(y1-y0>1.9&&y1-y0<2.06&&abs(x0+.42)<.02&&abs(x1-.42)<.02&&!this.cristales.some(q=>abs(q.z-z)<.02))this.cristales.push({z,y:y0});
         }else if(z<.12||z>v.largo-.12){
-          // ¿Cubre este triángulo el centro del paso, a la altura del pecho?
-          const s=(i,j)=>(p[i]-0)*(p[j+1]-2.2)-(p[j]-0)*(p[i+1]-2.2),d=s(a,b),e=s(b,c),f=s(c,a);
-          if(d>=0&&e>=0&&f>=0||d<=0&&e<=0&&f<=0)if(z<.12)tapaI=true;else tapaF=true;
+          // ¿Cubre este triángulo el centro del paso, en el piso normal o en el alto?
+          for(const [k,y] of [[0,2.2],[1,3.1]]){
+            const s=(i,j)=>p[i]*(p[j+1]-y)-p[j]*(p[i+1]-y),d=s(a,b),e=s(b,c),f=s(c,a);
+            if(d>=0&&e>=0&&f>=0||d<=0&&e<=0&&f<=0)tapa[z<.12?'ini':'fin'][k]=1;
+          }
         }
       }
     }
-    this.tapa={ini:tapaI,fin:tapaF};
+    this.tapa={ini:tapa.ini[0]&&tapa.ini[1],fin:tapa.fin[0]&&tapa.fin[1]};
   }
   // Los suelos buenos son los que dejan pasar a alguien de pie.
   cierra(){
+    // El falso techo del vestíbulo cruza el hueco de la escalera: ahí no cuenta.
+    for(const [a,b,c,d,y0,y1] of this.libres||[])if(y1)for(let z=c;z<d;z+=CASILLA)for(let x=a;x<b;x+=CASILLA){
+      const k=this.casilla(x,z);if(k>=0)for(let i=ceil(y0/TRAMO);i<=y1/TRAMO;i++)if(i<32)this.bajo[k]&=~(1<<i);else this.alto[k]&=~(1<<i-32);
+      const s=this.posibles.get(k);if(s)this.posibles.set(k,s.filter(y=>y<y1-.1||y>y1));
+    }
     for(const [k,s] of this.posibles){
       s.sort((a,b)=>b-a);let n=0,ultimo=Infinity;
       for(const y of s){
@@ -116,7 +124,7 @@ export class Planta{
       }
     }
     const busca=(z,d)=>{
-      for(let i=0;i<16;i++,z+=d)for(let y=1.45;y>.5;y-=.3){const s=this.suelo(0,z,y);if(s>0&&!this.choca(0,z,s))return {z,y:s}}
+      for(let i=0;i<16;i++,z+=d)for(const y of [1.45,1.15,.85,.55,2.5]){const s=this.suelo(0,z,y);if(s>0&&!this.choca(0,z,s))return {z,y:s}}
       return null;
     };
     if(!this.tapa.ini)this.paso.ini=busca(.075,CASILLA);
@@ -135,16 +143,30 @@ export class Planta{
     return mejor;
   }
   choca(x,z,y,r=CUERPO){
+    if(this.libres?.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d))r*=.55;
     const {nx,nz,x0}=this,h=CASILLA,a=max(0,floor((x-r-x0)/h)),b=min(nx-1,floor((x+r-x0)/h)),c=max(0,floor((z-r)/h)),d=min(nz-1,floor((z+r)/h));
     for(let k=c;k<=d;k++)for(let i=a;i<=b;i++){
       const dx=max(0,x0+i*h-x,x-x0-(i+1)*h),dz=max(0,k*h-z,z-(k+1)*h);
-      if(dx*dx+dz*dz<r*r&&this.lleno(k*nx+i,y+SUBE+.02,y+LIBRE-.05))return true;
+      if(dx*dx+dz*dz<r*r&&this.lleno(k*nx+i,y+SUBE+.02,y+1.36))return true;
     }
     return false;
   }
+  // Aire sobre la cabeza, para agacharse bajo un dintel.
+  techo(x,z,y){
+    let t=y+2.2;
+    for(const [a,b] of [[0,0],[.12,0],[-.12,0],[0,.12],[0,-.12]]){
+      const c=this.casilla(x+a,z+b);if(c<0)continue;
+      for(let i=ceil((y+1.45)/TRAMO);i*TRAMO<t&&i<64;i++)if(i<32?this.bajo[c]>>>i&1:this.alto[c]>>>i-32&1){t=i*TRAMO;break}
+    }
+    return t;
+  }
 }
+// Jambas y barandas que en la maqueta estrechan la escalera de los coches de dos pisos: no cortan el paso.
+const entornos={ouigo:v=>v.puertas?.length?[[-1.3,-.28,1.3,4.06],[-1.3,-.56,1.3,3.75,2.15,2.75],[-.52,.52,1.9,3.75,2.5,2.75]].map(([a,b,c,d,...y])=>v.id==='extremo'?[a,b,v.largo-d,v.largo-c,...y]:[a,b,c,d,...y]):null,
+  s452:v=>v.id==='doble'?[[-1.2,-.04,4.6,5.1],[-1.2,-.04,13.03,13.54]]:null};
 // Levanta la planta de un tipo de coche paso a paso: for(const _ of levanta(…)) cede el hilo cuando convenga.
-export function* levanta(v,nivel,planta=new Planta(v)){
+export function* levanta(v,nivel,tren='',planta=new Planta(v)){
+  planta.libres=entornos[tren]?.(v)||null;
   yield* planta.huecos(nivel.mallas[v.id]);
   yield* planta.malla(nivel.mallas[v.id]);
   const d=nivel.vehiculos[v.id];
@@ -158,12 +180,32 @@ export function* levanta(v,nivel,planta=new Planta(v)){
 // El tren entero en recto: z desde el morro, x a la derecha. Entre coche y coche se pasa por el fuelle
 // y a la calle se sale por el hueco de una puerta abierta.
 export class Andable{
-  constructor(coches,plantas){
-    this.coches=coches;this.plantas=plantas;
+  constructor(coches,nivel,tren=''){
+    this.coches=coches;this.nivel=nivel;this.tren=tren;
+    // Las plantas son del modelo: las comparten todos los trenes de la serie.
+    this.plantas=nivel.plantas||=new Map();this.obras=nivel.obras||=new Map();
     this.puertas=coches.flatMap((c,i)=>(c.v.puertas||[]).flatMap(p=>(p.lados==='ambos'?[1,-1]:[p.lados==='derecho'?1:-1])
       .map(l=>({coche:i,z:c.girado?c.z1-p.z:c.z0+p.z,lado:c.girado?-l:l,medio:p.ancho/2,y:p.y0,fuera:c.v.ancho/2}))));
   }
   get listo(){return this.coches.every(c=>this.plantas.get(c.v.id)?.lista)}
+  hay(z){return !!this.plantas.get(this.coches[this.coche(z)].v.id)}
+  // Avanza lo que quepa en esos milisegundos, empezando por el coche más cercano a z.
+  prepara(z=0,ms=Infinity){
+    const t=performance.now();
+    while(!this.listo){
+      const i=this.coche(z),faltan=this.coches.map((c,k)=>({c,d:abs(k-i)})).filter(q=>!this.plantas.get(q.c.v.id)).sort((a,b)=>a.d-b.d),v=faltan[0].c.v;
+      let g=this.obras.get(v.id);if(!g)this.obras.set(v.id,g=levanta(v,this.nivel,this.tren));
+      let r;do r=g.next();while(!r.done&&performance.now()-t<ms);
+      if(!r.done)return false;
+      this.plantas.set(v.id,r.value);this.obras.delete(v.id);
+      if(performance.now()-t>=ms)return this.listo;
+    }
+    return true;
+  }
+  techo(x,z,y){
+    const c=this.coches[this.coche(z)],p=this.plantas.get(c.v.id);
+    return p?p.techo(c.girado?-x:x,c.girado?c.z1-z:z-c.z0,y):y+2.2;
+  }
   coche(z){
     let i=this.coches.findIndex(c=>z<c.z1);if(i<0)i=this.coches.length-1;
     if(i&&z<(this.coches[i-1].z1+this.coches[i].z0)/2)i--;

@@ -6,6 +6,7 @@ import {displayedProduct} from './liveries.js';
 import {stockFor,makeTrain} from './train.js';
 import {orbitPose,pose} from './controls.js';
 import {trainViews,cabinPose,interiorAt} from './carriage.js';
+import {ViajeApie} from './viaje-apie.js';
 
 const displayGauge=v=>v.width<2.6?1000:['ave','avlo','avant','iryo','ouigo'].includes(v.family)?1435:1668;
 export function studioLayout(options){
@@ -215,9 +216,11 @@ export class StudioNavigation{
     rig.zoomMin=2.176;
   }
   get status(){
+    if(this.pie)return {mode:'walk',walk:true,level:this.level,roof:true,room:this.pie.room,viaja:this.pie.abordo.item};
     return {mode:this.mode,walk:false,level:this.level,roof:this.roof,
       room:this.inside?.name||this.model.stock.v.label,inside:this.inside,aboard:this.aboard};
   }
+  avanza(x,z,p){return this.pie?this.pie.avanza(x,z,p):null}
   along(delta,absolute=false){
     if(!this.aboard)return false;
     const current=this.aboard.value;
@@ -236,7 +239,8 @@ export class StudioNavigation{
     const q=journey.alignment(p.z);
     return {...p,x:q.x+p.x*Math.cos(q.giro),y:p.y+q.y,z:q.z-p.x*Math.sin(q.giro),yaw:p.yaw+q.giro};
   }
-  followTrajectory(){
+  followTrajectory(dt=0){
+    if(this.pie){this.pie.tick(dt);return}
     if(!this.reference||this.rig.animation)return;
     const {rig,model,reference:r,inside}=this;
     // Reencuadrar al girar el móvil o al llegar la longitud exacta de la
@@ -261,6 +265,16 @@ export class StudioNavigation{
   }
   focus(name,detail={},instant=false) {
     const {rig,model}=this;
+    // Andando por el tren en marcha, con los mandos de la estación.
+    if(name==='walk'){
+      if(this.pie&&!detail.lugar)return true;
+      if(!model.journey?.active||!model.train?.userData.addon)return false;
+      const pie=new ViajeApie(this,detail.lugar);
+      this.inside=this.aboard=this.selection=this.frame=this.reference=this.centre=null;rig.lens();
+      if(!pie.sube())return false;
+      this.pie=pie;this.mode='walk';this.handlers.change?.(this.status);return true;
+    }
+    if(this.pie){this.pie.abordo.olvida();this.pie=null}
     const {v,length}=model.stock;
     const camera=rig.camera;
     if(['cabina','salon','interior','ventanilla','ventanilla-izquierda','cabina-cola','superior','cafeteria','preferente','vestibulo','club','mirador'].includes(name)){
@@ -373,7 +387,7 @@ export class StudioNavigation{
     this.rig.change(false);
   }
   pick(x,y,twice){
-    if(!twice||this.inside)return;
+    if(!twice||this.inside||this.pie)return;
     const p=this.rig.ground(x,y,1.683);
     if(!p)return;
     const z=clamp(p.z,0,this.model.stock.length);

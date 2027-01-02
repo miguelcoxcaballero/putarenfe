@@ -181,14 +181,25 @@ function showTrain(g,mount,train,close,signal){
     else setTimeout(remove,440);
   };
 }
-export async function visit(g,id,mode='home',train=null){
+// Entre la estación y el viaje (o al revés) cambia el visor entero. Mientras llega el siguiente se queda
+// puesto el último cuadro, que es lo mismo que se va a ver: ni pantalla de carga ni mapa de por medio.
+function congela(mount){
+  const c=mount.querySelector('.estaciones-viewer')?.shadowRoot?.querySelector('canvas:not([hidden])');if(!c?.width)return null;
+  const q=document.createElement('canvas'),k=Math.min(1,1920/c.width);q.width=c.width*k;q.height=c.height*k;
+  try{q.getContext('2d').drawImage(c,0,0,q.width,q.height)}catch{return null}
+  q.className='visitor';q.style.cssText='width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:2147480000';q.setAttribute('aria-hidden','true');
+  document.body.append(q);let t=setTimeout(()=>q.remove(),30000);
+  return ()=>{clearTimeout(t);requestAnimationFrame(()=>requestAnimationFrame(()=>q.remove()))};
+}
+const suelta=g=>{g.cuadroFijo?.();g.cuadroFijo=null};
+export async function visit(g,id,mode='home',train=null,lugar=null){
   if(!g.ready||g.viewer)return;
   const n=g.cat.node(id,g.s),plan=train?null:g.cat.plan(n?.id||id,g.s);
   if(!train&&!plan)throw Error('Esta estación aún no tiene una visita 3D.');
   const code=plan?.id,station=plan&&planNode(g.cat,plan);
   const mount=document.createElement('div'),controller=new AbortController();
   const view=g.viewer={station:station?.id,controller,api:null,plan,mount,train};
-  const arrival=!train&&mode!=='plan';
+  const arrival=!train&&mode!=='plan'&&!lugar;
   // Mientras llegan los materiales buenos, la franja de abajo lo cuenta. La estación
   // sigue a la vista y el mapa sigue dejando retroceder durante la aproximación.
   const faja=!train?abreFaja({nombre:plan.name,id:code,lat:n?.lat,lon:n?.lon,iso:g.s.date,volumen:g.pref.sound?(g.pref.effects??.55):0}):null;
@@ -248,9 +259,16 @@ export async function visit(g,id,mode='home',train=null){
         if(key==='change-station')return act('visit',candidate?.id||destination);
         if(key==='new-service')return act('new-line',candidate?.id);
         if(key==='timetable')return act('schedules',candidate?.id);
-      },onSelectTrain:key=>act('trip',key),onTravel:(key,stop)=>act('ride',key+'|'+(stop||station.id))};
+      },onSelectTrain:key=>act('trip',key),onTravel:(key,stop,lugar)=>{
+        if(lugar){g.lugarTren=lugar;g.cuadroFijo=congela(mount)}
+        return Promise.resolve(act('ride',key+'|'+(stop||station.id))).finally(()=>{if(!g.viewer)suelta(g)});
+      }};
     if(train){
-      view.api=await openTrain(mount,{...identity,...train,embedded:!!show,onStation:id=>act('visit',id)});
+      view.api=await openTrain(mount,{...identity,...train,embedded:!!show,onStation:(id,lugar)=>{
+        if(!lugar)return act('visit',id);
+        g.cuadroFijo=congela(mount);close({depart:true});return g.run(()=>visit(g,id,'walk',null,lugar).finally(()=>{if(!g.viewer)suelta(g)}));
+      }});
+      if(g.cuadroFijo){await view.api?.ready;if(view===g.viewer)suelta(g)}
       if(show&&g.viewer===view){
         await view.api.ready;
         if(g.viewer===view)show();
@@ -261,7 +279,7 @@ export async function visit(g,id,mode='home',train=null){
       const data=getBoard(day,minute);
       faja?.datos({salen:(data.departures||[]).filter(r=>r.dep>=minute&&!r.last).slice(0,12).map(r=>({dep:r.dep,fin:r.fin,destination:r.destination,product:r.product,number:r.number,platform:r.platform??r.track?.n}))});
       entrada?.traffic({date:day,minute,...weather,...data});
-      const ficha={...identity,onProgress:(texto,v)=>faja?.avanza(.06+v*.62,texto),embedded:true,station:code,city:plan.city,
+      const ficha={...identity,lugar,onProgress:(texto,v)=>faja?.avanza(.06+v*.62,texto),embedded:true,station:code,city:plan.city,
         reforma:g.s.reformas?.[code],freeReform:!!(g.preview||g.s.unlimited),
         checkReform:euro=>{if(!g.preview&&!g.s.unlimited&&euro/1e6>g.s.cash)throw Error('Falta saldo para contratar la reforma.')},
         onReform:(design,euro)=>{
@@ -281,6 +299,7 @@ export async function visit(g,id,mode='home',train=null){
         }};
       view.api=await openStation(mount,ficha);
       if(view===g.viewer)await view.api?.ready;
+      if(view===g.viewer)suelta(g);
       if(view===g.viewer){
         if(arrival)await g.atlas.approach.reveal(view.api);
         else{g.atlas.setHidden(true);mount.classList.remove('blending')}
@@ -298,7 +317,7 @@ export async function visit(g,id,mode='home',train=null){
       }
     }
     if(view!==g.viewer)view.api?.dispose();else g.audio?.station?.(view);
-  }catch(e){if(view!==g.viewer||controller.signal.aborted)return;close();throw e}
+  }catch(e){if(view===g.viewer)suelta(g);if(view!==g.viewer||controller.signal.aborted)return;close();throw e}
 }
 export const panels={cargo:(g,p)=>cargoPanel(g,p,finder('place',{filter:'freight',inline:true,placeholder:'Buscar',label:'Buscar terminal',limit:angosta()?4:8})),lookup,stations,place,management};
 export const actions={

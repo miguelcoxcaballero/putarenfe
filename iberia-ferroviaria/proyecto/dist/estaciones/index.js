@@ -392,9 +392,14 @@ async function open(mount,input,studio){
     pick(detail){shell?.pick(detail)},
     rotate(value){shell?.rotate(value)},
     frame(data){if(inPlan===(data.status?.mode==='plan'))shell?.frame(data)},
-    travel(row){
+    travel(row,lugar){
       if(!visit?.clock.running||typeof options.onTravel!=='function'||row.id===undefined)return false;
-      queueMicrotask(()=>{if(!closed)options.onTravel(row.id,row.station)});return true;
+      queueMicrotask(()=>{if(!closed)options.onTravel(row.id,row.station,lugar)});return true;
+    },
+    // Ha bajado andando en una parada del viaje: sigue en esa estación, en el mismo punto del andén.
+    apea(id,lugar){
+      if(typeof options.onStation!=='function')return false;
+      queueMicrotask(()=>{if(!closed)options.onStation(id,lugar)});return true;
     },
     hide(){shell?.pick(null)},
     progress(text,amount){shell?.progress(text,amount);options.onProgress?.(text,amount)},
