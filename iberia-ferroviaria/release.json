@@ -3895,8 +3895,8 @@
     },
     {
       "url": "proyecto/dist/red/dibujos-empresa.js",
-      "bytes": 1303,
-      "sha256": "333806cbc5ea2ed36720e7cc01414cf3e19f857eacda68509a4c48a545dd5792"
+      "bytes": 1658,
+      "sha256": "1f1802bd57d8190d03423fbcef6d700f89807962180505bd79a5578913370834"
     },
     {
       "url": "proyecto/dist/red/dibujos-obra.js",
@@ -3930,8 +3930,8 @@
     },
     {
       "url": "proyecto/dist/red/empresa.js",
-      "bytes": 30953,
-      "sha256": "50a49d9ae01d5489aa0a7183003ee92fb50fe28941b188b931ab0c3f09cfd60d"
+      "bytes": 31418,
+      "sha256": "14c422febd451e35d65bf3c97813db1a30bf7f72465ce912e07b4825a6554d36"
     },
     {
       "url": "proyecto/dist/red/enlace.js",
@@ -6360,13 +6360,13 @@
     },
     {
       "url": "proyecto/dist/red/prensa.css",
-      "bytes": 9856,
-      "sha256": "497b9c9c3faee99cb2aaf34dfcb9f5c9d56d579ac303fd82f71d3b2295f2854b"
+      "bytes": 10653,
+      "sha256": "6d07ace561d25f2d7175ef5f25ff4c6a467aade54c6674653fc03c689307c973"
     },
     {
       "url": "proyecto/dist/red/prensa.js",
-      "bytes": 5847,
-      "sha256": "b12e853161e9c502b1afbf27e832033aafa0087e19576da72f86d95c9928cb93"
+      "bytes": 6084,
+      "sha256": "4d38b32436e1f734d9139eeeda6e6c39c68e5d1b8782986276e11483d0edbe65"
     },
     {
       "url": "proyecto/dist/red/preparador-worker.js",
@@ -6560,13 +6560,13 @@
     },
     {
       "url": "proyecto/dist/red/trenespop.css",
-      "bytes": 17652,
-      "sha256": "68a842122a96f45751534a87ae9ae5581418ec273afd523809061602cf1f6bc9"
+      "bytes": 17267,
+      "sha256": "5e5267f2c65751e07405b204d6696a2c0223dfd6e8f97c731fece4fc34897b17"
     },
     {
       "url": "proyecto/dist/red/trenespop.js",
-      "bytes": 17835,
-      "sha256": "4e61c527d1cdb9cd31461fe1b73c02074619bf07a3b97ec0678f0d8143e71f35"
+      "bytes": 17850,
+      "sha256": "ae978a70600cb47691e0c20dbdae95e7403c4edbca596f87584d6c3c614a69ab"
     },
     {
       "url": "proyecto/dist/red/turno-acceso.js",
@@ -6590,8 +6590,8 @@
     },
     {
       "url": "proyecto/dist/red/ui-empresa.css",
-      "bytes": 31773,
-      "sha256": "59c24856ac65f117d20247ebd061a548a5272f89d5bd3505cbc40d53ad12846f"
+      "bytes": 32785,
+      "sha256": "3c2c3520cb2fe6e5bd096dfb9eee6325d249e44b3a8b9dda232d57e8bd696068"
     },
     {
       "url": "proyecto/dist/red/ui-estaciones.css",
@@ -11280,8 +11280,8 @@
     },
     {
       "url": "proyecto/dist/complementos/pantallas/adif.js",
-      "bytes": 26714,
-      "sha256": "757690bc19857f7ca294361fcd745f0449a7af6a27a5c0d39f50ac9a70d19878"
+      "bytes": 26774,
+      "sha256": "3255183ae7139769a5fac5bbed0dffb70121a5ee17535c8ee2b667cb5d2008c6"
     },
     {
       "url": "proyecto/dist/complementos/pantallas/dia.js",

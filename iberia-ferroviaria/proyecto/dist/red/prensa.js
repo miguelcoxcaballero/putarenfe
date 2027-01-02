@@ -47,9 +47,9 @@ function front(g,section){
   if(!items.length)return `<div class="press-blank"><h3>${section}</h3><p>Aún no hay noticias</p></div>`;
   if(library)return `<div class="press-index">${items.map(a=>`<button data-do="read" data-id="${esc(a.id)}">${photo(g,a)}<span><time>${date(a.date)}</time><b>${esc(a.title)}</b></span></button>`).join('')}</div>`;
   const [head,...rest]=items,side=rest.splice(0,2),doble=rest.length>1?rest.splice(0,2):[];
-  return `<div class="news-grid">${frontItem(g,head,'lead',true)}<aside>${side.map(a=>frontItem(g,a,'short',true)).join('')}${side.length<2?railNumbers(g):''}</aside></div>
+  return `<div class="news-grid">${frontItem(g,head,'lead',true)}<aside>${side.map(a=>frontItem(g,a,'short',true)).join('')}${side.length<2?railNumbers(g):''}</aside></div>${side.length>1?`<div class="news-tira">${railNumbers(g)}</div>`:''}
     ${doble.length?`<div class="news-twos">${doble.map(a=>frontItem(g,a,'second',true)).join('')}</div>`:''}
-    ${rest.length||side.length>1?`<div class="news-digest">${rest.slice(0,24).map(a=>frontItem(g,a,'digest',true)).join('')}${side.length>1?railNumbers(g):''}</div>`:''}`;
+    ${rest.length?`<div class="news-resto">${rest.slice(0,24).map(a=>frontItem(g,a,'digest',true)).join('')}</div>`:''}`;
 }
 function article(g,a){
   const mas=g.s.press.filter(o=>o.id!==a.id).slice(0,3);
@@ -61,7 +61,7 @@ function article(g,a){
       ${historicVoices[a.key]?interview(g,historicVoices[a.key],true):''}
       ${a.brand?`<div class="paper-identity"><img src="${brandImage(a.date)}" alt="ten fe"></div>`:''}
       ${canLink(g,a)?`<button class="story-link" data-do="story-link" data-id="${a.id}">${esc(a.link.caption)}</button>`:''}</div></article>
-    ${mas.length?`<div class="news-digest">${mas.map(b=>frontItem(g,b,'digest',true)).join('')}</div>`:''}`;
+    ${mas.length?`<div class="news-resto">${mas.map(b=>frontItem(g,b,'digest',true)).join('')}</div>`:''}`;
 }
 function show(g,section='Portada',a=null){
   if(g.modalName!=='paper'){g.returnFocus=document.activeElement;g.closeFloat();g.root.inert=true}
@@ -71,6 +71,8 @@ function show(g,section='Portada',a=null){
       ${header(g,section,a)}${a?article(g,a):front(g,section)}
     </main></div>`);
   $('.press-back .ib')?.focus({preventScroll:true});
+  // En el teléfono las secciones no caben: la abierta queda siempre a la vista.
+  const nav=$('.paper-top nav'),en=$('.active',nav);if(en)nav.scrollLeft=en.offsetLeft-nav.offsetLeft-nav.clientWidth/2+en.offsetWidth/2;
   if(section==='Portada'&&!a){for(const b of g.s.press.slice(0,5))b.read=true;g.laterSave()}
 }
 export function read(g,id){

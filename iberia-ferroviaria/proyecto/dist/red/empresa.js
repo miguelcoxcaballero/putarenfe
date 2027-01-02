@@ -3,7 +3,7 @@ import {interestRate,liabilityLimit,workPayments,fundingLeft,saleValue,dividendD
 import {MODELS,STOCK,FAMILIES,trainName,traction,gaugeName,gaugeSize,productName} from './material.js';
 import {visit} from './paradas.js';
 import {cabeceras,marquesina,pista,obj} from './piezas.js';
-import {perfil,conPerfil,paginas,lim} from './dibujos-empresa.js';
+import {perfil,conPerfil,tresCuartos,paginas,lim} from './dibujos-empresa.js';
 import {$,icon,esc,ib,options,date,dateOf,money,cash,signed,pct,num,notice,disabled,labelMonth,initial,short,color,funde,prosa,saveFile,csv} from './ui.js';
 
 const POR_PAGINA=5;
@@ -165,13 +165,16 @@ function grafica(g,p,{grande=false,cuantos=12}={}){
 }
 const leyenda='<span class="em-clave"><i class="ingreso">Ingresos</i><i class="gasto">Gastos</i></span>';
 const vista=(g,k,t)=>`<figure class="em-vista">${g.photos.image('rescate/'+k,g.s.date,t,'',true)}</figure>`;
+// Con uno o dos meses no hay evolución que enseñar: sale el tren con más servicio.
+const estrella=g=>mios(g).sort((a,b)=>reparto(g,b).uso-reparto(g,a).uso||b.capacity-a.capacity)[0];
 function hoy(g,p){
   const {s,sim}=g,r=s.month,q=sim.expected,manana=q.income-q.costs,obras=workPayments(s),neto=r.income-r.expenses,reparte=!s.unlimited?dividendDue(s,s.date.slice(0,4)):0;
+  const pocos=meses(s).length<3,tren=pocos&&estrella(g);
   const fila=(k,v,c='',t='')=>`<div${t?` title="${esc(t)}"`:''}><dt>${k}</dt><dd class="${c}">${esc(v)}</dd></div>`;
   return `<div class="em-resumen"><aside class="em-caja">${vista(g,'hito','Viajeros suben a un tren')}<small>En caja</small><strong>${s.unlimited?'Sin límite':esc(money(s.cash,Math.abs(s.cash)<100?1:0))}</strong>
       <dl>${fila('Previsión diaria',signed(manana),tono(manana))}${fila('Deuda',s.debt>0?money(s.debt):'Ninguna','',s.debt>0?'Al '+pct(interestRate(s),1)+' anual':'')}${obras>0?fila('Obras, 30 días',money(obras),'',fundingLeft(s)>0?'Pendiente en total, '+money(fundingLeft(s)):''):''}${reparte>=5?fila('Dividendo, 1 de enero',redondo(reparte),'','El Estado retira el '+pct(DIVIDEND)+' del beneficio anual que no hayas invertido'):''}</dl></aside>
     <section class="em-mes-hoy"><header><h3>${mesLargo(s.date.slice(0,7))}</h3></header>${partidas(r)}</section>
-    <section class="em-evolucion"><header><h3>Resultado del mes</h3><strong class="${tono(neto)}">${esc(signed(neto,redondo))}</strong></header>${grafica(g,{...p,index:0},{cuantos:6}).html}<footer>${leyenda}<button type="button" class="btn" data-do="money-tab" data-id="reports">Ver los meses</button></footer></section></div>`;
+    <section class="em-evolucion"><header><h3>Resultado del mes</h3><strong class="${tono(neto)}">${esc(signed(neto,redondo))}</strong></header>${tren?`<button type="button" class="em-estrella" data-do="model" data-id="${tren.id}">${tresCuartos(g,tren,s.date)}<span><b>${esc(tren.name)}</b>${num(reparto(g,tren).uso)} en servicio</span></button>`:grafica(g,{...p,index:0},{cuantos:6}).html}<footer>${tren?'<span></span>':leyenda}<button type="button" class="btn" data-do="money-tab" data-id="reports">Ver los meses</button></footer></section></div>`;
 }
 function historico(g,p){
   const {s}=g,todos=meses(s),i=p.index=clamp(p.index||0,0,todos.length-1),r=todos[i],c=amounts(r),{de,h,html}=grafica(g,p,{grande:true});
@@ -238,7 +241,7 @@ export function tick(g,newDay,plans){
 export const panels={fleet,model,finances};
 // Antes de gastar o vender, lo que va a pasar y su precio.
 function parte(g,titulo,m,filas,monto,firma,submit){
-  g.modal('parte',titulo,`<div class="em-parte"><div class="em-alzado-tren ancho-${m.gauge}">${perfil(g,m,g.s.date)}</div><dl>${filas.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="em-parte-pie"><strong>${esc(monto)}</strong><button type="button" class="btn" data-do="close-modal">Cancelar</button><button type="button" class="btn primary" data-do="confirm">${firma}</button></div></div>`,'slim',{submit});
+  g.modal('parte',titulo,`<div class="em-parte"><div class="em-parte-tren">${tresCuartos(g,m,g.s.date)}</div><dl>${filas.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="em-parte-pie"><strong>${esc(monto)}</strong><button type="button" class="btn" data-do="close-modal">Cancelar</button><button type="button" class="btn primary" data-do="confirm">${firma}</button></div></div>`,'slim',{submit});
 }
 export const actions={
   'fleet-tab':(g,id)=>{Object.assign(g.page,{tab:id,family:'',hoja:0});g.render(false)},

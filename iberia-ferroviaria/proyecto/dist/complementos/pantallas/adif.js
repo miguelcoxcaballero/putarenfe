@@ -156,7 +156,7 @@ export function placa(g,x,y,w,h,r,fecha){
 // Filas: {dep, arrival, delay, destination, origin, product, number, platform, line, local, stops}
 // `minuto` con decimales; `t` en milisegundos mueve los textos. Sin `t`, todo quieto.
 export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',rotulo=false,fecha='',t=null,compacta=false,cuenta,acceso=null,viaDe=null,desde=0,ahora=0}={}){
-  const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
+  const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=compacta&&modo==='llegadas'?{...C.llegadas,aviso:'#2331b4'}:C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';
   g.fillStyle=c.vacio;g.fillRect(0,0,A,H/u);
   g.fillStyle=c.cab;g.fillRect(0,0,A,h);

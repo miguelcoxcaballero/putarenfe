@@ -44,7 +44,7 @@ function inicio(g){
   if(fav)return `<h3 class="tp-h">Favoritos</h3><div id="tp-lista">${rejilla(g)}</div>`;
   const portada=!v.cat&&!v.texto&&!v.estado,tren=recorte('s103',dia);
   return `<nav class="tp-cats" aria-label="Categorías">${CATS.map(([k,t])=>accion('cat',k,`<i>${k?perfil(g,deFamilia(k,dia),dia):icon('layout-grid',28)}</i><span>${esc(t||productName({family:k},dia))}</span>`,v.cat===k?'on':'',`aria-pressed="${v.cat===k}"`)).join('')}</nav>
-    ${portada?`<section class="tp-promo"><div><b>Lo que no circula, circula</b>${accion('ir','vender','Vender un tren','tp-btn')}</div>${tren?`<img src="${tren}" width="960" height="540" alt="">`:''}</section>`:''}
+    ${portada?`<section class="tp-promo"><b>Lo que no circula, circula</b>${tren?`<img src="${tren}" width="960" height="540" alt="">`:''}</section>`:''}
     <div class="tp-pills">${pildora('estado','usado','Segunda mano',v.estado==='usado')}${pildora('estado','nuevo','A estrenar',v.estado==='nuevo')}<i></i>${pildora('orden','barato','Más baratos',v.orden==='barato')}${pildora('orden','estado','Mejor estado',v.orden==='estado')}${pildora('orden','caro','Más caros',v.orden==='caro')}</div>
     <div id="tp-lista">${rejilla(g)}</div>`;
 }
@@ -54,7 +54,7 @@ const vendido=()=>nada('lock','Este tren ya se ha vendido','Alguien ha sido más
 // Las fotos del anuncio pasan de lado: taller, interior y el tren entero.
 function galeria(g,a){
   const s=g.s,dia=s.date,dentro=['actual','reformado'].map(k=>'interiores/'+a.model+'-'+k).filter(k=>g.photos.items.has(k)),sala=a.foto?'':dentro[a.usado?0:dentro.length-1];
-  const l=[foto(g,a,true),sala&&g.photos.image(sala,dia,'Interior de '+titulo(a),'',true),!a.foto&&conPerfil(a.m,dia)&&`<span class="tp-alzado">${perfil(g,a.m,dia)}</span>`].filter(Boolean);
+  const l=[foto(g,a,true),sala&&g.photos.image(sala,dia,'Interior de '+titulo(a),'',true),!a.foto&&recorte(a.model,dia)&&`<span class="tp-suelto"><img src="${recorte(a.model,dia)}" width="960" height="540" alt=""></span>`].filter(Boolean);
   return `<figure class="tp-big"><div class="tp-carro" tabindex="0" aria-label="${l.length} fotos">${l.map(f=>`<div>${f}</div>`).join('')}</div>${l.length>1?`<nav>${l.map((_,i)=>accion('foto',String(i),'',i?'':'on',`aria-label="Foto ${i+1}"`)).join('')}</nav>`:''}${trato(s,a)?`<i class="tp-tag reservado">${icon('bookmark',16)}Reservado</i>`:''}${corazon(s,a)}</figure>`;
 }
 function ficha(g,id){
@@ -153,7 +153,7 @@ export const actions={
   'pop-oferta':(g,id)=>{const [k,o]=id.split('|');regatea(g.s,k,+o);pinta(g)},
   'pop-acepta':(g,id)=>{acepta(g.s,id);pinta(g)},
   'pop-n':(g,id)=>{V(g).n+=+id;pinta(g,true)},'pop-ya':(g,id)=>{V(g).ya=!!id;pinta(g,true)},
-  'pop-foto':(g,i)=>{const c=$('.tp-carro');c?.scrollTo({left:c.clientWidth*+i,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelectorAll('.tp-big nav button').forEach((b,n)=>b.classList.toggle('on',n===+i))},
+  'pop-foto':(g,i)=>{const c=$('.tp-carro');c?.scrollTo({left:c.children[+i].offsetLeft-c.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelectorAll('.tp-big nav button').forEach((b,n)=>b.classList.toggle('on',n===+i))},
   'pop-3d':(g,id)=>{g.dismiss();return g.do('view-train',id)},
   'pop-compra':(g,id)=>{const v=V(g),q=compra(g.sim,id,v.n,v.ya);g.dismiss();g.changed();notice('Comprado por '+money(q.cost)+'. Llega el '+date(q.due)+'.','ok')},
   'pop-vende':(g,id)=>{const x=g.sim.sell(id);g.changed();pinta(g,true);notice('Vendido por '+money(x)+'.','ok')}
@@ -162,4 +162,4 @@ export const actions={
 // El botón flotante se aparta al bajar y vuelve al subir, como en cualquier aplicación.
 let antes=0;
 document.addEventListener('scroll',e=>{const c=e.target;if(c.classList?.contains('tp-main')){const y=c.scrollTop;if(Math.abs(y-antes)>6){c.parentElement.querySelector('.tp-sube')?.classList.toggle('fuera',y>antes&&y>60);antes=y}return}
-  if(!c.classList?.contains('tp-carro'))return;const n=Math.round(c.scrollLeft/c.clientWidth);c.parentElement.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===n))},{capture:true,passive:true});
+  if(!c.classList?.contains('tp-carro'))return;const n=Math.round(c.scrollLeft/(c.clientWidth+16));c.parentElement.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===n))},{capture:true,passive:true});
