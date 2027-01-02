@@ -15,8 +15,8 @@
     },
     {
       "url": "proyecto/dist/red/acciones-sonoras.js",
-      "bytes": 7077,
-      "sha256": "aedc2dd66850cf98eb532930416f4e4ccedb492beed4182759df7e6378c9aeff"
+      "bytes": 7796,
+      "sha256": "13bc6e234f71d6c1243be37ea81a55e3cca8c30e000670eca4a9f8cb29ab4182"
     },
     {
       "url": "proyecto/dist/red/album.js",
@@ -3865,8 +3865,8 @@
     },
     {
       "url": "proyecto/dist/red/control.js",
-      "bytes": 20221,
-      "sha256": "1c6241d8561c203ef480e0e51728f3471040895d88e052556691f87c3ea65ba1"
+      "bytes": 20375,
+      "sha256": "c5d717b6613ed7c1ad9bcdaf169c1d560f3b3015e08ffd9e0c03655366452e57"
     },
     {
       "url": "proyecto/dist/red/coordinacion.js",
@@ -4599,27 +4599,27 @@
       "sha256": "eafe15294dd921ca4f1cf75ba01d73676a32ec6968b70e8be9b9ffd159f80cf1"
     },
     {
-      "url": "proyecto/dist/red/media/dioramas/averia-lluvia.webp",
-      "bytes": 127368,
-      "sha256": "de9239f5dc5d04c5e378021afe34eb37adbb207079acfd82f7bbbfa2014ea948"
+      "url": "proyecto/dist/red/media/dioramas/averia-lluvia-ave-2027.webp",
+      "bytes": 125858,
+      "sha256": "262176035abfd223e7fbad37a7dd465c70826724e2d475062863255b689b0e77"
     },
     {
-      "url": "proyecto/dist/red/media/dioramas/averia-nieve.webp",
+      "url": "proyecto/dist/red/media/dioramas/averia-nieve-intercity-2027.webp",
       "bytes": 91802,
       "sha256": "76c6e3a4f596ce588aae68115b6660e0c52d0a2ce8cd36971110999bda5b61e1"
     },
     {
-      "url": "proyecto/dist/red/media/dioramas/averia-puerta.webp",
+      "url": "proyecto/dist/red/media/dioramas/averia-puerta-local-2027.webp",
       "bytes": 70426,
       "sha256": "31f39af3755ea4cdaea2d539ae601692ad0f359659f930f640eb454b441f8fb1"
     },
     {
-      "url": "proyecto/dist/red/media/dioramas/averia-senal.webp",
+      "url": "proyecto/dist/red/media/dioramas/averia-senal-avant-2027.webp",
       "bytes": 79468,
       "sha256": "673aefd8980b937c77b38503a8642bbe1c6b54c0ced256baaf228920f249b914"
     },
     {
-      "url": "proyecto/dist/red/media/dioramas/averia-viento.webp",
+      "url": "proyecto/dist/red/media/dioramas/averia-viento-regional-2027.webp",
       "bytes": 112014,
       "sha256": "c7a627c5c35569e91dc194ec57451a03195c7b5e5a9d51524c719da117d305dd"
     },
@@ -6580,8 +6580,8 @@
     },
     {
       "url": "proyecto/dist/red/ui-control.css",
-      "bytes": 12019,
-      "sha256": "98128797d4db54643fcfe8f19f977d1c95f5254365f51968fcf2d93032eee856"
+      "bytes": 12158,
+      "sha256": "7d5b2e45121fa45d51adf065d2b5b4abd51b3b0ffe72e8be32ca5fa1176c9a03"
     },
     {
       "url": "proyecto/dist/red/ui-direccion.css",
@@ -11270,8 +11270,8 @@
     },
     {
       "url": "proyecto/dist/complementos/pantallas/adif.js",
-      "bytes": 26572,
-      "sha256": "eac06b7aa6b668fe4447d552aa8a30b1f1d8f66672b455aae6fa16c53db4057d"
+      "bytes": 26714,
+      "sha256": "757690bc19857f7ca294361fcd745f0449a7af6a27a5c0d39f50ac9a70d19878"
     },
     {
       "url": "proyecto/dist/complementos/pantallas/dia.js",

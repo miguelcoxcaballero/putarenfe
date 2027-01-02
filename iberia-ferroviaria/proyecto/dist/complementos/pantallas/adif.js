@@ -155,7 +155,7 @@ export function placa(g,x,y,w,h,r,fecha){
 
 // Filas: {dep, arrival, delay, destination, origin, product, number, platform, line, local, stops}
 // `minuto` con decimales; `t` en milisegundos mueve los textos. Sin `t`, todo quieto.
-export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',fecha='',t=null,compacta=false,cuenta,acceso=null,viaDe=null,desde=0,ahora=0}={}){
+export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona='',rotulo=false,fecha='',t=null,compacta=false,cuenta,acceso=null,viaDe=null,desde=0,ahora=0}={}){
   const m=medidas(W,H,{compacta}),{u,ancho:A,n,alto:h}=m,c=C[modo]||C.salidas,llega=modo==='llegadas',y0=(h-80)/2;
   g.save();g.setTransform(u,0,0,u,0,0);g.textBaseline='alphabetic';
   g.fillStyle=c.vacio;g.fillRect(0,0,A,H/u);
@@ -163,7 +163,8 @@ export function tablero(g,W,H,{modo='salidas',filas=[],minuto=0,estacion='',zona
   const Y=y0;
   logo(g,14,Y+17,45,c.cabTexto);
   g.fillStyle=c.cabTexto;g.textAlign='left';pon(g,800,compacta?50:52);
-  const titulo=llega?'Llegadas':'Salidas';g.fillText(titulo,194,Y+57);
+  const titulo=llega?'Llegadas':'Salidas',debajo=compacta&&rotulo&&estacion;if(debajo)pon(g,800,38);g.fillText(titulo,194,Y+(debajo?41:57));
+  if(debajo){pon(g,500,24);justo(g,estacion,195,Y+69,270)}
   const xe=194+g.measureText(titulo).width+16;
   // Reloj
   const hh=hora(minuto),ss=':'+segundos(minuto);g.textAlign='right';

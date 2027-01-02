@@ -29,10 +29,13 @@ const MOTIVOS=[[/nieve|nev/i,'nieve'],[/viento|rachas/i,'viento'],[/torm|lluv|da
 export const motivo=texto=>(MOTIVOS.find(([r])=>r.test(texto))||[0,'aviso'])[1];
 
 // Lo que resuelve cada avería: qué se manda, con qué dibujo y cómo se cuenta después.
-// Maquetas ya hechas de cada causa. Las demás enseñan el tren en el taller.
-const ESCENAS={lluvia:'averia-lluvia',nieve:'averia-nieve',viento:'averia-viento',puerta:'averia-puerta','semaforo-rojo':'averia-senal'};
-// Llevan la pintura de 2027, y la de la puerta es un Cercanías: con otro tren no cuadrarían.
-const escena=(causa,m,fecha)=>fecha>='2027-01-01'&&(causa!=='puerta'||/cercan|retard/i.test(productName(m,fecha)))?ESCENAS[causa]:null;
+// Maquetas de cada causa: «causa-familia» con la pintura de 2026 o de 2027. Solo se usa la que
+// lleva el tren que toca; si no existe todavía, se ve ese mismo tren en el taller.
+const MAQUETAS=new Set('lluvia-ave-2027 nieve-intercity-2027 viento-regional-2027 puerta-local-2027 senal-avant-2027'.split(' '));
+const escena=(causa,m,fecha)=>{
+  const k=(causa==='semaforo-rojo'?'senal':causa)+'-'+m.family+(fecha>='2027-01-01'?'-2027':'');
+  return MAQUETAS.has(k)?new URL('media/dioramas/averia-'+k+'.webp',import.meta.url).href:'';
+};
 const taller=['Enviar mecánico','llave','Mecánico enviado'];
 const REMEDIO={otro:['Enviar equipo','casco','Equipo enviado'],freno:taller,puerta:taller,llave:taller,'tren-cercanias':['Tren de reserva','tren-av','Reserva en marcha'],cronometro:['Liberar la vía','semaforo-verde','Vía liberada']};
 
@@ -56,8 +59,8 @@ function horas(g,hechos){
 }
 function dispatch(g,p){
   const {s,sim}=g,cola=urgente(g),m=s.minute,hoy=sim.today;
-  // Cuenta el día entero: lo que ya ha salido y lo que se prevé.
-  const bien=hoy.filter(t=>t.delay<=5).length,ver=hoy.length?100*bien/hoy.length:null;
+  // La misma cifra que la barra. Las columnas son las horas de hoy: lo que ha salido y lo previsto.
+  const ver=s.month.trips?100*(1-s.month.delayed/s.month.trips):s.punctuality;
   const quedan=hoy.filter(t=>t.start+t.delay>=m).sort((a,b)=>a.start-b.start),veces=new Map();
   for(const t of quedan){const id=extremos(t)[0];veces.set(id,(veces.get(id)||0)+1)}
   // Las dos pantallas son de una sola estación: la que más trenes despacha en lo que queda de día.
@@ -65,7 +68,7 @@ function dispatch(g,p){
   const sale=quedan.filter(t=>extremos(t)[0]===puesto).slice(0,4).map(t=>deTren(g,t));
   const llega=hoy.filter(t=>extremos(t)[1]===puesto&&t.arrival+t.delay>=m).sort((a,b)=>a.arrival+a.delay-b.arrival-b.delay).slice(0,4).map(t=>({...deTren(g,t),platform:sim.slots?.byTrain.get(t.id)?.via?.[extremos(t)[1]]}));
   const k=Math.min(p.turno||0,Math.max(0,cola.length-1)),sig=cola[k],marcha=hoy.filter(t=>m>=t.start+t.delay&&m<=t.arrival+t.delay).length;
-  const minuto=()=>g.time??s.minute,comun={filasVisibles:4,compacta:760,ajusta:true,nitidez:2,minuto,fecha:s.date,estacion:sitio,accion:'incident-train'};
+  const minuto=()=>g.time??s.minute,comun={filasVisibles:4,compacta:760,ajusta:true,nitidez:2,minuto,fecha:s.date,estacion:sitio,rotulo:true,accion:'incident-train'};
   const caso=sig?`<button type="button" class="camara" data-do="incident-train" data-id="${esc(sig.id)}" aria-label="${esc('Atender '+train(g,sig)+', '+cause(s,sig)+', '+num(sig.delay)+' minutos')}">
       <img src="${esc(g.photos?.url('train-photos/'+STOCK[sig.service.model].photo,s.date))}" alt=""><span${cola.length>1?' class="con-nav"':''}>${obj(motivo(cause(s,sig)),26)}<em>+${num(sig.delay)}${cola.length>1?'':' min'}</em></span><strong>Atender</strong></button>
       ${cola.length>1?`<nav><button type="button" data-do="dispatch-page" data-id="-1" aria-label="Anterior"${disabled(!k)}>${icon('chevron-left',20)}</button><b>${k+1}/${num(cola.length)}</b><button type="button" data-do="dispatch-page" data-id="1" aria-label="Siguiente"${disabled(k>=cola.length-1)}>${icon('chevron-right',20)}</button></nav>`:''}`
@@ -77,7 +80,7 @@ function dispatch(g,p){
     <div class="muro izquierda">${tele('Próximas salidas',salidas({...comun,clave:'sala-sale',filas:sale}))}${tele('Trenes que llegan',llegadas({...comun,clave:'sala-llega',filas:llega,accion:'trip'}))}${tele('Por resolver',caso,'tele-caso')}</div>
     <div class="muro centro"><section class="red-viva" aria-label="La red en directo"><canvas id="pared-red"></canvas></section><i class="junta v"></i><i class="junta a"></i><i class="junta b"></i><div id="pared-avisos"></div></div>
     <div class="muro derecha">
-      ${tele('Puntualidad de hoy',`<h3>En hora hoy</h3><b class="gran-cifra ${ver==null||ver>=90?'':ver>=75?'regular':'mal'}">${ver==null?'–':pct(ver/100,1)}</b>${horas(g,hoy)}`,'tele-puntual')}
+      ${tele('Puntualidad del mes y trenes de hoy',`<h3>Puntualidad</h3><b class="gran-cifra ${ver==null||ver>=90?'':ver>=75?'regular':'mal'}">${ver==null?'–':num(ver)+' %'}</b>${horas(g,hoy)}`,'tele-puntual')}
       ${tele('Ahora mismo',`<div class="cuatro">${cifra('tren-av',num(marcha),'Trenes en marcha')}${cifra('viajeros',num(cola.reduce((n,t)=>n+t.passengers,0)),'Viajeros con demora')}${cifra('cronometro',num(hoy.reduce((n,t)=>n+t.delay,0)/Math.max(1,hoy.length),1)+' min','Retraso medio de hoy')}${cifra('moneda',s.month.incidents?money(s.month.incidents,0):'0 €','Gasto en averías este mes')}</div>`)}
       ${!ultimas.length&&vista?tele('Cámara de '+g.cat.name(vista[0],s),`<button type="button" class="camara" data-do="station" data-id="${esc(vista[0])}" aria-label="${esc(g.cat.name(vista[0],s))}">${vista[1]}<span><b>${esc(g.cat.name(vista[0],s))}</b></span></button>`,'tele-estacion'):tele('Últimas decisiones',`<h3>Decisiones</h3>${ultimas.length?`<ol class="hechas">${ultimas.map(q=>`<li title="${esc((RESPONSES[q.action]?.label||'')+', '+q.title)}">${obj({crew:'llave',care:'personas',carry:'reloj'}[q.action]||'check',20)}<time>${clock(q.minute)}</time><span>${esc(q.title.split(/ [–-] /)[1]||q.title)}</span><b>${q.delay<=5?'En hora':'+'+num(q.delay)}</b></li>`).join('')}</ol>`:'<p class="nada">Ninguna</p>'}`,'tele-hechas')}
     </div></div>`,after:pared};
@@ -167,6 +170,7 @@ function sheet(g,p){
   if(!t)return {title:'Resuelta',content:`<div class="averia cerrada">${obj('check',64)}<button type="button" class="btn" data-do="dispatch" data-id="">Centro de control</button></div>`};
   const calls=timetableFor(t.service,t.back),m=STOCK[t.service.model],por=cause(s,t),fila=deTren(g,t);
   const pendiente=canDecide(s,t),riesgo=connections(sim,t),q=effect(t.baseDelay,'crew'),salvados=riesgo.filter(a=>t.delay-q.delay>=a.extra).length,tarde=t.start+t.delay;
+  const maqueta=escena(motivo(por),m,s.date),agrado=Math.round(t.satisfaction??s.satisfaction);
   const tope=Math.max(t.delay,t.baseDelay,10),enlaces=riesgo.reduce((n,x)=>n+x.projected,0);
   const nota=id=>effect(t.baseDelay,id).harm,[manda,util,mandado]=REMEDIO[motivo(por)]||REMEDIO.otro,NOMBRE={crew:manda,care:'Atender viajeros',carry:'Esperar'},DIBUJO={crew:util,care:'personas',carry:'reloj'};
   const barra=(min,cls='')=>`<i class="regla ${cls}"><u style="width:${100*min/tope}%"></u></i>`;
@@ -174,10 +178,10 @@ function sheet(g,p){
     const a=RESPONSES[id],caro=a.price>s.cash&&a.price>0&&!s.unlimited,min=id==='crew'?q.delay:t.delay,n=nota(id);
     return `<button type="button" class="opcion${id==='crew'?' principal':''}" data-do="dispatch-action" data-id="${id}" aria-label="${esc(NOMBRE[id]+', demora de '+num(min)+' minutos, '+(t.freight?'':'satisfacción menos '+num(n,1)+', ')+(a.price?money(a.price):'sin coste')+(id==='crew'&&salvados?', '+num(salvados)+' enlaces a salvo':''))}"${disabled(caro)}>
       ${obj(DIBUJO[id],34)}<b>${NOMBRE[id]}</b><em>+${num(min)} min</em>${barra(min)}
-      <span class="coste">${obj('moneda',18)}${a.price?money(a.price):'0 €'}</span>${t.freight||n<.05?'':`<span class="agrado" title="Satisfacción de los viajeros">${obj('estrella',17)}−${num(n,1)}</span>`}</button>`;
+      <span class="coste">${obj('moneda',18)}${a.price?money(a.price):'0 €'}</span>${t.freight||n<.05?'':`<span class="agrado" title="Satisfacción de los viajeros">${obj('estrella',17)}${num(agrado)} <i>→</i> ${num(Math.max(0,agrado-n))}</span>`}</button>`;
   };
   return {title:por,content:`<div class="averia">
-    <div class="averia-foto${escena(motivo(por),m,s.date)?' maqueta':''}"><img src="${esc(escena(motivo(por),m,s.date)?new URL('media/dioramas/'+escena(motivo(por),m,s.date)+'.webp',import.meta.url).href:g.photos?.url('train-photos/'+m.photo,s.date))}" alt="${esc(productName(m,s.date))}"></div>
+    <div class="averia-foto${maqueta?' maqueta':''}"><img src="${esc(maqueta||g.photos?.url('train-photos/'+m.photo,s.date))}" alt="${esc(productName(m,s.date))}"></div>
     ${anden({clave:'averia',numero:String(fila.platform||''),tren:fila,minuto:()=>g.time??s.minute,fecha:s.date,alto:150,accion:'trip'})}
     <aside><div class="averia-motivo">${obj(motivo(por),60)}<b${t.delay>5&&!t.reply?'':' class="bien"'}>${t.delay?'+'+num(t.delay)+'<small>min</small>':'En hora'}</b></div>
       <div class="averia-datos"><span>${obj(t.freight?'contenedor':'viajeros',24)}<b>${t.freight?num(t.tonnes)+' t':num(t.passengers)}</b>${t.freight?'':'viajeros'}</span>

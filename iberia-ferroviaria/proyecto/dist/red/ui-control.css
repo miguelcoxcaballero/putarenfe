@@ -72,7 +72,7 @@
 @media(min-width:821px) and (min-height:860px){
   .averia>aside{padding:34px 34px 32px;gap:26px}.averia-motivo .obj{width:84px;height:84px}.averia-motivo b{font-size:84px}.averia-motivo small{font-size:30px}.averia-datos b{font-size:30px}.averia-datos span{font-size:20px}
   .opcion{grid-template-columns:46px 1fr auto;gap:16px 18px;padding:14px 24px}.opcion>.obj{width:46px;height:46px}.opcion>b{font-size:25px}.opcion em{font-size:36px}.opcion span{font-size:21px}.opcion .regla{height:8px}
-  .averia-hecha b{font-size:36px}.antes dt{font-size:21px}.antes b{font-size:28px}.antes dd{grid-template-columns:1fr 124px}.averia .btn{min-height:60px;font-size:20px}
+  .averia-hecha b{font-size:36px}.antes dt{font-size:21px}.antes b{font-size:28px}.antes dd{grid-template-columns:1fr 124px}#sheet .averia .btn{min-height:64px;font-size:22px}
 }
-.antes{flex:1;align-content:space-evenly;margin:0}
-.averia-foto.maqueta img{object-position:72% 50%}
+.antes{margin:10px 0 0}.antes .regla{height:12px}.averia>aside>.btn{margin-top:auto}
+.averia-foto.maqueta{background:#2a0b25}.averia-foto.maqueta img{object-fit:contain;object-position:50% 50%}.agrado i{font-style:normal;opacity:.6}

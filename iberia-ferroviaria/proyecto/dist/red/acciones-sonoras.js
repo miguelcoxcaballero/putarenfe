@@ -12,7 +12,7 @@ const UNO={
   'incident-train':'aviso','line-tab':'contador','open-service':'perforar','mesh-open':'paletas','mesh-zoom':'pinza',
   'mesh-undo':'corte','mesh-step':'teclaCorta','mesh-apply':'valida','reverse-table':'inversor','board-at':'paletas',
   'trip':'junta','calendar':'reloj','schedules':'paletas','close-trip':'cierre',
-  'edit-line':'trazo','first-line':'pulsador','lines-filter':'teclaCorta','export-schedule':'rodillo',
+  'edit-line':'trazo','deja-senda':'cierre','slot-hora':'paletas','line-hora':'contador','line-mas':'pinza','slot-pick':'perforar','slot-elige':'valida','slot-estacion':'lector','slots':'paletas','dispatch-page':'trinquete','dx-page':'hoja','time-day':'hoja','time-mas':'contador','elige-ruta':'aguja2','award-select':'ficha','award-see':'selloObra','bid-yield':'moneda','rival-pick':'enclava','lines-filter':'teclaCorta','export-schedule':'rodillo',
   'set-price':'moneda','save-fare':'ficha','connections':'enclava','follow':'conmutador','fit-line':'regla',
   // Taller, despacho, estaciones, agenda y periódico
   'pop-oferta':'rodillo','pop-fav':'ficha','pop-ver':'obturador','pop-atras':'pulsador','fleet-tab':'seguro',
@@ -31,6 +31,8 @@ const DOS={
   'mesh-auto':[['rodillo',1.65,0,.72],['valida',1.18,.41,.69]],
   'refine':[['regla',1.16],['trazo',1.07,.15,.76]],
   'finish-work':[['acople',1],['campanilla',1,.25,.71]],
+  'hacer':[['regla',1.1,0,.6],['campanilla',1.12,.07,.55]],
+  'first-line':[['aguja2',1],['anden',1.05,.18,.6]],
   'skip':[['fichas',1.44,0,.71],['contador',1.6,.01,.58]],
   'compare-fleet':[['obturador',1],['pestana',1.15,.095,.64]],
   'model':[['cierre',1.03],['airePuerta',1.25,.04,.48]],
@@ -100,6 +102,8 @@ export function gestos(g,key,visita,id=''){
     if(tramo?.type===1)return [['testigo',.89,0,.8],['cierre',.79,.16,.51]];
     if(tramo?.type===2)return [['junta',1.18,0,.76],['acople',1.32,.095,.46]];
   }
+  // Cuanto más deprisa corre el tiempo, más agudo suena el mecanismo. Parar suelta el aire.
+  if(key==='speed'){const v=Number(id)||0;return v?[['trinquete',.86+Math.min(5,v)*.12,0,.62],['conmutador',.92+Math.min(5,v)*.1,.05,.4]]:una('airePuerta',.9,.6)}
   if(key==='design-at')return una('conmutador',.83+Math.max(0,Math.min(350,Number(id)||0))*.0013,.83);
   if(key==='pop-n')return una('ficha',Number(id)>0?1.12:.9,.8);
   if(key==='plate-mode'){
