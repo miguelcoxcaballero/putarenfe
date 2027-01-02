@@ -6650,8 +6650,13 @@
     },
     {
       "url": "proyecto/dist/red/voz-texto.js",
-      "bytes": 9069,
-      "sha256": "cabb9da632929a68e28f355c487acf10ef5a3e28b238fbf6b2619366d5b36fc7"
+      "bytes": 9306,
+      "sha256": "088afbefbcc030a0352ddbea1980f31a47313f355450ec13317a85f9f77e9206"
+    },
+    {
+      "url": "proyecto/dist/red/voz-tiempos.json",
+      "bytes": 40548,
+      "sha256": "cb6bb2e6c899d3a7c821f528658725a08be63f33f5b5f25fdba0aeff39d5ef84"
     },
     {
       "url": "proyecto/dist/estaciones/alignment.js",
@@ -10972,6 +10977,11 @@
       "url": "proyecto/dist/complementos/megafonia/texto.js",
       "bytes": 2012,
       "sha256": "3bc677f02445c5cf4acc36765cb2880cdd37b598712dac16521bd6f1e776abc2"
+    },
+    {
+      "url": "proyecto/dist/complementos/megafonia/textos.json",
+      "bytes": 57761,
+      "sha256": "6d1de97ace7a582116e5821a1130e6a851a24049eecf0f574ee31133c5fdcb89"
     },
     {
       "url": "proyecto/dist/complementos/megafonia/voz-ca.bin",
