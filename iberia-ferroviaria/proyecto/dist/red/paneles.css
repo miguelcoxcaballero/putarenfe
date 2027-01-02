@@ -215,7 +215,7 @@ tablero-estacion button:focus-visible{outline:2px solid #5fe0af;outline-offset:-
 .compare-fleet,.plate-visits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .compare-fleet img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain}
 .compare-fleet figcaption,.plate-visits{margin-top:8px}
-.plate-split{width:min(100%,max(432px,150dvh - 350px));align-self:center}
+.plate-split{width:min(100%,max(432px,150dvh - 400px));align-self:center}
 .plate-lens{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;overflow:hidden;background:#1a2530;--cut:50%}
 .plate-lens img,.plate-lens input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
 .plate-lens img{pointer-events:none;object-fit:contain}
@@ -260,7 +260,7 @@ tablero-estacion button:focus-visible{outline:2px solid #5fe0af;outline-offset:-
   }
 }
 .modal.wide.gallery{width:min(1200px,max(834px,131dvh),100%)}
-.modal.wide.gallery:has(.plate-split){width:min(100%,max(685px,150dvh - 306px))}
+.modal.wide.gallery:has(.plate-split){width:min(100%,max(685px,150dvh - 356px))}
 @media(prefers-reduced-motion:reduce){
   .sheet .model-layout .train-strip img,.tp .tp-photo img,.galeria .ficha[data-do=model] .ficha-foto img{transition:none}
 }

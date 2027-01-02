@@ -89,11 +89,11 @@ async function compare(g,id,mode='pair'){
   const split=prior?.querySelector('[data-curtain]')?.valueAsNumber??Number(prior?.dataset.split||50);
   const picture=(year,cls='')=>{
     const day=year+'-01-01';
-    return g.photos.image('train-photos/'+m.photo,day,trainName(m,day)+' · '+year,cls,true);
+    return g.photos.image('train-photos/'+m.photo,day,trainName(m,day)+', '+year,cls,true);
   };
   const button=(year)=>{
     const day=year+'-01-01';
-    return `<div class="plate-caption"><b>${year} · ${esc(productName(m,day))}</b>
+    return `<div class="plate-caption"><b>${year}, ${esc(productName(m,day))}</b>
       ${btn('era-train','Visita 3D','box',m.id+'|'+day,'tiny','aria-label="Visita 3D de '+year+'"')}</div>`;
   };
   const photo=year=>`<figure>${picture(year)}<figcaption>${button(year)}</figcaption></figure>`;
