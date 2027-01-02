@@ -4985,8 +4985,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/canopies.js",
-      "bytes": 18882,
-      "sha256": "e08a088d82afb38e2b98b029ae8f2952a30779c5174bdce7f8123d4130fefe57"
+      "bytes": 18977,
+      "sha256": "66dac511c0d7a897eadc006eb765443bad25c0dec781bd9a21f707b3080a427c"
     },
     {
       "url": "proyecto/dist/estaciones/carriage.js",
@@ -5144,6 +5144,11 @@
       "sha256": "c47c99efcb415ea9e4d3f068e995d0bbe6b6efb1cf894d05551d387f3ca64638"
     },
     {
+      "url": "proyecto/dist/estaciones/cubiertas-propias.js",
+      "bytes": 4144,
+      "sha256": "a350ecc717427108a63053282a5d0bf3512e284e625004ed3ca230dcde720824"
+    },
+    {
       "url": "proyecto/dist/estaciones/curva.js",
       "bytes": 7130,
       "sha256": "ef7a45118246726e7aba3f978e2ba3df42b29abff979fed260cd2ef799b37976"
@@ -5184,24 +5189,54 @@
       "sha256": "f245b48fac756d087c1276ef978c591eef0cb7e9f8ec249b0598f49d5102cb3e"
     },
     {
+      "url": "proyecto/dist/estaciones/fachadas-cataluna.js",
+      "bytes": 12306,
+      "sha256": "90f154f6c7ba1498ea6dc6caa74b78c56eb4fc72b690e3f640306c1d90b5c7e6"
+    },
+    {
+      "url": "proyecto/dist/estaciones/fachadas-ebro.js",
+      "bytes": 19094,
+      "sha256": "903a593120677af99f185f7eeafb78402bd09cc7d6ded4c1b55fbfd8039bb655"
+    },
+    {
       "url": "proyecto/dist/estaciones/fachadas-interior.js",
-      "bytes": 34522,
-      "sha256": "278b11b30b3104a7ae70c41c69c167849ee00770861c5f7d0db9935dd3d27878"
+      "bytes": 32988,
+      "sha256": "cb71540c62809c65b86c27b076bf4447398d7bae046e3462ca7dd7f2117e4cb8"
+    },
+    {
+      "url": "proyecto/dist/estaciones/fachadas-levante.js",
+      "bytes": 11200,
+      "sha256": "8d3a12a78813e9609b6090af2d1a692bf408c51f459545bf625aadfe80365e5c"
+    },
+    {
+      "url": "proyecto/dist/estaciones/fachadas-meseta.js",
+      "bytes": 9902,
+      "sha256": "82dcbe1723a86252319cf05fb07ac39ed630a75ea9f053f8814d089a51ac25cd"
+    },
+    {
+      "url": "proyecto/dist/estaciones/fachadas-noroeste.js",
+      "bytes": 17939,
+      "sha256": "021ea1bfd4ccad06b5e9e52794d89228797864fb56bd1d65de16c2f30a0a8c3e"
     },
     {
       "url": "proyecto/dist/estaciones/fachadas-norte.js",
-      "bytes": 31101,
-      "sha256": "4c3ff09191fbe40a65d1fcb814fc551c4a85b064b2a93c88d4f0baaf4f28b901"
+      "bytes": 31229,
+      "sha256": "3b95461d1ffa302938024be0c36aa4db4f9b0719606e9aeda9e7e5a20b98a28d"
     },
     {
       "url": "proyecto/dist/estaciones/fachadas-piezas.js",
-      "bytes": 6002,
-      "sha256": "925cc459da9798fedfd1f13b151553f1bd383e9c189f1769bd21a0871c81565b"
+      "bytes": 11155,
+      "sha256": "21bc5dfa4356a4e4c058918f271f637375561113761ec01920478dddf61e060a"
+    },
+    {
+      "url": "proyecto/dist/estaciones/fachadas-sur.js",
+      "bytes": 9708,
+      "sha256": "41aedb4b08a3ca6063ccd3e0ddc0f536a6535073d799ec4102772467d9b83ca3"
     },
     {
       "url": "proyecto/dist/estaciones/fachadas.js",
-      "bytes": 20318,
-      "sha256": "b287d4b30ca9f5de530f594c4dba490c81b29ccaed9d239b0447c86f64f55d6f"
+      "bytes": 20648,
+      "sha256": "e5f5b9306715fdac34760dd745279ab32ca4c627bcfbdba4361bea02f3dcfc38"
     },
     {
       "url": "proyecto/dist/estaciones/ficha-obra.js",
@@ -5220,8 +5255,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/geometry.js",
-      "bytes": 11191,
-      "sha256": "f4d3598c7dc1820c0d489cc45dc5f5814d7b7ee22d3898891196f6d24b48147c"
+      "bytes": 11728,
+      "sha256": "0e7a1c10f4a9d6cdfd50458babbfd120672fd105a2df66a062011ac7cb457bae"
     },
     {
       "url": "proyecto/dist/estaciones/glazing.js",
@@ -5300,8 +5335,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/materials.js",
-      "bytes": 15758,
-      "sha256": "8bcd949deaf91ab1ff9878eefc56b8fda3e3774305e3b912c8d7f652cd84e709"
+      "bytes": 17255,
+      "sha256": "c6678359a24a63b8f273fadcee4e3003d3062f8e804425a44c5fa9c27fdbee49"
     },
     {
       "url": "proyecto/dist/estaciones/mobiliario.js",
@@ -5715,8 +5750,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/10500.json",
-      "bytes": 27978,
-      "sha256": "d53c8eaaf149978a5f1644dd240ddb237b224accfc393aed6214be1d1199b683"
+      "bytes": 27980,
+      "sha256": "10bc02e6881b8cd98aef541a9f39d1bb34b46401a7895967ed3492d1bc55343d"
     },
     {
       "url": "proyecto/dist/estaciones/planos/10600.json",
@@ -5735,8 +5770,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/11200.json",
-      "bytes": 47319,
-      "sha256": "f0e5a308bcce670fb03608e5e7b37930bb678af8024121bfb46860f180914448"
+      "bytes": 47317,
+      "sha256": "a624f0a1687b45ec31127165c64ddc6d941e5283072930e319001578b383f137"
     },
     {
       "url": "proyecto/dist/estaciones/planos/11208.json",
@@ -6135,8 +6170,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/60400.json",
-      "bytes": 91074,
-      "sha256": "c68546688d9958e215bb688872175ce406de30e1d9e1c1ca654a2e77f07c9422"
+      "bytes": 91076,
+      "sha256": "71cade980f7ff1b1fa16c58e379b127126dc428875dd9a9e9eb98993388f1402"
     },
     {
       "url": "proyecto/dist/estaciones/planos/60600.json",
@@ -6180,8 +6215,8 @@
     },
     {
       "url": "proyecto/dist/estaciones/planos/64100.json",
-      "bytes": 74575,
-      "sha256": "4ef3581662af83ad4c164ae099cbaad83b53081e245fefa35607aebe17293cb1"
+      "bytes": 74577,
+      "sha256": "fe49c81621da30192f433789b0b182ea4bbae8ed27ecfd0a043f674d38e2148b"
     },
     {
       "url": "proyecto/dist/estaciones/planos/65000.json",

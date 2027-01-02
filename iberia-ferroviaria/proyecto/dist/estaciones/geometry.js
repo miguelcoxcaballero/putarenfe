@@ -191,7 +191,13 @@ export class Batch {
   // of platform numbers, destinations, room labels and illuminated displays.
   sign(x,y,z,w,h,text,yaw=0,opt={}){
     const item=this.look.sign(w,h,text,opt);
-    this.wall(x,y,z,w,h,0xffffff,item.material,yaw,item.uv);
+    if(opt.style==='clock'){
+      // Esfera recortada en redondo: la hoja es cuadrada, pero no deben verse sus esquinas.
+      const c=Math.cos(yaw),q=Math.sin(yaw),[[u0,v0],,[u1,v1]]=item.uv,n=28,p=(i,k=.478)=>{const a=i/n*Math.PI*2,e=Math.cos(a)*k,f=Math.sin(a)*k;return [[x+c*e*w,y+f*h,z-q*e*w],[u0+(u1-u0)*(.5+e),v0+(v1-v0)*(.5+f)]]},o=p(0,0);
+      for(let i=0;i<n;i++){const d=p(i),g=p(i+1);this.panel([o[0],d[0],g[0]],0xffffff,item.material,[o[1],d[1],g[1]])}
+      return;
+    }
+    this.wall(x,y,z,w,h,opt.recorte?+('0x'+(opt.fg||'#ffffff').slice(1)):0xffffff,item.material,yaw,item.uv);
   }
   floorLabel(x,y,z,w,d,text,opt={}){
     const item=this.look.sign(w,d,text,opt);

@@ -3,20 +3,20 @@ import {span} from './geometry.js';
 export const pi=Math.PI;
 
 // Una planta de muro con sus huecos abiertos: machones, antepecho, dintel, cerco y carpintería.
-export function planta(b,W,n,{y=0,alto,o,base=0,h,col,cerco=null,arco=false,carp=0x6b7377,vidrio='window',tono=0x3d4a50,cruz=true,x0=0,g=.5,luz=false}){
-  const B=W/n,f=arco?o*.5:0;
-  for(let i=0;i<=n;i++){const w=i&&i<n?B-o:(B-o)/2,c=x0-W/2+i*B,x=i===0?c+w/2:i===n?c-w/2:c;b.box(x,y+alto/2,-g/2,w,alto,g,col,'paint')}
+export function planta(b,W,n,{y=0,alto,o,base=0,h,col,cerco=null,arco=false,carp=0x6b7377,vidrio='window',tono=0x3d4a50,cruz=true,x0=0,g=.5,luz=false,lad=null}){
+  const B=W/n,f=arco?o*.5:0,mu=lad!==null?cerco??0xeee8db:col,den=(x,c,a,h)=>{if(y<.5)b.wall(x,c,-g-.012,a,h,0xeee8db,'paint',pi)};
+  for(let i=0;i<=n;i++){const w=i&&i<n?B-o:(B-o)/2,c=x0-W/2+i*B,x=i===0?c+w/2:i===n?c-w/2:c;b.box(x,y+alto/2,-g/2,w,alto,g,mu,'paint');den(x,y+alto/2,w,alto);if(lad!==null)b.wall(x,y+alto/2,.012,w,alto,lad,'brick')}
   for(let i=0;i<n;i++){
     const x=x0-W/2+(i+.5)*B,sube=y+base+h;
-    if(base>.01)b.box(x,y+base/2,-g/2,o,base,g,col,'paint');
-    if(alto-base-h>.01)b.box(x,sube+(alto-base-h)/2,-g/2,o,alto-base-h,g,col,'paint');
+    if(base>.01){b.box(x,y+base/2,-g/2,o,base,g,mu,'paint');if(base>.3)den(x,y+base/2,o,base);if(lad!==null)b.wall(x,y+base/2,.012,o,base,lad,'brick')}
+    if(alto-base-h>.01){b.box(x,sube+(alto-base-h)/2,-g/2,o,alto-base-h,g,mu,'paint');den(x,sube+(alto-base-h)/2,o,alto-base-h);if(lad!==null)b.wall(x,sube+(alto-base-h)/2,.012,o,alto-base-h,lad,'brick')}
     if(vidrio)b.wall(x,y+base+h/2,-g*.55,o,h,tono,vidrio);
     if(arco){
       // Enjutas que cierran el medio punto contra el dintel recto.
       const cy=sube-f;
       for(const s of [-1,1])for(let k=0;k<5;k++){
         const u0=k/5,u1=(k+1)/5,v=q=>cy+f*Math.sqrt(Math.max(0,1-q*q)),q=[[x+s*o/2*u0,v(u0),-.02],[x+s*o/2*u1,v(u1),-.02],[x+s*o/2*u1,sube+.02,-.02],[x+s*o/2*u0,sube+.02,-.02]];
-        b.panel(s>0?q:q.reverse(),col,'paint');
+        if(lad!==null)for(const c of q)c[2]=.012;b.panel(s>0?q:q.reverse(),lad??col,lad!==null?'brick':'paint');
       }
       if(cerco!==null){for(let k=0;k<9;k++){const t=(k+.5)/9*pi;b.box(x+Math.cos(t)*(f+.14),cy+Math.sin(t)*(f+.14),.05,.3,f*.37,.16,cerco,'paint',0,0,t)}b.box(x,sube+.2,.1,.42,.62,.26,cerco,'paint')}
       if(vidrio)b.box(x,cy,-g*.5,o,.09,.09,carp,'metal');
@@ -75,3 +75,38 @@ export const columna=(b,x,z,y,h,r,col)=>{b.column(x,y+h/2,z,r,h,col);b.box(x,y+.
 export const alero=(b,W,y,v,col=0x9c5a3c,mad=0x4a342a)=>{b.panel([[-W/2-.4,y-.5,v],[W/2+.4,y-.5,v],[W/2+.4,y+.35,-.3],[-W/2-.4,y+.35,-.3]],col,'clay');b.panel([[W/2+.4,y-.62,v],[-W/2-.4,y-.62,v],[-W/2-.4,y-.1,-.1],[W/2+.4,y-.1,-.1]],mad,'paint');span(-W/2,W/2,.9,x=>b.beam([x,y-.3,0],[x,y-.66,v-.1],.14,.2,mad,'paint'))};
 export const marquesina=(b,W,y,v,col,x=0)=>{b.box(x,y,v/2,W,.34,v,col,'metal');b.box(x,y-.19,v/2,W-.3,.05,v-.3,0xe8e6df,'paint');span(x-W/2+1.5,x+W/2-1.5,3,q=>b.box(q,y-.23,v*.55,1.3,.05,.3,0xffe9c8,'light'))};
 
+// El fondo solo se pinta cuando el rótulo es una placa (se pide con placa=true).
+export const admin=(b,x,y,z,h,bg,fg='#17795a',placa=false)=>b.sign(x,y,z,h*3.1,h,'admin',0,{bg,fg,fontSize:.9,weight:740,recorte:!placa});
+export const letras=(b,x,y,z,w,h,t,bg,fg='#ffffff',placa=false)=>b.sign(x,y,z,w,h,t,0,{bg,fg,fontSize:/[ÁÉÍÓÚÑÜ]/.test(t)?.79:.9,weight:800,recorte:!placa});
+// Muro cortina: vidrio con montantes y travesaños.
+export const cortina=(b,W,h,{x=0,y=0,z=0,m=1.6,t=1.6,col=0x3a4247,tono=0x8fb0bb,mat='glass'}={})=>{b.wall(x,y+h/2,z,W,h,tono,mat);const n=Math.max(1,Math.round(W/m));for(let i=0;i<=n;i++)b.box(x-W/2+i*W/n,y+h/2,z+.05,.08,h,.16,col,'metal');for(let q=t;q<h-.2;q+=t)b.box(x,y+q,z+.05,W,.06,.12,col,'metal')};
+export const juntas=(b,W,h,px,py,col,{x=0,y=0,z=.02}={})=>{const n=Math.max(1,Math.round(W/px));for(let i=1;i<n;i++)b.box(x-W/2+i*W/n,y+h/2,z,.03,h,.02,col,'paint');for(let q=py;q<h-.1;q+=py)b.box(x,y+q,z,W,.03,.02,col,'paint')};
+export const ladrillo=(b,W,h,{x=0,y=0,z=0,col=0xb8664a,g=.6}={})=>{b.box(x,y+h/2,z-g/2-.02,W,h,g,col,'paint');b.wall(x,y+h/2,z+.01,W,h,0xffffff,'brick')};
+// Arco grande moldurado sobre la fachada.
+export const arcada=(b,x,y,r,z,col,{g=.5,sale=.4,n=18}={})=>{for(let i=0;i<n;i++){const t=(i+.5)/n*pi;b.box(x+Math.cos(t)*(r+g/2),y+Math.sin(t)*(r+g/2),z,g,(r+g)*pi/n*1.04,sale,col,'paint',0,0,t)}};
+export const abanico=(b,x,y,r,z,col,vid,mat='glass')=>{const n=14;for(let i=0;i<n;i++){const a=i/n*pi,c=(i+1)/n*pi;b.panel([[x,y,z],[x+Math.cos(a)*r,y+Math.sin(a)*r,z],[x+Math.cos(c)*r,y+Math.sin(c)*r,z]],vid,mat);if(i%2===0)b.beam([x,y,z+.05],[x+Math.cos(a)*r,y+Math.sin(a)*r,z+.05],.07,.08,col)}for(const k of [.4,.7])for(let i=0;i<n;i++){const a=i/n*pi,c=(i+1)/n*pi;b.beam([x+Math.cos(a)*r*k,y+Math.sin(a)*r*k,z+.05],[x+Math.cos(c)*r*k,y+Math.sin(c)*r*k,z+.05],.06,.08,col)}};
+// Cuerpo de cuatro caras; cara(largo,lado) con lado f (calle), t (andén), d e i.
+export const cuerpo=(b,x,z,W,D,cara)=>{for(const [X,Z,g,L,k] of [[x,z+D/2,0,W,'f'],[x,z-D/2,pi,W,'t'],[x+W/2,z,pi/2,D,'d'],[x-W/2,z,-pi/2,D,'i']])b.at(X,0,Z,g,()=>cara(L,k))};
+// Ejes de la fachada larga: x a lo largo y +z hacia la calle, que está en el lado s de la sala.
+export const calle=(b,r,s,fn)=>sitio(b,r,()=>b.at(0,0,0,s*pi/2,fn));
+export function dosaguas(b,W,D,y,h,{x=0,z=0,col=0xc9a98c,mat='clay',v=.4,muro=null,mm='paint'}={}){
+  const q=D/2+v,e=W/2+v,y0=y-v*h/(D/2);
+  b.panel([[x-e,y0,z+q],[x+e,y0,z+q],[x+e,y+h,z],[x-e,y+h,z]],col,mat);b.panel([[x+e,y0,z-q],[x-e,y0,z-q],[x-e,y+h,z],[x+e,y+h,z]],col,mat);
+  b.panel([[x+e,y0-.12,z+q],[x-e,y0-.12,z+q],[x-e,y+h-.12,z],[x+e,y+h-.12,z]],0xb9b2a4,'paint');b.panel([[x-e,y0-.12,z-q],[x+e,y0-.12,z-q],[x+e,y+h-.12,z],[x-e,y+h-.12,z]],0xb9b2a4,'paint');
+  if(muro!==null){const a=W/2;b.panel([[x+a,y,z+D/2],[x+a,y,z-D/2],[x+a,y+h-.1,z]],muro,mm);b.panel([[x-a,y,z-D/2],[x-a,y,z+D/2],[x-a,y+h-.1,z]],muro,mm)}
+}
+// Ventana de medio punto superpuesta al muro, con su marco.
+export function ventanaArco(b,x,y,w,h,{vid=0x3b4a4e,marco=0xf2eee3,z=.03,ancho=.26,carp=null,mat='window'}={}){
+  const r=w/2,c=y+h-r,n=8;b.wall(x,(y+c)/2,z,w,c-y,vid,mat);
+  for(let i=0;i<n;i++){const p=i/n*pi,q=(i+1)/n*pi;b.panel([[x,c,z],[x+Math.cos(p)*r,c+Math.sin(p)*r,z],[x+Math.cos(q)*r,c+Math.sin(q)*r,z]],vid,mat)}
+  arcada(b,x,c,r,z,marco,{g:ancho,sale:.14,n:9});for(const k of [-1,1])b.box(x+k*(r+ancho/2),(y+c)/2,z,ancho,c-y,.14,marco,'paint');
+  if(carp!==null){b.box(x,(y+c+r)/2,z+.03,.07,c+r-y-.05,.05,carp,'metal');b.box(x,c,z+.03,w,.07,.05,carp,'metal')}
+}
+// Muro con huecos de arco rebajado o de medio punto: {x,w,h,y}. El hueco llega a y+h… con antepecho si y>0.
+export function muroArcos(b,W,H,A,col,{g=.7,tono=0x2d3a3e,vid=0x6f858b,mat='glass'}={}){
+  const cortes=[-W/2,...A.flatMap(a=>[a.x-a.w/2,a.x+a.w/2]),W/2].sort((p,q)=>p-q);
+  for(let i=0;i<cortes.length;i+=2){const p=cortes[i],q=cortes[i+1];if(q-p>.01)b.box((p+q)/2,H/2,-g/2,q-p,H,g,col,'paint')}
+  for(const a of A){const n=16,R=a.w/2,f=Math.min(R*.92,a.h*.72),c=a.h-f,y=t=>c+f*Math.sqrt(Math.max(0,1-t*t));b.box(a.x,(a.h+H)/2+.02,-g/2,a.w,H-a.h-.04,g,col,'paint');if(a.y>0)b.box(a.x,a.y/2,-g/2,a.w,a.y,g*.9,col,'paint');
+    for(let i=0;i<n;i++){const t=-1+i*2/n,u=t+2/n,p=a.x+t*R,q=a.x+u*R;b.panel([[p,y(t),0],[q,y(u),0],[q,a.h+.03,0],[p,a.h+.03,0]],col,'paint');b.panel([[q,y(u),-g],[p,y(t),-g],[p,a.h+.03,-g],[q,a.h+.03,-g]],col,'paint');b.panel([[p,y(t),-g],[q,y(u),-g],[q,y(u),0],[p,y(t),0]],col,'paint');b.panel([[p,a.y,-g*.6],[q,a.y,-g*.6],[q,y(u),-g*.6],[p,y(t),-g*.6]],vid,mat)}
+    for(const k of [-.34,.34])b.box(a.x+k*R,(a.y+y(k))/2,-g*.58,.09,y(k)-a.y,.1,tono,'metal');b.box(a.x,c,-g*.58,a.w-.1,.09,.1,tono,'metal')}
+}

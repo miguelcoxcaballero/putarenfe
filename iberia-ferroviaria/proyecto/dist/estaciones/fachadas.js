@@ -3,6 +3,12 @@
 // aquí van el ritmo de huecos, los cuerpos, los remates y los materiales.
 import {span} from './geometry.js';
 import {planta,faja,cornisa,tronco,mansarda,cupulin,reloj,relojDePared,techo,lado,testero,sitio,tejado,pi} from './fachadas-piezas.js';
+import {MESETA} from './fachadas-meseta.js';
+import {LEVANTE} from './fachadas-levante.js';
+import {CATALUNA} from './fachadas-cataluna.js';
+import {NOROESTE} from './fachadas-noroeste.js';
+import {SUR} from './fachadas-sur.js';
+import {EBRO} from './fachadas-ebro.js';
 import {NORTE} from './fachadas-norte.js';
 import {INTERIOR} from './fachadas-interior.js';
 
@@ -228,7 +234,7 @@ function granadaNueva(base,b,layout,r){
   });
 }
 
-const PROPIAS={
+const PROPIAS={...MESETA,...LEVANTE,...CATALUNA,...NOROESTE,...SUR,...EBRO,
   ...NORTE,...INTERIOR,
   '78400':{'Edificio de viajeros':lleida},
   '60911':{'Vestíbulo histórico':alicante,'Nave histórica':naveAlicante},

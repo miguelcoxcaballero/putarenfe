@@ -1,3 +1,4 @@
+import {cubiertaPropia} from './cubiertas-propias.js';
 import {footprint,span,centers,blend,tone} from './geometry.js';
 import {paired,contains,localPoint,worldPoint,slabVoids} from './structure.js';
 import {clamp} from './layout.js';
@@ -427,6 +428,7 @@ function lowCanopy(base,b,layout,r){
 
 export function buildRoof(base,b,layout,r){
   const style=r.style||layout.style;
+  if(cubiertaPropia(b,layout,r))return;
   if(layout.id==='51051'&&style==='canopy')return olimpico(base,b,layout,r);
   if(style==='atocha-av'){
     return r.z<0?hypostyle(base,b,layout,r):arrivalsRoof(base,b,layout,r);

@@ -64,7 +64,7 @@ function patternedGlass(){
 // even on signs that are repeated along hundreds of metres of platform.
 class Signs {
   constructor(look) {
-    this.look=look; this.size=2048; this.pages=[]; this.cache=new Map(); this.dynamic=[];
+    this.look=look; this.size=2048; this.pages=[]; this.hojas=[]; this.hoja=null; this.cache=new Map(); this.dynamic=[];
   }
   page(){
     const c=canvasOf(this.size,this.size);
@@ -77,7 +77,26 @@ class Signs {
     this.pages.push(p);
     return p;
   }
+  // Letras sueltas sobre el muro: la hoja solo guarda su silueta y el color va en los vértices.
+  recorte(w,h,text,opt){
+    const ratio=clamp(w/h,.25,24),key='recorte'+JSON.stringify([text,+ratio.toFixed(2),opt.fontSize,opt.weight]);
+    if(this.cache.has(key))return this.cache.get(key);
+    const pad=6,S=1024,H=Math.min(128,Math.floor((S-2*pad)/ratio)),W=Math.round(H*ratio);
+    let p=this.hoja;
+    if(p&&p.x+W+2*pad>S){p.y+=p.h;p.x=0;p.h=0}
+    if(!p||p.y+H+2*pad>S){
+      const c=canvasOf(S,S),ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#000000';ctx.fillRect(0,0,S,S);
+      const tex=drawnTexture(c,8);tex.colorSpace='';
+      p=this.hoja={c,ctx,tex,x:0,y:0,h:0,material:configure(new T.MeshBasicMaterial({alphaMap:tex,vertexColors:true,side:T.DoubleSide,toneMapped:false,transparent:true,depthWrite:false,alphaTest:.04}),'Letras '+this.hojas.length,{noCast:true,order:5})};
+      this.hojas.push(p);
+    }
+    const x=p.x+pad,y=p.y+pad,g=p.ctx;p.x+=W+2*pad;p.h=Math.max(p.h,H+2*pad);
+    g.save();g.translate(x,y);g.beginPath();g.rect(0,0,W,H);g.clip();this.draw(g,W,H,String(text),{...opt,bg:'#000000',fg:'#ffffff'},0);g.restore();p.tex.needsUpdate=true;
+    const u=x/S,v=1-y/S,uu=(x+W)/S,vv=1-(y+H)/S,item={material:p.material,uv:[[u,vv],[uu,vv],[uu,v],[u,v]]};
+    this.cache.set(key,item);return item;
+  }
   add(w,h,text,opt={}){
+    if(opt.recorte)return this.recorte(w,h,text,opt);
     const ratio=clamp(w/h,.25,24);
     const key=JSON.stringify([text,+ratio.toFixed(2),opt]);
     if(this.cache.has(key))return this.cache.get(key);
@@ -88,13 +107,13 @@ class Signs {
     // Un reloj cambia cada segundo: va en su propio lienzo, que se sube sin coste.
     if(opt.style==='clock'){
       const c=canvasOf(dw,dh),ctx=c.getContext('2d',{alpha:false}),tex=drawnTexture(c,8);
-      const p={c,ctx,tex,material:configure(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false}),'Reloj '+this.dynamic.length,{noCast:true}),x:dw,y:dh,h:0};
+      const p={c,ctx,tex,material:configure(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false}),'Reloj '+this.dynamic.length,{noCast:true}),x:dw,y:dh,h:0,reloj:true};
       const entry={p,x:pad,y:pad,width,height,pad,opt,text:''},u=pad/dw,v=pad/dh;
       this.pages.unshift(p);this.dynamic.push(entry);this.write(entry,String(text));
       const result={material:p.material,uv:[[u,v],[1-u,v],[1-u,1-v],[u,1-v]]};
       this.cache.set(key,result);return result;
     }
-    let p=this.pages.at(-1)||this.page();
+    let p=this.pages.filter(q=>!q.reloj).at(-1)||this.page();
     if(p.x+dw>=this.size){p.y+=p.h;p.x=2;p.h=0}
     if(p.y+dh>=this.size)p=this.page();
     const x=p.x+pad,y=p.y+pad;
@@ -223,8 +242,8 @@ class Signs {
     ctx.fillText(body,w*.5,h*(band?.47:.53),w*(opt.margin||.93));
   }
   dispose(){
-    for(const p of this.pages){p.material.dispose();p.tex.dispose();p.c.width=1;p.c.height=1}
-    this.pages=[];this.dynamic=[];this.cache.clear();
+    for(const p of [...this.pages,...this.hojas]){p.material.dispose();p.tex.dispose();p.c.width=1;p.c.height=1}
+    this.pages=[];this.hojas=[];this.hoja=null;this.dynamic=[];this.cache.clear();
   }
 }
 
